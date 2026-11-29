@@ -130,33 +130,8 @@ public struct LiquidSwitch: View {
     }
 
     private var track: some View {
-        let width = Self.width, height = Self.height, inset = Self.inset, thumb = Self.thumb
-        return LiquidSwitchEdge(value: lower) { lo in
-            LiquidSwitchEdge(value: upper) { up in
-                // How far on the thumb is, read from its leading edge so the tint arrives with it.
-                let on = min(max((up - inset - thumb) / (width - inset * 2 - thumb), 0), 1)
-                ZStack(alignment: .leading) {
-                    Capsule()
-                        .fill(style.onTint)
-                        .frame(width: max(up + inset, height), height: height)
-                        .opacity(on)
-                    Capsule()
-                        .fill(style.thumb)
-                        .frame(width: max(up - lo, thumb * 0.6), height: thumb)
-                        .shadow(color: .black.opacity(0.18), radius: 3, y: 1.5)
-                        .overlay {
-                            if let symbol {
-                                Image(systemName: symbol)
-                                    .font(.system(size: 13, weight: .semibold))
-                                    .foregroundStyle(style.symbol)
-                                    .scaleEffect(0.6 + 0.4 * on)
-                                    .opacity(on)
-                            }
-                        }
-                        .offset(x: lo)
-                }
-                .frame(width: width, height: height, alignment: .leading)
-            }
+        LiquidSwitchEdge(value: lower) { lo in
+            LiquidSwitchEdge(value: upper) { up in trackFill(lo: lo, up: up) }
         }
         .background {
             PieceLiquidGroup(lift: false) { Color.clear.pieceLiquid(.capsule, interactive: false) }
@@ -171,6 +146,36 @@ public struct LiquidSwitch: View {
             dragging = false
             flow(to: isOn)
         }
+    }
+
+    /// The tint and thumb for one frame of the flow; its own function so the compiler types it quickly.
+    private func trackFill(lo: CGFloat, up: CGFloat) -> some View {
+        let width: CGFloat = Self.width, height: CGFloat = Self.height, inset: CGFloat = Self.inset, thumb: CGFloat = Self.thumb
+        // How far on the thumb is, read from its leading edge so the tint arrives with it.
+        let travel: CGFloat = width - inset * 2 - thumb
+        let reached: CGFloat = up - inset - thumb
+        let on: CGFloat = min(max(reached / travel, 0), 1)
+        return ZStack(alignment: .leading) {
+            Capsule()
+                .fill(style.onTint)
+                .frame(width: max(up + inset, height), height: height)
+                .opacity(on)
+            Capsule()
+                .fill(style.thumb)
+                .frame(width: max(up - lo, thumb * 0.6), height: thumb)
+                .shadow(color: .black.opacity(0.18), radius: 3, y: 1.5)
+                .overlay {
+                    if let symbol {
+                        Image(systemName: symbol)
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(style.symbol)
+                            .scaleEffect(0.6 + 0.4 * on)
+                            .opacity(on)
+                    }
+                }
+                .offset(x: lo)
+        }
+        .frame(width: width, height: height, alignment: .leading)
     }
 
     // MARK: Interaction
