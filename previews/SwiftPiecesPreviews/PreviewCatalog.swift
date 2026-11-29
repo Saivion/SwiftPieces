@@ -37,7 +37,7 @@ enum PreviewCatalog {
         // pills and aura controls, 2026-11-24
         "DatePill", "GuestsPill", "ReminderPill", "SlideToPay", "SplitStepper",
         // 2026-12
-        "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill",
+        "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill", "Regroup",
         "MentionField", "RescheduleDrag", "FaceIDButton",
     ]
 
@@ -276,6 +276,8 @@ enum PreviewCatalog {
             PullToSearchScene()
         case "UndoPill":
             UndoPillScene()
+        case "Regroup":
+            RegroupScene()
         case "MentionField":
             MentionFieldScene()
         case "RescheduleDrag":
@@ -4905,6 +4907,61 @@ private struct UndoPillScene: View {
                     }
                 }
                 try? await Task.sleep(for: .seconds(1.8))
+            }
+        }
+    }
+}
+
+private enum RegroupSceneGrouping: String, CaseIterable {
+    case date = "By date", project = "By project"
+}
+
+private struct RegroupSceneTask: Identifiable {
+    var id: String { title }
+    var title: String
+    var day: String
+    var project: String
+    var color: Color
+}
+
+/// Switches between By date and By project on a loop.
+private struct RegroupScene: View {
+    @State private var grouping = RegroupSceneGrouping.date
+    private let tasks = [
+        RegroupSceneTask(title: "Pay rent", day: "Today", project: "Home", color: Color(red: 0.18, green: 0.545, blue: 1)),
+        RegroupSceneTask(title: "Draft report", day: "Today", project: "Work", color: Color(red: 1, green: 0.761, blue: 0.102)),
+        RegroupSceneTask(title: "Fix the sink", day: "This week", project: "Home", color: Color(red: 0, green: 0.769, blue: 0.655)),
+        RegroupSceneTask(title: "Team review", day: "This week", project: "Work", color: Color(red: 1, green: 0, blue: 0.361)),
+        RegroupSceneTask(title: "Buy paint", day: "Today", project: "Home", color: Color(red: 1, green: 0.541, blue: 0.122)),
+    ]
+
+    var body: some View {
+        VStack(spacing: 8) {
+            RegroupPicker(selection: $grouping, options: RegroupSceneGrouping.allCases) { Text($0.rawValue) }
+                .padding(.bottom, 4)
+            Regroup(tasks, by: grouping) { task, grouping in
+                grouping == .date ? task.day : task.project
+            } row: { task in
+                HStack(spacing: 12) {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous).fill(task.color).frame(width: 26, height: 26)
+                    Text(task.title)
+                    Spacer(minLength: 0)
+                }
+                .padding(10)
+                .background(.background, in: .rect(cornerRadius: 16, style: .continuous))
+            }
+        }
+        .frame(width: 400)
+        .padding(.top, 24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(pickerSceneColor(light: 0xF3F2EE, dark: 0x121212))
+        .fontWeight(.semibold)
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1.8))
+                withAnimation(.spring(duration: 0.32, bounce: 0.25)) {
+                    grouping = grouping == .date ? .project : .date
+                }
             }
         }
     }

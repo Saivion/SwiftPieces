@@ -11328,6 +11328,54 @@
     }
   },
   {
+    "url": "/docs/components/lists/regroup",
+    "title": "Regroup",
+    "description": "Switch how a list is grouped and every row travels to its new section while the titles rename in place.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Lists"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Colors and motion of a `RegroupPicker` and a `Regroup` list. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "`Regroup(items, by: grouping) { item, grouping in ... } row: { item in ... }` goes where your `ForEach` was, inside a `VStack` or `LazyVStack`. The first closure returns the title of the section an item belongs to under a grouping, such as its day or its project."
+        },
+        {
+          "heading": "notes",
+          "content": "`RegroupPicker(selection:options:label:)` is a liquid glass segmented control for the grouping. Its red pill flows to the option you tap, with a selection haptic. Any other control that changes the grouping works too."
+        },
+        {
+          "heading": "notes",
+          "content": "When the grouping changes, every row travels to its place in its new section, a beat after the row above it, and the section titles rename themselves where they stand, so people can follow each item instead of watching the list reload."
+        },
+        {
+          "heading": "notes",
+          "content": "Sections appear in the order their first item does in your data, and rows keep your order inside each section. Sort your data first to order them another way."
+        },
+        {
+          "heading": "notes",
+          "content": "Your rows need stable ids, so SwiftUI knows which row went where. Under Reduce Motion the rows ease into place together and the titles cross-fade."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
     "url": "/docs/components/lists/reorder-list",
     "title": "Reorder List",
     "description": "Glass rows you reorder by holding the grip: the row lifts, its grip turns red and the others part, with a tick at each slot.",
