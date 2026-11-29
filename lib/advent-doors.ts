@@ -56,6 +56,7 @@ export const DOORS: Door[] = [
     site: "free",
     title: "Flip Countdown",
     line: "Split-flap digits counting down to a date.",
+    href: "/docs/components/text/flip-countdown",
   },
   {
     day: 4,
