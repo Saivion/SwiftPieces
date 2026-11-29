@@ -1180,6 +1180,7 @@ Colors and type for `LiquidSwitch`. `.standard` is the house palette: the brand 
 
 ### Notes
 
+- It has sound built in: a click as it turns on and a softer one as it turns off. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage("SwiftPiecesSoundsOff")`.
 - Use it like `Toggle`. With a title, the whole row toggles on tap, the way a settings row does. Without one, give the switch an `accessibilityLabel`.
 - The thumb has two edges, each on its own spring. The edge facing the move leads on a tight spring and the far edge follows on a looser one, so the thumb stretches across the track and gathers in. The red fill floods out of the thumb as it crosses, so the on state never just appears.
 - Under a finger the thumb swells toward the middle. A drag follows the finger with a soft edge at either end and flips at the midpoint, and the release carries the finger's speed into the landing. A touch the system takes over, such as a scroll, puts the thumb back.
@@ -1705,6 +1706,7 @@ Floating liquid glass action menu with a hold-slide-release gesture, a dimming s
 
 ### Notes
 
+- It has sound built in: a ratchet as the menu opens and closes, a tick for each action under the finger, and a chime when one fires. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage("SwiftPiecesSoundsOff")`.
 - Two ways in: a tap toggles the menu, a 350ms hold expands it and keeps the same touch live, so you can slide across items (each crossing lifts the item and ticks `.selection`) and release to fire. Releasing a hold on empty space leaves the menu open. A touch the system cancels lets go without firing.
 - Liquid glass throughout: the trigger, the actions and their names are glass shapes in one liquid group (`GlassEffectContainer` on iOS 26). The actions rest apart, 26pt from the trigger and from each other, so each is its own bubble; a name rests joined to its action, 6pt off its side, so a liquid neck holds them together.
 - The trigger leads: it sinks under the finger without bouncing, springs back on release and turns to a close mark on a crisp snap. The actions then bud out of it, 50ms apart: each is born inside the trigger, shrunk, and springs out to its place on the split spring, pulling a neck that thins and snaps as it goes. Each name buds from its own action 160ms later, squeezed narrow inside the action and stretching out to full width.
@@ -1742,6 +1744,7 @@ One liquid glass body that becomes the controls of the mode you pick, without le
 
 ### Notes
 
+- It has sound built in: a ratchet as a mode opens and as it closes. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage("SwiftPiecesSoundsOff")`.
 - One body that keeps its footprint. At rest a liquid glass capsule spans the width offered, its mode icons spread evenly across it. Open a mode and the capsule draws its leading edge back while a signal anchor carrying that mode's icon buds out of its leading end, born inside it, shrunk, and pulled out through a neck to rest joined beside it. Neither outer edge moves.
 - The capsule trades its icons for the open mode's controls, which you build in `panel`: they blur in where the icons blurred out, on the reveal and dismiss roles. The panel gets the capsule's height (56pt) and the full width beside the anchor, so give its contents `maxWidth: .infinity` to span it, as the example's waveform, photos, chips and format buttons do; keep it plain content, since the capsule is already the glass. The example turns Voice into a live waveform and a running time, Photo into recent shots, Timer into duration chips and Text into format controls.
 - Every change overlaps, so the body is never blank: opening, the panel blurs in as the icons blur out while the anchor buds; closing, the anchor melts home on the bounceless home spring and the icons start coming back 160ms in, while the capsule reaches back for it. The anchor keeps its glyph until it is inside. Setting `selection` from your code opens, closes or switches a mode the same way; switching swaps the panel and the anchor's glyph in place.
@@ -1771,6 +1774,7 @@ A capture kind in a `GlassQuickAdd`: its row in the menu, and what the capture a
 
 ### Notes
 
+- It has sound built in: a ratchet as it opens and folds, a click on each kind, and a chime when it saves. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage("SwiftPiecesSoundsOff")`.
 - One glass card that changes what it is. At rest it is a Quick add pill. Tap it and it grows up and across into a card listing the capture kinds, each keyed by a tinted disc; pick one and the same glass re-forms in place into that kind's capture: a header with the kind and a close button, a title field (up to three lines) and the kind's option chips. The card's 26pt continuous corner makes the 52pt pill a capsule and the open card a rounded panel, so the shape never changes kind, only size, on the morph spring. Each stage's contents blur out as the next blur in.
 - It grows from its lower trailing corner, so place it at the bottom of its space (a screen's bottom trailing corner, above a tab bar) and it opens upward.
 - Save is a signal bubble joined under the card's trailing corner. It buds out of the card the moment the field has text and melts back into the corner if the field empties, so it is only ever there when there is something to save. Saving (or Return) calls `onSave` with the kind, the trimmed text and the options that are on, then plays its own beat before anything closes: Save shows a spinner and morphs letter by letter to Saving, then turns sage with a check and Saved, with a success tap, then melts home and the card folds down into the pill. Each stage's contents leave quickly and the next arrive a beat later, so they never smear together as the glass resizes.
@@ -1795,6 +1799,7 @@ Visual tuning for `GlassSegments`. `standard` is a neutral glass track with a si
 
 ### Notes
 
+- It has sound built in: a tick as the selection crosses each segment, rising in pitch across the row. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage("SwiftPiecesSoundsOff")`.
 - Liquid glass: the track and the indicator are glass shapes in one liquid group (`GlassEffectContainer` on iOS 26). The track is neutral glass; the indicator is signal-tinted glass resting inside it, joined to it, so the two melt into one surface and the red reads as a lens of colour moving through the glass. The selected label sits on the red in the house ink, which reads on signal, sage and butter alike.
 - The indicator moves edge by edge. On a tap or an external change of `selection`, the edge facing the new segment leads on a quick spring and lands crisply while the far edge follows on a slightly slower one, so the indicator reaches across (about one and a third segments wide on a move to the neighbour) and gathers in to one segment with a little liquid give: the far edge passes its mark by about 3% of its travel and settles back. The leading edge never overshoots, so the indicator never pokes past the track at either end. Longer jumps stretch further (about two segments wide on a jump of three) and still land in under 0.4s.
 - A touch that lands on the indicator grabs it: it lifts (scale 1.04, deeper shadow) on a spring with no bounce and follows the finger directly, with no catch-up. Its leading edge reaches a little ahead with speed and relaxes when the finger rests. A touch anywhere else is a plain tap on that segment.
@@ -1962,6 +1967,7 @@ Colors for `DatePill`. `.standard` is the house palette.
 
 ### Notes
 
+- It has sound built in: a ratchet as the month opens and closes, and a tick for each day picked or month turned. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage("SwiftPiecesSoundsOff")`.
 - Tap the pill and a month grows out of it, born the pill's own size and drawn down into place, joined beneath it by a short neck of liquid glass. Choosing a day closes it, and it drains back into the pill.
 - The chosen day is one red circle that flows from cell to cell on a snap spring. Today's number is red, and days outside `range` are dimmed and can't be picked.
 - Picking a day keeps the time of day already in `selection`, so it works for check-ins as well as for dates with a time.
@@ -2163,6 +2169,7 @@ Colors for `GuestsPill`. `.standard` is the house palette.
 
 ### Notes
 
+- It has sound built in: a ratchet as the panel opens and closes, and a tick for each count that climbs with the party. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage("SwiftPiecesSoundsOff")`.
 - Tap the pill and a panel of steppers grows out of it, joined beneath it by a short neck of liquid glass: adults, children and, when you pass `pets`, pets.
 - Each tap flashes its button red, rolls the count and plays a soft haptic. A count at its limit dims its button. Adults and children together never pass `maximum`, and there is always at least one adult.
 - The pill reads the party in words, "3 guests, 1 pet" by default, and resizes to fit once the panel has drained back. Pass `summary` for your own wording.
@@ -2308,6 +2315,7 @@ Colors for `ReminderPill`. `.standard` is the house palette.
 
 ### Notes
 
+- It has sound built in: a ratchet as the panel opens and closes, and a tick for each time picked. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage("SwiftPiecesSoundsOff")`.
 - Tap Remind me and the times people actually pick grow out of the pill, joined beneath it by a short neck of liquid glass: later today, tomorrow morning, this weekend and next week, each with its time.
 - A red row flows to your tap, the panel drains back in, and the pill reads the time you chose, such as "Tomorrow, 9 AM", beside a bell that turns red.
 - The default times are worked out from now each time the panel opens. Pass `options` for your own, such as snooze lengths.

@@ -4956,6 +4956,9 @@ private struct UndoPillScene: View {
                 try? await Task.sleep(for: .seconds(1.8))
             }
         }
+    }
+}
+
 /// A comment box with teammates to tag: type @ to open the list.
 private struct MentionFieldScene: View {
     @State private var draft = ""
