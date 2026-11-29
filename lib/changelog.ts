@@ -7,6 +7,20 @@ import type { ChangelogEntry } from "@/components/changelog/changelog-grid";
  */
 export const changelog: ChangelogEntry[] = [
   {
+    slug: "pieces-you-can-hear",
+    date: "Nov 30, 2026",
+    title: "Pieces you can hear",
+    summary: "Eight liquid glass pieces now have sound built in: short Detent clicks made in code inside each Swift file, so there are no audio files to add.",
+    points: [
+      "Liquid Switch, Glass Segments, Glass Action Menu, Glass Quick Add, Glass Mode Bar, Date Pill, Guests Pill and Reminder Pill click as they open and close, tick as their values step, and chime when an action lands. Each sound plays beside the haptic the piece already fires.",
+      "The sounds are rendered from code the first time they play, so nothing is sampled or licensed and nothing extra goes in your app bundle. They go quiet with the ringer switch and play under music.",
+      "Turn one piece's sounds off with its style's `sounds: false`, or every piece's at once with `@AppStorage(\"SwiftPiecesSoundsOff\")` behind a settings toggle.",
+      "The home page has a new section where a big Liquid Switch turns sound on, so you can hear each piece in its live preview.",
+    ],
+    visual: "slider",
+    tint: "pink",
+  },
+  {
     slug: "glass-pills-and-aura",
     date: "Nov 24, 2026",
     title: "Seven new pieces: glass pills, the house aura and more",

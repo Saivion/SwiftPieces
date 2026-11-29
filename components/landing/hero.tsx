@@ -4,7 +4,7 @@ import { NewBadge } from "@/components/ui/new-badge";
 import { Reveal } from "@/components/effects/reveal";
 import { HeroTile } from "@/components/landing/tiles";
 import { display } from "@/components/landing/type";
-import { HeroSmear } from "@/components/visual/hero-smear";
+import { HeroLines } from "@/components/visual/hero-lines";
 import { pro } from "@/lib/site";
 import { cn } from "@/lib/cn";
 
@@ -32,13 +32,12 @@ function Actions({ className }: { className?: string }) {
 export function Hero() {
   return (
     <section className="relative overflow-x-clip">
-      {/* The smear runs from the top of the page down behind the wall, so it never stops at an edge: the shader
-          fades it in under the bar and out over a long run above the section's foot (a CSS mask cut it short in
-          some browsers), and the wall stands in front of it. */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -top-[calc(var(--nav-h)+var(--promo-h))]">
-        <HeroSmear centre={[0.5, 1]} scale={0.82} veil={{ x: 0.28, y: 0.27, rx: 0.26, ry: 0.16 }} fade={[360, 0]} className="absolute inset-0 block h-full w-full" />
-      </div>
       <div className="relative pt-14 pb-24 sm:pt-20 sm:pb-28">
+        {/* The ribbon of hairlines, the same dense silk as Pro's hero, running behind the claim above the wall.
+            It fades out at its own foot (drawn into the canvas), so it never stops at an edge. */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -top-[calc(var(--nav-h)+var(--promo-h))]">
+          <div className="absolute inset-x-0 bottom-0 top-[calc(var(--nav-h)+var(--promo-h))]"><HeroLines className="absolute inset-x-0 top-0 h-[calc(100%+160px)] w-full" /></div>
+        </div>
         <Container className="relative z-10">
           <Reveal priority><Announcement /></Reveal>
           <Reveal priority delay={0.1}>

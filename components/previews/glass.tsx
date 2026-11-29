@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { blocks, font, ground, ink, signal } from "./palette";
 import { pressScale, reduced, roles, rubberBand, t as tr, tiers, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, budStyle, liquid } from "./piece-liquid";
+import { usePieceSound, type Cue } from "./piece-sound";
 
 /* Glass: GlassSurface, GlassActionMenu, GlassSegments. Each preview shows the component and nothing
    else, sized in container units so it scales from the grid card to the docs header. The stage is
@@ -176,6 +177,7 @@ const MENU_W = 320, MENU_H = 280;
  * one melts in last as the trigger's close mark blurs into a check. Reduce Motion fades everything at its place.
  */
 export function GlassActionMenuPreview() {
+  const play = usePieceSound();
   const [pressed, setPressed] = useState(false), [open, setOpen] = useState(false);
   const [out, setOut] = useState(false), [named, setNamed] = useState(false);
   const [hover, setHover] = useState(-1), [fired, setFired] = useState(-1), [check, setCheck] = useState(false);
@@ -183,15 +185,15 @@ export function GlassActionMenuPreview() {
     // Reduce Motion skips the waits between the stages, as the Swift piece does: everything fades at once.
     const r = reduced();
     const steps: [number, () => void][] = [
-      [900, () => setPressed(true)],
+      [900, () => { play("tap"); setPressed(true); }],
       // The hold opens the menu under the same touch: the scrim and the actions, then the names a beat later.
-      [1250, () => { setOpen(true); setOut(true); }],
+      [1250, () => { play("open"); setOpen(true); setOut(true); }],
       [r ? 1250 : 1410, () => setNamed(true)],
-      [2400, () => setHover(2)], [2850, () => setHover(1)],
+      [2400, () => { play("tick", 4); setHover(2); }], [2850, () => { play("tick", 3); setHover(1); }],
       // Release on Voice memo fires it: the trigger lets go and the action swells until it is home.
-      [3300, () => { setPressed(false); setFired(1); }],
+      [3300, () => { play("success"); setPressed(false); setFired(1); }],
       // The action runs 140ms later, as the menu starts to close: the names melt in first.
-      [3440, () => { setOpen(false); setNamed(false); }],
+      [3440, () => { play("close"); setOpen(false); setNamed(false); }],
       [r ? 3440 : 3530, () => setOut(false)],
       // The chosen action sets off last, 80ms after the first, and is under the trigger about 220ms later.
       [r ? 3440 : 3830, () => setCheck(true)],
@@ -344,6 +346,7 @@ const indicatorBox: CSSProperties = {
  */
 export function GlassSegmentsPreview() {
   const control = useRef<HTMLDivElement>(null);
+  const play = usePieceSound();
   useEffect(() => {
     const still = reduced();
     const lead = still ? STILL : tiers.tight, trail = still ? STILL : tiers.responsive;
@@ -373,16 +376,18 @@ export function GlassSegmentsPreview() {
 
     const fire = (s0: number, s1: number) => {
       const inside = (at: number) => at > s0 && at <= s1;
-      for (const tap of TAPS) if (inside(tap.at)) handOff(tap.index);
+      for (const tap of TAPS) if (inside(tap.at)) { play("tick", tap.index); handOff(tap.index); }
       for (const drag of DRAGS) {
         if (inside(drag.grab)) {
           held = drag; finger = drag.from; reachAhead = 0; rest = 0;
+          play("tap");
           // The indicator stops where it is and follows the finger directly; the lift comes in with no bounce.
           lo.v = up.v = 0;
           launch(lift, 1, roles.press);
         }
         if (inside(drag.release) && held === drag) {
           held = null;
+          play("tick", drag.land);
           // Fold any reach still relaxing into the edges, so they leave from exactly where they are.
           lo.x += exLo.x; up.x += exUp.x; exLo.x = exUp.x = exLo.v = exUp.v = 0;
           const q = (drag.release - drag.move[0]) / (drag.move[1] - drag.move[0]);
@@ -521,6 +526,7 @@ function MbPanel({ mode }: { mode: MbMode }) {
 }
 
 export function GlassModeBarPreview() {
+  const play = usePieceSound();
   // State above the group (it draws its children twice). `shown` trails the anchor going home, as in Swift, so the
   // panel stays until the anchor is inside the capsule.
   const [{ shown, out }, setView] = useState<{ shown: MbMode | null; out: boolean }>({ shown: null, out: false });
@@ -538,7 +544,11 @@ export function GlassModeBarPreview() {
       const closing = q - MB_REST - MB_HOLD;
       const next = q < MB_REST ? { shown: null, out: false } : closing < 0 ? { shown: mode, out: true } : { shown: closing < MB_ICONS_BACK ? mode : null, out: false };
       const key = `${next.shown}|${next.out}`;
-      if (key !== last) { last = key; setView(next); }
+      if (key !== last) {
+        // The anchor budding out opens a mode; the panel going home closes it.
+        if (last) play(next.out ? "open" : "close");
+        last = key; setView(next);
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -605,7 +615,16 @@ function QaDisc({ d, tint, size }: { d: string; tint: string; size: number }) {
   );
 }
 
+/** Quick Add's sounds, from what changed since the last frame: as GlassQuickAdd.swift plays them. */
+function quickAddSound(play: (cue: Cue, step?: number) => void, last: string, stage: QaStage, typed: string, beat: string) {
+  const [lastStage, lastTyped, , lastBeat] = last.split("|");
+  if (lastStage !== stage) play(stage === "closed" ? "close" : lastStage === "closed" ? "open" : "tap");
+  else if (lastBeat !== beat && beat === "saved") play("success");
+  else if (typed.length > lastTyped.length) play("tick", typed.length);
+}
+
 export function GlassQuickAddPreview() {
+  const play = usePieceSound();
   // State above the group, set only when what shows changes.
   const [{ stage, typed, saveOut, beat }, setView] = useState<{ stage: QaStage; typed: string; saveOut: boolean; beat: "idle" | "saving" | "saved" }>({ stage: "closed", typed: "", saveOut: false, beat: "idle" });
   useEffect(() => {
@@ -620,7 +639,7 @@ export function GlassQuickAddPreview() {
       const saveOut = typed.length > 0 && t < QA_SAVE;
       const beat = t >= QA_SAVED && t < QA_FOLD ? "saved" : t >= QA_TAP && t < QA_FOLD ? "saving" : "idle";
       const key = `${stage}|${typed}|${saveOut}|${beat}`;
-      if (key !== last) { last = key; setView({ stage, typed, saveOut, beat }); }
+      if (key !== last) { if (last) quickAddSound(play, last, stage, typed, beat); last = key; setView({ stage, typed, saveOut, beat }); }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);

@@ -1,5 +1,6 @@
 ## Notes
 
+- It has sound built in: a click as it turns on and a softer one as it turns off. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage("SwiftPiecesSoundsOff")`.
 - Use it like `Toggle`. With a title, the whole row toggles on tap, the way a settings row does. Without one, give the switch an `accessibilityLabel`.
 - The thumb has two edges, each on its own spring. The edge facing the move leads on a tight spring and the far edge follows on a looser one, so the thumb stretches across the track and gathers in. The red fill floods out of the thumb as it crosses, so the on state never just appears.
 - Under a finger the thumb swells toward the middle. A drag follows the finger with a soft edge at either end and flips at the midpoint, and the release carries the finger's speed into the landing. A touch the system takes over, such as a scroll, puts the thumb back.

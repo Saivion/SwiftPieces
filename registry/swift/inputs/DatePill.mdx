@@ -1,5 +1,6 @@
 ## Notes
 
+- It has sound built in: a ratchet as the month opens and closes, and a tick for each day picked or month turned. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage("SwiftPiecesSoundsOff")`.
 - Tap the pill and a month grows out of it, born the pill's own size and drawn down into place, joined beneath it by a short neck of liquid glass. Choosing a day closes it, and it drains back into the pill.
 - The chosen day is one red circle that flows from cell to cell on a snap spring. Today's number is red, and days outside `range` are dimmed and can't be picked.
 - Picking a day keeps the time of day already in `selection`, so it works for check-ins as well as for dates with a time.

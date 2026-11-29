@@ -16,6 +16,7 @@ import { proCatalog, proGames } from "@/lib/pro-catalog";
 import proCards from "@/lib/pro-cards.json";
 import { pro } from "@/lib/site";
 import { cn } from "@/lib/cn";
+import { SoundSection, type SoundPiece } from "@/components/landing/sound-section";
 
 /*
  * The landing page as tiles, the same unit as Pro's screens bento: a tray one step off the ground
@@ -215,6 +216,31 @@ export function Ways() {
             </Reveal>
           ))}
         </div>
+      </section>
+    </Container>
+  );
+}
+
+/* ---------- Pieces you can hear ---------- */
+
+/** The liquid glass pieces with sound built in, in the order they take turns being heard. */
+const SOUND = ["GlassActionMenu", "LiquidSwitch", "GlassSegments", "DatePill", "GlassQuickAdd", "GuestsPill", "GlassModeBar", "ReminderPill"];
+
+/** "Pieces you can hear": the sound section, with a big Liquid Switch as its mute button. */
+export function SoundTile() {
+  const pieces: SoundPiece[] = SOUND.flatMap((name) => {
+    const item = getRegistryItem(name);
+    if (!item) return [];
+    const still = (t: string) => `/previews/${item.category}/${item.slug}/${item.slug}-${t}.webp`;
+    return [{ name: item.name, title: item.title, href: piecePath(item), still: { light: still("light"), dark: still("dark") } }];
+  });
+  return (
+    <Container className={gap}>
+      <section aria-labelledby="sound">
+        <Head id="sound" title="Pieces you can hear." rest="Liquid glass pieces click, tick and open with sound built into the Swift file. No audio files to add." />
+        <Reveal>
+          <SoundSection pieces={pieces} />
+        </Reveal>
       </section>
     </Container>
   );

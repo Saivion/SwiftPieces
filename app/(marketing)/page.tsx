@@ -1,5 +1,5 @@
 import { Hero } from "@/components/landing/hero";
-import { AppIconTile, Bento, CloseTile, MoreTiles, Ways } from "@/components/landing/tiles";
+import { AppIconTile, Bento, CloseTile, MoreTiles, SoundTile, Ways } from "@/components/landing/tiles";
 import { SponsorStrip } from "@/components/sections/sponsors";
 import { getSponsorsFrom } from "@/lib/sponsors";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -81,6 +81,7 @@ export default async function HomePage() {
       <Hero />
       <SponsorStrip sponsors={gold} />
       <Ways />
+      <SoundTile />
       <Bento />
       <MoreTiles />
       <AppIconTile />

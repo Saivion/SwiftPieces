@@ -4,6 +4,7 @@ import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { blocks, font, ground, ink, signal } from "./palette";
 import { curve, shake, t, tiers, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
+import { usePieceSound } from "./piece-sound";
 
 /*
  * The 2026-10-27 pickers and controls: Liquid Switch, Page Dots, Choice Group, Swatch Picker, Time Slot Picker,
@@ -80,24 +81,25 @@ const SWITCH_STEPS = [
   { ms: 900, on: [true, false, false] },
 ] as const;
 
-function Switch({ on }: { on: boolean }) {
+/** The Liquid Switch track and thumb. `unit` sizes it: one iOS point, as a CSS length (the stage's `cqw` by default). */
+export function Switch({ on, unit = u }: { on: boolean; unit?: (pt: number) => string }) {
   const was = usePrevious(on);
   const forward = on && !was ? true : !on && was ? false : on;
   const travel = SW_W - SW_IN * 2 - SW_THUMB;
   return (
-    <div className="relative" style={{ width: u(SW_W), height: u(SW_H) }}>
-      <LiquidGroup unit={u(1)} lift={false} style={FILL}>
+    <div className="relative" style={{ width: unit(SW_W), height: unit(SW_H) }}>
+      <LiquidGroup unit={unit(1)} lift={false} style={FILL}>
         <Liquid style={{ position: "absolute", inset: 0 }} />
       </LiquidGroup>
       {/* The fill floods out of the thumb as it crosses. */}
       <span className="absolute" style={{
         top: 0, bottom: 0, left: 0, borderRadius: 9999, background: signal.fill,
-        right: u(on ? 0 : SW_W - SW_H), opacity: on ? 1 : 0,
+        right: unit(on ? 0 : SW_W - SW_H), opacity: on ? 1 : 0,
         transition: [t("right", forward ? LEAD : TRAIL), t("opacity", "value")].join(", "),
       }} />
       <span className="absolute" style={{
-        top: u(SW_IN), bottom: u(SW_IN), borderRadius: 9999, background: "#fff",
-        left: u(SW_IN + (on ? travel : 0)), right: u(SW_IN + (on ? 0 : travel)),
+        top: unit(SW_IN), bottom: unit(SW_IN), borderRadius: 9999, background: "#fff",
+        left: unit(SW_IN + (on ? travel : 0)), right: unit(SW_IN + (on ? 0 : travel)),
         boxShadow: "0 1px 3px rgba(0,0,0,.25)", transition: edges("left", "right", forward),
       }} />
     </div>
@@ -106,6 +108,14 @@ function Switch({ on }: { on: boolean }) {
 
 export function LiquidSwitchPreview() {
   const { step } = useLoop(SWITCH_STEPS);
+  const play = usePieceSound();
+  const shown = useRef(step);
+  useEffect(() => {
+    // A flip plays its click, as LiquidSwitch.swift does beside its haptic.
+    const flipped = step.on.findIndex((on, i) => on !== shown.current.on[i]);
+    if (flipped >= 0) play(step.on[flipped] ? "on" : "off");
+    shown.current = step;
+  }, [step, play]);
   return (
     <Stage scale={1.45}>
       <div className="flex flex-col" style={{ width: u(240), gap: u(18), fontSize: u(17) }}>
