@@ -5,6 +5,7 @@
   "pages": [
     "depth-carousel",
     "drag-select-grid",
+    "filter-reflow",
     "follow-scroll",
     "paged-list",
     "pull-to-search",
