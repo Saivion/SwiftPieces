@@ -4,7 +4,7 @@
 // category: lists
 // minIOSVersion: "17.0"
 // version: "1.0.0"
-// added: "2026-12-16"
+// added: "2026-12-02"
 // tags: [sort, order, list, reorder, segmented, picker, animation, glass]
 
 import SwiftUI
