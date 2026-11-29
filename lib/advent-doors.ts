@@ -181,8 +181,9 @@ export const DOORS: Door[] = [
     day: 20,
     kind: "free",
     site: "free",
-    title: "Aura style",
-    line: "The house aura on any control.",
+    title: "Undo Pill",
+    line: "Delete a row and a pill offers it back, one modifier on any List.",
+    href: "/docs/components/lists/undo-pill",
   },
   {
     day: 21,
