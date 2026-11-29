@@ -535,6 +535,14 @@
   "width": 1200,
   "height": 900
  },
+ "Regroup": {
+  "light": "/previews/lists/regroup/regroup-light.webp",
+  "dark": "/previews/lists/regroup/regroup-dark.webp",
+  "thumb": "/previews/lists/regroup/regroup-thumb.webp",
+  "og": "/previews/lists/regroup/regroup-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "RelativeTime": {
   "light": "/previews/text/relative-time/relative-time-light.webp",
   "dark": "/previews/text/relative-time/relative-time-dark.webp",

@@ -120,6 +120,7 @@ const map: Record<string, ComponentType> = {
   DoneSinks: dynamic(() => import("./done-sinks").then((m) => m.DoneSinksPreview)),
   InlineAdd: dynamic(() => import("./inline-add").then((m) => m.InlineAddPreview)),
   SectionFold: dynamic(() => import("./section-fold").then((m) => m.SectionFoldPreview)),
+  Regroup: dynamic(() => import("./regroup").then((m) => m.RegroupPreview)),
   MentionField: dynamic(() => import("./advent-a3").then((m) => m.MentionFieldPreview)),
   RescheduleDrag: dynamic(() => import("./advent-a3").then((m) => m.RescheduleDragPreview)),
   FaceIDButton: dynamic(() => import("./advent-a3").then((m) => m.FaceIDButtonPreview)),

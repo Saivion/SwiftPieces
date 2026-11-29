@@ -2741,6 +2741,25 @@ Text and colors of a `PullToSearch`. `.standard` is the house palette.
 - VoiceOver users get a Search action on the list, because a pull is hard to discover without sight.
 - Under Reduce Motion the drop grows without stretching, and the field opens on a short ease.
 
+## Regroup (`Regroup`)
+
+URL: https://swiftpieces.com/docs/components/lists/regroup
+Category: Lists. iOS 17.0+. Liquid Glass on iOS 26 with a Material fallback.
+Files: Regroup.swift
+Install: npx swiftpieces add Regroup
+
+Switchable grouping for the list you already have. Pick By date or By project in a liquid glass segmented control and every row travels to its new section, a beat after the one above, while the section titles rename themselves in place. People can follow each item from one grouping to the next instead of watching the list reload. It takes the place of your ForEach, with your own rows inside.
+
+Colors and motion of a `RegroupPicker` and a `Regroup` list. `.standard` is the house palette.
+
+### Notes
+
+- `Regroup(items, by: grouping) { item, grouping in ... } row: { item in ... }` goes where your `ForEach` was, inside a `VStack` or `LazyVStack`. The first closure returns the title of the section an item belongs to under a grouping, such as its day or its project.
+- `RegroupPicker(selection:options:label:)` is a liquid glass segmented control for the grouping. Its red pill flows to the option you tap, with a selection haptic. Any other control that changes the grouping works too.
+- When the grouping changes, every row travels to its place in its new section, a beat after the row above it, and the section titles rename themselves where they stand, so people can follow each item instead of watching the list reload.
+- Sections appear in the order their first item does in your data, and rows keep your order inside each section. Sort your data first to order them another way.
+- Your rows need stable ids, so SwiftUI knows which row went where. Under Reduce Motion the rows ease into place together and the titles cross-fade.
+
 ## Reorder List (`ReorderList`)
 
 URL: https://swiftpieces.com/docs/components/lists/reorder-list

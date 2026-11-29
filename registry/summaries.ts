@@ -104,6 +104,7 @@ export const summaries: Record<string, string> = {
   DoneSinks: "Check a row off: it fills red, strikes through, then sinks below a Done line while the rest move up.",
   InlineAdd: "A New row at the end of your list that turns into a field in place; return adds the row and keeps typing.",
   SectionFold: "Tap a section title and its rows fold into a stack of cards with a count; tap again to deal them back out.",
+  Regroup: "Switch how a list is grouped and every row travels to its new section while the titles rename in place.",
   SwipeActionRow: "Any row in a glass card whose swipe actions bud out as tinted bubbles, with a full swipe that commits and one row open at a time.",
   TaskRow: "A task card whose glass check pops as it completes, with a priority chip, swipes to complete, snooze or delete, and drag to reorder.",
 
