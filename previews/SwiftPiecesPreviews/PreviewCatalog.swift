@@ -41,6 +41,7 @@ enum PreviewCatalog {
         "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill", "FilterReflow",
         "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill", "PinToTop",
         "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill", "DoneSinks",
+        "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill", "InlineAdd",
         "MentionField", "RescheduleDrag", "FaceIDButton",
     ]
 
@@ -287,6 +288,8 @@ enum PreviewCatalog {
             PinToTopScene()
         case "DoneSinks":
             DoneSinksScene()
+        case "InlineAdd":
+            InlineAddScene()
         case "MentionField":
             MentionFieldScene()
         case "RescheduleDrag":
@@ -5056,6 +5059,33 @@ private struct DoneSinksScene: View {
         .padding(.top, 42)
         .padding(.top, 40)
         .padding(.top, 46)
+private struct InlineAddSceneItem: Identifiable {
+    var id: String { title }
+    var title: String
+}
+
+/// A shopping list with the New row at its foot. The scene adds Basil plant, then takes it away, on a loop.
+private struct InlineAddScene: View {
+    @State private var items = ["Oat milk", "Lemons", "Coffee beans"].map { InlineAddSceneItem(title: $0) }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            ForEach(items) { item in
+                HStack(spacing: 12) {
+                    Circle().strokeBorder(.tertiary, lineWidth: 2).frame(width: 24, height: 24).padding(2)
+                    Text(item.title)
+                    Spacer(minLength: 0)
+                }
+                .padding(12)
+                .background(.background, in: .rect(cornerRadius: 16, style: .continuous))
+                .transition(.scale(scale: 0.96, anchor: .bottom).combined(with: .opacity))
+            }
+            InlineAddRow("New item") { title in
+                items.append(InlineAddSceneItem(title: title))
+            }
+        }
+        .frame(width: 400)
+        .padding(.top, 70)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(pickerSceneColor(light: 0xF3F2EE, dark: 0x121212))
         .fontWeight(.semibold)
@@ -5083,6 +5113,10 @@ private struct DoneSinksScene: View {
                 withAnimation(.spring(duration: 0.55, bounce: 0.14)) {
                     for index in tasks.indices { tasks[index].isDone = false }
                 }
+                try? await Task.sleep(for: .seconds(1.6))
+                withAnimation(.spring(duration: 0.4, bounce: 0.2)) { items.append(InlineAddSceneItem(title: "Basil plant")) }
+                try? await Task.sleep(for: .seconds(2.2))
+                withAnimation(.spring(duration: 0.3, bounce: 0.08)) { items.removeAll { $0.title == "Basil plant" } }
             }
         }
     }

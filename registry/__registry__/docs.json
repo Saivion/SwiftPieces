@@ -11208,6 +11208,54 @@
     }
   },
   {
+    "url": "/docs/components/lists/inline-add",
+    "title": "Inline Add",
+    "description": "A New row at the end of your list that turns into a field in place; return adds the row and keeps typing.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Lists"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Colors and shape of an `InlineAddRow`. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "`InlineAddRow(\"New item\") { title in ... }` goes right after your `ForEach`, inside the same `VStack`, `LazyVStack` or `List`. The closure gets the typed text, trimmed and never empty, and runs inside the piece's animation, so give your rows a transition and the new one grows in."
+        },
+        {
+          "heading": "notes",
+          "content": "Tap the row and it turns into a text field in place, keyboard up, with the red plus turning grey. Return adds the item: your new row settles in above, and the field slides down beneath it, empty and still focused for the next one, with a light haptic."
+        },
+        {
+          "heading": "notes",
+          "content": "Return on an empty field, or tapping away from one, puts the row back to sleep. Text you've typed stays until you add it."
+        },
+        {
+          "heading": "notes",
+          "content": "The row is drawn on liquid glass on iOS 26 and a frosted material before that. Set `cornerRadius` in the style to match your rows."
+        },
+        {
+          "heading": "notes",
+          "content": "VoiceOver reads the idle row as a button with its prompt. Under Reduce Motion the field and the prompt cross-fade."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
     "url": "/docs/components/lists/paged-list",
     "title": "Paged List",
     "description": "An infinite-scroll list that prefetches and drops duplicate and stale pages, with a glass footer for loading, retry and the end.",

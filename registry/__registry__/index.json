@@ -2950,6 +2950,49 @@
   },
   {
     "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "InlineAdd",
+    "slug": "inline-add",
+    "type": "registry:component",
+    "title": "Inline Add",
+    "description": "A New row for the end of the list you already have. Tap it and it turns into a text field right where it sits, keyboard up. Type, press return, and your new row settles in above it while the field slides down, empty and still focused, ready for the next one. Return on an empty field puts it away. For to-dos, shopping lists, notes and forms.",
+    "category": "lists",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "add",
+      "new",
+      "create",
+      "list",
+      "text field",
+      "inline",
+      "keyboard",
+      "glass"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/lists/InlineAdd.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Lists/InlineAdd.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/lists/inline-add",
+    "added": "2026-12-26",
+    "isNew": true,
+    "liquidGlass": true,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
     "name": "PagedList",
     "slug": "paged-list",
     "type": "registry:component",

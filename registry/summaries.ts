@@ -102,6 +102,7 @@ export const summaries: Record<string, string> = {
   FilterReflow: "Live search for your list: rows that stop matching fold away, the rest slide up into place, and matching letters turn red.",
   PinToTop: "Long-press a row to pin it: it lifts, flies to a Pinned section at the top, and the rest close the gap.",
   DoneSinks: "Check a row off: it fills red, strikes through, then sinks below a Done line while the rest move up.",
+  InlineAdd: "A New row at the end of your list that turns into a field in place; return adds the row and keeps typing.",
   SwipeActionRow: "Any row in a glass card whose swipe actions bud out as tinted bubbles, with a full swipe that commits and one row open at a time.",
   TaskRow: "A task card whose glass check pops as it completes, with a priority chip, swipes to complete, snooze or delete, and drag to reorder.",
 
