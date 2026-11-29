@@ -127,10 +127,11 @@ export const DOORS: Door[] = [
   },
   {
     day: 13,
-    kind: "skill",
+    kind: "pro",
     site: "pro",
-    title: "Seasonal Update",
-    line: "An agent skill that dresses your app for the season.",
+    title: "Airmail style",
+    line: "Envelope paper, perforated stamps and the par avion stripe, a new Pro style.",
+    href: "/docs/build-kit/styles/airmail",
   },
   {
     day: 14,
