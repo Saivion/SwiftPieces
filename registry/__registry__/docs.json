@@ -5148,6 +5148,58 @@
     }
   },
   {
+    "url": "/docs/components/controls/face-id-button",
+    "title": "Face ID Button",
+    "description": "A sign-in button that scans its Face ID frame while the system checks, then closes the corners into a red check.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Controls"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Labels and colors of a `FaceIDButton`. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "`FaceIDButton(_:reason:completion:)` runs `LAContext.evaluatePolicy(.deviceOwnerAuthentication)`: Face ID or Touch ID, falling back to the device passcode. Add `NSFaceIDUsageDescription` to your Info.plist."
+        },
+        {
+          "heading": "notes",
+          "content": "Tap it and the label morphs to \"Checking\" while a red line scans the Face ID frame on the button. The scan shows for at least 0.6 seconds, so a fast answer still reads."
+        },
+        {
+          "heading": "notes",
+          "content": "When the check passes, the face fades, the frame's corners close in and a red check draws itself as the label morphs to \"You're in\", with a success haptic. The button then stays in that state; give it a new `.id` to reset it."
+        },
+        {
+          "heading": "notes",
+          "content": "A failure or a cancel shakes the button, plays an error haptic and morphs the label to \"Try again\". Tap again to retry."
+        },
+        {
+          "heading": "notes",
+          "content": "Pass `authenticate` to replace the system check, for previews, UI tests or your own sign-in. Return whether it passed."
+        },
+        {
+          "heading": "notes",
+          "content": "Change the labels and colors through `style`. Under Reduce Motion there is no scan sweep and no shake."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
     "url": "/docs/components/controls/fan-stack",
     "title": "Fan Stack",
     "description": "Overlapping avatars in glass bubbles that fan apart on tap and scrub under the finger, a name tag budding out of the one you hold.",
@@ -5637,6 +5689,58 @@
         {
           "heading": "notes",
           "content": "Under Reduce Motion the light holds still and still follows the thumb, and there is no ring. Under Reduce Transparency the aura becomes a plain red edge."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
+    "url": "/docs/components/controls/split-button",
+    "title": "Split Button",
+    "description": "A glass Pause button that splits into Resume and a red Finish while paused, joined by a neck until they part.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Controls"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Labels, glyphs and colors of a `SplitButton`. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "`SplitButton(isPaused:onFinish:)` is one liquid glass Pause button for a run, a recording or a timer. Tap it and it splits in two. The glass slides left and becomes Resume, and a red Finish buds off its right side, held by a neck of glass until the two part."
+        },
+        {
+          "heading": "notes",
+          "content": "Tap Resume and Finish melts back into it at the centre, leaving one Pause button. The label changes letter by letter, and the glyph swaps with a symbol transition."
+        },
+        {
+          "heading": "notes",
+          "content": "`isPaused` is a binding, so your own code (a lock-screen control, a timer running out) can pause or resume it, and the button follows."
+        },
+        {
+          "heading": "notes",
+          "content": "Finish calls `onFinish` and leaves the button paused. End the session there and replace the button however suits your screen."
+        },
+        {
+          "heading": "notes",
+          "content": "On iOS 26 the two buttons are Liquid Glass in one container, so they merge as they split. Before that they are frosted Material, and under Reduce Transparency they are solid."
+        },
+        {
+          "heading": "notes",
+          "content": "Under Reduce Motion Finish fades in place instead of budding."
         }
       ],
       "headings": [
@@ -9452,6 +9556,58 @@
     }
   },
   {
+    "url": "/docs/components/inputs/mention-field",
+    "title": "Mention Field",
+    "description": "Type @ and a glass list of people grows from the field; a pick lands as a red mention that deletes as a whole.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Inputs"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Someone a `MentionField` can tag. `id` keeps two people with one name apart."
+        },
+        {
+          "heading": "notes",
+          "content": "`MentionField(text:mentions:people:)` is a multi-line message field. Type @ at the start of the text or after a space, and a glass list of people grows up out of the field from its leading corner. It filters with each letter, matching the start of any word of a name."
+        },
+        {
+          "heading": "notes",
+          "content": "Tap a person and the @ and what you typed become `@Name `, tinted in the accent. The person is added to `mentions`, in the order they were picked."
+        },
+        {
+          "heading": "notes",
+          "content": "Backspace into a mention and the whole name goes at once. The person leaves `mentions` when their last mention leaves the text, so the array is always the people you'll notify."
+        },
+        {
+          "heading": "notes",
+          "content": "`text` stays plain text, ready to send or store. Use `mentions` for the ids, rather than parsing names back out of the text."
+        },
+        {
+          "heading": "notes",
+          "content": "`style.limit` caps how many people the list shows at once (four by default). The best match is first and highlighted."
+        },
+        {
+          "heading": "notes",
+          "content": "VoiceOver reads each person as \"Mention\" and their name. Under Reduce Motion the list fades instead of growing."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
     "url": "/docs/components/inputs/range-slider",
     "title": "Range Slider",
     "description": "A dual-thumb slider: glass bubble thumbs joined by a tinted span, readout chips that merge as they meet, and steps that tick.",
@@ -11152,6 +11308,58 @@
     }
   },
   {
+    "url": "/docs/components/lists/pull-to-search",
+    "title": "Pull to Search",
+    "description": "Pull a list down and a glass drop forms at its edge, stretches with you and becomes the search field on release.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Lists"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Text and colors of a `PullToSearch`. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "`PullToSearch(text:content:)` wraps a list's rows in a scroll view with a search field hidden above them. Pull the list down and a drop of liquid glass forms at its top edge. The drop swells and stretches with the pull, and a light haptic ticks when it passes `threshold` (72 points by default)."
+        },
+        {
+          "heading": "notes",
+          "content": "Let go past the line and the drop becomes the search field, with the keyboard up. The rows move down to make room for it."
+        },
+        {
+          "heading": "notes",
+          "content": "Filter your rows with `text`. Cancel clears it, puts the keyboard away and drains the field back into the edge."
+        },
+        {
+          "heading": "notes",
+          "content": "Pass `isSearching` to open or close search from your own code, such as a toolbar magnifier or a keyboard shortcut."
+        },
+        {
+          "heading": "notes",
+          "content": "VoiceOver users get a Search action on the list, because a pull is hard to discover without sight."
+        },
+        {
+          "heading": "notes",
+          "content": "Under Reduce Motion the drop grows without stretching, and the field opens on a short ease."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
     "url": "/docs/components/lists/reorder-list",
     "title": "Reorder List",
     "description": "Glass rows you reorder by holding the grip: the row lifts, its grip turns red and the others part, with a tick at each slot.",
@@ -11189,6 +11397,58 @@
         {
           "heading": "notes",
           "content": "Under Reduce Motion the lift does not scale and the rows settle without overshoot."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
+    "url": "/docs/components/lists/reschedule-drag",
+    "title": "Reschedule Drag",
+    "description": "Hold an event in a day view to lift it, drag it to snap to quarter hours with its new time live, and let go to land.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Lists"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "One event in a `RescheduleDrag` day."
+        },
+        {
+          "heading": "notes",
+          "content": "`RescheduleDrag(events:hours:)` lays out a day as an hour grid, with your events placed by their start and end. Wrap it in a `ScrollView` for a full day."
+        },
+        {
+          "heading": "notes",
+          "content": "Press and hold an event for a moment and it lifts off the grid, turning red with a soft shadow, and a dashed ghost stays where it was."
+        },
+        {
+          "heading": "notes",
+          "content": "Drag up or down and it snaps to `snapMinutes` (15 by default). The new time shows on the event as it goes, and a selection haptic ticks on every step."
+        },
+        {
+          "heading": "notes",
+          "content": "Let go and it lands with a settle and a success haptic. The new `start` and `end` are written into your binding, keeping the event's length, and `onMove` gets the moved event for saving."
+        },
+        {
+          "heading": "notes",
+          "content": "Events can't be dragged past the grid's first or last hour. Set `movable: false` for events people can't move; they still show, without the lift."
+        },
+        {
+          "heading": "notes",
+          "content": "VoiceOver users swipe up or down on an event to move it one snap step at a time. Under Reduce Motion the event lifts without growing and lands without overshoot."
         }
       ],
       "headings": [
@@ -11607,6 +11867,58 @@
         {
           "id": "parameters",
           "content": "Parameters"
+        }
+      ]
+    }
+  },
+  {
+    "url": "/docs/components/lists/undo-pill",
+    "title": "Undo Pill",
+    "description": "Delete a row and it melts into a glass Undo pill with a draining ring; Undo grows it back into the row.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Lists"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Text and colors of an `undoPill`. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "`.undoPill(item:restore:)` goes on the list or stack you already have, and `.undoPillSource(id)` on each row. Remove the item and set `item` in one `withAnimation`, and the deleted row shrinks and melts down into a liquid glass Undo pill at the foot of the list."
+        },
+        {
+          "heading": "notes",
+          "content": "The ring in the pill drains over `duration` (5 seconds by default). When it runs out, the pill melts away, `item` goes back to `nil` and the deletion stands."
+        },
+        {
+          "heading": "notes",
+          "content": "Tap Undo and `restore` runs inside the pill's own animation, so the row grows back out of the pill to where it was, with a light haptic."
+        },
+        {
+          "heading": "notes",
+          "content": "The morph between row and pill uses a matched frame, so it reads best in a `ScrollView` with a `VStack` or `LazyVStack`. Inside a `List`, whose rows live in their own cells, the pill scales up from the foot instead."
+        },
+        {
+          "heading": "notes",
+          "content": "Deleting another row while the pill shows replaces it, and the ring starts again."
+        },
+        {
+          "heading": "notes",
+          "content": "VoiceOver announces the deletion, and the pill is a button labelled with its title. Under Reduce Motion the pill fades in and out, and the ring still drains, because it is a clock."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
         }
       ]
     }
@@ -14856,6 +15168,58 @@
     }
   },
   {
+    "url": "/docs/components/sheets/step-tray",
+    "title": "Step Tray",
+    "description": "One tray for a short flow: each step resizes the same surface on a spring while the red button morphs its label.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Sheets"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Colors and shape of a `StepTray`. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "`StepTray(step:button:action:content:)` shows one step of a short flow in a single tray: an amount, a review, a done state. You own `step`. Change it from the button's action, or from anywhere else, and the tray moves to that step."
+        },
+        {
+          "heading": "notes",
+          "content": "The tray takes on each step's natural height on a spring. The step that is leaving blurs out quickly, and the new step blurs in just after, so you never see two at once."
+        },
+        {
+          "heading": "notes",
+          "content": "The red button stays at the bottom, where the thumb is. Its label is the `button` you pass, and it changes letter by letter: letters the old and new labels share hold still, and the rest blur across."
+        },
+        {
+          "heading": "notes",
+          "content": "Place the tray at the bottom of its space, for example `.frame(maxHeight: .infinity, alignment: .bottom)`, so it grows and shrinks upward."
+        },
+        {
+          "heading": "notes",
+          "content": "Each step change plays a light haptic tick."
+        },
+        {
+          "heading": "notes",
+          "content": "Under Reduce Motion the tray resizes without a spring, and the steps cross-fade."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
     "url": "/docs/components/sheets/toast",
     "title": "Toast",
     "description": "A single liquid glass toast with a tile tinted for its kind, a countdown ring that pauses on touch and an optional Undo.",
@@ -15179,6 +15543,62 @@
         {
           "id": "parameters",
           "content": "Parameters"
+        }
+      ]
+    }
+  },
+  {
+    "url": "/docs/components/text/flip-countdown",
+    "title": "Flip Countdown",
+    "description": "A split-flap countdown to any date: each digit's top flap falls over the hinge with shading, cascading into the next unit.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Text"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Sizes and colors for `FlipCountdown`."
+        },
+        {
+          "heading": "notes",
+          "content": "`FlipCountdown(to:)` counts down to a date with split-flap cards, two digits per unit. It ticks every second from a `TimelineView`, so you give it the date and nothing else. Days grow a third digit past 99."
+        },
+        {
+          "heading": "notes",
+          "content": "Each change is a real flip. The top half of the old digit falls over the hinge, darkening as it turns away from you. The new digit's bottom half then swings down from where it stood out toward you and lands with a small settle. While a flap passes over the card below, it casts a shadow there. A change that arrives mid-flip starts from what is showing."
+        },
+        {
+          "heading": "notes",
+          "content": "When a minute rolls over, the seconds flip first and the minute follows a beat later, so changes ripple from right to left."
+        },
+        {
+          "heading": "notes",
+          "content": "`units` picks the groups, largest first. Time above the largest unit folds into it, so `[.hours, .minutes]` shows 49 hours rather than 2 days and 1 hour."
+        },
+        {
+          "heading": "notes",
+          "content": "At zero it stops on all zeros and calls `onFinish` once."
+        },
+        {
+          "heading": "notes",
+          "content": "VoiceOver reads the time left as one sentence, such as \"2 days, 4 hours, 1 minutes, 8 seconds\", and treats it as frequently updating."
+        },
+        {
+          "heading": "notes",
+          "content": "Under Reduce Motion the digits change in place without flipping."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
         }
       ]
     }

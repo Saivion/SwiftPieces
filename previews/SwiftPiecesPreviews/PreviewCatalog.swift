@@ -36,6 +36,9 @@ enum PreviewCatalog {
         "Snapshot", "MapExpand",
         // pills and aura controls, 2026-11-24
         "DatePill", "GuestsPill", "ReminderPill", "SlideToPay", "SplitStepper",
+        // 2026-12
+        "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill",
+        "MentionField", "RescheduleDrag", "FaceIDButton",
     ]
 
     @MainActor @ViewBuilder
@@ -263,6 +266,22 @@ enum PreviewCatalog {
             SlideToPayScene()
         case "SplitStepper":
             SplitStepperScene()
+        case "FlipCountdown":
+            FlipCountdownScene()
+        case "StepTray":
+            StepTrayScene()
+        case "SplitButton":
+            SplitButtonScene()
+        case "PullToSearch":
+            PullToSearchScene()
+        case "UndoPill":
+            UndoPillScene()
+        case "MentionField":
+            MentionFieldScene()
+        case "RescheduleDrag":
+            RescheduleDragScene()
+        case "FaceIDButton":
+            FaceIDButtonScene()
         default:
             Text("Unknown piece: \(name)")
         }
@@ -4747,5 +4766,190 @@ private struct SplitStepperScene: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(pickerSceneColor(light: 0xF3F2EE, dark: 0x121212))
             .sceneLoop(every: 1.2) { people = people >= 6 ? 2 : people + 1 }
+    }
+}
+
+// MARK: - Flip Countdown
+
+/// Counts down to two days, four hours and a minute from now.
+private struct FlipCountdownScene: View {
+    private let launch = Date.now.addingTimeInterval(2 * 86_400 + 4 * 3_600 + 68)
+
+    var body: some View {
+        FlipCountdown(to: launch)
+            .everydayScene()
+    }
+}
+
+/// Sending money in three steps; tap the button to walk through them.
+private struct StepTrayScene: View {
+    @State private var step = 0
+
+    var body: some View {
+        StepTray(step: step, button: ["Continue", "Send $40", "Done"][step]) {
+            step = (step + 1) % 3
+        } content: { step in
+            switch step {
+            case 0:
+                VStack(spacing: 10) {
+                    Text("Send to Maya").foregroundStyle(.secondary)
+                    Text("$40").font(.system(size: 56, weight: .semibold))
+                }
+                .frame(maxWidth: .infinity)
+            case 1:
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Review").font(.title3)
+                    Text("To Maya Chen · $40.00 · Free · Instantly").font(.subheadline).foregroundStyle(.secondary)
+                }
+            default:
+                VStack(spacing: 8) {
+                    Image(systemName: "checkmark.circle").font(.system(size: 44, weight: .semibold)).foregroundStyle(.red)
+                    Text("Sent").font(.title2)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .frame(maxHeight: .infinity, alignment: .bottom)
+        .padding(.bottom, 24)
+        .everydayScene()
+        .fontWeight(.semibold)
+    }
+}
+
+/// A paused run: tap Pause to split, Resume to melt back.
+private struct SplitButtonScene: View {
+    @State private var paused = false
+
+    var body: some View {
+        SplitButton(isPaused: $paused) {}
+            .everydayScene()
+    }
+}
+
+/// A list to pull down and search.
+private struct PullToSearchScene: View {
+    @State private var query = ""
+    private let names = ["Groceries", "Side projects", "Trip to Lisbon", "Reading list", "Workouts", "Recipes", "Errands"]
+
+    var body: some View {
+        PullToSearch(text: $query, style: .init(prompt: "Search lists")) {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(names.filter { query.isEmpty || $0.localizedCaseInsensitiveContains(query) }, id: \.self) { name in
+                    Text(name)
+                        .padding(.vertical, 14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .overlay(alignment: .bottom) { Divider() }
+                }
+            }
+            .padding(.horizontal, 20)
+        }
+        .background(pickerSceneColor(light: 0xF3F2EE, dark: 0x121212))
+        .fontWeight(.semibold)
+    }
+}
+
+private struct UndoPillSceneFile: Identifiable, Equatable {
+    var id: String { name }
+    var name: String
+    var detail: String
+    var color: Color
+}
+
+/// Deletes Meeting notes into the Undo pill, then taps Undo, on a loop.
+private struct UndoPillScene: View {
+    @State private var files = [
+        UndoPillSceneFile(name: "Flight to Lisbon", detail: "Itinerary · PDF", color: Color(red: 1, green: 0.761, blue: 0.102)),
+        UndoPillSceneFile(name: "Meeting notes", detail: "Edited 2h ago", color: Color(red: 0, green: 0.769, blue: 0.655)),
+        UndoPillSceneFile(name: "Rent receipt", detail: "March · PDF", color: Color(red: 1, green: 0, blue: 0.361)),
+        UndoPillSceneFile(name: "Tax return", detail: "Draft", color: Color(red: 1, green: 0.541, blue: 0.122)),
+    ]
+    @State private var deleted: UndoPillSceneFile?
+
+    var body: some View {
+        VStack(spacing: 10) {
+            ForEach(files) { file in
+                HStack(spacing: 14) {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(file.color).frame(width: 40, height: 40)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(file.name)
+                        Text(file.detail).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(12)
+                .frame(width: 380)
+                .background(.background, in: .rect(cornerRadius: 22, style: .continuous))
+                .undoPillSource(file.id)
+            }
+        }
+        .padding(.top, 70)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .undoPill(item: $deleted, style: .init(duration: 8)) { file in
+            files.insert(file, at: min(1, files.count))
+        }
+        .background(pickerSceneColor(light: 0xF3F2EE, dark: 0x121212))
+        .fontWeight(.semibold)
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1.3))
+                withAnimation(.spring(duration: 0.4, bounce: 0.2)) {
+                    if let index = files.firstIndex(where: { $0.name == "Meeting notes" }) {
+                        deleted = files.remove(at: index)
+                    }
+                }
+                try? await Task.sleep(for: .seconds(2.5))
+                if let file = deleted {
+                    withAnimation(.spring(duration: 0.62, bounce: 0.22)) {
+                        deleted = nil
+                        files.insert(file, at: min(1, files.count))
+                    }
+                }
+                try? await Task.sleep(for: .seconds(1.8))
+            }
+        }
+/// A comment box with teammates to tag: type @ to open the list.
+private struct MentionFieldScene: View {
+    @State private var draft = ""
+    @State private var tagged: [MentionPerson] = []
+    private let team = [
+        MentionPerson(name: "Maya Chen", color: Color(red: 1, green: 0.757, blue: 0.839)),
+        MentionPerson(name: "Marco Ruiz", color: Color(red: 1, green: 0.541, blue: 0.361)),
+        MentionPerson(name: "Mei Tanaka", color: Color(red: 0.949, green: 0.212, blue: 0.11)),
+    ]
+
+    var body: some View {
+        MentionField(text: $draft, mentions: $tagged, people: team, style: .init(prompt: "Add a comment"))
+            .padding(.horizontal, 20)
+            .frame(maxHeight: .infinity, alignment: .bottom)
+            .padding(.bottom, 24)
+            .everydayScene()
+    }
+}
+
+/// A morning to rearrange: hold an event, then drag it.
+private struct RescheduleDragScene: View {
+    @State private var events: [RescheduleEvent] = {
+        let day = Calendar.current.startOfDay(for: .now)
+        return [
+            RescheduleEvent(title: "Coffee with Ari", start: day.addingTimeInterval(9.5 * 3600), end: day.addingTimeInterval(10.5 * 3600)),
+            RescheduleEvent(title: "Design review", start: day.addingTimeInterval(12 * 3600), end: day.addingTimeInterval(12.75 * 3600), movable: false),
+        ]
+    }()
+
+    var body: some View {
+        RescheduleDrag(events: $events, hours: 9...13)
+            .padding(20)
+            .everydayScene()
+    }
+}
+
+/// A sign-in button with a stand-in check that passes, so it runs without Face ID.
+private struct FaceIDButtonScene: View {
+    var body: some View {
+        FaceIDButton("Sign in with Face ID", reason: "Sign in", authenticate: {
+            try? await Task.sleep(for: .seconds(1.1))
+            return true
+        })
+        .everydayScene()
     }
 }

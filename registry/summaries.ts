@@ -30,6 +30,7 @@ export const summaries: Record<string, string> = {
   WalletStack: "A wallet of passes stacked by their header strips: tap one to open its whole face and a real scannable code, then put it back.",
 
   // Buttons and controls
+  SplitButton: "A glass Pause button that splits into Resume and a red Finish while paused, joined by a neck until they part.",
   SlideToPay: "A slide-to-confirm track whose house aura gathers under your thumb, then floods the track as it folds into a red check.",
   SelectMenu: "A glass pill showing the current choice that opens in place into its list, the red row flowing to your pick before it closes.",
   ViewToggle: "A glass list and grid toggle whose red pill flows between them, switching inside an animation so matched items morph.",
@@ -95,6 +96,8 @@ export const summaries: Record<string, string> = {
   FollowScroll: "A chat and feed container that stays pinned to the newest item, counting new ones into a glass pill once you scroll up to read.",
   PagedList: "An infinite-scroll list that prefetches and drops duplicate and stale pages, with a glass footer for loading, retry and the end.",
   StatusTimeline: "A vertical status timeline on glass nodes: the live one breathes, done ones stamp to a check, and details bud out of a node.",
+  PullToSearch: "Pull a list down and a glass drop forms at its edge, stretches with you and becomes the search field on release.",
+  UndoPill: "Delete a row and it melts into a glass Undo pill with a draining ring; Undo grows it back into the row.",
   SwipeActionRow: "Any row in a glass card whose swipe actions bud out as tinted bubbles, with a full swipe that commits and one row open at a time.",
   TaskRow: "A task card whose glass check pops as it completes, with a priority chip, swipes to complete, snooze or delete, and drag to reorder.",
 
@@ -129,6 +132,10 @@ export const summaries: Record<string, string> = {
   NoticeStack: "In-app notices stacked like notifications: the newest on top, a tap spreads the pile, and cards swipe away at your speed.",
   PermissionSheet: "A pre-permission sheet that previews what it brings as a stack of notification banners before the request.",
   SpotlightTour: "A first-run feature tour that dims the screen around each control, with a glass callout that steps from stop to stop.",
+  StepTray: "One tray for a short flow: each step resizes the same surface on a spring while the red button morphs its label.",
+  MentionField: "Type @ and a glass list of people grows from the field; a pick lands as a red mention that deletes as a whole.",
+  RescheduleDrag: "Hold an event in a day view to lift it, drag it to snap to quarter hours with its new time live, and let go to land.",
+  FaceIDButton: "A sign-in button that scans its Face ID frame while the system checks, then closes the corners into a red check.",
   Toast: "A single liquid glass toast with a tile tinted for its kind, a countdown ring that pauses on touch and an optional Undo.",
 
   // Text
@@ -142,4 +149,5 @@ export const summaries: Record<string, string> = {
   GlassText: "Liquid Glass drawn on the actual letter shapes of a string, with fallbacks before iOS 26 and under Reduce Transparency.",
   PictureHeadline: "A headline with living pictures stuck between its words like a collage, each opening into a tilted sticker as the words rise.",
   TextReveal: "Reveals a headline by characters, words or lines, then grows a stroke of tinted glass behind the phrases that matter.",
+  FlipCountdown: "A split-flap countdown to any date: each digit's top flap falls over the hinge with shading, cascading into the next unit.",
 };

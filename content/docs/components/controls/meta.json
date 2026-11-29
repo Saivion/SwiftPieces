@@ -5,12 +5,14 @@
   "pages": [
     "commit-button",
     "elastic-button",
+    "face-id-button",
     "fan-stack",
     "hold-to-confirm",
     "level-picker",
     "liquid-switch",
     "select-menu",
     "slide-to-pay",
+    "split-button",
     "timer-dial",
     "view-toggle"
   ]

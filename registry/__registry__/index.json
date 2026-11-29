@@ -641,6 +641,51 @@
   },
   {
     "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "FaceIDButton",
+    "slug": "face-id-button",
+    "type": "registry:component",
+    "title": "Face ID Button",
+    "description": "A sign-in or pay button that shows the check happening. Tap it and the Face ID frame on the button is scanned by a red line while the system asks; when it passes, the face fades, the frame's corners close in and a red check draws itself as the label morphs to say you're in. A failure shakes and offers to try again. Wraps LocalAuthentication with the passcode as fallback.",
+    "category": "controls",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "face-id",
+      "biometrics",
+      "sign-in",
+      "auth",
+      "login",
+      "pay",
+      "localauthentication",
+      "button",
+      "check",
+      "security"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/controls/FaceIDButton.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Controls/FaceIDButton.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/controls/face-id-button",
+    "added": "2026-12-18",
+    "isNew": false,
+    "liquidGlass": false,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
     "name": "FanStack",
     "slug": "fan-stack",
     "type": "registry:component",
@@ -885,6 +930,53 @@
     "added": "2026-11-24",
     "isNew": true,
     "liquidGlass": false,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "SplitButton",
+    "slug": "split-button",
+    "type": "registry:component",
+    "title": "Split Button",
+    "description": "A liquid glass Pause button for a run, a recording or a timer that splits in two when you tap it: the glass slides left and becomes Resume, and a red Finish buds off its right side, joined by a neck of glass until the two part. Tap Resume and Finish melts back in, so it is one Pause button again. The label morphs letter by letter and the glyph swaps with it.",
+    "category": "controls",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "button",
+      "pause",
+      "resume",
+      "finish",
+      "stop",
+      "workout",
+      "recording",
+      "timer",
+      "split",
+      "liquid",
+      "glass",
+      "bud"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/controls/SplitButton.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Controls/SplitButton.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/controls/split-button",
+    "added": "2026-12-06",
+    "isNew": false,
+    "liquidGlass": true,
     "metal": false
   },
   {
@@ -2142,6 +2234,51 @@
   },
   {
     "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "MentionField",
+    "slug": "mention-field",
+    "type": "registry:component",
+    "title": "Mention Field",
+    "description": "A message field that tags people. Type @ and a glass list of matching people grows up out of the field, filtering with every letter; tap one and the name lands in the text as a red-tinted mention that deletes as a whole when you backspace into it. Your binding gets the plain text and the people mentioned, ready to send. For chat, comments and notes.",
+    "category": "inputs",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "mention",
+      "tag",
+      "people",
+      "chat",
+      "comment",
+      "autocomplete",
+      "field",
+      "liquid",
+      "glass",
+      "token"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/inputs/MentionField.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Inputs/MentionField.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/inputs/mention-field",
+    "added": "2026-12-10",
+    "isNew": false,
+    "liquidGlass": true,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
     "name": "RangeSlider",
     "slug": "range-slider",
     "type": "registry:component",
@@ -2770,6 +2907,51 @@
   },
   {
     "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "PullToSearch",
+    "slug": "pull-to-search",
+    "type": "registry:component",
+    "title": "Pull to Search",
+    "description": "Search that hides until you want it. Pull a list down and a drop of liquid glass forms at its top edge, swelling and stretching with your finger; past the line it ticks, and when you let go it becomes the search field, keyboard up. Typing filters through your binding, and Cancel drains the field back into the edge. VoiceOver gets a Search action.",
+    "category": "lists",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "search",
+      "pull",
+      "list",
+      "scroll",
+      "field",
+      "filter",
+      "liquid",
+      "glass",
+      "drop",
+      "gesture"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/lists/PullToSearch.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Lists/PullToSearch.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/lists/pull-to-search",
+    "added": "2026-12-08",
+    "isNew": false,
+    "liquidGlass": true,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
     "name": "ReorderList",
     "slug": "reorder-list",
     "type": "registry:component",
@@ -2807,6 +2989,51 @@
     "added": "2026-11-08",
     "isNew": false,
     "liquidGlass": true,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "RescheduleDrag",
+    "slug": "reschedule-drag",
+    "type": "registry:component",
+    "title": "Reschedule Drag",
+    "description": "A day of events you move by dragging. Press and hold an event and it lifts off the grid; drag it and it snaps to quarter hours with its new time showing on it as you go, while a dashed ghost marks where it was. Let go and it lands with a settle and writes the new start and end into your binding, keeping its length. VoiceOver can move it a step at a time.",
+    "category": "lists",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "calendar",
+      "schedule",
+      "events",
+      "drag",
+      "reschedule",
+      "day",
+      "timeline",
+      "planner",
+      "booking",
+      "snap"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/lists/RescheduleDrag.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Lists/RescheduleDrag.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/lists/reschedule-drag",
+    "added": "2026-12-15",
+    "isNew": false,
+    "liquidGlass": false,
     "metal": false
   },
   {
@@ -2926,6 +3153,50 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/lists/task-row",
     "pro": "transaction-row",
+    "isNew": false,
+    "liquidGlass": true,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "UndoPill",
+    "slug": "undo-pill",
+    "type": "registry:component",
+    "title": "Undo Pill",
+    "description": "Undo for any list you already have. Delete a row and it doesn't vanish: it shrinks and melts down into a liquid glass Undo pill at the foot of the list, with a ring that drains as the time runs out. Tap Undo and the pill grows back into the row, right where it was; let the ring run out and it melts away. One modifier on your List or stack, one on each row. VoiceOver hears the deletion and gets an Undo action.",
+    "category": "lists",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "undo",
+      "delete",
+      "list",
+      "row",
+      "restore",
+      "countdown",
+      "glass",
+      "liquid",
+      "morph"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/lists/UndoPill.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Lists/UndoPill.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/lists/undo-pill",
+    "added": "2026-12-20",
     "isNew": false,
     "liquidGlass": true,
     "metal": false
@@ -3944,6 +4215,51 @@
   },
   {
     "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "StepTray",
+    "slug": "step-tray",
+    "type": "registry:component",
+    "title": "Step Tray",
+    "description": "One tray that carries a short flow, like send, review and done, instead of three sheets. Each step resizes the same surface on a spring while the old step blurs out and the new one blurs in, and the red button stays where your thumb is and changes its words letter by letter. Place it at the bottom of a screen; it grows and shrinks upward from there.",
+    "category": "sheets",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "tray",
+      "sheet",
+      "steps",
+      "flow",
+      "confirm",
+      "payment",
+      "morph",
+      "wizard",
+      "bottom",
+      "button"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/sheets/StepTray.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Sheets/StepTray.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/sheets/step-tray",
+    "added": "2026-12-01",
+    "isNew": false,
+    "liquidGlass": false,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
     "name": "Toast",
     "slug": "toast",
     "type": "registry:component",
@@ -4022,6 +4338,50 @@
     "added": "2026-09-23",
     "isNew": false,
     "liquidGlass": true,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "FlipCountdown",
+    "slug": "flip-countdown",
+    "type": "registry:component",
+    "title": "Flip Countdown",
+    "description": "A split-flap countdown to any date, for a launch, a sale ending, an event or the next unlock. Each digit is a card split at a hinge: when it changes, the top half of the old digit falls over the hinge, darkening as it turns away, and the new digit's lower half swings down and lands with a small settle, casting a shadow on the card below. Changes cascade from seconds into minutes, hours and days. It ticks on its own from a TimelineView and reads as one sentence to VoiceOver.",
+    "category": "text",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "countdown",
+      "timer",
+      "flip",
+      "split-flap",
+      "clock",
+      "launch",
+      "sale",
+      "event",
+      "digits"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/text/FlipCountdown.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Text/FlipCountdown.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/text/flip-countdown",
+    "added": "2026-12-03",
+    "isNew": false,
+    "liquidGlass": false,
     "metal": false
   },
   {

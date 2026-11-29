@@ -56,7 +56,8 @@ const CSP = [
   ...(POSTHOG_ORIGIN ? ["worker-src 'self' blob:"] : []),
   // The Pro site's hidden token page (lib/pro-bridge.ts) is the only frame this site loads. While it
   // loads, Clerk may pass it through its own host (the Frontend API) to refresh the session.
-  `frame-src ${PRO_ORIGIN} https://clerk.pro.swiftpieces.com${dev ? " http://localhost:3200 http://127.0.0.1:3200 https://*.clerk.accounts.dev" : ""}`,
+  // The advent page embeds the iPhone Duo simulator (components/advent/duo-stage.tsx).
+  `frame-src ${PRO_ORIGIN} https://clerk.pro.swiftpieces.com https://duo.doan-labs.com${dev ? " http://localhost:3200 http://127.0.0.1:3200 https://*.clerk.accounts.dev" : ""}`,
   "object-src 'none'",
   "base-uri 'none'",
   "frame-ancestors 'none'",

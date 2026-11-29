@@ -4,6 +4,7 @@
   "defaultOpen": false,
   "pages": [
     "expandable-text",
+    "flip-countdown",
     "glass-text",
     "match-highlight",
     "picture-headline",

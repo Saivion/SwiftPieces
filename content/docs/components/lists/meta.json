@@ -7,9 +7,12 @@
     "drag-select-grid",
     "follow-scroll",
     "paged-list",
+    "pull-to-search",
     "reorder-list",
+    "reschedule-drag",
     "status-timeline",
     "swipe-action-row",
-    "task-row"
+    "task-row",
+    "undo-pill"
   ]
 }

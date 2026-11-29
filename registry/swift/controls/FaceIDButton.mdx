@@ -1,0 +1,8 @@
+## Notes
+
+- `FaceIDButton(_:reason:completion:)` runs `LAContext.evaluatePolicy(.deviceOwnerAuthentication)`: Face ID or Touch ID, falling back to the device passcode. Add `NSFaceIDUsageDescription` to your Info.plist.
+- Tap it and the label morphs to "Checking" while a red line scans the Face ID frame on the button. The scan shows for at least 0.6 seconds, so a fast answer still reads.
+- When the check passes, the face fades, the frame's corners close in and a red check draws itself as the label morphs to "You're in", with a success haptic. The button then stays in that state; give it a new `.id` to reset it.
+- A failure or a cancel shakes the button, plays an error haptic and morphs the label to "Try again". Tap again to retry.
+- Pass `authenticate` to replace the system check, for previews, UI tests or your own sign-in. Return whether it passed.
+- Change the labels and colors through `style`. Under Reduce Motion there is no scan sweep and no shake.

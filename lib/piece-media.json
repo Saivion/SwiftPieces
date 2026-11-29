@@ -135,6 +135,14 @@
   "width": 1200,
   "height": 900
  },
+ "FaceIDButton": {
+  "light": "/previews/controls/face-id-button/face-id-button-light.webp",
+  "dark": "/previews/controls/face-id-button/face-id-button-dark.webp",
+  "thumb": "/previews/controls/face-id-button/face-id-button-thumb.webp",
+  "og": "/previews/controls/face-id-button/face-id-button-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "FanStack": {
   "light": "/previews/controls/fan-stack/fan-stack-light.webp",
   "dark": "/previews/controls/fan-stack/fan-stack-dark.webp",
@@ -156,6 +164,14 @@
   "dark": "/previews/cards/flip-card/flip-card-dark.webp",
   "thumb": "/previews/cards/flip-card/flip-card-thumb.webp",
   "og": "/previews/cards/flip-card/flip-card-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
+ "FlipCountdown": {
+  "light": "/previews/text/flip-countdown/flip-countdown-light.webp",
+  "dark": "/previews/text/flip-countdown/flip-countdown-dark.webp",
+  "thumb": "/previews/text/flip-countdown/flip-countdown-thumb.webp",
+  "og": "/previews/text/flip-countdown/flip-countdown-og.jpg",
   "width": 1200,
   "height": 900
  },
@@ -319,6 +335,14 @@
   "width": 1200,
   "height": 900
  },
+ "MentionField": {
+  "light": "/previews/inputs/mention-field/mention-field-light.webp",
+  "dark": "/previews/inputs/mention-field/mention-field-dark.webp",
+  "thumb": "/previews/inputs/mention-field/mention-field-thumb.webp",
+  "og": "/previews/inputs/mention-field/mention-field-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "MotionCard": {
   "light": "/previews/cards/motion-card/motion-card-light.webp",
   "dark": "/previews/cards/motion-card/motion-card-dark.webp",
@@ -423,6 +447,14 @@
   "width": 1200,
   "height": 900
  },
+ "PullToSearch": {
+  "light": "/previews/lists/pull-to-search/pull-to-search-light.webp",
+  "dark": "/previews/lists/pull-to-search/pull-to-search-dark.webp",
+  "thumb": "/previews/lists/pull-to-search/pull-to-search-thumb.webp",
+  "og": "/previews/lists/pull-to-search/pull-to-search-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "QRCode": {
   "light": "/previews/media/qr-code/qr-code-light.webp",
   "dark": "/previews/media/qr-code/qr-code-dark.webp",
@@ -492,6 +524,14 @@
   "dark": "/previews/lists/reorder-list/reorder-list-dark.webp",
   "thumb": "/previews/lists/reorder-list/reorder-list-thumb.webp",
   "og": "/previews/lists/reorder-list/reorder-list-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
+ "RescheduleDrag": {
+  "light": "/previews/lists/reschedule-drag/reschedule-drag-light.webp",
+  "dark": "/previews/lists/reschedule-drag/reschedule-drag-dark.webp",
+  "thumb": "/previews/lists/reschedule-drag/reschedule-drag-thumb.webp",
+  "og": "/previews/lists/reschedule-drag/reschedule-drag-og.jpg",
   "width": 1200,
   "height": 900
  },
@@ -607,6 +647,14 @@
   "width": 1200,
   "height": 900
  },
+ "SplitButton": {
+  "light": "/previews/controls/split-button/split-button-light.webp",
+  "dark": "/previews/controls/split-button/split-button-dark.webp",
+  "thumb": "/previews/controls/split-button/split-button-thumb.webp",
+  "og": "/previews/controls/split-button/split-button-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "SplitStepper": {
   "light": "/previews/inputs/split-stepper/split-stepper-light.webp",
   "dark": "/previews/inputs/split-stepper/split-stepper-dark.webp",
@@ -644,6 +692,14 @@
   "dark": "/previews/navigation/step-trail/step-trail-dark.webp",
   "thumb": "/previews/navigation/step-trail/step-trail-thumb.webp",
   "og": "/previews/navigation/step-trail/step-trail-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
+ "StepTray": {
+  "light": "/previews/sheets/step-tray/step-tray-light.webp",
+  "dark": "/previews/sheets/step-tray/step-tray-dark.webp",
+  "thumb": "/previews/sheets/step-tray/step-tray-thumb.webp",
+  "og": "/previews/sheets/step-tray/step-tray-og.jpg",
   "width": 1200,
   "height": 900
  },
@@ -788,6 +844,14 @@
   "dark": "/previews/text/translate-toggle/translate-toggle-dark.webp",
   "thumb": "/previews/text/translate-toggle/translate-toggle-thumb.webp",
   "og": "/previews/text/translate-toggle/translate-toggle-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
+ "UndoPill": {
+  "light": "/previews/lists/undo-pill/undo-pill-light.webp",
+  "dark": "/previews/lists/undo-pill/undo-pill-dark.webp",
+  "thumb": "/previews/lists/undo-pill/undo-pill-thumb.webp",
+  "og": "/previews/lists/undo-pill/undo-pill-og.jpg",
   "width": 1200,
   "height": 900
  },
