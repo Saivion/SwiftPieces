@@ -882,7 +882,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/controls/slide-to-pay",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": false,
     "metal": false
   },
@@ -1798,7 +1798,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/date-pill",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -2042,7 +2042,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/guests-pill",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -2214,7 +2214,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/reminder-pill",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -2421,7 +2421,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/split-stepper",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": false,
     "metal": false
   },
@@ -3046,7 +3046,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/media/map-expand",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -3260,7 +3260,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/media/snapshot",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -4014,6 +4014,51 @@
     "added": "2026-09-23",
     "isNew": false,
     "liquidGlass": true,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "FlipCountdown",
+    "slug": "flip-countdown",
+    "type": "registry:component",
+    "title": "Flip Countdown",
+    "description": "A split-flap countdown to any date, for a launch, a sale ending, an event or the next unlock. Each digit is a card split at a hinge: when it changes, the top half of the old digit falls over the hinge, darkening as it turns away, and the new digit's lower half swings down and lands with a small settle, casting a shadow on the card below. Changes cascade from seconds into minutes, hours and days. It ticks on its own from a TimelineView and reads as one sentence to VoiceOver.",
+    "category": "text",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "countdown",
+      "timer",
+      "flip",
+      "split-flap",
+      "clock",
+      "launch",
+      "sale",
+      "event",
+      "digits",
+      "holiday"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/text/FlipCountdown.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Text/FlipCountdown.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/text/flip-countdown",
+    "added": "2026-12-03",
+    "isNew": true,
+    "liquidGlass": false,
     "metal": false
   },
   {

@@ -906,7 +906,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/controls/slide-to-pay",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": false,
     "metal": false
   },
@@ -1844,7 +1844,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/date-pill",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -2094,7 +2094,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/guests-pill",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -2270,7 +2270,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/reminder-pill",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -2482,7 +2482,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/split-stepper",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": false,
     "metal": false
   },
@@ -3122,7 +3122,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/media/map-expand",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -3341,7 +3341,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/media/snapshot",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -4113,6 +4113,52 @@
     "added": "2026-09-23",
     "isNew": false,
     "liquidGlass": true,
+    "metal": false
+  },
+  "FlipCountdown": {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "FlipCountdown",
+    "slug": "flip-countdown",
+    "type": "registry:component",
+    "title": "Flip Countdown",
+    "description": "A split-flap countdown to any date, for a launch, a sale ending, an event or the next unlock. Each digit is a card split at a hinge: when it changes, the top half of the old digit falls over the hinge, darkening as it turns away, and the new digit's lower half swings down and lands with a small settle, casting a shadow on the card below. Changes cascade from seconds into minutes, hours and days. It ticks on its own from a TimelineView and reads as one sentence to VoiceOver.",
+    "category": "text",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "countdown",
+      "timer",
+      "flip",
+      "split-flap",
+      "clock",
+      "launch",
+      "sale",
+      "event",
+      "digits",
+      "holiday"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/text/FlipCountdown.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Text/FlipCountdown.swift",
+        "content": "// Copyright (c) 2026 Saivion Hayes\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, and distribute the Software as part of\n// an application, website, or product, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in all\n// copies or substantial portions of the Software.\n//\n// Commons Clause Restriction\n//\n// You may use this Software, including for any commercial purpose, so long as\n// you do not sell, sublicense, or redistribute the components themselves, whether\n// alone, in a bundle, or as a ported version.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n// SOFTWARE.\n\nimport SwiftUI\n\n/// Sizes and colors for `FlipCountdown`.\npublic struct FlipCountdownStyle: Sendable {\n    /// Digit size in points. The cards are sized from it.\n    public var digitSize: CGFloat\n    /// The card face.\n    public var card: Color\n    /// The digits.\n    public var ink: Color\n    /// The hairline at the hinge and around each card.\n    public var edge: Color\n    /// The unit names under each group. Clear hides them.\n    public var label: Color\n    /// How long one flip takes, in seconds.\n    public var flipDuration: Double\n\n    public init(\n        digitSize: CGFloat = 40,\n        card: Color = Color(UIColor.secondarySystemGroupedBackground),\n        ink: Color = Color(UIColor.label),\n        edge: Color = Color(UIColor.separator),\n        label: Color = Color(UIColor.tertiaryLabel),\n        flipDuration: Double = 0.62\n    ) {\n        self.digitSize = digitSize\n        self.card = card\n        self.ink = ink\n        self.edge = edge\n        self.label = label\n        self.flipDuration = flipDuration\n    }\n\n    public static let standard = FlipCountdownStyle()\n}\n\n/// A split-flap countdown to `date`. It ticks every second on its own and stops at zero.\n///\n/// - Parameters:\n///   - date: The moment it counts down to.\n///   - units: Which groups to show, largest first. Time above the largest unit folds into it, so `[.hours, .minutes]`\n///     shows 49 hours rather than 2 days and 1 hour.\n///   - style: Sizes and colors.\n///   - onFinish: Called once when the countdown reaches zero while on screen.\npublic struct FlipCountdown: View {\n    public typealias Style = FlipCountdownStyle\n\n    public enum Unit: CaseIterable, Sendable {\n        case days, hours, minutes, seconds\n\n        var seconds: Int {\n            switch self {\n            case .days: 86_400\n            case .hours: 3_600\n            case .minutes: 60\n            case .seconds: 1\n            }\n        }\n\n        var name: String {\n            switch self {\n            case .days: \"days\"\n            case .hours: \"hrs\"\n            case .minutes: \"min\"\n            case .seconds: \"sec\"\n            }\n        }\n\n        var spoken: String {\n            switch self {\n            case .days: \"days\"\n            case .hours: \"hours\"\n            case .minutes: \"minutes\"\n            case .seconds: \"seconds\"\n            }\n        }\n    }\n\n    private let date: Date\n    private let units: [Unit]\n    private let style: Style\n    private let onFinish: () -> Void\n\n    public init(\n        to date: Date,\n        units: [Unit] = Unit.allCases,\n        style: Style = .standard,\n        onFinish: @escaping () -> Void = {}\n    ) {\n        self.date = date\n        self.units = units.isEmpty ? [.seconds] : units\n        self.style = style\n        self.onFinish = onFinish\n    }\n\n    public var body: some View {\n        TimelineView(.periodic(from: .now, by: 1)) { timeline in\n            let values = Self.values(remaining: date.timeIntervalSince(timeline.date), units: units)\n            HStack(alignment: .top, spacing: style.digitSize * 0.42) {\n                ForEach(units.indices, id: \\.self) { position in\n                    let unit = units[position]\n                    let value = values[position]\n                    VStack(spacing: style.digitSize * 0.2) {\n                        HStack(spacing: style.digitSize * 0.1) {\n                            let digits = Array(String(format: \"%02d\", value))\n                            ForEach(digits.indices, id: \\.self) { index in\n                                // Keyed from the right, so a third day digit appears on the left without\n                                // the others flipping.\n                                FlipDigit(digit: digits[index], style: style)\n                                    .id(digits.count - index)\n                            }\n                        }\n                        if style.label != .clear {\n                            Text(unit.name.uppercased())\n                                .font(.system(size: max(9, style.digitSize * 0.26), weight: .semibold))\n                                .tracking(1)\n                                .foregroundStyle(style.label)\n                        }\n                    }\n                }\n            }\n            .onChange(of: values.allSatisfy { $0 == 0 }) { _, done in if done { onFinish() } }\n            .accessibilityElement(children: .ignore)\n            .accessibilityLabel(Self.spoken(values: values, units: units))\n            .accessibilityAddTraits(.updatesFrequently)\n        }\n        .fontWeight(.semibold)\n    }\n\n    /// The remaining time split into the chosen units, the largest taking whatever is above it.\n    private static func values(remaining: TimeInterval, units: [Unit]) -> [Int] {\n        var rest = max(0, Int(remaining.rounded(.up)))\n        return units.map { unit in\n            let value = rest / unit.seconds\n            rest -= value * unit.seconds\n            return value\n        }\n    }\n\n    private static func spoken(values: [Int], units: [Unit]) -> String {\n        zip(units, values).map { \"\\($1) \\($0.spoken)\" }.joined(separator: \", \")\n    }\n}\n\n/// One split-flap card. When `digit` changes it keeps the old one and runs the flip from 0 to 1.\nprivate struct FlipDigit: View {\n    let digit: Character\n    let style: FlipCountdownStyle\n\n    @Environment(\\.accessibilityReduceMotion) private var reduceMotion\n    @State private var from: Character?\n    @State private var progress: Double = 1\n\n    var body: some View {\n        FlipCard(progress: progress, old: from ?? digit, new: digit, style: style)\n            .onChange(of: digit) { old, _ in\n                guard !reduceMotion else { return }\n                // A change mid-flip starts from what is showing now.\n                from = progress < 0.5 ? (from ?? old) : old\n                var restart = Transaction()\n                restart.disablesAnimations = true\n                withTransaction(restart) { progress = 0 }\n                withAnimation(.linear(duration: style.flipDuration)) { progress = 1 }\n            }\n    }\n}\n\n/// Draws a card mid-flip. Animatable, so each frame places both flaps and their shading from one progress value:\n/// the old top half falls over the hinge in the first part, the new bottom half swings down and settles in the rest.\nprivate struct FlipCard: View, Animatable {\n    var progress: Double\n    let old: Character\n    let new: Character\n    let style: FlipCountdownStyle\n\n    nonisolated var animatableData: Double {\n        get { progress }\n        set { progress = newValue }\n    }\n\n    var body: some View {\n        let width = style.digitSize * 0.86\n        let height = style.digitSize * 1.28\n        let radius = style.digitSize * 0.14\n        let fall = min(1, progress / 0.45)\n        let swing = max(0, (progress - 0.45) / 0.55)\n        // Ease in as the top flap falls, then a damped settle as the bottom one lands.\n        let topAngle = -90 * fall * fall\n        let bottomAngle = progress < 0.45 ? 90 : 90 * Self.settle(swing)\n        let flipping = progress < 1\n\n        ZStack {\n            VStack(spacing: 0) {\n                half(new, top: true, width: width, height: height, radius: radius)\n                half(flipping ? old : new, top: false, width: width, height: height, radius: radius)\n                    .overlay {\n                        // The falling flap's shadow on the lower card, deepest as it passes overhead.\n                        UnevenRoundedRectangle(bottomLeadingRadius: radius, bottomTrailingRadius: radius, style: .continuous)\n                            .fill(Color.black.opacity(flipping ? 0.22 * sin(min(1, progress / 0.8) * .pi) : 0))\n                    }\n            }\n            if flipping {\n                VStack(spacing: 0) {\n                    if progress < 0.45 {\n                        half(old, top: true, width: width, height: height, radius: radius)\n                            .overlay {\n                                UnevenRoundedRectangle(topLeadingRadius: radius, topTrailingRadius: radius, style: .continuous)\n                                    .fill(Color.black.opacity(0.45 * fall))\n                            }\n                            .rotation3DEffect(.degrees(topAngle), axis: (1, 0, 0), anchor: .bottom, perspective: 0.5)\n                    } else {\n                        Color.clear.frame(width: width, height: height / 2)\n                    }\n                    if progress >= 0.45 {\n                        half(new, top: false, width: width, height: height, radius: radius)\n                            .overlay {\n                                UnevenRoundedRectangle(bottomLeadingRadius: radius, bottomTrailingRadius: radius, style: .continuous)\n                                    .fill(Color.black.opacity(0.4 * (1 - min(1, swing * 1.25))))\n                            }\n                            .rotation3DEffect(.degrees(bottomAngle), axis: (1, 0, 0), anchor: .top, perspective: 0.5)\n                    } else {\n                        Color.clear.frame(width: width, height: height / 2)\n                    }\n                }\n            }\n            // The hinge.\n            Rectangle()\n                .fill(style.edge)\n                .frame(width: width, height: 1)\n        }\n        .frame(width: width, height: height)\n    }\n\n    /// One half of a card: the digit drawn full size and clipped to the top or bottom half.\n    private func half(_ digit: Character, top: Bool, width: CGFloat, height: CGFloat, radius: CGFloat) -> some View {\n        let shape = UnevenRoundedRectangle(\n            topLeadingRadius: top ? radius : 0,\n            bottomLeadingRadius: top ? 0 : radius,\n            bottomTrailingRadius: top ? 0 : radius,\n            topTrailingRadius: top ? radius : 0,\n            style: .continuous\n        )\n        return Text(String(digit))\n            .font(.system(size: style.digitSize, weight: .semibold).monospacedDigit())\n            .foregroundStyle(style.ink)\n            .frame(width: width, height: height)\n            .frame(width: width, height: height / 2, alignment: top ? .top : .bottom)\n            .clipped()\n            .background(style.card, in: shape)\n            .overlay { shape.stroke(style.edge, lineWidth: 0.5) }\n            .clipShape(shape)\n    }\n\n    /// 1 down to 0 with a small overshoot past flat and back, like a flap slapping onto the stack.\n    private static func settle(_ t: Double) -> Double {\n        let t = min(max(t, 0), 1)\n        let eased = 1 - pow(1 - t, 3)\n        let wobble = sin(t * .pi * 2.2) * 0.07 * (1 - t)\n        return 1 - eased - wobble\n    }\n}\n\n// MARK: - Example\n\n/// Counts down to the first of next month at midnight.\nprivate struct FlipCountdownExample: View {\n    private let launch: Date = {\n        let calendar = Calendar.current\n        let start = calendar.date(from: calendar.dateComponents([.year, .month], from: .now)) ?? .now\n        return calendar.date(byAdding: .month, value: 1, to: start) ?? .now.addingTimeInterval(86_400)\n    }()\n\n    var body: some View {\n        VStack(spacing: 18) {\n            HStack(spacing: 6) {\n                Text(\"The advent opens in\")\n                    .foregroundStyle(.secondary)\n                Text(\"Dec 1\")\n                    .foregroundStyle(Color(red: 1, green: 0, blue: 0))\n            }\n            .font(.subheadline)\n            FlipCountdown(to: launch)\n        }\n        .fontWeight(.semibold)\n        .frame(maxWidth: .infinity, maxHeight: .infinity)\n        .background(Color(UIColor { @Sendable traits in\n            traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.953, green: 0.949, blue: 0.933, alpha: 1)\n        }))\n    }\n}\n\n#Preview(\"Light\") {\n    FlipCountdownExample()\n}\n\n#Preview(\"Dark\") {\n    FlipCountdownExample()\n        .preferredColorScheme(.dark)\n}\n"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/text/flip-countdown",
+    "added": "2026-12-03",
+    "isNew": true,
+    "liquidGlass": false,
     "metal": false
   },
   "GlassText": {

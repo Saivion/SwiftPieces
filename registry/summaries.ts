@@ -142,4 +142,5 @@ export const summaries: Record<string, string> = {
   GlassText: "Liquid Glass drawn on the actual letter shapes of a string, with fallbacks before iOS 26 and under Reduce Transparency.",
   PictureHeadline: "A headline with living pictures stuck between its words like a collage, each opening into a tilted sticker as the words rise.",
   TextReveal: "Reveals a headline by characters, words or lines, then grows a stroke of tinted glass behind the phrases that matter.",
+  FlipCountdown: "A split-flap countdown to any date: each digit's top flap falls over the hinge with shading, cascading into the next unit.",
 };
