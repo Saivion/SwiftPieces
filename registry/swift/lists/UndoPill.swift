@@ -85,7 +85,7 @@ public extension View {
 }
 
 private struct UndoPillNamespaceKey: EnvironmentKey {
-    static var defaultValue: Namespace.ID? { nil }
+    nonisolated static var defaultValue: Namespace.ID? { nil }
 }
 
 private extension EnvironmentValues {
