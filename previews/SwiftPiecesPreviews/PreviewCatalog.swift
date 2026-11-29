@@ -5011,11 +5011,11 @@ private struct FilterReflowScene: View {
             .frame(height: 46)
             .background(.background, in: .capsule)
             .padding(.bottom, 16)
-            FilterReflow(notes, query: query, on: \.title) { note in
+            FilterReflow(notes, query: query, matches: { MatchHighlight.matches($0.title, query: $1) }) { note in
                 HStack(spacing: 12) {
                     RoundedRectangle(cornerRadius: 8, style: .continuous).fill(note.color).frame(width: 28, height: 28)
                     VStack(alignment: .leading, spacing: 2) {
-                        FilterReflowText(note.title, query: query)
+                        MatchHighlight(note.title, query: query)
                         Text(note.detail).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 0)
