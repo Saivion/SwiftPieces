@@ -15,6 +15,7 @@
  *   public/schema/registry-item.json   JSON schema for the registry protocol
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { isLocked } from "../lib/advent";
 import { basename, join, relative } from "node:path";
 import { structure } from "fumadocs-core/mdx-plugins";
 import { findPath, type Root } from "fumadocs-core/page-tree";
@@ -253,7 +254,8 @@ function build() {
       items.push(item);
     }
   }
-  const latestWave = items.reduce((max, i) => (i.added && i.added > max ? i.added : max), "");
+  // An advent piece still behind its door (lib/advent.ts) never sets the wave, so it can't take New off the rest.
+  const latestWave = items.filter((i) => !isLocked(i.added)).reduce((max, i) => (i.added && i.added > max ? i.added : max), "");
   for (const i of items) i.isNew = Boolean(i.added) && i.added === latestWave && isRecent(latestWave) && latestWave > PIECES_NEW_RETIRED_THROUGH;
 
   const names = new Set(items.map((i) => i.name));
