@@ -68,8 +68,9 @@ export const DOORS: Door[] = [
     day: 5,
     kind: "watch",
     site: "pro",
-    title: "Watch faces",
-    line: "Apple Watch apps for all 15 templates.",
+    title: "Apple Watch for every template",
+    line: "31 watch screens across all 15 Pro templates, fed by each app's own snapshot.",
+    href: "/library/templates",
   },
   {
     day: 6,
@@ -166,8 +167,9 @@ export const DOORS: Door[] = [
     day: 19,
     kind: "widgets",
     site: "pro",
-    title: "Widgets",
-    line: "Home Screen widgets for all 15 templates.",
+    title: "Widgets for every template",
+    line: "Small and medium Home Screen widgets for all 15 Pro templates, drawn from the same snapshot.",
+    href: "/library/templates",
   },
   {
     day: 20,
