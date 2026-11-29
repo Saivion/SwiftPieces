@@ -3016,6 +3016,50 @@
   },
   {
     "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "UndoPill",
+    "slug": "undo-pill",
+    "type": "registry:component",
+    "title": "Undo Pill",
+    "description": "Undo for any list you already have. Delete a row and it doesn't vanish: it shrinks and melts down into a liquid glass Undo pill at the foot of the list, with a ring that drains as the time runs out. Tap Undo and the pill grows back into the row, right where it was; let the ring run out and it melts away. One modifier on your List or stack, one on each row. VoiceOver hears the deletion and gets an Undo action.",
+    "category": "lists",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "undo",
+      "delete",
+      "list",
+      "row",
+      "restore",
+      "countdown",
+      "glass",
+      "liquid",
+      "morph"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/lists/UndoPill.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Lists/UndoPill.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/lists/undo-pill",
+    "added": "2026-12-20",
+    "isNew": false,
+    "liquidGlass": true,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
     "name": "AttachmentTray",
     "slug": "attachment-tray",
     "type": "registry:component",
