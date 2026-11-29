@@ -906,7 +906,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/controls/slide-to-pay",
     "added": "2026-11-24",
-    "isNew": false,
+    "isNew": true,
     "liquidGlass": false,
     "metal": false
   },
@@ -1844,7 +1844,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/date-pill",
     "added": "2026-11-24",
-    "isNew": false,
+    "isNew": true,
     "liquidGlass": true,
     "metal": false
   },
@@ -2094,7 +2094,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/guests-pill",
     "added": "2026-11-24",
-    "isNew": false,
+    "isNew": true,
     "liquidGlass": true,
     "metal": false
   },
@@ -2270,7 +2270,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/reminder-pill",
     "added": "2026-11-24",
-    "isNew": false,
+    "isNew": true,
     "liquidGlass": true,
     "metal": false
   },
@@ -2482,7 +2482,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/split-stepper",
     "added": "2026-11-24",
-    "isNew": false,
+    "isNew": true,
     "liquidGlass": false,
     "metal": false
   },
@@ -3122,7 +3122,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/media/map-expand",
     "added": "2026-11-24",
-    "isNew": false,
+    "isNew": true,
     "liquidGlass": true,
     "metal": false
   },
@@ -3341,7 +3341,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/media/snapshot",
     "added": "2026-11-24",
-    "isNew": false,
+    "isNew": true,
     "liquidGlass": true,
     "metal": false
   },
@@ -4157,7 +4157,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/text/flip-countdown",
     "added": "2026-12-03",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": false,
     "metal": false
   },
