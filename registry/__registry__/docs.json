@@ -11684,6 +11684,58 @@
     }
   },
   {
+    "url": "/docs/components/lists/undo-pill",
+    "title": "Undo Pill",
+    "description": "Delete a row and it melts into a glass Undo pill with a draining ring; Undo grows it back into the row.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Lists"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Text and colors of an `undoPill`. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "`.undoPill(item:restore:)` goes on the list or stack you already have, and `.undoPillSource(id)` on each row. Remove the item and set `item` in one `withAnimation`, and the deleted row shrinks and melts down into a liquid glass Undo pill at the foot of the list."
+        },
+        {
+          "heading": "notes",
+          "content": "The ring in the pill drains over `duration` (5 seconds by default). When it runs out, the pill melts away, `item` goes back to `nil` and the deletion stands."
+        },
+        {
+          "heading": "notes",
+          "content": "Tap Undo and `restore` runs inside the pill's own animation, so the row grows back out of the pill to where it was, with a light haptic."
+        },
+        {
+          "heading": "notes",
+          "content": "The morph between row and pill uses a matched frame, so it reads best in a `ScrollView` with a `VStack` or `LazyVStack`. Inside a `List`, whose rows live in their own cells, the pill scales up from the foot instead."
+        },
+        {
+          "heading": "notes",
+          "content": "Deleting another row while the pill shows replaces it, and the ring starts again."
+        },
+        {
+          "heading": "notes",
+          "content": "VoiceOver announces the deletion, and the pill is a button labelled with its title. Under Reduce Motion the pill fades in and out, and the ring still drains, because it is a clock."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
     "url": "/docs/components/media/attachment-tray",
     "title": "Attachment Tray",
     "description": "An attachment strip for composers: a glass add tile opens the photo picker and each pick lands as a tile with a live progress ring.",
