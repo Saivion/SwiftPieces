@@ -37,7 +37,7 @@ enum PreviewCatalog {
         // pills and aura controls, 2026-11-24
         "DatePill", "GuestsPill", "ReminderPill", "SlideToPay", "SplitStepper",
         // 2026-12
-        "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill",
+        "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill", "DoneSinks",
         "MentionField", "RescheduleDrag", "FaceIDButton",
     ]
 
@@ -276,6 +276,8 @@ enum PreviewCatalog {
             PullToSearchScene()
         case "UndoPill":
             UndoPillScene()
+        case "DoneSinks":
+            DoneSinksScene()
         case "MentionField":
             MentionFieldScene()
         case "RescheduleDrag":
@@ -4905,6 +4907,56 @@ private struct UndoPillScene: View {
                     }
                 }
                 try? await Task.sleep(for: .seconds(1.8))
+            }
+        }
+    }
+}
+
+private struct DoneSinksSceneTask: Identifiable {
+    var id: String { title }
+    var title: String
+    var isDone = false
+}
+
+/// Checks off two errands, then clears them, on a loop.
+private struct DoneSinksScene: View {
+    @State private var tasks = [
+        DoneSinksSceneTask(title: "Call the dentist"),
+        DoneSinksSceneTask(title: "Renew passport"),
+        DoneSinksSceneTask(title: "Water the plants"),
+        DoneSinksSceneTask(title: "Send the invoice"),
+        DoneSinksSceneTask(title: "Book a haircut"),
+    ]
+
+    var body: some View {
+        VStack(spacing: 8) {
+            DoneSinks(tasks, isDone: \.isDone) { task in
+                if let index = tasks.firstIndex(where: { $0.id == task.id }) { tasks[index].isDone.toggle() }
+            } row: { task, check in
+                HStack(spacing: 12) {
+                    check
+                    Text(task.title)
+                    Spacer(minLength: 0)
+                }
+                .padding(13)
+                .background(.background, in: .rect(cornerRadius: 16, style: .continuous))
+            }
+        }
+        .frame(width: 400)
+        .padding(.top, 46)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(pickerSceneColor(light: 0xF3F2EE, dark: 0x121212))
+        .fontWeight(.semibold)
+        .task {
+            while !Task.isCancelled {
+                for index in [0, 2] {
+                    try? await Task.sleep(for: .seconds(1.4))
+                    withAnimation(.spring(duration: 0.55, bounce: 0.14)) { tasks[index].isDone = true }
+                }
+                try? await Task.sleep(for: .seconds(1.8))
+                withAnimation(.spring(duration: 0.55, bounce: 0.14)) {
+                    for index in tasks.indices { tasks[index].isDone = false }
+                }
             }
         }
     }

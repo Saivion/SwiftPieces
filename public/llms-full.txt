@@ -1,6 +1,6 @@
 # SwiftPieces: full text
 
-> 113 free SwiftUI components for iOS, one Swift file each, MIT + Commons Clause. Index: https://swiftpieces.com/llms.txt. Source for any piece: https://swiftpieces.com/r/<Name>.json or its docs page.
+> 114 free SwiftUI components for iOS, one Swift file each, MIT + Commons Clause. Index: https://swiftpieces.com/llms.txt. Source for any piece: https://swiftpieces.com/r/<Name>.json or its docs page.
 
 # Reference
 
@@ -2601,6 +2601,25 @@ Centered paging carousel with depth recession, per-page parallax phase, and a pr
 - `selection`: Optional binding to the centered element's id, for reading the page or moving programmatically.
 - `style`: Depth amounts, indicator colors and whether the page counter shows. Defaults to the house palette.
 - `content`: Builds one page from an element and its phase: 0 at center, -1 one page toward the leading edge, 1 toward the trailing edge. Use it for inner parallax, for example `.offset(x: phase * 24)` on a shape inside a clipped card.
+
+## Done Sinks (`DoneSinks`)
+
+URL: https://swiftpieces.com/docs/components/lists/done-sinks
+Category: Lists. iOS 17.0+.
+Files: DoneSinks.swift
+Install: npx swiftpieces add DoneSinks
+
+Checking things off for the list you already have. Tap the check and it fills red with a haptic, the title strikes through, then a beat later the row sinks below a Done line while the rows under it move up to fill its place. Uncheck it and it rises back. For to-dos, shopping lists, habits and checklists. It takes the place of your ForEach, with your own rows inside.
+
+Colors, title and timing of a `DoneSinks` list. `.standard` is the house palette.
+
+### Notes
+
+- `DoneSinks(items, isDone: \.isDone) { item in ... } row: { item, check in ... }` goes where your `ForEach` was, inside a `VStack` or `LazyVStack`. The first closure flips the item in your own data. Put the `check` the row closure hands you wherever your checkbox goes.
+- Tap the check and it fills red with a tick and a light haptic, and the row's text strikes through and turns secondary. After a short pause (`pause`, 0.45 seconds by default) the row sinks below a Done line while the rows under it move up, one after another, to fill its place.
+- Uncheck a finished row and it rises back above the line, into its place among the open rows. Each group keeps your own order.
+- Set `doneTitle` in the style to rename the line, or to `nil` for a bare rule. The line only shows while something is done.
+- VoiceOver reads the check as Done, checked or not checked, and every row offers Mark as done as an action. Under Reduce Motion the pause is short and the rows cross-fade to their places.
 
 ## Drag Select Grid (`DragSelectGrid`)
 

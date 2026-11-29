@@ -95,6 +95,14 @@
   "width": 1200,
   "height": 900
  },
+ "DoneSinks": {
+  "light": "/previews/lists/done-sinks/done-sinks-light.webp",
+  "dark": "/previews/lists/done-sinks/done-sinks-dark.webp",
+  "thumb": "/previews/lists/done-sinks/done-sinks-thumb.webp",
+  "og": "/previews/lists/done-sinks/done-sinks-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "DragSelectGrid": {
   "light": "/previews/lists/drag-select-grid/drag-select-grid-light.webp",
   "dark": "/previews/lists/drag-select-grid/drag-select-grid-dark.webp",
