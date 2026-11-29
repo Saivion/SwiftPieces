@@ -10832,6 +10832,54 @@
     }
   },
   {
+    "url": "/docs/components/lists/done-sinks",
+    "title": "Done Sinks",
+    "description": "Check a row off: it fills red, strikes through, then sinks below a Done line while the rest move up.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Lists"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Colors, title and timing of a `DoneSinks` list. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "`DoneSinks(items, isDone: \\.isDone) { item in ... } row: { item, check in ... }` goes where your `ForEach` was, inside a `VStack` or `LazyVStack`. The first closure flips the item in your own data. Put the `check` the row closure hands you wherever your checkbox goes."
+        },
+        {
+          "heading": "notes",
+          "content": "Tap the check and it fills red with a tick and a light haptic, and the row's text strikes through and turns secondary. After a short pause (`pause`, 0.45 seconds by default) the row sinks below a Done line while the rows under it move up, one after another, to fill its place."
+        },
+        {
+          "heading": "notes",
+          "content": "Uncheck a finished row and it rises back above the line, into its place among the open rows. Each group keeps your own order."
+        },
+        {
+          "heading": "notes",
+          "content": "Set `doneTitle` in the style to rename the line, or to `nil` for a bare rule. The line only shows while something is done."
+        },
+        {
+          "heading": "notes",
+          "content": "VoiceOver reads the check as Done, checked or not checked, and every row offers Mark as done as an action. Under Reduce Motion the pause is short and the rows cross-fade to their places."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
     "url": "/docs/components/lists/drag-select-grid",
     "title": "Drag Select Grid",
     "description": "A photo and file grid where one drag selects a whole range like the system photo library, auto-scrolling at the edges with a tick per item.",

@@ -1,0 +1,7 @@
+## Notes
+
+- `DoneSinks(items, isDone: \.isDone) { item in ... } row: { item, check in ... }` goes where your `ForEach` was, inside a `VStack` or `LazyVStack`. The first closure flips the item in your own data. Put the `check` the row closure hands you wherever your checkbox goes.
+- Tap the check and it fills red with a tick and a light haptic, and the row's text strikes through and turns secondary. After a short pause (`pause`, 0.45 seconds by default) the row sinks below a Done line while the rows under it move up, one after another, to fill its place.
+- Uncheck a finished row and it rises back above the line, into its place among the open rows. Each group keeps your own order.
+- Set `doneTitle` in the style to rename the line, or to `nil` for a bare rule. The line only shows while something is done.
+- VoiceOver reads the check as Done, checked or not checked, and every row offers Mark as done as an action. Under Reduce Motion the pause is short and the rows cross-fade to their places.

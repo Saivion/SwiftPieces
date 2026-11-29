@@ -117,6 +117,7 @@ const map: Record<string, ComponentType> = {
   UndoPill: dynamic(() => import("./advent-b").then((m) => m.UndoPillPreview)),
   FilterReflow: dynamic(() => import("./filter-reflow").then((m) => m.FilterReflowPreview)),
   PinToTop: dynamic(() => import("./pin-to-top").then((m) => m.PinToTopPreview)),
+  DoneSinks: dynamic(() => import("./done-sinks").then((m) => m.DoneSinksPreview)),
   MentionField: dynamic(() => import("./advent-a3").then((m) => m.MentionFieldPreview)),
   RescheduleDrag: dynamic(() => import("./advent-a3").then((m) => m.RescheduleDragPreview)),
   FaceIDButton: dynamic(() => import("./advent-a3").then((m) => m.FaceIDButtonPreview)),

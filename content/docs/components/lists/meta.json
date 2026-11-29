@@ -4,6 +4,7 @@
   "defaultOpen": false,
   "pages": [
     "depth-carousel",
+    "done-sinks",
     "drag-select-grid",
     "filter-reflow",
     "follow-scroll",
