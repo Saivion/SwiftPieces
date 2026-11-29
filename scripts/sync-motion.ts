@@ -1,12 +1,12 @@
 /**
- * Copies the shared design language into every piece that uses it: the motion language and the liquid glass
- * language, each from its own canonical source, each into its own block at the end of the piece.
+ * Copies the shared design language into every piece that uses it: the motion language, the liquid glass
+ * language and the sounds, each from its own canonical source, each into its own block at the end of the piece.
  *
  *   npm run motion:sync     rewrite each piece's "Piece motion" and "Piece liquid" blocks from the sources
  *   npm run motion:check    fail if any piece's blocks differ from what sync would write
  *   npm run motion:sync -- registry/swift/controls/ElasticButton.swift    only the pieces named
  *
- * The canonical sources are registry/foundation/PieceMotion.swift and registry/foundation/PieceLiquid.swift.
+ * The canonical sources are registry/foundation/PieceMotion.swift, PieceLiquid.swift and PieceSound.swift.
  * Each is split into sections (`swiftpieces-motion-section` and `swiftpieces-liquid-section`):
  *
  *   // swiftpieces-motion-section: press
@@ -52,6 +52,17 @@ const SOURCES = [
       "// and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only",
       "// the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the",
       "// SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.",
+    ],
+  },
+  {
+    kind: "sound",
+    file: join(ROOT, "registry/foundation/PieceSound.swift"),
+    begin: "// MARK: - Piece sound",
+    end: "// swiftpieces-sound: end",
+    about: [
+      "// The SwiftPieces sounds, in the Detent voice: short clicks rendered from code the first time each plays, so",
+      "// the piece ships no audio files. Generated from registry/foundation/PieceSound.swift in the SwiftPieces repo;",
+      "// edit it there, not here.",
     ],
   },
 ] as const;
@@ -209,7 +220,7 @@ function main() {
       console.error(`Piece motion or liquid blocks are out of date in:\n${changed.map((f) => `  ${f}`).join("\n")}\nRun \`npm run motion:sync\`.`);
       process.exit(1);
     }
-    console.log(`motion: every piece matches PieceMotion.swift ${versions.motion} and PieceLiquid.swift ${versions.liquid}`);
+    console.log(`motion: every piece matches PieceMotion.swift ${versions.motion}, PieceLiquid.swift ${versions.liquid} and PieceSound.swift ${versions.sound}`);
     return;
   }
   if (process.argv.includes("--report")) {

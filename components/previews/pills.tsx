@@ -3,6 +3,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { font, ground, signal } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
+import { usePieceSound } from "./piece-sound";
 
 /* Pills: Date Pill, Guests Pill, Reminder Pill. Each is a glass pill that grows its panel out of itself, joined
    beneath it as one piece of liquid glass, the way the Swift pieces' shell does: born the pill's own size on top of
@@ -100,13 +101,14 @@ const DATE_W = 300, DATE_ROW = 38;
 const dateLabel = (day: number) => `${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][(MONTH.lead + day - 1) % 7]}, Nov ${day}`;
 
 export function DatePillPreview() {
+  const play = usePieceSound();
   const [open, setOpen] = useState(false);
   const [day, setDay] = useState(27);
   const [shown, setShown] = useState(27);
   useLoop(async (wait) => {
-    await wait(700); setOpen(true);
-    await wait(1000); setDay((d) => (d === 27 ? 29 : 27));
-    await wait(700); setOpen(false);
+    await wait(700); play("open"); setOpen(true);
+    await wait(1000); play("tick", 6); setDay((d) => (d === 27 ? 29 : 27));
+    await wait(700); play("close"); setOpen(false);
     await wait(220); setDay((d) => { setShown(d); return d; });
     await wait(2000);
   });
@@ -150,6 +152,7 @@ const GUEST_ROWS = [
 const guestsLabel = ([a, c, p]: number[]) => `${a + c} ${a + c === 1 ? "guest" : "guests"}${p ? `, ${p} ${p === 1 ? "pet" : "pets"}` : ""}`;
 
 export function GuestsPillPreview() {
+  const play = usePieceSound();
   const [open, setOpen] = useState(false);
   const [counts, setCounts] = useState([2, 0, 0]);
   const [shown, setShown] = useState("2 guests");
@@ -158,16 +161,16 @@ export function GuestsPillPreview() {
     let now = [2, 0, 0];
     const tap = async (row: number, delta: number) => {
       now = now.map((v, i) => (i === row ? v + delta : v));
-      setCounts(now); setFlash(`${row}${delta}`);
+      play("tick", now[0] + now[1] + now[2]); setCounts(now); setFlash(`${row}${delta}`);
       await wait(260); setFlash(null); await wait(340);
     };
-    await wait(700); setOpen(true);
+    await wait(700); play("open"); setOpen(true);
     await wait(900); await tap(1, 1); await tap(0, 1); await tap(2, 1);
-    await wait(500); setOpen(false);
+    await wait(500); play("close"); setOpen(false);
     await wait(220); setShown(guestsLabel(now));
     await wait(2000);
-    setOpen(true); await wait(900); await tap(0, -1); await tap(1, -1); await tap(2, -1);
-    await wait(400); setOpen(false); await wait(220); setShown(guestsLabel(now)); await wait(1400);
+    play("open"); setOpen(true); await wait(900); await tap(0, -1); await tap(1, -1); await tap(2, -1);
+    await wait(400); play("close"); setOpen(false); await wait(220); setShown(guestsLabel(now)); await wait(1400);
   });
   return (
     <Stage>
@@ -214,14 +217,15 @@ const REMINDERS = [
 const REMIND_ROW = 44;
 
 export function ReminderPillPreview() {
+  const play = usePieceSound();
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
   const [shown, setShown] = useState<number | null>(null);
   useLoop(async (wait) => {
     for (const i of [1, 2]) {
-      await wait(700); setPicked(null); setOpen(true);
-      await wait(1000); setPicked(i);
-      await wait(1000); setOpen(false);
+      await wait(700); setPicked(null); play("open"); setOpen(true);
+      await wait(1000); play("tick", i + 2); setPicked(i);
+      await wait(1000); play("close"); setOpen(false);
       await wait(220); setShown(i);
       await wait(1800); setShown(null);
       await wait(400);

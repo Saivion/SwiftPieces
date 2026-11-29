@@ -5504,6 +5504,10 @@
         },
         {
           "heading": "notes",
+          "content": "It has sound built in: a click as it turns on and a softer one as it turns off. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage(\"SwiftPiecesSoundsOff\")`."
+        },
+        {
+          "heading": "notes",
           "content": "Use it like `Toggle`. With a title, the whole row toggles on tap, the way a settings row does. Without one, give the switch an `accessibilityLabel`."
         },
         {
@@ -7452,6 +7456,10 @@
         },
         {
           "heading": "notes",
+          "content": "It has sound built in: a ratchet as the menu opens and closes, a tick for each action under the finger, and a chime when one fires. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage(\"SwiftPiecesSoundsOff\")`."
+        },
+        {
+          "heading": "notes",
           "content": "Two ways in: a tap toggles the menu, a 350ms hold expands it and keeps the same touch live, so you can slide across items (each crossing lifts the item and ticks `.selection`) and release to fire. Releasing a hold on empty space leaves the menu open. A touch the system cancels lets go without firing."
         },
         {
@@ -7596,6 +7604,10 @@
         },
         {
           "heading": "notes",
+          "content": "It has sound built in: a ratchet as a mode opens and as it closes. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage(\"SwiftPiecesSoundsOff\")`."
+        },
+        {
+          "heading": "notes",
           "content": "One body that keeps its footprint. At rest a liquid glass capsule spans the width offered, its mode icons spread evenly across it. Open a mode and the capsule draws its leading edge back while a signal anchor carrying that mode's icon buds out of its leading end, born inside it, shrunk, and pulled out through a neck to rest joined beside it. Neither outer edge moves."
         },
         {
@@ -7700,6 +7712,10 @@
         },
         {
           "heading": "notes",
+          "content": "It has sound built in: a ratchet as it opens and folds, a click on each kind, and a chime when it saves. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage(\"SwiftPiecesSoundsOff\")`."
+        },
+        {
+          "heading": "notes",
           "content": "One glass card that changes what it is. At rest it is a Quick add pill. Tap it and it grows up and across into a card listing the capture kinds, each keyed by a tinted disc; pick one and the same glass re-forms in place into that kind's capture: a header with the kind and a close button, a title field (up to three lines) and the kind's option chips. The card's 26pt continuous corner makes the 52pt pill a capsule and the open card a rounded panel, so the shape never changes kind, only size, on the morph spring. Each stage's contents blur out as the next blur in."
         },
         {
@@ -7765,6 +7781,10 @@
       "contents": [
         {
           "content": "Visual tuning for `GlassSegments`. `standard` is a neutral glass track with a signal-tinted glass indicator melted into it, the house ink on the red; set `indicatorTint` for another tint."
+        },
+        {
+          "heading": "notes",
+          "content": "It has sound built in: a tick as the selection crosses each segment, rising in pitch across the row. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage(\"SwiftPiecesSoundsOff\")`."
         },
         {
           "heading": "notes",
@@ -8377,6 +8397,10 @@
       "contents": [
         {
           "content": "Colors for `DatePill`. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "It has sound built in: a ratchet as the month opens and closes, and a tick for each day picked or month turned. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage(\"SwiftPiecesSoundsOff\")`."
         },
         {
           "heading": "notes",
@@ -9160,6 +9184,10 @@
         },
         {
           "heading": "notes",
+          "content": "It has sound built in: a ratchet as the panel opens and closes, and a tick for each count that climbs with the party. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage(\"SwiftPiecesSoundsOff\")`."
+        },
+        {
+          "heading": "notes",
           "content": "Tap the pill and a panel of steppers grows out of it, joined beneath it by a short neck of liquid glass: adults, children and, when you pass `pets`, pets."
         },
         {
@@ -9613,6 +9641,10 @@
       "contents": [
         {
           "content": "Colors for `ReminderPill`. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "It has sound built in: a ratchet as the panel opens and closes, and a tick for each time picked. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage(\"SwiftPiecesSoundsOff\")`."
         },
         {
           "heading": "notes",

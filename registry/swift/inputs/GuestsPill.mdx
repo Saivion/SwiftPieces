@@ -1,5 +1,6 @@
 ## Notes
 
+- It has sound built in: a ratchet as the panel opens and closes, and a tick for each count that climbs with the party. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage("SwiftPiecesSoundsOff")`.
 - Tap the pill and a panel of steppers grows out of it, joined beneath it by a short neck of liquid glass: adults, children and, when you pass `pets`, pets.
 - Each tap flashes its button red, rolls the count and plays a soft haptic. A count at its limit dims its button. Adults and children together never pass `maximum`, and there is always at least one adult.
 - The pill reads the party in words, "3 guests, 1 pet" by default, and resizes to fit once the panel has drained back. Pass `summary` for your own wording.
