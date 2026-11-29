@@ -1,42 +1,48 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { createRibbon, type RibbonMessage } from "@/components/visual/hero-ribbon";
+import { createRibbon, HERO_VEIL, TAIL, type RibbonMessage, type RibbonShape, type RibbonVeil } from "@/components/visual/hero-ribbon";
+
+/** Where the ribbon clears for the copy: an ellipse's centre and radii, as shares of the canvas. */
+export type HeroLinesVeil = RibbonVeil;
 
 /**
- * The hero's ground: a ribbon of hairlines that rises from the bottom left and twists toward the top
- * right, with light surging along each line. The
- * drawing itself is in hero-ribbon.ts.
+ * The landing hero's ground, the same file as Pro's (keep the two in step): a twisting ribbon of
+ * hairlines. Fine, dense threads, a faint echo ribbon behind for depth,
+ * surges that carry a soft glow, and a ribbon that leans and turns toward the cursor, the way the
+ * page's dot field answers it. The drawing itself is in hero-ribbon.ts.
  *
- * The ribbon is a family of curves around one centreline. Each line sits at its own offset across the
- * ribbon's width, and that offset turns with a slow twist, so the lines cross over one another the way
- * a real ribbon of threads does. Colour runs across the ribbon in the brand's palette.
+ * Same rules as Free: no waiting for the motion gate. It starts on mount, each line drawing itself
+ * across the screen behind a glowing tip, then flows. Nothing runs while off screen or in a hidden
+ * tab, and Reduce Motion gets the finished ribbon, still. The fade behind the copy is drawn into the
+ * canvas, since a CSS mask on a full-size canvas is re-composited every frame.
  *
- * Since 2026-10-21 the ribbon is "silk": each thread is brighter where it faces the viewer and fades
- * where it turns away, a sheen lights the threads where it turns edge-on, colour drifts slowly up each
- * thread, and a blurred aura in the ribbon's colours sits behind on its own small canvas.
+ * It draws in a worker (hero-lines.worker.ts) on a canvas handed over with
+ * transferControlToOffscreen. On the page's own thread the ribbon never stopped: a frame is about
+ * half a millisecond on a fast Mac, but PageSpeed's desktop machine is about 3.5 times slower and
+ * rasterises the canvas on the main thread, so every frame became a long task for as long as the page
+ * was open (TBT 700 ms, Speed Index 6.3 s). Browsers that can't hand a canvas to a worker draw on
+ * the page as before.
  *
- * It draws in a worker (hero-lines.worker.ts) on canvases handed over with transferControlToOffscreen,
- * the way SwiftPieces Pro's ribbon does, so however much the ribbon draws, the page's own thread stays
- * free for scrolling and input. Browsers that can't hand a canvas to a worker draw on the page.
- *
- * Unlike the rest of the first screen it does not wait for the motion gate: it starts on mount, each
- * line drawing itself across the screen with a bright tip, then flows. It stops while off screen or in
- * a hidden tab, and Reduce Motion gets the finished ribbon, still.
- *
- * The canvases are made here rather than rendered: a canvas can be handed over only once, and React's
+ * The canvas is made here rather than rendered: a canvas can be handed over only once, and React's
  * development double mount would try twice on the same element.
+ *
+ * `tail`, `veil` and `className` let a framed panel use the same ribbon (the sign-in page's,
+ * components/auth/auth-shell.tsx): no tail past its edge, the clearing where its copy sits, and the
+ * panel's own box. Left out, they are the hero's.
  */
-export function HeroLines() {
+export function HeroLines({ tail = TAIL, veil = HERO_VEIL, className }: { tail?: number; veil?: HeroLinesVeil; className?: string } = {}) {
   const ref = useRef<HTMLDivElement>(null);
+  const { x: vx, y: vy, rx: vrx, ry: vry } = veil;
 
   useEffect(() => {
+    const shape: RibbonShape = { tail, veil: { x: vx, y: vy, rx: vrx, ry: vry } };
     const host = ref.current;
     if (!host) return;
     // The aura behind, a sixth of the hero's size and scaled up by the browser; the threads in front.
-    const glow = document.createElement("canvas");
+    const backdrop = document.createElement("canvas");
     const canvas = document.createElement("canvas");
-    glow.className = canvas.className = "absolute inset-0 block h-full w-full";
-    host.appendChild(glow);
+    backdrop.className = canvas.className = "absolute inset-0 block h-full w-full";
+    host.appendChild(backdrop);
     host.appendChild(canvas);
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -49,9 +55,22 @@ export function HeroLines() {
     const ro = new ResizeObserver(([e]) => {
       const size = { w: e.contentRect.width, h: e.contentRect.height, dpr: window.devicePixelRatio || 1 };
       if (engine) engine.post({ type: "resize", ...size });
-      else engine = "transferControlToOffscreen" in canvas && typeof Worker !== "undefined" ? inWorker(canvas, glow, reduced, isDark(), size) : onPage(canvas, glow, reduced, isDark(), size);
+      else engine = "transferControlToOffscreen" in canvas && typeof Worker !== "undefined" ? inWorker(canvas, backdrop, reduced, shape, size, isDark()) : onPage(canvas, backdrop, reduced, shape, size, isDark());
     });
     ro.observe(canvas);
+
+    const onPointer = (e: PointerEvent) => {
+      if (!engine) return;
+      const r = canvas.getBoundingClientRect();
+      engine.post({
+        type: "aim",
+        x: Math.min(0.5, Math.max(-0.5, (e.clientX - r.left) / Math.max(1, r.width) - 0.5)),
+        y: Math.min(0.5, Math.max(-0.5, (e.clientY - r.top) / Math.max(1, r.height) - 0.5)),
+      });
+    };
+    const onLeave = () => engine?.post({ type: "aim", x: 0, y: 0 });
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onLeave);
 
     const io = new IntersectionObserver(([e]) => {
       onScreen = e.isIntersecting;
@@ -72,22 +91,23 @@ export function HeroLines() {
       io.disconnect();
       ro.disconnect();
       theme.disconnect();
+      window.removeEventListener("pointermove", onPointer);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("visibilitychange", onVisibility);
       engine?.stop();
-      glow.remove();
+      backdrop.remove();
       canvas.remove();
     };
-  }, []);
+  }, [tail, vx, vy, vrx, vry]);
 
   return (
     <div
       ref={ref}
       aria-hidden
-      // Faded out behind the copy inside the drawing itself, so the headline and buttons sit on clean ground.
-      // It starts a navbar's height (and the announcement bar's, --promo-h) above the hero and runs up behind the fixed navbar to the top of the
-      // page, so the ribbon leaves through the top of the window instead of stopping at a hard edge
-      // under the bar.
-      className="pointer-events-none absolute inset-x-0 bottom-0 -top-[calc(var(--nav-h)+var(--promo-h))] z-0 h-[calc(100%+var(--nav-h)+var(--promo-h))] w-full"
+      // Starts a navbar's height above the hero and runs up behind the fixed navbar, so the ribbon
+      // leaves through the top of the window instead of stopping at a hard edge under the bar. It
+      // ends TAIL (160px) below the hero, where the ribbon has faded out.
+      className={className ?? "pointer-events-none absolute inset-x-0 -top-[var(--nav-h)] z-0 h-[calc(100%+var(--nav-h)+160px)] w-full"}
     />
   );
 }
@@ -95,25 +115,25 @@ export function HeroLines() {
 type Engine = { post: (m: Exclude<RibbonMessage, { type: "init" }>) => void; stop: () => void };
 type Size = { w: number; h: number; dpr: number };
 
-/** The ribbon in a worker. Falls back to the page if the worker can't start. */
-function inWorker(canvas: HTMLCanvasElement, glow: HTMLCanvasElement, reduced: boolean, dark: boolean, size: Size): Engine | null {
+/** The ribbon in a worker. Null if the worker can't start, so the page draws it instead. */
+function inWorker(canvas: HTMLCanvasElement, backdrop: HTMLCanvasElement, reduced: boolean, shape: RibbonShape, size: Size, dark: boolean): Engine | null {
   let worker: Worker;
   try {
     worker = new Worker(new URL("./hero-lines.worker.ts", import.meta.url), { type: "module" });
   } catch {
-    return onPage(canvas, glow, reduced, dark, size);
+    return onPage(canvas, backdrop, reduced, shape, size, dark);
   }
   const offscreen = canvas.transferControlToOffscreen();
-  const offscreenGlow = glow.transferControlToOffscreen();
-  worker.postMessage({ type: "init", canvas: offscreen, glow: offscreenGlow, reduced, dark, ...size } satisfies RibbonMessage, [offscreen, offscreenGlow]);
+  const offscreenBackdrop = backdrop.transferControlToOffscreen();
+  worker.postMessage({ type: "init", canvas: offscreen, backdrop: offscreenBackdrop, reduced, shape, ...size, dark } satisfies RibbonMessage, [offscreen, offscreenBackdrop]);
   return { post: (m) => worker.postMessage(m), stop: () => worker.terminate() };
 }
 
 /** The ribbon on the page's own thread, for browsers that can't hand a canvas to a worker. */
-function onPage(canvas: HTMLCanvasElement, glow: HTMLCanvasElement, reduced: boolean, dark: boolean, size: Size): Engine | null {
+function onPage(canvas: HTMLCanvasElement, backdrop: HTMLCanvasElement, reduced: boolean, shape: RibbonShape, size: Size, dark: boolean): Engine | null {
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
-  const ribbon = createRibbon(canvas, ctx, glow, glow.getContext("2d"), reduced, dark);
+  const ribbon = createRibbon(canvas, ctx, reduced, shape, dark, backdrop, backdrop.getContext("2d"));
   ribbon.resize(size.w, size.h, size.dpr);
   let raf = 0;
   let visible = true;
@@ -127,11 +147,12 @@ function onPage(canvas: HTMLCanvasElement, glow: HTMLCanvasElement, reduced: boo
   start();
   return {
     post: (m) => {
-      if (m.type === "resize") {
-        ribbon.resize(m.w, m.h, m.dpr);
-        ribbon.redraw(performance.now());
-      } else if (m.type === "tone") {
+      if (m.type === "aim") ribbon.aimAt(m.x, m.y);
+      else if (m.type === "tone") {
         ribbon.setDark(m.dark);
+        ribbon.redraw(performance.now());
+      } else if (m.type === "resize") {
+        ribbon.resize(m.w, m.h, m.dpr);
         ribbon.redraw(performance.now());
       } else {
         visible = m.visible;
