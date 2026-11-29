@@ -11432,6 +11432,54 @@
     }
   },
   {
+    "url": "/docs/components/lists/section-fold",
+    "title": "Section Fold",
+    "description": "Tap a section title and its rows fold into a stack of cards with a count; tap again to deal them back out.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Lists"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Colors and spacing of a `SectionFold`. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "`SectionFold(\"Today\", items) { item in ... }` goes where a `Section` and its `ForEach` were, one per group, inside a `VStack` or `LazyVStack`. Give your rows an opaque background, so the folded cards stack cleanly."
+        },
+        {
+          "heading": "notes",
+          "content": "Tap a section's title and its rows fold up into a stack of cards, the bottom ones tucking in first, with a red count beside the title. The sections below slide up to meet it. Tap the title or the stack and the cards deal back out from the top."
+        },
+        {
+          "heading": "notes",
+          "content": "Leave out `isFolded` and each section keeps its own state, open at first. Pass a binding to fold sections from your own code, or to remember them between launches with `@AppStorage`."
+        },
+        {
+          "heading": "notes",
+          "content": "Set `peek` in the style for how much of each card behind shows, and `spacing` for the gap between open rows."
+        },
+        {
+          "heading": "notes",
+          "content": "The title is a header button that VoiceOver reads with its item count and whether it is folded; the rows of a folded section are hidden from VoiceOver. Under Reduce Motion the stack folds and opens together, without the stagger."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
     "url": "/docs/components/lists/status-timeline",
     "title": "Status Timeline",
     "description": "A vertical status timeline on glass nodes: the live one breathes, done ones stamp to a check, and details bud out of a node.",

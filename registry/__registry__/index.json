@@ -927,7 +927,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/controls/slide-to-pay",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": false,
     "metal": false
   },
@@ -1890,7 +1890,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/date-pill",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -2134,7 +2134,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/guests-pill",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -2351,7 +2351,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/reminder-pill",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -2558,7 +2558,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/split-stepper",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": false,
     "metal": false
   },
@@ -3030,6 +3030,50 @@
   },
   {
     "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "SectionFold",
+    "slug": "section-fold",
+    "type": "registry:component",
+    "title": "Section Fold",
+    "description": "Foldable sections for a long list. Tap a section's title and its rows fold up into it as a neat stack of cards with a red count, while the sections below slide up to meet it. Tap the title or the stack and the cards deal back out, one after another. For lists grouped by day, project or status. It takes the place of a Section and its ForEach, with your own rows inside.",
+    "category": "lists",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "section",
+      "collapse",
+      "expand",
+      "fold",
+      "group",
+      "list",
+      "stack",
+      "disclosure",
+      "animation"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/lists/SectionFold.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Lists/SectionFold.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/lists/section-fold",
+    "added": "2026-12-26",
+    "isNew": true,
+    "liquidGlass": false,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
     "name": "StatusTimeline",
     "slug": "status-timeline",
     "type": "registry:component",
@@ -3317,7 +3361,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/media/map-expand",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -3531,7 +3575,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/media/snapshot",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },

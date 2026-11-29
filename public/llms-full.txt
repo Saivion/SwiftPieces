@@ -1,6 +1,6 @@
 # SwiftPieces: full text
 
-> 113 free SwiftUI components for iOS, one Swift file each, MIT + Commons Clause. Index: https://swiftpieces.com/llms.txt. Source for any piece: https://swiftpieces.com/r/<Name>.json or its docs page.
+> 114 free SwiftUI components for iOS, one Swift file each, MIT + Commons Clause. Index: https://swiftpieces.com/llms.txt. Source for any piece: https://swiftpieces.com/r/<Name>.json or its docs page.
 
 # Reference
 
@@ -2780,6 +2780,25 @@ One event in a `RescheduleDrag` day.
 - Let go and it lands with a settle and a success haptic. The new `start` and `end` are written into your binding, keeping the event's length, and `onMove` gets the moved event for saving.
 - Events can't be dragged past the grid's first or last hour. Set `movable: false` for events people can't move; they still show, without the lift.
 - VoiceOver users swipe up or down on an event to move it one snap step at a time. Under Reduce Motion the event lifts without growing and lands without overshoot.
+
+## Section Fold (`SectionFold`)
+
+URL: https://swiftpieces.com/docs/components/lists/section-fold
+Category: Lists. iOS 17.0+.
+Files: SectionFold.swift
+Install: npx swiftpieces add SectionFold
+
+Foldable sections for a long list. Tap a section's title and its rows fold up into it as a neat stack of cards with a red count, while the sections below slide up to meet it. Tap the title or the stack and the cards deal back out, one after another. For lists grouped by day, project or status. It takes the place of a Section and its ForEach, with your own rows inside.
+
+Colors and spacing of a `SectionFold`. `.standard` is the house palette.
+
+### Notes
+
+- `SectionFold("Today", items) { item in ... }` goes where a `Section` and its `ForEach` were, one per group, inside a `VStack` or `LazyVStack`. Give your rows an opaque background, so the folded cards stack cleanly.
+- Tap a section's title and its rows fold up into a stack of cards, the bottom ones tucking in first, with a red count beside the title. The sections below slide up to meet it. Tap the title or the stack and the cards deal back out from the top.
+- Leave out `isFolded` and each section keeps its own state, open at first. Pass a binding to fold sections from your own code, or to remember them between launches with `@AppStorage`.
+- Set `peek` in the style for how much of each card behind shows, and `spacing` for the gap between open rows.
+- The title is a header button that VoiceOver reads with its item count and whether it is folded; the rows of a folded section are hidden from VoiceOver. Under Reduce Motion the stack folds and opens together, without the stagger.
 
 ## Status Timeline (`StatusTimeline`)
 

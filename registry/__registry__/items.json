@@ -952,7 +952,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/controls/slide-to-pay",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": false,
     "metal": false
   },
@@ -1938,7 +1938,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/date-pill",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -2188,7 +2188,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/guests-pill",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -2410,7 +2410,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/reminder-pill",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -2622,7 +2622,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/split-stepper",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": false,
     "metal": false
   },
@@ -3103,6 +3103,51 @@
     "liquidGlass": false,
     "metal": false
   },
+  "SectionFold": {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "SectionFold",
+    "slug": "section-fold",
+    "type": "registry:component",
+    "title": "Section Fold",
+    "description": "Foldable sections for a long list. Tap a section's title and its rows fold up into it as a neat stack of cards with a red count, while the sections below slide up to meet it. Tap the title or the stack and the cards deal back out, one after another. For lists grouped by day, project or status. It takes the place of a Section and its ForEach, with your own rows inside.",
+    "category": "lists",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "section",
+      "collapse",
+      "expand",
+      "fold",
+      "group",
+      "list",
+      "stack",
+      "disclosure",
+      "animation"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/lists/SectionFold.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Lists/SectionFold.swift",
+        "content": "// Copyright (c) 2026 Saivion Hayes\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, and distribute the Software as part of\n// an application, website, or product, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in all\n// copies or substantial portions of the Software.\n//\n// Commons Clause Restriction\n//\n// You may use this Software, including for any commercial purpose, so long as\n// you do not sell, sublicense, or redistribute the components themselves, whether\n// alone, in a bundle, or as a ported version.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n// SOFTWARE.\n\nimport SwiftUI\nimport UIKit\n\n/// Colors and spacing of a `SectionFold`. `.standard` is the house palette.\npublic struct SectionFoldStyle: Sendable {\n    /// The count badge on a folded section.\n    public var accent: Color\n    /// The text on the count badge.\n    public var ink: Color\n    /// The section title and its chevron.\n    public var label: Color\n    /// The gap between rows when the section is open.\n    public var spacing: CGFloat\n    /// How much of each card behind the first shows when the section is folded.\n    public var peek: CGFloat\n    /// The delay between one row and the next as they fold or deal out, in seconds.\n    public var stagger: Double\n\n    /// Pass only what you want to change; `nil` keeps the house value.\n    public init(accent: Color? = nil, ink: Color? = nil, label: Color? = nil, spacing: CGFloat = 8, peek: CGFloat = 6, stagger: Double = 0.035) {\n        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)\n        self.ink = ink ?? Color(red: 0.078, green: 0.078, blue: 0.078)\n        self.label = label ?? Color.secondary\n        self.spacing = spacing\n        self.peek = peek\n        self.stagger = stagger\n    }\n\n    public static let standard = SectionFoldStyle()\n}\n\n/// A titled group of rows that folds into a stack of cards. Tap the title to fold or open it. Use it where a\n/// `Section` and its `ForEach` were, one per group, inside a `VStack` or `LazyVStack`.\n///\n/// ```swift\n/// ScrollView {\n///     VStack(spacing: 16) {\n///         SectionFold(\"Today\", events) { EventRow($0) }\n///         SectionFold(\"Earlier\", older, isFolded: $earlierFolded) { EventRow($0) }\n///     }\n/// }\n/// ```\n///\n/// - Parameters:\n///   - title: The section title.\n///   - data: The section's items, in order.\n///   - isFolded: Whether the section is folded. Leave it out and the section keeps its own state, open at first.\n///   - style: Colors, spacing and timing. Defaults to the house values.\n///   - row: The row for an item. Give it an opaque background, so the cards stack cleanly.\npublic struct SectionFold<Data: RandomAccessCollection, Row: View>: View where Data.Element: Identifiable {\n    private let title: String\n    private let data: Data\n    private let external: Binding<Bool>?\n    private let style: SectionFoldStyle\n    private let row: (Data.Element) -> Row\n\n    @Environment(\\.accessibilityReduceMotion) private var reduceMotion\n    @State private var own = false\n\n    public init(_ title: String, _ data: Data, isFolded: Binding<Bool>? = nil, style: SectionFoldStyle = .standard, @ViewBuilder row: @escaping (Data.Element) -> Row) {\n        self.title = title\n        self.data = data\n        self.external = isFolded\n        self.style = style\n        self.row = row\n    }\n\n    private var folded: Bool { external?.wrappedValue ?? own }\n\n    public var body: some View {\n        let count = data.count\n        VStack(alignment: .leading, spacing: 8) {\n            header(count: count)\n            SectionFoldLayout(folded: folded, spacing: style.spacing, peek: style.peek) {\n                ForEach(Array(data.enumerated()), id: \\.element.id) { index, item in\n                    let depth = folded ? min(index, 3) : 0\n                    row(item)\n                        .scaleEffect(1 - CGFloat(depth) * 0.04, anchor: .bottom)\n                        .opacity(folded && index > 2 ? 0 : 1)\n                        .zIndex(Double(-index))\n                        // Open: the cards deal out top first. Fold: the bottom ones tuck in first.\n                        .transaction(value: folded) { transaction in\n                            guard !reduceMotion else { return }\n                            let step = folded ? max(min(count, 6) - 1 - index, 0) : min(index, 6)\n                            transaction.animation = transaction.animation?.delay(Double(step) * style.stagger)\n                        }\n                }\n            }\n            .allowsHitTesting(!folded)\n            .accessibilityHidden(folded)\n            .overlay {\n                if folded {\n                    Color.clear.contentShape(.rect).onTapGesture(perform: toggle)\n                }\n            }\n        }\n        .sensoryFeedback(.selection, trigger: folded)\n    }\n\n    private func header(count: Int) -> some View {\n        Button(action: toggle) {\n            HStack(spacing: 6) {\n                Image(systemName: \"chevron.down\")\n                    .font(.system(size: 12, weight: .bold))\n                    .rotationEffect(.degrees(folded ? -90 : 0))\n                Text(title)\n                Spacer(minLength: 0)\n                if folded {\n                    Text(\"\\(count)\")\n                        .font(.caption.weight(.bold).monospacedDigit())\n                        .foregroundStyle(style.ink)\n                        .padding(.horizontal, 8)\n                        .padding(.vertical, 2)\n                        .background(style.accent, in: .capsule)\n                        .transition(.scale(scale: 0.5).combined(with: .opacity))\n                }\n            }\n            .font(.footnote.weight(.semibold))\n            .foregroundStyle(style.label)\n            .padding(.horizontal, 4)\n            .contentShape(.rect)\n        }\n        .buttonStyle(.plain)\n        .accessibilityLabel(title)\n        .accessibilityValue(folded ? \"Folded, \\(count) items\" : \"\\(count) items\")\n        .accessibilityHint(folded ? \"Opens the section\" : \"Folds the section\")\n        .accessibilityAddTraits(.isHeader)\n    }\n\n    private func toggle() {\n        let animation: Animation = reduceMotion ? .easeInOut(duration: 0.25) : .spring(duration: 0.5, bounce: 0.16)\n        withAnimation(animation) {\n            if let external { external.wrappedValue.toggle() } else { own.toggle() }\n        }\n    }\n}\n\n/// Stacks its rows down the page when open, and as a deck of cards, each peeking out under the one before, when folded.\nprivate struct SectionFoldLayout: Layout {\n    var folded: Bool\n    var spacing: CGFloat\n    var peek: CGFloat\n\n    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {\n        let width = proposal.width ?? subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0\n        let heights = subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }\n        guard let first = heights.first else { return CGSize(width: width, height: 0) }\n        if folded {\n            return CGSize(width: width, height: first + CGFloat(min(heights.count - 1, 2)) * peek)\n        }\n        return CGSize(width: width, height: heights.reduce(0, +) + spacing * CGFloat(heights.count - 1))\n    }\n\n    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {\n        let child = ProposedViewSize(width: bounds.width, height: nil)\n        let firstHeight = subviews.first?.sizeThatFits(child).height ?? 0\n        var y = bounds.minY\n        for (index, subview) in subviews.enumerated() {\n            let height = subview.sizeThatFits(child).height\n            if folded {\n                // Every card ends `peek` below the one in front of it, so their bottom edges show as a stack.\n                let bottom = bounds.minY + firstHeight + CGFloat(min(index, 2)) * peek\n                subview.place(at: CGPoint(x: bounds.minX, y: bottom - height), anchor: .topLeading, proposal: child)\n            } else {\n                subview.place(at: CGPoint(x: bounds.minX, y: y), anchor: .topLeading, proposal: child)\n                y += height + spacing\n            }\n        }\n    }\n}\n\nprivate func sectionFoldColor(light: UInt32, dark: UInt32) -> Color {\n    Color(UIColor { @Sendable traits in\n        let hex = traits.userInterfaceStyle == .dark ? dark : light\n        return UIColor(red: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)\n    })\n}\n\n// MARK: - Example\n\nprivate struct SectionFoldExampleEvent: Identifiable {\n    var id: String { title }\n    var title: String\n    var time: String\n    var color: Color\n}\n\n/// A day planner in two sections. Tap a title to fold it.\nprivate struct SectionFoldExample: View {\n    private let today = [\n        SectionFoldExampleEvent(title: \"Standup notes\", time: \"9:30\", color: Color(red: 0.18, green: 0.545, blue: 1)),\n        SectionFoldExampleEvent(title: \"Lunch with Ana\", time: \"12:30\", color: Color(red: 1, green: 0.761, blue: 0.102)),\n        SectionFoldExampleEvent(title: \"Gym\", time: \"18:00\", color: Color(red: 0, green: 0.769, blue: 0.655)),\n    ]\n    private let earlier = [\n        SectionFoldExampleEvent(title: \"Dentist\", time: \"Mon\", color: Color(red: 1, green: 0, blue: 0.361)),\n        SectionFoldExampleEvent(title: \"Car service\", time: \"Sat\", color: Color(red: 1, green: 0.541, blue: 0.122)),\n        SectionFoldExampleEvent(title: \"Haircut\", time: \"Fri\", color: Color(red: 0.18, green: 0.545, blue: 1)),\n    ]\n\n    var body: some View {\n        ScrollView {\n            VStack(spacing: 20) {\n                SectionFold(\"Today\", today) { event in row(event) }\n                SectionFold(\"Earlier\", earlier) { event in row(event) }\n            }\n            .padding(20)\n        }\n        .fontWeight(.semibold)\n        .background(sectionFoldColor(light: 0xF3F2EE, dark: 0x121212))\n    }\n\n    private func row(_ event: SectionFoldExampleEvent) -> some View {\n        HStack(spacing: 12) {\n            RoundedRectangle(cornerRadius: 8, style: .continuous).fill(event.color).frame(width: 28, height: 28)\n            Text(event.title)\n            Spacer(minLength: 0)\n            Text(event.time).font(.caption.weight(.semibold)).foregroundStyle(.secondary)\n        }\n        .padding(12)\n        .background(.background, in: .rect(cornerRadius: 16, style: .continuous))\n    }\n}\n\n#Preview(\"Light\") {\n    SectionFoldExample()\n}\n\n#Preview(\"Dark\") {\n    SectionFoldExample()\n        .preferredColorScheme(.dark)\n}\n"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/lists/section-fold",
+    "added": "2026-12-26",
+    "isNew": true,
+    "liquidGlass": false,
+    "metal": false
+  },
   "StatusTimeline": {
     "$schema": "https://swiftpieces.com/schema/registry-item.json",
     "name": "StatusTimeline",
@@ -3399,7 +3444,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/media/map-expand",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -3618,7 +3663,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/media/snapshot",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
