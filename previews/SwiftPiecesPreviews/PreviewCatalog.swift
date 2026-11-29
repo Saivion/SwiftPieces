@@ -36,7 +36,7 @@ enum PreviewCatalog {
         "Snapshot", "MapExpand",
         // pills and aura controls, 2026-11-24
         "DatePill", "GuestsPill", "ReminderPill", "SlideToPay", "SplitStepper",
-        // advent, 2026-12
+        // 2026-12
         "FlipCountdown",
     ]
 
@@ -4754,7 +4754,7 @@ private struct SplitStepperScene: View {
     }
 }
 
-// MARK: - Advent
+// MARK: - Flip Countdown
 
 /// Counts down to two days, four hours and a minute from now.
 private struct FlipCountdownScene: View {

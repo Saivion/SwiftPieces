@@ -215,6 +215,7 @@ public struct MapExpand<Content: View>: View {
             }
             .frame(width: size.width, height: size.height, alignment: .topLeading)
         }
+        .fontWeight(.semibold)
         .onChange(of: isExpanded) { _, expanded in expandedChanged(expanded) }
         .accessibilityElement(children: .contain)
         .accessibilityAction(named: isExpanded ? "Close map" : "Open map") { setExpanded(!isExpanded) }
