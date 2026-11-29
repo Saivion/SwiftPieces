@@ -210,8 +210,9 @@ export const DOORS: Door[] = [
   {
     day: 25,
     kind: "gift",
-    site: "free",
-    title: "The advent app",
-    line: "This calendar, free as a template.",
+    site: "pro",
+    title: "Daily Doors App",
+    line: "A daily unlock calendar for any month, free as a template.",
+    href: "/library/templates/doors-app",
   },
 ];
