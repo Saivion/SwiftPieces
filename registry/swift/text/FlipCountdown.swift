@@ -5,7 +5,7 @@
 // minIOSVersion: "17.0"
 // version: "1.0.0"
 // added: "2026-12-03"
-// tags: [countdown, timer, flip, split-flap, clock, launch, sale, event, digits, holiday]
+// tags: [countdown, timer, flip, split-flap, clock, launch, sale, event, digits]
 
 import SwiftUI
 
@@ -282,9 +282,9 @@ private struct FlipCountdownExample: View {
     var body: some View {
         VStack(spacing: 18) {
             HStack(spacing: 6) {
-                Text("The advent opens in")
+                Text("Launches in")
                     .foregroundStyle(.secondary)
-                Text("Dec 1")
+                Text(launch, format: .dateTime.month(.abbreviated).day())
                     .foregroundStyle(Color(red: 1, green: 0, blue: 0))
             }
             .font(.subheadline)

@@ -4,7 +4,7 @@ import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { font, ground } from "./palette";
 
 /*
- * Web preview for the advent piece Flip Countdown.
+ * Web preview for Flip Countdown.
  * It counts down the way the Swift piece flips, paused off screen, and holds one still under Reduce Motion.
  * Colours come from the stage's --pv-* variables, so the preview follows the site theme.
  */
@@ -86,7 +86,7 @@ export function FlipCountdownPreview() {
 
   return (
     <div ref={root} style={{ ...stage, display: "grid", placeContent: "center", gap: "3.4cqmin", textAlign: "center", color: ground.text }}>
-      <div style={{ fontSize: "3cqmin", color: ground.muted }}>The advent opens in · <span style={{ color: SIGNAL }}>Dec 1</span></div>
+      <div style={{ fontSize: "3cqmin", color: ground.muted }}>Launches in · <span style={{ color: SIGNAL }}>Dec 1</span></div>
       <div style={{ display: "flex", gap: "4cqmin", justifyContent: "center" }}>
         {["days", "hrs", "min", "sec"].map((unit, u) => (
           <div key={unit} style={{ display: "grid", gap: "1.6cqmin", justifyItems: "center" }}>

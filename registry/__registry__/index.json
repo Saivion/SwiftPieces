@@ -4037,8 +4037,7 @@
       "launch",
       "sale",
       "event",
-      "digits",
-      "holiday"
+      "digits"
     ],
     "dependencies": [],
     "registryDependencies": [],
