@@ -1074,3 +1074,8 @@ html.light .aura { --aura-o: 0.34; }
 .rounded-full.h-\[56px\]:not(.w-\[56px\]):not(.size-\[56px\]):not(.aspect-square):not(:where(.stage-dark, [class*="aspect-[9/19.5]"]) *) { border-radius: calc(56px * var(--pill-k)); }
 /* Inline code chips take the fluid corner too, sized from their own line (≈1.75em tall). */
 :not(pre) > code { border-radius: calc(1.75em * var(--pill-k)); }
+
+/* Advent door logos ink in stroke by stroke (components/advent/door-logo.tsx). */
+.advent-ink path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: advent-ink 0.6s cubic-bezier(0.3, 0.7, 0.3, 1) forwards; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes advent-ink { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .advent-ink path { animation: none; stroke-dashoffset: 0; } }

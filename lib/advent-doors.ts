@@ -1,0 +1,214 @@
+/**
+ * The 25 doors of the December 2026 advent, the same list on swiftpieces.com and pro.swiftpieces.com.
+ * `site` is where the drop lives; the calendar on the other site links across to it. `href` is filled
+ * in as each drop merges; until then a door opens onto its card on the calendar.
+ */
+export type DoorKind =
+  | "free"
+  | "pro"
+  | "template"
+  | "games"
+  | "watch"
+  | "widgets"
+  | "skill"
+  | "deal"
+  | "gift";
+
+export type Door = {
+  day: number;
+  kind: DoorKind;
+  site: "free" | "pro";
+  title: string;
+  line: string;
+  href?: string;
+};
+
+export const kindLabel: Record<DoorKind, string> = {
+  free: "Free component",
+  pro: "Pro",
+  template: "Pro template",
+  games: "Games",
+  watch: "Apple Watch",
+  widgets: "Widgets",
+  skill: "Agent skill",
+  deal: "Deal",
+  gift: "Gift",
+};
+
+export const DOORS: Door[] = [
+  {
+    day: 1,
+    kind: "free",
+    site: "free",
+    title: "Gift Reveal",
+    line: "Wrap any view and unwrap it on cue.",
+  },
+  {
+    day: 2,
+    kind: "pro",
+    site: "pro",
+    title: "Year in Review",
+    line: "A story-style recap with a share card.",
+  },
+  {
+    day: 3,
+    kind: "free",
+    site: "free",
+    title: "Flip Countdown",
+    line: "Split-flap digits counting down to a date.",
+  },
+  {
+    day: 4,
+    kind: "games",
+    site: "pro",
+    title: "Winter skins",
+    line: "Snow skins for Squish, Hopper and Putt.",
+  },
+  {
+    day: 5,
+    kind: "watch",
+    site: "pro",
+    title: "Watch faces",
+    line: "Apple Watch apps for all 15 templates.",
+  },
+  {
+    day: 6,
+    kind: "free",
+    site: "free",
+    title: "Confetti",
+    line: "Paper that tumbles and catches the light.",
+  },
+  {
+    day: 7,
+    kind: "pro",
+    site: "pro",
+    title: "Seasonal Offer",
+    line: "A paywall with a live countdown and offer price.",
+  },
+  {
+    day: 8,
+    kind: "free",
+    site: "free",
+    title: "Scratch to Reveal",
+    line: "Frost that flakes away under your finger.",
+  },
+  {
+    day: 9,
+    kind: "pro",
+    site: "pro",
+    title: "Daily Rewards",
+    line: "A reward calendar with streaks and claims.",
+  },
+  {
+    day: 10,
+    kind: "free",
+    site: "free",
+    title: "Handwritten Text",
+    line: "Words written on stroke by stroke.",
+  },
+  {
+    day: 11,
+    kind: "pro",
+    site: "pro",
+    title: "Gift Cards",
+    line: "Buy, design, send and redeem a gift.",
+  },
+  {
+    day: 12,
+    kind: "deal",
+    site: "pro",
+    title: "Halfway deal",
+    line: "48 hours on the add-on.",
+  },
+  {
+    day: 13,
+    kind: "skill",
+    site: "pro",
+    title: "Seasonal Update",
+    line: "An agent skill that dresses your app for the season.",
+  },
+  {
+    day: 14,
+    kind: "pro",
+    site: "pro",
+    title: "App Icon Picker",
+    line: "Alternate icons, holiday one included.",
+  },
+  {
+    day: 15,
+    kind: "free",
+    site: "free",
+    title: "Dissolve",
+    line: "Delete anything into drifting dust.",
+  },
+  {
+    day: 16,
+    kind: "games",
+    site: "pro",
+    title: "Wordly winter",
+    line: "A seasonal word pack.",
+  },
+  {
+    day: 17,
+    kind: "pro",
+    site: "pro",
+    title: "Frost style",
+    line: "Icy greys and one cold accent.",
+  },
+  {
+    day: 18,
+    kind: "free",
+    site: "free",
+    title: "Unlock Door",
+    line: "A door that swings open on today's unlock.",
+  },
+  {
+    day: 19,
+    kind: "widgets",
+    site: "pro",
+    title: "Widgets",
+    line: "Home Screen widgets for all 15 templates.",
+  },
+  {
+    day: 20,
+    kind: "free",
+    site: "free",
+    title: "Aura style",
+    line: "The house aura on any control.",
+  },
+  {
+    day: 21,
+    kind: "pro",
+    site: "pro",
+    title: "Wishlist",
+    line: "Save, group and share what you want.",
+  },
+  {
+    day: 22,
+    kind: "template",
+    site: "pro",
+    title: "Giftlist",
+    line: "A gift and wishlist tracker, the whole app.",
+  },
+  {
+    day: 23,
+    kind: "pro",
+    site: "pro",
+    title: "Live Activities",
+    line: "Island and Lock Screen for five templates.",
+  },
+  {
+    day: 24,
+    kind: "deal",
+    site: "pro",
+    title: "Eve deal",
+    line: "24 hours on Everything.",
+  },
+  {
+    day: 25,
+    kind: "gift",
+    site: "free",
+    title: "The advent app",
+    line: "This calendar, free as a template.",
+  },
+];
