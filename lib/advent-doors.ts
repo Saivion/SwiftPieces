@@ -63,8 +63,9 @@ export const DOORS: Door[] = [
     day: 4,
     kind: "games",
     site: "pro",
-    title: "Winter skins",
-    line: "Snow skins for Squish, Hopper and Putt.",
+    title: "Tangle",
+    line: "Drag the pins until nothing crosses.",
+    href: "/games/tangle",
   },
   {
     day: 5,
@@ -154,8 +155,9 @@ export const DOORS: Door[] = [
     day: 16,
     kind: "games",
     site: "pro",
-    title: "Wordly winter",
-    line: "A seasonal word pack.",
+    title: "Dye",
+    line: "Dip the cloth. Let the colour spread.",
+    href: "/games/dye",
   },
   {
     day: 17,
