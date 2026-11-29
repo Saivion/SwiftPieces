@@ -271,6 +271,14 @@
   "width": 1200,
   "height": 900
  },
+ "InlineAdd": {
+  "light": "/previews/lists/inline-add/inline-add-light.webp",
+  "dark": "/previews/lists/inline-add/inline-add-dark.webp",
+  "thumb": "/previews/lists/inline-add/inline-add-thumb.webp",
+  "og": "/previews/lists/inline-add/inline-add-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "InterestChips": {
   "light": "/previews/inputs/interest-chips/interest-chips-light.webp",
   "dark": "/previews/inputs/interest-chips/interest-chips-dark.webp",

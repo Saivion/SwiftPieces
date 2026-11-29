@@ -98,6 +98,7 @@ export const summaries: Record<string, string> = {
   StatusTimeline: "A vertical status timeline on glass nodes: the live one breathes, done ones stamp to a check, and details bud out of a node.",
   PullToSearch: "Pull a list down and a glass drop forms at its edge, stretches with you and becomes the search field on release.",
   UndoPill: "Delete a row and it melts into a glass Undo pill with a draining ring; Undo grows it back into the row.",
+  InlineAdd: "A New row at the end of your list that turns into a field in place; return adds the row and keeps typing.",
   SwipeActionRow: "Any row in a glass card whose swipe actions bud out as tinted bubbles, with a full swipe that commits and one row open at a time.",
   TaskRow: "A task card whose glass check pops as it completes, with a priority chip, swipes to complete, snooze or delete, and drag to reorder.",
 

@@ -1,6 +1,6 @@
 # SwiftPieces: full text
 
-> 113 free SwiftUI components for iOS, one Swift file each, MIT + Commons Clause. Index: https://swiftpieces.com/llms.txt. Source for any piece: https://swiftpieces.com/r/<Name>.json or its docs page.
+> 114 free SwiftUI components for iOS, one Swift file each, MIT + Commons Clause. Index: https://swiftpieces.com/llms.txt. Source for any piece: https://swiftpieces.com/r/<Name>.json or its docs page.
 
 # Reference
 
@@ -2676,6 +2676,25 @@ Colors and metrics for `FollowScroll`. `.standard` is the house palette.
 - Reduce Motion: jumps are instant instead of scrolling, the pill and the spinner fade in and out in place instead of budding and melting, the red dot fades instead of growing and the arrow keeps its size, the count crossfades instead of rolling, and where the pill is not Liquid Glass a press dims it instead of sinking it. In either mode rows never pick up an animation, and the corrections that keep the bottom glued (keyboard, rotation, a growing row) and the prepend restore are instant.
 - Haptics: a light tap when the pill first appears with news, and a soft one when you jump. Nothing fires for each new item.
 - `Style` sets the pill's label, signal dot and ink, the Reduce Transparency surface, the spinner color, row spacing, horizontal and vertical padding, the follow threshold and whether the compact jump button shows.
+
+## Inline Add (`InlineAdd`)
+
+URL: https://swiftpieces.com/docs/components/lists/inline-add
+Category: Lists. iOS 17.0+. Liquid Glass on iOS 26 with a Material fallback.
+Files: InlineAdd.swift
+Install: npx swiftpieces add InlineAdd
+
+A New row for the end of the list you already have. Tap it and it turns into a text field right where it sits, keyboard up. Type, press return, and your new row settles in above it while the field slides down, empty and still focused, ready for the next one. Return on an empty field puts it away. For to-dos, shopping lists, notes and forms.
+
+Colors and shape of an `InlineAddRow`. `.standard` is the house palette.
+
+### Notes
+
+- `InlineAddRow("New item") { title in ... }` goes right after your `ForEach`, inside the same `VStack`, `LazyVStack` or `List`. The closure gets the typed text, trimmed and never empty, and runs inside the piece's animation, so give your rows a transition and the new one grows in.
+- Tap the row and it turns into a text field in place, keyboard up, with the red plus turning grey. Return adds the item: your new row settles in above, and the field slides down beneath it, empty and still focused for the next one, with a light haptic.
+- Return on an empty field, or tapping away from one, puts the row back to sleep. Text you've typed stays until you add it.
+- The row is drawn on liquid glass on iOS 26 and a frosted material before that. Set `cornerRadius` in the style to match your rows.
+- VoiceOver reads the idle row as a button with its prompt. Under Reduce Motion the field and the prompt cross-fade.
 
 ## Paged List (`PagedList`)
 
