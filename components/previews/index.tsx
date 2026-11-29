@@ -113,6 +113,7 @@ const map: Record<string, ComponentType> = {
   StepTray: dynamic(() => import("./advent-a2").then((m) => m.StepTrayPreview)),
   SplitButton: dynamic(() => import("./advent-a2").then((m) => m.SplitButtonPreview)),
   PullToSearch: dynamic(() => import("./advent-a2").then((m) => m.PullToSearchPreview)),
+  SortReflow: dynamic(() => import("./sort-reflow").then((m) => m.SortReflowPreview)),
   UndoPill: dynamic(() => import("./advent-b").then((m) => m.UndoPillPreview)),
   MentionField: dynamic(() => import("./advent-a3").then((m) => m.MentionFieldPreview)),
   RescheduleDrag: dynamic(() => import("./advent-a3").then((m) => m.RescheduleDragPreview)),

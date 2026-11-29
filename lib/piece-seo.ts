@@ -114,6 +114,7 @@ export const searchPhrase: Record<string, string> = {
   StepTray: "Multi-Step Bottom Sheet",
   SplitButton: "Pause Resume Finish Button",
   PullToSearch: "Pull Down to Search List",
+  SortReflow: "Animated List Sort Control",
   UndoPill: "Undo Delete Button for Lists",
   MentionField: "@Mention Text Field",
   RescheduleDrag: "Drag to Reschedule Calendar Events",

@@ -11464,6 +11464,54 @@
     }
   },
   {
+    "url": "/docs/components/lists/sort-reflow",
+    "title": "Sort Reflow",
+    "description": "A glass sort control whose red pill flows to your pick, and rows that lift and slide past each other to their new order.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Lists"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Colors of a `SortReflowPicker` and the lift of moving rows. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "`SortReflowPicker(selection:options:label:)` is a liquid glass segmented control for the sort order. Its red pill flows to the option you tap, with a selection haptic."
+        },
+        {
+          "heading": "notes",
+          "content": "Put `.sortReflow(by: sort)` on the stack that holds your rows and `.sortReflowRow(index:)` on each row, using the row's place in the sorted array. Sort your array by the same value and the rows slide to their new places instead of reloading."
+        },
+        {
+          "heading": "notes",
+          "content": "Each row that moves lifts slightly with a soft shadow while it travels, a beat after the row above it, and settles when it lands, so people can follow where things went."
+        },
+        {
+          "heading": "notes",
+          "content": "It works with any ordering you compute: names, dates, sizes, scores or your own rules. Use stable ids on your rows, so SwiftUI knows which row went where."
+        },
+        {
+          "heading": "notes",
+          "content": "Under Reduce Motion the rows ease into place together, without the lift or the stagger."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
     "url": "/docs/components/lists/status-timeline",
     "title": "Status Timeline",
     "description": "A vertical status timeline on glass nodes: the live one breathes, done ones stamp to a check, and details bud out of a node.",
