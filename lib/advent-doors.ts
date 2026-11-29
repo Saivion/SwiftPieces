@@ -128,8 +128,8 @@ export const DOORS: Door[] = [
     day: 12,
     kind: "deal",
     site: "pro",
-    title: "Halfway deal",
-    line: "48 hours on the add-on.",
+    title: "Add-on deal",
+    line: "25% off the add-on, Dec 12 to 14.",
   },
   {
     day: 13,
@@ -223,8 +223,8 @@ export const DOORS: Door[] = [
     day: 24,
     kind: "deal",
     site: "pro",
-    title: "Eve deal",
-    line: "24 hours on Everything.",
+    title: "Christmas deal",
+    line: "50% off everything, Dec 24 to 26.",
   },
   {
     day: 25,
