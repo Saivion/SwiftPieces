@@ -110,13 +110,13 @@ public struct SectionFold<Data: RandomAccessCollection, Row: View>: View where D
         Button(action: toggle) {
             HStack(spacing: 6) {
                 Image(systemName: "chevron.down")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.system(size: 12, weight: .semibold))
                     .rotationEffect(.degrees(folded ? -90 : 0))
                 Text(title)
                 Spacer(minLength: 0)
                 if folded {
                     Text("\(count)")
-                        .font(.caption.weight(.bold).monospacedDigit())
+                        .font(.caption.weight(.semibold).monospacedDigit())
                         .foregroundStyle(style.ink)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 2)

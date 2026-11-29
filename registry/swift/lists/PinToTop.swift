@@ -107,7 +107,7 @@ public struct PinToTop<Data: RandomAccessCollection, Row: View>: View where Data
             .overlay(alignment: .topTrailing) {
                 if pinned {
                     Image(systemName: "pin.fill")
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(style.ink)
                         .frame(width: 22, height: 22)
                         .background(style.accent, in: .circle)

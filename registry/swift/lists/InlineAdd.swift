@@ -67,7 +67,7 @@ public struct InlineAddRow: View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
         HStack(spacing: 12) {
             Image(systemName: "plus")
-                .font(.system(size: 15, weight: .bold))
+                .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(editing ? style.prompt : style.accent)
                 .rotationEffect(.degrees(editing ? 90 : 0))
                 .frame(width: 28, height: 28)
