@@ -5,6 +5,7 @@
   "pages": [
     "commit-button",
     "elastic-button",
+    "face-id-button",
     "fan-stack",
     "hold-to-confirm",
     "level-picker",

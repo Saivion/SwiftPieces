@@ -114,6 +114,9 @@ export const searchPhrase: Record<string, string> = {
   StepTray: "Multi-Step Bottom Sheet",
   SplitButton: "Pause Resume Finish Button",
   PullToSearch: "Pull Down to Search List",
+  MentionField: "@Mention Text Field",
+  RescheduleDrag: "Drag to Reschedule Calendar Events",
+  FaceIDButton: "Face ID Sign In Button",
 };
 
 /** Lowercases a phrase for use mid-sentence, keeping proper nouns and acronyms as written. */

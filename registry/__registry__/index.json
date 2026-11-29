@@ -641,6 +641,51 @@
   },
   {
     "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "FaceIDButton",
+    "slug": "face-id-button",
+    "type": "registry:component",
+    "title": "Face ID Button",
+    "description": "A sign-in or pay button that shows the check happening. Tap it and the Face ID frame on the button is scanned by a red line while the system asks; when it passes, the face fades, the frame's corners close in and a red check draws itself as the label morphs to say you're in. A failure shakes and offers to try again. Wraps LocalAuthentication with the passcode as fallback.",
+    "category": "controls",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "face-id",
+      "biometrics",
+      "sign-in",
+      "auth",
+      "login",
+      "pay",
+      "localauthentication",
+      "button",
+      "check",
+      "security"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/controls/FaceIDButton.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Controls/FaceIDButton.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/controls/face-id-button",
+    "added": "2026-12-18",
+    "isNew": false,
+    "liquidGlass": false,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
     "name": "FanStack",
     "slug": "fan-stack",
     "type": "registry:component",
@@ -2182,6 +2227,51 @@
   },
   {
     "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "MentionField",
+    "slug": "mention-field",
+    "type": "registry:component",
+    "title": "Mention Field",
+    "description": "A message field that tags people. Type @ and a glass list of matching people grows up out of the field, filtering with every letter; tap one and the name lands in the text as a red-tinted mention that deletes as a whole when you backspace into it. Your binding gets the plain text and the people mentioned, ready to send. For chat, comments and notes.",
+    "category": "inputs",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "mention",
+      "tag",
+      "people",
+      "chat",
+      "comment",
+      "autocomplete",
+      "field",
+      "liquid",
+      "glass",
+      "token"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/inputs/MentionField.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Inputs/MentionField.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/inputs/mention-field",
+    "added": "2026-12-10",
+    "isNew": false,
+    "liquidGlass": true,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
     "name": "RangeSlider",
     "slug": "range-slider",
     "type": "registry:component",
@@ -2891,6 +2981,51 @@
     "added": "2026-11-08",
     "isNew": false,
     "liquidGlass": true,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "RescheduleDrag",
+    "slug": "reschedule-drag",
+    "type": "registry:component",
+    "title": "Reschedule Drag",
+    "description": "A day of events you move by dragging. Press and hold an event and it lifts off the grid; drag it and it snaps to quarter hours with its new time showing on it as you go, while a dashed ghost marks where it was. Let go and it lands with a settle and writes the new start and end into your binding, keeping its length. VoiceOver can move it a step at a time.",
+    "category": "lists",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "calendar",
+      "schedule",
+      "events",
+      "drag",
+      "reschedule",
+      "day",
+      "timeline",
+      "planner",
+      "booking",
+      "snap"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/lists/RescheduleDrag.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Lists/RescheduleDrag.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/lists/reschedule-drag",
+    "added": "2026-12-15",
+    "isNew": false,
+    "liquidGlass": false,
     "metal": false
   },
   {
