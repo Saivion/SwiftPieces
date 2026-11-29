@@ -115,6 +115,10 @@ export const searchPhrase: Record<string, string> = {
   SplitButton: "Pause Resume Finish Button",
   PullToSearch: "Pull Down to Search List",
   SortReflow: "Animated List Sort Control",
+  UndoPill: "Undo Delete Button for Lists",
+  MentionField: "@Mention Text Field",
+  RescheduleDrag: "Drag to Reschedule Calendar Events",
+  FaceIDButton: "Face ID Sign In Button",
 };
 
 /** Lowercases a phrase for use mid-sentence, keeping proper nouns and acronyms as written. */

@@ -135,6 +135,14 @@
   "width": 1200,
   "height": 900
  },
+ "FaceIDButton": {
+  "light": "/previews/controls/face-id-button/face-id-button-light.webp",
+  "dark": "/previews/controls/face-id-button/face-id-button-dark.webp",
+  "thumb": "/previews/controls/face-id-button/face-id-button-thumb.webp",
+  "og": "/previews/controls/face-id-button/face-id-button-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "FanStack": {
   "light": "/previews/controls/fan-stack/fan-stack-light.webp",
   "dark": "/previews/controls/fan-stack/fan-stack-dark.webp",
@@ -327,6 +335,14 @@
   "width": 1200,
   "height": 900
  },
+ "MentionField": {
+  "light": "/previews/inputs/mention-field/mention-field-light.webp",
+  "dark": "/previews/inputs/mention-field/mention-field-dark.webp",
+  "thumb": "/previews/inputs/mention-field/mention-field-thumb.webp",
+  "og": "/previews/inputs/mention-field/mention-field-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "MotionCard": {
   "light": "/previews/cards/motion-card/motion-card-light.webp",
   "dark": "/previews/cards/motion-card/motion-card-dark.webp",
@@ -508,6 +524,14 @@
   "dark": "/previews/lists/reorder-list/reorder-list-dark.webp",
   "thumb": "/previews/lists/reorder-list/reorder-list-thumb.webp",
   "og": "/previews/lists/reorder-list/reorder-list-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
+ "RescheduleDrag": {
+  "light": "/previews/lists/reschedule-drag/reschedule-drag-light.webp",
+  "dark": "/previews/lists/reschedule-drag/reschedule-drag-dark.webp",
+  "thumb": "/previews/lists/reschedule-drag/reschedule-drag-thumb.webp",
+  "og": "/previews/lists/reschedule-drag/reschedule-drag-og.jpg",
   "width": 1200,
   "height": 900
  },
@@ -828,6 +852,14 @@
   "dark": "/previews/text/translate-toggle/translate-toggle-dark.webp",
   "thumb": "/previews/text/translate-toggle/translate-toggle-thumb.webp",
   "og": "/previews/text/translate-toggle/translate-toggle-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
+ "UndoPill": {
+  "light": "/previews/lists/undo-pill/undo-pill-light.webp",
+  "dark": "/previews/lists/undo-pill/undo-pill-dark.webp",
+  "thumb": "/previews/lists/undo-pill/undo-pill-thumb.webp",
+  "og": "/previews/lists/undo-pill/undo-pill-og.jpg",
   "width": 1200,
   "height": 900
  },

@@ -1,6 +1,6 @@
 # SwiftPieces: full text
 
-> 110 free SwiftUI components for iOS, one Swift file each, MIT + Commons Clause. Index: https://swiftpieces.com/llms.txt. Source for any piece: https://swiftpieces.com/r/<Name>.json or its docs page.
+> 114 free SwiftUI components for iOS, one Swift file each, MIT + Commons Clause. Index: https://swiftpieces.com/llms.txt. Source for any piece: https://swiftpieces.com/r/<Name>.json or its docs page.
 
 # Reference
 
@@ -1056,6 +1056,26 @@ Squash-and-stretch press for any `Button`. Apply with `.buttonStyle(.elastic)`, 
 - `bounce`: The release's extra give. A tap gets half of it and a press pulled to the edge all of it, so with the default 0.2 a tap lands on the house elastic spring and a full pull on the expressive one.
 - `haptics`: Plays a solid impact on press, a soft one when the hold deepens, and a soft one when a drag cancels.
 - `style`: The surface drawn behind the label. `.standard` draws nothing and only adds the motion; `.signal`, `.block(_:)` and `.raised` draw a liquid glass capsule (tinted signal, tinted with the block, or clear), a soft lift that flattens on press, and a darken under the finger.
+
+## Face ID Button (`FaceIDButton`)
+
+URL: https://swiftpieces.com/docs/components/controls/face-id-button
+Category: Controls. iOS 17.0+.
+Files: FaceIDButton.swift
+Install: npx swiftpieces add FaceIDButton
+
+A sign-in or pay button that shows the check happening. Tap it and the Face ID frame on the button is scanned by a red line while the system asks; when it passes, the face fades, the frame's corners close in and a red check draws itself as the label morphs to say you're in. A failure shakes and offers to try again. Wraps LocalAuthentication with the passcode as fallback.
+
+Labels and colors of a `FaceIDButton`. `.standard` is the house palette.
+
+### Notes
+
+- `FaceIDButton(_:reason:completion:)` runs `LAContext.evaluatePolicy(.deviceOwnerAuthentication)`: Face ID or Touch ID, falling back to the device passcode. Add `NSFaceIDUsageDescription` to your Info.plist.
+- Tap it and the label morphs to "Checking" while a red line scans the Face ID frame on the button. The scan shows for at least 0.6 seconds, so a fast answer still reads.
+- When the check passes, the face fades, the frame's corners close in and a red check draws itself as the label morphs to "You're in", with a success haptic. The button then stays in that state; give it a new `.id` to reset it.
+- A failure or a cancel shakes the button, plays an error haptic and morphs the label to "Try again". Tap again to retry.
+- Pass `authenticate` to replace the system check, for previews, UI tests or your own sign-in. Return whether it passed.
+- Change the labels and colors through `style`. Under Reduce Motion there is no scan sweep and no shake.
 
 ## Fan Stack (`FanStack`)
 
@@ -2213,6 +2233,26 @@ A map you drag under a fixed pin to choose an exact spot, with the address of wh
 - `style`: Colors, the card's corner radius and the map's look. Defaults to the SwiftPieces house palette, adapting to light and dark, with the red pin and Confirm.
 - `onConfirm`: Called with the place when Confirm is tapped. Tapped while the address is still on its way, Confirm waits for it (up to four seconds) and then hands over what it has. `nil` hides the button, for pickers inside your own form.
 
+## Mention Field (`MentionField`)
+
+URL: https://swiftpieces.com/docs/components/inputs/mention-field
+Category: Inputs. iOS 17.0+. Liquid Glass on iOS 26 with a Material fallback.
+Files: MentionField.swift
+Install: npx swiftpieces add MentionField
+
+A message field that tags people. Type @ and a glass list of matching people grows up out of the field, filtering with every letter; tap one and the name lands in the text as a red-tinted mention that deletes as a whole when you backspace into it. Your binding gets the plain text and the people mentioned, ready to send. For chat, comments and notes.
+
+Someone a `MentionField` can tag. `id` keeps two people with one name apart.
+
+### Notes
+
+- `MentionField(text:mentions:people:)` is a multi-line message field. Type @ at the start of the text or after a space, and a glass list of people grows up out of the field from its leading corner. It filters with each letter, matching the start of any word of a name.
+- Tap a person and the @ and what you typed become `@Name `, tinted in the accent. The person is added to `mentions`, in the order they were picked.
+- Backspace into a mention and the whole name goes at once. The person leaves `mentions` when their last mention leaves the text, so the array is always the people you'll notify.
+- `text` stays plain text, ready to send or store. Use `mentions` for the ids, rather than parsing names back out of the text.
+- `style.limit` caps how many people the list shows at once (four by default). The best match is first and highlighted.
+- VoiceOver reads each person as "Mention" and their name. Under Reduce Motion the list fades instead of growing.
+
 ## Range Slider (`RangeSlider`)
 
 URL: https://swiftpieces.com/docs/components/inputs/range-slider
@@ -2721,6 +2761,26 @@ Colors and spacing for `ReorderList`. `.standard` is the house palette.
 - VoiceOver gets Move up and Move down actions on every row, so it can be reordered without dragging.
 - Under Reduce Motion the lift does not scale and the rows settle without overshoot.
 
+## Reschedule Drag (`RescheduleDrag`)
+
+URL: https://swiftpieces.com/docs/components/lists/reschedule-drag
+Category: Lists. iOS 17.0+.
+Files: RescheduleDrag.swift
+Install: npx swiftpieces add RescheduleDrag
+
+A day of events you move by dragging. Press and hold an event and it lifts off the grid; drag it and it snaps to quarter hours with its new time showing on it as you go, while a dashed ghost marks where it was. Let go and it lands with a settle and writes the new start and end into your binding, keeping its length. VoiceOver can move it a step at a time.
+
+One event in a `RescheduleDrag` day.
+
+### Notes
+
+- `RescheduleDrag(events:hours:)` lays out a day as an hour grid, with your events placed by their start and end. Wrap it in a `ScrollView` for a full day.
+- Press and hold an event for a moment and it lifts off the grid, turning red with a soft shadow, and a dashed ghost stays where it was.
+- Drag up or down and it snaps to `snapMinutes` (15 by default). The new time shows on the event as it goes, and a selection haptic ticks on every step.
+- Let go and it lands with a settle and a success haptic. The new `start` and `end` are written into your binding, keeping the event's length, and `onMove` gets the moved event for saving.
+- Events can't be dragged past the grid's first or last hour. Set `movable: false` for events people can't move; they still show, without the lift.
+- VoiceOver users swipe up or down on an event to move it one snap step at a time. Under Reduce Motion the event lifts without growing and lands without overshoot.
+
 ## Sort Reflow (`SortReflow`)
 
 URL: https://swiftpieces.com/docs/components/lists/sort-reflow
@@ -2841,6 +2901,26 @@ Interactive task row for to-do lists, driven by a bound `Status`. The card stays
 - `onSnooze`: Adds a Snooze bubble behind a left swipe and is called when it is chosen.
 - `onDelete`: Adds a Delete bubble behind a left swipe and is called when it is chosen.
 - `onMove`: Enables long-press lift and reports how many rows the user dragged it (negative is up) on release.
+
+## Undo Pill (`UndoPill`)
+
+URL: https://swiftpieces.com/docs/components/lists/undo-pill
+Category: Lists. iOS 17.0+. Liquid Glass on iOS 26 with a Material fallback.
+Files: UndoPill.swift
+Install: npx swiftpieces add UndoPill
+
+Undo for any list you already have. Delete a row and it doesn't vanish: it shrinks and melts down into a liquid glass Undo pill at the foot of the list, with a ring that drains as the time runs out. Tap Undo and the pill grows back into the row, right where it was; let the ring run out and it melts away. One modifier on your List or stack, one on each row. VoiceOver hears the deletion and gets an Undo action.
+
+Text and colors of an `undoPill`. `.standard` is the house palette.
+
+### Notes
+
+- `.undoPill(item:restore:)` goes on the list or stack you already have, and `.undoPillSource(id)` on each row. Remove the item and set `item` in one `withAnimation`, and the deleted row shrinks and melts down into a liquid glass Undo pill at the foot of the list.
+- The ring in the pill drains over `duration` (5 seconds by default). When it runs out, the pill melts away, `item` goes back to `nil` and the deletion stands.
+- Tap Undo and `restore` runs inside the pill's own animation, so the row grows back out of the pill to where it was, with a light haptic.
+- The morph between row and pill uses a matched frame, so it reads best in a `ScrollView` with a `VStack` or `LazyVStack`. Inside a `List`, whose rows live in their own cells, the pill scales up from the foot instead.
+- Deleting another row while the pill shows replaces it, and the ring starts again.
+- VoiceOver announces the deletion, and the pill is a button labelled with its title. Under Reduce Motion the pill fades in and out, and the ring still drains, because it is a clock.
 
 ## Attachment Tray (`AttachmentTray`)
 

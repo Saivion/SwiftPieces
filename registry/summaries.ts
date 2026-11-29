@@ -98,6 +98,7 @@ export const summaries: Record<string, string> = {
   StatusTimeline: "A vertical status timeline on glass nodes: the live one breathes, done ones stamp to a check, and details bud out of a node.",
   PullToSearch: "Pull a list down and a glass drop forms at its edge, stretches with you and becomes the search field on release.",
   SortReflow: "A glass sort control whose red pill flows to your pick, and rows that lift and slide past each other to their new order.",
+  UndoPill: "Delete a row and it melts into a glass Undo pill with a draining ring; Undo grows it back into the row.",
   SwipeActionRow: "Any row in a glass card whose swipe actions bud out as tinted bubbles, with a full swipe that commits and one row open at a time.",
   TaskRow: "A task card whose glass check pops as it completes, with a priority chip, swipes to complete, snooze or delete, and drag to reorder.",
 
@@ -133,6 +134,9 @@ export const summaries: Record<string, string> = {
   PermissionSheet: "A pre-permission sheet that previews what it brings as a stack of notification banners before the request.",
   SpotlightTour: "A first-run feature tour that dims the screen around each control, with a glass callout that steps from stop to stop.",
   StepTray: "One tray for a short flow: each step resizes the same surface on a spring while the red button morphs its label.",
+  MentionField: "Type @ and a glass list of people grows from the field; a pick lands as a red mention that deletes as a whole.",
+  RescheduleDrag: "Hold an event in a day view to lift it, drag it to snap to quarter hours with its new time live, and let go to land.",
+  FaceIDButton: "A sign-in button that scans its Face ID frame while the system checks, then closes the corners into a red check.",
   Toast: "A single liquid glass toast with a tile tinted for its kind, a countdown ring that pauses on touch and an optional Undo.",
 
   // Text

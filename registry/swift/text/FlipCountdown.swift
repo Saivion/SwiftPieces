@@ -161,7 +161,7 @@ private struct FlipDigit: View {
     @State private var progress: Double = 1
 
     var body: some View {
-        FlipCard(progress: progress, old: from ?? digit, new: digit, style: style)
+        FlipCountdownCard(progress: progress, old: from ?? digit, new: digit, style: style)
             .onChange(of: digit) { old, _ in
                 guard !reduceMotion else { return }
                 // A change mid-flip starts from what is showing now.
@@ -176,7 +176,7 @@ private struct FlipDigit: View {
 
 /// Draws a card mid-flip. Animatable, so each frame places both flaps and their shading from one progress value:
 /// the old top half falls over the hinge in the first part, the new bottom half swings down and settles in the rest.
-private struct FlipCard: View, Animatable {
+private struct FlipCountdownCard: View, Animatable {
     var progress: Double
     let old: Character
     let new: Character
