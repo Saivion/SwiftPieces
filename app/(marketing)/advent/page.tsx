@@ -6,7 +6,7 @@ import {
   statementGap,
   statementSection,
 } from "@/components/ui/statement";
-import { AdventCalendar } from "@/components/advent/calendar";
+import { DuoStage } from "@/components/advent/duo-stage";
 import { cn } from "@/lib/cn";
 import { pageMetadata } from "@/lib/seo";
 
@@ -28,7 +28,7 @@ export default function AdventPage() {
           </Statement>
         </Reveal>
         <div className={statementGap}>
-          <AdventCalendar site="free" />
+          <DuoStage site="free" />
         </div>
       </Container>
     </section>
