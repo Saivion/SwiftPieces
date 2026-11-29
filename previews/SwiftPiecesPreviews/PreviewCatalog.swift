@@ -38,6 +38,7 @@ enum PreviewCatalog {
         "DatePill", "GuestsPill", "ReminderPill", "SlideToPay", "SplitStepper",
         // 2026-12
         "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill",
+        "MentionField", "RescheduleDrag", "FaceIDButton",
     ]
 
     @MainActor @ViewBuilder
@@ -275,6 +276,12 @@ enum PreviewCatalog {
             PullToSearchScene()
         case "UndoPill":
             UndoPillScene()
+        case "MentionField":
+            MentionFieldScene()
+        case "RescheduleDrag":
+            RescheduleDragScene()
+        case "FaceIDButton":
+            FaceIDButtonScene()
         default:
             Text("Unknown piece: \(name)")
         }
@@ -4900,5 +4907,49 @@ private struct UndoPillScene: View {
                 try? await Task.sleep(for: .seconds(1.8))
             }
         }
+/// A comment box with teammates to tag: type @ to open the list.
+private struct MentionFieldScene: View {
+    @State private var draft = ""
+    @State private var tagged: [MentionPerson] = []
+    private let team = [
+        MentionPerson(name: "Maya Chen", color: Color(red: 1, green: 0.757, blue: 0.839)),
+        MentionPerson(name: "Marco Ruiz", color: Color(red: 1, green: 0.541, blue: 0.361)),
+        MentionPerson(name: "Mei Tanaka", color: Color(red: 0.949, green: 0.212, blue: 0.11)),
+    ]
+
+    var body: some View {
+        MentionField(text: $draft, mentions: $tagged, people: team, style: .init(prompt: "Add a comment"))
+            .padding(.horizontal, 20)
+            .frame(maxHeight: .infinity, alignment: .bottom)
+            .padding(.bottom, 24)
+            .everydayScene()
+    }
+}
+
+/// A morning to rearrange: hold an event, then drag it.
+private struct RescheduleDragScene: View {
+    @State private var events: [RescheduleEvent] = {
+        let day = Calendar.current.startOfDay(for: .now)
+        return [
+            RescheduleEvent(title: "Coffee with Ari", start: day.addingTimeInterval(9.5 * 3600), end: day.addingTimeInterval(10.5 * 3600)),
+            RescheduleEvent(title: "Design review", start: day.addingTimeInterval(12 * 3600), end: day.addingTimeInterval(12.75 * 3600), movable: false),
+        ]
+    }()
+
+    var body: some View {
+        RescheduleDrag(events: $events, hours: 9...13)
+            .padding(20)
+            .everydayScene()
+    }
+}
+
+/// A sign-in button with a stand-in check that passes, so it runs without Face ID.
+private struct FaceIDButtonScene: View {
+    var body: some View {
+        FaceIDButton("Sign in with Face ID", reason: "Sign in", authenticate: {
+            try? await Task.sleep(for: .seconds(1.1))
+            return true
+        })
+        .everydayScene()
     }
 }

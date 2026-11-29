@@ -133,6 +133,9 @@ export const summaries: Record<string, string> = {
   PermissionSheet: "A pre-permission sheet that previews what it brings as a stack of notification banners before the request.",
   SpotlightTour: "A first-run feature tour that dims the screen around each control, with a glass callout that steps from stop to stop.",
   StepTray: "One tray for a short flow: each step resizes the same surface on a spring while the red button morphs its label.",
+  MentionField: "Type @ and a glass list of people grows from the field; a pick lands as a red mention that deletes as a whole.",
+  RescheduleDrag: "Hold an event in a day view to lift it, drag it to snap to quarter hours with its new time live, and let go to land.",
+  FaceIDButton: "A sign-in button that scans its Face ID frame while the system checks, then closes the corners into a red check.",
   Toast: "A single liquid glass toast with a tile tinted for its kind, a countdown ring that pauses on touch and an optional Undo.",
 
   // Text

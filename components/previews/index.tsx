@@ -114,6 +114,9 @@ const map: Record<string, ComponentType> = {
   SplitButton: dynamic(() => import("./advent-a2").then((m) => m.SplitButtonPreview)),
   PullToSearch: dynamic(() => import("./advent-a2").then((m) => m.PullToSearchPreview)),
   UndoPill: dynamic(() => import("./advent-b").then((m) => m.UndoPillPreview)),
+  MentionField: dynamic(() => import("./advent-a3").then((m) => m.MentionFieldPreview)),
+  RescheduleDrag: dynamic(() => import("./advent-a3").then((m) => m.RescheduleDragPreview)),
+  FaceIDButton: dynamic(() => import("./advent-a3").then((m) => m.FaceIDButtonPreview)),
 };
 
 /** One Picture Headline sticker on its own (the landing's floating mascot), from the preview's own chunk. */
