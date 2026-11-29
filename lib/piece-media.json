@@ -431,6 +431,14 @@
   "width": 1200,
   "height": 900
  },
+ "PullToSearch": {
+  "light": "/previews/lists/pull-to-search/pull-to-search-light.webp",
+  "dark": "/previews/lists/pull-to-search/pull-to-search-dark.webp",
+  "thumb": "/previews/lists/pull-to-search/pull-to-search-thumb.webp",
+  "og": "/previews/lists/pull-to-search/pull-to-search-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "QRCode": {
   "light": "/previews/media/qr-code/qr-code-light.webp",
   "dark": "/previews/media/qr-code/qr-code-dark.webp",
@@ -615,6 +623,14 @@
   "width": 1200,
   "height": 900
  },
+ "SplitButton": {
+  "light": "/previews/controls/split-button/split-button-light.webp",
+  "dark": "/previews/controls/split-button/split-button-dark.webp",
+  "thumb": "/previews/controls/split-button/split-button-thumb.webp",
+  "og": "/previews/controls/split-button/split-button-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "SplitStepper": {
   "light": "/previews/inputs/split-stepper/split-stepper-light.webp",
   "dark": "/previews/inputs/split-stepper/split-stepper-dark.webp",
@@ -652,6 +668,14 @@
   "dark": "/previews/navigation/step-trail/step-trail-dark.webp",
   "thumb": "/previews/navigation/step-trail/step-trail-thumb.webp",
   "og": "/previews/navigation/step-trail/step-trail-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
+ "StepTray": {
+  "light": "/previews/sheets/step-tray/step-tray-light.webp",
+  "dark": "/previews/sheets/step-tray/step-tray-dark.webp",
+  "thumb": "/previews/sheets/step-tray/step-tray-thumb.webp",
+  "og": "/previews/sheets/step-tray/step-tray-og.jpg",
   "width": 1200,
   "height": 900
  },

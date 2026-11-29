@@ -5648,6 +5648,58 @@
     }
   },
   {
+    "url": "/docs/components/controls/split-button",
+    "title": "Split Button",
+    "description": "A glass Pause button that splits into Resume and a red Finish while paused, joined by a neck until they part.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Controls"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Labels, glyphs and colors of a `SplitButton`. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "`SplitButton(isPaused:onFinish:)` is one liquid glass Pause button for a run, a recording or a timer. Tap it and it splits in two. The glass slides left and becomes Resume, and a red Finish buds off its right side, held by a neck of glass until the two part."
+        },
+        {
+          "heading": "notes",
+          "content": "Tap Resume and Finish melts back into it at the centre, leaving one Pause button. The label changes letter by letter, and the glyph swaps with a symbol transition."
+        },
+        {
+          "heading": "notes",
+          "content": "`isPaused` is a binding, so your own code (a lock-screen control, a timer running out) can pause or resume it, and the button follows."
+        },
+        {
+          "heading": "notes",
+          "content": "Finish calls `onFinish` and leaves the button paused. End the session there and replace the button however suits your screen."
+        },
+        {
+          "heading": "notes",
+          "content": "On iOS 26 the two buttons are Liquid Glass in one container, so they merge as they split. Before that they are frosted Material, and under Reduce Transparency they are solid."
+        },
+        {
+          "heading": "notes",
+          "content": "Under Reduce Motion Finish fades in place instead of budding."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
     "url": "/docs/components/controls/timer-dial",
     "title": "Timer Dial",
     "description": "A countdown ring you set by dragging a glass knob around it, with a tick per step, a warning zone and start, pause and reset bubbles.",
@@ -11120,6 +11172,58 @@
     }
   },
   {
+    "url": "/docs/components/lists/pull-to-search",
+    "title": "Pull to Search",
+    "description": "Pull a list down and a glass drop forms at its edge, stretches with you and becomes the search field on release.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Lists"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Text and colors of a `PullToSearch`. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "`PullToSearch(text:content:)` wraps a list's rows in a scroll view with a search field hidden above them. Pull the list down and a drop of liquid glass forms at its top edge. The drop swells and stretches with the pull, and a light haptic ticks when it passes `threshold` (72 points by default)."
+        },
+        {
+          "heading": "notes",
+          "content": "Let go past the line and the drop becomes the search field, with the keyboard up. The rows move down to make room for it."
+        },
+        {
+          "heading": "notes",
+          "content": "Filter your rows with `text`. Cancel clears it, puts the keyboard away and drains the field back into the edge."
+        },
+        {
+          "heading": "notes",
+          "content": "Pass `isSearching` to open or close search from your own code, such as a toolbar magnifier or a keyboard shortcut."
+        },
+        {
+          "heading": "notes",
+          "content": "VoiceOver users get a Search action on the list, because a pull is hard to discover without sight."
+        },
+        {
+          "heading": "notes",
+          "content": "Under Reduce Motion the drop grows without stretching, and the field opens on a short ease."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
     "url": "/docs/components/lists/reorder-list",
     "title": "Reorder List",
     "description": "Glass rows you reorder by holding the grip: the row lifts, its grip turns red and the others part, with a tick at each slot.",
@@ -14819,6 +14923,58 @@
         {
           "id": "parameters",
           "content": "Parameters"
+        }
+      ]
+    }
+  },
+  {
+    "url": "/docs/components/sheets/step-tray",
+    "title": "Step Tray",
+    "description": "One tray for a short flow: each step resizes the same surface on a spring while the red button morphs its label.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Sheets"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Colors and shape of a `StepTray`. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "`StepTray(step:button:action:content:)` shows one step of a short flow in a single tray: an amount, a review, a done state. You own `step`. Change it from the button's action, or from anywhere else, and the tray moves to that step."
+        },
+        {
+          "heading": "notes",
+          "content": "The tray takes on each step's natural height on a spring. The step that is leaving blurs out quickly, and the new step blurs in just after, so you never see two at once."
+        },
+        {
+          "heading": "notes",
+          "content": "The red button stays at the bottom, where the thumb is. Its label is the `button` you pass, and it changes letter by letter: letters the old and new labels share hold still, and the rest blur across."
+        },
+        {
+          "heading": "notes",
+          "content": "Place the tray at the bottom of its space, for example `.frame(maxHeight: .infinity, alignment: .bottom)`, so it grows and shrinks upward."
+        },
+        {
+          "heading": "notes",
+          "content": "Each step change plays a light haptic tick."
+        },
+        {
+          "heading": "notes",
+          "content": "Under Reduce Motion the tray resizes without a spring, and the steps cross-fade."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
         }
       ]
     }

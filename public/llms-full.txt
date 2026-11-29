@@ -1,6 +1,6 @@
 # SwiftPieces: full text
 
-> 106 free SwiftUI components for iOS, one Swift file each, MIT + Commons Clause. Index: https://swiftpieces.com/llms.txt. Source for any piece: https://swiftpieces.com/r/<Name>.json or its docs page.
+> 109 free SwiftUI components for iOS, one Swift file each, MIT + Commons Clause. Index: https://swiftpieces.com/llms.txt. Source for any piece: https://swiftpieces.com/r/<Name>.json or its docs page.
 
 # Reference
 
@@ -1207,6 +1207,26 @@ Colors for `SlideToPay`. `.standard` is the house palette.
 - It fills the width you give it and is 60pt tall, with a 48pt thumb.
 - VoiceOver reads it as a button and confirms with a double tap.
 - Under Reduce Motion the light holds still and still follows the thumb, and there is no ring. Under Reduce Transparency the aura becomes a plain red edge.
+
+## Split Button (`SplitButton`)
+
+URL: https://swiftpieces.com/docs/components/controls/split-button
+Category: Controls. iOS 17.0+. Liquid Glass on iOS 26 with a Material fallback.
+Files: SplitButton.swift
+Install: npx swiftpieces add SplitButton
+
+A liquid glass Pause button for a run, a recording or a timer that splits in two when you tap it: the glass slides left and becomes Resume, and a red Finish buds off its right side, joined by a neck of glass until the two part. Tap Resume and Finish melts back in, so it is one Pause button again. The label morphs letter by letter and the glyph swaps with it.
+
+Labels, glyphs and colors of a `SplitButton`. `.standard` is the house palette.
+
+### Notes
+
+- `SplitButton(isPaused:onFinish:)` is one liquid glass Pause button for a run, a recording or a timer. Tap it and it splits in two. The glass slides left and becomes Resume, and a red Finish buds off its right side, held by a neck of glass until the two part.
+- Tap Resume and Finish melts back into it at the centre, leaving one Pause button. The label changes letter by letter, and the glyph swaps with a symbol transition.
+- `isPaused` is a binding, so your own code (a lock-screen control, a timer running out) can pause or resume it, and the button follows.
+- Finish calls `onFinish` and leaves the button paused. End the session there and replace the button however suits your screen.
+- On iOS 26 the two buttons are Liquid Glass in one container, so they merge as they split. Before that they are frosted Material, and under Reduce Transparency they are solid.
+- Under Reduce Motion Finish fades in place instead of budding.
 
 ## Timer Dial (`TimerDial`)
 
@@ -2661,6 +2681,26 @@ An infinitely scrolling list driven by an async page loader, with every paginati
 - `row`: Builds the row for one item.
 - `empty`: A custom empty state, shown when the first page has no items (for example a `ContentUnavailableView`).
 
+## Pull to Search (`PullToSearch`)
+
+URL: https://swiftpieces.com/docs/components/lists/pull-to-search
+Category: Lists. iOS 17.0+. Liquid Glass on iOS 26 with a Material fallback.
+Files: PullToSearch.swift
+Install: npx swiftpieces add PullToSearch
+
+Search that hides until you want it. Pull a list down and a drop of liquid glass forms at its top edge, swelling and stretching with your finger; past the line it ticks, and when you let go it becomes the search field, keyboard up. Typing filters through your binding, and Cancel drains the field back into the edge. VoiceOver gets a Search action.
+
+Text and colors of a `PullToSearch`. `.standard` is the house palette.
+
+### Notes
+
+- `PullToSearch(text:content:)` wraps a list's rows in a scroll view with a search field hidden above them. Pull the list down and a drop of liquid glass forms at its top edge. The drop swells and stretches with the pull, and a light haptic ticks when it passes `threshold` (72 points by default).
+- Let go past the line and the drop becomes the search field, with the keyboard up. The rows move down to make room for it.
+- Filter your rows with `text`. Cancel clears it, puts the keyboard away and drains the field back into the edge.
+- Pass `isSearching` to open or close search from your own code, such as a toolbar magnifier or a keyboard shortcut.
+- VoiceOver users get a Search action on the list, because a pull is hard to discover without sight.
+- Under Reduce Motion the drop grows without stretching, and the field opens on a short ease.
+
 ## Reorder List (`ReorderList`)
 
 URL: https://swiftpieces.com/docs/components/lists/reorder-list
@@ -3617,6 +3657,26 @@ Walks people through the controls on a screen, one stop at a time: everything bu
 - `messages`: The built-in copy: Next, Done, Skip and the step count. Defaults are localizable through your String Catalog.
 - `style`: Colors and metrics. Defaults to the SwiftPieces house palette, adapting to light and dark, with the red ring, current step and Next bubble.
 - `onFinish`: Called when the tour ends with Done (`.completed`) or Skip (`.skipped`), for analytics or to save that it was seen. Not called when you set `isPresented` to `false` yourself.
+
+## Step Tray (`StepTray`)
+
+URL: https://swiftpieces.com/docs/components/sheets/step-tray
+Category: Sheets. iOS 17.0+.
+Files: StepTray.swift
+Install: npx swiftpieces add StepTray
+
+One tray that carries a short flow, like send, review and done, instead of three sheets. Each step resizes the same surface on a spring while the old step blurs out and the new one blurs in, and the red button stays where your thumb is and changes its words letter by letter. Place it at the bottom of a screen; it grows and shrinks upward from there.
+
+Colors and shape of a `StepTray`. `.standard` is the house palette.
+
+### Notes
+
+- `StepTray(step:button:action:content:)` shows one step of a short flow in a single tray: an amount, a review, a done state. You own `step`. Change it from the button's action, or from anywhere else, and the tray moves to that step.
+- The tray takes on each step's natural height on a spring. The step that is leaving blurs out quickly, and the new step blurs in just after, so you never see two at once.
+- The red button stays at the bottom, where the thumb is. Its label is the `button` you pass, and it changes letter by letter: letters the old and new labels share hold still, and the rest blur across.
+- Place the tray at the bottom of its space, for example `.frame(maxHeight: .infinity, alignment: .bottom)`, so it grows and shrinks upward.
+- Each step change plays a light haptic tick.
+- Under Reduce Motion the tray resizes without a spring, and the steps cross-fade.
 
 ## Toast (`Toast`)
 

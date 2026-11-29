@@ -110,6 +110,9 @@ const map: Record<string, ComponentType> = {
   SlideToPay: dynamic(() => import("./aura").then((m) => m.SlideToPayPreview)),
   SplitStepper: dynamic(() => import("./aura").then((m) => m.SplitStepperPreview)),
   FlipCountdown: dynamic(() => import("./advent").then((m) => m.FlipCountdownPreview)),
+  StepTray: dynamic(() => import("./advent-a2").then((m) => m.StepTrayPreview)),
+  SplitButton: dynamic(() => import("./advent-a2").then((m) => m.SplitButtonPreview)),
+  PullToSearch: dynamic(() => import("./advent-a2").then((m) => m.PullToSearchPreview)),
 };
 
 /** One Picture Headline sticker on its own (the landing's floating mascot), from the preview's own chunk. */

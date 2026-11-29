@@ -888,6 +888,53 @@
   },
   {
     "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "SplitButton",
+    "slug": "split-button",
+    "type": "registry:component",
+    "title": "Split Button",
+    "description": "A liquid glass Pause button for a run, a recording or a timer that splits in two when you tap it: the glass slides left and becomes Resume, and a red Finish buds off its right side, joined by a neck of glass until the two part. Tap Resume and Finish melts back in, so it is one Pause button again. The label morphs letter by letter and the glyph swaps with it.",
+    "category": "controls",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "button",
+      "pause",
+      "resume",
+      "finish",
+      "stop",
+      "workout",
+      "recording",
+      "timer",
+      "split",
+      "liquid",
+      "glass",
+      "bud"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/controls/SplitButton.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Controls/SplitButton.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/controls/split-button",
+    "added": "2026-12-06",
+    "isNew": false,
+    "liquidGlass": true,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
     "name": "TimerDial",
     "slug": "timer-dial",
     "type": "registry:component",
@@ -2762,6 +2809,51 @@
   },
   {
     "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "PullToSearch",
+    "slug": "pull-to-search",
+    "type": "registry:component",
+    "title": "Pull to Search",
+    "description": "Search that hides until you want it. Pull a list down and a drop of liquid glass forms at its top edge, swelling and stretching with your finger; past the line it ticks, and when you let go it becomes the search field, keyboard up. Typing filters through your binding, and Cancel drains the field back into the edge. VoiceOver gets a Search action.",
+    "category": "lists",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "search",
+      "pull",
+      "list",
+      "scroll",
+      "field",
+      "filter",
+      "liquid",
+      "glass",
+      "drop",
+      "gesture"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/lists/PullToSearch.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Lists/PullToSearch.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/lists/pull-to-search",
+    "added": "2026-12-08",
+    "isNew": false,
+    "liquidGlass": true,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
     "name": "ReorderList",
     "slug": "reorder-list",
     "type": "registry:component",
@@ -3932,6 +4024,51 @@
     "added": "2026-09-29",
     "isNew": false,
     "liquidGlass": true,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "StepTray",
+    "slug": "step-tray",
+    "type": "registry:component",
+    "title": "Step Tray",
+    "description": "One tray that carries a short flow, like send, review and done, instead of three sheets. Each step resizes the same surface on a spring while the old step blurs out and the new one blurs in, and the red button stays where your thumb is and changes its words letter by letter. Place it at the bottom of a screen; it grows and shrinks upward from there.",
+    "category": "sheets",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "tray",
+      "sheet",
+      "steps",
+      "flow",
+      "confirm",
+      "payment",
+      "morph",
+      "wizard",
+      "bottom",
+      "button"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/sheets/StepTray.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Sheets/StepTray.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/sheets/step-tray",
+    "added": "2026-12-01",
+    "isNew": false,
+    "liquidGlass": false,
     "metal": false
   },
   {
