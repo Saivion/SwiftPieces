@@ -38,6 +38,7 @@ enum PreviewCatalog {
         "DatePill", "GuestsPill", "ReminderPill", "SlideToPay", "SplitStepper",
         // 2026-12
         "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "SortReflow", "UndoPill",
+        "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill", "FilterReflow",
         "MentionField", "RescheduleDrag", "FaceIDButton",
     ]
 
@@ -278,6 +279,8 @@ enum PreviewCatalog {
             SortReflowScene()
         case "UndoPill":
             UndoPillScene()
+        case "FilterReflow":
+            FilterReflowScene()
         case "MentionField":
             MentionFieldScene()
         case "RescheduleDrag":
@@ -4954,6 +4957,72 @@ private struct UndoPillScene: View {
                     }
                 }
                 try? await Task.sleep(for: .seconds(1.8))
+            }
+        }
+    }
+}
+
+private struct FilterReflowSceneNote: Identifiable {
+    var id: String { title }
+    var title: String
+    var detail: String
+    var color: Color
+}
+
+/// Types "rec" into the search field and clears it again, on a loop.
+private struct FilterReflowScene: View {
+    @State private var query = ""
+    private let notes = [
+        FilterReflowSceneNote(title: "Rent receipt", detail: "March · PDF", color: Color(red: 0.18, green: 0.545, blue: 1)),
+        FilterReflowSceneNote(title: "Recipes", detail: "12 saved", color: Color(red: 1, green: 0.761, blue: 0.102)),
+        FilterReflowSceneNote(title: "Flight to Lisbon", detail: "Itinerary", color: Color(red: 0, green: 0.769, blue: 0.655)),
+        FilterReflowSceneNote(title: "Reading list", detail: "8 books", color: Color(red: 1, green: 0, blue: 0.361)),
+        FilterReflowSceneNote(title: "Tax return", detail: "Draft", color: Color(red: 1, green: 0.541, blue: 0.122)),
+    ]
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                Text(query.isEmpty ? "Search" : query).foregroundStyle(query.isEmpty ? .secondary : .primary)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 16)
+            .frame(height: 46)
+            .background(.background, in: .capsule)
+            .padding(.bottom, 16)
+            FilterReflow(notes, query: query, on: \.title) { note in
+                HStack(spacing: 12) {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous).fill(note.color).frame(width: 28, height: 28)
+                    VStack(alignment: .leading, spacing: 2) {
+                        FilterReflowText(note.title, query: query)
+                        Text(note.detail).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(12)
+                .background(.background, in: .rect(cornerRadius: 16, style: .continuous))
+            }
+        }
+        .frame(width: 400)
+        .padding(.top, 42)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(pickerSceneColor(light: 0xF3F2EE, dark: 0x121212))
+        .fontWeight(.semibold)
+        .task {
+            while !Task.isCancelled {
+                query = ""
+                try? await Task.sleep(for: .seconds(1.2))
+                for step in ["r", "re", "rec"] {
+                    query = step
+                    try? await Task.sleep(for: .seconds(0.75))
+                }
+                try? await Task.sleep(for: .seconds(1.5))
+                for step in ["re", ""] {
+                    query = step
+                    try? await Task.sleep(for: .seconds(0.65))
+                }
+                try? await Task.sleep(for: .seconds(0.7))
             }
         }
     }

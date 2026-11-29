@@ -115,6 +115,7 @@ const map: Record<string, ComponentType> = {
   PullToSearch: dynamic(() => import("./advent-a2").then((m) => m.PullToSearchPreview)),
   SortReflow: dynamic(() => import("./sort-reflow").then((m) => m.SortReflowPreview)),
   UndoPill: dynamic(() => import("./advent-b").then((m) => m.UndoPillPreview)),
+  FilterReflow: dynamic(() => import("./filter-reflow").then((m) => m.FilterReflowPreview)),
   MentionField: dynamic(() => import("./advent-a3").then((m) => m.MentionFieldPreview)),
   RescheduleDrag: dynamic(() => import("./advent-a3").then((m) => m.RescheduleDragPreview)),
   FaceIDButton: dynamic(() => import("./advent-a3").then((m) => m.FaceIDButtonPreview)),

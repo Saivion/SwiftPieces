@@ -116,6 +116,7 @@ export const searchPhrase: Record<string, string> = {
   PullToSearch: "Pull Down to Search List",
   SortReflow: "Animated List Sort Control",
   UndoPill: "Undo Delete Button for Lists",
+  FilterReflow: "Animated Search Filter for Lists",
   MentionField: "@Mention Text Field",
   RescheduleDrag: "Drag to Reschedule Calendar Events",
   FaceIDButton: "Face ID Sign In Button",

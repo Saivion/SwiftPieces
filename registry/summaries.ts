@@ -99,6 +99,7 @@ export const summaries: Record<string, string> = {
   PullToSearch: "Pull a list down and a glass drop forms at its edge, stretches with you and becomes the search field on release.",
   SortReflow: "A glass sort control whose red pill flows to your pick, and rows that lift and slide past each other to their new order.",
   UndoPill: "Delete a row and it melts into a glass Undo pill with a draining ring; Undo grows it back into the row.",
+  FilterReflow: "Live search for your list: rows that stop matching fold away, the rest slide up into place, and matching letters turn red.",
   SwipeActionRow: "Any row in a glass card whose swipe actions bud out as tinted bubbles, with a full swipe that commits and one row open at a time.",
   TaskRow: "A task card whose glass check pops as it completes, with a priority chip, swipes to complete, snooze or delete, and drag to reorder.",
 

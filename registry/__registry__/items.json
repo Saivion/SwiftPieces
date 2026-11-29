@@ -953,7 +953,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/controls/slide-to-pay",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": false,
     "metal": false
   },
@@ -1944,7 +1944,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/date-pill",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -2195,7 +2195,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/guests-pill",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -2418,7 +2418,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/reminder-pill",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -2630,7 +2630,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/split-stepper",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": false,
     "metal": false
   },
@@ -2888,6 +2888,49 @@
     "added": "2026-09-29",
     "isNew": false,
     "liquidGlass": true,
+    "metal": false
+  },
+  "FilterReflow": {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "FilterReflow",
+    "slug": "filter-reflow",
+    "type": "registry:component",
+    "title": "Filter Reflow",
+    "description": "Live filtering for the list and search field you already have. As people type, rows that stop matching fold away, the ones that still match slide up into the gap a beat after each other, and the matching letters light up red. Clear the field and everything flows back where it was. It takes the place of your ForEach, with your own rows inside.",
+    "category": "lists",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "filter",
+      "search",
+      "list",
+      "searchable",
+      "highlight",
+      "animation",
+      "results"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/lists/FilterReflow.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Lists/FilterReflow.swift",
+        "content": "// Copyright (c) 2026 Saivion Hayes\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, and distribute the Software as part of\n// an application, website, or product, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in all\n// copies or substantial portions of the Software.\n//\n// Commons Clause Restriction\n//\n// You may use this Software, including for any commercial purpose, so long as\n// you do not sell, sublicense, or redistribute the components themselves, whether\n// alone, in a bundle, or as a ported version.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n// SOFTWARE.\n\nimport SwiftUI\nimport UIKit\n\n/// Colors and motion of a `FilterReflow` list. `.standard` is the house palette.\npublic struct FilterReflowStyle: Sendable {\n    /// The matching letters in a `FilterReflowText`.\n    public var highlight: Color\n    /// How small a row gets as it folds away.\n    public var fold: CGFloat\n    /// The delay between one moving row and the next, in seconds.\n    public var stagger: Double\n\n    /// Pass only what you want to change; `nil` keeps the house value.\n    public init(highlight: Color? = nil, fold: CGFloat = 0.94, stagger: Double = 0.035) {\n        self.highlight = highlight ?? Color(red: 1, green: 0, blue: 0)\n        self.fold = fold\n        self.stagger = stagger\n    }\n\n    public static let standard = FilterReflowStyle()\n}\n\n/// The rows of a list, filtered live by a search query. Rows that stop matching fold away and the rest slide up\n/// into place, one after another, on the house spring. Use it where your `ForEach` was.\n///\n/// ```swift\n/// @State private var query = \"\"\n///\n/// ScrollView {\n///     LazyVStack {\n///         FilterReflow(notes, query: query, on: \\.title) { note in\n///             NoteRow(note)   // show the title with FilterReflowText(note.title, query: query)\n///         }\n///     }\n/// }\n/// .searchable(text: $query)\n/// ```\n///\n/// - Parameters:\n///   - data: All the items, in the order to show them.\n///   - query: What people typed. Empty shows everything. Matching ignores case and accents.\n///   - text: The text of an item to match against, such as its title.\n///   - style: The fold and the stagger. Defaults to the house values.\n///   - content: The row for an item.\npublic struct FilterReflow<Data: RandomAccessCollection, Content: View>: View where Data.Element: Identifiable {\n    private let data: Data\n    private let query: String\n    private let text: (Data.Element) -> String\n    private let style: FilterReflowStyle\n    private let content: (Data.Element) -> Content\n\n    @Environment(\\.accessibilityReduceMotion) private var reduceMotion\n    /// The query the rows show. It follows `query` inside an animated transaction, so every row that leaves,\n    /// arrives or moves animates, wherever the query comes from.\n    @State private var shown: String\n\n    public init(_ data: Data, query: String, on text: KeyPath<Data.Element, String>, style: FilterReflowStyle = .standard, @ViewBuilder content: @escaping (Data.Element) -> Content) {\n        self.init(data, query: query, text: { $0[keyPath: text] }, style: style, content: content)\n    }\n\n    public init(_ data: Data, query: String, text: @escaping (Data.Element) -> String, style: FilterReflowStyle = .standard, @ViewBuilder content: @escaping (Data.Element) -> Content) {\n        self.data = data\n        self.query = query\n        self.text = text\n        self.style = style\n        self.content = content\n        _shown = State(initialValue: query)\n    }\n\n    public var body: some View {\n        let showAll = filterReflowTrim(shown).isEmpty\n        let matches = data.filter { showAll || filterReflowRange(of: shown, in: text($0)) != nil }\n        ForEach(Array(matches.enumerated()), id: \\.element.id) { index, item in\n            content(item)\n                .transition(fold)\n                // Each row slides a beat after the one above it, so the list reads as rows closing a gap.\n                .transaction(value: index) { transaction in\n                    guard !reduceMotion else { return }\n                    transaction.animation = transaction.animation?.delay(Double(min(index, 8)) * style.stagger)\n                }\n        }\n        .onChange(of: query) { _, new in\n            withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(duration: 0.5, bounce: 0.14)) { shown = new }\n        }\n    }\n\n    private var fold: AnyTransition {\n        reduceMotion ? .opacity : .scale(scale: style.fold, anchor: .top).combined(with: .opacity)\n    }\n}\n\n/// Text with the part that matches a search query in red. Pair it with `FilterReflow`, passing the same query.\n///\n/// ```swift\n/// FilterReflowText(note.title, query: query)\n///     .font(.body.weight(.semibold))\n/// ```\npublic struct FilterReflowText: View {\n    private let text: String\n    private let query: String\n    private let style: FilterReflowStyle\n\n    public init(_ text: String, query: String, style: FilterReflowStyle = .standard) {\n        self.text = text\n        self.query = query\n        self.style = style\n    }\n\n    public var body: some View {\n        Text(attributed)\n    }\n\n    private var attributed: AttributedString {\n        var result = AttributedString(text)\n        guard let match = filterReflowRange(of: query, in: text),\n              let range = Range(match, in: result) else { return result }\n        result[range].foregroundColor = style.highlight\n        return result\n    }\n}\n\nprivate func filterReflowTrim(_ query: String) -> String {\n    query.trimmingCharacters(in: .whitespacesAndNewlines)\n}\n\n/// Where `query` first appears in `text`, ignoring case and accents. `nil` when it doesn't, or the query is empty.\nprivate func filterReflowRange(of query: String, in text: String) -> Range<String.Index>? {\n    let needle = filterReflowTrim(query)\n    guard !needle.isEmpty else { return nil }\n    return text.range(of: needle, options: [.caseInsensitive, .diacriticInsensitive])\n}\n\nprivate func filterReflowColor(light: UInt32, dark: UInt32) -> Color {\n    Color(UIColor { @Sendable traits in\n        let hex = traits.userInterfaceStyle == .dark ? dark : light\n        return UIColor(red: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)\n    })\n}\n\n// MARK: - Example\n\nprivate struct FilterReflowExampleNote: Identifiable {\n    var id: String { title }\n    var title: String\n    var detail: String\n    var color: Color\n}\n\n/// Five notes and a search field.\nprivate struct FilterReflowExample: View {\n    @State private var query = \"\"\n    private let notes = [\n        FilterReflowExampleNote(title: \"Rent receipt\", detail: \"March · PDF\", color: Color(red: 0.18, green: 0.545, blue: 1)),\n        FilterReflowExampleNote(title: \"Recipes\", detail: \"12 saved\", color: Color(red: 1, green: 0.761, blue: 0.102)),\n        FilterReflowExampleNote(title: \"Flight to Lisbon\", detail: \"Itinerary\", color: Color(red: 0, green: 0.769, blue: 0.655)),\n        FilterReflowExampleNote(title: \"Reading list\", detail: \"8 books\", color: Color(red: 1, green: 0, blue: 0.361)),\n        FilterReflowExampleNote(title: \"Tax return\", detail: \"Draft\", color: Color(red: 1, green: 0.541, blue: 0.122)),\n    ]\n\n    var body: some View {\n        NavigationStack {\n            ScrollView {\n                VStack(spacing: 8) {\n                    FilterReflow(notes, query: query, on: \\.title) { note in\n                        HStack(spacing: 12) {\n                            RoundedRectangle(cornerRadius: 8, style: .continuous).fill(note.color).frame(width: 28, height: 28)\n                            VStack(alignment: .leading, spacing: 2) {\n                                FilterReflowText(note.title, query: query)\n                                Text(note.detail).font(.caption.weight(.semibold)).foregroundStyle(.secondary)\n                            }\n                            Spacer(minLength: 0)\n                        }\n                        .padding(12)\n                        .background(.background, in: .rect(cornerRadius: 16, style: .continuous))\n                    }\n                }\n                .padding(20)\n            }\n            .fontWeight(.semibold)\n            .background(filterReflowColor(light: 0xF3F2EE, dark: 0x121212))\n            .navigationTitle(\"Notes\")\n            .searchable(text: $query)\n        }\n    }\n}\n\n#Preview(\"Light\") {\n    FilterReflowExample()\n}\n\n#Preview(\"Dark\") {\n    FilterReflowExample()\n        .preferredColorScheme(.dark)\n}\n"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/lists/filter-reflow",
+    "added": "2026-12-26",
+    "isNew": true,
+    "liquidGlass": false,
     "metal": false
   },
   "FollowScroll": {
@@ -3451,7 +3494,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/media/map-expand",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -3670,7 +3713,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/media/snapshot",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },

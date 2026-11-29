@@ -2652,6 +2652,26 @@ A scrolling grid of `Identifiable` items with drag-to-select: photos, files, att
 - `style`: Spacing, corner radius, the selected inset, badge colors and auto-scroll tuning. Defaults to the SwiftPieces house palette.
 - `cell`: Builds a cell's content from the item and whether it is selected. It fills the cell and is clipped to the cell's rounded shape; the grid draws the badge and inset.
 
+## Filter Reflow (`FilterReflow`)
+
+URL: https://swiftpieces.com/docs/components/lists/filter-reflow
+Category: Lists. iOS 17.0+.
+Files: FilterReflow.swift
+Install: npx swiftpieces add FilterReflow
+
+Live filtering for the list and search field you already have. As people type, rows that stop matching fold away, the ones that still match slide up into the gap a beat after each other, and the matching letters light up red. Clear the field and everything flows back where it was. It takes the place of your ForEach, with your own rows inside.
+
+Colors and motion of a `FilterReflow` list. `.standard` is the house palette.
+
+### Notes
+
+- `FilterReflow(items, query: query, on: \.title) { item in ... }` goes where your `ForEach` was, inside a `VStack`, a `LazyVStack` or a `List`. Bind `query` to the search field you already have, such as `.searchable(text: $query)`.
+- As the query changes, rows that stop matching shrink a little and fade away, and the ones that still match slide up into the gap, each a beat after the one above. Clear the field and every row flows back to its place.
+- Matching ignores case and accents, and an empty query shows everything. To match against more than one field, pass `text: { "\($0.title) \($0.tag)" }` instead of a key path.
+- Show the title with `FilterReflowText(item.title, query: query)`, so the matching letters light up red as people type.
+- Your rows need stable ids, so SwiftUI knows which row is which as they come and go.
+- Under Reduce Motion the rows cross-fade into place, without the fold or the stagger.
+
 ## Follow Scroll (`FollowScroll`)
 
 URL: https://swiftpieces.com/docs/components/lists/follow-scroll
