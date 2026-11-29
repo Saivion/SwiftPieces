@@ -117,6 +117,7 @@ export const searchPhrase: Record<string, string> = {
   SortReflow: "Animated List Sort Control",
   UndoPill: "Undo Delete Button for Lists",
   FilterReflow: "Animated Search Filter for Lists",
+  PinToTop: "Pin to Top for SwiftUI Lists",
   MentionField: "@Mention Text Field",
   RescheduleDrag: "Drag to Reschedule Calendar Events",
   FaceIDButton: "Face ID Sign In Button",

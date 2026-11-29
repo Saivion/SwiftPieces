@@ -2749,6 +2749,25 @@ An infinitely scrolling list driven by an async page loader, with every paginati
 - `row`: Builds the row for one item.
 - `empty`: A custom empty state, shown when the first page has no items (for example a `ContentUnavailableView`).
 
+## Pin to Top (`PinToTop`)
+
+URL: https://swiftpieces.com/docs/components/lists/pin-to-top
+Category: Lists. iOS 17.0+.
+Files: PinToTop.swift
+Install: npx swiftpieces add PinToTop
+
+Pinning for the list you already have. Long-press a row and it lifts off the list, flies up into a Pinned section that opens at the top, and the rows it left close the gap behind it. Long-press again and it flies home to its place. For notes, chats, mail and saved items. It takes the place of your ForEach, with your own rows inside.
+
+Colors, titles and motion of a `PinToTop` list. `.standard` is the house palette.
+
+### Notes
+
+- `PinToTop(items, isPinned: \.isPinned) { item in ... } row: { item in ... }` goes where your `ForEach` was, inside a `VStack` or `LazyVStack`. The first closure flips the pin in your own data; the piece calls it inside its animation.
+- Long-press a row and it rises under the finger with a haptic. When the press takes, the row flies up under a Pinned title at the top, a small red pin appears on its corner, and the rows it left close the gap one after another. Long-press a pinned row to send it home to its place.
+- Pinned rows keep your order among themselves, and so do the rest. Set `othersTitle` in the style to put a title such as "Notes" above the unpinned rows while anything is pinned, and `pinnedTitle` to rename the top section.
+- Your rows need stable ids, so SwiftUI can follow each row to its new place.
+- VoiceOver offers Pin and Unpin as actions on every row and reads pinned rows as pinned. Under Reduce Motion the rows cross-fade to their places, without the lift or the stagger.
+
 ## Pull to Search (`PullToSearch`)
 
 URL: https://swiftpieces.com/docs/components/lists/pull-to-search

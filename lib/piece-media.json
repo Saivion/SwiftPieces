@@ -447,6 +447,14 @@
   "width": 1200,
   "height": 900
  },
+ "PinToTop": {
+  "light": "/previews/lists/pin-to-top/pin-to-top-light.webp",
+  "dark": "/previews/lists/pin-to-top/pin-to-top-dark.webp",
+  "thumb": "/previews/lists/pin-to-top/pin-to-top-thumb.webp",
+  "og": "/previews/lists/pin-to-top/pin-to-top-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "PromptChips": {
   "light": "/previews/ai/prompt-chips/prompt-chips-light.webp",
   "dark": "/previews/ai/prompt-chips/prompt-chips-dark.webp",
