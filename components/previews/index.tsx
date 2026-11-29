@@ -109,6 +109,7 @@ const map: Record<string, ComponentType> = {
   ReminderPill: dynamic(() => import("./pills").then((m) => m.ReminderPillPreview)),
   SlideToPay: dynamic(() => import("./aura").then((m) => m.SlideToPayPreview)),
   SplitStepper: dynamic(() => import("./aura").then((m) => m.SplitStepperPreview)),
+  FlipCountdown: dynamic(() => import("./advent").then((m) => m.FlipCountdownPreview)),
 };
 
 /** One Picture Headline sticker on its own (the landing's floating mascot), from the preview's own chunk. */

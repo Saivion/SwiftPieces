@@ -1,6 +1,6 @@
 # SwiftPieces
 
-> SwiftPieces (swiftpieces.com) is a free library of 105 SwiftUI components for iOS in 14 categories: animated, gesture-driven interactions such as a swipeable card stack, Liquid Glass (iOS 26) menus, a floating tab bar, interactive charts, form inputs and AI chat surfaces. Each piece is one self-contained Swift file (plus a .metal file where a shader is involved) on Apple frameworks only, from iOS 17. Install by copy-paste, `npx swiftpieces add <Name>`, or the SwiftPieces MCP server.
+> SwiftPieces (swiftpieces.com) is a free library of 106 SwiftUI components for iOS in 14 categories: animated, gesture-driven interactions such as a swipeable card stack, Liquid Glass (iOS 26) menus, a floating tab bar, interactive charts, form inputs and AI chat surfaces. Each piece is one self-contained Swift file (plus a .metal file where a shader is involved) on Apple frameworks only, from iOS 17. Install by copy-paste, `npx swiftpieces add <Name>`, or the SwiftPieces MCP server.
 
 Key facts:
 
@@ -18,7 +18,7 @@ Rules for Liquid Glass: gate with `#available(iOS 26, *)` and a Material fallbac
 
 ### What is SwiftPieces?
 
-SwiftPieces is a free library of 105 SwiftUI components for iOS, such as a swipeable card stack, Liquid Glass menus, a floating tab bar, interactive charts, form inputs and AI chat surfaces. Each piece is one self-contained Swift file with the motion, haptics, states and accessibility already done.
+SwiftPieces is a free library of 106 SwiftUI components for iOS, such as a swipeable card stack, Liquid Glass menus, a floating tab bar, interactive charts, form inputs and AI chat surfaces. Each piece is one self-contained Swift file with the motion, haptics, states and accessibility already done.
 
 ### Is SwiftPieces free?
 
@@ -120,7 +120,7 @@ Whole sections of an iOS screen: chats, composers, nav and tab bars, lists, sett
 
 ## Collections
 
-- [SwiftUI text effects](https://swiftpieces.com/components/text): Free SwiftUI text effects for iOS: animated text reveal with highlights, Liquid Glass text and expandable Read more text. One Swift file each, no dependencies. (10 pieces)
+- [SwiftUI text effects](https://swiftpieces.com/components/text): Free SwiftUI text effects for iOS: animated text reveal with highlights, Liquid Glass text and expandable Read more text. One Swift file each, no dependencies. (11 pieces)
 - [SwiftUI animated backgrounds](https://swiftpieces.com/components/backgrounds): Free animated SwiftUI backgrounds for iOS: a Metal shader silk surface with device-tilt lighting and an interactive Canvas dot grid with haptics. (2 pieces)
 - [SwiftUI Liquid Glass components](https://swiftpieces.com/components/glass): Free SwiftUI Liquid Glass components for iOS 26: glass surface, segmented control and floating action menu, each with a Material fallback for iOS 17. (5 pieces)
 - [SwiftUI buttons and controls](https://swiftpieces.com/components/controls): Free custom SwiftUI buttons and controls for iOS: animated button styles, an async loading button, hold to confirm, a timer dial and more. With haptics. (10 pieces)
@@ -278,6 +278,7 @@ A separate paid library for building whole apps: 57 screens, 62 flows, 15 app te
 ## Text (https://swiftpieces.com/components/text)
 
 - [Expandable Text](https://swiftpieces.com/docs/components/text/expandable-text): A paragraph clamped to a line limit that measures whether it is really truncated, and only then fades the end of its last line into a small liquid glass "more" pill; tapping grows the block smoothly to its full height with no reflow while the pill rides its bottom edge down and morphs to "less", links stay tappable, and VoiceOver always reads the whole text. (iOS 17.0+, Liquid Glass). Install: `npx swiftpieces add ExpandableText`. Registry: https://swiftpieces.com/r/ExpandableText.json
+- [Flip Countdown](https://swiftpieces.com/docs/components/text/flip-countdown): A split-flap countdown to any date, for a launch, a sale ending, an event or the next unlock. Each digit is a card split at a hinge: when it changes, the top half of the old digit falls over the hinge, darkening as it turns away, and the new digit's lower half swings down and lands with a small settle, casting a shadow on the card below. Changes cascade from seconds into minutes, hours and days. It ticks on its own from a TimelineView and reads as one sentence to VoiceOver. (iOS 17.0+). Install: `npx swiftpieces add FlipCountdown`. Registry: https://swiftpieces.com/r/FlipCountdown.json
 - [Glass Text](https://swiftpieces.com/docs/components/text/glass-text): Liquid Glass rendered on the actual glyph outlines of a string, one or several lines, set in the house semibold by default, with a specular frosted fallback below iOS 26, a solid fill under Reduce Transparency and Dynamic Type scaling. (iOS 17.0+, Liquid Glass). Install: `npx swiftpieces add GlassText`. Registry: https://swiftpieces.com/r/GlassText.json
 - [Match Highlight](https://swiftpieces.com/docs/components/text/match-highlight): Search results that show why they matched. Give it a result and the query, and the matching part of each word sits on a red mark that grows as the person types. It ignores case and accents, so pate finds Pâté, and every word of the query is matched on its own, at the start of any word. A matching test filters your list with the same rules, so the marks and the results never disagree. VoiceOver reads the plain text. For search results, filters, pickers and command menus. (iOS 17.0+). Install: `npx swiftpieces add MatchHighlight`. Registry: https://swiftpieces.com/r/MatchHighlight.json
 - [Picture Headline](https://swiftpieces.com/docs/components/text/picture-headline): A semibold headline with living pictures stuck between its words like a hand-placed collage. Each word rises into place and each picture opens from a dot into a tilted sticker with a white rim, landing with a spring, a light tick and a flash of crop marks, then keeps drifting. Press a sticker to lift it. Use the built-in house-palette scenes (the sun is our red mascot), your own images or SF Symbols; it wraps like text at any width and Dynamic Type size. (iOS 17.0+). Install: `npx swiftpieces add PictureHeadline`. Registry: https://swiftpieces.com/r/PictureHeadline.json

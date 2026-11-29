@@ -159,6 +159,14 @@
   "width": 1200,
   "height": 900
  },
+ "FlipCountdown": {
+  "light": "/previews/text/flip-countdown/flip-countdown-light.webp",
+  "dark": "/previews/text/flip-countdown/flip-countdown-dark.webp",
+  "thumb": "/previews/text/flip-countdown/flip-countdown-thumb.webp",
+  "og": "/previews/text/flip-countdown/flip-countdown-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "FloatingDock": {
   "light": "/previews/navigation/floating-dock/floating-dock-light.webp",
   "dark": "/previews/navigation/floating-dock/floating-dock-dark.webp",

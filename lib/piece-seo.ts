@@ -110,6 +110,7 @@ export const searchPhrase: Record<string, string> = {
   ReminderPill: "Remind Me Later Picker",
   SlideToPay: "Slide to Pay Button",
   SplitStepper: "Split the Bill Stepper",
+  FlipCountdown: "Flip Clock Countdown Timer",
 };
 
 /** Lowercases a phrase for use mid-sentence, keeping proper nouns and acronyms as written. */

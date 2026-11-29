@@ -1,6 +1,6 @@
 # SwiftPieces: full text
 
-> 105 free SwiftUI components for iOS, one Swift file each, MIT + Commons Clause. Index: https://swiftpieces.com/llms.txt. Source for any piece: https://swiftpieces.com/r/<Name>.json or its docs page.
+> 106 free SwiftUI components for iOS, one Swift file each, MIT + Commons Clause. Index: https://swiftpieces.com/llms.txt. Source for any piece: https://swiftpieces.com/r/<Name>.json or its docs page.
 
 # Reference
 
@@ -3696,6 +3696,27 @@ A "Read more" paragraph that shows a `more` pill only when the text is actually 
 - `showsLess`: When false, an expanded paragraph stays expanded (the pill leaves once it opens, and tapping the body does nothing).
 - `togglesOnTap`: When true, tapping anywhere on the paragraph also expands or collapses it. Links inside the text still open.
 - `style`: Pill label color and weight, fade width, and an optional solid fade color. Defaults to the house palette.
+
+## Flip Countdown (`FlipCountdown`)
+
+URL: https://swiftpieces.com/docs/components/text/flip-countdown
+Category: Text. iOS 17.0+.
+Files: FlipCountdown.swift
+Install: npx swiftpieces add FlipCountdown
+
+A split-flap countdown to any date, for a launch, a sale ending, an event or the next unlock. Each digit is a card split at a hinge: when it changes, the top half of the old digit falls over the hinge, darkening as it turns away, and the new digit's lower half swings down and lands with a small settle, casting a shadow on the card below. Changes cascade from seconds into minutes, hours and days. It ticks on its own from a TimelineView and reads as one sentence to VoiceOver.
+
+Sizes and colors for `FlipCountdown`.
+
+### Notes
+
+- `FlipCountdown(to:)` counts down to a date with split-flap cards, two digits per unit. It ticks every second from a `TimelineView`, so you give it the date and nothing else. Days grow a third digit past 99.
+- Each change is a real flip. The top half of the old digit falls over the hinge, darkening as it turns away from you. The new digit's bottom half then swings down from where it stood out toward you and lands with a small settle. While a flap passes over the card below, it casts a shadow there. A change that arrives mid-flip starts from what is showing.
+- When a minute rolls over, the seconds flip first and the minute follows a beat later, so changes ripple from right to left.
+- `units` picks the groups, largest first. Time above the largest unit folds into it, so `[.hours, .minutes]` shows 49 hours rather than 2 days and 1 hour.
+- At zero it stops on all zeros and calls `onFinish` once.
+- VoiceOver reads the time left as one sentence, such as "2 days, 4 hours, 1 minutes, 8 seconds", and treats it as frequently updating.
+- Under Reduce Motion the digits change in place without flipping.
 
 ## Glass Text (`GlassText`)
 

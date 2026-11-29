@@ -36,6 +36,8 @@ enum PreviewCatalog {
         "Snapshot", "MapExpand",
         // pills and aura controls, 2026-11-24
         "DatePill", "GuestsPill", "ReminderPill", "SlideToPay", "SplitStepper",
+        // advent, 2026-12
+        "FlipCountdown",
     ]
 
     @MainActor @ViewBuilder
@@ -263,6 +265,8 @@ enum PreviewCatalog {
             SlideToPayScene()
         case "SplitStepper":
             SplitStepperScene()
+        case "FlipCountdown":
+            FlipCountdownScene()
         default:
             Text("Unknown piece: \(name)")
         }
@@ -4747,5 +4751,17 @@ private struct SplitStepperScene: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(pickerSceneColor(light: 0xF3F2EE, dark: 0x121212))
             .sceneLoop(every: 1.2) { people = people >= 6 ? 2 : people + 1 }
+    }
+}
+
+// MARK: - Advent
+
+/// Counts down to two days, four hours and a minute from now.
+private struct FlipCountdownScene: View {
+    private let launch = Date.now.addingTimeInterval(2 * 86_400 + 4 * 3_600 + 68)
+
+    var body: some View {
+        FlipCountdown(to: launch)
+            .everydayScene()
     }
 }
