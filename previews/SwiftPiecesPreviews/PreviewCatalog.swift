@@ -37,7 +37,7 @@ enum PreviewCatalog {
         // pills and aura controls, 2026-11-24
         "DatePill", "GuestsPill", "ReminderPill", "SlideToPay", "SplitStepper",
         // 2026-12
-        "FlipCountdown",
+        "FlipCountdown", "StepTray", "SplitButton", "PullToSearch",
     ]
 
     @MainActor @ViewBuilder
@@ -267,6 +267,12 @@ enum PreviewCatalog {
             SplitStepperScene()
         case "FlipCountdown":
             FlipCountdownScene()
+        case "StepTray":
+            StepTrayScene()
+        case "SplitButton":
+            SplitButtonScene()
+        case "PullToSearch":
+            PullToSearchScene()
         default:
             Text("Unknown piece: \(name)")
         }
@@ -4763,5 +4769,72 @@ private struct FlipCountdownScene: View {
     var body: some View {
         FlipCountdown(to: launch)
             .everydayScene()
+    }
+}
+
+/// Sending money in three steps; tap the button to walk through them.
+private struct StepTrayScene: View {
+    @State private var step = 0
+
+    var body: some View {
+        StepTray(step: step, button: ["Continue", "Send $40", "Done"][step]) {
+            step = (step + 1) % 3
+        } content: { step in
+            switch step {
+            case 0:
+                VStack(spacing: 10) {
+                    Text("Send to Maya").foregroundStyle(.secondary)
+                    Text("$40").font(.system(size: 56, weight: .semibold))
+                }
+                .frame(maxWidth: .infinity)
+            case 1:
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Review").font(.title3)
+                    Text("To Maya Chen · $40.00 · Free · Instantly").font(.subheadline).foregroundStyle(.secondary)
+                }
+            default:
+                VStack(spacing: 8) {
+                    Image(systemName: "checkmark.circle").font(.system(size: 44, weight: .semibold)).foregroundStyle(.red)
+                    Text("Sent").font(.title2)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .frame(maxHeight: .infinity, alignment: .bottom)
+        .padding(.bottom, 24)
+        .everydayScene()
+        .fontWeight(.semibold)
+    }
+}
+
+/// A paused run: tap Pause to split, Resume to melt back.
+private struct SplitButtonScene: View {
+    @State private var paused = false
+
+    var body: some View {
+        SplitButton(isPaused: $paused) {}
+            .everydayScene()
+    }
+}
+
+/// A list to pull down and search.
+private struct PullToSearchScene: View {
+    @State private var query = ""
+    private let names = ["Groceries", "Side projects", "Trip to Lisbon", "Reading list", "Workouts", "Recipes", "Errands"]
+
+    var body: some View {
+        PullToSearch(text: $query, style: .init(prompt: "Search lists")) {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(names.filter { query.isEmpty || $0.localizedCaseInsensitiveContains(query) }, id: \.self) { name in
+                    Text(name)
+                        .padding(.vertical, 14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .overlay(alignment: .bottom) { Divider() }
+                }
+            }
+            .padding(.horizontal, 20)
+        }
+        .background(pickerSceneColor(light: 0xF3F2EE, dark: 0x121212))
+        .fontWeight(.semibold)
     }
 }
