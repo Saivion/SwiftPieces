@@ -37,7 +37,7 @@ enum PreviewCatalog {
         // pills and aura controls, 2026-11-24
         "DatePill", "GuestsPill", "ReminderPill", "SlideToPay", "SplitStepper",
         // 2026-12
-        "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill",
+        "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill", "PinToTop",
         "MentionField", "RescheduleDrag", "FaceIDButton",
     ]
 
@@ -276,6 +276,8 @@ enum PreviewCatalog {
             PullToSearchScene()
         case "UndoPill":
             UndoPillScene()
+        case "PinToTop":
+            PinToTopScene()
         case "MentionField":
             MentionFieldScene()
         case "RescheduleDrag":
@@ -4905,6 +4907,55 @@ private struct UndoPillScene: View {
                     }
                 }
                 try? await Task.sleep(for: .seconds(1.8))
+            }
+        }
+    }
+}
+
+private struct PinToTopSceneNote: Identifiable {
+    var id: String { title }
+    var title: String
+    var detail: String
+    var color: Color
+    var isPinned = false
+}
+
+/// Pins Wi-Fi password, then unpins it, on a loop.
+private struct PinToTopScene: View {
+    @State private var notes = [
+        PinToTopSceneNote(title: "Groceries", detail: "Eggs, oat milk, lemons", color: Color(red: 0.18, green: 0.545, blue: 1)),
+        PinToTopSceneNote(title: "Trip ideas", detail: "Porto, Kyoto", color: Color(red: 1, green: 0.761, blue: 0.102)),
+        PinToTopSceneNote(title: "Wi-Fi password", detail: "Home network", color: Color(red: 0, green: 0.769, blue: 0.655)),
+        PinToTopSceneNote(title: "Book club", detail: "Chapter 9 by Thursday", color: Color(red: 1, green: 0, blue: 0.361)),
+        PinToTopSceneNote(title: "Packing list", detail: "14 items", color: Color(red: 1, green: 0.541, blue: 0.122)),
+    ]
+
+    var body: some View {
+        VStack(spacing: 8) {
+            PinToTop(notes, isPinned: \.isPinned, style: .init(othersTitle: "Notes")) { note in
+                if let index = notes.firstIndex(where: { $0.id == note.id }) { notes[index].isPinned.toggle() }
+            } row: { note in
+                HStack(spacing: 12) {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous).fill(note.color).frame(width: 28, height: 28)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(note.title)
+                        Text(note.detail).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(12)
+                .background(.background, in: .rect(cornerRadius: 16, style: .continuous))
+            }
+        }
+        .frame(width: 400)
+        .padding(.top, 40)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(pickerSceneColor(light: 0xF3F2EE, dark: 0x121212))
+        .fontWeight(.semibold)
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1.4))
+                withAnimation(.spring(duration: 0.55, bounce: 0.14)) { notes[2].isPinned.toggle() }
             }
         }
     }

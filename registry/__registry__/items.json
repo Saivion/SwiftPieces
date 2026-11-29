@@ -952,7 +952,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/controls/slide-to-pay",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": false,
     "metal": false
   },
@@ -1938,7 +1938,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/date-pill",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -2188,7 +2188,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/guests-pill",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -2410,7 +2410,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/reminder-pill",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -2622,7 +2622,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/split-stepper",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": false,
     "metal": false
   },
@@ -2967,6 +2967,49 @@
     "added": "2026-09-23",
     "isNew": false,
     "liquidGlass": true,
+    "metal": false
+  },
+  "PinToTop": {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "PinToTop",
+    "slug": "pin-to-top",
+    "type": "registry:component",
+    "title": "Pin to Top",
+    "description": "Pinning for the list you already have. Long-press a row and it lifts off the list, flies up into a Pinned section that opens at the top, and the rows it left close the gap behind it. Long-press again and it flies home to its place. For notes, chats, mail and saved items. It takes the place of your ForEach, with your own rows inside.",
+    "category": "lists",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "pin",
+      "favorite",
+      "list",
+      "long press",
+      "sections",
+      "reorder",
+      "animation"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/lists/PinToTop.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Lists/PinToTop.swift",
+        "content": "// Copyright (c) 2026 Saivion Hayes\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, and distribute the Software as part of\n// an application, website, or product, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in all\n// copies or substantial portions of the Software.\n//\n// Commons Clause Restriction\n//\n// You may use this Software, including for any commercial purpose, so long as\n// you do not sell, sublicense, or redistribute the components themselves, whether\n// alone, in a bundle, or as a ported version.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n// SOFTWARE.\n\nimport SwiftUI\nimport UIKit\n\n/// Colors, titles and motion of a `PinToTop` list. `.standard` is the house palette.\npublic struct PinToTopStyle: Sendable {\n    /// The pin badge on a pinned row.\n    public var accent: Color\n    /// The glyph on the pin badge.\n    public var ink: Color\n    /// The section titles.\n    public var label: Color\n    /// The title above the pinned rows.\n    public var pinnedTitle: String\n    /// A title above the other rows while anything is pinned, or `nil` for none.\n    public var othersTitle: String?\n    /// How long a press takes to pin, in seconds.\n    public var pressDuration: Double\n    /// How much a row grows while it travels.\n    public var lift: CGFloat\n    /// The delay between one moving row and the next, in seconds.\n    public var stagger: Double\n\n    /// Pass only what you want to change; `nil` keeps the house value.\n    public init(accent: Color? = nil, ink: Color? = nil, label: Color? = nil, pinnedTitle: String = \"Pinned\", othersTitle: String? = nil, pressDuration: Double = 0.4, lift: CGFloat = 1.035, stagger: Double = 0.03) {\n        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)\n        self.ink = ink ?? Color(red: 0.078, green: 0.078, blue: 0.078)\n        self.label = label ?? Color.secondary\n        self.pinnedTitle = pinnedTitle\n        self.othersTitle = othersTitle\n        self.pressDuration = pressDuration\n        self.lift = lift\n        self.stagger = stagger\n    }\n\n    public static let standard = PinToTopStyle()\n}\n\n/// The rows of a list, with the pinned ones in a section at the top. Long-press a row to pin or unpin it: it lifts,\n/// flies to its new place, and the rows around it close the gap. Use it where your `ForEach` was.\n///\n/// ```swift\n/// ScrollView {\n///     VStack {\n///         PinToTop(notes, isPinned: \\.isPinned) { note in\n///             if let i = notes.firstIndex(where: { $0.id == note.id }) { notes[i].isPinned.toggle() }\n///         } row: { note in\n///             NoteRow(note)\n///         }\n///     }\n/// }\n/// ```\n///\n/// - Parameters:\n///   - data: All the items, in their usual order. Pinned rows keep that order among themselves.\n///   - isPinned: Whether an item is pinned.\n///   - style: Colors, titles and timing. Defaults to the house values.\n///   - toggle: Pins or unpins an item in your data. It runs inside the piece's animation.\n///   - row: The row for an item.\npublic struct PinToTop<Data: RandomAccessCollection, Row: View>: View where Data.Element: Identifiable {\n    private let data: Data\n    private let isPinned: (Data.Element) -> Bool\n    private let style: PinToTopStyle\n    private let toggle: (Data.Element) -> Void\n    private let row: (Data.Element) -> Row\n\n    @Environment(\\.accessibilityReduceMotion) private var reduceMotion\n    @State private var lifted: Data.Element.ID?\n\n    public init(_ data: Data, isPinned: KeyPath<Data.Element, Bool>, style: PinToTopStyle = .standard, toggle: @escaping (Data.Element) -> Void, @ViewBuilder row: @escaping (Data.Element) -> Row) {\n        self.data = data\n        self.isPinned = { $0[keyPath: isPinned] }\n        self.style = style\n        self.toggle = toggle\n        self.row = row\n    }\n\n    public var body: some View {\n        ForEach(entries) { entry in\n            switch entry.kind {\n            case .title(let text):\n                Text(text)\n                    .font(.footnote.weight(.semibold))\n                    .foregroundStyle(style.label)\n                    .frame(maxWidth: .infinity, alignment: .leading)\n                    .padding(.horizontal, 4)\n                    .padding(.top, 6)\n                    .transition(.opacity)\n                    .accessibilityAddTraits(.isHeader)\n            case .item(let item, place: let place, pinned: let pinned):\n                rowView(item, place: place, pinned: pinned)\n            }\n        }\n    }\n\n    private func rowView(_ item: Data.Element, place: Int, pinned: Bool) -> some View {\n        let up = lifted == item.id\n        return row(item)\n            .overlay(alignment: .topTrailing) {\n                if pinned {\n                    Image(systemName: \"pin.fill\")\n                        .font(.system(size: 11, weight: .bold))\n                        .foregroundStyle(style.ink)\n                        .frame(width: 22, height: 22)\n                        .background(style.accent, in: .circle)\n                        .offset(x: 5, y: -5)\n                        .transition(.scale(scale: 0.4).combined(with: .opacity))\n                        .accessibilityHidden(true)\n                }\n            }\n            .scaleEffect(up ? style.lift : 1)\n            .shadow(color: .black.opacity(up ? 0.16 : 0), radius: up ? 14 : 0, y: up ? 8 : 0)\n            .zIndex(up ? 1 : 0)\n            // Each row moves a beat after the one above it, so the rows read as closing a gap, not reloading.\n            .transaction(value: place) { transaction in\n                guard !reduceMotion, lifted != item.id else { return }\n                transaction.animation = transaction.animation?.delay(Double(min(place, 8)) * style.stagger)\n            }\n            .onLongPressGesture(minimumDuration: style.pressDuration) {\n                pin(item)\n            } onPressingChanged: { pressing in\n                guard !reduceMotion else { return }\n                if pressing {\n                    // The row rises under the finger for as long as the press takes to pin.\n                    withAnimation(.spring(duration: style.pressDuration, bounce: 0)) { lifted = item.id }\n                } else {\n                    // Let go: the row lands once it has flown to its place, or right where it is if it never pinned.\n                    Task {\n                        try? await Task.sleep(for: .milliseconds(420))\n                        guard lifted == item.id else { return }\n                        withAnimation(.spring(duration: 0.42, bounce: 0.38)) { lifted = nil }\n                    }\n                }\n            }\n            .accessibilityAction(named: pinned ? \"Unpin\" : \"Pin\") { pin(item) }\n            .accessibilityValue(pinned ? \"Pinned\" : \"\")\n    }\n\n    private func pin(_ item: Data.Element) {\n        UIImpactFeedbackGenerator(style: .medium).impactOccurred()\n        withAnimation(reduceMotion ? .easeInOut(duration: 0.25) : .spring(duration: 0.55, bounce: 0.14)) {\n            toggle(item)\n        }\n    }\n\n    /// The pinned title and rows, then the others' title and rows, as one run so every row animates to its new place.\n    private var entries: [PinToTopEntry<Data.Element>] {\n        let pinned = data.filter(isPinned)\n        let others = data.filter { !isPinned($0) }\n        var result: [PinToTopEntry<Data.Element>] = []\n        if !pinned.isEmpty {\n            result.append(.init(id: \"pin-to-top.pinned\", kind: .title(style.pinnedTitle)))\n        }\n        for (place, item) in pinned.enumerated() {\n            result.append(.init(id: AnyHashable(item.id), kind: .item(item, place: place, pinned: true)))\n        }\n        if !pinned.isEmpty, let title = style.othersTitle, !others.isEmpty {\n            result.append(.init(id: \"pin-to-top.others\", kind: .title(title)))\n        }\n        for (place, item) in others.enumerated() {\n            result.append(.init(id: AnyHashable(item.id), kind: .item(item, place: pinned.count + place, pinned: false)))\n        }\n        return result\n    }\n}\n\nprivate struct PinToTopEntry<Element>: Identifiable {\n    enum Kind {\n        case title(String)\n        case item(Element, place: Int, pinned: Bool)\n    }\n\n    var id: AnyHashable\n    var kind: Kind\n}\n\nprivate func pinToTopColor(light: UInt32, dark: UInt32) -> Color {\n    Color(UIColor { @Sendable traits in\n        let hex = traits.userInterfaceStyle == .dark ? dark : light\n        return UIColor(red: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)\n    })\n}\n\n// MARK: - Example\n\nprivate struct PinToTopExampleNote: Identifiable {\n    var id: String { title }\n    var title: String\n    var detail: String\n    var color: Color\n    var isPinned = false\n}\n\n/// Five notes. Long-press one to pin it.\nprivate struct PinToTopExample: View {\n    @State private var notes = [\n        PinToTopExampleNote(title: \"Groceries\", detail: \"Eggs, oat milk, lemons\", color: Color(red: 0.18, green: 0.545, blue: 1)),\n        PinToTopExampleNote(title: \"Trip ideas\", detail: \"Porto, Kyoto\", color: Color(red: 1, green: 0.761, blue: 0.102)),\n        PinToTopExampleNote(title: \"Wi-Fi password\", detail: \"Home network\", color: Color(red: 0, green: 0.769, blue: 0.655)),\n        PinToTopExampleNote(title: \"Book club\", detail: \"Chapter 9 by Thursday\", color: Color(red: 1, green: 0, blue: 0.361)),\n        PinToTopExampleNote(title: \"Packing list\", detail: \"14 items\", color: Color(red: 1, green: 0.541, blue: 0.122)),\n    ]\n\n    var body: some View {\n        ScrollView {\n            VStack(spacing: 8) {\n                PinToTop(notes, isPinned: \\.isPinned, style: .init(othersTitle: \"Notes\")) { note in\n                    if let index = notes.firstIndex(where: { $0.id == note.id }) { notes[index].isPinned.toggle() }\n                } row: { note in\n                    HStack(spacing: 12) {\n                        RoundedRectangle(cornerRadius: 8, style: .continuous).fill(note.color).frame(width: 28, height: 28)\n                        VStack(alignment: .leading, spacing: 2) {\n                            Text(note.title)\n                            Text(note.detail).font(.caption.weight(.semibold)).foregroundStyle(.secondary)\n                        }\n                        Spacer(minLength: 0)\n                    }\n                    .padding(12)\n                    .background(.background, in: .rect(cornerRadius: 16, style: .continuous))\n                }\n            }\n            .padding(20)\n        }\n        .fontWeight(.semibold)\n        .background(pinToTopColor(light: 0xF3F2EE, dark: 0x121212))\n    }\n}\n\n#Preview(\"Light\") {\n    PinToTopExample()\n}\n\n#Preview(\"Dark\") {\n    PinToTopExample()\n        .preferredColorScheme(.dark)\n}\n"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/lists/pin-to-top",
+    "added": "2026-12-26",
+    "isNew": true,
+    "liquidGlass": false,
     "metal": false
   },
   "PullToSearch": {
@@ -3399,7 +3442,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/media/map-expand",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -3618,7 +3661,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/media/snapshot",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },

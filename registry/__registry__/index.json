@@ -927,7 +927,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/controls/slide-to-pay",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": false,
     "metal": false
   },
@@ -1890,7 +1890,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/date-pill",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -2134,7 +2134,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/guests-pill",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -2351,7 +2351,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/reminder-pill",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -2558,7 +2558,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/split-stepper",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": false,
     "metal": false
   },
@@ -2895,6 +2895,48 @@
     "added": "2026-09-23",
     "isNew": false,
     "liquidGlass": true,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "PinToTop",
+    "slug": "pin-to-top",
+    "type": "registry:component",
+    "title": "Pin to Top",
+    "description": "Pinning for the list you already have. Long-press a row and it lifts off the list, flies up into a Pinned section that opens at the top, and the rows it left close the gap behind it. Long-press again and it flies home to its place. For notes, chats, mail and saved items. It takes the place of your ForEach, with your own rows inside.",
+    "category": "lists",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "pin",
+      "favorite",
+      "list",
+      "long press",
+      "sections",
+      "reorder",
+      "animation"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/lists/PinToTop.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Lists/PinToTop.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/lists/pin-to-top",
+    "added": "2026-12-26",
+    "isNew": true,
+    "liquidGlass": false,
     "metal": false
   },
   {
@@ -3317,7 +3359,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/media/map-expand",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -3531,7 +3573,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/media/snapshot",
     "added": "2026-11-24",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
