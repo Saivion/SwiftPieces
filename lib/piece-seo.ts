@@ -120,6 +120,7 @@ export const searchPhrase: Record<string, string> = {
   PinToTop: "Pin to Top for SwiftUI Lists",
   DoneSinks: "Checklist Rows that Sink When Done",
   InlineAdd: "Inline Add Row for SwiftUI Lists",
+  SectionFold: "Collapsible List Sections for SwiftUI",
   MentionField: "@Mention Text Field",
   RescheduleDrag: "Drag to Reschedule Calendar Events",
   FaceIDButton: "Face ID Sign In Button",

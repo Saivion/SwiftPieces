@@ -1,0 +1,7 @@
+## Notes
+
+- `SectionFold("Today", items) { item in ... }` goes where a `Section` and its `ForEach` were, one per group, inside a `VStack` or `LazyVStack`. Give your rows an opaque background, so the folded cards stack cleanly.
+- Tap a section's title and its rows fold up into a stack of cards, the bottom ones tucking in first, with a red count beside the title. The sections below slide up to meet it. Tap the title or the stack and the cards deal back out from the top.
+- Leave out `isFolded` and each section keeps its own state, open at first. Pass a binding to fold sections from your own code, or to remember them between launches with `@AppStorage`.
+- Set `peek` in the style for how much of each card behind shows, and `spacing` for the gap between open rows.
+- The title is a header button that VoiceOver reads with its item count and whether it is folded; the rows of a folded section are hidden from VoiceOver. Under Reduce Motion the stack folds and opens together, without the stagger.

@@ -42,6 +42,7 @@ enum PreviewCatalog {
         "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill", "PinToTop",
         "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill", "DoneSinks",
         "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill", "InlineAdd",
+        "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill", "SectionFold",
         "MentionField", "RescheduleDrag", "FaceIDButton",
     ]
 
@@ -290,6 +291,8 @@ enum PreviewCatalog {
             DoneSinksScene()
         case "InlineAdd":
             InlineAddScene()
+        case "SectionFold":
+            SectionFoldScene()
         case "MentionField":
             MentionFieldScene()
         case "RescheduleDrag":
@@ -5086,6 +5089,34 @@ private struct InlineAddScene: View {
         }
         .frame(width: 400)
         .padding(.top, 70)
+private struct SectionFoldSceneEvent: Identifiable {
+    var id: String { title }
+    var title: String
+    var time: String
+    var color: Color
+}
+
+/// Folds Today and opens it again, on a loop.
+private struct SectionFoldScene: View {
+    @State private var folded = false
+    private let today = [
+        SectionFoldSceneEvent(title: "Standup notes", time: "9:30", color: Color(red: 0.18, green: 0.545, blue: 1)),
+        SectionFoldSceneEvent(title: "Lunch with Ana", time: "12:30", color: Color(red: 1, green: 0.761, blue: 0.102)),
+        SectionFoldSceneEvent(title: "Gym", time: "18:00", color: Color(red: 0, green: 0.769, blue: 0.655)),
+    ]
+    private let earlier = [
+        SectionFoldSceneEvent(title: "Dentist", time: "Mon", color: Color(red: 1, green: 0, blue: 0.361)),
+        SectionFoldSceneEvent(title: "Car service", time: "Sat", color: Color(red: 1, green: 0.541, blue: 0.122)),
+        SectionFoldSceneEvent(title: "Haircut", time: "Fri", color: Color(red: 0.18, green: 0.545, blue: 1)),
+    ]
+
+    var body: some View {
+        VStack(spacing: 18) {
+            SectionFold("Today", today, isFolded: $folded) { event in row(event) }
+            SectionFold("Earlier", earlier) { event in row(event) }
+        }
+        .frame(width: 400)
+        .padding(.top, 34)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(pickerSceneColor(light: 0xF3F2EE, dark: 0x121212))
         .fontWeight(.semibold)
@@ -5119,6 +5150,22 @@ private struct InlineAddScene: View {
                 withAnimation(.spring(duration: 0.3, bounce: 0.08)) { items.removeAll { $0.title == "Basil plant" } }
             }
         }
+    }
+                try? await Task.sleep(for: .seconds(1.6))
+                withAnimation(.spring(duration: 0.5, bounce: 0.16)) { folded.toggle() }
+            }
+        }
+    }
+
+    private func row(_ event: SectionFoldSceneEvent) -> some View {
+        HStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 8, style: .continuous).fill(event.color).frame(width: 28, height: 28)
+            Text(event.title)
+            Spacer(minLength: 0)
+            Text(event.time).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+        }
+        .padding(10)
+        .background(.background, in: .rect(cornerRadius: 16, style: .continuous))
     }
 }
 

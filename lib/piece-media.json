@@ -599,6 +599,14 @@
   "width": 1200,
   "height": 900
  },
+ "SectionFold": {
+  "light": "/previews/lists/section-fold/section-fold-light.webp",
+  "dark": "/previews/lists/section-fold/section-fold-dark.webp",
+  "thumb": "/previews/lists/section-fold/section-fold-thumb.webp",
+  "og": "/previews/lists/section-fold/section-fold-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "SecureEntry": {
   "light": "/previews/inputs/secure-entry/secure-entry-light.webp",
   "dark": "/previews/inputs/secure-entry/secure-entry-dark.webp",
