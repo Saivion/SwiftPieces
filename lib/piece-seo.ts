@@ -114,7 +114,7 @@ export const searchPhrase: Record<string, string> = {
   StepTray: "Multi-Step Bottom Sheet",
   SplitButton: "Pause Resume Finish Button",
   PullToSearch: "Pull Down to Search List",
-  SortReflow: "Animated List Sort Control",
+  SortReflow: "Animated List Sorting for SwiftUI",
   UndoPill: "Undo Delete Button for Lists",
   FilterReflow: "Animated Search Filter for Lists",
   PinToTop: "Pin to Top for SwiftUI Lists",

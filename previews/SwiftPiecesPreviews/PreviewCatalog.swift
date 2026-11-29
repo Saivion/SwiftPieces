@@ -37,13 +37,8 @@ enum PreviewCatalog {
         // pills and aura controls, 2026-11-24
         "DatePill", "GuestsPill", "ReminderPill", "SlideToPay", "SplitStepper",
         // 2026-12
-        "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "SortReflow", "UndoPill",
-        "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill", "FilterReflow",
-        "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill", "PinToTop",
-        "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill", "DoneSinks",
-        "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill", "InlineAdd",
-        "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill", "SectionFold",
-        "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill", "Regroup",
+        "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "UndoPill",
+        "SortReflow", "FilterReflow", "PinToTop", "DoneSinks", "InlineAdd", "SectionFold", "Regroup",
         "MentionField", "RescheduleDrag", "FaceIDButton",
     ]
 
@@ -280,10 +275,10 @@ enum PreviewCatalog {
             SplitButtonScene()
         case "PullToSearch":
             PullToSearchScene()
-        case "SortReflow":
-            SortReflowScene()
         case "UndoPill":
             UndoPillScene()
+        case "SortReflow":
+            SortReflowScene()
         case "FilterReflow":
             FilterReflowScene()
         case "PinToTop":
@@ -4868,49 +4863,6 @@ private struct PullToSearchScene: View {
     }
 }
 
-private struct SortReflowSceneFile: Identifiable {
-    var id: String { name }
-    var name: String
-    var meta: String
-    var ranks: [Int]
-    var color: Color
-}
-
-/// Steps through Name, Recent and Size on a loop.
-private struct SortReflowScene: View {
-    @State private var sort = 0
-    private let sorts = ["Name", "Recent", "Size"]
-    private let files = [
-        SortReflowSceneFile(name: "Budget.xlsx", meta: "2d · 48 KB", ranks: [0, 3, 4], color: Color(red: 0.18, green: 0.545, blue: 1)),
-        SortReflowSceneFile(name: "Cover.png", meta: "1h · 2.1 MB", ranks: [1, 1, 1], color: Color(red: 1, green: 0.761, blue: 0.102)),
-        SortReflowSceneFile(name: "Draft.pages", meta: "5m · 320 KB", ranks: [2, 0, 2], color: Color(red: 0, green: 0.769, blue: 0.655)),
-        SortReflowSceneFile(name: "Invoice.pdf", meta: "3d · 96 KB", ranks: [3, 4, 3], color: Color(red: 1, green: 0, blue: 0.361)),
-        SortReflowSceneFile(name: "Trailer.mov", meta: "4h · 1.2 GB", ranks: [4, 2, 0], color: Color(red: 1, green: 0.541, blue: 0.122)),
-    ]
-
-    var body: some View {
-        let ordered = files.sorted { $0.ranks[sort] < $1.ranks[sort] }
-        VStack(spacing: 14) {
-            SortReflowPicker(selection: $sort, options: [0, 1, 2]) { Text(sorts[$0]) }
-            VStack(spacing: 9) {
-                ForEach(Array(ordered.enumerated()), id: \.element.id) { index, file in
-                    HStack(spacing: 12) {
-                        RoundedRectangle(cornerRadius: 8, style: .continuous).fill(file.color).frame(width: 28, height: 28)
-                        Text(file.name)
-                        Spacer(minLength: 0)
-                        Text(file.meta).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
-                    }
-                    .padding(.horizontal, 14)
-                    .frame(height: 52)
-                    .background(.background, in: .rect(cornerRadius: 16, style: .continuous))
-                    .sortReflowRow(index: index)
-                }
-            }
-            .sortReflow(by: sort)
-        }
-        .frame(width: 400)
-        .padding(.top, 56)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
 private struct UndoPillSceneFile: Identifiable, Equatable {
     var id: String { name }
     var name: String
@@ -4954,10 +4906,6 @@ private struct UndoPillScene: View {
         .fontWeight(.semibold)
         .task {
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(1.8))
-                withAnimation(.spring(duration: 0.32, bounce: 0.25)) { sort = (sort + 1) % 3 }
-            }
-        }
                 try? await Task.sleep(for: .seconds(1.3))
                 withAnimation(.spring(duration: 0.4, bounce: 0.2)) {
                     if let index = files.firstIndex(where: { $0.name == "Meeting notes" }) {
@@ -4977,8 +4925,64 @@ private struct UndoPillScene: View {
     }
 }
 
+private struct SortReflowSceneFile: Identifiable {
+    var id: String { name }
+    var name: String
+    var meta: String
+    var ranks: [Int]
+    var color: Color
+}
+
+/// Steps through Name, Recent and Size on a loop.
+private struct SortReflowScene: View {
+    @State private var sort = 0
+    private let sorts = ["Name", "Recent", "Size"]
+    private let files = [
+        SortReflowSceneFile(name: "Budget.xlsx", meta: "2d · 48 KB", ranks: [0, 3, 4], color: Color(red: 0.18, green: 0.545, blue: 1)),
+        SortReflowSceneFile(name: "Cover.png", meta: "1h · 2.1 MB", ranks: [1, 1, 1], color: Color(red: 1, green: 0.761, blue: 0.102)),
+        SortReflowSceneFile(name: "Draft.pages", meta: "5m · 320 KB", ranks: [2, 0, 2], color: Color(red: 0, green: 0.769, blue: 0.655)),
+        SortReflowSceneFile(name: "Invoice.pdf", meta: "3d · 96 KB", ranks: [3, 4, 3], color: Color(red: 1, green: 0, blue: 0.361)),
+        SortReflowSceneFile(name: "Trailer.mov", meta: "4h · 1.2 GB", ranks: [4, 2, 0], color: Color(red: 1, green: 0.541, blue: 0.122)),
+    ]
+
+    var body: some View {
+        let ordered = files.sorted { $0.ranks[sort] < $1.ranks[sort] }
+        VStack(spacing: 14) {
+            Picker("Sort", selection: $sort) {
+                ForEach(0..<3, id: \.self) { Text(sorts[$0]) }
+            }
+            .pickerStyle(.segmented)
+            VStack(spacing: 9) {
+                ForEach(Array(ordered.enumerated()), id: \.element.id) { index, file in
+                    HStack(spacing: 12) {
+                        RoundedRectangle(cornerRadius: 8, style: .continuous).fill(file.color).frame(width: 28, height: 28)
+                        Text(file.name)
+                        Spacer(minLength: 0)
+                        Text(file.meta).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                    }
+                    .padding(.horizontal, 14)
+                    .frame(height: 52)
+                    .background(.background, in: .rect(cornerRadius: 16, style: .continuous))
+                    .sortReflowRow(index: index)
+                }
+            }
+            .sortReflow(by: sort)
+        }
+        .frame(width: 400)
+        .padding(.top, 56)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(pickerSceneColor(light: 0xF3F2EE, dark: 0x121212))
+        .fontWeight(.semibold)
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1.8))
+                withAnimation(.spring(duration: 0.32, bounce: 0.25)) { sort = (sort + 1) % 3 }
+            }
+        }
+    }
+}
+
 private struct FilterReflowSceneNote: Identifiable {
-private struct PinToTopSceneNote: Identifiable {
     var id: String { title }
     var title: String
     var detail: String
@@ -4994,52 +4998,6 @@ private struct FilterReflowScene: View {
         FilterReflowSceneNote(title: "Flight to Lisbon", detail: "Itinerary", color: Color(red: 0, green: 0.769, blue: 0.655)),
         FilterReflowSceneNote(title: "Reading list", detail: "8 books", color: Color(red: 1, green: 0, blue: 0.361)),
         FilterReflowSceneNote(title: "Tax return", detail: "Draft", color: Color(red: 1, green: 0.541, blue: 0.122)),
-    var isPinned = false
-}
-
-/// Pins Wi-Fi password, then unpins it, on a loop.
-private struct PinToTopScene: View {
-    @State private var notes = [
-        PinToTopSceneNote(title: "Groceries", detail: "Eggs, oat milk, lemons", color: Color(red: 0.18, green: 0.545, blue: 1)),
-        PinToTopSceneNote(title: "Trip ideas", detail: "Porto, Kyoto", color: Color(red: 1, green: 0.761, blue: 0.102)),
-        PinToTopSceneNote(title: "Wi-Fi password", detail: "Home network", color: Color(red: 0, green: 0.769, blue: 0.655)),
-        PinToTopSceneNote(title: "Book club", detail: "Chapter 9 by Thursday", color: Color(red: 1, green: 0, blue: 0.361)),
-        PinToTopSceneNote(title: "Packing list", detail: "14 items", color: Color(red: 1, green: 0.541, blue: 0.122)),
-private struct DoneSinksSceneTask: Identifiable {
-    var id: String { title }
-    var title: String
-    var isDone = false
-}
-
-/// Checks off two errands, then clears them, on a loop.
-private struct DoneSinksScene: View {
-    @State private var tasks = [
-        DoneSinksSceneTask(title: "Call the dentist"),
-        DoneSinksSceneTask(title: "Renew passport"),
-        DoneSinksSceneTask(title: "Water the plants"),
-        DoneSinksSceneTask(title: "Send the invoice"),
-        DoneSinksSceneTask(title: "Book a haircut"),
-private enum RegroupSceneGrouping: String, CaseIterable {
-    case date = "By date", project = "By project"
-}
-
-private struct RegroupSceneTask: Identifiable {
-    var id: String { title }
-    var title: String
-    var day: String
-    var project: String
-    var color: Color
-}
-
-/// Switches between By date and By project on a loop.
-private struct RegroupScene: View {
-    @State private var grouping = RegroupSceneGrouping.date
-    private let tasks = [
-        RegroupSceneTask(title: "Pay rent", day: "Today", project: "Home", color: Color(red: 0.18, green: 0.545, blue: 1)),
-        RegroupSceneTask(title: "Draft report", day: "Today", project: "Work", color: Color(red: 1, green: 0.761, blue: 0.102)),
-        RegroupSceneTask(title: "Fix the sink", day: "This week", project: "Home", color: Color(red: 0, green: 0.769, blue: 0.655)),
-        RegroupSceneTask(title: "Team review", day: "This week", project: "Work", color: Color(red: 1, green: 0, blue: 0.361)),
-        RegroupSceneTask(title: "Buy paint", day: "Today", project: "Home", color: Color(red: 1, green: 0.541, blue: 0.122)),
     ]
 
     var body: some View {
@@ -5058,6 +5016,58 @@ private struct RegroupScene: View {
                     RoundedRectangle(cornerRadius: 8, style: .continuous).fill(note.color).frame(width: 28, height: 28)
                     VStack(alignment: .leading, spacing: 2) {
                         FilterReflowText(note.title, query: query)
+                        Text(note.detail).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(12)
+                .background(.background, in: .rect(cornerRadius: 16, style: .continuous))
+            }
+        }
+        .frame(width: 400)
+        .padding(.top, 42)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(pickerSceneColor(light: 0xF3F2EE, dark: 0x121212))
+        .fontWeight(.semibold)
+        .task {
+            while !Task.isCancelled {
+                query = ""
+                try? await Task.sleep(for: .seconds(1.2))
+                for step in ["r", "re", "rec"] {
+                    query = step
+                    try? await Task.sleep(for: .seconds(0.75))
+                }
+                try? await Task.sleep(for: .seconds(1.5))
+                for step in ["re", ""] {
+                    query = step
+                    try? await Task.sleep(for: .seconds(0.65))
+                }
+                try? await Task.sleep(for: .seconds(0.7))
+            }
+        }
+    }
+}
+
+private struct PinToTopSceneNote: Identifiable {
+    var id: String { title }
+    var title: String
+    var detail: String
+    var color: Color
+    var isPinned = false
+}
+
+/// Pins Wi-Fi password, then unpins it, on a loop.
+private struct PinToTopScene: View {
+    @State private var notes = [
+        PinToTopSceneNote(title: "Groceries", detail: "Eggs, oat milk, lemons", color: Color(red: 0.18, green: 0.545, blue: 1)),
+        PinToTopSceneNote(title: "Trip ideas", detail: "Porto, Kyoto", color: Color(red: 1, green: 0.761, blue: 0.102)),
+        PinToTopSceneNote(title: "Wi-Fi password", detail: "Home network", color: Color(red: 0, green: 0.769, blue: 0.655)),
+        PinToTopSceneNote(title: "Book club", detail: "Chapter 9 by Thursday", color: Color(red: 1, green: 0, blue: 0.361)),
+        PinToTopSceneNote(title: "Packing list", detail: "14 items", color: Color(red: 1, green: 0.541, blue: 0.122)),
+    ]
+
+    var body: some View {
+        VStack(spacing: 8) {
             PinToTop(notes, isPinned: \.isPinned, style: .init(othersTitle: "Notes")) { note in
                 if let index = notes.firstIndex(where: { $0.id == note.id }) { notes[index].isPinned.toggle() }
             } row: { note in
@@ -5070,33 +5080,73 @@ private struct RegroupScene: View {
                     Spacer(minLength: 0)
                 }
                 .padding(12)
-            DoneSinks(tasks, isDone: \.isDone) { task in
-                if let index = tasks.firstIndex(where: { $0.id == task.id }) { tasks[index].isDone.toggle() }
-            } row: { task, check in
-                HStack(spacing: 12) {
-                    check
-                    Text(task.title)
-                    Spacer(minLength: 0)
-                }
-                .padding(13)
-            RegroupPicker(selection: $grouping, options: RegroupSceneGrouping.allCases) { Text($0.rawValue) }
-                .padding(.bottom, 4)
-            Regroup(tasks, by: grouping) { task, grouping in
-                grouping == .date ? task.day : task.project
-            } row: { task in
-                HStack(spacing: 12) {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous).fill(task.color).frame(width: 26, height: 26)
-                    Text(task.title)
-                    Spacer(minLength: 0)
-                }
-                .padding(10)
                 .background(.background, in: .rect(cornerRadius: 16, style: .continuous))
             }
         }
         .frame(width: 400)
-        .padding(.top, 42)
         .padding(.top, 40)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(pickerSceneColor(light: 0xF3F2EE, dark: 0x121212))
+        .fontWeight(.semibold)
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1.4))
+                withAnimation(.spring(duration: 0.55, bounce: 0.14)) { notes[2].isPinned.toggle() }
+            }
+        }
+    }
+}
+
+private struct DoneSinksSceneTask: Identifiable {
+    var id: String { title }
+    var title: String
+    var isDone = false
+}
+
+/// Checks off two errands, then clears them, on a loop.
+private struct DoneSinksScene: View {
+    @State private var tasks = [
+        DoneSinksSceneTask(title: "Call the dentist"),
+        DoneSinksSceneTask(title: "Renew passport"),
+        DoneSinksSceneTask(title: "Water the plants"),
+        DoneSinksSceneTask(title: "Send the invoice"),
+        DoneSinksSceneTask(title: "Book a haircut"),
+    ]
+
+    var body: some View {
+        VStack(spacing: 8) {
+            DoneSinks(tasks, isDone: \.isDone) { task in
+                HStack(spacing: 12) {
+                    Image(systemName: task.isDone ? "checkmark.circle.fill" : "circle")
+                        .font(.title2)
+                        .foregroundStyle(task.isDone ? Color.red : Color.secondary)
+                    Text(task.title)
+                    Spacer(minLength: 0)
+                }
+                .padding(13)
+                .background(.background, in: .rect(cornerRadius: 16, style: .continuous))
+            }
+        }
+        .frame(width: 400)
         .padding(.top, 46)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(pickerSceneColor(light: 0xF3F2EE, dark: 0x121212))
+        .fontWeight(.semibold)
+        .task {
+            while !Task.isCancelled {
+                for index in [0, 2] {
+                    try? await Task.sleep(for: .seconds(1.4))
+                    withAnimation(.spring(duration: 0.55, bounce: 0.14)) { tasks[index].isDone = true }
+                }
+                try? await Task.sleep(for: .seconds(1.8))
+                withAnimation(.spring(duration: 0.55, bounce: 0.14)) {
+                    for index in tasks.indices { tasks[index].isDone = false }
+                }
+            }
+        }
+    }
+}
+
 private struct InlineAddSceneItem: Identifiable {
     var id: String { title }
     var title: String
@@ -5124,6 +5174,20 @@ private struct InlineAddScene: View {
         }
         .frame(width: 400)
         .padding(.top, 70)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(pickerSceneColor(light: 0xF3F2EE, dark: 0x121212))
+        .fontWeight(.semibold)
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1.6))
+                withAnimation(.spring(duration: 0.4, bounce: 0.2)) { items.append(InlineAddSceneItem(title: "Basil plant")) }
+                try? await Task.sleep(for: .seconds(2.2))
+                withAnimation(.spring(duration: 0.3, bounce: 0.08)) { items.removeAll { $0.title == "Basil plant" } }
+            }
+        }
+    }
+}
+
 private struct SectionFoldSceneEvent: Identifiable {
     var id: String { title }
     var title: String
@@ -5152,41 +5216,11 @@ private struct SectionFoldScene: View {
         }
         .frame(width: 400)
         .padding(.top, 34)
-        .padding(.top, 24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(pickerSceneColor(light: 0xF3F2EE, dark: 0x121212))
         .fontWeight(.semibold)
         .task {
             while !Task.isCancelled {
-                query = ""
-                try? await Task.sleep(for: .seconds(1.2))
-                for step in ["r", "re", "rec"] {
-                    query = step
-                    try? await Task.sleep(for: .seconds(0.75))
-                }
-                try? await Task.sleep(for: .seconds(1.5))
-                for step in ["re", ""] {
-                    query = step
-                    try? await Task.sleep(for: .seconds(0.65))
-                }
-                try? await Task.sleep(for: .seconds(0.7))
-                try? await Task.sleep(for: .seconds(1.4))
-                withAnimation(.spring(duration: 0.55, bounce: 0.14)) { notes[2].isPinned.toggle() }
-                for index in [0, 2] {
-                    try? await Task.sleep(for: .seconds(1.4))
-                    withAnimation(.spring(duration: 0.55, bounce: 0.14)) { tasks[index].isDone = true }
-                }
-                try? await Task.sleep(for: .seconds(1.8))
-                withAnimation(.spring(duration: 0.55, bounce: 0.14)) {
-                    for index in tasks.indices { tasks[index].isDone = false }
-                }
-                try? await Task.sleep(for: .seconds(1.6))
-                withAnimation(.spring(duration: 0.4, bounce: 0.2)) { items.append(InlineAddSceneItem(title: "Basil plant")) }
-                try? await Task.sleep(for: .seconds(2.2))
-                withAnimation(.spring(duration: 0.3, bounce: 0.08)) { items.removeAll { $0.title == "Basil plant" } }
-            }
-        }
-    }
                 try? await Task.sleep(for: .seconds(1.6))
                 withAnimation(.spring(duration: 0.5, bounce: 0.16)) { folded.toggle() }
             }
@@ -5203,6 +5237,57 @@ private struct SectionFoldScene: View {
         .padding(10)
         .background(.background, in: .rect(cornerRadius: 16, style: .continuous))
     }
+}
+
+private enum RegroupSceneGrouping: String, CaseIterable {
+    case date = "By date", project = "By project"
+}
+
+private struct RegroupSceneTask: Identifiable {
+    var id: String { title }
+    var title: String
+    var day: String
+    var project: String
+    var color: Color
+}
+
+/// Switches between By date and By project on a loop.
+private struct RegroupScene: View {
+    @State private var grouping = RegroupSceneGrouping.date
+    private let tasks = [
+        RegroupSceneTask(title: "Pay rent", day: "Today", project: "Home", color: Color(red: 0.18, green: 0.545, blue: 1)),
+        RegroupSceneTask(title: "Draft report", day: "Today", project: "Work", color: Color(red: 1, green: 0.761, blue: 0.102)),
+        RegroupSceneTask(title: "Fix the sink", day: "This week", project: "Home", color: Color(red: 0, green: 0.769, blue: 0.655)),
+        RegroupSceneTask(title: "Team review", day: "This week", project: "Work", color: Color(red: 1, green: 0, blue: 0.361)),
+        RegroupSceneTask(title: "Buy paint", day: "Today", project: "Home", color: Color(red: 1, green: 0.541, blue: 0.122)),
+    ]
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Picker("Group", selection: $grouping) {
+                ForEach(RegroupSceneGrouping.allCases, id: \.self) { Text($0.rawValue) }
+            }
+            .pickerStyle(.segmented)
+                .padding(.bottom, 4)
+            Regroup(tasks, by: grouping) { task, grouping in
+                grouping == .date ? task.day : task.project
+            } row: { task in
+                HStack(spacing: 12) {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous).fill(task.color).frame(width: 26, height: 26)
+                    Text(task.title)
+                    Spacer(minLength: 0)
+                }
+                .padding(10)
+                .background(.background, in: .rect(cornerRadius: 16, style: .continuous))
+            }
+        }
+        .frame(width: 400)
+        .padding(.top, 24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(pickerSceneColor(light: 0xF3F2EE, dark: 0x121212))
+        .fontWeight(.semibold)
+        .task {
+            while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1.8))
                 withAnimation(.spring(duration: 0.32, bounce: 0.25)) {
                     grouping = grouping == .date ? .project : .date

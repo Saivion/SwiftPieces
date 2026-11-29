@@ -5,7 +5,7 @@ import { reduced, t as tr } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 
 /* Filter Reflow. The loop does what the Swift piece does: a query is typed into the search field, rows that stop
-   matching fold away, the rest slide up a beat after each other, and the matching letters turn red. The stage is
+   matching fold away, and the rest slide up a beat after each other. The stage is
    4:3; one iOS point is 0.16cqw, so the stage is 625 x 469 points. Colours come from the stage's --pv-* variables. */
 
 const UNIT = "0.16cqw";
@@ -44,12 +44,6 @@ const NOTES = [
 const W = 400, FIELD_H = 46, ROW_H = 54, GAP = 8, TOP = 110;
 const REFLOW = { duration: 0.5, bounce: 0.14 };
 
-function Title({ text, query }: { text: string; query: string }) {
-  const k = query ? text.toLowerCase().indexOf(query) : -1;
-  if (k < 0) return <>{text}</>;
-  return <>{text.slice(0, k)}<span style={{ color: signal.fill }}>{text.slice(k, k + query.length)}</span>{text.slice(k + query.length)}</>;
-}
-
 export function FilterReflowPreview() {
   const [query, setQuery] = useState("");
   useLoop(async (wait) => {
@@ -85,7 +79,7 @@ export function FilterReflowPreview() {
           }}>
             <span style={{ width: u(28), height: u(28), borderRadius: u(8), background: n.color, flexShrink: 0 }} />
             <span className="grid" style={{ gap: u(2), flex: 1, minWidth: 0, alignContent: "center", lineHeight: 1.2 }}>
-              <span style={{ fontSize: u(16), whiteSpace: "nowrap" }}><Title text={n.title} query={query} /></span>
+              <span style={{ fontSize: u(16), whiteSpace: "nowrap" }}>{n.title}</span>
               <span style={{ fontSize: u(12.5), color: ground.muted, whiteSpace: "nowrap" }}>{n.detail}</span>
             </span>
           </div>

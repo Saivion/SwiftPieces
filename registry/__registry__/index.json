@@ -815,7 +815,7 @@
     "description": "A toggle on a liquid glass track whose thumb moves like liquid: its leading edge reaches the far end first and the trailing edge follows, so it stretches across and gathers in, while the red floods the track out of it. Drag the thumb and it follows the finger with rubber-band give at the ends, then lands where the flick was heading; tap the switch or its title to flip it. An optional SF Symbol fades into the thumb as it turns on.",
     "category": "controls",
     "license": "MIT+Commons-Clause",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "minIOSVersion": "17.0",
     "swiftToolsVersion": "6.1",
     "tags": [
@@ -824,7 +824,8 @@
       "settings",
       "glass",
       "drag",
-      "haptics"
+      "haptics",
+      "sound"
     ],
     "dependencies": [],
     "registryDependencies": [],
@@ -1529,7 +1530,7 @@
     "description": "A liquid glass action menu. Hold the signal trigger and its actions bud out of it along a line or an arc, each born inside it and pulling a neck that thins and snaps, with its name budding from its side; slide across them and release to fire. The others melt home first and the fired one last, as the trigger lands a check; a tap toggles and a scrim dismisses.",
     "category": "glass",
     "license": "MIT+Commons-Clause",
-    "version": "2.3.0",
+    "version": "2.4.0",
     "minIOSVersion": "17.0",
     "swiftToolsVersion": "6.1",
     "tags": [
@@ -1538,7 +1539,8 @@
       "morph",
       "fab",
       "long-press",
-      "haptics"
+      "haptics",
+      "sound"
     ],
     "dependencies": [],
     "registryDependencies": [],
@@ -1570,7 +1572,7 @@
     "description": "One liquid glass body that turns into whatever mode you pick. At rest a capsule of mode icons spans the width; tap one and a signal anchor carrying that mode buds out of the capsule's leading end while the capsule draws back to make room and trades its icons for that mode's own controls, a waveform for voice, thumbnails for photos, chips for a timer. Tap the anchor and it melts home as the icons come back. The body keeps its footprint the whole time.",
     "category": "glass",
     "license": "MIT+Commons-Clause",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "minIOSVersion": "17.0",
     "swiftToolsVersion": "6.1",
     "tags": [
@@ -1581,7 +1583,8 @@
       "contextual",
       "composer",
       "liquid",
-      "bud"
+      "bud",
+      "sound"
     ],
     "dependencies": [],
     "registryDependencies": [],
@@ -1613,7 +1616,7 @@
     "description": "A liquid glass Quick add pill that folds up into a card. Tap it and the pill grows up and across into a menu of capture kinds; pick one and the same glass re-forms in place into that capture, a title field and its option chips. A signal Save bubble buds out from under the card's corner only once there is something to save, melts back if the field empties, and saving folds the whole thing down into the pill.",
     "category": "glass",
     "license": "MIT+Commons-Clause",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "minIOSVersion": "17.0",
     "swiftToolsVersion": "6.1",
     "tags": [
@@ -1624,7 +1627,8 @@
       "morph",
       "form",
       "liquid",
-      "bud"
+      "bud",
+      "sound"
     ],
     "dependencies": [],
     "registryDependencies": [],
@@ -1656,7 +1660,7 @@
     "description": "A liquid glass segmented control: a signal-tinted glass indicator melted into a glass track as one surface. It moves like liquid, its leading edge reaching the new segment first and the trailing edge following, so it stretches across and gathers in. Grab it to scrub: it lifts under the finger, flattens against the ends and lands where the flick was heading, while the label ink flips exactly under its edge; tap still works.",
     "category": "glass",
     "license": "MIT+Commons-Clause",
-    "version": "2.3.1",
+    "version": "2.4.0",
     "minIOSVersion": "17.0",
     "swiftToolsVersion": "6.1",
     "tags": [
@@ -1664,7 +1668,8 @@
       "picker",
       "glass",
       "drag",
-      "haptics"
+      "haptics",
+      "sound"
     ],
     "dependencies": [],
     "registryDependencies": [],
@@ -1861,7 +1866,7 @@
     "description": "A glass date pill that grows a month out of itself when you tap it, joined beneath it as one piece of liquid glass. The red day flows to the one you pick, the month drains back into the pill, and the date in the pill changes letter by letter. Weeks start on the user's first weekday, days outside the range you allow are dimmed, and the chevrons page through months. For check-in dates, due dates, bookings and any one day in a form.",
     "category": "inputs",
     "license": "MIT+Commons-Clause",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "minIOSVersion": "17.0",
     "swiftToolsVersion": "6.1",
     "tags": [
@@ -1871,7 +1876,8 @@
       "pill",
       "glass",
       "form",
-      "booking"
+      "booking",
+      "sound"
     ],
     "dependencies": [],
     "registryDependencies": [],
@@ -2105,7 +2111,7 @@
     "description": "A glass guests pill that grows a panel of steppers out of itself, joined beneath it as one piece of liquid glass: adults, children and, if you want them, pets. Each tap flashes its button red and rolls the count, a count at its limit dims its button, and when the panel drains back in the pill reads the party in words and resizes to fit. For bookings, reservations, tickets and any headcount in a form.",
     "category": "inputs",
     "license": "MIT+Commons-Clause",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "minIOSVersion": "17.0",
     "swiftToolsVersion": "6.1",
     "tags": [
@@ -2115,7 +2121,8 @@
       "pill",
       "glass",
       "form",
-      "booking"
+      "booking",
+      "sound"
     ],
     "dependencies": [],
     "registryDependencies": [],
@@ -2321,7 +2328,7 @@
     "description": "A glass Remind me pill that grows the times people actually pick out of itself, joined beneath it as one piece of liquid glass: later today, tomorrow morning, this weekend, next week. A red row flows to your tap, the panel drains back in, and the pill reads the time you chose beside a bell that turns red. For to-dos, saved posts, carts and anything worth a nudge later.",
     "category": "inputs",
     "license": "MIT+Commons-Clause",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "minIOSVersion": "17.0",
     "swiftToolsVersion": "6.1",
     "tags": [
@@ -2332,7 +2339,8 @@
       "pill",
       "glass",
       "menu",
-      "snooze"
+      "snooze",
+      "sound"
     ],
     "dependencies": [],
     "registryDependencies": [],
@@ -2771,6 +2779,48 @@
   },
   {
     "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "DoneSinks",
+    "slug": "done-sinks",
+    "type": "registry:component",
+    "title": "Done Sinks",
+    "description": "Checking things off for the list you already have. Mark a row done with your own check and its title strikes through, then a beat later the row sinks below a Done line while the rows under it move up to fill its place. Uncheck it and it rises back. For to-dos, shopping lists, habits and checklists. It takes the place of your ForEach, with your own rows inside.",
+    "category": "lists",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "todo",
+      "checklist",
+      "done",
+      "complete",
+      "list",
+      "strikethrough",
+      "animation"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/lists/DoneSinks.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Lists/DoneSinks.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/lists/done-sinks",
+    "added": "2026-11-30",
+    "isNew": true,
+    "liquidGlass": false,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
     "name": "DragSelectGrid",
     "slug": "drag-select-grid",
     "type": "registry:component",
@@ -2810,6 +2860,47 @@
     "added": "2026-09-29",
     "isNew": false,
     "liquidGlass": true,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "FilterReflow",
+    "slug": "filter-reflow",
+    "type": "registry:component",
+    "title": "Filter Reflow",
+    "description": "Live filtering for the list and search field you already have. As people type, rows that stop matching fold away, and the ones that still match slide up into the gap, one after another. Clear the field and everything flows back where it was. It takes the place of your ForEach, with your own rows inside.",
+    "category": "lists",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "filter",
+      "search",
+      "list",
+      "searchable",
+      "animation",
+      "results"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/lists/FilterReflow.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Lists/FilterReflow.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/lists/filter-reflow",
+    "added": "2026-11-30",
+    "isNew": true,
+    "liquidGlass": false,
     "metal": false
   },
   {
@@ -2857,6 +2948,49 @@
   },
   {
     "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "InlineAdd",
+    "slug": "inline-add",
+    "type": "registry:component",
+    "title": "Inline Add",
+    "description": "A New row for the end of the list you already have. Tap it and it turns into a text field right where it sits, keyboard up. Type, press return, and your new row settles in above it while the field slides down, empty and still focused, ready for the next one. Return on an empty field puts it away. For to-dos, shopping lists, notes and forms.",
+    "category": "lists",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "add",
+      "new",
+      "create",
+      "list",
+      "text field",
+      "inline",
+      "keyboard",
+      "glass"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/lists/InlineAdd.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Lists/InlineAdd.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/lists/inline-add",
+    "added": "2026-11-30",
+    "isNew": true,
+    "liquidGlass": true,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
     "name": "PagedList",
     "slug": "paged-list",
     "type": "registry:component",
@@ -2895,6 +3029,48 @@
     "added": "2026-09-23",
     "isNew": false,
     "liquidGlass": true,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "PinToTop",
+    "slug": "pin-to-top",
+    "type": "registry:component",
+    "title": "Pin to Top",
+    "description": "Pinning for the list you already have. Long-press a row and it lifts off the list, flies up into a Pinned section that opens at the top, and the rows it left close the gap behind it. Long-press again and it flies home to its place. For notes, chats, mail and saved items. It takes the place of your ForEach, with your own rows inside.",
+    "category": "lists",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "pin",
+      "favorite",
+      "list",
+      "long press",
+      "sections",
+      "reorder",
+      "animation"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/lists/PinToTop.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Lists/PinToTop.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/lists/pin-to-top",
+    "added": "2026-11-30",
+    "isNew": true,
+    "liquidGlass": false,
     "metal": false
   },
   {
@@ -2948,7 +3124,7 @@
     "slug": "regroup",
     "type": "registry:component",
     "title": "Regroup",
-    "description": "Switchable grouping for the list you already have. Pick By date or By project in a liquid glass segmented control and every row travels to its new section, a beat after the one above, while the section titles rename themselves in place. People can follow each item from one grouping to the next instead of watching the list reload. It takes the place of your ForEach, with your own rows inside.",
+    "description": "Switchable grouping for the list you already have. Switch from By date to By project with your own control and every row travels to its new section, a beat after the one above, while the section titles rename themselves in place. People can follow each item from one grouping to the next instead of watching the list reload. It takes the place of your ForEach, with your own rows inside.",
     "category": "lists",
     "license": "MIT+Commons-Clause",
     "version": "1.0.0",
@@ -2958,12 +3134,9 @@
       "group",
       "sections",
       "sort",
-      "segmented",
-      "picker",
       "list",
       "reorder",
-      "animation",
-      "glass"
+      "animation"
     ],
     "dependencies": [],
     "registryDependencies": [],
@@ -2981,9 +3154,9 @@
     ],
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/lists/regroup",
-    "added": "2026-12-26",
+    "added": "2026-11-30",
     "isNew": true,
-    "liquidGlass": true,
+    "liquidGlass": false,
     "metal": false
   },
   {
@@ -3111,7 +3284,47 @@
     ],
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/lists/section-fold",
-    "added": "2026-12-26",
+    "added": "2026-11-30",
+    "isNew": true,
+    "liquidGlass": false,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "SortReflow",
+    "slug": "sort-reflow",
+    "type": "registry:component",
+    "title": "Sort Reflow",
+    "description": "Sorting for any list you already have. Pick a new order from your own sort control, and the rows don't reload: each one that moves lifts off the list, slides past the others to its new place, a beat after the one above it, and settles. People can follow where things went. One modifier on your list, one on each row.",
+    "category": "lists",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "sort",
+      "order",
+      "list",
+      "reorder",
+      "animation"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/lists/SortReflow.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Lists/SortReflow.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/lists/sort-reflow",
+    "added": "2026-11-30",
     "isNew": true,
     "liquidGlass": false,
     "metal": false

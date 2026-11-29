@@ -1,27 +1,23 @@
 // swiftpieces:
 // title: Filter Reflow
-// description: "Live filtering for the list and search field you already have. As people type, rows that stop matching fold away, the ones that still match slide up into the gap a beat after each other, and the matching letters light up red. Clear the field and everything flows back where it was. It takes the place of your ForEach, with your own rows inside."
+// description: "Live filtering for the list and search field you already have. As people type, rows that stop matching fold away, and the ones that still match slide up into the gap, one after another. Clear the field and everything flows back where it was. It takes the place of your ForEach, with your own rows inside."
 // category: lists
 // minIOSVersion: "17.0"
 // version: "1.0.0"
-// added: "2026-12-26"
-// tags: [filter, search, list, searchable, highlight, animation, results]
+// added: "2026-11-30"
+// tags: [filter, search, list, searchable, animation, results]
 
 import SwiftUI
 import UIKit
 
-/// Colors and motion of a `FilterReflow` list. `.standard` is the house palette.
+/// The fold and the stagger of a `FilterReflow` list. `.standard` is the house value.
 public struct FilterReflowStyle: Sendable {
-    /// The matching letters in a `FilterReflowText`.
-    public var highlight: Color
     /// How small a row gets as it folds away.
     public var fold: CGFloat
     /// The delay between one moving row and the next, in seconds.
     public var stagger: Double
 
-    /// Pass only what you want to change; `nil` keeps the house value.
-    public init(highlight: Color? = nil, fold: CGFloat = 0.94, stagger: Double = 0.035) {
-        self.highlight = highlight ?? Color(red: 1, green: 0, blue: 0)
+    public init(fold: CGFloat = 0.94, stagger: Double = 0.035) {
         self.fold = fold
         self.stagger = stagger
     }
@@ -38,7 +34,7 @@ public struct FilterReflowStyle: Sendable {
 /// ScrollView {
 ///     LazyVStack {
 ///         FilterReflow(notes, query: query, on: \.title) { note in
-///             NoteRow(note)   // show the title with FilterReflowText(note.title, query: query)
+///             NoteRow(note)
 ///         }
 ///     }
 /// }
@@ -48,13 +44,13 @@ public struct FilterReflowStyle: Sendable {
 /// - Parameters:
 ///   - data: All the items, in the order to show them.
 ///   - query: What people typed. Empty shows everything. Matching ignores case and accents.
-///   - text: The text of an item to match against, such as its title.
+///   - text: The text of an item to match against, such as its title. Or pass `matches:` to test items yourself.
 ///   - style: The fold and the stagger. Defaults to the house values.
 ///   - content: The row for an item.
 public struct FilterReflow<Data: RandomAccessCollection, Content: View>: View where Data.Element: Identifiable {
     private let data: Data
     private let query: String
-    private let text: (Data.Element) -> String
+    private let matches: (Data.Element, String) -> Bool
     private let style: FilterReflowStyle
     private let content: (Data.Element) -> Content
 
@@ -63,23 +59,26 @@ public struct FilterReflow<Data: RandomAccessCollection, Content: View>: View wh
     /// arrives or moves animates, wherever the query comes from.
     @State private var shown: String
 
+    /// Matches the query anywhere in `text`, ignoring case and accents.
     public init(_ data: Data, query: String, on text: KeyPath<Data.Element, String>, style: FilterReflowStyle = .standard, @ViewBuilder content: @escaping (Data.Element) -> Content) {
-        self.init(data, query: query, text: { $0[keyPath: text] }, style: style, content: content)
+        self.init(data, query: query, matches: { filterReflowRange(of: $1, in: $0[keyPath: text]) != nil }, style: style, content: content)
     }
 
-    public init(_ data: Data, query: String, text: @escaping (Data.Element) -> String, style: FilterReflowStyle = .standard, @ViewBuilder content: @escaping (Data.Element) -> Content) {
+    /// Matches with your own test, such as `MatchHighlight.matches` from the Match Highlight piece. It is only asked
+    /// about non-empty queries.
+    public init(_ data: Data, query: String, matches: @escaping (Data.Element, String) -> Bool, style: FilterReflowStyle = .standard, @ViewBuilder content: @escaping (Data.Element) -> Content) {
         self.data = data
         self.query = query
-        self.text = text
+        self.matches = matches
         self.style = style
         self.content = content
         _shown = State(initialValue: query)
     }
 
     public var body: some View {
-        let showAll = filterReflowTrim(shown).isEmpty
-        let matches = data.filter { showAll || filterReflowRange(of: shown, in: text($0)) != nil }
-        ForEach(Array(matches.enumerated()), id: \.element.id) { index, item in
+        let needle = filterReflowTrim(shown)
+        let rows = data.filter { needle.isEmpty || matches($0, needle) }
+        ForEach(Array(rows.enumerated()), id: \.element.id) { index, item in
             content(item)
                 .transition(fold)
                 // Each row slides a beat after the one above it, so the list reads as rows closing a gap.
@@ -95,36 +94,6 @@ public struct FilterReflow<Data: RandomAccessCollection, Content: View>: View wh
 
     private var fold: AnyTransition {
         reduceMotion ? .opacity : .scale(scale: style.fold, anchor: .top).combined(with: .opacity)
-    }
-}
-
-/// Text with the part that matches a search query in red. Pair it with `FilterReflow`, passing the same query.
-///
-/// ```swift
-/// FilterReflowText(note.title, query: query)
-///     .font(.body.weight(.semibold))
-/// ```
-public struct FilterReflowText: View {
-    private let text: String
-    private let query: String
-    private let style: FilterReflowStyle
-
-    public init(_ text: String, query: String, style: FilterReflowStyle = .standard) {
-        self.text = text
-        self.query = query
-        self.style = style
-    }
-
-    public var body: some View {
-        Text(attributed)
-    }
-
-    private var attributed: AttributedString {
-        var result = AttributedString(text)
-        guard let match = filterReflowRange(of: query, in: text),
-              let range = Range(match, in: result) else { return result }
-        result[range].foregroundColor = style.highlight
-        return result
     }
 }
 
@@ -174,7 +143,7 @@ private struct FilterReflowExample: View {
                         HStack(spacing: 12) {
                             RoundedRectangle(cornerRadius: 8, style: .continuous).fill(note.color).frame(width: 28, height: 28)
                             VStack(alignment: .leading, spacing: 2) {
-                                FilterReflowText(note.title, query: query)
+                                Text(note.title)
                                 Text(note.detail).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                             }
                             Spacer(minLength: 0)

@@ -4,7 +4,7 @@
 // category: lists
 // minIOSVersion: "17.0"
 // version: "1.0.0"
-// added: "2026-12-26"
+// added: "2026-11-30"
 // tags: [add, new, create, list, text field, inline, keyboard, glass]
 
 import SwiftUI
