@@ -1,6 +1,6 @@
 # SwiftPieces: full text
 
-> 109 free SwiftUI components for iOS, one Swift file each, MIT + Commons Clause. Index: https://swiftpieces.com/llms.txt. Source for any piece: https://swiftpieces.com/r/<Name>.json or its docs page.
+> 110 free SwiftUI components for iOS, one Swift file each, MIT + Commons Clause. Index: https://swiftpieces.com/llms.txt. Source for any piece: https://swiftpieces.com/r/<Name>.json or its docs page.
 
 # Reference
 
@@ -2720,6 +2720,25 @@ Colors and spacing for `ReorderList`. `.standard` is the house palette.
 - Rows are spaced by the height of the first row, so keep them one height. It is a plain stack, not a `List`, for the short lists people arrange by hand.
 - VoiceOver gets Move up and Move down actions on every row, so it can be reordered without dragging.
 - Under Reduce Motion the lift does not scale and the rows settle without overshoot.
+
+## Sort Reflow (`SortReflow`)
+
+URL: https://swiftpieces.com/docs/components/lists/sort-reflow
+Category: Lists. iOS 17.0+. Liquid Glass on iOS 26 with a Material fallback.
+Files: SortReflow.swift
+Install: npx swiftpieces add SortReflow
+
+Sorting for any list you already have. Pick a new order in a liquid glass segmented control whose red pill flows to your choice, and the rows don't reload: each one that moves lifts off the list, slides past the others to its new place, a beat after the one above it, and settles. People can follow where things went. One modifier on your list, one on each row.
+
+Colors of a `SortReflowPicker` and the lift of moving rows. `.standard` is the house palette.
+
+### Notes
+
+- `SortReflowPicker(selection:options:label:)` is a liquid glass segmented control for the sort order. Its red pill flows to the option you tap, with a selection haptic.
+- Put `.sortReflow(by: sort)` on the stack that holds your rows and `.sortReflowRow(index:)` on each row, using the row's place in the sorted array. Sort your array by the same value and the rows slide to their new places instead of reloading.
+- Each row that moves lifts slightly with a soft shadow while it travels, a beat after the row above it, and settles when it lands, so people can follow where things went.
+- It works with any ordering you compute: names, dates, sizes, scores or your own rules. Use stable ids on your rows, so SwiftUI knows which row went where.
+- Under Reduce Motion the rows ease into place together, without the lift or the stagger.
 
 ## Status Timeline (`StatusTimeline`)
 

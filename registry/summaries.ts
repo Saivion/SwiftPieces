@@ -97,6 +97,7 @@ export const summaries: Record<string, string> = {
   PagedList: "An infinite-scroll list that prefetches and drops duplicate and stale pages, with a glass footer for loading, retry and the end.",
   StatusTimeline: "A vertical status timeline on glass nodes: the live one breathes, done ones stamp to a check, and details bud out of a node.",
   PullToSearch: "Pull a list down and a glass drop forms at its edge, stretches with you and becomes the search field on release.",
+  SortReflow: "A glass sort control whose red pill flows to your pick, and rows that lift and slide past each other to their new order.",
   SwipeActionRow: "Any row in a glass card whose swipe actions bud out as tinted bubbles, with a full swipe that commits and one row open at a time.",
   TaskRow: "A task card whose glass check pops as it completes, with a priority chip, swipes to complete, snooze or delete, and drag to reorder.",
 

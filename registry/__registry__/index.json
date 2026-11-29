@@ -2895,6 +2895,49 @@
   },
   {
     "$schema": "https://swiftpieces.com/schema/registry-item.json",
+    "name": "SortReflow",
+    "slug": "sort-reflow",
+    "type": "registry:component",
+    "title": "Sort Reflow",
+    "description": "Sorting for any list you already have. Pick a new order in a liquid glass segmented control whose red pill flows to your choice, and the rows don't reload: each one that moves lifts off the list, slides past the others to its new place, a beat after the one above it, and settles. People can follow where things went. One modifier on your list, one on each row.",
+    "category": "lists",
+    "license": "MIT+Commons-Clause",
+    "version": "1.0.0",
+    "minIOSVersion": "17.0",
+    "swiftToolsVersion": "6.1",
+    "tags": [
+      "sort",
+      "order",
+      "list",
+      "reorder",
+      "segmented",
+      "picker",
+      "animation",
+      "glass"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "spmDependencies": [],
+    "requiredCapabilities": [],
+    "infoPlist": {},
+    "assets": [],
+    "shaders": [],
+    "files": [
+      {
+        "path": "registry/swift/lists/SortReflow.swift",
+        "type": "registry:component",
+        "target": "SwiftPieces/Lists/SortReflow.swift"
+      }
+    ],
+    "preview": {},
+    "docs": "https://swiftpieces.com/docs/components/lists/sort-reflow",
+    "added": "2026-12-16",
+    "isNew": false,
+    "liquidGlass": true,
+    "metal": false
+  },
+  {
+    "$schema": "https://swiftpieces.com/schema/registry-item.json",
     "name": "StatusTimeline",
     "slug": "status-timeline",
     "type": "registry:component",

@@ -1,0 +1,7 @@
+## Notes
+
+- `SortReflowPicker(selection:options:label:)` is a liquid glass segmented control for the sort order. Its red pill flows to the option you tap, with a selection haptic.
+- Put `.sortReflow(by: sort)` on the stack that holds your rows and `.sortReflowRow(index:)` on each row, using the row's place in the sorted array. Sort your array by the same value and the rows slide to their new places instead of reloading.
+- Each row that moves lifts slightly with a soft shadow while it travels, a beat after the row above it, and settles when it lands, so people can follow where things went.
+- It works with any ordering you compute: names, dates, sizes, scores or your own rules. Use stable ids on your rows, so SwiftUI knows which row went where.
+- Under Reduce Motion the rows ease into place together, without the lift or the stagger.

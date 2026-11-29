@@ -37,7 +37,7 @@ enum PreviewCatalog {
         // pills and aura controls, 2026-11-24
         "DatePill", "GuestsPill", "ReminderPill", "SlideToPay", "SplitStepper",
         // 2026-12
-        "FlipCountdown", "StepTray", "SplitButton", "PullToSearch",
+        "FlipCountdown", "StepTray", "SplitButton", "PullToSearch", "SortReflow",
     ]
 
     @MainActor @ViewBuilder
@@ -273,6 +273,8 @@ enum PreviewCatalog {
             SplitButtonScene()
         case "PullToSearch":
             PullToSearchScene()
+        case "SortReflow":
+            SortReflowScene()
         default:
             Text("Unknown piece: \(name)")
         }
@@ -4836,5 +4838,59 @@ private struct PullToSearchScene: View {
         }
         .background(pickerSceneColor(light: 0xF3F2EE, dark: 0x121212))
         .fontWeight(.semibold)
+    }
+}
+
+private struct SortReflowSceneFile: Identifiable {
+    var id: String { name }
+    var name: String
+    var meta: String
+    var ranks: [Int]
+    var color: Color
+}
+
+/// Steps through Name, Recent and Size on a loop.
+private struct SortReflowScene: View {
+    @State private var sort = 0
+    private let sorts = ["Name", "Recent", "Size"]
+    private let files = [
+        SortReflowSceneFile(name: "Budget.xlsx", meta: "2d · 48 KB", ranks: [0, 3, 4], color: Color(red: 0.18, green: 0.545, blue: 1)),
+        SortReflowSceneFile(name: "Cover.png", meta: "1h · 2.1 MB", ranks: [1, 1, 1], color: Color(red: 1, green: 0.761, blue: 0.102)),
+        SortReflowSceneFile(name: "Draft.pages", meta: "5m · 320 KB", ranks: [2, 0, 2], color: Color(red: 0, green: 0.769, blue: 0.655)),
+        SortReflowSceneFile(name: "Invoice.pdf", meta: "3d · 96 KB", ranks: [3, 4, 3], color: Color(red: 1, green: 0, blue: 0.361)),
+        SortReflowSceneFile(name: "Trailer.mov", meta: "4h · 1.2 GB", ranks: [4, 2, 0], color: Color(red: 1, green: 0.541, blue: 0.122)),
+    ]
+
+    var body: some View {
+        let ordered = files.sorted { $0.ranks[sort] < $1.ranks[sort] }
+        VStack(spacing: 14) {
+            SortReflowPicker(selection: $sort, options: [0, 1, 2]) { Text(sorts[$0]) }
+            VStack(spacing: 9) {
+                ForEach(Array(ordered.enumerated()), id: \.element.id) { index, file in
+                    HStack(spacing: 12) {
+                        RoundedRectangle(cornerRadius: 8, style: .continuous).fill(file.color).frame(width: 28, height: 28)
+                        Text(file.name)
+                        Spacer(minLength: 0)
+                        Text(file.meta).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                    }
+                    .padding(.horizontal, 14)
+                    .frame(height: 52)
+                    .background(.background, in: .rect(cornerRadius: 16, style: .continuous))
+                    .sortReflowRow(index: index)
+                }
+            }
+            .sortReflow(by: sort)
+        }
+        .frame(width: 400)
+        .padding(.top, 56)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(pickerSceneColor(light: 0xF3F2EE, dark: 0x121212))
+        .fontWeight(.semibold)
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1.8))
+                withAnimation(.spring(duration: 0.32, bounce: 0.25)) { sort = (sort + 1) % 3 }
+            }
+        }
     }
 }
