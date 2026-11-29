@@ -847,6 +847,14 @@
   "width": 1200,
   "height": 900
  },
+ "UndoPill": {
+  "light": "/previews/lists/undo-pill/undo-pill-light.webp",
+  "dark": "/previews/lists/undo-pill/undo-pill-dark.webp",
+  "thumb": "/previews/lists/undo-pill/undo-pill-thumb.webp",
+  "og": "/previews/lists/undo-pill/undo-pill-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "UnitToggle": {
   "light": "/previews/inputs/unit-toggle/unit-toggle-light.webp",
   "dark": "/previews/inputs/unit-toggle/unit-toggle-dark.webp",

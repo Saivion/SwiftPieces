@@ -1,6 +1,6 @@
 # SwiftPieces: full text
 
-> 112 free SwiftUI components for iOS, one Swift file each, MIT + Commons Clause. Index: https://swiftpieces.com/llms.txt. Source for any piece: https://swiftpieces.com/r/<Name>.json or its docs page.
+> 113 free SwiftUI components for iOS, one Swift file each, MIT + Commons Clause. Index: https://swiftpieces.com/llms.txt. Source for any piece: https://swiftpieces.com/r/<Name>.json or its docs page.
 
 # Reference
 
@@ -2882,6 +2882,26 @@ Interactive task row for to-do lists, driven by a bound `Status`. The card stays
 - `onSnooze`: Adds a Snooze bubble behind a left swipe and is called when it is chosen.
 - `onDelete`: Adds a Delete bubble behind a left swipe and is called when it is chosen.
 - `onMove`: Enables long-press lift and reports how many rows the user dragged it (negative is up) on release.
+
+## Undo Pill (`UndoPill`)
+
+URL: https://swiftpieces.com/docs/components/lists/undo-pill
+Category: Lists. iOS 17.0+. Liquid Glass on iOS 26 with a Material fallback.
+Files: UndoPill.swift
+Install: npx swiftpieces add UndoPill
+
+Undo for any list you already have. Delete a row and it doesn't vanish: it shrinks and melts down into a liquid glass Undo pill at the foot of the list, with a ring that drains as the time runs out. Tap Undo and the pill grows back into the row, right where it was; let the ring run out and it melts away. One modifier on your List or stack, one on each row. VoiceOver hears the deletion and gets an Undo action.
+
+Text and colors of an `undoPill`. `.standard` is the house palette.
+
+### Notes
+
+- `.undoPill(item:restore:)` goes on the list or stack you already have, and `.undoPillSource(id)` on each row. Remove the item and set `item` in one `withAnimation`, and the deleted row shrinks and melts down into a liquid glass Undo pill at the foot of the list.
+- The ring in the pill drains over `duration` (5 seconds by default). When it runs out, the pill melts away, `item` goes back to `nil` and the deletion stands.
+- Tap Undo and `restore` runs inside the pill's own animation, so the row grows back out of the pill to where it was, with a light haptic.
+- The morph between row and pill uses a matched frame, so it reads best in a `ScrollView` with a `VStack` or `LazyVStack`. Inside a `List`, whose rows live in their own cells, the pill scales up from the foot instead.
+- Deleting another row while the pill shows replaces it, and the ring starts again.
+- VoiceOver announces the deletion, and the pill is a button labelled with its title. Under Reduce Motion the pill fades in and out, and the ring still drains, because it is a clock.
 
 ## Attachment Tray (`AttachmentTray`)
 

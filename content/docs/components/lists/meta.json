@@ -12,6 +12,7 @@
     "reschedule-drag",
     "status-timeline",
     "swipe-action-row",
-    "task-row"
+    "task-row",
+    "undo-pill"
   ]
 }
