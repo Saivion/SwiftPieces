@@ -1,6 +1,6 @@
 # SwiftPieces: full text
 
-> 113 free SwiftUI components for iOS, one Swift file each, MIT + Commons Clause. Index: https://swiftpieces.com/llms.txt. Source for any piece: https://swiftpieces.com/r/<Name>.json or its docs page.
+> 120 free SwiftUI components for iOS, one Swift file each, MIT + Commons Clause. Index: https://swiftpieces.com/llms.txt. Source for any piece: https://swiftpieces.com/r/<Name>.json or its docs page.
 
 # Reference
 
@@ -2610,6 +2610,25 @@ Centered paging carousel with depth recession, per-page parallax phase, and a pr
 - `style`: Depth amounts, indicator colors and whether the page counter shows. Defaults to the house palette.
 - `content`: Builds one page from an element and its phase: 0 at center, -1 one page toward the leading edge, 1 toward the trailing edge. Use it for inner parallax, for example `.offset(x: phase * 24)` on a shape inside a clipped card.
 
+## Done Sinks (`DoneSinks`)
+
+URL: https://swiftpieces.com/docs/components/lists/done-sinks
+Category: Lists. iOS 17.0+.
+Files: DoneSinks.swift
+Install: npx swiftpieces add DoneSinks
+
+Checking things off for the list you already have. Mark a row done with your own check and its title strikes through, then a beat later the row sinks below a Done line while the rows under it move up to fill its place. Uncheck it and it rises back. For to-dos, shopping lists, habits and checklists. It takes the place of your ForEach, with your own rows inside.
+
+The Done line, the strike and the timing of a `DoneSinks` list. `.standard` is the house palette.
+
+### Notes
+
+- `DoneSinks(items, isDone: \.isDone) { item in ... }` goes where your `ForEach` was, inside a `VStack` or `LazyVStack`. Keep your own check: a button, a swipe, or the [Task Row](/docs/components/lists/task-row) piece. Done Sinks only watches `isDone`.
+- When a row is marked done, its text strikes through and turns secondary right away. After a short pause (`pause`, 0.45 seconds by default) the row sinks below a Done line while the rows under it move up, one after another, to fill its place.
+- Mark a finished row as not done and it rises back above the line, into its place among the open rows. Each group keeps your own order.
+- Set `strikes` to `false` in the style for rows that already show done themselves, `doneTitle` to rename the line, or to `nil` for a bare rule. The line only shows while something is done.
+- Under Reduce Motion the pause is short and the rows cross-fade to their places.
+
 ## Drag Select Grid (`DragSelectGrid`)
 
 URL: https://swiftpieces.com/docs/components/lists/drag-select-grid
@@ -2652,6 +2671,26 @@ A scrolling grid of `Identifiable` items with drag-to-select: photos, files, att
 - `style`: Spacing, corner radius, the selected inset, badge colors and auto-scroll tuning. Defaults to the SwiftPieces house palette.
 - `cell`: Builds a cell's content from the item and whether it is selected. It fills the cell and is clipped to the cell's rounded shape; the grid draws the badge and inset.
 
+## Filter Reflow (`FilterReflow`)
+
+URL: https://swiftpieces.com/docs/components/lists/filter-reflow
+Category: Lists. iOS 17.0+.
+Files: FilterReflow.swift
+Install: npx swiftpieces add FilterReflow
+
+Live filtering for the list and search field you already have. As people type, rows that stop matching fold away, and the ones that still match slide up into the gap, one after another. Clear the field and everything flows back where it was. It takes the place of your ForEach, with your own rows inside.
+
+The fold and the stagger of a `FilterReflow` list. `.standard` is the house value.
+
+### Notes
+
+- `FilterReflow(items, query: query, on: \.title) { item in ... }` goes where your `ForEach` was, inside a `VStack`, a `LazyVStack` or a `List`. Bind `query` to the search field you already have, such as `.searchable(text: $query)`.
+- As the query changes, rows that stop matching shrink a little and fade away, and the ones that still match slide up into the gap, each a beat after the one above. Clear the field and every row flows back to its place.
+- The key path version matches the query anywhere in the text, ignoring case and accents, and an empty query shows everything. Pass `matches: { item, query in ... }` instead to use your own test.
+- To show why each row matched, set its title with the [Match Highlight](/docs/components/text/match-highlight) piece and filter with its own test, `matches: { MatchHighlight.matches($0.title, query: $1) }`, so the marks and the rows always agree.
+- Your rows need stable ids, so SwiftUI knows which row is which as they come and go.
+- Under Reduce Motion the rows cross-fade into place, without the fold or the stagger.
+
 ## Follow Scroll (`FollowScroll`)
 
 URL: https://swiftpieces.com/docs/components/lists/follow-scroll
@@ -2684,6 +2723,25 @@ Colors and metrics for `FollowScroll`. `.standard` is the house palette.
 - Reduce Motion: jumps are instant instead of scrolling, the pill and the spinner fade in and out in place instead of budding and melting, the red dot fades instead of growing and the arrow keeps its size, the count crossfades instead of rolling, and where the pill is not Liquid Glass a press dims it instead of sinking it. In either mode rows never pick up an animation, and the corrections that keep the bottom glued (keyboard, rotation, a growing row) and the prepend restore are instant.
 - Haptics: a light tap when the pill first appears with news, and a soft one when you jump. Nothing fires for each new item.
 - `Style` sets the pill's label, signal dot and ink, the Reduce Transparency surface, the spinner color, row spacing, horizontal and vertical padding, the follow threshold and whether the compact jump button shows.
+
+## Inline Add (`InlineAdd`)
+
+URL: https://swiftpieces.com/docs/components/lists/inline-add
+Category: Lists. iOS 17.0+. Liquid Glass on iOS 26 with a Material fallback.
+Files: InlineAdd.swift
+Install: npx swiftpieces add InlineAdd
+
+A New row for the end of the list you already have. Tap it and it turns into a text field right where it sits, keyboard up. Type, press return, and your new row settles in above it while the field slides down, empty and still focused, ready for the next one. Return on an empty field puts it away. For to-dos, shopping lists, notes and forms.
+
+Colors and shape of an `InlineAddRow`. `.standard` is the house palette.
+
+### Notes
+
+- `InlineAddRow("New item") { title in ... }` goes right after your `ForEach`, inside the same `VStack`, `LazyVStack` or `List`. The closure gets the typed text, trimmed and never empty, and runs inside the piece's animation, so give your rows a transition and the new one grows in.
+- Tap the row and it turns into a text field in place, keyboard up, with the red plus turning grey. Return adds the item: your new row settles in above, and the field slides down beneath it, empty and still focused for the next one, with a light haptic.
+- Return on an empty field, or tapping away from one, puts the row back to sleep. Text you've typed stays until you add it.
+- The row is drawn on liquid glass on iOS 26 and a frosted material before that. Set `cornerRadius` in the style to match your rows.
+- VoiceOver reads the idle row as a button with its prompt. Under Reduce Motion the field and the prompt cross-fade.
 
 ## Paged List (`PagedList`)
 
@@ -2729,6 +2787,25 @@ An infinitely scrolling list driven by an async page loader, with every paginati
 - `row`: Builds the row for one item.
 - `empty`: A custom empty state, shown when the first page has no items (for example a `ContentUnavailableView`).
 
+## Pin to Top (`PinToTop`)
+
+URL: https://swiftpieces.com/docs/components/lists/pin-to-top
+Category: Lists. iOS 17.0+.
+Files: PinToTop.swift
+Install: npx swiftpieces add PinToTop
+
+Pinning for the list you already have. Long-press a row and it lifts off the list, flies up into a Pinned section that opens at the top, and the rows it left close the gap behind it. Long-press again and it flies home to its place. For notes, chats, mail and saved items. It takes the place of your ForEach, with your own rows inside.
+
+Colors, titles and motion of a `PinToTop` list. `.standard` is the house palette.
+
+### Notes
+
+- `PinToTop(items, isPinned: \.isPinned) { item in ... } row: { item in ... }` goes where your `ForEach` was, inside a `VStack` or `LazyVStack`. The first closure flips the pin in your own data; the piece calls it inside its animation.
+- Long-press a row and it rises under the finger with a haptic. When the press takes, the row flies up under a Pinned title at the top, a small red pin appears on its corner, and the rows it left close the gap one after another. Long-press a pinned row to send it home to its place.
+- Pinned rows keep your order among themselves, and so do the rest. Set `othersTitle` in the style to put a title such as "Notes" above the unpinned rows while anything is pinned, and `pinnedTitle` to rename the top section.
+- Your rows need stable ids, so SwiftUI can follow each row to its new place.
+- VoiceOver offers Pin and Unpin as actions on every row and reads pinned rows as pinned. Under Reduce Motion the rows cross-fade to their places, without the lift or the stagger.
+
 ## Pull to Search (`PullToSearch`)
 
 URL: https://swiftpieces.com/docs/components/lists/pull-to-search
@@ -2748,6 +2825,25 @@ Text and colors of a `PullToSearch`. `.standard` is the house palette.
 - Pass `isSearching` to open or close search from your own code, such as a toolbar magnifier or a keyboard shortcut.
 - VoiceOver users get a Search action on the list, because a pull is hard to discover without sight.
 - Under Reduce Motion the drop grows without stretching, and the field opens on a short ease.
+
+## Regroup (`Regroup`)
+
+URL: https://swiftpieces.com/docs/components/lists/regroup
+Category: Lists. iOS 17.0+.
+Files: Regroup.swift
+Install: npx swiftpieces add Regroup
+
+Switchable grouping for the list you already have. Switch from By date to By project with your own control and every row travels to its new section, a beat after the one above, while the section titles rename themselves in place. People can follow each item from one grouping to the next instead of watching the list reload. It takes the place of your ForEach, with your own rows inside.
+
+The section titles' color and the stagger of a `Regroup` list. `.standard` is the house value.
+
+### Notes
+
+- `Regroup(items, by: grouping) { item, grouping in ... } row: { item in ... }` goes where your `ForEach` was, inside a `VStack` or `LazyVStack`. The first closure returns the title of the section an item belongs to under a grouping, such as its day or its project.
+- Change the grouping from any control you already have: a segmented `Picker`, a menu or a toolbar button. The preview uses the [Glass Segments](/docs/components/glass/glass-segments) piece.
+- When the grouping changes, every row travels to its place in its new section, a beat after the row above it, and the section titles rename themselves where they stand, so people can follow each item instead of watching the list reload.
+- Sections appear in the order their first item does in your data, and rows keep your order inside each section. Sort your data first to order them another way.
+- Your rows need stable ids, so SwiftUI knows which row went where. Under Reduce Motion the rows ease into place together and the titles cross-fade.
 
 ## Reorder List (`ReorderList`)
 
@@ -2788,6 +2884,44 @@ One event in a `RescheduleDrag` day.
 - Let go and it lands with a settle and a success haptic. The new `start` and `end` are written into your binding, keeping the event's length, and `onMove` gets the moved event for saving.
 - Events can't be dragged past the grid's first or last hour. Set `movable: false` for events people can't move; they still show, without the lift.
 - VoiceOver users swipe up or down on an event to move it one snap step at a time. Under Reduce Motion the event lifts without growing and lands without overshoot.
+
+## Section Fold (`SectionFold`)
+
+URL: https://swiftpieces.com/docs/components/lists/section-fold
+Category: Lists. iOS 17.0+.
+Files: SectionFold.swift
+Install: npx swiftpieces add SectionFold
+
+Foldable sections for a long list. Tap a section's title and its rows fold up into it as a neat stack of cards with a red count, while the sections below slide up to meet it. Tap the title or the stack and the cards deal back out, one after another. For lists grouped by day, project or status. It takes the place of a Section and its ForEach, with your own rows inside.
+
+Colors and spacing of a `SectionFold`. `.standard` is the house palette.
+
+### Notes
+
+- `SectionFold("Today", items) { item in ... }` goes where a `Section` and its `ForEach` were, one per group, inside a `VStack` or `LazyVStack`. Give your rows an opaque background, so the folded cards stack cleanly.
+- Tap a section's title and its rows fold up into a stack of cards, the bottom ones tucking in first, with a red count beside the title. The sections below slide up to meet it. Tap the title or the stack and the cards deal back out from the top.
+- Leave out `isFolded` and each section keeps its own state, open at first. Pass a binding to fold sections from your own code, or to remember them between launches with `@AppStorage`.
+- Set `peek` in the style for how much of each card behind shows, and `spacing` for the gap between open rows.
+- The title is a header button that VoiceOver reads with its item count and whether it is folded; the rows of a folded section are hidden from VoiceOver. Under Reduce Motion the stack folds and opens together, without the stagger.
+
+## Sort Reflow (`SortReflow`)
+
+URL: https://swiftpieces.com/docs/components/lists/sort-reflow
+Category: Lists. iOS 17.0+.
+Files: SortReflow.swift
+Install: npx swiftpieces add SortReflow
+
+Sorting for any list you already have. Pick a new order from your own sort control, and the rows don't reload: each one that moves lifts off the list, slides past the others to its new place, a beat after the one above it, and settles. People can follow where things went. One modifier on your list, one on each row.
+
+The lift and the stagger of rows moving in a `sortReflow` list. `.standard` is the house value.
+
+### Notes
+
+- Put `.sortReflow(by: sort)` on the stack that holds your rows and `.sortReflowRow(index:)` on each row, using the row's place in the sorted array. Sort your array by the same value and the rows slide to their new places instead of reloading.
+- Drive the order from any control you already have: a segmented `Picker`, a menu or a toolbar button. The preview uses the [Glass Segments](/docs/components/glass/glass-segments) piece.
+- Each row that moves lifts slightly with a soft shadow while it travels, a beat after the row above it, and settles when it lands, so people can follow where things went.
+- It works with any ordering you compute: names, dates, sizes, scores or your own rules. Use stable ids on your rows, so SwiftUI knows which row went where.
+- Under Reduce Motion the rows ease into place together, without the lift or the stagger.
 
 ## Status Timeline (`StatusTimeline`)
 

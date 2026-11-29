@@ -95,6 +95,14 @@
   "width": 1200,
   "height": 900
  },
+ "DoneSinks": {
+  "light": "/previews/lists/done-sinks/done-sinks-light.webp",
+  "dark": "/previews/lists/done-sinks/done-sinks-dark.webp",
+  "thumb": "/previews/lists/done-sinks/done-sinks-thumb.webp",
+  "og": "/previews/lists/done-sinks/done-sinks-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "DragSelectGrid": {
   "light": "/previews/lists/drag-select-grid/drag-select-grid-light.webp",
   "dark": "/previews/lists/drag-select-grid/drag-select-grid-dark.webp",
@@ -156,6 +164,14 @@
   "dark": "/previews/inputs/filter-rail/filter-rail-dark.webp",
   "thumb": "/previews/inputs/filter-rail/filter-rail-thumb.webp",
   "og": "/previews/inputs/filter-rail/filter-rail-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
+ "FilterReflow": {
+  "light": "/previews/lists/filter-reflow/filter-reflow-light.webp",
+  "dark": "/previews/lists/filter-reflow/filter-reflow-dark.webp",
+  "thumb": "/previews/lists/filter-reflow/filter-reflow-thumb.webp",
+  "og": "/previews/lists/filter-reflow/filter-reflow-og.jpg",
   "width": 1200,
   "height": 900
  },
@@ -268,6 +284,14 @@
   "dark": "/previews/navigation/index-scrubber/index-scrubber-dark.webp",
   "thumb": "/previews/navigation/index-scrubber/index-scrubber-thumb.webp",
   "og": "/previews/navigation/index-scrubber/index-scrubber-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
+ "InlineAdd": {
+  "light": "/previews/lists/inline-add/inline-add-light.webp",
+  "dark": "/previews/lists/inline-add/inline-add-dark.webp",
+  "thumb": "/previews/lists/inline-add/inline-add-thumb.webp",
+  "og": "/previews/lists/inline-add/inline-add-og.jpg",
   "width": 1200,
   "height": 900
  },
@@ -439,6 +463,14 @@
   "width": 1200,
   "height": 900
  },
+ "PinToTop": {
+  "light": "/previews/lists/pin-to-top/pin-to-top-light.webp",
+  "dark": "/previews/lists/pin-to-top/pin-to-top-dark.webp",
+  "thumb": "/previews/lists/pin-to-top/pin-to-top-thumb.webp",
+  "og": "/previews/lists/pin-to-top/pin-to-top-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "PromptChips": {
   "light": "/previews/ai/prompt-chips/prompt-chips-light.webp",
   "dark": "/previews/ai/prompt-chips/prompt-chips-dark.webp",
@@ -503,6 +535,14 @@
   "width": 1200,
   "height": 900
  },
+ "Regroup": {
+  "light": "/previews/lists/regroup/regroup-light.webp",
+  "dark": "/previews/lists/regroup/regroup-dark.webp",
+  "thumb": "/previews/lists/regroup/regroup-thumb.webp",
+  "og": "/previews/lists/regroup/regroup-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "RelativeTime": {
   "light": "/previews/text/relative-time/relative-time-light.webp",
   "dark": "/previews/text/relative-time/relative-time-dark.webp",
@@ -564,6 +604,14 @@
   "dark": "/previews/inputs/scrub-stepper/scrub-stepper-dark.webp",
   "thumb": "/previews/inputs/scrub-stepper/scrub-stepper-thumb.webp",
   "og": "/previews/inputs/scrub-stepper/scrub-stepper-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
+ "SectionFold": {
+  "light": "/previews/lists/section-fold/section-fold-light.webp",
+  "dark": "/previews/lists/section-fold/section-fold-dark.webp",
+  "thumb": "/previews/lists/section-fold/section-fold-thumb.webp",
+  "og": "/previews/lists/section-fold/section-fold-og.jpg",
   "width": 1200,
   "height": 900
  },
@@ -636,6 +684,14 @@
   "dark": "/previews/media/snapshot/snapshot-dark.webp",
   "thumb": "/previews/media/snapshot/snapshot-thumb.webp",
   "og": "/previews/media/snapshot/snapshot-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
+ "SortReflow": {
+  "light": "/previews/lists/sort-reflow/sort-reflow-light.webp",
+  "dark": "/previews/lists/sort-reflow/sort-reflow-dark.webp",
+  "thumb": "/previews/lists/sort-reflow/sort-reflow-thumb.webp",
+  "og": "/previews/lists/sort-reflow/sort-reflow-og.jpg",
   "width": 1200,
   "height": 900
  },
