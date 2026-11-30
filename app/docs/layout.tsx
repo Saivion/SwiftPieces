@@ -131,11 +131,11 @@ function flatSidebar(tree: PageTree.Root): PageTree.Root {
     }
   }
 
-  const guidePages = [...(guides?.children.filter((n): n is PageTree.Item => n.type === "page" && n.url !== "/docs/guides") ?? []), ...[page("/docs/liquid-glass")].filter((p): p is PageTree.Item => Boolean(p))];
+  const guidePages = [...(guides?.children.filter((n): n is PageTree.Item => n.type === "page" && n.url !== "/docs/guides") ?? []), ...[page("/docs/liquid-glass"), page("/docs/sounds")].filter((p): p is PageTree.Item => Boolean(p))];
   if (guidesIndex || guidePages.length) {
     out.push(heading("Guides", guidePages.length));
     if (guidesIndex) out.push({ ...guidesIndex, name: "All Guides" });
-    out.push(...guidePages.map((g) => ({ ...g, name: g.url === "/docs/liquid-glass" ? "Liquid Glass" : topic(g.url) })));
+    out.push(...guidePages.map((g) => ({ ...g, name: g.url === "/docs/liquid-glass" ? "Liquid Glass" : g.url === "/docs/sounds" ? "Sounds" : topic(g.url) })));
   }
   return { ...tree, children: out };
 }

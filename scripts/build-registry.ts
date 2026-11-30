@@ -509,7 +509,7 @@ function writeDocs(items: RegistryItem[]) {
       writeFileSync(join(dir, `${item.slug}.mdx`), `---\n${fm}\n---\n\n{/* GENERATED FILE. Edit registry/swift/${item.category}/${item.name}.swift or ${item.name}.mdx instead. */}\n\n<Showcase name="${item.name}"${tone}>\n\n<Tabs items={[${tabNames}]}>\n${sourceTabs}\n</Tabs>\n\n</Showcase>\n\n<PieceFacts name="${item.name}" />\n\n${docs.summary}\n\n${prose}\n\n${usage}\n${paramsTable}`);
     }
   }
-  writeFileSync(join(DOCS_DIR, "meta.json"), JSON.stringify({ title: "SwiftPieces", pages: ["introduction", "choosing", "installation", "cli", "mcp", "liquid-glass", "guides", "components", "patterns"] }, null, 2));
+  writeFileSync(join(DOCS_DIR, "meta.json"), JSON.stringify({ title: "SwiftPieces", pages: ["introduction", "choosing", "installation", "cli", "mcp", "liquid-glass", "sounds", "guides", "components", "patterns"] }, null, 2));
 }
 
 /**
@@ -658,7 +658,7 @@ function breadcrumbs(tree: Root, url: string): string[] | undefined {
 
 /** Frontmatter and body of each guide, in the sidebar's order, for llms.txt and llms-full.txt. */
 /** Hand-written docs an assistant should read before the component catalog. */
-const REFERENCE_DOCS = ["introduction", "choosing", "installation", "cli", "mcp", "liquid-glass"] as const;
+const REFERENCE_DOCS = ["introduction", "choosing", "installation", "cli", "mcp", "liquid-glass", "sounds"] as const;
 
 function readReferenceDocs(): { title: string; description: string; url: string; body: string }[] {
   return REFERENCE_DOCS.flatMap((slug) => {
@@ -719,6 +719,7 @@ function writeLlms(items: RegistryItem[], blocks: BlockItem[]) {
     `- [CLI](${SITE_URL}/docs/cli)`,
     `- [MCP and agents](${SITE_URL}/docs/mcp)`,
     `- [SwiftUI Liquid Glass guide](${SITE_URL}/docs/liquid-glass)`,
+    `- [SwiftUI sounds](${SITE_URL}/docs/sounds)`,
     `- [Registry index (JSON)](${SITE_URL}/r/index.json)`,
     `- [Free MCP endpoint](${SITE_URL}/api/mcp): search_pieces, get_piece, install_piece, list_categories, get_liquid_glass_guide`,
     `- [Full text for LLMs](${SITE_URL}/llms-full.txt): every piece's notes and parameters, and every guide`,

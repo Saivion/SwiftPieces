@@ -899,6 +899,9 @@
     "url": "/docs/sounds",
     "title": "SwiftUI sounds",
     "description": "SwiftPieces liquid glass pieces play their own sounds: short Detent clicks built into each Swift file, beside the haptics. No audio files, on by default, easy to turn off.",
+    "breadcrumbs": [
+      "SwiftPieces"
+    ],
     "structuredData": {
       "contents": [
         {
