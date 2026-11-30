@@ -1,43 +1,358 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { createPortal } from "react-dom";
 import { DOORS, kindLabel } from "@/lib/advent-doors";
 import { adventDay } from "@/lib/advent";
 
-/** Doan Labs' hosted iPhone Duo simulator (github.com/doan-labs/duo). */
-const SIMULATOR = "https://duo.doan-labs.com/device/";
-/** Where the simulator loads the advent app from (advent/duo/README.md): this origin in dev, Pro in production. */
+/**
+ * The iPhone Duo simulator (github.com/doan-labs/duo, MIT). It only takes a pose (hinge angle, turn)
+ * by postMessage from a page on its own origin, or from localhost to localhost, so the real unfold
+ * needs the shell served beside this page (NEXT_PUBLIC_DUO_SHELL). In development that is a local
+ * copy on :4800. Anywhere the hinge can't be driven, the open phone is a second frame that is
+ * revealed instead.
+ */
+const HOSTED = "https://duo.doan-labs.com/device/";
+const SHELL =
+  process.env.NEXT_PUBLIC_DUO_SHELL ??
+  (process.env.NODE_ENV === "development"
+    ? "http://localhost:4800/device/"
+    : HOSTED);
+/**
+ * Where the simulator loads the advent app from (advent/duo/README.md in the Pro repo). Production is
+ * Pro; in development it is the Pro dev server, which sends CORS for /release.json and /apps/* (Pro's
+ * next.config.ts).
+ */
 const APP_ORIGIN =
-  process.env.NEXT_PUBLIC_ADVENT_APP_ORIGIN ?? "https://pro.swiftpieces.com";
+  process.env.NEXT_PUBLIC_ADVENT_APP_ORIGIN ??
+  (process.env.NODE_ENV === "development"
+    ? "http://localhost:3200"
+    : "https://pro.swiftpieces.com");
 const APP_ID = "com.swiftpieces.advent";
 const FREE = "https://swiftpieces.com";
 const PRO = "https://pro.swiftpieces.com";
 
+/** The closed phone turns a little to the right (radians, the shell's whole-phone yaw). */
+const CLOSED_YAW = -0.35;
+/** The shell frames the closed phone at about this share of the frame's height, this wide for its height. */
+const CLOSED_HEIGHT = 0.75;
+const CLOSED_ASPECT = 0.69;
+/** How long the shell's hinge takes to swing, ms. */
+const HINGE_MS = 750;
+const FLY_MS = 620;
+
 /**
- * The advent itself: the calendar app running in the real iPhone Duo simulator, opened flat. Every door,
- * logo and showcase happens inside the device. When a door is opened there, the app tells this page
- * which one (postMessage `swiftpieces-advent-open`), and the line under the device links to that drop.
+ * The simulator is a whole phone: Home, the switcher, Safari, the App Store. On our page it may only
+ * run the advent, so its frames get no popups, no top navigation, no forms and no camera, microphone
+ * or location, and when the calendar leaves the screen the page covers the phone and reloads it
+ * straight into the calendar (see `bounce` below).
+ */
+const SANDBOX = "allow-scripts allow-same-origin";
+const ALLOW =
+  "fullscreen; camera 'none'; microphone 'none'; geolocation 'none'; clipboard-read 'none'; display-capture 'none'";
+/** How long the calendar may be off screen while open before the phone is brought back to it, ms. */
+const AWAY_MS = 250;
+
+const src = (shell: string, deg: number, yaw: number, arg?: string) =>
+  `${shell}?${new URLSearchParams({ dev: APP_ORIGIN, app: APP_ID, deg: String(deg), yaw: String(yaw), hud: "0", ...(arg ? { arg } : {}) })}`;
+
+/** The slow float: a few pixels up and back, with the shadow below tightening as the phone rises. */
+const FLOAT_CSS = `@keyframes duo-float{0%,100%{translate:0 0}50%{translate:0 -9px}}
+@keyframes duo-shadow{0%,100%{transform:scale(1)}50%{transform:scale(.82)}}`;
+
+type Phase = "closed" | "flying" | "open" | "closing" | "returning";
+
+/** Sizes for the open stage, the frame that renders it and the closed phone in the corner. */
+function geometry() {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const sm = vw >= 640;
+  const restH = sm ? 300 : 210;
+  const restW = restH * CLOSED_ASPECT;
+  const margin = sm ? 32 : 16;
+  const stageW = Math.min(1180, (vh - 180) * 1.6, vw - 32);
+  const stageH = stageW / 1.6;
+  // The frame is drawn at least big enough that the corner phone is a scale-down, never a blurry scale-up.
+  const k = Math.max(1, restH / (CLOSED_HEIGHT * stageH));
+  const w = stageW * k;
+  const h = stageH * k;
+  const cy = vh * 0.46;
+  const dx = vw - margin - restW / 2 - vw / 2;
+  const dy = vh - margin - restH / 2 - cy;
+  const s = restH / (CLOSED_HEIGHT * h);
+  return {
+    frame: { left: (vw - w) / 2, top: cy - h / 2, width: w, height: h },
+    stage: { left: (vw - stageW) / 2, top: cy - stageH / 2, width: stageW, height: stageH },
+    // The open phone fills about two thirds of the stage's width and three quarters of its height.
+    phone: {
+      left: vw / 2 - stageW * 0.33,
+      width: stageW * 0.66,
+      bottom: cy + stageH * 0.38,
+    },
+    open: `scale(${1 / k})`,
+    rest: `translate(${dx}px, ${dy}px) scale(${s}) rotate(6deg)`,
+    launcher: { right: margin, bottom: margin, width: restW, height: restH },
+    // The soft shadow the floating phone casts on the page.
+    shadow: {
+      right: margin + restW * 0.14,
+      bottom: margin - 22,
+      width: restW * 0.72,
+      height: 26,
+    },
+  };
+}
+type Geo = ReturnType<typeof geometry>;
+
+/**
+ * The advent itself: the calendar app running in the real iPhone Duo simulator. The phone waits closed
+ * in the bottom-right corner, turned a little, with today's door on its cover. A click flies it to the
+ * middle of the screen and swings it open on its own hinge, where every door, logo and showcase happens.
+ * When a door is opened there, the app tells this page which one (postMessage
+ * `swiftpieces-advent-open`) and the line under the device links to that drop.
  */
 export function DuoStage({ site }: { site: "free" | "pro" }) {
-  const [day, setDay] = useState<number | null>(null);
+  const [mounted, setMounted] = useState(false);
+  const [geo, setGeo] = useState<Geo | null>(null);
+  const [shell, setShell] = useState(SHELL);
+  /** The hinge answers this page: one frame, folded and unfolded by pose messages. */
+  const [hinge, setHinge] = useState(false);
+  const [arg, setArg] = useState<string | undefined>();
   const [today, setToday] = useState(0);
+  const [day, setDay] = useState<number | null>(null);
+  const [phase, setPhase] = useState<Phase>("closed");
+  /** The shell has drawn (`ready`); the advent app itself is on screen (`appUp`), past the boot screen. */
+  const [ready, setReady] = useState(false);
+  const [appUp, setAppUp] = useState(false);
+  /** Without the hinge: the open simulator, mounted on first intent so the page stays light. */
+  const [warm, setWarm] = useState(false);
+  const [openReady, setOpenReady] = useState(false);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const openFrame = useRef<HTMLIFrameElement>(null);
+  const timers = useRef<number[]>([]);
+  const reduce = useRef(false);
+  /** The calendar left the screen while open: the phone is covered until it is back. */
+  const [away, setAway] = useState(false);
+  /** Bumped to reload the interactive simulator straight into the calendar. */
+  const [gen, setGen] = useState(0);
+  const phaseRef = useRef<Phase>("closed");
+  phaseRef.current = phase;
+  const hingeRef = useRef(false);
+  hingeRef.current = hinge;
+  const bouncing = useRef(false);
+  const awayTimer = useRef<number | undefined>(undefined);
+  /** Each calendar view (cover, inner) the interactive simulator runs, and whether it is on screen. */
+  const views = useRef(new Map<MessageEventSource, boolean>());
+
   useEffect(() => {
+    const shellUrl = new URL(SHELL, window.location.href);
+    const local = (h: string) => h === "localhost" || h === "127.0.0.1";
+    setShell(shellUrl.href);
+    setHinge(
+      shellUrl.origin === window.location.origin ||
+        (local(shellUrl.hostname) && local(window.location.hostname)),
+    );
+    setMounted(true);
+    setGeo(geometry());
     setToday(adventDay());
+    reduce.current = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    // `?day=9` pins the calendar to a day while developing (the app reads it as its deep-link arg).
+    if (process.env.NODE_ENV === "development") {
+      const d = new URLSearchParams(window.location.search).get("day");
+      if (d && /^\d{1,2}$/.test(d)) setArg(d);
+    }
+    const resize = () => setGeo(geometry());
     const on = (e: MessageEvent) => {
-      const d = (e.data as { type?: string; day?: unknown } | null) ?? null;
+      const d =
+        (e.data as { type?: string; day?: unknown; ready?: unknown } | null) ??
+        null;
+      if (!d || typeof d !== "object") return;
       if (
-        d?.type === "swiftpieces-advent-open" &&
+        d.type === "swiftpieces-advent-open" &&
         typeof d.day === "number" &&
         Number.isInteger(d.day)
       )
         setDay(d.day);
+      // The app posts from its own frame inside the shell, so its origin is the shell's or opaque.
+      // The shell cross-fades out of its boot screen as the app appears: wait for that to finish.
+      // The interactive simulator: the one frame with the hinge, the open frame without it.
+      const live = () =>
+        (hingeRef.current ? frame.current : openFrame.current)?.contentWindow ??
+        null;
+      // The app runs in a frame inside the shell, so its parent says which simulator it is in.
+      const inLive = () => {
+        try {
+          return !!e.source && (e.source as Window).parent === live();
+        } catch {
+          return false;
+        }
+      };
+      if (d.type === "swiftpieces-advent-ready") {
+        window.setTimeout(() => setAppUp(true), 1100);
+        if (bouncing.current && inLive())
+          window.setTimeout(() => {
+            bouncing.current = false;
+            setAway(false);
+          }, 1100);
+      }
+      if (
+        d.type === "swiftpieces-advent-visible" &&
+        typeof (d as { visible?: unknown }).visible === "boolean" &&
+        e.source &&
+        inLive() &&
+        !bouncing.current
+      ) {
+        const seen = views.current;
+        seen.set(e.source, (d as { visible: boolean }).visible);
+        for (const w of seen.keys())
+          if ((w as Window).parent !== live()) seen.delete(w);
+        if ([...seen.values()].some(Boolean)) {
+          window.clearTimeout(awayTimer.current);
+          setAway(false);
+        } else if (phaseRef.current === "open") {
+          // Home, the switcher or the lock screen: cover the phone now, and if the calendar isn't back
+          // at once, reload the simulator straight into it.
+          setAway(true);
+          window.clearTimeout(awayTimer.current);
+          awayTimer.current = window.setTimeout(() => {
+            bouncing.current = true;
+            seen.clear();
+            setGen((g) => g + 1);
+            // If the reloaded calendar never says it is up, uncover the phone anyway.
+            window.setTimeout(() => {
+              bouncing.current = false;
+              setAway(false);
+            }, 12000);
+          }, AWAY_MS);
+        }
+      }
+      if (e.origin === shellUrl.origin && d.ready === true) {
+        if (e.source === frame.current?.contentWindow) {
+          setReady(true);
+          // If the app never says it is up, show the phone anyway.
+          window.setTimeout(() => setAppUp(true), 8000);
+        }
+        if (e.source === openFrame.current?.contentWindow) setOpenReady(true);
+      }
     };
     window.addEventListener("message", on);
-    return () => window.removeEventListener("message", on);
+    window.addEventListener("resize", resize);
+    const pending = timers.current;
+    return () => {
+      window.removeEventListener("message", on);
+      window.removeEventListener("resize", resize);
+      for (const t of pending) window.clearTimeout(t);
+      window.clearTimeout(awayTimer.current);
+    };
   }, []);
 
-  const src = `${SIMULATOR}?${new URLSearchParams({ dev: APP_ORIGIN, app: APP_ID, deg: "180", yaw: "0", hud: "0" })}`;
+  const later = useCallback((fn: () => void, ms: number) => {
+    timers.current.push(
+      window.setTimeout(fn, reduce.current ? Math.min(ms, 50) : ms),
+    );
+  }, []);
+
+  /** Poses the phone: the hinge (0 closed, 180 open) and its turn. */
+  const pose = useCallback(
+    (p: { deg?: number; yaw?: number }) =>
+      frame.current?.contentWindow?.postMessage(
+        p,
+        new URL(shell, window.location.href).origin,
+      ),
+    [shell],
+  );
+
+  const open = useCallback(() => {
+    if (phase !== "closed") return;
+    // The corner target hides while open; don't leave a focus ring on it.
+    (document.activeElement as HTMLElement | null)?.blur();
+    setWarm(true);
+    setPhase("flying");
+    if (hinge) {
+      // Straighten on the way in, then swing it open once it has landed.
+      pose({ yaw: 0 });
+      later(() => pose({ deg: 180 }), FLY_MS);
+      later(
+        () => setPhase((p) => (p === "flying" ? "open" : p)),
+        FLY_MS + HINGE_MS,
+      );
+    }
+  }, [phase, hinge, pose, later]);
+
+  // Without the hinge: reveal the open frame once the phone has landed and that frame has drawn.
+  useEffect(() => {
+    if (hinge || phase !== "flying") return;
+    const t = window.setTimeout(
+      () => setPhase((p) => (p === "flying" && openReady ? "open" : p)),
+      reduce.current ? 0 : FLY_MS,
+    );
+    const fallback = window.setTimeout(
+      () => setPhase((p) => (p === "flying" ? "open" : p)),
+      FLY_MS + 7000,
+    );
+    return () => {
+      window.clearTimeout(t);
+      window.clearTimeout(fallback);
+    };
+  }, [hinge, phase, openReady]);
+
+  const close = useCallback(() => {
+    if (phase === "closed" || phase === "closing" || phase === "returning")
+      return;
+    setPhase("closing");
+    if (hinge) pose({ deg: 0 });
+    // Fold first, then turn it and send it back to its corner.
+    later(
+      () => {
+        if (hinge) pose({ yaw: CLOSED_YAW });
+        setPhase("returning");
+      },
+      hinge ? HINGE_MS : 300,
+    );
+    later(
+      () => {
+        setPhase("closed");
+        if (!hinge) {
+          setWarm(false);
+          setOpenReady(false);
+        }
+      },
+      (hinge ? HINGE_MS : 300) + FLY_MS,
+    );
+  }, [phase, hinge, pose, later]);
+
+  useEffect(() => {
+    if (phase === "closed") return;
+    const key = (e: KeyboardEvent) => e.key === "Escape" && close();
+    // A tap in the simulator moves focus into it, where Escape means the Duo's own Home. Taps don't
+    // need focus, so it comes straight back here and Escape keeps closing the calendar.
+    const refocus = () =>
+      window.setTimeout(() => {
+        const el = document.activeElement;
+        if (el && (el === frame.current || el === openFrame.current)) {
+          (el as HTMLElement).blur();
+          window.focus();
+        }
+      }, 0);
+    window.addEventListener("blur", refocus);
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", key);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener("keydown", key);
+      window.removeEventListener("blur", refocus);
+    };
+  }, [phase, close]);
+
   // Only a door that is open today links anywhere, whatever the frame says.
   const door = day && day >= 1 && day <= today ? DOORS[day - 1] : undefined;
   const href = door?.href
@@ -46,46 +361,216 @@ export function DuoStage({ site }: { site: "free" | "pro" }) {
       : `${door.site === "free" ? FREE : PRO}${door.href}`
     : undefined;
 
+  const active = phase !== "closed";
+  const unfolded = phase === "open";
+  const centred = phase === "flying" || phase === "open" || phase === "closing";
+  const motion = reduce.current ? "none" : undefined;
+  const ease = "cubic-bezier(.2,.8,.2,1)";
+  // Without the hinge the open frame covers the folded one once it is revealed.
+  const revealed = !hinge && (phase === "open" || phase === "closing");
+  // At rest the folded phone drifts up and down, slowly, as if floating; it stops for the flight.
+  const floating = phase === "closed" && !reduce.current;
+  const float = floating ? "duo-float 6.5s ease-in-out infinite" : "none";
+
   return (
-    <div>
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[28px] bg-[#f5f4f1] sm:aspect-[16/10]">
-        <iframe
-          src={src}
-          title="The SwiftPieces advent, running in the iPhone Duo simulator"
-          className="absolute inset-0 size-full border-0"
-          allow="fullscreen"
-        />
+    <>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 text-[15px] text-muted">
+        <button
+          type="button"
+          onClick={open}
+          onPointerEnter={() => setWarm(true)}
+          onFocus={() => setWarm(true)}
+          className="inline-flex h-11 items-center rounded-[18px] bg-foreground px-5 text-[14.5px] font-semibold text-background"
+        >
+          Open the calendar
+        </button>
+        <span>
+          {today
+            ? "Or tap the Duo in the corner. A new door opens every midnight Pacific."
+            : "Or tap the Duo in the corner. The first door opens December 1 at midnight Pacific."}
+        </span>
       </div>
-      <div
-        className="mt-4 flex min-h-11 flex-wrap items-center justify-between gap-3 text-[14.5px]"
-        aria-live="polite"
-      >
-        {door ? (
-          <>
-            <span>
-              <span className="text-muted">
-                Day {door.day} · {kindLabel[door.kind]} ·{" "}
-              </span>
-              <span className="font-semibold">{door.title}</span>
-              <span className="text-muted"> {door.line}</span>
-            </span>
-            {href ? (
-              <Link
-                href={href}
-                className="inline-flex h-10 items-center rounded-[17px] bg-foreground px-4 font-semibold text-background"
+
+      {/* On <body>, so no ancestor's transform or stacking context can trap position: fixed. */}
+      {mounted && geo
+        ? createPortal(
+            <>
+              <style>{FLOAT_CSS}</style>
+              {/* The floating phone's shadow on the page, breathing with the float. */}
+              <div
+                aria-hidden
+                className="pointer-events-none fixed z-[60] rounded-[50%]"
+                style={{
+                  ...geo.shadow,
+                  background:
+                    "radial-gradient(closest-side, rgb(0 0 0 / .22), rgb(0 0 0 / 0))",
+                  opacity: ready && appUp && phase === "closed" ? 1 : 0,
+                  animation: floating
+                    ? "duo-shadow 6.5s ease-in-out infinite"
+                    : "none",
+                  transition: motion ?? "opacity .4s",
+                }}
+              />
+              {/* Backdrop, close button and the line under the open Duo. */}
+              <div
+                aria-hidden={!active}
+                className="fixed inset-0 z-[60]"
+                style={{
+                  opacity: active && phase !== "returning" ? 1 : 0,
+                  pointerEvents: active ? "auto" : "none",
+                  transition: motion ?? "opacity .5s",
+                }}
               >
-                Open {door.title}
-              </Link>
-            ) : null}
-          </>
-        ) : (
-          <span className="text-muted">
-            {today
-              ? "Tap a door in the Duo to open it. A new one opens every midnight Pacific."
-              : "The first door opens December 1 at midnight Pacific."}
-          </span>
-        )}
-      </div>
-    </div>
+                <button
+                  type="button"
+                  tabIndex={active ? 0 : -1}
+                  aria-label="Close the calendar"
+                  onClick={close}
+                  className="absolute inset-0 cursor-default bg-background/85 backdrop-blur-xl"
+                />
+                <button
+                  type="button"
+                  tabIndex={active ? 0 : -1}
+                  onClick={close}
+                  className="absolute top-5 right-5 z-10 inline-flex h-10 items-center rounded-[17px] border border-border bg-background px-4 text-[14px] font-semibold"
+                >
+                  Close
+                </button>
+                <div
+                  className="absolute flex min-h-11 flex-wrap items-center justify-between gap-3 text-[14.5px]"
+                  aria-live="polite"
+                  style={{
+                    left: geo.phone.left,
+                    width: geo.phone.width,
+                    top: geo.phone.bottom + 14,
+                    opacity: unfolded ? 1 : 0,
+                    transition: motion ?? "opacity .4s .1s",
+                  }}
+                >
+                  {door ? (
+                    <>
+                      <span>
+                        <span className="text-muted">
+                          Day {door.day} · {kindLabel[door.kind]} ·{" "}
+                        </span>
+                        <span className="font-semibold">{door.title}</span>
+                        <span className="text-muted"> {door.line}</span>
+                      </span>
+                      {href ? (
+                        <Link
+                          href={href}
+                          className="inline-flex h-10 items-center rounded-[17px] bg-foreground px-4 font-semibold text-background"
+                        >
+                          Open {door.title}
+                        </Link>
+                      ) : null}
+                    </>
+                  ) : (
+                    <span className="text-muted">
+                      {today
+                        ? "Tap a door in the Duo to open it. A new one opens every midnight Pacific."
+                        : "The first door opens December 1 at midnight Pacific."}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* The phone: one simulator that waits folded in the corner, flies to the middle and unfolds. */}
+              <div
+                className="pointer-events-none fixed z-[61]"
+                style={{
+                  ...geo.frame,
+                  transform: centred ? geo.open : geo.rest,
+                  animation: float,
+                  opacity: ready && appUp && !revealed ? 1 : 0,
+                  transition:
+                    motion ??
+                    `transform ${FLY_MS}ms ${ease}, opacity ${revealed ? ".25s .2s" : ".5s"}`,
+                }}
+              >
+                <iframe
+                  key={hinge ? gen : 0}
+                  ref={frame}
+                  // A reload while open (see `bounce`) boots the phone already open and facing us.
+                  src={
+                    hinge && gen > 0
+                      ? src(shell, 180, 0, arg)
+                      : src(shell, 0, CLOSED_YAW, arg)
+                  }
+                  title="The SwiftPieces advent, running in the iPhone Duo simulator"
+                  className="absolute inset-0 size-full border-0"
+                  style={{ pointerEvents: unfolded && hinge ? "auto" : "none" }}
+                  tabIndex={unfolded && hinge ? 0 : -1}
+                  sandbox={SANDBOX}
+                  allow={ALLOW}
+                  referrerPolicy="no-referrer"
+                />
+              </div>
+
+              {/* Without the hinge: the open simulator, revealed over the folded one. */}
+              {!hinge && warm ? (
+                <div
+                  className="fixed z-[61]"
+                  style={{
+                    ...geo.stage,
+                    clipPath: revealed
+                      ? "inset(0% 0% 0% 0% round 28px)"
+                      : "inset(0% 32% 0% 32% round 28px)",
+                    opacity: revealed ? 1 : 0,
+                    pointerEvents: revealed ? "auto" : "none",
+                    transition:
+                      motion ??
+                      `clip-path .8s ${ease}, opacity .35s`,
+                  }}
+                >
+                  <iframe
+                    key={gen}
+                    ref={openFrame}
+                    src={src(shell, 180, 0, arg)}
+                    title="The SwiftPieces advent, open"
+                    className="absolute inset-0 size-full border-0"
+                    tabIndex={revealed ? 0 : -1}
+                    sandbox={SANDBOX}
+                    allow={ALLOW}
+                    referrerPolicy="no-referrer"
+                  />
+                </div>
+              ) : null}
+
+              {/* While the calendar is off screen: a cover over the phone until it is back. */}
+              <div
+                aria-hidden={!(away && active)}
+                className="fixed z-[63] flex items-center justify-center rounded-[28px] bg-background text-[14.5px] text-muted"
+                style={{
+                  ...geo.stage,
+                  opacity: away && active ? 1 : 0,
+                  pointerEvents: away && active ? "auto" : "none",
+                  transition: motion ?? "opacity .2s",
+                }}
+              >
+                Back to the calendar…
+              </div>
+
+              {/* The corner phone's click target, over the folded phone only. */}
+              <button
+                type="button"
+                onClick={open}
+                onPointerEnter={() => setWarm(true)}
+                onFocus={() => setWarm(true)}
+                aria-label="Open the SwiftPieces advent calendar"
+                tabIndex={active ? -1 : 0}
+                className="fixed z-[62] cursor-pointer rounded-[30px] outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
+                style={{
+                  ...geo.launcher,
+                  transform: "rotate(6deg)",
+                  animation: float,
+                  pointerEvents: active ? "none" : "auto",
+                } as CSSProperties}
+              />
+            </>,
+            document.body,
+          )
+        : null}
+    </>
   );
 }
