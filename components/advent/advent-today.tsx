@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { DuoStage } from "@/components/advent/duo-stage";
 import { DOORS, kindLabel, type Door } from "@/lib/advent-doors";
 import { adventDay, unlockAt } from "@/lib/advent";
+import { SHORT, strokes } from "@/lib/advent-icons";
 import { cn } from "@/lib/cn";
 
 const FREE = "https://swiftpieces.com";
@@ -15,6 +16,27 @@ function hrefFor(door: Door, site: "free" | "pro") {
   if (!door.href) return undefined;
   if (door.href.startsWith("http") || door.site === site) return door.href;
   return `${door.site === "free" ? FREE : PRO}${door.href}`;
+}
+
+/** An open door's tile, coloured like the app's grid: the ramp's four colours in turn, door 25 on the ember. */
+const TILE = [
+  "bg-[#ffc1d6] text-[#4a0a08]",
+  "bg-[#ff8a5c] text-[#2a0605]",
+  "bg-[#f2361c] text-[#fff]",
+  "bg-[#4a0a08] text-[#ffc1d6]",
+];
+const RING = ["#ffc1d6", "#ff8a5c", "#f2361c", "#4a0a08"];
+const EMBER = "radial-gradient(circle at 50% 55%, #4a0a08 0 18%, #f2361c 46%, #ff8a5c 74%, #ffc1d6 100%)";
+
+/** A door's hand-drawn logo (lib/advent-icons.ts), as on the Duo. */
+function DoorIcon({ day }: { day: number }) {
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden className="absolute inset-[13%] size-[74%] overflow-visible" fill="none" stroke="currentColor" strokeWidth={4.6} strokeLinecap="round" strokeLinejoin="round">
+      {strokes(day).map((p, i) => (
+        <path key={i} d={p.d} fill={p.dot ? "currentColor" : "none"} />
+      ))}
+    </svg>
+  );
 }
 
 const at = (day: number) => unlockAt(`2026-12-${String(day).padStart(2, "0")}`)!;
@@ -106,29 +128,46 @@ export function AdventToday({ site }: { site: "free" | "pro" }) {
           <h2 className="text-[15px] font-semibold">December</h2>
           <span className="text-[13px] text-muted">{day ? `${day} open` : "25 doors"}</span>
         </div>
-        <ol className="grid grid-cols-5 gap-1.5">
+        <ol className="grid grid-cols-5 gap-x-1.5 gap-y-2.5">
           {DOORS.map((d) => {
             const open = day !== null && d.day <= day;
             const today = d.day === day;
             const to = open ? hrefFor(d, site) : undefined;
-            const cls = cn(
-              "grid aspect-square place-items-center rounded-[12px] text-[13.5px] font-semibold tabular-nums transition-colors",
-              today
-                ? "bg-[#ff0000] text-[#fff]"
-                : open
-                  ? "bg-surface text-foreground ring-1 ring-[var(--line)] hover:bg-surface-3"
-                  : "text-muted/60 ring-1 ring-[var(--line)] ring-inset [background:repeating-linear-gradient(135deg,transparent_0_6px,var(--line)_6px_7px)]",
-            );
             const label = open ? `Door ${d.day}: ${d.title}` : `Door ${d.day}, opens December ${d.day}`;
+            const tile = open ? (
+              <span
+                className={cn(
+                  "relative block aspect-square rounded-[23%] transition-transform duration-300 group-hover:-translate-y-0.5",
+                  d.day === 25 ? "text-[#fff]" : TILE[(d.day - 1) % 4],
+                )}
+                style={{
+                  ...(d.day === 25 ? { background: EMBER } : null),
+                  ...(today ? { boxShadow: `0 0 0 2.5px var(--surface-2), 0 0 0 4.5px ${d.day === 25 ? "#f2361c" : RING[(d.day - 1) % 4]}` } : null),
+                }}
+              >
+                <DoorIcon day={d.day} />
+              </span>
+            ) : (
+              <span className="grid aspect-square place-items-center rounded-[23%] text-[13.5px] font-semibold text-muted/60 tabular-nums ring-1 ring-[var(--line)] ring-inset [background:repeating-linear-gradient(135deg,transparent_0_6px,var(--line)_6px_7px)]">
+                {d.day}
+              </span>
+            );
+            const caption = (
+              <span className={cn("mt-1 block truncate text-center text-[11.5px] leading-tight", today ? "font-semibold text-[#ff0000]" : open ? "text-muted" : "invisible")}>
+                {today ? "Today" : open ? SHORT[d.day - 1] : "\u00a0"}
+              </span>
+            );
             return (
               <li key={d.day}>
                 {to ? (
-                  <Link href={to} className={cls} aria-label={label} title={d.title}>
-                    {d.day}
+                  <Link href={to} className="group block" aria-label={label} title={d.title}>
+                    {tile}
+                    {caption}
                   </Link>
                 ) : (
-                  <span className={cls} aria-label={label}>
-                    {d.day}
+                  <span className="block" aria-label={label}>
+                    {tile}
+                    {caption}
                   </span>
                 )}
               </li>
