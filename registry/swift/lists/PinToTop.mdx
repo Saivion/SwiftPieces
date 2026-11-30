@@ -1,0 +1,7 @@
+## Notes
+
+- `PinToTop(items, isPinned: \.isPinned) { item in ... } row: { item in ... }` goes where your `ForEach` was, inside a `VStack` or `LazyVStack`. The first closure flips the pin in your own data; the piece calls it inside its animation.
+- Long-press a row and it rises under the finger with a haptic. When the press takes, the row flies up under a Pinned title at the top, a small red pin appears on its corner, and the rows it left close the gap one after another. Long-press a pinned row to send it home to its place.
+- Pinned rows keep your order among themselves, and so do the rest. Set `othersTitle` in the style to put a title such as "Notes" above the unpinned rows while anything is pinned, and `pinnedTitle` to rename the top section.
+- Your rows need stable ids, so SwiftUI can follow each row to its new place.
+- VoiceOver offers Pin and Unpin as actions on every row and reads pinned rows as pinned. Under Reduce Motion the rows cross-fade to their places, without the lift or the stagger.

@@ -5148,6 +5148,58 @@
     }
   },
   {
+    "url": "/docs/components/controls/face-id-button",
+    "title": "Face ID Button",
+    "description": "A sign-in button that scans its Face ID frame while the system checks, then closes the corners into a red check.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Controls"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Labels and colors of a `FaceIDButton`. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "`FaceIDButton(_:reason:completion:)` runs `LAContext.evaluatePolicy(.deviceOwnerAuthentication)`: Face ID or Touch ID, falling back to the device passcode. Add `NSFaceIDUsageDescription` to your Info.plist."
+        },
+        {
+          "heading": "notes",
+          "content": "Tap it and the label morphs to \"Checking\" while a red line scans the Face ID frame on the button. The scan shows for at least 0.6 seconds, so a fast answer still reads."
+        },
+        {
+          "heading": "notes",
+          "content": "When the check passes, the face fades, the frame's corners close in and a red check draws itself as the label morphs to \"You're in\", with a success haptic. The button then stays in that state; give it a new `.id` to reset it."
+        },
+        {
+          "heading": "notes",
+          "content": "A failure or a cancel shakes the button, plays an error haptic and morphs the label to \"Try again\". Tap again to retry."
+        },
+        {
+          "heading": "notes",
+          "content": "Pass `authenticate` to replace the system check, for previews, UI tests or your own sign-in. Return whether it passed."
+        },
+        {
+          "heading": "notes",
+          "content": "Change the labels and colors through `style`. Under Reduce Motion there is no scan sweep and no shake."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
     "url": "/docs/components/controls/fan-stack",
     "title": "Fan Stack",
     "description": "Overlapping avatars in glass bubbles that fan apart on tap and scrub under the finger, a name tag budding out of the one you hold.",
@@ -5504,6 +5556,10 @@
         },
         {
           "heading": "notes",
+          "content": "It has sound built in: a click as it turns on and a softer one as it turns off. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage(\"SwiftPiecesSoundsOff\")`."
+        },
+        {
+          "heading": "notes",
           "content": "Use it like `Toggle`. With a title, the whole row toggles on tap, the way a settings row does. Without one, give the switch an `accessibilityLabel`."
         },
         {
@@ -5633,6 +5689,58 @@
         {
           "heading": "notes",
           "content": "Under Reduce Motion the light holds still and still follows the thumb, and there is no ring. Under Reduce Transparency the aura becomes a plain red edge."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
+    "url": "/docs/components/controls/split-button",
+    "title": "Split Button",
+    "description": "A glass Pause button that splits into Resume and a red Finish while paused, joined by a neck until they part.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Controls"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Labels, glyphs and colors of a `SplitButton`. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "`SplitButton(isPaused:onFinish:)` is one liquid glass Pause button for a run, a recording or a timer. Tap it and it splits in two. The glass slides left and becomes Resume, and a red Finish buds off its right side, held by a neck of glass until the two part."
+        },
+        {
+          "heading": "notes",
+          "content": "Tap Resume and Finish melts back into it at the centre, leaving one Pause button. The label changes letter by letter, and the glyph swaps with a symbol transition."
+        },
+        {
+          "heading": "notes",
+          "content": "`isPaused` is a binding, so your own code (a lock-screen control, a timer running out) can pause or resume it, and the button follows."
+        },
+        {
+          "heading": "notes",
+          "content": "Finish calls `onFinish` and leaves the button paused. End the session there and replace the button however suits your screen."
+        },
+        {
+          "heading": "notes",
+          "content": "On iOS 26 the two buttons are Liquid Glass in one container, so they merge as they split. Before that they are frosted Material, and under Reduce Transparency they are solid."
+        },
+        {
+          "heading": "notes",
+          "content": "Under Reduce Motion Finish fades in place instead of budding."
         }
       ],
       "headings": [
@@ -7452,6 +7560,10 @@
         },
         {
           "heading": "notes",
+          "content": "It has sound built in: a ratchet as the menu opens and closes, a tick for each action under the finger, and a chime when one fires. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage(\"SwiftPiecesSoundsOff\")`."
+        },
+        {
+          "heading": "notes",
           "content": "Two ways in: a tap toggles the menu, a 350ms hold expands it and keeps the same touch live, so you can slide across items (each crossing lifts the item and ticks `.selection`) and release to fire. Releasing a hold on empty space leaves the menu open. A touch the system cancels lets go without firing."
         },
         {
@@ -7596,6 +7708,10 @@
         },
         {
           "heading": "notes",
+          "content": "It has sound built in: a ratchet as a mode opens and as it closes. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage(\"SwiftPiecesSoundsOff\")`."
+        },
+        {
+          "heading": "notes",
           "content": "One body that keeps its footprint. At rest a liquid glass capsule spans the width offered, its mode icons spread evenly across it. Open a mode and the capsule draws its leading edge back while a signal anchor carrying that mode's icon buds out of its leading end, born inside it, shrunk, and pulled out through a neck to rest joined beside it. Neither outer edge moves."
         },
         {
@@ -7700,6 +7816,10 @@
         },
         {
           "heading": "notes",
+          "content": "It has sound built in: a ratchet as it opens and folds, a click on each kind, and a chime when it saves. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage(\"SwiftPiecesSoundsOff\")`."
+        },
+        {
+          "heading": "notes",
           "content": "One glass card that changes what it is. At rest it is a Quick add pill. Tap it and it grows up and across into a card listing the capture kinds, each keyed by a tinted disc; pick one and the same glass re-forms in place into that kind's capture: a header with the kind and a close button, a title field (up to three lines) and the kind's option chips. The card's 26pt continuous corner makes the 52pt pill a capsule and the open card a rounded panel, so the shape never changes kind, only size, on the morph spring. Each stage's contents blur out as the next blur in."
         },
         {
@@ -7765,6 +7885,10 @@
       "contents": [
         {
           "content": "Visual tuning for `GlassSegments`. `standard` is a neutral glass track with a signal-tinted glass indicator melted into it, the house ink on the red; set `indicatorTint` for another tint."
+        },
+        {
+          "heading": "notes",
+          "content": "It has sound built in: a tick as the selection crosses each segment, rising in pitch across the row. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage(\"SwiftPiecesSoundsOff\")`."
         },
         {
           "heading": "notes",
@@ -8377,6 +8501,10 @@
       "contents": [
         {
           "content": "Colors for `DatePill`. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "It has sound built in: a ratchet as the month opens and closes, and a tick for each day picked or month turned. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage(\"SwiftPiecesSoundsOff\")`."
         },
         {
           "heading": "notes",
@@ -9160,6 +9288,10 @@
         },
         {
           "heading": "notes",
+          "content": "It has sound built in: a ratchet as the panel opens and closes, and a tick for each count that climbs with the party. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage(\"SwiftPiecesSoundsOff\")`."
+        },
+        {
+          "heading": "notes",
           "content": "Tap the pill and a panel of steppers grows out of it, joined beneath it by a short neck of liquid glass: adults, children and, when you pass `pets`, pets."
         },
         {
@@ -9424,6 +9556,58 @@
     }
   },
   {
+    "url": "/docs/components/inputs/mention-field",
+    "title": "Mention Field",
+    "description": "Type @ and a glass list of people grows from the field; a pick lands as a red mention that deletes as a whole.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Inputs"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Someone a `MentionField` can tag. `id` keeps two people with one name apart."
+        },
+        {
+          "heading": "notes",
+          "content": "`MentionField(text:mentions:people:)` is a multi-line message field. Type @ at the start of the text or after a space, and a glass list of people grows up out of the field from its leading corner. It filters with each letter, matching the start of any word of a name."
+        },
+        {
+          "heading": "notes",
+          "content": "Tap a person and the @ and what you typed become `@Name `, tinted in the accent. The person is added to `mentions`, in the order they were picked."
+        },
+        {
+          "heading": "notes",
+          "content": "Backspace into a mention and the whole name goes at once. The person leaves `mentions` when their last mention leaves the text, so the array is always the people you'll notify."
+        },
+        {
+          "heading": "notes",
+          "content": "`text` stays plain text, ready to send or store. Use `mentions` for the ids, rather than parsing names back out of the text."
+        },
+        {
+          "heading": "notes",
+          "content": "`style.limit` caps how many people the list shows at once (four by default). The best match is first and highlighted."
+        },
+        {
+          "heading": "notes",
+          "content": "VoiceOver reads each person as \"Mention\" and their name. Under Reduce Motion the list fades instead of growing."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
     "url": "/docs/components/inputs/range-slider",
     "title": "Range Slider",
     "description": "A dual-thumb slider: glass bubble thumbs joined by a tinted span, readout chips that merge as they meet, and steps that tick.",
@@ -9613,6 +9797,10 @@
       "contents": [
         {
           "content": "Colors for `ReminderPill`. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "It has sound built in: a ratchet as the panel opens and closes, and a tick for each time picked. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage(\"SwiftPiecesSoundsOff\")`."
         },
         {
           "heading": "notes",
@@ -10644,6 +10832,54 @@
     }
   },
   {
+    "url": "/docs/components/lists/done-sinks",
+    "title": "Done Sinks",
+    "description": "Check a row off with your own check: it strikes through, then sinks below a Done line while the rest move up.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Lists"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "The Done line, the strike and the timing of a `DoneSinks` list. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "`DoneSinks(items, isDone: \\.isDone) { item in ... }` goes where your `ForEach` was, inside a `VStack` or `LazyVStack`. Keep your own check: a button, a swipe, or the Task Row piece. Done Sinks only watches `isDone`."
+        },
+        {
+          "heading": "notes",
+          "content": "When a row is marked done, its text strikes through and turns secondary right away. After a short pause (`pause`, 0.45 seconds by default) the row sinks below a Done line while the rows under it move up, one after another, to fill its place."
+        },
+        {
+          "heading": "notes",
+          "content": "Mark a finished row as not done and it rises back above the line, into its place among the open rows. Each group keeps your own order."
+        },
+        {
+          "heading": "notes",
+          "content": "Set `strikes` to `false` in the style for rows that already show done themselves, `doneTitle` to rename the line, or to `nil` for a bare rule. The line only shows while something is done."
+        },
+        {
+          "heading": "notes",
+          "content": "Under Reduce Motion the pause is short and the rows cross-fade to their places."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
     "url": "/docs/components/lists/drag-select-grid",
     "title": "Drag Select Grid",
     "description": "A photo and file grid where one drag selects a whole range like the system photo library, auto-scrolling at the edges with a tick per item.",
@@ -10816,6 +11052,58 @@
     }
   },
   {
+    "url": "/docs/components/lists/filter-reflow",
+    "title": "Filter Reflow",
+    "description": "Live search for your list: rows that stop matching fold away and the rest slide up into place, one after another.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Lists"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "The fold and the stagger of a `FilterReflow` list. `.standard` is the house value."
+        },
+        {
+          "heading": "notes",
+          "content": "`FilterReflow(items, query: query, on: \\.title) { item in ... }` goes where your `ForEach` was, inside a `VStack`, a `LazyVStack` or a `List`. Bind `query` to the search field you already have, such as `.searchable(text: $query)`."
+        },
+        {
+          "heading": "notes",
+          "content": "As the query changes, rows that stop matching shrink a little and fade away, and the ones that still match slide up into the gap, each a beat after the one above. Clear the field and every row flows back to its place."
+        },
+        {
+          "heading": "notes",
+          "content": "The key path version matches the query anywhere in the text, ignoring case and accents, and an empty query shows everything. Pass `matches: { item, query in ... }` instead to use your own test."
+        },
+        {
+          "heading": "notes",
+          "content": "To show why each row matched, set its title with the Match Highlight piece and filter with its own test, `matches: { MatchHighlight.matches($0.title, query: $1) }`, so the marks and the rows always agree."
+        },
+        {
+          "heading": "notes",
+          "content": "Your rows need stable ids, so SwiftUI knows which row is which as they come and go."
+        },
+        {
+          "heading": "notes",
+          "content": "Under Reduce Motion the rows cross-fade into place, without the fold or the stagger."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
     "url": "/docs/components/lists/follow-scroll",
     "title": "Follow Scroll",
     "description": "A chat and feed container that stays pinned to the newest item, counting new ones into a glass pill once you scroll up to read.",
@@ -10905,6 +11193,54 @@
         {
           "heading": "notes",
           "content": "`Style` sets the pill's label, signal dot and ink, the Reduce Transparency surface, the spinner color, row spacing, horizontal and vertical padding, the follow threshold and whether the compact jump button shows."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
+    "url": "/docs/components/lists/inline-add",
+    "title": "Inline Add",
+    "description": "A New row at the end of your list that turns into a field in place; return adds the row and keeps typing.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Lists"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Colors and shape of an `InlineAddRow`. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "`InlineAddRow(\"New item\") { title in ... }` goes right after your `ForEach`, inside the same `VStack`, `LazyVStack` or `List`. The closure gets the typed text, trimmed and never empty, and runs inside the piece's animation, so give your rows a transition and the new one grows in."
+        },
+        {
+          "heading": "notes",
+          "content": "Tap the row and it turns into a text field in place, keyboard up, with the red plus turning grey. Return adds the item: your new row settles in above, and the field slides down beneath it, empty and still focused for the next one, with a light haptic."
+        },
+        {
+          "heading": "notes",
+          "content": "Return on an empty field, or tapping away from one, puts the row back to sleep. Text you've typed stays until you add it."
+        },
+        {
+          "heading": "notes",
+          "content": "The row is drawn on liquid glass on iOS 26 and a frosted material before that. Set `cornerRadius` in the style to match your rows."
+        },
+        {
+          "heading": "notes",
+          "content": "VoiceOver reads the idle row as a button with its prompt. Under Reduce Motion the field and the prompt cross-fade."
         }
       ],
       "headings": [
@@ -11120,6 +11456,154 @@
     }
   },
   {
+    "url": "/docs/components/lists/pin-to-top",
+    "title": "Pin to Top",
+    "description": "Long-press a row to pin it: it lifts, flies to a Pinned section at the top, and the rest close the gap.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Lists"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Colors, titles and motion of a `PinToTop` list. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "`PinToTop(items, isPinned: \\.isPinned) { item in ... } row: { item in ... }` goes where your `ForEach` was, inside a `VStack` or `LazyVStack`. The first closure flips the pin in your own data; the piece calls it inside its animation."
+        },
+        {
+          "heading": "notes",
+          "content": "Long-press a row and it rises under the finger with a haptic. When the press takes, the row flies up under a Pinned title at the top, a small red pin appears on its corner, and the rows it left close the gap one after another. Long-press a pinned row to send it home to its place."
+        },
+        {
+          "heading": "notes",
+          "content": "Pinned rows keep your order among themselves, and so do the rest. Set `othersTitle` in the style to put a title such as \"Notes\" above the unpinned rows while anything is pinned, and `pinnedTitle` to rename the top section."
+        },
+        {
+          "heading": "notes",
+          "content": "Your rows need stable ids, so SwiftUI can follow each row to its new place."
+        },
+        {
+          "heading": "notes",
+          "content": "VoiceOver offers Pin and Unpin as actions on every row and reads pinned rows as pinned. Under Reduce Motion the rows cross-fade to their places, without the lift or the stagger."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
+    "url": "/docs/components/lists/pull-to-search",
+    "title": "Pull to Search",
+    "description": "Pull a list down and a glass drop forms at its edge, stretches with you and becomes the search field on release.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Lists"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Text and colors of a `PullToSearch`. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "`PullToSearch(text:content:)` wraps a list's rows in a scroll view with a search field hidden above them. Pull the list down and a drop of liquid glass forms at its top edge. The drop swells and stretches with the pull, and a light haptic ticks when it passes `threshold` (72 points by default)."
+        },
+        {
+          "heading": "notes",
+          "content": "Let go past the line and the drop becomes the search field, with the keyboard up. The rows move down to make room for it."
+        },
+        {
+          "heading": "notes",
+          "content": "Filter your rows with `text`. Cancel clears it, puts the keyboard away and drains the field back into the edge."
+        },
+        {
+          "heading": "notes",
+          "content": "Pass `isSearching` to open or close search from your own code, such as a toolbar magnifier or a keyboard shortcut."
+        },
+        {
+          "heading": "notes",
+          "content": "VoiceOver users get a Search action on the list, because a pull is hard to discover without sight."
+        },
+        {
+          "heading": "notes",
+          "content": "Under Reduce Motion the drop grows without stretching, and the field opens on a short ease."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
+    "url": "/docs/components/lists/regroup",
+    "title": "Regroup",
+    "description": "Switch how a list is grouped and every row travels to its new section while the titles rename in place.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Lists"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "The section titles' color and the stagger of a `Regroup` list. `.standard` is the house value."
+        },
+        {
+          "heading": "notes",
+          "content": "`Regroup(items, by: grouping) { item, grouping in ... } row: { item in ... }` goes where your `ForEach` was, inside a `VStack` or `LazyVStack`. The first closure returns the title of the section an item belongs to under a grouping, such as its day or its project."
+        },
+        {
+          "heading": "notes",
+          "content": "Change the grouping from any control you already have: a segmented `Picker`, a menu or a toolbar button. The preview uses the Glass Segments piece."
+        },
+        {
+          "heading": "notes",
+          "content": "When the grouping changes, every row travels to its place in its new section, a beat after the row above it, and the section titles rename themselves where they stand, so people can follow each item instead of watching the list reload."
+        },
+        {
+          "heading": "notes",
+          "content": "Sections appear in the order their first item does in your data, and rows keep your order inside each section. Sort your data first to order them another way."
+        },
+        {
+          "heading": "notes",
+          "content": "Your rows need stable ids, so SwiftUI knows which row went where. Under Reduce Motion the rows ease into place together and the titles cross-fade."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
     "url": "/docs/components/lists/reorder-list",
     "title": "Reorder List",
     "description": "Glass rows you reorder by holding the grip: the row lifts, its grip turns red and the others part, with a tick at each slot.",
@@ -11157,6 +11641,154 @@
         {
           "heading": "notes",
           "content": "Under Reduce Motion the lift does not scale and the rows settle without overshoot."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
+    "url": "/docs/components/lists/reschedule-drag",
+    "title": "Reschedule Drag",
+    "description": "Hold an event in a day view to lift it, drag it to snap to quarter hours with its new time live, and let go to land.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Lists"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "One event in a `RescheduleDrag` day."
+        },
+        {
+          "heading": "notes",
+          "content": "`RescheduleDrag(events:hours:)` lays out a day as an hour grid, with your events placed by their start and end. Wrap it in a `ScrollView` for a full day."
+        },
+        {
+          "heading": "notes",
+          "content": "Press and hold an event for a moment and it lifts off the grid, turning red with a soft shadow, and a dashed ghost stays where it was."
+        },
+        {
+          "heading": "notes",
+          "content": "Drag up or down and it snaps to `snapMinutes` (15 by default). The new time shows on the event as it goes, and a selection haptic ticks on every step."
+        },
+        {
+          "heading": "notes",
+          "content": "Let go and it lands with a settle and a success haptic. The new `start` and `end` are written into your binding, keeping the event's length, and `onMove` gets the moved event for saving."
+        },
+        {
+          "heading": "notes",
+          "content": "Events can't be dragged past the grid's first or last hour. Set `movable: false` for events people can't move; they still show, without the lift."
+        },
+        {
+          "heading": "notes",
+          "content": "VoiceOver users swipe up or down on an event to move it one snap step at a time. Under Reduce Motion the event lifts without growing and lands without overshoot."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
+    "url": "/docs/components/lists/section-fold",
+    "title": "Section Fold",
+    "description": "Tap a section title and its rows fold into a stack of cards with a count; tap again to deal them back out.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Lists"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Colors and spacing of a `SectionFold`. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "`SectionFold(\"Today\", items) { item in ... }` goes where a `Section` and its `ForEach` were, one per group, inside a `VStack` or `LazyVStack`. Give your rows an opaque background, so the folded cards stack cleanly."
+        },
+        {
+          "heading": "notes",
+          "content": "Tap a section's title and its rows fold up into a stack of cards, the bottom ones tucking in first, with a red count beside the title. The sections below slide up to meet it. Tap the title or the stack and the cards deal back out from the top."
+        },
+        {
+          "heading": "notes",
+          "content": "Leave out `isFolded` and each section keeps its own state, open at first. Pass a binding to fold sections from your own code, or to remember them between launches with `@AppStorage`."
+        },
+        {
+          "heading": "notes",
+          "content": "Set `peek` in the style for how much of each card behind shows, and `spacing` for the gap between open rows."
+        },
+        {
+          "heading": "notes",
+          "content": "The title is a header button that VoiceOver reads with its item count and whether it is folded; the rows of a folded section are hidden from VoiceOver. Under Reduce Motion the stack folds and opens together, without the stagger."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
+    "url": "/docs/components/lists/sort-reflow",
+    "title": "Sort Reflow",
+    "description": "Change how a list is sorted and the rows that move lift and slide past each other to their new places.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Lists"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "The lift and the stagger of rows moving in a `sortReflow` list. `.standard` is the house value."
+        },
+        {
+          "heading": "notes",
+          "content": "Put `.sortReflow(by: sort)` on the stack that holds your rows and `.sortReflowRow(index:)` on each row, using the row's place in the sorted array. Sort your array by the same value and the rows slide to their new places instead of reloading."
+        },
+        {
+          "heading": "notes",
+          "content": "Drive the order from any control you already have: a segmented `Picker`, a menu or a toolbar button. The preview uses the Glass Segments piece."
+        },
+        {
+          "heading": "notes",
+          "content": "Each row that moves lifts slightly with a soft shadow while it travels, a beat after the row above it, and settles when it lands, so people can follow where things went."
+        },
+        {
+          "heading": "notes",
+          "content": "It works with any ordering you compute: names, dates, sizes, scores or your own rules. Use stable ids on your rows, so SwiftUI knows which row went where."
+        },
+        {
+          "heading": "notes",
+          "content": "Under Reduce Motion the rows ease into place together, without the lift or the stagger."
         }
       ],
       "headings": [
@@ -11575,6 +12207,58 @@
         {
           "id": "parameters",
           "content": "Parameters"
+        }
+      ]
+    }
+  },
+  {
+    "url": "/docs/components/lists/undo-pill",
+    "title": "Undo Pill",
+    "description": "Delete a row and it melts into a glass Undo pill with a draining ring; Undo grows it back into the row.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Lists"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Text and colors of an `undoPill`. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "`.undoPill(item:restore:)` goes on the list or stack you already have, and `.undoPillSource(id)` on each row. Remove the item and set `item` in one `withAnimation`, and the deleted row shrinks and melts down into a liquid glass Undo pill at the foot of the list."
+        },
+        {
+          "heading": "notes",
+          "content": "The ring in the pill drains over `duration` (5 seconds by default). When it runs out, the pill melts away, `item` goes back to `nil` and the deletion stands."
+        },
+        {
+          "heading": "notes",
+          "content": "Tap Undo and `restore` runs inside the pill's own animation, so the row grows back out of the pill to where it was, with a light haptic."
+        },
+        {
+          "heading": "notes",
+          "content": "The morph between row and pill uses a matched frame, so it reads best in a `ScrollView` with a `VStack` or `LazyVStack`. Inside a `List`, whose rows live in their own cells, the pill scales up from the foot instead."
+        },
+        {
+          "heading": "notes",
+          "content": "Deleting another row while the pill shows replaces it, and the ring starts again."
+        },
+        {
+          "heading": "notes",
+          "content": "VoiceOver announces the deletion, and the pill is a button labelled with its title. Under Reduce Motion the pill fades in and out, and the ring still drains, because it is a clock."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
         }
       ]
     }
@@ -14824,6 +15508,58 @@
     }
   },
   {
+    "url": "/docs/components/sheets/step-tray",
+    "title": "Step Tray",
+    "description": "One tray for a short flow: each step resizes the same surface on a spring while the red button morphs its label.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Sheets"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Colors and shape of a `StepTray`. `.standard` is the house palette."
+        },
+        {
+          "heading": "notes",
+          "content": "`StepTray(step:button:action:content:)` shows one step of a short flow in a single tray: an amount, a review, a done state. You own `step`. Change it from the button's action, or from anywhere else, and the tray moves to that step."
+        },
+        {
+          "heading": "notes",
+          "content": "The tray takes on each step's natural height on a spring. The step that is leaving blurs out quickly, and the new step blurs in just after, so you never see two at once."
+        },
+        {
+          "heading": "notes",
+          "content": "The red button stays at the bottom, where the thumb is. Its label is the `button` you pass, and it changes letter by letter: letters the old and new labels share hold still, and the rest blur across."
+        },
+        {
+          "heading": "notes",
+          "content": "Place the tray at the bottom of its space, for example `.frame(maxHeight: .infinity, alignment: .bottom)`, so it grows and shrinks upward."
+        },
+        {
+          "heading": "notes",
+          "content": "Each step change plays a light haptic tick."
+        },
+        {
+          "heading": "notes",
+          "content": "Under Reduce Motion the tray resizes without a spring, and the steps cross-fade."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
+        }
+      ]
+    }
+  },
+  {
     "url": "/docs/components/sheets/toast",
     "title": "Toast",
     "description": "A single liquid glass toast with a tile tinted for its kind, a countdown ring that pauses on touch and an optional Undo.",
@@ -15147,6 +15883,62 @@
         {
           "id": "parameters",
           "content": "Parameters"
+        }
+      ]
+    }
+  },
+  {
+    "url": "/docs/components/text/flip-countdown",
+    "title": "Flip Countdown",
+    "description": "A split-flap countdown to any date: each digit's top flap falls over the hinge with shading, cascading into the next unit.",
+    "breadcrumbs": [
+      "SwiftPieces",
+      "Components",
+      "Categories · 14",
+      "Text"
+    ],
+    "structuredData": {
+      "contents": [
+        {
+          "content": "Sizes and colors for `FlipCountdown`."
+        },
+        {
+          "heading": "notes",
+          "content": "`FlipCountdown(to:)` counts down to a date with split-flap cards, two digits per unit. It ticks every second from a `TimelineView`, so you give it the date and nothing else. Days grow a third digit past 99."
+        },
+        {
+          "heading": "notes",
+          "content": "Each change is a real flip. The top half of the old digit falls over the hinge, darkening as it turns away from you. The new digit's bottom half then swings down from where it stood out toward you and lands with a small settle. While a flap passes over the card below, it casts a shadow there. A change that arrives mid-flip starts from what is showing."
+        },
+        {
+          "heading": "notes",
+          "content": "When a minute rolls over, the seconds flip first and the minute follows a beat later, so changes ripple from right to left."
+        },
+        {
+          "heading": "notes",
+          "content": "`units` picks the groups, largest first. Time above the largest unit folds into it, so `[.hours, .minutes]` shows 49 hours rather than 2 days and 1 hour."
+        },
+        {
+          "heading": "notes",
+          "content": "At zero it stops on all zeros and calls `onFinish` once."
+        },
+        {
+          "heading": "notes",
+          "content": "VoiceOver reads the time left as one sentence, such as \"2 days, 4 hours, 1 minutes, 8 seconds\", and treats it as frequently updating."
+        },
+        {
+          "heading": "notes",
+          "content": "Under Reduce Motion the digits change in place without flipping."
+        }
+      ],
+      "headings": [
+        {
+          "id": "notes",
+          "content": "Notes"
+        },
+        {
+          "id": "usage",
+          "content": "Usage"
         }
       ]
     }

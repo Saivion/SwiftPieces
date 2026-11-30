@@ -1,5 +1,6 @@
 ## Notes
 
+- It has sound built in: a ratchet as the panel opens and closes, and a tick for each time picked. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage("SwiftPiecesSoundsOff")`.
 - Tap Remind me and the times people actually pick grow out of the pill, joined beneath it by a short neck of liquid glass: later today, tomorrow morning, this weekend and next week, each with its time.
 - A red row flows to your tap, the panel drains back in, and the pill reads the time you chose, such as "Tomorrow, 9 AM", beside a bell that turns red.
 - The default times are worked out from now each time the panel opens. Pass `options` for your own, such as snooze lengths.

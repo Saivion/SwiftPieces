@@ -133,7 +133,7 @@ public struct Snapshot<Trigger: Equatable, Content: View>: View {
         let shape = RoundedRectangle(cornerRadius: style.cornerRadius, style: .continuous)
         content()
             .overlay { shape.fill(.white).opacity(flash).allowsHitTesting(false) }
-            .overlay(alignment: .bottomLeading) { thumbnail }
+            .overlay(alignment: .bottomLeading) { thumbnail.fontWeight(.semibold) }
             .onChange(of: trigger) { capture() }
             .sensoryFeedback(.impact(weight: .medium), trigger: shot)
     }

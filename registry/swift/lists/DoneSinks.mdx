@@ -1,0 +1,7 @@
+## Notes
+
+- `DoneSinks(items, isDone: \.isDone) { item in ... }` goes where your `ForEach` was, inside a `VStack` or `LazyVStack`. Keep your own check: a button, a swipe, or the [Task Row](/docs/components/lists/task-row) piece. Done Sinks only watches `isDone`.
+- When a row is marked done, its text strikes through and turns secondary right away. After a short pause (`pause`, 0.45 seconds by default) the row sinks below a Done line while the rows under it move up, one after another, to fill its place.
+- Mark a finished row as not done and it rises back above the line, into its place among the open rows. Each group keeps your own order.
+- Set `strikes` to `false` in the style for rows that already show done themselves, `doneTitle` to rename the line, or to `nil` for a bare rule. The line only shows while something is done.
+- Under Reduce Motion the pause is short and the rows cross-fade to their places.

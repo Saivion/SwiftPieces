@@ -9,6 +9,7 @@ import { RevealGroup, RevealItem } from "@/components/effects/reveal";
 import { piecePath } from "@/lib/registry-paths";
 import { cn } from "@/lib/cn";
 import { categoryTitle } from "@/lib/categories";
+import { isLocked } from "@/lib/advent";
 
 /**
  * Tile shapes for the masonry grid, none wider than the 4:3 stage the pieces are drawn on. A piece
@@ -203,8 +204,14 @@ const NEW_LEAD = "PictureHeadline";
  * the cards (only the cards) run past the page container to the window's edges, with a small gutter;
  * the filters stay inside the container.
  */
-export function ShowcaseGrid({ items, filters = true, limit, narrow, bleed }: { items: RegistryIndexEntry[]; filters?: boolean; limit?: number; narrow?: boolean; bleed?: boolean }) {
+export function ShowcaseGrid({ items: source, filters = true, limit, narrow, bleed }: { items: RegistryIndexEntry[]; filters?: boolean; limit?: number; narrow?: boolean; bleed?: boolean }) {
   const [cat, setCat] = useState<string>("all");
+  // Pieces behind an advent door that is still shut (lib/advent.ts). The page is prerendered with
+  // them in, and public/advent-boot.js hides their cards before paint; once mounted they also leave
+  // the masonry and the filter counts, or each hidden card would leave a card-sized hole in its column.
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => setNow(Date.now()), []);
+  const items = useMemo(() => (now === null ? source : source.filter((i) => !isLocked(i.added, now))), [source, now]);
   const fresh = useMemo(() => items.filter((i) => i.isNew).sort((a, b) => Number(b.name === NEW_LEAD) - Number(a.name === NEW_LEAD)), [items]);
   // "New" sits right after "All" while anything is new; it disappears with the last badge.
   const cats = useMemo(() => ["all", ...(fresh.length ? ["new"] : []), ...Array.from(new Set(items.map((i) => i.category)))], [items, fresh]);
