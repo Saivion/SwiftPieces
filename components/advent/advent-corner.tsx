@@ -7,8 +7,6 @@ import { adventDay } from "@/lib/advent";
 
 /** The corner phone leaves once the season is over: New Year's Day, midnight Pacific. */
 const UNTIL = Date.UTC(2027, 0, 1, 8);
-/** Hidden with × until the next door opens: the day it was hidden on. */
-const HIDDEN_KEY = "sp-advent-corner-hidden";
 
 const FLOAT_CSS = `@keyframes duo-float{0%,100%{translate:0 0}50%{translate:0 -9px}}
 @keyframes duo-shadow{0%,100%{transform:scale(1)}50%{transform:scale(.82)}}`;
@@ -29,9 +27,6 @@ export function AdventCorner() {
   useEffect(() => {
     if (Date.now() >= UNTIL) return;
     const d = adventDay();
-    try {
-      if (localStorage.getItem(HIDDEN_KEY) === String(d)) return;
-    } catch {}
     setStill(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     // After the page itself: the phone is never what a visitor waits for.
     const w = window as Window & {
@@ -49,12 +44,6 @@ export function AdventCorner() {
   // The home page only: elsewhere it would sit over the work people came for.
   if (day === null || pathname !== "/") return null;
 
-  const hide = () => {
-    try {
-      localStorage.setItem(HIDDEN_KEY, String(day));
-    } catch {}
-    setDay(null);
-  };
   const float = still ? "none" : "duo-float 6.5s ease-in-out infinite";
   const label =
     day === 0
@@ -96,14 +85,6 @@ export function AdventCorner() {
           className="size-full object-contain select-none"
         />
       </Link>
-      <button
-        type="button"
-        onClick={hide}
-        aria-label="Hide the advent phone until the next door"
-        className="absolute -top-2 -left-2 inline-flex size-7 items-center justify-center rounded-full border border-border bg-background text-[13px] leading-none text-muted opacity-100 shadow-sm transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
-      >
-        ×
-      </button>
     </div>
   );
 }
