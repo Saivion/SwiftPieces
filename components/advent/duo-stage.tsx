@@ -125,6 +125,7 @@ export function DuoStage({
   prewarm = false,
   openSignal = 0,
   onUp,
+  onAwake,
 }: {
   site: "free" | "pro";
   /** Only the phone, no "Open the calendar" row: the home page's corner phone, opened in place. */
@@ -137,6 +138,12 @@ export function DuoStage({
   openSignal?: number;
   /** The live phone is on screen in the corner. */
   onUp?: () => void;
+  /**
+   * The corner phone only: the live phone is showing (true) or asleep behind the corner's still (false).
+   * Folded in the corner it is a full-size 3D scene scaled down, so it sleeps there (opacity 0, which
+   * Chrome stops drawing) and the still stands in for it until a tap.
+   */
+  onAwake?: (awake: boolean) => void;
 }) {
   const [mounted, setMounted] = useState(false);
   const [geo, setGeo] = useState<Geo | null>(null);
@@ -163,6 +170,13 @@ export function DuoStage({
   const [away, setAway] = useState(false);
   /** Bumped to reload the interactive simulator straight into the calendar. */
   const [gen, setGen] = useState(0);
+  /**
+   * Bumped when the advent app's release changes under an open page (a deploy while the tab was away).
+   * The simulator keeps one install per origin for every tab and frame, so the first frame to boot the new
+   * release ends the sessions still running the old one, which then show the shell's "updating" sheet.
+   * Coming back to the tab, a changed release reloads both frames instead.
+   */
+  const [rel, setRel] = useState(0);
   const phaseRef = useRef<Phase>("closed");
   phaseRef.current = phase;
   const hingeRef = useRef(false);
@@ -173,6 +187,18 @@ export function DuoStage({
   const views = useRef(new Map<MessageEventSource, boolean>());
   /** Came from the corner phone on another page (`?open=1`): open once the phone is on screen. */
   const autoOpen = useRef(startOpen);
+  /** Showing, not asleep behind the corner's still (see `onAwake`). Only the corner phone ever sleeps. */
+  const [awake, setAwake] = useState(!inline);
+  const awakeRef = useRef(!inline);
+  awakeRef.current = awake;
+  /** The float's phase from the wall clock, so the live phone and the corner's still bob in step. */
+  const [floatDelay] = useState(() => `-${Date.now() % 6500}ms`);
+  /**
+   * The corner phone has drawn its 3D scene at least once. Until then it sleeps at a nearly-0 opacity, not
+   * 0: Chrome doesn't draw a cross-origin frame it treats as hidden, so a phone asleep from the start would
+   * only build its scene on the first tap and that open would skip the fly-in and unfold.
+   */
+  const [drawn, setDrawn] = useState(!inline);
 
   useEffect(() => {
     const shellUrl = new URL(SHELL, window.location.href);
@@ -314,7 +340,7 @@ export function DuoStage({
     [shell],
   );
 
-  const open = useCallback(() => {
+  const fly = useCallback(() => {
     if (phase !== "closed") return;
     // The corner target hides while open; don't leave a focus ring on it.
     (document.activeElement as HTMLElement | null)?.blur();
@@ -331,6 +357,32 @@ export function DuoStage({
     }
   }, [phase, hinge, pose, later]);
 
+  /** Wake the sleeping corner phone over its still, give it two frames to draw, then fly. */
+  const open = useCallback(() => {
+    if (phase !== "closed") return;
+    if (awakeRef.current) return fly();
+    awakeRef.current = true;
+    setAwake(true);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() =>
+        window.setTimeout(() => {
+          onAwake?.(true);
+          fly();
+        }, 120),
+      ),
+    );
+  }, [phase, fly, onAwake]);
+
+  // Back in the corner: the still takes over again and the live phone goes back to sleep.
+  useEffect(() => {
+    if (!inline || phase !== "closed" || !awake) return;
+    const t = window.setTimeout(() => {
+      onAwake?.(false);
+      requestAnimationFrame(() => requestAnimationFrame(() => setAwake(false)));
+    }, 200);
+    return () => window.clearTimeout(t);
+  }, [inline, phase, awake, onAwake]);
+
   useEffect(() => {
     if (openSignal > 0) autoOpen.current = true;
   }, [openSignal]);
@@ -345,6 +397,39 @@ export function DuoStage({
   useEffect(() => {
     if (ready && appUp) onUp?.();
   }, [ready, appUp, onUp]);
+
+  // Coming back to the tab: if the app's release changed meanwhile, reload both simulators on it.
+  useEffect(() => {
+    if (!shell) return;
+    let booted: string | undefined;
+    const current = () =>
+      fetch(`${APP_ORIGIN}/release.json`, { cache: "no-store" })
+        .then((r) => (r.ok ? (r.json() as Promise<{ build?: { hash?: string } }>) : null))
+        .then((j) => j?.build?.hash)
+        .catch(() => undefined);
+    void current().then((h) => (booted = h));
+    const back = () => {
+      if (document.visibilityState !== "visible") return;
+      void current().then((h) => {
+        if (!h || !booted || h === booted || phaseRef.current !== "closed") return;
+        booted = h;
+        setReady(false);
+        setAppUp(false);
+        setOpenReady(false);
+        setOpenAppUp(false);
+        setDrawn(!inline);
+        setRel((n) => n + 1);
+      });
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, [shell, inline]);
+
+  useEffect(() => {
+    if (drawn || !ready || !appUp) return;
+    const t = window.setTimeout(() => setDrawn(true), 2500);
+    return () => window.clearTimeout(t);
+  }, [drawn, ready, appUp]);
 
   // Without the hinge: reveal the open frame once the phone has landed and that frame has drawn.
   useEffect(() => {
@@ -430,7 +515,7 @@ export function DuoStage({
   const revealed = !hinge && (phase === "open" || phase === "closing");
   // At rest the folded phone drifts up and down, slowly, as if floating; it stops for the flight.
   const floating = phase === "closed" && !reduce.current;
-  const float = floating ? "duo-float 6.5s ease-in-out infinite" : "none";
+  const float = floating ? `duo-float 6.5s ease-in-out ${floatDelay} infinite` : "none";
 
   return (
     <>
@@ -466,14 +551,14 @@ export function DuoStage({
                   ...geo.shadow,
                   background:
                     "radial-gradient(closest-side, rgb(0 0 0 / .22), rgb(0 0 0 / 0))",
-                  opacity: ready && appUp && phase === "closed" ? 1 : 0,
+                  opacity: ready && appUp && awake && phase === "closed" ? 1 : 0,
                   animation: floating
-                    ? "duo-shadow 6.5s ease-in-out infinite"
+                    ? `duo-shadow 6.5s ease-in-out ${floatDelay} infinite`
                     : "none",
                   transition: motion ?? "opacity .4s",
                 }}
               />
-              {/* Backdrop, close button and the line under the open Duo. */}
+              {/* Backdrop and close button. */}
               <div
                 aria-hidden={!active}
                 className="fixed inset-0 z-[60]"
@@ -498,37 +583,6 @@ export function DuoStage({
                 >
                   Close
                 </button>
-                <div
-                  className="absolute flex min-h-11 flex-wrap items-center justify-between gap-3 text-[14.5px]"
-                  aria-live="polite"
-                  style={{
-                    left: geo.phone.left,
-                    width: geo.phone.width,
-                    top: geo.phone.bottom + 14,
-                    opacity: unfolded ? 1 : 0,
-                    transition: motion ?? "opacity .4s .1s",
-                  }}
-                >
-                  {door ? (
-                    <>
-                      <span>
-                        <span className="text-muted">
-                          Day {door.day} · {kindLabel[door.kind]} ·{" "}
-                        </span>
-                        <span className="font-semibold">{door.title}</span>
-                        <span className="text-muted"> {door.line}</span>
-                      </span>
-                      {href ? (
-                        <Link
-                          href={href}
-                          className="inline-flex h-10 items-center rounded-[17px] bg-foreground px-4 font-semibold text-background"
-                        >
-                          Open {door.title}
-                        </Link>
-                      ) : null}
-                    </>
-                  ) : null}
-                </div>
               </div>
 
               {/* The phone: one simulator that waits folded in the corner, flies to the middle and unfolds. */}
@@ -540,14 +594,15 @@ export function DuoStage({
                   ...geo.frame,
                   transform: centred ? geo.open : geo.rest,
                   animation: float,
-                  opacity: ready && appUp && !revealed ? 1 : 0,
+                  opacity: ready && appUp && awake && !revealed ? 1 : drawn ? 0 : 0.001,
+                  // The corner phone swaps with its still in place, so it wakes and sleeps without a fade.
                   transition:
                     motion ??
-                    `transform ${FLY_MS}ms ${ease}, opacity ${revealed ? ".25s .2s" : ".5s"}`,
+                    `transform ${FLY_MS}ms ${ease}, opacity ${revealed ? ".25s .2s" : inline ? "0s" : ".5s"}`,
                 }}
               >
                 <iframe
-                  key={hinge ? gen : 0}
+                  key={`${hinge ? gen : 0}-${rel}`}
                   ref={frame}
                   // A reload while open (see `bounce`) boots the phone already open and facing us.
                   src={
@@ -590,7 +645,7 @@ export function DuoStage({
                   }}
                 >
                   <iframe
-                    key={gen}
+                    key={`${gen}-${rel}`}
                     ref={openFrame}
                     src={src(shell, 180, 0, arg)}
                     title="The SwiftPieces advent, open"
@@ -603,6 +658,51 @@ export function DuoStage({
                   />
                 </div>
               ) : null}
+
+              {/* The line under the open Duo: above the phone, whose frame reaches past its edges and would
+                  otherwise sit over these links. */}
+              <div
+                className="fixed z-[62] flex min-h-11 flex-wrap items-center justify-between gap-3 text-[14.5px]"
+                aria-live="polite"
+                style={{
+                  left: geo.phone.left,
+                  width: geo.phone.width,
+                  top: geo.phone.bottom + 14,
+                  opacity: unfolded ? 1 : 0,
+                  pointerEvents: unfolded ? "auto" : "none",
+                  transition: motion ?? "opacity .4s .1s",
+                }}
+              >
+                {door ? (
+                  <>
+                    <span>
+                      <span className="text-muted">
+                        Day {door.day} · {kindLabel[door.kind]} ·{" "}
+                      </span>
+                      <span className="font-semibold">{door.title}</span>
+                      <span className="text-muted"> {door.line}</span>
+                    </span>
+                    {href ? (
+                      <Link
+                        href={href}
+                        className="inline-flex h-10 items-center rounded-[17px] bg-foreground px-4 font-semibold text-background"
+                      >
+                        Open {door.title}
+                      </Link>
+                    ) : null}
+                  </>
+                ) : inline ? (
+                  <Link href="/advent" className="group mx-auto inline-flex h-10 items-center gap-1.5 font-semibold">
+                    <span>
+                      Check out the{" "}
+                      <span className="underline decoration-accent decoration-2 underline-offset-4 transition-colors group-hover:text-accent">
+                        SwiftPieces Advent Calendar
+                      </span>
+                    </span>
+                    <span aria-hidden className="text-accent transition-transform group-hover:translate-x-0.5">→</span>
+                  </Link>
+                ) : null}
+              </div>
 
               {/* While the calendar is off screen: a cover over the phone until it is back. */}
               <div
