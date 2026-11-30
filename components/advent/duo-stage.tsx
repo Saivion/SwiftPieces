@@ -122,6 +122,8 @@ export function DuoStage({
   site,
   inline = false,
   startOpen = false,
+  prewarm = false,
+  openSignal = 0,
   onUp,
 }: {
   site: "free" | "pro";
@@ -129,6 +131,10 @@ export function DuoStage({
   inline?: boolean;
   /** Unfold as soon as the phone is up (the corner phone was tapped). */
   startOpen?: boolean;
+  /** Boot the open simulator too while the phone waits, so a tap opens it at once. */
+  prewarm?: boolean;
+  /** Bumped by the corner still when tapped before the live phone is up: open as soon as it is. */
+  openSignal?: number;
   /** The live phone is on screen in the corner. */
   onUp?: () => void;
 }) {
@@ -145,7 +151,7 @@ export function DuoStage({
   const [ready, setReady] = useState(false);
   const [appUp, setAppUp] = useState(false);
   /** Without the hinge: the open simulator, mounted on first intent so the page stays light. */
-  const [warm, setWarm] = useState(startOpen);
+  const [warm, setWarm] = useState(startOpen || prewarm);
   const [openReady, setOpenReady] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
   const openFrame = useRef<HTMLIFrameElement>(null);
@@ -316,11 +322,15 @@ export function DuoStage({
   }, [phase, hinge, pose, later]);
 
   useEffect(() => {
+    if (openSignal > 0) autoOpen.current = true;
+  }, [openSignal]);
+
+  useEffect(() => {
     if (!autoOpen.current || !ready || !appUp || phase !== "closed") return;
     autoOpen.current = false;
     const t = window.setTimeout(open, reduce.current ? 0 : 350);
     return () => window.clearTimeout(t);
-  }, [ready, appUp, phase, open]);
+  }, [ready, appUp, phase, open, openSignal]);
 
   useEffect(() => {
     if (ready && appUp) onUp?.();
@@ -359,14 +369,14 @@ export function DuoStage({
     later(
       () => {
         setPhase("closed");
-        if (!hinge) {
+        if (!hinge && !prewarm) {
           setWarm(false);
           setOpenReady(false);
         }
       },
       (hinge ? HINGE_MS : 300) + FLY_MS,
     );
-  }, [phase, hinge, pose, later]);
+  }, [phase, hinge, pose, later, prewarm]);
 
   useEffect(() => {
     if (phase === "closed") return;
