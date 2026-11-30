@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type MouseEvent, useCallback, useEffect, useState } from "react";
 import { adventDay } from "@/lib/advent";
+import { useParked } from "./use-parked";
 
 /** The corner phone leaves once the season is over: New Year's Day, midnight Pacific. */
 const UNTIL = Date.UTC(2027, 0, 1, 8);
@@ -39,6 +40,15 @@ export function AdventCorner({ site }: { site: "free" | "pro" }) {
   const [awake, setAwake] = useState(false);
   /** The float's phase from the wall clock, the same as the live phone's, so the two swap in step. */
   const [floatDelay] = useState(() => `-${Date.now() % 6500}ms`);
+  /** The tab has been hidden a while: the live phone is unloaded and the still takes the corner back. */
+  const parked = useParked();
+  useEffect(() => {
+    if (!parked) return;
+    setLive(false);
+    setUp(false);
+    setAwake(false);
+    setTaps(0);
+  }, [parked]);
 
   useEffect(() => {
     if (Date.now() >= UNTIL) return;
@@ -60,12 +70,12 @@ export function AdventCorner({ site }: { site: "free" | "pro" }) {
   // Once the still is showing and the page has settled, boot the real phone behind it. Skipped when
   // the visitor asked to save data; then the first tap boots it.
   useEffect(() => {
-    if (!loaded || live || pathname !== "/") return;
+    if (!loaded || live || parked || pathname !== "/") return;
     const c = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (c?.saveData) return;
     const t = window.setTimeout(() => setLive(true), 300);
     return () => window.clearTimeout(t);
-  }, [loaded, live, pathname]);
+  }, [loaded, live, parked, pathname]);
 
   // The home page only: elsewhere it would sit over the work people came for.
   if (day === null || pathname !== "/") return null;
@@ -87,7 +97,7 @@ export function AdventCorner({ site }: { site: "free" | "pro" }) {
 
   return (
     <>
-    {live ? (
+    {live && !parked ? (
       <DuoStage site={site} inline prewarm openSignal={taps} onUp={onUp} onAwake={setAwake} />
     ) : null}
     <div
