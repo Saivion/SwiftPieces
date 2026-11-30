@@ -488,7 +488,7 @@ export function DuoStage({
                   tabIndex={active ? 0 : -1}
                   aria-label="Close the calendar"
                   onClick={close}
-                  className="absolute inset-0 cursor-default bg-background/85 backdrop-blur-xl"
+                  className="absolute inset-0 cursor-default bg-background/70 backdrop-blur-sm"
                 />
                 <button
                   type="button"
@@ -527,13 +527,7 @@ export function DuoStage({
                         </Link>
                       ) : null}
                     </>
-                  ) : (
-                    <span className="text-muted">
-                      {today
-                        ? "Tap a door in the Duo to open it. A new one opens every midnight Pacific."
-                        : "The first door opens December 1 at midnight Pacific."}
-                    </span>
-                  )}
+                  ) : null}
                 </div>
               </div>
 
