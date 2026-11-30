@@ -7,6 +7,7 @@ import { DOORS, kindLabel, type Door } from "@/lib/advent-doors";
 import { adventDay, unlockAt } from "@/lib/advent";
 import { SHORT, strokes } from "@/lib/advent-icons";
 import { cn } from "@/lib/cn";
+import { useParked } from "./use-parked";
 
 const FREE = "https://swiftpieces.com";
 const PRO = "https://pro.swiftpieces.com";
@@ -68,6 +69,8 @@ function Gift({ day }: { day: number }) {
  */
 export function AdventToday({ site }: { site: "free" | "pro" }) {
   const [now, setNow] = useState<number | null>(null);
+  /** A long-hidden tab unloads the live Duo (use-parked.ts); it boots again on return. */
+  const parked = useParked();
   useEffect(() => {
     setNow(Date.now());
     const t = window.setInterval(() => setNow(Date.now()), 1000);
@@ -84,7 +87,7 @@ export function AdventToday({ site }: { site: "free" | "pro" }) {
   const href = door ? hrefFor(door, site) : undefined;
 
   return (
-    <div className="tray grid gap-2 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+    <div className="tray grid gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       {/* Today's door. */}
       <div className="panel grid items-center gap-8 p-6 sm:grid-cols-2 sm:p-8">
         <div className="grid aspect-[4/3] place-items-center self-stretch rounded-[18px] bg-surface sm:aspect-auto sm:min-h-[300px]">
@@ -185,7 +188,7 @@ export function AdventToday({ site }: { site: "free" | "pro" }) {
             The same calendar, running live in the simulator. On door 25 the app itself is yours.
           </p>
         </div>
-        <DuoStage site={site} />
+        {parked ? <div className="h-11" /> : <DuoStage site={site} />}
       </div>
     </div>
   );
