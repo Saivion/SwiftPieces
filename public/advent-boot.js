@@ -22,7 +22,9 @@
     var list = paths[n] || [];
     for (var i = 0; i < list.length; i++) {
       var a = 'a[href="' + list[i] + '"]';
-      hide.push(a, "li:has(> " + a + ")", "div:has(> " + a + ")");
+      // A div goes only when the link is all it holds (a card's wrapper). A div holding other rows too,
+      // such as a docs sidebar folder's list, keeps them: hiding it blanked the whole open folder.
+      hide.push(a, "li:has(> " + a + ")", "div:has(> " + a + ":only-child)");
     }
   }
   if (hide.length) css += hide.join(",") + "{display:none!important}";
