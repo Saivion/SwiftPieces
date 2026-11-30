@@ -636,8 +636,9 @@ export function DuoStage({
                     // Nearly 0, not 0, until its calendar is up: Chrome stops drawing a cross-origin frame it treats
                     // as hidden, so the phone would only boot its 3D scene once revealed and the first open would skip
                     // the unfold. Once booted it goes to 0, so a second full-size 3D scene isn't drawn the whole time
-                    // the page is open; it picks up again at once when revealed.
-                    opacity: revealed ? 1 : openAppUp ? 0 : 0.001,
+                    // the page is open. It wakes (back to 0.001) as the phone starts to fly, so it is drawing again by
+                    // the time it is revealed; woken only at the reveal, the open screen froze and then snapped in.
+                    opacity: revealed ? 1 : openAppUp && phase === "closed" ? 0 : 0.001,
                     pointerEvents: revealed ? "auto" : "none",
                     transition:
                       motion ??
