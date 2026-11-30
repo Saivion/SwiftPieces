@@ -131,7 +131,7 @@ export function AdventToday({ site }: { site: "free" | "pro" }) {
           <h2 className="text-[15px] font-semibold">December</h2>
           <span className="text-[13px] text-muted">{day ? `${day} open` : "25 doors"}</span>
         </div>
-        <ol className="grid grid-cols-5 gap-x-1.5 gap-y-2.5">
+        <ol className="grid grid-cols-5 gap-x-2.5 gap-y-3.5">
           {DOORS.map((d) => {
             const open = day !== null && d.day <= day;
             const today = d.day === day;
