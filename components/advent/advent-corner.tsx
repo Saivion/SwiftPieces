@@ -58,7 +58,7 @@ export function AdventCorner({ site }: { site: "free" | "pro" }) {
     if (!loaded || live || pathname !== "/") return;
     const c = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (c?.saveData) return;
-    const t = window.setTimeout(() => setLive(true), 1500);
+    const t = window.setTimeout(() => setLive(true), 300);
     return () => window.clearTimeout(t);
   }, [loaded, live, pathname]);
 
