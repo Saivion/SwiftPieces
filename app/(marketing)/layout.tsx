@@ -25,7 +25,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
       <Footer />
-      <AdventCorner />
+      <AdventCorner site="free" />
       <BlocksAnnouncement
         count={proBlocks.length}
         blocks={ANNOUNCED.flatMap((id) => proBlocks.filter((b) => b.id === id)).map((b) => ({ id: b.id, title: b.title, still: `/pro-blocks/${b.id}.webp` }))}

@@ -118,7 +118,20 @@ type Geo = ReturnType<typeof geometry>;
  * When a door is opened there, the app tells this page which one (postMessage
  * `swiftpieces-advent-open`) and the line under the device links to that drop.
  */
-export function DuoStage({ site }: { site: "free" | "pro" }) {
+export function DuoStage({
+  site,
+  inline = false,
+  startOpen = false,
+  onUp,
+}: {
+  site: "free" | "pro";
+  /** Only the phone, no "Open the calendar" row: the home page's corner phone, opened in place. */
+  inline?: boolean;
+  /** Unfold as soon as the phone is up (the corner phone was tapped). */
+  startOpen?: boolean;
+  /** The live phone is on screen in the corner. */
+  onUp?: () => void;
+}) {
   const [mounted, setMounted] = useState(false);
   const [geo, setGeo] = useState<Geo | null>(null);
   const [shell, setShell] = useState(SHELL);
@@ -132,7 +145,7 @@ export function DuoStage({ site }: { site: "free" | "pro" }) {
   const [ready, setReady] = useState(false);
   const [appUp, setAppUp] = useState(false);
   /** Without the hinge: the open simulator, mounted on first intent so the page stays light. */
-  const [warm, setWarm] = useState(false);
+  const [warm, setWarm] = useState(startOpen);
   const [openReady, setOpenReady] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
   const openFrame = useRef<HTMLIFrameElement>(null);
@@ -151,7 +164,7 @@ export function DuoStage({ site }: { site: "free" | "pro" }) {
   /** Each calendar view (cover, inner) the interactive simulator runs, and whether it is on screen. */
   const views = useRef(new Map<MessageEventSource, boolean>());
   /** Came from the corner phone on another page (`?open=1`): open once the phone is on screen. */
-  const autoOpen = useRef(false);
+  const autoOpen = useRef(startOpen);
 
   useEffect(() => {
     const shellUrl = new URL(SHELL, window.location.href);
@@ -309,6 +322,10 @@ export function DuoStage({ site }: { site: "free" | "pro" }) {
     return () => window.clearTimeout(t);
   }, [ready, appUp, phase, open]);
 
+  useEffect(() => {
+    if (ready && appUp) onUp?.();
+  }, [ready, appUp, onUp]);
+
   // Without the hinge: reveal the open frame once the phone has landed and that frame has drawn.
   useEffect(() => {
     if (hinge || phase !== "flying") return;
@@ -396,6 +413,7 @@ export function DuoStage({ site }: { site: "free" | "pro" }) {
 
   return (
     <>
+      {inline ? null : (
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 text-[15px] text-muted">
         <button
           type="button"
@@ -412,6 +430,7 @@ export function DuoStage({ site }: { site: "free" | "pro" }) {
             : "Or tap the Duo in the corner. The first door opens December 1 at midnight Pacific."}
         </span>
       </div>
+      )}
 
       {/* On <body>, so no ancestor's transform or stacking context can trap position: fixed. */}
       {mounted && geo
