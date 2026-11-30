@@ -186,6 +186,12 @@ export function DuoStage({
   awakeRef.current = awake;
   /** The float's phase from the wall clock, so the live phone and the corner's still bob in step. */
   const [floatDelay] = useState(() => `-${Date.now() % 6500}ms`);
+  /**
+   * The corner phone has drawn its 3D scene at least once. Until then it sleeps at a nearly-0 opacity, not
+   * 0: Chrome doesn't draw a cross-origin frame it treats as hidden, so a phone asleep from the start would
+   * only build its scene on the first tap and that open would skip the fly-in and unfold.
+   */
+  const [drawn, setDrawn] = useState(!inline);
 
   useEffect(() => {
     const shellUrl = new URL(SHELL, window.location.href);
@@ -355,7 +361,7 @@ export function DuoStage({
         window.setTimeout(() => {
           onAwake?.(true);
           fly();
-        }, 60),
+        }, 120),
       ),
     );
   }, [phase, fly, onAwake]);
@@ -384,6 +390,12 @@ export function DuoStage({
   useEffect(() => {
     if (ready && appUp) onUp?.();
   }, [ready, appUp, onUp]);
+
+  useEffect(() => {
+    if (drawn || !ready || !appUp) return;
+    const t = window.setTimeout(() => setDrawn(true), 2500);
+    return () => window.clearTimeout(t);
+  }, [drawn, ready, appUp]);
 
   // Without the hinge: reveal the open frame once the phone has landed and that frame has drawn.
   useEffect(() => {
@@ -589,7 +601,7 @@ export function DuoStage({
                   ...geo.frame,
                   transform: centred ? geo.open : geo.rest,
                   animation: float,
-                  opacity: ready && appUp && awake && !revealed ? 1 : 0,
+                  opacity: ready && appUp && awake && !revealed ? 1 : drawn ? 0 : 0.001,
                   // The corner phone swaps with its still in place, so it wakes and sleeps without a fade.
                   transition:
                     motion ??
