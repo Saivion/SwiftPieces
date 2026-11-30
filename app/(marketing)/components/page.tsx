@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { ShowcaseGrid } from "@/components/sections/showcase";
 import { CTA } from "@/components/sections/cta";
@@ -51,7 +52,16 @@ export default function ComponentsPage() {
       <section className={cn("relative overflow-x-clip pb-12 sm:pb-[68px]", statementSection)}>
         <Container>
           <Reveal>
-            <Statement quiet="One Swift file each, copied in by CLI or MCP.">{`${items.length} free SwiftUI components with live previews.`}</Statement>
+            <Statement
+              quiet={
+                <>
+                  Buttons, inputs, sheets, charts, AI chat and Liquid Glass, one Swift file each,{" "}
+                  <Link href="/docs/sounds" className="text-accent underline-offset-4 hover:underline">
+                    now in sound.
+                  </Link>
+                </>
+              }
+            >{`${items.length} free SwiftUI components.`}</Statement>
           </Reveal>
           <div className={statementGap}>
             <ShowcaseGrid items={items} bleed />
