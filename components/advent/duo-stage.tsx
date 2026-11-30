@@ -153,6 +153,8 @@ export function DuoStage({
   /** Without the hinge: the open simulator, mounted on first intent so the page stays light. */
   const [warm, setWarm] = useState(startOpen || prewarm);
   const [openReady, setOpenReady] = useState(false);
+  /** The open frame's app is on screen, past the shell's boot screen: only then is it revealed. */
+  const [openAppUp, setOpenAppUp] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
   const openFrame = useRef<HTMLIFrameElement>(null);
   const timers = useRef<number[]>([]);
@@ -230,7 +232,15 @@ export function DuoStage({
         }
       };
       if (d.type === "swiftpieces-advent-ready") {
-        window.setTimeout(() => setAppUp(true), 1100);
+        // Which simulator the app is in: the open frame's boot must not count for the folded phone.
+        let inOpen = false;
+        try {
+          inOpen =
+            !!e.source &&
+            !!openFrame.current &&
+            (e.source as Window).parent === openFrame.current.contentWindow;
+        } catch {}
+        window.setTimeout(() => (inOpen ? setOpenAppUp(true) : setAppUp(true)), 1100);
         if (bouncing.current && inLive())
           window.setTimeout(() => {
             bouncing.current = false;
@@ -340,7 +350,7 @@ export function DuoStage({
   useEffect(() => {
     if (hinge || phase !== "flying") return;
     const t = window.setTimeout(
-      () => setPhase((p) => (p === "flying" && openReady ? "open" : p)),
+      () => setPhase((p) => (p === "flying" && openReady && openAppUp ? "open" : p)),
       reduce.current ? 0 : FLY_MS,
     );
     const fallback = window.setTimeout(
@@ -351,7 +361,7 @@ export function DuoStage({
       window.clearTimeout(t);
       window.clearTimeout(fallback);
     };
-  }, [hinge, phase, openReady]);
+  }, [hinge, phase, openReady, openAppUp]);
 
   const close = useCallback(() => {
     if (phase === "closed" || phase === "closing" || phase === "returning")
@@ -372,6 +382,7 @@ export function DuoStage({
         if (!hinge && !prewarm) {
           setWarm(false);
           setOpenReady(false);
+          setOpenAppUp(false);
         }
       },
       (hinge ? HINGE_MS : 300) + FLY_MS,
