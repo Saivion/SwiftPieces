@@ -48,6 +48,7 @@ A separate paid library for building whole apps: 57 production-ready SwiftUI scr
 - [CLI](https://swiftpieces.com/docs/cli)
 - [MCP and agents](https://swiftpieces.com/docs/mcp)
 - [SwiftUI Liquid Glass guide](https://swiftpieces.com/docs/liquid-glass)
+- [SwiftUI sounds](https://swiftpieces.com/docs/sounds)
 - [Registry index (JSON)](https://swiftpieces.com/r/index.json)
 - [Free MCP endpoint](https://swiftpieces.com/api/mcp): search_pieces, get_piece, install_piece, list_categories, get_liquid_glass_guide
 - [Full text for LLMs](https://swiftpieces.com/llms-full.txt): every piece's notes and parameters, and every guide
