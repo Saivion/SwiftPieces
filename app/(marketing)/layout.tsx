@@ -6,6 +6,7 @@ import { freshCount } from "@/lib/registry";
 import { BlocksAnnouncement } from "@/components/announce/blocks-announcement";
 import { proBlocks } from "@/lib/blocks";
 import { promo } from "@/lib/promo";
+import { AdventCorner } from "@/components/advent/advent-corner";
 
 /** The three blocks the announcement fans out, left to right, the middle one in front. */
 const ANNOUNCED = ["chat-thread", "search-tab-bar", "sign-in"];
@@ -24,6 +25,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
       <Footer />
+      <AdventCorner />
       <BlocksAnnouncement
         count={proBlocks.length}
         blocks={ANNOUNCED.flatMap((id) => proBlocks.filter((b) => b.id === id)).map((b) => ({ id: b.id, title: b.title, still: `/pro-blocks/${b.id}.webp` }))}

@@ -48,6 +48,7 @@ const CLOSED_ASPECT = 0.69;
 const HINGE_MS = 750;
 const FLY_MS = 620;
 
+
 /**
  * The simulator is a whole phone: Home, the switcher, Safari, the App Store. On our page it may only
  * run the advent, so its frames get no popups, no top navigation, no forms and no camera, microphone
@@ -74,7 +75,7 @@ function geometry() {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const sm = vw >= 640;
-  const restH = sm ? 300 : 210;
+  const restH = sm ? 300 : 180;
   const restW = restH * CLOSED_ASPECT;
   const margin = sm ? 32 : 16;
   const stageW = Math.min(1180, (vh - 180) * 1.6, vw - 32);
@@ -149,6 +150,8 @@ export function DuoStage({ site }: { site: "free" | "pro" }) {
   const awayTimer = useRef<number | undefined>(undefined);
   /** Each calendar view (cover, inner) the interactive simulator runs, and whether it is on screen. */
   const views = useRef(new Map<MessageEventSource, boolean>());
+  /** Came from the corner phone on another page (`?open=1`): open once the phone is on screen. */
+  const autoOpen = useRef(false);
 
   useEffect(() => {
     const shellUrl = new URL(SHELL, window.location.href);
@@ -168,6 +171,18 @@ export function DuoStage({ site }: { site: "free" | "pro" }) {
     if (process.env.NODE_ENV === "development") {
       const d = new URLSearchParams(window.location.search).get("day");
       if (d && /^\d{1,2}$/.test(d)) setArg(d);
+    }
+    // `?open=1`: arriving from the corner phone on another page, so open as soon as the phone is up.
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("open") === "1") {
+      autoOpen.current = true;
+      params.delete("open");
+      const q = params.toString();
+      window.history.replaceState(
+        window.history.state,
+        "",
+        `${window.location.pathname}${q ? `?${q}` : ""}${window.location.hash}`,
+      );
     }
     const resize = () => setGeo(geometry());
     const on = (e: MessageEvent) => {
@@ -287,6 +302,13 @@ export function DuoStage({ site }: { site: "free" | "pro" }) {
     }
   }, [phase, hinge, pose, later]);
 
+  useEffect(() => {
+    if (!autoOpen.current || !ready || !appUp || phase !== "closed") return;
+    autoOpen.current = false;
+    const t = window.setTimeout(open, reduce.current ? 0 : 350);
+    return () => window.clearTimeout(t);
+  }, [ready, appUp, phase, open]);
+
   // Without the hinge: reveal the open frame once the phone has landed and that frame has drawn.
   useEffect(() => {
     if (hinge || phase !== "flying") return;
@@ -399,7 +421,7 @@ export function DuoStage({ site }: { site: "free" | "pro" }) {
               {/* The floating phone's shadow on the page, breathing with the float. */}
               <div
                 aria-hidden
-                className="pointer-events-none fixed z-[60] rounded-[50%]"
+                className="pointer-events-none fixed z-50 rounded-[50%]"
                 style={{
                   ...geo.shadow,
                   background:
@@ -477,8 +499,10 @@ export function DuoStage({ site }: { site: "free" | "pro" }) {
 
               {/* The phone: one simulator that waits folded in the corner, flies to the middle and unfolds. */}
               <div
-                className="pointer-events-none fixed z-[61]"
+                className="pointer-events-none fixed"
                 style={{
+                  // Folded in the corner it sits under the site's pop-ups (z-60); open, it is the pop-up.
+                  zIndex: active ? 61 : 50,
                   ...geo.frame,
                   transform: centred ? geo.open : geo.rest,
                   animation: float,
@@ -499,7 +523,11 @@ export function DuoStage({ site }: { site: "free" | "pro" }) {
                   }
                   title="The SwiftPieces advent, running in the iPhone Duo simulator"
                   className="absolute inset-0 size-full border-0"
-                  style={{ pointerEvents: unfolded && hinge ? "auto" : "none" }}
+                  style={{
+                    pointerEvents: unfolded && hinge ? "auto" : "none",
+                    // The shell is a light page: a dark page around a frame of another scheme paints it opaque white.
+                    colorScheme: "light",
+                  }}
                   tabIndex={unfolded && hinge ? 0 : -1}
                   sandbox={SANDBOX}
                   allow={ALLOW}
@@ -530,6 +558,7 @@ export function DuoStage({ site }: { site: "free" | "pro" }) {
                     title="The SwiftPieces advent, open"
                     className="absolute inset-0 size-full border-0"
                     tabIndex={revealed ? 0 : -1}
+                    style={{ colorScheme: "light" }}
                     sandbox={SANDBOX}
                     allow={ALLOW}
                     referrerPolicy="no-referrer"
@@ -559,7 +588,7 @@ export function DuoStage({ site }: { site: "free" | "pro" }) {
                 onFocus={() => setWarm(true)}
                 aria-label="Open the SwiftPieces advent calendar"
                 tabIndex={active ? -1 : 0}
-                className="fixed z-[62] cursor-pointer rounded-[30px] outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
+                className="fixed z-[51] cursor-pointer rounded-[30px] outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
                 style={{
                   ...geo.launcher,
                   transform: "rotate(6deg)",
