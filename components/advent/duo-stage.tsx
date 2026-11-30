@@ -66,7 +66,8 @@ const src = (shell: string, deg: number, yaw: number, arg?: string) =>
 
 /** The slow float: a few pixels up and back, with the shadow below tightening as the phone rises. */
 const FLOAT_CSS = `@keyframes duo-float{0%,100%{translate:0 0}50%{translate:0 -9px}}
-@keyframes duo-shadow{0%,100%{transform:scale(1)}50%{transform:scale(.82)}}`;
+@keyframes duo-shadow{0%,100%{transform:scale(1)}50%{transform:scale(.82)}}
+@keyframes duo-wait{50%{opacity:.15}}`;
 
 type Phase = "closed" | "flying" | "open" | "closing" | "returning";
 
@@ -210,6 +211,12 @@ export function DuoStage({
   awakeRef.current = awake;
   /** Tapped: both frames are waking behind the still, and the phone flies once they have caught up. */
   const [waking, setWaking] = useState(false);
+  /**
+   * Asked to open before everything it needs is up: the folded phone, and without the hinge the open
+   * frame too. Nothing moves until all of it is, so an open always runs end to end (fly, unfold, screen);
+   * meanwhile the phone shows it is loading. Gives up quietly if the simulator never comes up.
+   */
+  const [pending, setPending] = useState(false);
   /** The float's phase from the wall clock, so the live phone and the corner's still bob in step. */
   const [floatDelay] = useState(() => `-${Date.now() % 6500}ms`);
   /**
@@ -384,6 +391,12 @@ export function DuoStage({
    */
   const open = useCallback(() => {
     if (phase !== "closed" || waking) return;
+    if (!(ready && appUp && (hinge || (openReady && openAppUp)))) {
+      setWarm(true);
+      autoOpen.current = true;
+      setPending(true);
+      return;
+    }
     const asleep = !awakeRef.current;
     // Without the hinge the open frame sleeps once booted, and wakes here too.
     if (!asleep && (hinge || !openAppUp)) return fly();
@@ -394,7 +407,7 @@ export function DuoStage({
       if (asleep) onAwake?.(true);
       fly();
     });
-  }, [phase, waking, hinge, openAppUp, fly, onAwake]);
+  }, [phase, waking, ready, appUp, hinge, openReady, openAppUp, fly, onAwake]);
 
   // Back in the corner: the still takes over again and the live phone goes back to sleep.
   useEffect(() => {
@@ -412,11 +425,29 @@ export function DuoStage({
   }, [openSignal]);
 
   useEffect(() => {
-    if (!autoOpen.current || !ready || !appUp || phase !== "closed") return;
+    if (!autoOpen.current || phase !== "closed") return;
+    if (!(ready && appUp && (hinge || (openReady && openAppUp)))) {
+      setWarm(true);
+      setPending(true);
+      return;
+    }
     autoOpen.current = false;
-    const t = window.setTimeout(open, reduce.current ? 0 : 350);
+    const t = window.setTimeout(() => {
+      setPending(false);
+      open();
+    }, reduce.current ? 0 : 350);
     return () => window.clearTimeout(t);
-  }, [ready, appUp, phase, open, openSignal]);
+  }, [ready, appUp, hinge, openReady, openAppUp, phase, open, openSignal]);
+
+  // A pending open that never gets everything up is dropped, rather than opening half a phone.
+  useEffect(() => {
+    if (!pending) return;
+    const t = window.setTimeout(() => {
+      autoOpen.current = false;
+      setPending(false);
+    }, 20_000);
+    return () => window.clearTimeout(t);
+  }, [pending]);
 
   useEffect(() => {
     if (ready && appUp) onUp?.();
@@ -552,7 +583,7 @@ export function DuoStage({
           onFocus={() => setWarm(true)}
           className="inline-flex h-11 items-center rounded-[18px] bg-foreground px-5 text-[14.5px] font-semibold text-background"
         >
-          Open the calendar
+          {pending ? "Loading the calendar…" : "Open the calendar"}
         </button>
         <span>
           {today
@@ -758,7 +789,14 @@ export function DuoStage({
                   animation: float,
                   pointerEvents: active ? "none" : "auto",
                 } as CSSProperties}
-              />
+              >
+                {pending ? (
+                  <span
+                    aria-hidden
+                    className="absolute inset-0 rounded-[30px] bg-background/40 [animation:duo-wait_1.2s_ease-in-out_infinite]"
+                  />
+                ) : null}
+              </button>
             </>,
             document.body,
           )
