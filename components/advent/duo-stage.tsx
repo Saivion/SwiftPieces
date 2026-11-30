@@ -578,9 +578,11 @@ export function DuoStage({
                     clipPath: revealed
                       ? "inset(0% 0% 0% 0% round 28px)"
                       : "inset(0% 32% 0% 32% round 28px)",
-                    // Not 0 while it waits: Chrome stops drawing a cross-origin frame it treats as hidden, so the
-                    // phone would only boot its 3D scene once revealed and the first open would skip the unfold.
-                    opacity: revealed ? 1 : 0.001,
+                    // Nearly 0, not 0, until its calendar is up: Chrome stops drawing a cross-origin frame it treats
+                    // as hidden, so the phone would only boot its 3D scene once revealed and the first open would skip
+                    // the unfold. Once booted it goes to 0, so a second full-size 3D scene isn't drawn the whole time
+                    // the page is open; it picks up again at once when revealed.
+                    opacity: revealed ? 1 : openAppUp ? 0 : 0.001,
                     pointerEvents: revealed ? "auto" : "none",
                     transition:
                       motion ??
