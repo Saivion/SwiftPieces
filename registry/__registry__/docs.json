@@ -896,6 +896,104 @@
     }
   },
   {
+    "url": "/docs/sounds",
+    "title": "SwiftUI sounds",
+    "description": "SwiftPieces liquid glass pieces play their own sounds: short Detent clicks built into each Swift file, beside the haptics. No audio files, on by default, easy to turn off.",
+    "structuredData": {
+      "contents": [
+        {
+          "content": "SwiftPieces pieces can be heard. The liquid glass pieces click, tick and open with short sounds built into the Swift file itself. There are no audio files to add, nothing to license and no package to install: copy the piece in and its sounds come with it."
+        },
+        {
+          "heading": "the-voice",
+          "content": "Every sound is in one voice, **Detent**: short, dry clicks like a watch crown. Each one is rendered from code the first time it plays, so nothing is sampled. A sound always plays beside a haptic the piece already fires, so sound never adds a moment of its own. When a value steps, the click's pitch follows the value, so scrubbing rises and falls with it."
+        },
+        {
+          "heading": "pieces-with-sound",
+          "content": "Liquid Switch"
+        },
+        {
+          "heading": "pieces-with-sound",
+          "content": "Glass Segments"
+        },
+        {
+          "heading": "pieces-with-sound",
+          "content": "Glass Action Menu"
+        },
+        {
+          "heading": "pieces-with-sound",
+          "content": "Glass Quick Add"
+        },
+        {
+          "heading": "pieces-with-sound",
+          "content": "Glass Mode Bar"
+        },
+        {
+          "heading": "pieces-with-sound",
+          "content": "Date Pill"
+        },
+        {
+          "heading": "pieces-with-sound",
+          "content": "Guests Pill"
+        },
+        {
+          "heading": "pieces-with-sound",
+          "content": "Reminder Pill"
+        },
+        {
+          "heading": "polite-by-default",
+          "content": "Sounds are on by default and stay out of the way:"
+        },
+        {
+          "heading": "polite-by-default",
+          "content": "They follow the ringer switch: silent mode means silent pieces."
+        },
+        {
+          "heading": "polite-by-default",
+          "content": "They mix under whatever else is playing, so music keeps going."
+        },
+        {
+          "heading": "polite-by-default",
+          "content": "They never change an audio session your app has already set up. An app that never chose an audio category gets the ambient one."
+        },
+        {
+          "heading": "turning-sounds-off",
+          "content": "One piece: set `sounds` to `false` on its style."
+        },
+        {
+          "heading": "turning-sounds-off",
+          "content": "Every piece at once: store `true` for `SwiftPiecesSoundsOff` in `UserDefaults`. Binding a settings toggle to it lets people choose."
+        },
+        {
+          "heading": "two-pieces-one-app",
+          "content": "Each piece carries its own private copy of the sound code, so pieces still stand alone and two of them in one app never collide."
+        }
+      ],
+      "headings": [
+        {
+          "id": "the-voice",
+          "content": "The voice"
+        },
+        {
+          "id": "pieces-with-sound",
+          "content": "Pieces with sound"
+        },
+        {
+          "id": "polite-by-default",
+          "content": "Polite by default"
+        },
+        {
+          "id": "turning-sounds-off",
+          "content": "Turning sounds off"
+        },
+        {
+          "id": "two-pieces-one-app",
+          "content": "Two pieces, one app"
+        }
+      ]
+    }
+  },
+  {
     "url": "/docs/components/flows",
     "title": "Flows",
     "description": "Whole journeys through SwiftPieces Pro's app templates, screen by screen: first run and sign in, the core of each app, then settings.",
