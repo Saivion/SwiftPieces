@@ -170,6 +170,13 @@ export function DuoStage({
   const [away, setAway] = useState(false);
   /** Bumped to reload the interactive simulator straight into the calendar. */
   const [gen, setGen] = useState(0);
+  /**
+   * Bumped when the advent app's release changes under an open page (a deploy while the tab was away).
+   * The simulator keeps one install per origin for every tab and frame, so the first frame to boot the new
+   * release ends the sessions still running the old one, which then show the shell's "updating" sheet.
+   * Coming back to the tab, a changed release reloads both frames instead.
+   */
+  const [rel, setRel] = useState(0);
   const phaseRef = useRef<Phase>("closed");
   phaseRef.current = phase;
   const hingeRef = useRef(false);
@@ -391,6 +398,33 @@ export function DuoStage({
     if (ready && appUp) onUp?.();
   }, [ready, appUp, onUp]);
 
+  // Coming back to the tab: if the app's release changed meanwhile, reload both simulators on it.
+  useEffect(() => {
+    if (!shell) return;
+    let booted: string | undefined;
+    const current = () =>
+      fetch(`${APP_ORIGIN}/release.json`, { cache: "no-store" })
+        .then((r) => (r.ok ? (r.json() as Promise<{ build?: { hash?: string } }>) : null))
+        .then((j) => j?.build?.hash)
+        .catch(() => undefined);
+    void current().then((h) => (booted = h));
+    const back = () => {
+      if (document.visibilityState !== "visible") return;
+      void current().then((h) => {
+        if (!h || !booted || h === booted || phaseRef.current !== "closed") return;
+        booted = h;
+        setReady(false);
+        setAppUp(false);
+        setOpenReady(false);
+        setOpenAppUp(false);
+        setDrawn(!inline);
+        setRel((n) => n + 1);
+      });
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, [shell, inline]);
+
   useEffect(() => {
     if (drawn || !ready || !appUp) return;
     const t = window.setTimeout(() => setDrawn(true), 2500);
@@ -609,7 +643,7 @@ export function DuoStage({
                 }}
               >
                 <iframe
-                  key={hinge ? gen : 0}
+                  key={`${hinge ? gen : 0}-${rel}`}
                   ref={frame}
                   // A reload while open (see `bounce`) boots the phone already open and facing us.
                   src={
@@ -652,7 +686,7 @@ export function DuoStage({
                   }}
                 >
                   <iframe
-                    key={gen}
+                    key={`${gen}-${rel}`}
                     ref={openFrame}
                     src={src(shell, 180, 0, arg)}
                     title="The SwiftPieces advent, open"
