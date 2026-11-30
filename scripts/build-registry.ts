@@ -693,7 +693,7 @@ function writeLlms(items: RegistryItem[], blocks: BlockItem[]) {
   const lines = [
     "# SwiftPieces",
     "",
-    `> SwiftPieces (swiftpieces.com) is a free library of ${items.length} SwiftUI components for iOS in ${catCount} categories: animated, gesture-driven interactions such as a swipeable card stack, Liquid Glass (iOS 26) menus, a floating tab bar, interactive charts, form inputs and AI chat surfaces. Each piece is one self-contained Swift file (plus a .metal file where a shader is involved) on Apple frameworks only, from iOS 17. Install by copy-paste, \`npx swiftpieces add <Name>\`, or the SwiftPieces MCP server.`,
+    `> SwiftPieces (swiftpieces.com) is a free library of ${items.length} SwiftUI components for iOS in ${catCount} categories: animated, gesture-driven interactions such as a swipeable card stack, Liquid Glass (iOS 26) menus, a floating tab bar, interactive charts, form inputs and AI chat surfaces. Each piece is one self-contained Swift file (plus a .metal file where a shader is involved) on Apple frameworks only, from iOS 17. Install by copy-paste, \`npx swiftpieces add <Name>\`, or the SwiftPieces MCP server. It works like shadcn/ui for SwiftUI: you copy the code into your app instead of adding a Swift package, and then it is yours to edit.`,
     "",
     "Key facts:",
     "",
@@ -711,6 +711,14 @@ function writeLlms(items: RegistryItem[], blocks: BlockItem[]) {
     "## Common questions",
     "",
     ...homeFaqs(items.length, proCatalog).flatMap((f) => [`### ${f.q}`, "", f.a, ""]),
+    // How-to questions people ask assistants, answered with the piece or guide that does it.
+    "## How do I build...",
+    "",
+    `- A swipeable card stack (Tinder-style) in SwiftUI: [Swipe Deck](${SITE_URL}/docs/components/cards/swipe-deck), \`npx swiftpieces add SwipeDeck\`. Walkthrough: ${SITE_URL}/docs/guides/swiftui-cards#a-swipeable-card-stack`,
+    `- A floating tab bar in SwiftUI: [Floating Dock](${SITE_URL}/docs/components/navigation/floating-dock), \`npx swiftpieces add FloatingDock\`.`,
+    `- Liquid Glass with an iOS 17 fallback: gate \`.glassEffect\` with \`#available(iOS 26, *)\` and fall back to Material. Pattern: ${SITE_URL}/docs/liquid-glass#the-fallback-pattern`,
+    `- An animated button with haptics: a ButtonStyle with a spring press plus \`sensoryFeedback\`. Guide: ${SITE_URL}/docs/guides/swiftui-buttons#haptics-on-press`,
+    "",
     "## Docs",
     "",
     `- [Introduction](${SITE_URL}/docs/introduction)`,

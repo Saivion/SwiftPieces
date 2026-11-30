@@ -7,6 +7,20 @@ import type { ChangelogEntry } from "@/components/changelog/changelog-grid";
  */
 export const changelog: ChangelogEntry[] = [
   {
+    slug: "advent-calendar",
+    date: "Nov 30, 2026",
+    title: "The SwiftPieces Advent Calendar",
+    summary: "Twenty-five doors from December 1 to 25, one opening every day at midnight Pacific, across the free library and Pro.",
+    points: [
+      "A new door opens each day from December 1 to 25 at midnight Pacific (08:00 UTC). Behind each one is something new: free pieces here, and more from SwiftPieces Pro on the other site.",
+      "Every door is a real, year-round app piece with no holiday theming, so it fits any app in any month. Once a door opens it stays in the library for good.",
+      "The Advent page at /advent shows today's door with a countdown to the next one, and a December grid where every open door shows its icon and the locked ones keep their surprise.",
+      "The home page has a folded iPhone Duo in its corner. Tap it and it flies in and unfolds into the calendar app, where you can open each door and go straight to what's inside.",
+    ],
+    visual: "gift",
+    tint: "red",
+  },
+  {
     slug: "pieces-you-can-hear",
     date: "Nov 30, 2026",
     title: "Pieces you can hear",
