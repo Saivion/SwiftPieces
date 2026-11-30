@@ -66,7 +66,8 @@ const src = (shell: string, deg: number, yaw: number, arg?: string) =>
 
 /** The slow float: a few pixels up and back, with the shadow below tightening as the phone rises. */
 const FLOAT_CSS = `@keyframes duo-float{0%,100%{translate:0 0}50%{translate:0 -9px}}
-@keyframes duo-shadow{0%,100%{transform:scale(1)}50%{transform:scale(.82)}}`;
+@keyframes duo-shadow{0%,100%{transform:scale(1)}50%{transform:scale(.82)}}
+@keyframes duo-wait{50%{opacity:.15}}`;
 
 type Phase = "closed" | "flying" | "open" | "closing" | "returning";
 
@@ -110,6 +111,23 @@ function geometry() {
   };
 }
 type Geo = ReturnType<typeof geometry>;
+
+/**
+ * Calls `done` once the page draws smoothly again (a few quick frames in a row), at the latest after
+ * `maxMs`. A stall in between, such as the GPU catching up on a 3D frame that just woke, restarts the count.
+ */
+function whenSmooth(done: () => void, minMs = 120, maxMs = 1500) {
+  const t0 = performance.now();
+  let last = t0;
+  let quick = 0;
+  const step = (now: number) => {
+    quick = now - last < 40 ? quick + 1 : 0;
+    last = now;
+    if ((now - t0 >= minMs && quick >= 4) || now - t0 >= maxMs) done();
+    else requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 
 /**
  * The advent itself: the calendar app running in the real iPhone Duo simulator. The phone waits closed
@@ -191,6 +209,14 @@ export function DuoStage({
   const [awake, setAwake] = useState(!inline);
   const awakeRef = useRef(!inline);
   awakeRef.current = awake;
+  /** Tapped: both frames are waking behind the still, and the phone flies once they have caught up. */
+  const [waking, setWaking] = useState(false);
+  /**
+   * Asked to open before everything it needs is up: the folded phone, and without the hinge the open
+   * frame too. Nothing moves until all of it is, so an open always runs end to end (fly, unfold, screen);
+   * meanwhile the phone shows it is loading. Gives up quietly if the simulator never comes up.
+   */
+  const [pending, setPending] = useState(false);
   /** The float's phase from the wall clock, so the live phone and the corner's still bob in step. */
   const [floatDelay] = useState(() => `-${Date.now() % 6500}ms`);
   /**
@@ -345,6 +371,7 @@ export function DuoStage({
     // The corner target hides while open; don't leave a focus ring on it.
     (document.activeElement as HTMLElement | null)?.blur();
     setWarm(true);
+    setWaking(false);
     setPhase("flying");
     if (hinge) {
       // Straighten on the way in, then swing it open once it has landed.
@@ -357,42 +384,70 @@ export function DuoStage({
     }
   }, [phase, hinge, pose, later]);
 
-  /** Wake the sleeping corner phone over its still, give it two frames to draw, then fly. */
+  /**
+   * Wake the sleeping corner phone (and the open frame) behind its still, and fly once the page draws
+   * smoothly again. Waking a 3D frame floods the GPU for up to a second while it rebuilds; flown through
+   * that, the phone froze mid-air and the open screen snapped in. The still covers the wait.
+   */
   const open = useCallback(() => {
-    if (phase !== "closed") return;
-    if (awakeRef.current) return fly();
+    if (phase !== "closed" || waking) return;
+    if (!(ready && appUp && (hinge || (openReady && openAppUp)))) {
+      setWarm(true);
+      autoOpen.current = true;
+      setPending(true);
+      return;
+    }
+    const asleep = !awakeRef.current;
+    // Without the hinge the open frame sleeps once booted, and wakes here too.
+    if (!asleep && (hinge || !openAppUp)) return fly();
     awakeRef.current = true;
     setAwake(true);
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() =>
-        window.setTimeout(() => {
-          onAwake?.(true);
-          fly();
-        }, 120),
-      ),
-    );
-  }, [phase, fly, onAwake]);
+    setWaking(true);
+    whenSmooth(() => {
+      if (asleep) onAwake?.(true);
+      fly();
+    });
+  }, [phase, waking, ready, appUp, hinge, openReady, openAppUp, fly, onAwake]);
 
   // Back in the corner: the still takes over again and the live phone goes back to sleep.
   useEffect(() => {
-    if (!inline || phase !== "closed" || !awake) return;
+    // Not while it is waking for a tap (see `open`).
+    if (!inline || phase !== "closed" || !awake || waking) return;
     const t = window.setTimeout(() => {
       onAwake?.(false);
       requestAnimationFrame(() => requestAnimationFrame(() => setAwake(false)));
     }, 200);
     return () => window.clearTimeout(t);
-  }, [inline, phase, awake, onAwake]);
+  }, [inline, phase, awake, waking, onAwake]);
 
   useEffect(() => {
     if (openSignal > 0) autoOpen.current = true;
   }, [openSignal]);
 
   useEffect(() => {
-    if (!autoOpen.current || !ready || !appUp || phase !== "closed") return;
+    if (!autoOpen.current || phase !== "closed") return;
+    if (!(ready && appUp && (hinge || (openReady && openAppUp)))) {
+      setWarm(true);
+      setPending(true);
+      return;
+    }
     autoOpen.current = false;
-    const t = window.setTimeout(open, reduce.current ? 0 : 350);
+    const t = window.setTimeout(() => {
+      setPending(false);
+      open();
+    }, reduce.current ? 0 : 350);
     return () => window.clearTimeout(t);
-  }, [ready, appUp, phase, open, openSignal]);
+  }, [ready, appUp, hinge, openReady, openAppUp, phase, open, openSignal]);
+
+  // A pending open that never gets everything up is dropped, rather than opening half a phone.
+  useEffect(() => {
+    if (!pending) return;
+    const t = window.setTimeout(() => {
+      autoOpen.current = false;
+      setPending(false);
+    }, 20_000);
+    return () => window.clearTimeout(t);
+  }, [pending]);
 
   useEffect(() => {
     if (ready && appUp) onUp?.();
@@ -528,7 +583,7 @@ export function DuoStage({
           onFocus={() => setWarm(true)}
           className="inline-flex h-11 items-center rounded-[18px] bg-foreground px-5 text-[14.5px] font-semibold text-background"
         >
-          Open the calendar
+          {pending ? "Loading the calendar…" : "Open the calendar"}
         </button>
         <span>
           {today
@@ -636,8 +691,9 @@ export function DuoStage({
                     // Nearly 0, not 0, until its calendar is up: Chrome stops drawing a cross-origin frame it treats
                     // as hidden, so the phone would only boot its 3D scene once revealed and the first open would skip
                     // the unfold. Once booted it goes to 0, so a second full-size 3D scene isn't drawn the whole time
-                    // the page is open; it picks up again at once when revealed.
-                    opacity: revealed ? 1 : openAppUp ? 0 : 0.001,
+                    // the page is open. It wakes (back to 0.001) on the tap, with the corner phone and before either moves
+                    // (see `open`); woken later, its rebuild froze the flight and the open screen snapped in.
+                    opacity: revealed ? 1 : openAppUp && phase === "closed" && !waking ? 0 : 0.001,
                     pointerEvents: revealed ? "auto" : "none",
                     transition:
                       motion ??
@@ -733,7 +789,14 @@ export function DuoStage({
                   animation: float,
                   pointerEvents: active ? "none" : "auto",
                 } as CSSProperties}
-              />
+              >
+                {pending ? (
+                  <span
+                    aria-hidden
+                    className="absolute inset-0 rounded-[30px] bg-background/40 [animation:duo-wait_1.2s_ease-in-out_infinite]"
+                  />
+                ) : null}
+              </button>
             </>,
             document.body,
           )
