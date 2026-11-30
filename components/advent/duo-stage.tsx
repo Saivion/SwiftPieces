@@ -558,7 +558,7 @@ export function DuoStage({
                   transition: motion ?? "opacity .4s",
                 }}
               />
-              {/* Backdrop, close button and the line under the open Duo. */}
+              {/* Backdrop and close button. */}
               <div
                 aria-hidden={!active}
                 className="fixed inset-0 z-[60]"
@@ -583,47 +583,6 @@ export function DuoStage({
                 >
                   Close
                 </button>
-                <div
-                  className="absolute flex min-h-11 flex-wrap items-center justify-between gap-3 text-[14.5px]"
-                  aria-live="polite"
-                  style={{
-                    left: geo.phone.left,
-                    width: geo.phone.width,
-                    top: geo.phone.bottom + 14,
-                    opacity: unfolded ? 1 : 0,
-                    transition: motion ?? "opacity .4s .1s",
-                  }}
-                >
-                  {door ? (
-                    <>
-                      <span>
-                        <span className="text-muted">
-                          Day {door.day} · {kindLabel[door.kind]} ·{" "}
-                        </span>
-                        <span className="font-semibold">{door.title}</span>
-                        <span className="text-muted"> {door.line}</span>
-                      </span>
-                      {href ? (
-                        <Link
-                          href={href}
-                          className="inline-flex h-10 items-center rounded-[17px] bg-foreground px-4 font-semibold text-background"
-                        >
-                          Open {door.title}
-                        </Link>
-                      ) : null}
-                    </>
-                  ) : inline ? (
-                    <Link href="/advent" className="group mx-auto inline-flex h-10 items-center gap-1.5 font-semibold">
-                      <span>
-                        Check out the{" "}
-                        <span className="underline decoration-accent decoration-2 underline-offset-4 transition-colors group-hover:text-accent">
-                          SwiftPieces Advent Calendar
-                        </span>
-                      </span>
-                      <span aria-hidden className="text-accent transition-transform group-hover:translate-x-0.5">→</span>
-                    </Link>
-                  ) : null}
-                </div>
               </div>
 
               {/* The phone: one simulator that waits folded in the corner, flies to the middle and unfolds. */}
@@ -699,6 +658,51 @@ export function DuoStage({
                   />
                 </div>
               ) : null}
+
+              {/* The line under the open Duo: above the phone, whose frame reaches past its edges and would
+                  otherwise sit over these links. */}
+              <div
+                className="fixed z-[62] flex min-h-11 flex-wrap items-center justify-between gap-3 text-[14.5px]"
+                aria-live="polite"
+                style={{
+                  left: geo.phone.left,
+                  width: geo.phone.width,
+                  top: geo.phone.bottom + 14,
+                  opacity: unfolded ? 1 : 0,
+                  pointerEvents: unfolded ? "auto" : "none",
+                  transition: motion ?? "opacity .4s .1s",
+                }}
+              >
+                {door ? (
+                  <>
+                    <span>
+                      <span className="text-muted">
+                        Day {door.day} · {kindLabel[door.kind]} ·{" "}
+                      </span>
+                      <span className="font-semibold">{door.title}</span>
+                      <span className="text-muted"> {door.line}</span>
+                    </span>
+                    {href ? (
+                      <Link
+                        href={href}
+                        className="inline-flex h-10 items-center rounded-[17px] bg-foreground px-4 font-semibold text-background"
+                      >
+                        Open {door.title}
+                      </Link>
+                    ) : null}
+                  </>
+                ) : inline ? (
+                  <Link href="/advent" className="group mx-auto inline-flex h-10 items-center gap-1.5 font-semibold">
+                    <span>
+                      Check out the{" "}
+                      <span className="underline decoration-accent decoration-2 underline-offset-4 transition-colors group-hover:text-accent">
+                        SwiftPieces Advent Calendar
+                      </span>
+                    </span>
+                    <span aria-hidden className="text-accent transition-transform group-hover:translate-x-0.5">→</span>
+                  </Link>
+                ) : null}
+              </div>
 
               {/* While the calendar is off screen: a cover over the phone until it is back. */}
               <div
