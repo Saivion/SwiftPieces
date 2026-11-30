@@ -1,0 +1,8 @@
+## Notes
+
+- `StepTray(step:button:action:content:)` shows one step of a short flow in a single tray: an amount, a review, a done state. You own `step`. Change it from the button's action, or from anywhere else, and the tray moves to that step.
+- The tray takes on each step's natural height on a spring. The step that is leaving blurs out quickly, and the new step blurs in just after, so you never see two at once.
+- The red button stays at the bottom, where the thumb is. Its label is the `button` you pass, and it changes letter by letter: letters the old and new labels share hold still, and the rest blur across.
+- Place the tray at the bottom of its space, for example `.frame(maxHeight: .infinity, alignment: .bottom)`, so it grows and shrinks upward.
+- Each step change plays a light haptic tick.
+- Under Reduce Motion the tray resizes without a spring, and the steps cross-fade.

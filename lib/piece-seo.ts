@@ -110,6 +110,21 @@ export const searchPhrase: Record<string, string> = {
   ReminderPill: "Remind Me Later Picker",
   SlideToPay: "Slide to Pay Button",
   SplitStepper: "Split the Bill Stepper",
+  FlipCountdown: "Flip Clock Countdown Timer",
+  StepTray: "Multi-Step Bottom Sheet",
+  SplitButton: "Pause Resume Finish Button",
+  PullToSearch: "Pull Down to Search List",
+  SortReflow: "Animated List Sorting for SwiftUI",
+  UndoPill: "Undo Delete Button for Lists",
+  FilterReflow: "Animated Search Filter for Lists",
+  PinToTop: "Pin to Top for SwiftUI Lists",
+  DoneSinks: "Checklist Rows that Sink When Done",
+  InlineAdd: "Inline Add Row for SwiftUI Lists",
+  SectionFold: "Collapsible List Sections for SwiftUI",
+  Regroup: "Animated List Grouping for SwiftUI",
+  MentionField: "@Mention Text Field",
+  RescheduleDrag: "Drag to Reschedule Calendar Events",
+  FaceIDButton: "Face ID Sign In Button",
 };
 
 /** Lowercases a phrase for use mid-sentence, keeping proper nouns and acronyms as written. */

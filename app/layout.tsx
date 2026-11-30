@@ -8,6 +8,7 @@ import { RootProvider } from "fumadocs-ui/provider/next";
 import { site } from "@/lib/site";
 import { fontPreloads } from "@/lib/fonts.generated";
 import { PromoBoot } from "@/components/announce/promo-boot";
+import { AdventBoot } from "@/components/advent/advent-boot";
 import { promo } from "@/lib/promo";
 
 // Manrope (google/fonts, OFL) is self-hosted from public/fonts, cut down by
@@ -53,6 +54,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             blocking script never gets created on the client (where React warns and it wouldn't run),
             as it did when a visitor came to the site's pages from the docs. */}
         {promo && <PromoBoot id={promo.id} endsAt={promo.endsAt} />}
+        {/* Advent doors: pieces that open later stay hidden until their day (lib/advent.ts). */}
+        <AdventBoot />
         {/* The first screen's endless loops hold still until the visitor first interacts (components/motion-gate.tsx). */}
         <MotionGate />
         <RootProvider

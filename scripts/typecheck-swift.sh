@@ -21,7 +21,7 @@ fail=0
 echo "Swift type-check against iOS ${SDK_VERSION} simulator SDK"
 # The foundation files are checked as one: liquid sections build on motion sections (a press, a pop), and in a piece
 # they always arrive together in one file. Everything in them is private, so separately neither could see the other.
-cat registry/foundation/PieceMotion.swift registry/foundation/PieceLiquid.swift > /tmp/swiftpieces-foundation.swift
+cat registry/foundation/PieceMotion.swift registry/foundation/PieceLiquid.swift registry/foundation/PieceSound.swift > /tmp/swiftpieces-foundation.swift
 while IFS= read -r file; do
   for mode in default main-actor; do
     flags=()

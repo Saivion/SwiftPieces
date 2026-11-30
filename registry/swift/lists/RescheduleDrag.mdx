@@ -1,0 +1,8 @@
+## Notes
+
+- `RescheduleDrag(events:hours:)` lays out a day as an hour grid, with your events placed by their start and end. Wrap it in a `ScrollView` for a full day.
+- Press and hold an event for a moment and it lifts off the grid, turning red with a soft shadow, and a dashed ghost stays where it was.
+- Drag up or down and it snaps to `snapMinutes` (15 by default). The new time shows on the event as it goes, and a selection haptic ticks on every step.
+- Let go and it lands with a settle and a success haptic. The new `start` and `end` are written into your binding, keeping the event's length, and `onMove` gets the moved event for saving.
+- Events can't be dragged past the grid's first or last hour. Set `movable: false` for events people can't move; they still show, without the lift.
+- VoiceOver users swipe up or down on an event to move it one snap step at a time. Under Reduce Motion the event lifts without growing and lands without overshoot.

@@ -495,6 +495,9 @@ html:not([data-motion]) .pro-shimmer { animation-play-state: paused; }
    ≤11px unchanged, 12–13.5px −0.5, 14–16px −1, 17–20px ×0.92, 21–39px ×0.9, ≥40px ×0.88.
    Component previews (the iOS mock screens) are left alone: they size themselves to their stage. */
 @theme {
+  /* Wider than 2xl, for the components grid that runs edge to edge (ShowcaseGrid `bleed`). */
+  --breakpoint-3xl: 112.5rem;
+  --breakpoint-4xl: 137.5rem;
   --text-xs: 0.71875rem;   /* 11.5px (was 12) */
   --text-sm: 0.8125rem;    /* 13px   (was 14) */
   --text-base: 0.9375rem;  /* 15px   (was 16) */
@@ -1071,3 +1074,8 @@ html.light .aura { --aura-o: 0.34; }
 .rounded-full.h-\[56px\]:not(.w-\[56px\]):not(.size-\[56px\]):not(.aspect-square):not(:where(.stage-dark, [class*="aspect-[9/19.5]"]) *) { border-radius: calc(56px * var(--pill-k)); }
 /* Inline code chips take the fluid corner too, sized from their own line (≈1.75em tall). */
 :not(pre) > code { border-radius: calc(1.75em * var(--pill-k)); }
+
+/* The landing's sound section (components/landing/sound-section.tsx): three bars dance beside the piece being heard. */
+.sound-bar { height: 4px; animation: sound-bar 600ms ease-in-out infinite alternate; }
+@keyframes sound-bar { to { height: 12px; } }
+@media (prefers-reduced-motion: reduce) { .sound-bar { animation: none; height: 8px; } }

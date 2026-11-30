@@ -16,6 +16,7 @@ import { proCatalog, proGames } from "@/lib/pro-catalog";
 import proCards from "@/lib/pro-cards.json";
 import { pro } from "@/lib/site";
 import { cn } from "@/lib/cn";
+import { SoundSection, type SoundPiece } from "@/components/landing/sound-section";
 
 /*
  * The landing page as tiles, the same unit as Pro's screens bento: a tray one step off the ground
@@ -220,6 +221,31 @@ export function Ways() {
   );
 }
 
+/* ---------- Pieces you can hear ---------- */
+
+/** The liquid glass pieces with sound built in, in the order they take turns being heard. */
+const SOUND = ["GlassActionMenu", "LiquidSwitch", "GlassSegments", "DatePill", "GlassQuickAdd", "GuestsPill", "GlassModeBar", "ReminderPill"];
+
+/** "Pieces you can hear": the sound section, with a big Liquid Switch as its mute button. */
+export function SoundTile() {
+  const pieces: SoundPiece[] = SOUND.flatMap((name) => {
+    const item = getRegistryItem(name);
+    if (!item) return [];
+    const still = (t: string) => `/previews/${item.category}/${item.slug}/${item.slug}-${t}.webp`;
+    return [{ name: item.name, title: item.title, href: piecePath(item), still: { light: still("light"), dark: still("dark") } }];
+  });
+  return (
+    <Container className={gap}>
+      <section aria-labelledby="sound">
+        <Head id="sound" title="Pieces you can hear." rest="Liquid glass pieces click, tick and open with sound built into the Swift file. No audio files to add." />
+        <Reveal>
+          <SoundSection pieces={pieces} />
+        </Reveal>
+      </section>
+    </Container>
+  );
+}
+
 /* ---------- Library bento ---------- */
 
 type BentoPiece = { name: string; text: string; facts?: string[] };
@@ -369,7 +395,7 @@ export function MoreTiles() {
         <Head id="more" title="When you need more." rest="Pro and Games are one-off purchases on pro.swiftpieces.com." />
         <Reveal className="grid gap-3 lg:grid-cols-[1.45fr_1fr]">
           {template ? (
-            <TileCard href={`${pro.templates}/${template.id}`} panelClass="h-[340px] sm:h-[420px]" panel={<TemplateStill id={template.id} alt={`${template.title}, a SwiftPieces Pro app template`} />}>
+            <TileCard href={pro.pricing} panelClass="h-[340px] sm:h-[420px]" panel={<TemplateStill id={template.id} alt={`${template.title}, a SwiftPieces Pro app template`} />}>
               <Caption
                 meta={<><ProBadge size="sm" /> SwiftPieces Pro · {template.title} template</>}
                 title="Building an app?"
@@ -379,7 +405,7 @@ export function MoreTiles() {
             </TileCard>
           ) : null}
           {game ? (
-            <TileCard href={`${pro.games}/${game.id}`} panelClass="h-[340px] sm:h-[420px]" panel={<Phones srcs={[{ src: `/pro-games/${game.id}.webp`, alt: `${game.title}, a SwiftPieces game` }]} />}>
+            <TileCard href={pro.games} panelClass="h-[340px] sm:h-[420px]" panel={<Phones srcs={[{ src: `/pro-games/${game.id}.webp`, alt: `${game.title}, a SwiftPieces game` }]} />}>
               <Caption
                 meta={<><ProBadge tone="games" label="Games" size="sm" /> SwiftPieces Games · {game.title}</>}
                 title="Building a game?"

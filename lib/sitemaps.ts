@@ -31,7 +31,7 @@ const shipped = (date?: string) => (date ? contentDate(date)?.toISOString().slic
 
 const docsUrls = (docs as { url: string }[]).map((d) => d.url);
 const isPatternDoc = (url: string) => url === "/docs/patterns" || url.startsWith("/docs/patterns/");
-const isGuide = (url: string) => url.startsWith("/docs/guides") || url === "/docs/liquid-glass";
+const isGuide = (url: string) => url.startsWith("/docs/guides") || url === "/docs/liquid-glass" || url === "/docs/sounds";
 const isComponentDoc = (url: string) => url.startsWith("/docs/components");
 
 /** Each component page lists its own preview still: the image that page is the home of. */

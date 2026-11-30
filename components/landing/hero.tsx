@@ -31,12 +31,12 @@ function Actions({ className }: { className?: string }) {
 /** The top of the page: the claim set small on the left, then one tile whose panel holds a wall of whole pieces. */
 export function Hero() {
   return (
-    <section className="overflow-x-clip">
-      {/* The silk ribbon of colourful hairlines, as on Pro, running behind the claim above the wall. */}
+    <section className="relative overflow-x-clip">
       <div className="relative pt-14 pb-24 sm:pt-20 sm:pb-28">
-        {/* Faded out at its foot so the threads melt into the page beside the wall instead of stopping at an edge. */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -top-[calc(var(--nav-h)+var(--promo-h))] [mask-image:linear-gradient(to_bottom,#000_70%,transparent)]">
-          <div className="absolute inset-x-0 bottom-0 top-[calc(var(--nav-h)+var(--promo-h))]"><HeroLines /></div>
+        {/* The ribbon of hairlines, the same dense silk as Pro's hero, running behind the claim above the wall.
+            It fades out at its own foot (drawn into the canvas), so it never stops at an edge. */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -top-[calc(var(--nav-h)+var(--promo-h))]">
+          <div className="absolute inset-x-0 bottom-0 top-[calc(var(--nav-h)+var(--promo-h))]"><HeroLines className="absolute inset-x-0 top-0 h-[calc(100%+160px)] w-full" /></div>
         </div>
         <Container className="relative z-10">
           <Reveal priority><Announcement /></Reveal>

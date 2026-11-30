@@ -1,0 +1,8 @@
+## Notes
+
+- `PullToSearch(text:content:)` wraps a list's rows in a scroll view with a search field hidden above them. Pull the list down and a drop of liquid glass forms at its top edge. The drop swells and stretches with the pull, and a light haptic ticks when it passes `threshold` (72 points by default).
+- Let go past the line and the drop becomes the search field, with the keyboard up. The rows move down to make room for it.
+- Filter your rows with `text`. Cancel clears it, puts the keyboard away and drains the field back into the edge.
+- Pass `isSearching` to open or close search from your own code, such as a toolbar magnifier or a keyboard shortcut.
+- VoiceOver users get a Search action on the list, because a pull is hard to discover without sight.
+- Under Reduce Motion the drop grows without stretching, and the field opens on a short ease.

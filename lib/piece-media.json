@@ -95,6 +95,14 @@
   "width": 1200,
   "height": 900
  },
+ "DoneSinks": {
+  "light": "/previews/lists/done-sinks/done-sinks-light.webp",
+  "dark": "/previews/lists/done-sinks/done-sinks-dark.webp",
+  "thumb": "/previews/lists/done-sinks/done-sinks-thumb.webp",
+  "og": "/previews/lists/done-sinks/done-sinks-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "DragSelectGrid": {
   "light": "/previews/lists/drag-select-grid/drag-select-grid-light.webp",
   "dark": "/previews/lists/drag-select-grid/drag-select-grid-dark.webp",
@@ -135,6 +143,14 @@
   "width": 1200,
   "height": 900
  },
+ "FaceIDButton": {
+  "light": "/previews/controls/face-id-button/face-id-button-light.webp",
+  "dark": "/previews/controls/face-id-button/face-id-button-dark.webp",
+  "thumb": "/previews/controls/face-id-button/face-id-button-thumb.webp",
+  "og": "/previews/controls/face-id-button/face-id-button-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "FanStack": {
   "light": "/previews/controls/fan-stack/fan-stack-light.webp",
   "dark": "/previews/controls/fan-stack/fan-stack-dark.webp",
@@ -151,11 +167,27 @@
   "width": 1200,
   "height": 900
  },
+ "FilterReflow": {
+  "light": "/previews/lists/filter-reflow/filter-reflow-light.webp",
+  "dark": "/previews/lists/filter-reflow/filter-reflow-dark.webp",
+  "thumb": "/previews/lists/filter-reflow/filter-reflow-thumb.webp",
+  "og": "/previews/lists/filter-reflow/filter-reflow-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "FlipCard": {
   "light": "/previews/cards/flip-card/flip-card-light.webp",
   "dark": "/previews/cards/flip-card/flip-card-dark.webp",
   "thumb": "/previews/cards/flip-card/flip-card-thumb.webp",
   "og": "/previews/cards/flip-card/flip-card-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
+ "FlipCountdown": {
+  "light": "/previews/text/flip-countdown/flip-countdown-light.webp",
+  "dark": "/previews/text/flip-countdown/flip-countdown-dark.webp",
+  "thumb": "/previews/text/flip-countdown/flip-countdown-thumb.webp",
+  "og": "/previews/text/flip-countdown/flip-countdown-og.jpg",
   "width": 1200,
   "height": 900
  },
@@ -255,6 +287,14 @@
   "width": 1200,
   "height": 900
  },
+ "InlineAdd": {
+  "light": "/previews/lists/inline-add/inline-add-light.webp",
+  "dark": "/previews/lists/inline-add/inline-add-dark.webp",
+  "thumb": "/previews/lists/inline-add/inline-add-thumb.webp",
+  "og": "/previews/lists/inline-add/inline-add-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "InterestChips": {
   "light": "/previews/inputs/interest-chips/interest-chips-light.webp",
   "dark": "/previews/inputs/interest-chips/interest-chips-dark.webp",
@@ -316,6 +356,14 @@
   "dark": "/previews/text/match-highlight/match-highlight-dark.webp",
   "thumb": "/previews/text/match-highlight/match-highlight-thumb.webp",
   "og": "/previews/text/match-highlight/match-highlight-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
+ "MentionField": {
+  "light": "/previews/inputs/mention-field/mention-field-light.webp",
+  "dark": "/previews/inputs/mention-field/mention-field-dark.webp",
+  "thumb": "/previews/inputs/mention-field/mention-field-thumb.webp",
+  "og": "/previews/inputs/mention-field/mention-field-og.jpg",
   "width": 1200,
   "height": 900
  },
@@ -415,11 +463,27 @@
   "width": 1200,
   "height": 900
  },
+ "PinToTop": {
+  "light": "/previews/lists/pin-to-top/pin-to-top-light.webp",
+  "dark": "/previews/lists/pin-to-top/pin-to-top-dark.webp",
+  "thumb": "/previews/lists/pin-to-top/pin-to-top-thumb.webp",
+  "og": "/previews/lists/pin-to-top/pin-to-top-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "PromptChips": {
   "light": "/previews/ai/prompt-chips/prompt-chips-light.webp",
   "dark": "/previews/ai/prompt-chips/prompt-chips-dark.webp",
   "thumb": "/previews/ai/prompt-chips/prompt-chips-thumb.webp",
   "og": "/previews/ai/prompt-chips/prompt-chips-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
+ "PullToSearch": {
+  "light": "/previews/lists/pull-to-search/pull-to-search-light.webp",
+  "dark": "/previews/lists/pull-to-search/pull-to-search-dark.webp",
+  "thumb": "/previews/lists/pull-to-search/pull-to-search-thumb.webp",
+  "og": "/previews/lists/pull-to-search/pull-to-search-og.jpg",
   "width": 1200,
   "height": 900
  },
@@ -471,6 +535,14 @@
   "width": 1200,
   "height": 900
  },
+ "Regroup": {
+  "light": "/previews/lists/regroup/regroup-light.webp",
+  "dark": "/previews/lists/regroup/regroup-dark.webp",
+  "thumb": "/previews/lists/regroup/regroup-thumb.webp",
+  "og": "/previews/lists/regroup/regroup-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "RelativeTime": {
   "light": "/previews/text/relative-time/relative-time-light.webp",
   "dark": "/previews/text/relative-time/relative-time-dark.webp",
@@ -492,6 +564,14 @@
   "dark": "/previews/lists/reorder-list/reorder-list-dark.webp",
   "thumb": "/previews/lists/reorder-list/reorder-list-thumb.webp",
   "og": "/previews/lists/reorder-list/reorder-list-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
+ "RescheduleDrag": {
+  "light": "/previews/lists/reschedule-drag/reschedule-drag-light.webp",
+  "dark": "/previews/lists/reschedule-drag/reschedule-drag-dark.webp",
+  "thumb": "/previews/lists/reschedule-drag/reschedule-drag-thumb.webp",
+  "og": "/previews/lists/reschedule-drag/reschedule-drag-og.jpg",
   "width": 1200,
   "height": 900
  },
@@ -524,6 +604,14 @@
   "dark": "/previews/inputs/scrub-stepper/scrub-stepper-dark.webp",
   "thumb": "/previews/inputs/scrub-stepper/scrub-stepper-thumb.webp",
   "og": "/previews/inputs/scrub-stepper/scrub-stepper-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
+ "SectionFold": {
+  "light": "/previews/lists/section-fold/section-fold-light.webp",
+  "dark": "/previews/lists/section-fold/section-fold-dark.webp",
+  "thumb": "/previews/lists/section-fold/section-fold-thumb.webp",
+  "og": "/previews/lists/section-fold/section-fold-og.jpg",
   "width": 1200,
   "height": 900
  },
@@ -599,11 +687,27 @@
   "width": 1200,
   "height": 900
  },
+ "SortReflow": {
+  "light": "/previews/lists/sort-reflow/sort-reflow-light.webp",
+  "dark": "/previews/lists/sort-reflow/sort-reflow-dark.webp",
+  "thumb": "/previews/lists/sort-reflow/sort-reflow-thumb.webp",
+  "og": "/previews/lists/sort-reflow/sort-reflow-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
  "SourceStack": {
   "light": "/previews/ai/source-stack/source-stack-light.webp",
   "dark": "/previews/ai/source-stack/source-stack-dark.webp",
   "thumb": "/previews/ai/source-stack/source-stack-thumb.webp",
   "og": "/previews/ai/source-stack/source-stack-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
+ "SplitButton": {
+  "light": "/previews/controls/split-button/split-button-light.webp",
+  "dark": "/previews/controls/split-button/split-button-dark.webp",
+  "thumb": "/previews/controls/split-button/split-button-thumb.webp",
+  "og": "/previews/controls/split-button/split-button-og.jpg",
   "width": 1200,
   "height": 900
  },
@@ -644,6 +748,14 @@
   "dark": "/previews/navigation/step-trail/step-trail-dark.webp",
   "thumb": "/previews/navigation/step-trail/step-trail-thumb.webp",
   "og": "/previews/navigation/step-trail/step-trail-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
+ "StepTray": {
+  "light": "/previews/sheets/step-tray/step-tray-light.webp",
+  "dark": "/previews/sheets/step-tray/step-tray-dark.webp",
+  "thumb": "/previews/sheets/step-tray/step-tray-thumb.webp",
+  "og": "/previews/sheets/step-tray/step-tray-og.jpg",
   "width": 1200,
   "height": 900
  },
@@ -788,6 +900,14 @@
   "dark": "/previews/text/translate-toggle/translate-toggle-dark.webp",
   "thumb": "/previews/text/translate-toggle/translate-toggle-thumb.webp",
   "og": "/previews/text/translate-toggle/translate-toggle-og.jpg",
+  "width": 1200,
+  "height": 900
+ },
+ "UndoPill": {
+  "light": "/previews/lists/undo-pill/undo-pill-light.webp",
+  "dark": "/previews/lists/undo-pill/undo-pill-dark.webp",
+  "thumb": "/previews/lists/undo-pill/undo-pill-thumb.webp",
+  "og": "/previews/lists/undo-pill/undo-pill-og.jpg",
   "width": 1200,
   "height": 900
  },
