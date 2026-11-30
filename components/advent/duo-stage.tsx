@@ -125,6 +125,7 @@ export function DuoStage({
   prewarm = false,
   openSignal = 0,
   onUp,
+  onAwake,
 }: {
   site: "free" | "pro";
   /** Only the phone, no "Open the calendar" row: the home page's corner phone, opened in place. */
@@ -137,6 +138,12 @@ export function DuoStage({
   openSignal?: number;
   /** The live phone is on screen in the corner. */
   onUp?: () => void;
+  /**
+   * The corner phone only: the live phone is showing (true) or asleep behind the corner's still (false).
+   * Folded in the corner it is a full-size 3D scene scaled down, so it sleeps there (opacity 0, which
+   * Chrome stops drawing) and the still stands in for it until a tap.
+   */
+  onAwake?: (awake: boolean) => void;
 }) {
   const [mounted, setMounted] = useState(false);
   const [geo, setGeo] = useState<Geo | null>(null);
@@ -173,6 +180,12 @@ export function DuoStage({
   const views = useRef(new Map<MessageEventSource, boolean>());
   /** Came from the corner phone on another page (`?open=1`): open once the phone is on screen. */
   const autoOpen = useRef(startOpen);
+  /** Showing, not asleep behind the corner's still (see `onAwake`). Only the corner phone ever sleeps. */
+  const [awake, setAwake] = useState(!inline);
+  const awakeRef = useRef(!inline);
+  awakeRef.current = awake;
+  /** The float's phase from the wall clock, so the live phone and the corner's still bob in step. */
+  const [floatDelay] = useState(() => `-${Date.now() % 6500}ms`);
 
   useEffect(() => {
     const shellUrl = new URL(SHELL, window.location.href);
@@ -314,7 +327,7 @@ export function DuoStage({
     [shell],
   );
 
-  const open = useCallback(() => {
+  const fly = useCallback(() => {
     if (phase !== "closed") return;
     // The corner target hides while open; don't leave a focus ring on it.
     (document.activeElement as HTMLElement | null)?.blur();
@@ -330,6 +343,32 @@ export function DuoStage({
       );
     }
   }, [phase, hinge, pose, later]);
+
+  /** Wake the sleeping corner phone over its still, give it two frames to draw, then fly. */
+  const open = useCallback(() => {
+    if (phase !== "closed") return;
+    if (awakeRef.current) return fly();
+    awakeRef.current = true;
+    setAwake(true);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() =>
+        window.setTimeout(() => {
+          onAwake?.(true);
+          fly();
+        }, 60),
+      ),
+    );
+  }, [phase, fly, onAwake]);
+
+  // Back in the corner: the still takes over again and the live phone goes back to sleep.
+  useEffect(() => {
+    if (!inline || phase !== "closed" || !awake) return;
+    const t = window.setTimeout(() => {
+      onAwake?.(false);
+      requestAnimationFrame(() => requestAnimationFrame(() => setAwake(false)));
+    }, 200);
+    return () => window.clearTimeout(t);
+  }, [inline, phase, awake, onAwake]);
 
   useEffect(() => {
     if (openSignal > 0) autoOpen.current = true;
@@ -430,7 +469,7 @@ export function DuoStage({
   const revealed = !hinge && (phase === "open" || phase === "closing");
   // At rest the folded phone drifts up and down, slowly, as if floating; it stops for the flight.
   const floating = phase === "closed" && !reduce.current;
-  const float = floating ? "duo-float 6.5s ease-in-out infinite" : "none";
+  const float = floating ? `duo-float 6.5s ease-in-out ${floatDelay} infinite` : "none";
 
   return (
     <>
@@ -466,9 +505,9 @@ export function DuoStage({
                   ...geo.shadow,
                   background:
                     "radial-gradient(closest-side, rgb(0 0 0 / .22), rgb(0 0 0 / 0))",
-                  opacity: ready && appUp && phase === "closed" ? 1 : 0,
+                  opacity: ready && appUp && awake && phase === "closed" ? 1 : 0,
                   animation: floating
-                    ? "duo-shadow 6.5s ease-in-out infinite"
+                    ? `duo-shadow 6.5s ease-in-out ${floatDelay} infinite`
                     : "none",
                   transition: motion ?? "opacity .4s",
                 }}
@@ -540,10 +579,11 @@ export function DuoStage({
                   ...geo.frame,
                   transform: centred ? geo.open : geo.rest,
                   animation: float,
-                  opacity: ready && appUp && !revealed ? 1 : 0,
+                  opacity: ready && appUp && awake && !revealed ? 1 : 0,
+                  // The corner phone swaps with its still in place, so it wakes and sleeps without a fade.
                   transition:
                     motion ??
-                    `transform ${FLY_MS}ms ${ease}, opacity ${revealed ? ".25s .2s" : ".5s"}`,
+                    `transform ${FLY_MS}ms ${ease}, opacity ${revealed ? ".25s .2s" : inline ? "0s" : ".5s"}`,
                 }}
               >
                 <iframe
