@@ -568,8 +568,11 @@ export function DuoStage({
                     </>
                   ) : inline ? (
                     <Link href="/advent" className="group mx-auto inline-flex h-10 items-center gap-1.5 font-semibold">
-                      <span className="underline decoration-accent decoration-2 underline-offset-4">
-                        Check out the SwiftPieces Advent calendar
+                      <span>
+                        Check out the{" "}
+                        <span className="underline decoration-accent decoration-2 underline-offset-4">
+                          SwiftPieces Advent Calendar
+                        </span>
                       </span>
                       <span aria-hidden className="text-accent transition-transform group-hover:translate-x-0.5">→</span>
                     </Link>
