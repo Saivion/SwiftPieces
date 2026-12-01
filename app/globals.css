@@ -46,7 +46,7 @@
 @property --pm-turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @keyframes pm-turn { to { --pm-turn: 360deg; } }
 .pro-mark {
-  --pm-a: #ffc1d6; --pm-b: #ff8a5c; --pm-c: #f2361c; --pm-d: #4a0a08;
+  --pm-a: #ffc1d6; --pm-b: #ff005c; --pm-c: #f2361c; --pm-d: #4a0a08;
   position: relative; display: inline-block; flex: none; width: 1em; height: 1em;
 }
 /* The ring: the conic sweep through the ring mask. The bar: its own top-to-bottom fall, pink to red to
@@ -65,6 +65,16 @@
   left: 41.875%; width: 16.25%; top: 23.75%; height: 52.5%; border-radius: 999px;
   background: linear-gradient(180deg, var(--pm-a), var(--pm-b) 30%, var(--pm-c) 65%, var(--pm-d));
 }
+/* 2026-12-01 (Saivion): the Pro mark wears the badge's five stops too, light pink, hot pink, red-orange, red, wine,
+   on the ring and the bar. Games and Add-On marks keep their own four-stop sweep above. */
+.pro-mark:not(.games-mark, .addon-mark):not(:is(.games-mark, .addon-mark, .pro-badge) *)::before {
+  background:
+    radial-gradient(55% 55% at 30% 24%, rgb(255 255 255 / 0.45), transparent 70%),
+    conic-gradient(from var(--pm-turn) at 50% 50%, #ffc1d6, #ff005c 14%, #ff4a3a 28%, #f2361c 42%, #4a0a08 62%, #f2361c 78%, #ff4a3a 88%, #ffc1d6);
+}
+.pro-mark:not(.games-mark, .addon-mark):not(:is(.games-mark, .addon-mark, .pro-badge) *)::after {
+  background: linear-gradient(180deg, #ffc1d6, #ff005c 22%, #ff4a3a 44%, #f2361c 66%, #4a0a08);
+}
 .games-mark .pro-mark, .pro-mark.games-mark, .games-badge .pro-mark { --pm-a: #e0d4ff; --pm-b: #9d7bff; --pm-c: #ff005c; --pm-d: #2a0d52; }
 .pro-sticker {
   display: inline-grid; place-items: center; flex: none; aspect-ratio: 1; border-radius: 50%; background: #ffffff;
@@ -73,7 +83,10 @@
 .pro-sticker > .pro-mark { width: 76%; height: 76%; }
 @media (prefers-reduced-motion: reduce) { .pro-mark::before { animation: none; } }
 
-/* The Pro badge (2026-11-24, the die-cut sticker chip, Saivion picked A "Foil sweep"): the Pro mark in
+/* 2026-12-01 (Saivion picked C "light pink leads"): five stops, light pink #ffc1d6, hot pink #ff005c, red-orange
+   #ff4a3a, red, wine, so the badge runs hotter and stays apart from the soft New tint; the Pro mark's second stop is #ff005c
+   to match. Badge and mark only: the Signature grain keeps its own ramp.
+   The Pro badge (2026-11-24, the die-cut sticker chip, Saivion picked A "Foil sweep"): the Pro mark in
    white and the word in white on a foil of the badge's colours, the Signature ramp (pink, orange, red, a
    wine shadow) swept round the chip's centre and turning once every 7 seconds, under a diagonal white sheen.
    2026-11-25 (Saivion picked B "softer core"): the pivot moved from 38% to the centre and the wine core is
@@ -83,12 +96,12 @@
 @property --pb-turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @keyframes pb-turn { to { --pb-turn: 360deg; } }
 .pro-badge {
-  --pb-pink: #ffc1d6; --pb-orange: #ff8a5c; --pb-red: #f2361c; --pb-wine: #4a0a08;
+  --pb-pink: #ffc1d6; --pb-hot: #ff005c; --pb-orange: #ff4a3a; --pb-red: #f2361c; --pb-wine: #4a0a08;
   position: relative; isolation: isolate;
   border: 1px solid rgb(74 10 8 / 0.25);
   color: #ffffff;
   text-shadow: 0 1px 1px rgb(74 10 8 / 0.25);
-  background: conic-gradient(from calc(210deg + var(--pb-turn)) at 50% 50%, var(--pb-pink), var(--pb-orange) 15%, var(--pb-red) 32%, color-mix(in srgb, var(--pb-wine) 70%, var(--pb-red)) 50%, var(--pb-red) 68%, var(--pb-orange) 85%, var(--pb-pink));
+  background: conic-gradient(from calc(210deg + var(--pb-turn)) at 50% 50%, var(--pb-pink), var(--pb-hot) 12%, var(--pb-orange) 24%, var(--pb-red) 36%, color-mix(in srgb, var(--pb-wine) 70%, var(--pb-red)) 50%, var(--pb-red) 64%, var(--pb-orange) 76%, var(--pb-hot) 88%, var(--pb-pink));
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1.5px #ffffff, 0 1px 2px 1.5px rgb(74 10 8 / 0.14), 0 3px 8px rgb(74 10 8 / 0.12);
   animation: pb-turn 7s linear infinite;
 }
