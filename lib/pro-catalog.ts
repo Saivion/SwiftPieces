@@ -142,4 +142,6 @@ export const proPlans = {
    */
   tool: 29,
   suite: 49,
+  /** What the suite costs once every tool on the shelf has landed; today's price rises toward it (Pro `creativeSuite.fullPrice`). */
+  suiteFull: 109,
 } as const;
