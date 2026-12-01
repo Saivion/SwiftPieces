@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { font, ground, signal, shade } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
@@ -54,11 +54,14 @@ function useLoop(script: (wait: (ms: number) => Promise<void>) => Promise<void>)
 // MARK: Step Tray
 
 const TRAY_W = 360, TRAY_BOTTOM = 440;
-const TRAY_H = [252, 330, 254];
+/* Fallback content heights in points, used until the steps are measured. The tray fits the measured step, like
+   the Swift piece, so text that wraps or a page line-height never pushes the rows under the button. */
+const TRAY_CONTENT = [118, 196, 120];
+const TRAY_CHROME = 24 + 18 + 54 + 18; // top inset, gap, button, bottom inset
 
 function Row({ k, v }: { k: string; v: string }) {
   return (
-    <div className="flex justify-between" style={{ paddingBlock: u(8), borderBottom: `1px solid ${ground.line}`, fontSize: u(14.5) }}>
+    <div className="flex justify-between" style={{ paddingBlock: u(8), lineHeight: 1.25, borderBottom: `1px solid ${ground.line}`, fontSize: u(14.5) }}>
       <span style={{ color: ground.muted }}>{k}</span><span>{v}</span>
     </div>
   );
@@ -92,16 +95,26 @@ export function StepTrayPreview() {
       <span style={{ fontSize: u(14), color: ground.muted }}>Maya gets it instantly</span>
     </div>,
   ];
-  const h = TRAY_H[step];
+  const refs = useRef<(HTMLDivElement | null)[]>([]);
+  const [measured, setMeasured] = useState<(number | null)[]>([null, null, null]);
+  useLayoutEffect(() => {
+    const read = () => setMeasured(refs.current.map((el) => (el ? el.offsetHeight : null)));
+    read();
+    const ro = new ResizeObserver(read);
+    refs.current.forEach((el) => el && ro.observe(el));
+    return () => ro.disconnect();
+  }, []);
+  const px = measured[step];
+  const h = px == null ? u(TRAY_CONTENT[step] + TRAY_CHROME) : `calc(${px}px + ${u(TRAY_CHROME)})`;
   return (
-    <Stage>
+    <Stage style={{ lineHeight: 1.25 }}>
       <div className="absolute overflow-hidden" style={{
-        left: `calc(50% - ${u(TRAY_W / 2)})`, width: u(TRAY_W), top: u(TRAY_BOTTOM - h), height: u(h),
+        left: `calc(50% - ${u(TRAY_W / 2)})`, width: u(TRAY_W), top: `calc(${u(TRAY_BOTTOM)} - ${h})`, height: h,
         borderRadius: u(36), background: ground.surface, boxShadow: `0 ${u(10)} ${u(30)} ${shade(0.35)}, 0 0 0 1px ${ground.line}`,
         transition: tr(["top", "height"], "morph"),
       }}>
         {steps.map((node, i) => (
-          <div key={i} className="absolute" style={{
+          <div key={i} ref={(el) => { refs.current[i] = el; }} className="absolute" style={{
             left: u(24), right: u(24), top: u(24),
             opacity: i === step ? 1 : 0, filter: `blur(${i === step ? 0 : 8}px)`, transform: `translateY(${i === step ? 0 : u(8)})`,
             transition: i === step ? "opacity 320ms ease-out 120ms, filter 320ms ease-out 120ms, transform 320ms ease-out 120ms" : "opacity 160ms ease-out, filter 160ms ease-out, transform 160ms ease-out",
