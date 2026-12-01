@@ -65,7 +65,8 @@ export function useStudio() {
       const next = fn(p);
       if (next === p) return p;
       const now = Date.now();
-      if (!key || key !== lastKey.current || now - lastAt.current > 1200) {
+      // One drag on the canvas is one step however long it is held.
+      if (!key || key !== lastKey.current || (now - lastAt.current > 1200 && !key.startsWith("drag:"))) {
         past.current.push(p);
         if (past.current.length > 80) past.current.shift();
       }
