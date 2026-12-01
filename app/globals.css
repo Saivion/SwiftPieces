@@ -1114,6 +1114,8 @@ html.light .aura { --aura-o: 0.34; }
   }
   :root:has(.docs-studio) header nav[aria-label="Primary"] > :first-child { visibility: hidden; width: 0; }
   :root:has(.docs-studio) header nav[aria-label="Primary"] > ul {
+    /* Centred on the window, as on every other page, not on the canvas beside the sidebar. */
+    left: calc(50vw - var(--docs-canvas-l) - 1px);
     top: 11px; height: 46px; padding: 5px; border-radius: 19px; border-color: transparent;
     background: var(--surface-2); box-shadow: var(--docs-raise), 0 0 0 1px var(--line);
   }
