@@ -34,10 +34,10 @@ export function Hero() {
     <section className="relative overflow-x-clip">
       <div className="relative pt-14 pb-24 sm:pt-20 sm:pb-28">
         {/* The ribbon of hairlines, the same dense silk as Pro's hero, running behind the claim above the wall.
-            It fades out at its own foot (drawn into the canvas), so it never stops at an edge. */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -top-[calc(var(--nav-h)+var(--promo-h))]">
-          <div className="absolute inset-x-0 bottom-0 top-[calc(var(--nav-h)+var(--promo-h))]"><HeroLines className="absolute inset-x-0 top-0 h-[calc(100%+160px)] w-full" /></div>
-        </div>
+            It starts at the top of the page, up behind the promo bar and the see-through navbar, so the ribbon
+            leaves through the top of the window instead of stopping at a hard edge under the bar, and it fades
+            out at its own foot (drawn into the canvas). */}
+        <HeroLines className="pointer-events-none absolute inset-x-0 -top-[calc(var(--nav-h)+var(--promo-h))] z-0 h-[calc(100%+var(--nav-h)+var(--promo-h)+160px)] w-full" />
         <Container className="relative z-10">
           <Reveal priority><Announcement /></Reveal>
           <Reveal priority delay={0.1}>
