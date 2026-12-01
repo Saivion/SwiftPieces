@@ -6,6 +6,7 @@ import {
   BACKGROUNDS, CUSTOM_BG, DEFAULT_ACCENT, DEFAULT_POP, DEFAULT_TEXT, FONTS, NO_PLACE, OVERLAYS, newId, FRAMES, FREE_SHOTS, LAYOUTS, LOCALES, PRESETS, RTL, WEIGHTS, copyOf, isSample, localeName,
   type Background, type FontId, type FrameId, type LayoutId, type Overlay, type Place, type Pop, type TextPlace,
 } from "@/lib/screenshots/model";
+import { DuoIcon, type DuoName } from "@/components/icons/duo";
 import { cn } from "@/lib/cn";
 import { Group, Icon, ProTag, Range, Seg, SelectRow, TextArea, field, focus } from "./controls";
 import { BackgroundTab, ElementsTab, TextTab } from "./panel-library";
@@ -87,7 +88,7 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
         >
           <span className="grid h-[72px] w-[46px] flex-none place-items-center overflow-hidden rounded-[9px] bg-surface-2 text-subtle ring-1 ring-[var(--line)]">
             {/* eslint-disable-next-line @next/next/no-img-element -- a local blob */}
-            {img instanceof HTMLImageElement ? <img src={img.src} alt="" className="size-full object-cover object-top" /> : img ? <canvas ref={(c) => { if (!c) return; c.width = 92; c.height = Math.round((92 * img.height) / img.width); c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height); }} className="size-full object-cover object-top" /> : Icon.image}
+            {img instanceof HTMLImageElement ? <img src={img.src} alt="" className="size-full object-cover object-top" /> : img ? <canvas ref={(c) => { if (!c) return; c.width = 92; c.height = Math.round((92 * img.height) / img.width); c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height); }} className="size-full object-cover object-top" /> : <DuoIcon name="image-square" className="size-5" />}
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-[13.5px] font-medium text-foreground">{imageId && !isSample(imageId) ? "Replace screenshot" : "Add your screenshot"}</span>
@@ -232,13 +233,12 @@ export function LanguagesTab({ studio, pro }: { studio: Studio; pro: boolean }) 
   );
 }
 
-const r = { fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
-const RAIL: Array<{ id: Tab; label: string; icon: ReactNode }> = [
-  { id: "shot", label: "Shot", icon: <svg aria-hidden viewBox="0 0 20 20" className="size-[18px]" {...r}><rect x="6" y="2.5" width="8" height="15" rx="2.2" /><path d="M9 5h2" /></svg> },
-  { id: "elements", label: "Pieces", icon: <svg aria-hidden viewBox="0 0 20 20" className="size-[18px]" {...r}><circle cx="7" cy="7" r="3.6" /><path d="M11.5 11.2h5.5v5.5h-5.5z" /><path d="m3.5 17 3.2-5.5L10 17z" /></svg> },
-  { id: "text", label: "Type", icon: <svg aria-hidden viewBox="0 0 20 20" className="size-[18px]" {...r}><path d="M3 16 7.5 4h.5L12.5 16M4.6 12h6.3" /><path d="M17 10.5v5.5M17 13a2 2 0 1 0-2.4 2.6" /></svg> },
-  { id: "background", label: "Background", icon: <svg aria-hidden viewBox="0 0 20 20" className="size-[18px]" {...r}><path d="M10 2.8a7.2 7.2 0 1 0 0 14.4c1.2 0 1.6-.8 1.3-1.7-.4-1 .2-2 1.3-2h1.9a2.7 2.7 0 0 0 2.7-2.8A7.6 7.6 0 0 0 10 2.8Z" /><circle cx="6.5" cy="9" r=".9" fill="currentColor" /><circle cx="9.3" cy="6" r=".9" fill="currentColor" /><circle cx="13" cy="6.8" r=".9" fill="currentColor" /></svg> },
-  { id: "languages", label: "Languages", icon: <svg aria-hidden viewBox="0 0 20 20" className="size-[18px]" {...r}><circle cx="10" cy="10" r="7.2" /><path d="M2.8 10h14.4M10 2.8c2 2 2.8 4.5 2.8 7.2S12 15.2 10 17.2C8 15.2 7.2 12.7 7.2 10S8 4.8 10 2.8Z" /></svg> },
+const RAIL: Array<{ id: Tab; label: string; icon: DuoName }> = [
+  { id: "shot", label: "Shot", icon: "device-mobile" },
+  { id: "elements", label: "Pieces", icon: "shapes" },
+  { id: "text", label: "Type", icon: "text-aa" },
+  { id: "background", label: "Background", icon: "palette" },
+  { id: "languages", label: "Languages", icon: "globe" },
 ];
 
 export function Panel({ studio, pro, tab, onTab, foot }: { studio: Studio; pro: boolean; tab: Tab; onTab: (t: Tab) => void; foot: ReactNode }) {
@@ -250,7 +250,7 @@ export function Panel({ studio, pro, tab, onTab, foot }: { studio: Studio; pro: 
         <nav aria-label="Panel" className="flex flex-none gap-1 px-3 pb-3 max-lg:overflow-x-auto lg:w-[76px] lg:flex-col lg:border-r lg:border-[var(--line)] lg:px-2 lg:pt-1">
           {RAIL.map((t) => (
             <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => onTab(t.id)} className={cn("relative flex flex-none flex-col items-center gap-1.5 rounded-[16px] px-1 py-2.5 text-[11px] leading-none transition-colors max-lg:min-w-[64px]", focus, tab === t.id ? "bg-surface font-medium text-foreground" : "text-muted hover:bg-surface/60 hover:text-foreground")}>
-              <span className={cn("grid size-8 place-items-center rounded-[13px]", tab === t.id ? "bg-surface-2 ring-1 ring-[var(--line)]" : "")}>{t.icon}</span>
+              <span className={cn("grid size-8 place-items-center rounded-[13px]", tab === t.id ? "duo-on bg-surface-2 ring-1 ring-[var(--line)]" : "")}><DuoIcon name={t.icon} className="size-[19px]" /></span>
               {t.label}
               {t.id === "languages" && langs > 1 ? <span className="absolute top-1.5 right-2 text-[10px] text-subtle tabular-nums">{langs}</span> : null}
             </button>
