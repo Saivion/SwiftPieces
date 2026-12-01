@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DoorLock } from "@/components/advent/door-lock";
 import { doorOf } from "@/lib/advent";
+import { doorMetadata } from "@/lib/advent-metadata";
 import { NewBadge } from "@/components/ui/new-badge";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { notFound, redirect } from "next/navigation";
@@ -225,6 +226,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const page = source.getPage(params.slug);
   if (!page) notFound();
   const item = page.data.piece ? getRegistryItem(page.data.piece) : null;
+  const shut = doorMetadata(doorOf(item?.added), page.url);
+  if (shut) return shut;
   // Canonical, share tags and a snippet-length description for every docs and piece page. A piece
   // page is titled with what people search for ("Swipe Deck: SwiftUI Swipeable Card Stack").
   // A pattern is titled as the section it is ("Sign In: SwiftUI Sign In Pattern").

@@ -26,9 +26,11 @@ export function BlocksAnnouncement({ blocks, count }: { blocks: AnnouncedBlock[]
   const [leaving, setLeaving] = useState(false);
   const dialog = useRef<HTMLDivElement>(null);
   const onBlocks = pathname.startsWith("/patterns") || pathname.startsWith("/docs/patterns");
+  // Nor on the advent calendar, where the doors are the page.
+  const quiet = onBlocks || pathname.startsWith("/advent");
 
   useEffect(() => {
-    if (onBlocks) return;
+    if (quiet) return;
     let seen = false;
     try {
       seen = localStorage.getItem(SEEN_KEY) === "1";
@@ -36,7 +38,7 @@ export function BlocksAnnouncement({ blocks, count }: { blocks: AnnouncedBlock[]
     if (seen) return;
     const t = setTimeout(() => setOpen(true), DELAY_MS);
     return () => clearTimeout(t);
-  }, [onBlocks]);
+  }, [quiet]);
 
   const close = () => {
     try {
