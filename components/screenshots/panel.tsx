@@ -3,11 +3,12 @@
 // its languages. Pro's options are all here to try; the export says what they need.
 import { useRef, useState, type ReactNode } from "react";
 import {
-  BACKGROUNDS, CUSTOM_BG, FONTS, FRAMES, FREE_SHOTS, LAYOUTS, LOCALES, PRESETS, RTL, WEIGHTS, copyOf, isSample, localeName,
+  BACKGROUNDS, CUSTOM_BG, DEFAULT_ACCENT, FONTS, FRAMES, FREE_SHOTS, LAYOUTS, LOCALES, PRESETS, RTL, WEIGHTS, copyOf, isSample, localeName,
   type Background, type FontId, type FrameId, type LayoutId,
 } from "@/lib/screenshots/model";
 import { cn } from "@/lib/cn";
 import { Group, Icon, ProTag, Seg, SelectRow, TextArea, field, focus } from "./controls";
+import { TEMPLATES, templateOf } from "@/lib/screenshots/templates";
 import type { Studio } from "./use-studio";
 
 export type Tab = "shot" | "style" | "languages";
@@ -90,10 +91,11 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
 
       <Group label="Words" aside={project.locales.length > 1 ? <span className="text-[12px] text-subtle">{localeName(locale)}</span> : null}>
         <div className="flex flex-col gap-2.5">
+          <TextArea label="Label" rows={1} value={copy.eyebrow ?? ""} dir={rtl} placeholder="Optional: ★ 4.9, Step 1, New" onChange={(v) => studio.setCopy(shot.id, locale, { eyebrow: v.replace(/\n/g, " ") })} />
           <TextArea label="Headline" value={copy.title} dir={rtl} placeholder={locale !== source ? copyOf(project, shot.id, source).title : "What this screen does"} onChange={(v) => studio.setCopy(shot.id, locale, { title: v })} />
           <TextArea label="Subtitle" value={copy.subtitle} dir={rtl} placeholder="Optional" onChange={(v) => studio.setCopy(shot.id, locale, { subtitle: v })} />
         </div>
-        <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">Press Return for a line break. Long lines shrink to fit, in every language.</p>
+        <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">Press Return for a line break. Put a word between *stars* to highlight it. Long lines shrink to fit, in every language.</p>
       </Group>
 
       <Group label="Layout">
@@ -115,11 +117,18 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
   );
 }
 
-function StyleTab({ studio, pro }: { studio: Studio; pro: boolean }) {
+function StyleTab({ studio, pro, onTemplates }: { studio: Studio; pro: boolean; onTemplates: () => void }) {
   const { style } = studio.project;
+  const template = templateOf(studio.project);
   const preset = PRESETS.find((p) => Object.entries(p.style).every(([k, v]) => style[k as keyof typeof style] === v));
   return (
     <>
+      <Group label="Template" aside={<span className="text-[12px] text-subtle">{template?.name ?? "Your own"}</span>}>
+        <button type="button" onClick={onTemplates} aria-pressed={studio.view === "templates"} className={cn("flex h-11 w-full items-center justify-between rounded-[15px] pr-3.5 pl-3.5 text-[13.5px] font-medium text-foreground", field, focus)}>
+          {studio.view === "templates" ? "Back to the canvas" : "Browse templates"}
+          <span className="text-[12px] font-normal text-subtle">{TEMPLATES.length} App Store layouts</span>
+        </button>
+      </Group>
       <Group label="Looks" aside={<span className="text-[12px] text-subtle">{preset?.name ?? "Your own"}</span>}>
         <div className="grid grid-cols-4 gap-1.5">
           {PRESETS.map((p) => {
@@ -151,6 +160,13 @@ function StyleTab({ studio, pro }: { studio: Studio; pro: boolean }) {
           <SelectRow label="Font" value={style.font} options={FONTS.map((f) => [f.id, f.pro && !pro ? `${f.name} · Pro` : f.name] as const)} onChange={(v) => studio.setStyle({ font: v as FontId })} />
           <SelectRow label="Weight" value={String(style.weight)} options={WEIGHTS.map((w) => [String(w), { 500: "Medium", 600: "Semibold", 700: "Bold", 800: "Heavy" }[w]] as const)} onChange={(v) => studio.setStyle({ weight: Number(v) as (typeof WEIGHTS)[number] })} />
           <SelectRow label="Align" value={style.align} options={[["center", "Centred"], ["left", "Leading"]]} onChange={(v) => studio.setStyle({ align: v as "center" | "left" })} />
+          <div className="flex gap-1.5">
+            <SelectRow className="flex-1" label="Highlight" value={style.emphasis ?? "color"} options={[["color", "Colour the word"], ["marker", "Marker behind it"]]} onChange={(v) => studio.setStyle({ emphasis: v as "color" | "marker" })} />
+            <label title="Highlight colour" className={cn("relative grid size-9 flex-none cursor-pointer place-items-center rounded-[15px] focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent", field)}>
+              <span className="size-4 rounded-full ring-1 ring-[var(--line-strong)] ring-inset" style={{ background: style.accent ?? DEFAULT_ACCENT }} />
+              <input type="color" aria-label="Highlight colour" value={style.accent ?? DEFAULT_ACCENT} onChange={(e) => studio.setStyle({ accent: e.target.value }, "accent")} className="absolute inset-0 size-full cursor-pointer opacity-0" />
+            </label>
+          </div>
           <SelectRow label="Words" value={style.ink} options={[["auto", "Follow the background"], ["dark", "Dark"], ["light", "Light"]]} onChange={(v) => studio.setStyle({ ink: v as "auto" | "light" | "dark" })} />
         </div>
       </Group>
@@ -216,14 +232,14 @@ function LanguagesTab({ studio, pro }: { studio: Studio; pro: boolean }) {
   );
 }
 
-export function Panel({ studio, pro, tab, onTab, foot }: { studio: Studio; pro: boolean; tab: Tab; onTab: (t: Tab) => void; foot: ReactNode }) {
+export function Panel({ studio, pro, tab, onTab, onTemplates, foot }: { studio: Studio; pro: boolean; tab: Tab; onTab: (t: Tab) => void; onTemplates: () => void; foot: ReactNode }) {
   return (
     <div className="flex min-h-0 flex-col lg:h-full lg:overflow-hidden">
       <div className="flex-none px-4 pb-3">
         <Seg fill label="Panel" value={tab} onChange={onTab} options={[{ id: "shot", label: "Shot" }, { id: "style", label: "Style" }, { id: "languages", label: <>Languages{studio.project.locales.length > 1 ? <span className="text-[11.5px] text-subtle">{studio.project.locales.length}</span> : null}</> }]} />
       </div>
       <div className="min-h-0 flex-1 px-4 pb-5 lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-width:thin]">
-        {tab === "shot" ? <ShotTab studio={studio} pro={pro} /> : tab === "style" ? <StyleTab studio={studio} pro={pro} /> : <LanguagesTab studio={studio} pro={pro} />}
+        {tab === "shot" ? <ShotTab studio={studio} pro={pro} /> : tab === "style" ? <StyleTab studio={studio} pro={pro} onTemplates={onTemplates} /> : <LanguagesTab studio={studio} pro={pro} />}
         {tab === "shot" && studio.project.shots.length > FREE_SHOTS && !pro ? <p className="mt-5 rounded-[15px] bg-surface px-3.5 py-2.5 text-[12.5px] leading-[19px] text-muted">Free sets hold {FREE_SHOTS} screenshots. Sets up to 10 export with Pro.</p> : null}
       </div>
       {foot}

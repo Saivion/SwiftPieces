@@ -146,9 +146,20 @@ export function CreateTools() {
     <section className="pt-8 pb-10 lg:pt-12 lg:pb-12">
       <Container>
         <div className="grid gap-8 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
-          <h1 className={cn(display, "lg:sticky lg:top-[calc(var(--nav-h)+48px)] lg:self-start")}>
-            Make your app look its best. <span className="text-muted">Creative tools for SwiftUI apps, from remixing screens to shipping App Store shots.</span>
-          </h1>
+          <div className="flex flex-col items-start lg:sticky lg:top-[calc(var(--nav-h)+48px)] lg:self-start">
+            <span className="inline-flex h-[34px] items-center gap-2.5 rounded-[14.3px] border border-[var(--line)] bg-surface pr-3.5 pl-3 text-[13px] font-medium text-foreground">
+              <span className="relative flex size-[7px]">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-50" data-motion />
+                <span className="relative inline-flex size-[7px] rounded-full bg-accent shadow-[0_0_0_3px_rgb(255_0_0/0.2)]" />
+              </span>
+              Create
+              <span aria-hidden className="h-3 w-px bg-[var(--line-strong)]" />
+              <span className="text-muted">Tools for SwiftUI apps</span>
+            </span>
+            <h1 className={cn(display, "mt-5")}>
+              Make your app look its best. <span className="text-muted">Creative tools for SwiftUI apps, from remixing screens to shipping App Store shots.</span>
+            </h1>
+          </div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <Tile t={by("screenshots")} big panel={row} className="sm:col-span-2" />
             {["playground", "styles", "icons", "shaders", "springs", "haptics"].map((id) => <Tile key={id} t={by(id)} panel={row} />)}

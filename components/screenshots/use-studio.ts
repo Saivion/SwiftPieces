@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FREE_SHOTS, MAX_SHOTS, copyOf, isSample, newId, sampleProject, type Copy, type DeviceClass, type LayoutId, type Project, type Shot, type Style } from "@/lib/screenshots/model";
 import { deleteImage, getImage, imageKeys, loadProject, putImage, saveProject } from "@/lib/screenshots/store";
 
-export type View = "canvas" | "store";
+export type View = "canvas" | "templates" | "store";
 
 export function useStudio() {
   const [project, setProject] = useState<Project>(() => sampleProject());

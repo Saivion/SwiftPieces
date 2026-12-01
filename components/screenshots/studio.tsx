@@ -16,6 +16,7 @@ import { Icon, IconButton, Seg, focus } from "./controls";
 import { ExportSheet } from "./export-sheet";
 import { Panel, type Tab } from "./panel";
 import { StorePreview } from "./store-preview";
+import { Templates } from "./templates";
 import { useStudio, type View } from "./use-studio";
 
 /** The visitor's plan. In development, `?plan=pro` or `?plan=free` stands in for the Pro site's answer. */
@@ -83,11 +84,11 @@ export default function ScreenshotStudio({ onReady }: { onReady?: () => void }) 
         <header className="absolute inset-x-3 top-3 z-10 flex items-center gap-2">
           <div className="flex h-[46px] min-w-0 items-center gap-1 rounded-[19px] bg-surface-2 py-1.5 pr-2 pl-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_12px_28px_-18px_rgb(0_0_0/0.3)] ring-1 ring-[var(--line)]">
             <Link href="/create" aria-label="Back to Create" title="Back to Create" className={cn("grid size-[34px] flex-none place-items-center rounded-[14.3px] text-muted hover:bg-surface hover:text-foreground", focus)}>{Icon.left}</Link>
-            <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 pr-1 text-[13px] text-muted max-sm:hidden">
+            <nav aria-label="Breadcrumb" className="flex flex-none items-center gap-1.5 pr-1 text-[13px] text-muted max-sm:hidden">
               <Link href="/create" className="hover:text-foreground">Create</Link>
               <span aria-hidden className="text-subtle">/</span>
-              <span className="whitespace-nowrap text-muted max-xl:hidden">Screenshot Studio</span>
-              <span aria-hidden className="text-subtle max-xl:hidden">/</span>
+              <span className="whitespace-nowrap text-muted max-[1640px]:hidden">Screenshot Studio</span>
+              <span aria-hidden className="text-subtle max-[1640px]:hidden">/</span>
             </nav>
             <input
               aria-label="App name"
@@ -99,7 +100,7 @@ export default function ScreenshotStudio({ onReady }: { onReady?: () => void }) 
           </div>
           <div className="mx-auto flex items-center gap-2 max-md:hidden">
             <Seg<DeviceClass> label="Device" value={studio.device} onChange={studio.setDevice} className="h-[46px] rounded-[19px] bg-surface-2 p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_12px_28px_-18px_rgb(0_0_0/0.3)] ring-1 ring-[var(--line)] [&>button]:rounded-[14.3px] [&>button[aria-checked=true]]:bg-surface [&>button[aria-checked=true]]:shadow-none [&>button[aria-checked=true]]:ring-0" options={[{ id: "iphone", label: <>{Icon.phone}iPhone</> }, { id: "ipad", label: <>{Icon.tablet}iPad{!pro ? <ProBadge size="sm" className="!rotate-0 scale-90" /> : null}</> }]} />
-            <Seg<View> label="View" value={studio.view} onChange={studio.setView} className="h-[46px] rounded-[19px] bg-surface-2 p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_12px_28px_-18px_rgb(0_0_0/0.3)] ring-1 ring-[var(--line)] [&>button]:rounded-[14.3px] [&>button[aria-checked=true]]:bg-surface [&>button[aria-checked=true]]:shadow-none [&>button[aria-checked=true]]:ring-0" options={[{ id: "canvas", label: "Canvas" }, { id: "store", label: "In the App Store", title: "See the set as search results and the product page show it" }]} />
+            <Seg<View> label="View" value={studio.view} onChange={studio.setView} className="h-[46px] rounded-[19px] bg-surface-2 p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_12px_28px_-18px_rgb(0_0_0/0.3)] ring-1 ring-[var(--line)] [&>button]:rounded-[14.3px] [&>button[aria-checked=true]]:bg-surface [&>button[aria-checked=true]]:shadow-none [&>button[aria-checked=true]]:ring-0" options={[{ id: "canvas", label: "Canvas" }, { id: "templates", label: "Templates", title: "Start from a layout App Store apps use" }, { id: "store", label: "In the App Store", title: "See the set as search results and the product page show it" }]} />
           </div>
           <div className="ml-auto flex h-[46px] flex-none items-center gap-0.5 rounded-[19px] bg-surface-2 p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_12px_28px_-18px_rgb(0_0_0/0.3)] ring-1 ring-[var(--line)]">
             {studio.project.locales.length > 1 ? (
@@ -119,7 +120,13 @@ export default function ScreenshotStudio({ onReady }: { onReady?: () => void }) 
             </button>
           </div>
         </header>
-        {studio.view === "canvas" ? <Stage studio={studio} onSelect={openShot} /> : <StorePreview studio={studio} />}
+        {studio.view === "canvas" ? (
+          <Stage studio={studio} onSelect={openShot} />
+        ) : studio.view === "templates" ? (
+          <Templates studio={studio} pro={pro} onUsed={(p) => { studio.setView("canvas"); openShot(p.shots[0].id); }} />
+        ) : (
+          <StorePreview studio={studio} />
+        )}
       </div>
 
       <aside aria-label="Screenshot settings" className="flex min-h-0 flex-col bg-surface-2 ring-1 ring-[var(--line)] max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:rounded-t-[22px] lg:order-1 lg:overflow-hidden lg:rounded-[22px]">
@@ -134,6 +141,7 @@ export default function ScreenshotStudio({ onReady }: { onReady?: () => void }) 
             pro={pro}
             tab={tab}
             onTab={setTab}
+            onTemplates={() => studio.setView(studio.view === "templates" ? "canvas" : "templates")}
             foot={
               <div className="flex-none border-t border-[var(--line)] px-4 py-3.5">
                 {pro ? (

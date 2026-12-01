@@ -37,7 +37,7 @@ export function ShotCanvas({ project, index, device, locale, width, imageFor, ma
     const ctx = c.getContext("2d", { alpha: false });
     if (!ctx) return;
     renderShot(ctx, { w, h, device, layout: layoutById(shot.layout).id, style: project.style, background: shot.background, copy, locale, image, mark, seed: project.shots[from].id });
-  }, [width, height, device, shot.layout, shot.background, project.style, copy.title, copy.subtitle, locale, image, mark, from, project.shots, fonts]);
+  }, [width, height, device, shot.layout, shot.background, project.style, copy.title, copy.subtitle, copy.eyebrow, locale, image, mark, from, project.shots, fonts]);
 
   return <canvas ref={ref} className={cn("block", className)} style={{ width, height }} aria-hidden />;
 }

@@ -1,7 +1,7 @@
 // Draws one screenshot onto a 2D canvas at any size. The studio's canvas and the export call the
 // same function, so what you see is what you upload: only the pixel count changes.
 import { grainSpec, paintGrain } from "@/lib/grain";
-import { BACKGROUNDS, CUSTOM_BG, RTL, fontById, type Background, type Copy, type DeviceClass, type FrameId, type LayoutId, type Style } from "./model";
+import { BACKGROUNDS, CUSTOM_BG, DEFAULT_ACCENT, RTL, fontById, isHexBackground, type Background, type Copy, type DeviceClass, type FrameId, type LayoutId, type Style } from "./model";
 
 export type Drawable = HTMLImageElement | HTMLCanvasElement | ImageBitmap;
 
@@ -39,6 +39,11 @@ function luminance(hex: string) {
 export function resolveBackground(style: Style, own?: string): Background {
   const id = own ?? style.background;
   if (id === CUSTOM_BG) return { id: CUSTOM_BG, name: "Custom", kind: "solid", color: style.custom, dark: luminance(style.custom) < 0.4, pro: false };
+  if (isHexBackground(id)) {
+    const stops = id.split(",").map((c) => c.trim()).filter((c) => /^#[0-9a-f]{6}$/i.test(c));
+    if (stops.length > 1) return { id, name: "Template", kind: "linear", stops, dark: stops.reduce((n, c) => n + luminance(c), 0) / stops.length < 0.4, pro: false };
+    if (stops.length === 1) return { id, name: "Template", kind: "solid", color: stops[0], dark: luminance(stops[0]) < 0.4, pro: false };
+  }
   return BACKGROUNDS.find((b) => b.id === id) ?? BACKGROUNDS[0];
 }
 
@@ -87,48 +92,102 @@ function paintBackground(ctx: Ctx, w: number, h: number, bg: Background, seed: s
 
 /* ---------- words ---------- */
 
-type Block = { lines: string[]; size: number; lineHeight: number };
+type Token = { text: string; em: boolean; /** Sits against the token before it: punctuation after a highlighted word. */ glue?: boolean };
+type Block = { lines: Token[][]; joiner: string[]; size: number; lineHeight: number };
+
+/** A paragraph as tokens, with the words between *stars* marked. Languages written without spaces wrap by character. */
+function tokens(para: string): { list: Token[]; joiner: string } {
+  const spaced = /\s/.test(para) || para.replace(/\*/g, "").length < 12;
+  const plain = (text: string) => (spaced ? text.split(/\s+/).filter(Boolean) : [...text]);
+  // An odd star is a star, not a highlight left open to the end of the line.
+  if ((para.match(/\*/g)?.length ?? 0) % 2) return { list: plain(para).map((text) => ({ text, em: false })), joiner: spaced ? " " : "" };
+  const list: Token[] = [];
+  let em = false;
+  let open = false;
+  for (const part of para.split("*")) {
+    plain(part).forEach((text, i) => list.push({ text, em, glue: spaced && i === 0 && open && !/^\s/.test(part) }));
+    if (part) open = !/\s$/.test(part);
+    em = !em;
+  }
+  return { list, joiner: spaced ? " " : "" };
+}
+const textOf = (line: Token[], joiner: string) => line.map((t, i) => (i && !t.glue ? joiner : "") + t.text).join("");
 
 /** Wraps to the width, keeping the writer's own line breaks, and shrinks until it fits `maxLines`. */
 function fit(ctx: Ctx, text: string, family: string, weight: number, size: number, maxWidth: number, maxLines: number, leading: number): Block {
+  const paras = text.split("\n").map(tokens);
+  let joiner: string[] = [];
   const wrap = (s: number) => {
     ctx.font = `${weight} ${s}px ${family}`;
-    const out: string[] = [];
-    for (const para of text.split("\n")) {
-      // Languages written without spaces wrap by character.
-      const words = /\s/.test(para) || para.length < 12 ? para.split(/\s+/).filter(Boolean) : [...para];
-      const joiner = /\s/.test(para) || para.length < 12 ? " " : "";
-      let line = "";
-      for (const word of words) {
-        const next = line ? `${line}${joiner}${word}` : word;
-        if (line && ctx.measureText(next).width > maxWidth) {
+    const out: Token[][] = [];
+    joiner = [];
+    for (const para of paras) {
+      let line: Token[] = [];
+      for (const word of para.list) {
+        if (line.length && ctx.measureText(textOf([...line, word], para.joiner)).width > maxWidth) {
           out.push(line);
-          line = word;
-        } else line = next;
+          joiner.push(para.joiner);
+          line = [word];
+        } else line.push(word);
       }
       out.push(line);
+      joiner.push(para.joiner);
     }
     return out;
   };
   let s = size;
   let lines = wrap(s);
-  const widest = () => Math.max(0, ...lines.map((l) => ctx.measureText(l).width));
+  const widest = () => Math.max(0, ...lines.map((l, i) => ctx.measureText(textOf(l, joiner[i])).width));
   for (let i = 0; i < 14 && (lines.length > maxLines || widest() > maxWidth); i++) {
     s *= 0.94;
     lines = wrap(s);
   }
-  return { lines, size: s, lineHeight: s * leading };
+  return { lines, joiner, size: s, lineHeight: s * leading };
 }
 
-function drawBlock(ctx: Ctx, b: Block, family: string, weight: number, x: number, y: number, align: CanvasTextAlign, color: string, tracking: number) {
+type Emphasis = { color: string; marker: boolean; rtl: boolean };
+
+function drawBlock(ctx: Ctx, b: Block, family: string, weight: number, x: number, y: number, align: CanvasTextAlign, color: string, tracking: number, em?: Emphasis) {
   ctx.font = `${weight} ${b.size}px ${family}`;
-  ctx.fillStyle = color;
-  ctx.textAlign = align;
   ctx.textBaseline = "alphabetic";
   try {
     (ctx as Ctx & { letterSpacing: string }).letterSpacing = `${(tracking * b.size).toFixed(2)}px`;
   } catch {}
-  b.lines.forEach((line, i) => ctx.fillText(line, x, y + b.size * 0.82 + i * b.lineHeight));
+  b.lines.forEach((line, i) => {
+    const base = y + b.size * 0.82 + i * b.lineHeight;
+    const joiner = b.joiner[i];
+    // A line with no highlight (and any right-to-left line) is drawn whole, so shaping stays the browser's.
+    if (!em || em.rtl || !line.some((t) => t.em)) {
+      ctx.fillStyle = color;
+      ctx.textAlign = align;
+      ctx.fillText(textOf(line, joiner), x, base);
+      return;
+    }
+    // Runs of plain and highlighted words, laid left to right from where the whole line would start.
+    const runs: Token[] = [];
+    for (const t of line) {
+      const last = runs[runs.length - 1];
+      const gap = t.glue ? "" : joiner;
+      if (last && last.em === t.em) last.text += gap + t.text;
+      else runs.push({ text: (last ? gap : "") + t.text, em: t.em });
+    }
+    const total = ctx.measureText(textOf(line, joiner)).width;
+    let cx = align === "center" ? x - total / 2 : align === "right" ? x - total : x;
+    ctx.textAlign = "left";
+    for (const run of runs) {
+      const rw = ctx.measureText(run.text).width;
+      if (run.em && em.marker) {
+        const lead = run.text.length - run.text.trimStart().length ? ctx.measureText(" ").width : 0;
+        const pad = b.size * 0.09;
+        ctx.fillStyle = em.color;
+        roundRect(ctx, cx + lead - pad, base - b.size * 0.8, rw - lead + pad * 2, b.size * 1.04, b.size * 0.16);
+        ctx.fill();
+        ctx.fillStyle = luminance(em.color) < 0.4 ? "#ffffff" : "#141414";
+      } else ctx.fillStyle = run.em ? em.color : color;
+      ctx.fillText(run.text, cx, base);
+      cx += rw;
+    }
+  });
   try {
     (ctx as Ctx & { letterSpacing: string }).letterSpacing = "0px";
   } catch {}
@@ -286,7 +345,11 @@ export function renderShot(ctx: Ctx, input: RenderInput) {
   const title = copy.title.trim() ? fit(ctx, copy.title.trim(), family, style.weight, titleSize, textW, statement ? 5 : 3, 1.06) : null;
   const sub = copy.subtitle.trim() ? fit(ctx, copy.subtitle.trim(), family, 500, subSize, textW * (statement ? 0.86 : 0.94), 3, 1.32) : null;
   const gap = 14 * u;
-  const textH = (title ? title.lines.length * title.lineHeight : 0) + (title && sub ? gap : 0) + (sub ? sub.lines.length * sub.lineHeight : 0);
+  const label = copy.eyebrow?.trim() ?? "";
+  const labelH = (statement ? 34 : 29) * u;
+  const labelGap = 17 * u;
+  const em: Emphasis = { color: style.accent ?? DEFAULT_ACCENT, marker: style.emphasis === "marker", rtl };
+  const textH = (label ? labelH + labelGap : 0) + (title ? title.lines.length * title.lineHeight : 0) + (title && sub ? gap : 0) + (sub ? sub.lines.length * sub.lineHeight : 0);
   const drawText = (top: number) => {
     // The words' colour follows what is actually behind them: a gradient or grain can be light at
     // the top and dark at the foot, so the block's own patch of the background decides.
@@ -294,8 +357,23 @@ export function renderShot(ctx: Ctx, input: RenderInput) {
     const ink = onDark ? "#ffffff" : "#141414";
     const soft = onDark ? "rgba(255,255,255,0.78)" : "rgba(20,20,20,0.64)";
     let y = top;
+    if (label) {
+      // The label: a pill in the words' own colour, washed out, on the same edge as the headline.
+      const fs = labelH * 0.46;
+      ctx.font = `600 ${fs}px ${family}`;
+      const pw = Math.min(textW, ctx.measureText(label).width + labelH * 0.9);
+      const px = align === "center" ? tx - pw / 2 : align === "left" ? tx : tx - pw;
+      ctx.fillStyle = onDark ? "rgba(255,255,255,0.16)" : "rgba(20,20,20,0.07)";
+      roundRect(ctx, px, y, pw, labelH, labelH * 0.42);
+      ctx.fill();
+      ctx.fillStyle = ink;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, px + pw / 2, y + labelH / 2 + fs * 0.04, pw - labelH * 0.5);
+      y += labelH + labelGap;
+    }
     if (title) {
-      drawBlock(ctx, title, family, style.weight, tx, y, align, ink, tracking);
+      drawBlock(ctx, title, family, style.weight, tx, y, align, ink, tracking, em);
       y += title.lines.length * title.lineHeight + gap;
     }
     if (sub) drawBlock(ctx, sub, family, 500, tx, y, align, soft, -0.012);

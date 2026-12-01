@@ -97,7 +97,8 @@ export type Shot = {
   background?: string;
 };
 
-export type Copy = { title: string; subtitle: string };
+/** A shot's words. In a headline, a word between *stars* is drawn in the set's highlight. */
+export type Copy = { title: string; subtitle: string; /** A short label in a pill above the headline: a rating, a step, a category. */ eyebrow?: string };
 
 export type Style = {
   background: string;
@@ -111,7 +112,14 @@ export type Style = {
   ink: "auto" | "light" | "dark";
   /** A soft shadow under the device. */
   shadow: boolean;
+  /** The highlight colour for *starred* headline words. Unset: the default. */
+  accent?: string;
+  /** How a highlight is drawn: the word in colour, or a marker stroke behind it. */
+  emphasis?: "color" | "marker";
 };
+export const DEFAULT_ACCENT = "#ff5a36";
+/** A background written out rather than picked: "#rrggbb", or two or three of them for a top-to-bottom gradient ("#a,#b"). */
+export const isHexBackground = (id: string | undefined): id is string => !!id && id.startsWith("#");
 
 export type Project = {
   v: 1;
@@ -186,14 +194,17 @@ export const isSample = (image: string | undefined) => !!image && image.startsWi
 
 /** A shot's words in a locale, falling back to the source language. */
 export function copyOf(p: Project, shotId: string, locale: string): Copy {
-  return p.copy[locale]?.[shotId] ?? p.copy[p.locales[0]]?.[shotId] ?? { title: "", subtitle: "" };
+  const source = p.copy[p.locales[0]]?.[shotId];
+  const own = p.copy[locale]?.[shotId];
+  // A translation without a label of its own shows the source's.
+  return own ? { ...own, eyebrow: own.eyebrow ?? source?.eyebrow } : source ?? { title: "", subtitle: "" };
 }
 
 /** What in a project needs Pro, in the words the export sheet shows. Empty: the project is all Free. */
 export function proUses(p: Project): string[] {
   const out: string[] = [];
   const bgs = new Set([p.style.background, ...p.shots.map((s) => s.background).filter(Boolean)]);
-  if ([...bgs].some((id) => BACKGROUNDS.find((b) => b.id === id)?.pro)) out.push("a Pro background");
+  if ([...bgs].some((id) => !isHexBackground(id) && BACKGROUNDS.find((b) => b.id === id)?.pro)) out.push("a Pro background");
   if (FRAMES.find((f) => f.id === p.style.frame)?.pro) out.push("a Pro frame");
   if (fontById(p.style.font).pro) out.push("a Pro font");
   if (p.shots.some((s) => layoutById(s.layout).pro)) out.push("a Pro layout");
