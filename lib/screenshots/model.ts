@@ -58,7 +58,7 @@ export const BACKGROUNDS: Background[] = [
   { id: "peach", name: "Peach", kind: "mesh", base: "#ffe7dc", blobs: [[0.1, 0.1, 0.7, "#ffc1d6"], [0.95, 0.3, 0.6, "#ffb07a"], [0.4, 1, 0.8, "#ff8a5c"]], dark: false, pro: true },
   { id: "aurora", name: "Aurora", kind: "mesh", base: "#0d1030", blobs: [[0.1, 0.05, 0.7, "#6b33c9"], [1, 0.4, 0.7, "#2f6bff"], [0.3, 1, 0.8, "#12b8a6"]], dark: true, pro: true },
   { id: "iris", name: "Iris", kind: "mesh", base: "#efe9ff", blobs: [[0.05, 0.1, 0.7, "#e0d4ff"], [1, 0.35, 0.6, "#ffc1d6"], [0.5, 1.05, 0.8, "#9d7bff"]], dark: false, pro: true },
-  { id: "signature", name: "Signature", kind: "grain", grain: "brand", swatch: "radial-gradient(90% 90% at 50% 100%, #4a0a08, #f2361c 45%, #ff8a5c 70%, #ffc1d6)", dark: true, pro: true },
+  { id: "signature", name: "Signature", kind: "grain", grain: "brand", swatch: "radial-gradient(90% 90% at 50% 100%, #4a0a08, #f2361c 45%, #ff8a5c 70%, #ff005c)", dark: true, pro: true },
   { id: "dusk", name: "Dusk", kind: "grain", grain: "template", swatch: "linear-gradient(180deg, #ffc2da, #e07ad0 45%, #6b33c9 75%, #170a36)", dark: true, pro: true },
   { id: "tide", name: "Tide", kind: "grain", grain: "flow", swatch: "linear-gradient(180deg, #b9cdff, #4d8dff 50%, #1f3fa8 78%, #070d2b)", dark: true, pro: true },
   { id: "flare", name: "Flare", kind: "grain", grain: "kit", swatch: "linear-gradient(180deg, #ffd9b0, #ff9a4a 50%, #e0561c 78%, #3a1205)", dark: true, pro: true },

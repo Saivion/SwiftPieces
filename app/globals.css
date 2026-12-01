@@ -46,7 +46,7 @@
 @property --pm-turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @keyframes pm-turn { to { --pm-turn: 360deg; } }
 .pro-mark {
-  --pm-a: #ffc1d6; --pm-b: #ff8a5c; --pm-c: #f2361c; --pm-d: #4a0a08;
+  --pm-a: #ff005c; --pm-b: #ff8a5c; --pm-c: #f2361c; --pm-d: #4a0a08;
   position: relative; display: inline-block; flex: none; width: 1em; height: 1em;
 }
 /* The ring: the conic sweep through the ring mask. The bar: its own top-to-bottom fall, pink to red to
@@ -83,7 +83,7 @@
 @property --pb-turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @keyframes pb-turn { to { --pb-turn: 360deg; } }
 .pro-badge {
-  --pb-pink: #ffc1d6; --pb-orange: #ff8a5c; --pb-red: #f2361c; --pb-wine: #4a0a08;
+  --pb-pink: #ff005c; --pb-orange: #ff8a5c; --pb-red: #f2361c; --pb-wine: #4a0a08;
   position: relative; isolation: isolate;
   border: 1px solid rgb(74 10 8 / 0.25);
   color: #ffffff;
@@ -996,10 +996,10 @@ html.light .aura { --aura-o: 0.34; }
   translate: 0 42%; opacity: var(--aura-o); will-change: transform;
   animation: aura-drift var(--aura-d, 22s) ease-in-out infinite alternate;
 }
-.aura > i:nth-child(1) { left: -2%; background: radial-gradient(closest-side, #ffc1d6, transparent); --aura-d: 19s; }
+.aura > i:nth-child(1) { left: -2%; background: radial-gradient(closest-side, #ff005c, transparent); --aura-d: 19s; }
 .aura > i:nth-child(2) { left: 22%; translate: 0 50%; background: radial-gradient(closest-side, #ff8a5c, transparent); --aura-d: 23s; animation-delay: -7s; }
 .aura > i:nth-child(3) { left: 44%; background: radial-gradient(closest-side, #f2361c, transparent); --aura-d: 21s; animation-delay: -13s; }
-.aura > i:nth-child(4) { left: 66%; translate: 0 46%; background: radial-gradient(closest-side, #ffc1d6, transparent); --aura-d: 26s; animation-delay: -4s; }
+.aura > i:nth-child(4) { left: 66%; translate: 0 46%; background: radial-gradient(closest-side, #ff005c, transparent); --aura-d: 26s; animation-delay: -4s; }
 @keyframes aura-drift {
   0% { transform: translate3d(-8%, 6%, 0) scale(1); }
   50% { transform: translate3d(6%, -8%, 0) scale(1.14); }
