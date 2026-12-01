@@ -24,10 +24,11 @@ function Check({ on, locked }: { on: boolean; locked?: boolean }) {
 /** A project with its Pro pieces swapped for the nearest free ones. */
 function toFree(p: Project): Project {
   const freeBg = (id: string | undefined) => (id && BACKGROUNDS.find((b) => b.id === id)?.pro ? (BACKGROUNDS.find((b) => b.id === id)?.dark ? "ink" : "paper") : id);
+  const freeFrame = (id: Project["style"]["frame"] | undefined) => (id && FRAMES.find((f) => f.id === id)?.pro ? "black" : id);
   return {
     ...p,
-    style: { ...p.style, background: freeBg(p.style.background) ?? "paper", frame: FRAMES.find((f) => f.id === p.style.frame)?.pro ? "black" : p.style.frame, font: FONTS.find((f) => f.id === p.style.font)?.pro ? "manrope" : p.style.font },
-    shots: p.shots.slice(0, FREE_SHOTS).map((s) => ({ ...s, pop: undefined, back: undefined, overlays: s.overlays?.filter((o) => !OVERLAYS.find((k) => k.kind === o.kind)?.pro), background: freeBg(s.background), layout: LAYOUTS.find((l) => l.id === s.layout)?.pro ? "top" : s.layout })),
+    style: { ...p.style, background: freeBg(p.style.background) ?? "paper", frame: freeFrame(p.style.frame) ?? "black", font: FONTS.find((f) => f.id === p.style.font)?.pro ? "manrope" : p.style.font },
+    shots: p.shots.slice(0, FREE_SHOTS).map((s) => ({ ...s, pops: undefined, back: undefined, frame: freeFrame(s.frame), overlays: s.overlays?.filter((o) => !OVERLAYS.find((k) => k.kind === o.kind)?.pro), background: freeBg(s.background), layout: LAYOUTS.find((l) => l.id === s.layout)?.pro ? "top" : s.layout })),
     locales: [p.locales[0]],
     copy: { [p.locales[0]]: p.copy[p.locales[0]] },
   };
@@ -59,7 +60,7 @@ export function ExportSheet({ studio, session, mark, onClose }: { studio: Studio
     setDone(null);
     setBusy({ done: 0, total: count });
     try {
-      const n = await exportProject(project, { sizes, locales, format, mark: pro ? null : mark, image: studio.imageFor, onProgress: (d, t) => setBusy({ done: d, total: t }) });
+      const n = await exportProject(project, { sizes, locales, format, mark: pro ? null : mark, image: studio.imageFor, picture: studio.pictureFor, onProgress: (d, t) => setBusy({ done: d, total: t }) });
       setDone(n);
     } catch (e) {
       setError(e instanceof Error ? e.message : "The export didn't finish. Try again.");

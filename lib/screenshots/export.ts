@@ -14,6 +14,8 @@ export type ExportOptions = {
   mark: Drawable | null;
   /** The image for a shot on a device class. */
   image: (shotIndex: number, device: "iphone" | "ipad") => Drawable | null;
+  /** The image for a picture overlay. */
+  picture?: (id: string) => Drawable | null;
   onProgress?: (done: number, total: number) => void;
 };
 
@@ -32,7 +34,7 @@ export async function exportProject(p: Project, o: ExportOptions) {
       const ctx = canvas.getContext("2d", { alpha: false, willReadFrequently: true });
       if (!ctx) throw new Error("This browser can't draw the export.");
       for (let i = 0; i < p.shots.length; i++) {
-        renderShot(ctx, { ...shotInput(p, i, size.device, locale, o.image), w: size.w, h: size.h, mark: o.mark });
+        renderShot(ctx, { ...shotInput(p, i, size.device, locale, o.image, o.picture), w: size.w, h: size.h, mark: o.mark });
         const blob = o.format === "png" ? await encodePng(canvas) : await encodeJpeg(canvas);
         const ext = o.format === "png" ? "png" : "jpg";
         files.push({ path: `screenshots/${locale}/${size.folder}-${String(i + 1).padStart(2, "0")}.${ext}`, blob });

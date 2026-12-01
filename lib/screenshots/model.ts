@@ -26,7 +26,7 @@ export const canvasSize = (device: DeviceClass) => (device === "ipad" ? SIZES[4]
 
 /* ---------- layouts ---------- */
 
-export type LayoutId = "top" | "bottom" | "full" | "tilt" | "statement" | "pan-right" | "pan-left";
+export type LayoutId = "top" | "bottom" | "full" | "tilt" | "statement" | "pan-right" | "pan-left" | "free";
 export type Layout = { id: LayoutId; name: string; hint: string; pro: boolean };
 export const LAYOUTS: Layout[] = [
   { id: "top", name: "Headline on top", hint: "Words first, the screen rising from the bottom edge.", pro: false },
@@ -36,6 +36,7 @@ export const LAYOUTS: Layout[] = [
   { id: "statement", name: "Statement", hint: "Words only: a claim, an award, a number.", pro: true },
   { id: "pan-right", name: "Panorama, first half", hint: "The device runs off the right edge into the next shot.", pro: true },
   { id: "pan-left", name: "Panorama, second half", hint: "Picks up the previous shot's device from the left edge.", pro: true },
+  { id: "free", name: "Placed by hand", hint: "The words and the device sit exactly where you put them. App Store templates are built this way.", pro: false },
 ];
 export const layoutById = (id: string) => LAYOUTS.find((l) => l.id === id) ?? LAYOUTS[0];
 
@@ -67,21 +68,27 @@ export const CUSTOM_BG = "custom";
 
 /* ---------- frames and type ---------- */
 
-export type FrameId = "black" | "natural" | "white" | "none";
+export type FrameId = "black" | "natural" | "white" | "none" | "band" | "line";
 export const FRAMES: Array<{ id: FrameId; name: string; pro: boolean; swatch: string }> = [
   { id: "black", name: "Black", pro: false, swatch: "#1b1b1d" },
   { id: "none", name: "No frame", pro: false, swatch: "transparent" },
   { id: "natural", name: "Natural", pro: true, swatch: "#b9b0a4" },
   { id: "white", name: "White", pro: true, swatch: "#ecebe7" },
+  { id: "band", name: "White band", pro: true, swatch: "#ffffff" },
+  { id: "line", name: "Outline", pro: true, swatch: "#111111" },
 ];
 
-export type FontId = "manrope" | "system" | "rounded" | "serif" | "mono";
-export const FONTS: Array<{ id: FontId; name: string; css: string; pro: boolean }> = [
+export type FontId = "manrope" | "system" | "rounded" | "serif" | "mono" | "poppins" | "fredoka" | "sourceserif";
+/** `files`: faces the studio loads itself (public/fonts/studio, OFL), by weight. */
+export const FONTS: Array<{ id: FontId; name: string; css: string; pro: boolean; face?: string; files?: Record<string, string> }> = [
   { id: "manrope", name: "Manrope", css: '"Manrope", "Manrope Fallback", sans-serif', pro: false },
   { id: "system", name: "SF Pro", css: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif', pro: false },
   { id: "rounded", name: "SF Rounded", css: 'ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif', pro: true },
   { id: "serif", name: "New York", css: 'ui-serif, "New York", Georgia, "Times New Roman", serif', pro: true },
   { id: "mono", name: "SF Mono", css: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace', pro: true },
+  { id: "poppins", name: "Poppins", css: '"SP Poppins", "Manrope", sans-serif', pro: false, face: "SP Poppins", files: { 500: "poppins-latin-500-normal", 600: "poppins-latin-600-normal", 700: "poppins-latin-700-normal", 800: "poppins-latin-800-normal" } },
+  { id: "fredoka", name: "Fredoka", css: '"SP Fredoka", ui-rounded, "Manrope", sans-serif', pro: true, face: "SP Fredoka", files: { 500: "fredoka-latin-500-normal", 600: "fredoka-latin-600-normal", 700: "fredoka-latin-700-normal" } },
+  { id: "sourceserif", name: "Source Serif", css: '"SP Source Serif", ui-serif, Georgia, serif', pro: true, face: "SP Source Serif", files: { 500: "source-serif-4-latin-500-normal", 600: "source-serif-4-latin-600-normal", 700: "source-serif-4-latin-700-normal" } },
 ];
 export const fontById = (id: string) => FONTS.find((f) => f.id === id) ?? FONTS[0];
 export const WEIGHTS = [500, 600, 700, 800] as const;
@@ -96,14 +103,27 @@ export const NO_PLACE: Place = { x: 0, y: 0, scale: 1, rotate: 0 };
 export type Pop = { /** The band's centre down the screen, 0 to 1. */ at: number; /** Its height, as a fraction of the screen. */ size: number; /** How far it leans off the device: -1 left, 0 centred, 1 right. */ side: number; /** Its width against the screen's. */ scale: number };
 export const DEFAULT_POP: Pop = { at: 0.42, size: 0.2, side: 0, scale: 1.16 };
 
+/** Where the words sit in a "free" layout: the edge they line up on and their top as fractions of the shot, their width, and the type sizes in thousandths of the shot's height. */
+export type TextPlace = { x: number; y: number; w: number; size: number; sub: number; align: "left" | "center" | "right" };
+export const DEFAULT_TEXT: TextPlace = { x: 0.5, y: 0.07, w: 0.88, size: 41, sub: 16, align: "center" };
+
 /** Something laid over the shot: an award's laurels, a star rating, a review card, a sticker chip. */
-export type OverlayKind = "laurel" | "stars" | "review" | "chip";
-export type Overlay = { id: string; kind: OverlayKind; text: string; sub?: string; /** Its centre, as fractions of the shot. */ x: number; y: number; scale: number; rotate: number };
+export type OverlayKind = "laurel" | "stars" | "review" | "chip" | "text" | "press" | "picture";
+export type Overlay = {
+  id: string; kind: OverlayKind; text: string; sub?: string;
+  /** Its centre, as fractions of the shot. */ x: number; y: number; scale: number; rotate: number;
+  /** A colour of its own (words, laurels, a chip's fill). */ color?: string;
+  /** Free words: how they line up on `x`, and how heavy. */ align?: "left" | "center" | "right"; weight?: number;
+  /** A picture: the stored image (store.ts) it shows. */ image?: string;
+};
 export const OVERLAYS: Array<{ kind: OverlayKind; name: string; pro: boolean; text: string; sub?: string }> = [
   { kind: "chip", name: "Chip", pro: false, text: "New" },
   { kind: "stars", name: "Stars", pro: false, text: "4.9 · 120K ratings" },
   { kind: "laurel", name: "Laurels", pro: true, text: "App of\nthe Day" },
   { kind: "review", name: "Review", pro: true, text: "The one app I open every single morning.", sub: "A happy customer" },
+  { kind: "text", name: "Words", pro: false, text: "No limits.\nNo ads." },
+  { kind: "press", name: "Press", pro: true, text: "The Paper\nDAILY TECH\nMorning Post", sub: "As seen in" },
+  { kind: "picture", name: "Picture", pro: false, text: "" },
 ];
 
 export type Shot = {
@@ -117,8 +137,18 @@ export type Shot = {
   place?: Place;
   /** A second device behind the first, to one side, showing the neighbouring shot's screen. */
   back?: "left" | "right";
-  pop?: Pop;
+  /** Bands of the screen lifted off the device as cards. */
+  pops?: Pop[];
   overlays?: Overlay[];
+  /** In a "free" layout: where the words sit. */
+  text?: TextPlace;
+  /** In a "free" layout: no device, the words and overlays alone. */
+  bare?: boolean;
+  /** The device shows the screen of the shot before this one: one phone carried across two shots. */
+  prev?: boolean;
+  /** This shot's own words colour and frame, over the set's. */
+  color?: string;
+  frame?: FrameId;
 };
 
 /** A shot's words. In a headline, a word between *stars* is drawn in the set's highlight. */
@@ -144,6 +174,15 @@ export type Style = {
   accent?: string;
   /** How a highlight is drawn: the word in colour, or a marker stroke behind it. */
   emphasis?: "color" | "marker";
+  /** The subtitle's own colour and weight. Unset: a softer cut of the headline's, at Medium. */
+  subColor?: string;
+  subWeight?: number;
+  /** The letter spacing, against the type size. Unset: the face's own tight setting. */
+  tracking?: number;
+  /** The headline's line height, against its size. Unset: 1.06. */
+  leading?: number;
+  /** The label above the headline: a washed pill, or an outline in the highlight colour. */
+  label?: "pill" | "outline";
 };
 export const DEFAULT_ACCENT = "#ff5a36";
 /** A background written out rather than picked: "#rrggbb", or two or three of them for a top-to-bottom gradient ("#a,#b"). */
@@ -235,12 +274,12 @@ export function proUses(p: Project): string[] {
   const out: string[] = [];
   const bgs = new Set([p.style.background, ...p.shots.map((s) => s.background).filter(Boolean)]);
   if ([...bgs].some((id) => !isHexBackground(id) && BACKGROUNDS.find((b) => b.id === id)?.pro)) out.push("a Pro background");
-  if (FRAMES.find((f) => f.id === p.style.frame)?.pro) out.push("a Pro frame");
+  if ([p.style.frame, ...p.shots.map((s) => s.frame)].some((id) => id && FRAMES.find((f) => f.id === id)?.pro)) out.push("a Pro frame");
   if (fontById(p.style.font).pro) out.push("a Pro font");
   if (p.shots.some((s) => layoutById(s.layout).pro)) out.push("a Pro layout");
-  if (p.shots.some((s) => s.pop)) out.push("a pop-out");
+  if (p.shots.some((s) => s.pops?.length)) out.push("a pop-out");
   if (p.shots.some((s) => s.back)) out.push("a second device");
-  if (p.shots.some((s) => s.overlays?.some((o) => OVERLAYS.find((k) => k.kind === o.kind)?.pro))) out.push("laurels or a review card");
+  if (p.shots.some((s) => s.overlays?.some((o) => OVERLAYS.find((k) => k.kind === o.kind)?.pro))) out.push("laurels, press or a review card");
   if (p.shots.length > FREE_SHOTS) out.push(`more than ${FREE_SHOTS} screenshots`);
   if (p.locales.length > 1) out.push("more than one language");
   return out;

@@ -3,8 +3,8 @@
 // its languages. Pro's options are all here to try; the export says what they need.
 import { useRef, useState, type ReactNode } from "react";
 import {
-  BACKGROUNDS, CUSTOM_BG, DEFAULT_ACCENT, DEFAULT_POP, FONTS, NO_PLACE, OVERLAYS, newId, FRAMES, FREE_SHOTS, LAYOUTS, LOCALES, PRESETS, RTL, WEIGHTS, copyOf, isSample, localeName,
-  type Background, type FontId, type FrameId, type LayoutId, type Overlay, type Place, type Pop,
+  BACKGROUNDS, CUSTOM_BG, DEFAULT_ACCENT, DEFAULT_POP, DEFAULT_TEXT, FONTS, NO_PLACE, OVERLAYS, newId, FRAMES, FREE_SHOTS, LAYOUTS, LOCALES, PRESETS, RTL, WEIGHTS, copyOf, isSample, localeName,
+  type Background, type FontId, type FrameId, type LayoutId, type Overlay, type Place, type Pop, type TextPlace,
 } from "@/lib/screenshots/model";
 import { cn } from "@/lib/cn";
 import { Group, Icon, ProTag, Range, Seg, SelectRow, TextArea, field, focus } from "./controls";
@@ -28,6 +28,7 @@ function LayoutGlyph({ id }: { id: LayoutId }) {
         {id === "statement" && <>{line(15, 18)}{line(19.5, 14)}{line(24, 9)}</>}
         {id === "pan-right" && <>{line(5, 12, 3)}{dev(15, 13, 16, 32)}</>}
         {id === "pan-left" && <>{line(5, 12, 9)}{dev(-7, 13, 16, 32)}</>}
+        {id === "free" && <>{line(6, 10, 3)}{dev(9, 14, 13, 24, 8)}<circle cx="6" cy="30" r="2.6" fill="currentColor" opacity=".85" /></>}
       </g>
     </svg>
   );
@@ -70,7 +71,13 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
   const pct = (v: number) => `${v}%`;
   const gate = (name: string) => (pro ? name : `${name} · Pro`);
   const setPlace = (p: Partial<Place>) => studio.setShot(shot.id, { place: { ...place, ...p } }, `place:${shot.id}:${Object.keys(p)[0]}`);
-  const setPop = (p: Partial<Pop>) => shot.pop && studio.setShot(shot.id, { pop: { ...shot.pop, ...p } }, `pop:${shot.id}:${Object.keys(p)[0]}`);
+  const pops = shot.pops ?? [];
+  const setPops = (next: Pop[], key?: string) => studio.setShot(shot.id, { pops: next.length ? next : undefined }, key);
+  const free = shot.layout === "free";
+  const text = { ...DEFAULT_TEXT, ...shot.text };
+  const setText = (t: Partial<TextPlace>) => studio.setShot(shot.id, { text: { ...text, ...t } }, `text:${shot.id}:${Object.keys(t)[0]}`);
+  const picture = useRef<HTMLInputElement>(null);
+  const pictureFor = useRef<string | null>(null);
   const setOverlays = (next: Overlay[], key?: string) => studio.setShot(shot.id, { overlays: next.length ? next : undefined }, key);
   return (
     <>
@@ -117,34 +124,66 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
         <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">{LAYOUTS.find((l) => l.id === shot.layout)?.hint}</p>
       </Group>
 
+      {free ? (
+        <Group label="Words placement" aside={shot.text ? <button type="button" onClick={() => studio.setShot(shot.id, { text: undefined })} className="text-[12px] text-subtle hover:text-foreground">Reset</button> : null}>
+          <div className="flex flex-col gap-1.5">
+            <Seg fill label="Line up" value={text.align} onChange={(v) => setText({ align: v })} options={[{ id: "left", label: "Left" }, { id: "center", label: "Centre" }, { id: "right", label: "Right" }]} />
+            <Range label="Across" min={0} max={100} value={Math.round(text.x * 100)} reset={50} onChange={(v) => setText({ x: v / 100 })} />
+            <Range label="Down" min={0} max={95} value={Math.round(text.y * 100)} onChange={(v) => setText({ y: v / 100 })} />
+            <Range label="Width" min={30} max={100} value={Math.round(text.w * 100)} format={pct} onChange={(v) => setText({ w: v / 100 })} />
+            <Range label="Headline" min={14} max={90} value={Math.round(text.size)} onChange={(v) => setText({ size: v })} />
+            <Range label="Subtitle" min={8} max={50} value={Math.round(text.sub)} onChange={(v) => setText({ sub: v })} />
+            <div className="flex gap-1.5">
+              <SelectRow className="flex-1" label="Colour" value={shot.color ? "own" : "set"} options={[["set", "Same as the set"], ["own", "This shot's own"]]} onChange={(v) => studio.setShot(shot.id, { color: v === "own" ? shot.color ?? project.style.color ?? "#141414" : undefined })} />
+              {shot.color ? (
+                <label title="Words colour" className={cn("relative grid size-9 flex-none cursor-pointer place-items-center rounded-[15px] focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent", field)}>
+                  <span className="size-4 rounded-full ring-1 ring-[var(--line-strong)] ring-inset" style={{ background: shot.color }} />
+                  <input type="color" aria-label="Words colour" value={shot.color} onChange={(e) => studio.setShot(shot.id, { color: e.target.value }, `color:${shot.id}`)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
+                </label>
+              ) : null}
+            </div>
+          </div>
+        </Group>
+      ) : null}
+
       <Group label="Device" aside={shot.place || shot.back ? <button type="button" onClick={() => studio.setShot(shot.id, { place: undefined, back: undefined })} className="text-[12px] text-subtle hover:text-foreground">Reset</button> : <span className="text-[12px] text-subtle">As the layout</span>}>
         <div className="flex flex-col gap-1.5">
-          <Range label="Size" min={40} max={170} value={Math.round(place.scale * 100)} reset={100} format={pct} onChange={(v) => setPlace({ scale: v / 100 })} />
-          <Range label="Across" min={-60} max={60} value={Math.round(place.x * 100)} reset={0} onChange={(v) => setPlace({ x: v / 100 })} />
-          <Range label="Down" min={-60} max={60} value={Math.round(place.y * 100)} reset={0} onChange={(v) => setPlace({ y: v / 100 })} />
-          <Range label="Tilt" min={-35} max={35} value={place.rotate} reset={0} format={(v) => `${v}°`} onChange={(v) => setPlace({ rotate: v })} />
+          <Range label="Size" min={30} max={260} value={Math.round(place.scale * 100)} reset={100} format={pct} onChange={(v) => setPlace({ scale: v / 100 })} />
+          <Range label="Across" min={-80} max={80} value={Math.round(place.x * 100)} reset={0} onChange={(v) => setPlace({ x: v / 100 })} />
+          <Range label="Down" min={-80} max={80} value={Math.round(place.y * 100)} reset={0} onChange={(v) => setPlace({ y: v / 100 })} />
+          <Range label="Tilt" min={-45} max={45} value={place.rotate} reset={0} format={(v) => `${v}°`} onChange={(v) => setPlace({ rotate: v })} />
+          <SelectRow label="Frame" value={shot.frame ?? ""} options={[["", "Same as the set"], ...FRAMES.map((f) => [f.id, f.pro && !pro ? `${f.name} · Pro` : f.name] as const)]} onChange={(v) => studio.setShot(shot.id, { frame: (v || undefined) as FrameId | undefined })} />
+          {free ? <SelectRow label="Show" value={shot.bare ? "off" : "on"} options={[["on", "The device"], ["off", "Words and overlays only"]]} onChange={(v) => studio.setShot(shot.id, { bare: v === "off" ? true : undefined })} /> : null}
           <SelectRow label="Behind it" value={shot.back ?? ""} options={[["", "Nothing"], ["left", gate("A second phone, left")], ["right", gate("A second phone, right")]]} onChange={(v) => studio.setShot(shot.id, { back: (v || undefined) as "left" | "right" | undefined })} />
         </div>
         {shot.back ? <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">The second phone shows the next shot&rsquo;s screen.</p> : null}
       </Group>
 
-      <Group label="Pop-out" aside={<button type="button" role="switch" aria-checked={!!shot.pop} onClick={() => studio.setShot(shot.id, { pop: shot.pop ? undefined : { ...DEFAULT_POP } })} className={cn("flex items-center gap-1.5 text-[12px]", shot.pop ? "text-foreground" : "text-subtle hover:text-foreground")}>{shot.pop ? "On" : "Off"}{!pro ? <ProTag show /> : null}</button>}>
-        {shot.pop ? (
-          <div className="flex flex-col gap-1.5">
-            <Range label="Where" min={5} max={95} value={Math.round(shot.pop.at * 100)} format={pct} onChange={(v) => setPop({ at: v / 100 })} />
-            <Range label="Height" min={8} max={60} value={Math.round(shot.pop.size * 100)} format={pct} onChange={(v) => setPop({ size: v / 100 })} />
-            <Range label="Size" min={100} max={150} value={Math.round(shot.pop.scale * 100)} format={pct} onChange={(v) => setPop({ scale: v / 100 })} />
-            <Range label="Lean" min={-100} max={100} step={5} value={Math.round(shot.pop.side * 100)} reset={0} onChange={(v) => setPop({ side: v / 100 })} />
-          </div>
-        ) : (
+      <Group label="Pop-outs" aside={<button type="button" onClick={() => setPops([...pops, { ...DEFAULT_POP, at: Math.min(0.9, DEFAULT_POP.at + pops.length * 0.2) }])} className="flex items-center gap-1.5 text-[12px] text-subtle hover:text-foreground">Add{!pro ? <ProTag show /> : null}</button>}>
+        {pops.length ? pops.map((pop, n) => {
+          const patch = (p: Partial<Pop>) => setPops(pops.map((x, i) => (i === n ? { ...x, ...p } : x)), `pop:${shot.id}:${n}:${Object.keys(p)[0]}`);
+          return (
+            <div key={n} className={cn("flex flex-col gap-1.5 rounded-[19px] p-1.5 ring-1 ring-[var(--line)]", n > 0 && "mt-3")}>
+              <div className="flex h-6 items-center justify-between pr-0.5 pl-2 text-[12px] text-subtle">
+                Pop-out {n + 1}
+                <button type="button" aria-label="Remove pop-out" onClick={() => setPops(pops.filter((_, i) => i !== n))} className="grid size-6 place-items-center rounded-[9px] hover:bg-surface hover:text-foreground">{Icon.close}</button>
+              </div>
+              <Range label="Where" min={3} max={97} value={Math.round(pop.at * 100)} format={pct} onChange={(v) => patch({ at: v / 100 })} />
+              <Range label="Height" min={4} max={70} value={Math.round(pop.size * 100)} format={pct} onChange={(v) => patch({ size: v / 100 })} />
+              <Range label="Size" min={100} max={160} value={Math.round(pop.scale * 100)} format={pct} onChange={(v) => patch({ scale: v / 100 })} />
+              <Range label="Lean" min={-100} max={100} step={5} value={Math.round(pop.side * 100)} reset={0} onChange={(v) => patch({ side: v / 100 })} />
+            </div>
+          );
+        }) : (
           <p className="px-1 text-[12px] leading-[18px] text-subtle">Lifts a band of your screen off the phone, larger and shadowed, so the detail that matters reads at a glance.</p>
         )}
       </Group>
 
       <Group label="Overlays" aside={<span className="text-[12px] text-subtle">{overlays.length ? `${overlays.length} on this shot` : "None"}</span>}>
+        <input ref={picture} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f && pictureFor.current) void studio.setPicture(shot.id, pictureFor.current, f); e.target.value = ""; }} />
         <div className="grid grid-cols-4 gap-1.5">
           {OVERLAYS.map((k) => (
-            <button key={k.kind} type="button" onClick={() => setOverlays([...overlays, { id: newId(), kind: k.kind, text: k.text, sub: k.sub, x: 0.5, y: k.kind === "review" ? 0.62 : 0.5, scale: 1, rotate: 0 }])} className={cn("relative flex h-9 items-center justify-center rounded-[15px] text-[12.5px] text-foreground", field, focus)}>
+            <button key={k.kind} type="button" onClick={() => setOverlays([...overlays, { id: newId(), kind: k.kind, text: k.text, sub: k.sub, x: 0.5, y: k.kind === "review" ? 0.62 : 0.5, scale: 1, rotate: 0 }])} className={cn("relative flex h-9 items-center justify-center rounded-[15px] text-[12px] text-foreground", field, focus)}>
               {k.name}
               {k.pro && !pro ? <span className="absolute -top-1 -right-1"><ProTag show /></span> : null}
             </button>
@@ -158,11 +197,16 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
                 {OVERLAYS.find((k) => k.kind === o.kind)?.name}
                 <button type="button" aria-label="Remove overlay" onClick={() => setOverlays(overlays.filter((x) => x.id !== o.id))} className="grid size-6 place-items-center rounded-[9px] hover:bg-surface hover:text-foreground">{Icon.close}</button>
               </div>
-              <TextArea label="Words" rows={1} value={o.text} onChange={(v) => patch({ text: v })} />
-              {o.kind === "review" || o.kind === "laurel" ? <TextArea label={o.kind === "review" ? "Who said it" : "Line under it"} rows={1} value={o.sub ?? ""} placeholder="Optional" onChange={(v) => patch({ sub: v.replace(/\n/g, " ") })} /> : null}
-              <Range label="Across" min={0} max={100} value={Math.round(o.x * 100)} reset={50} onChange={(v) => patch({ x: v / 100 })} />
-              <Range label="Down" min={0} max={100} value={Math.round(o.y * 100)} onChange={(v) => patch({ y: v / 100 })} />
-              <Range label="Size" min={50} max={220} value={Math.round(o.scale * 100)} reset={100} format={pct} onChange={(v) => patch({ scale: v / 100 })} />
+              {o.kind === "picture" ? (
+                <button type="button" onClick={() => { pictureFor.current = o.id; picture.current?.click(); }} className={cn("flex h-9 items-center justify-between rounded-[15px] px-3.5 text-[13px] text-foreground", field, focus)}>
+                  {o.image ? "Replace the picture" : "Choose a picture"}<span className="text-[12px] text-subtle">PNG, JPEG or SVG</span>
+                </button>
+              ) : <TextArea label={o.kind === "press" ? "Names, one row a line" : "Words"} rows={1} value={o.text} onChange={(v) => patch({ text: v })} />}
+              {o.kind === "text" ? <Seg fill label="Line up" value={o.align ?? "center"} onChange={(v) => patch({ align: v })} options={[{ id: "left", label: "Left" }, { id: "center", label: "Centre" }, { id: "right", label: "Right" }]} /> : null}
+              {o.kind === "review" || o.kind === "laurel" || o.kind === "press" || o.kind === "text" ? <TextArea label={o.kind === "review" ? "Who said it" : o.kind === "press" ? "Line over them" : "Line under it"} rows={1} value={o.sub ?? ""} placeholder="Optional" onChange={(v) => patch({ sub: v.replace(/\n/g, " ") })} /> : null}
+              <Range label="Across" min={-10} max={110} value={Math.round(o.x * 100)} reset={50} onChange={(v) => patch({ x: v / 100 })} />
+              <Range label="Down" min={-10} max={110} value={Math.round(o.y * 100)} onChange={(v) => patch({ y: v / 100 })} />
+              <Range label="Size" min={30} max={400} value={Math.round(o.scale * 100)} reset={100} format={pct} onChange={(v) => patch({ scale: v / 100 })} />
               <Range label="Tilt" min={-30} max={30} value={o.rotate} reset={0} format={(v) => `${v}°`} onChange={(v) => patch({ rotate: v })} />
             </div>
           );
