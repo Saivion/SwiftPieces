@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { DuoStage } from "@/components/advent/duo-stage";
 import { DOORS, kindLabel, type Door } from "@/lib/advent-doors";
 import { adventDay, unlockAt } from "@/lib/advent";
 import { SHORT, strokes } from "@/lib/advent-icons";
 import { cn } from "@/lib/cn";
+import { useDesktop } from "./use-desktop";
+import { LazyFoldStage as DuoStage } from "./lazy-fold-stage";
 import { useParked } from "./use-parked";
+
 
 const FREE = "https://swiftpieces.com";
 const PRO = "https://pro.swiftpieces.com";
@@ -71,6 +73,7 @@ export function AdventToday({ site }: { site: "free" | "pro" }) {
   const [now, setNow] = useState<number | null>(null);
   /** A long-hidden tab unloads the live Duo (use-parked.ts); it boots again on return. */
   const parked = useParked();
+  const desktop = useDesktop();
   useEffect(() => {
     setNow(Date.now());
     const t = window.setInterval(() => setNow(Date.now()), 1000);
@@ -180,7 +183,7 @@ export function AdventToday({ site }: { site: "free" | "pro" }) {
       </div>
 
       {/* The calendar app on the iPhone Duo, waiting in the corner. */}
-      <div className="panel grid items-center gap-6 p-6 sm:p-8 lg:col-span-2 lg:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="panel grid items-center gap-6 p-6 max-md:hidden sm:p-8 lg:col-span-2 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div>
           <p className="text-[13px] text-muted">The calendar app</p>
           <h2 className="mt-1.5 text-[22px] leading-tight font-medium tracking-[-0.02em]">Every door, on iPhone Duo</h2>
@@ -188,7 +191,7 @@ export function AdventToday({ site }: { site: "free" | "pro" }) {
             The same calendar, running live in the simulator. On door 25 the app itself is yours.
           </p>
         </div>
-        {parked ? <div className="h-11" /> : <DuoStage site={site} />}
+        {parked || !desktop ? <div className="h-11" /> : <DuoStage site={site} />}
       </div>
     </div>
   );
