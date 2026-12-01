@@ -1143,3 +1143,14 @@ html.light .aura { --aura-o: 0.34; }
 }
 /* On the white panel the current page sits on the tray colour, like the studios' selected rows. */
 :root:has(.docs-studio) :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active="true"] { background: var(--surface); }
+
+/* Create tool pills (2026-12-01, Saivion picked D "Soft tint", light treatment L2): each open tool on /create
+   wears its own clear tint, mint Screenshot Studio, aqua Playground, sage Styles, kept apart from the badge
+   colours (Pro reds, Games violet, Beta blue, New pink, Add-On marigold). components/create/tools.tsx on both sites. */
+.tool-pill { --tp: 18 184 119; --tp-ink: #087249; --tpd: 47 210 138; --tpd-ink: #7fe6b4;
+  background: linear-gradient(rgb(var(--tp) / 0.11), rgb(var(--tp) / 0.11)), var(--surface-2); color: var(--tp-ink); border: 1px solid rgb(var(--tp) / 0.32); }
+.tool-pill > span { background: rgb(var(--tp) / 0.16); }
+.tool-pill[data-tool="playground"] { --tp: 20 179 194; --tp-ink: #076670; --tpd: 34 195 208; --tpd-ink: #7fe0e8; }
+.tool-pill[data-tool="styles"] { --tp: 132 170 30; --tp-ink: #4a6210; --tpd: 168 193 62; --tpd-ink: #cbe06e; }
+.dark .tool-pill { background: linear-gradient(rgb(var(--tpd) / 0.16), rgb(var(--tpd) / 0.16)), var(--surface-2); color: var(--tpd-ink); border-color: rgb(var(--tpd) / 0.4); }
+.dark .tool-pill > span { background: rgb(255 255 255 / 0.08); }
