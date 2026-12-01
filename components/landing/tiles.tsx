@@ -251,7 +251,7 @@ export function Bento() {
 
 /** Four category tiles in the middle of the bento, each with one of its pieces whole in the panel and its count. */
 const SHELVES_AFTER_ROW = 2;
-const SHELVES = ["liquid-switch", "date-strip", "voice-recorder", "live-stat"];
+const SHELVES = ["liquid-switch", "scroll-island", "voice-recorder", "live-stat"];
 
 function Shelves() {
   const all = getRegistryIndex();
