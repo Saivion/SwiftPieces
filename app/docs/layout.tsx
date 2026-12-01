@@ -199,7 +199,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     <>
       {/* The site's own navbar sits on top; the sidebar and table of contents stick below it. */}
       <Navbar docked fresh={freshCount()} star={<GitHubStarLive className="hidden sm:inline-flex" />} starMobile={<GitHubStarLive className="h-12 justify-center text-[14px]" />} />
-      {/* Studio look (trial): the page as a rounded canvas beside the sidebar panel (app/globals.css, Docs studio). */}
+      {/* Studio look: the page as a rounded canvas beside the sidebar panel (app/globals.css, Docs studio). */}
       <div aria-hidden className="docs-frame" />
       <div className="docs-studio" style={{ "--fd-banner-height": "var(--nav-h)", "--fd-layout-width": "100vw" } as CSSProperties}>
     <DocsLayout

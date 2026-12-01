@@ -1082,51 +1082,32 @@ html.light .aura { --aura-o: 0.34; }
 @keyframes sound-bar { to { height: 12px; } }
 @media (prefers-reduced-motion: reduce) { .sound-bar { animation: none; height: 8px; } }
 
-/* ---------------------------------------------------------------- Docs studio (trial, 2026-12-01)
-   The docs in the studios' look (Styles, Screenshot Studio, the Playground): the window on the tray
-   colour, the sidebar a white panel docked left from the top (mark, Docs, filter, pills), and the page a
-   rounded canvas beside it, the navbar's groups floating over its top edge as raised pills. The canvas is
-   a fixed frame (.docs-frame) whose wide shadow paints the tray around it, so the page scrolls inside its
-   rounded edge. Phones keep the drawer and the full-width bar. Remove .docs-studio / .docs-frame in
-   app/docs/layout.tsx (and the sidebar's `studio` head) to go back. */
+/* ---------------------------------------------------------------- Docs studio (2026-12-01)
+   The docs in the studios' look (Styles, Screenshot Studio, the Playground) under the site's own bar:
+   the window on the tray colour, the full-width navbar and the sidebar as white panels, and the page a
+   rounded canvas beside the sidebar. The canvas is a fixed frame (.docs-frame) whose wide shadow paints
+   the tray around it, so the page scrolls inside its rounded edge. Phones keep the drawer and bar. */
 .docs-frame { display: none; }
 @media (min-width: 48rem) {
-  :root:has(.docs-studio) { --docs-canvas-l: 284px; --docs-raise: 0 1px 2px rgb(0 0 0 / .05), 0 12px 28px -18px rgb(0 0 0 / .3); }
+  :root:has(.docs-studio) { --docs-canvas-l: 284px; }
   .docs-frame {
     display: block; position: fixed; z-index: 30; pointer-events: none;
-    inset: 12px 12px 12px var(--docs-canvas-l); border-radius: 22px;
+    inset: calc(var(--nav-h) + 12px) 12px 12px var(--docs-canvas-l); border-radius: 22px;
     box-shadow: 0 0 0 100vmax var(--surface), inset 0 0 0 1px var(--line);
   }
-  /* The sidebar: a white panel from the window's top, above the frame's tray. */
+  /* The sidebar: a white panel above the frame's tray. */
   :root:has(.docs-studio) div:has(> #nd-sidebar) { z-index: 40; }
   :root:has(.docs-studio) #nd-sidebar {
-    inset: calc(12px - var(--nav-h)) 0 12px auto !important;
     background-color: var(--surface-2) !important;
     box-shadow: 0 0 0 1px var(--line) !important;
     -webkit-backdrop-filter: none; backdrop-filter: none;
   }
-  /* The navbar: no tray; inside the canvas, its links and actions raised pills, the mark in the panel. */
-  :root:has(.docs-studio) header nav[aria-label="Primary"] {
-    margin: 13px 13px 0 calc(var(--docs-canvas-l) - 11px); height: calc(var(--nav-h) - 1px); padding: 11px 11px 0 !important;
-    border-radius: 21px 21px 0 0; align-items: flex-start;
-    background: linear-gradient(var(--background) 62%, color-mix(in srgb, var(--background) 0%, transparent)) !important;
-    border-color: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  /* The navbar stays as it is everywhere else, as a white panel on the tray like the sidebar. */
+  :root:has(.docs-studio) header nav.docs-glass {
+    background-color: var(--surface-2) !important;
+    box-shadow: 0 0 0 1px var(--line) !important;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
   }
-  :root:has(.docs-studio) header nav[aria-label="Primary"] > :first-child { visibility: hidden; width: 0; }
-  :root:has(.docs-studio) header nav[aria-label="Primary"] > ul {
-    /* Centred on the window, as on every other page, not on the canvas beside the sidebar. */
-    left: calc(50vw - var(--docs-canvas-l) - 1px);
-    top: 11px; height: 46px; padding: 5px; border-radius: 19px; border-color: transparent;
-    background: var(--surface-2); box-shadow: var(--docs-raise), 0 0 0 1px var(--line);
-  }
-  :root:has(.docs-studio) header nav[aria-label="Primary"] > ul a { height: 36px; border-radius: 14.3px; }
-  :root:has(.docs-studio) header nav[aria-label="Primary"] > ul a:is(.bg-surface-2, :hover) { background: var(--surface); }
-  :root:has(.docs-studio) header nav[aria-label="Primary"] > div:last-child {
-    height: 46px; gap: 2px; padding: 5px; border-radius: 19px;
-    background: var(--surface-2); box-shadow: var(--docs-raise), 0 0 0 1px var(--line);
-  }
-  :root:has(.docs-studio) header nav[aria-label="Primary"] > div:last-child > :is(button, a, span > a) { height: 36px; border-color: transparent; border-radius: 14.3px; }
-  :root:has(.docs-studio) header nav[aria-label="Primary"] > div:last-child > button:hover { background: var(--surface); }
 }
 /* On the white panel the current page sits on the tray colour, like the studios' selected rows. */
 :root:has(.docs-studio) :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active="true"] { background: var(--surface); }
