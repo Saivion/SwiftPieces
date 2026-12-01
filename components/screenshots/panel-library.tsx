@@ -1,5 +1,5 @@
 "use client";
-// The panel's libraries: devices and badges as tiles (Elements), type as ready styles (Text), and the
+// The panel's libraries: devices and badges as tiles (Pieces), type as ready styles (Type), and the
 // set's grounds (Background). Tiles stay quiet: grey trays, white or ink glyphs, colour only where
 // the choice is a colour.
 import { useRef, useState, type ReactNode } from "react";
@@ -80,7 +80,7 @@ export function ElementsTab({ studio, pro }: { studio: Studio; pro: boolean }) {
   const pct = (v: number) => `${v}%`;
   return (
     <>
-      <Seg fill label="Elements" value={view} onChange={setView} options={[{ id: "badges", label: "Badges" }, { id: "devices", label: "Devices" }]} />
+      <Seg fill label="Pieces" value={view} onChange={setView} options={[{ id: "badges", label: "Badges" }, { id: "devices", label: "Devices" }]} />
       {view === "devices" ? (
         <>
           <Group label="Frame" className="mt-5" aside={<span className="text-[12px] text-subtle">{shot.frame ? "This shot has its own" : "Every shot"}</span>}>
@@ -160,7 +160,7 @@ export function TextTab({ studio, pro }: { studio: Studio; pro: boolean }) {
   const current = TEXT_STYLES.find((t) => Object.entries(t.style).every(([k, v]) => (style as Record<string, unknown>)[k] === v || (k === "emphasis" && v === "color" && !style.emphasis)));
   return (
     <>
-      <Group label="Text styles" aside={<span className="text-[12px] text-subtle">{current?.name ?? "Your own"}</span>}>
+      <Group label="Type styles" aside={<span className="text-[12px] text-subtle">{current?.name ?? "Your own"}</span>}>
         <div className="grid grid-cols-2 gap-x-2.5 gap-y-3.5">
           {TEXT_STYLES.map((t) => {
             const f = fontById(t.style.font as FontId);

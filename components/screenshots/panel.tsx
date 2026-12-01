@@ -235,8 +235,8 @@ export function LanguagesTab({ studio, pro }: { studio: Studio; pro: boolean }) 
 const r = { fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 const RAIL: Array<{ id: Tab; label: string; icon: ReactNode }> = [
   { id: "shot", label: "Shot", icon: <svg aria-hidden viewBox="0 0 20 20" className="size-[18px]" {...r}><rect x="6" y="2.5" width="8" height="15" rx="2.2" /><path d="M9 5h2" /></svg> },
-  { id: "elements", label: "Elements", icon: <svg aria-hidden viewBox="0 0 20 20" className="size-[18px]" {...r}><circle cx="7" cy="7" r="3.6" /><path d="M11.5 11.2h5.5v5.5h-5.5z" /><path d="m3.5 17 3.2-5.5L10 17z" /></svg> },
-  { id: "text", label: "Text", icon: <svg aria-hidden viewBox="0 0 20 20" className="size-[18px]" {...r}><path d="M3 16 7.5 4h.5L12.5 16M4.6 12h6.3" /><path d="M17 10.5v5.5M17 13a2 2 0 1 0-2.4 2.6" /></svg> },
+  { id: "elements", label: "Pieces", icon: <svg aria-hidden viewBox="0 0 20 20" className="size-[18px]" {...r}><circle cx="7" cy="7" r="3.6" /><path d="M11.5 11.2h5.5v5.5h-5.5z" /><path d="m3.5 17 3.2-5.5L10 17z" /></svg> },
+  { id: "text", label: "Type", icon: <svg aria-hidden viewBox="0 0 20 20" className="size-[18px]" {...r}><path d="M3 16 7.5 4h.5L12.5 16M4.6 12h6.3" /><path d="M17 10.5v5.5M17 13a2 2 0 1 0-2.4 2.6" /></svg> },
   { id: "background", label: "Background", icon: <svg aria-hidden viewBox="0 0 20 20" className="size-[18px]" {...r}><path d="M10 2.8a7.2 7.2 0 1 0 0 14.4c1.2 0 1.6-.8 1.3-1.7-.4-1 .2-2 1.3-2h1.9a2.7 2.7 0 0 0 2.7-2.8A7.6 7.6 0 0 0 10 2.8Z" /><circle cx="6.5" cy="9" r=".9" fill="currentColor" /><circle cx="9.3" cy="6" r=".9" fill="currentColor" /><circle cx="13" cy="6.8" r=".9" fill="currentColor" /></svg> },
   { id: "languages", label: "Languages", icon: <svg aria-hidden viewBox="0 0 20 20" className="size-[18px]" {...r}><circle cx="10" cy="10" r="7.2" /><path d="M2.8 10h14.4M10 2.8c2 2 2.8 4.5 2.8 7.2S12 15.2 10 17.2C8 15.2 7.2 12.7 7.2 10S8 4.8 10 2.8Z" /></svg> },
 ];
