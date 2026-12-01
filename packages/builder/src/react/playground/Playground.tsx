@@ -356,11 +356,10 @@ function Shell({ onBuild }: { onBuild: () => void }) {
 
 /**
  * The docked panel's head, as the host's studios (Styles, Screenshot Studio): the site mark linking
- * home, the tool's name, and the visitor's plan.
+ * home and the tool's name.
  */
 function PanelHead() {
   const { host } = usePlayground();
-  const plan = host.session ? (host.session.pro ? "Pro" : "Free") : null;
   return (
     <div className="spp-panel-brand">
       {host.brand ? (
@@ -369,7 +368,6 @@ function PanelHead() {
         </a>
       ) : null}
       <span className="spp-panel-title">Playground</span>
-      {plan ? (host.planBadge ? <span className="spp-panel-plan-host">{host.planBadge(plan === "Pro" ? "pro" : "free")}</span> : <span className="spp-panel-plan" data-plan={plan.toLowerCase()}>{plan}</span>) : null}
     </div>
   );
 }

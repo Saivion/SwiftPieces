@@ -23,7 +23,6 @@ import { proAppsSource } from "@/lib/pro-apps";
 import { proFetch, proSignInUrl, proSignUpUrl, useProSession, useToolSession } from "@/lib/pro-bridge";
 import { proCatalog, proPlans } from "@/lib/pro-catalog";
 import { pro as pro_, site } from "@/lib/site";
-import { ProBadge } from "@/components/ui/pro-badge";
 import { AppBadge, AppSidebarFooter, AppsSidebar, sidebarItems } from "./app-sidebar";
 import { LockedApp } from "./locked-app";
 
@@ -165,8 +164,6 @@ export default function PlaygroundApp({ page, project, onReady }: Props) {
       storageKey: "sp:play",
       back: { href: `/apps/${current.slug}`, label: current.name },
       brand: { href: "/", name: "SwiftPieces", mark: <LogoMark /> },
-      // The panel head's plan: the site's Pro badge, or the studios' plain Free chip.
-      planBadge: (plan) => (plan === "pro" ? <ProBadge size="sm" /> : <span className="inline-flex h-5 items-center rounded-[8.5px] bg-surface px-2 text-[11px] font-medium text-muted">Free</span>),
       // The Build sheet shows the app itself, its screens in its own style, over a grain stage seeded by the app.
       art: <BuildArt backdrop={<GrainStage seed={`build-${current.slug}`} />} />,
       crumbs: [{ label: "Apps", href: "/apps" }, { label: current.name, href: `/apps/${current.slug}` }, { label: current.pattern.title }],
