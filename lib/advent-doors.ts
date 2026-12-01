@@ -74,7 +74,7 @@ export const DOORS: Door[] = [
     site: "pro",
     title: "Apple Watch for every template",
     line: "31 watch screens across all 15 Pro templates, fed by each app's own snapshot.",
-    href: "/library/templates",
+    href: "/docs/apple-watch",
   },
   {
     day: 6,
@@ -185,7 +185,7 @@ export const DOORS: Door[] = [
     site: "pro",
     title: "Widgets for every template",
     line: "Small and medium Home Screen widgets for all 15 Pro templates, drawn from the same snapshot.",
-    href: "/library/templates",
+    href: "/docs/widgets",
   },
   {
     day: 20,
@@ -217,7 +217,7 @@ export const DOORS: Door[] = [
     site: "pro",
     title: "Live Activities in five templates",
     line: "Pulse, Stillwater, Sprig, Atelier and Wayfare on the Lock Screen and in the Dynamic Island.",
-    href: "/library/templates",
+    href: "/docs/live-activities",
   },
   {
     day: 24,
