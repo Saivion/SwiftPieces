@@ -1,7 +1,7 @@
 // Draws one screenshot onto a 2D canvas at any size. The studio's canvas and the export call the
 // same function, so what you see is what you upload: only the pixel count changes.
 import { grainSpec, paintGrain } from "@/lib/grain";
-import { BACKGROUNDS, CUSTOM_BG, DEFAULT_ACCENT, RTL, fontById, isHexBackground, type Background, type Copy, type DeviceClass, type FrameId, type LayoutId, type Style } from "./model";
+import { BACKGROUNDS, CUSTOM_BG, DEFAULT_ACCENT, RTL, fontById, isHexBackground, NO_PLACE, copyOf, layoutById, type Background, type Copy, type DeviceClass, type FrameId, type LayoutId, type Overlay, type Place, type Pop, type Project, type Style } from "./model";
 
 export type Drawable = HTMLImageElement | HTMLCanvasElement | ImageBitmap;
 
@@ -17,6 +17,13 @@ export type RenderInput = {
   locale: string;
   /** The screen in the device. For "pan-left" this is the previous shot's. */
   image: Drawable | null;
+  /** The device moved, sized or tilted from the layout's own place. */
+  place?: Place;
+  /** A second device behind the first, and the screen it shows. */
+  back?: "left" | "right";
+  backImage?: Drawable | null;
+  pop?: Pop;
+  overlays?: Overlay[];
   /** The small SwiftPieces mark on free exports. */
   mark?: Drawable | null;
   /** Varies the grain from shot to shot. */
@@ -217,7 +224,7 @@ const outerScale = (device: DeviceClass, frame: FrameId) => (frame === "none" ? 
 
 /**
  * Draws the device with its top-left outer corner at (x, y) and outer width `width`.
- * Returns its outer height.
+ * Returns its outer height and where its screen landed.
  */
 function drawDevice(ctx: Ctx, device: DeviceClass, frame: FrameId, image: Drawable | null, x: number, y: number, width: number, shadow: boolean, onDark: boolean) {
   const g = GEOMETRY[device];
@@ -307,7 +314,7 @@ function drawDevice(ctx: Ctx, device: DeviceClass, frame: FrameId, image: Drawab
     roundRect(ctx, sx, sy, sw, sh, g.radius * sw);
     ctx.stroke();
   }
-  return height;
+  return { height, sx, sy, sw, sh };
 }
 
 /** A device's outer height for an outer width. */
@@ -354,8 +361,9 @@ export function renderShot(ctx: Ctx, input: RenderInput) {
     // The words' colour follows what is actually behind them: a gradient or grain can be light at
     // the top and dark at the foot, so the block's own patch of the background decides.
     const onDark = style.ink === "auto" ? (bg.kind === "solid" ? bg.dark : patchIsDark(ctx, w, h, top, textH, bg.dark)) : style.ink === "light";
-    const ink = onDark ? "#ffffff" : "#141414";
-    const soft = onDark ? "rgba(255,255,255,0.78)" : "rgba(20,20,20,0.64)";
+    const own = style.color && /^#[0-9a-f]{6}$/i.test(style.color) ? style.color : null;
+    const ink = own ?? (onDark ? "#ffffff" : "#141414");
+    const soft = own ? `${own}c7` : onDark ? "rgba(255,255,255,0.78)" : "rgba(20,20,20,0.64)";
     let y = top;
     if (label) {
       // The label: a pill in the words' own colour, washed out, on the same edge as the headline.
@@ -379,7 +387,43 @@ export function renderShot(ctx: Ctx, input: RenderInput) {
     if (sub) drawBlock(ctx, sub, family, 500, tx, y, align, soft, -0.012);
   };
 
-  const dev = (x: number, y: number, width: number, img: Drawable | null = image) => drawDevice(ctx, device, style.frame, img, x, y, width, style.shadow, bg.dark);
+  const place = input.place ?? NO_PLACE;
+  /** The device, with everything that belongs to it: the glow behind, a second device, the pop-out. */
+  const dev = (x: number, y: number, width: number, img: Drawable | null = image) => {
+    const height = deviceHeight(device, style.frame, width);
+    const cx = x + width / 2 + place.x * w;
+    const cy = y + height / 2 + place.y * h;
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (style.glow && style.glow !== "none") {
+      const r = width * 0.95 * place.scale;
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+      const a = style.glow === "strong" ? 0.55 : 0.3;
+      g.addColorStop(0, `rgba(255,255,255,${a})`);
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(-r, -r, 2 * r, 2 * r);
+    }
+    ctx.rotate((place.rotate * Math.PI) / 180);
+    ctx.scale(place.scale, place.scale);
+    if (input.back) {
+      // The second device: smaller, behind, leaning away, a little dimmed so the first reads as nearer.
+      const side = input.back === "left" ? -1 : 1;
+      ctx.save();
+      ctx.translate(side * width * 0.4, height * 0.035);
+      ctx.rotate((side * 7 * Math.PI) / 180);
+      const bw = width * 0.84;
+      const bh = deviceHeight(device, style.frame, bw);
+      drawDevice(ctx, device, style.frame, input.backImage ?? null, -bw / 2, -bh / 2, bw, style.shadow, bg.dark);
+      ctx.fillStyle = bg.dark ? "rgba(0,0,0,0.3)" : "rgba(0,0,0,0.14)";
+      roundRect(ctx, -bw / 2, -bh / 2, bw, bh, GEOMETRY[device].radius * bw);
+      ctx.fill();
+      ctx.restore();
+    }
+    const d = drawDevice(ctx, device, style.frame, img, -width / 2, -height / 2, width, style.shadow, bg.dark);
+    if (input.pop && img) drawPop(ctx, img, input.pop, d, bg.dark);
+    ctx.restore();
+  };
 
   if (statement) {
     drawText((h - textH) / 2);
@@ -420,7 +464,181 @@ export function renderShot(ctx: Ctx, input: RenderInput) {
     dev(layout === "pan-right" ? w - dw / 2 : -dw / 2, y, dw);
   }
 
+  for (const o of input.overlays ?? []) drawOverlay(ctx, o, w, h, family, style, bg.dark);
   if (input.mark) drawMark(ctx, w, h, input.mark, bg.dark);
+  ctx.restore();
+}
+
+/** Everything `renderShot` needs for one shot of a project: the canvas and the export build it the same way. */
+export function shotInput(p: Project, i: number, device: DeviceClass, locale: string, image: (shotIndex: number, device: DeviceClass) => Drawable | null): Omit<RenderInput, "w" | "h" | "mark"> {
+  const shot = p.shots[i];
+  // A panorama's second half shows the device it shares with the shot before it.
+  const from = shot.layout === "pan-left" && i > 0 ? i - 1 : i;
+  // A second device shows the neighbour's screen: the next shot's, or the one before the last.
+  const neighbour = i + 1 < p.shots.length ? i + 1 : i - 1;
+  return {
+    device, locale, layout: layoutById(shot.layout).id, style: p.style, background: shot.background, copy: copyOf(p, shot.id, locale),
+    image: image(from, device), seed: p.shots[from].id, place: shot.place, pop: shot.pop, overlays: shot.overlays,
+    back: shot.back, backImage: shot.back && neighbour >= 0 ? image(neighbour, device) : null,
+  };
+}
+
+/* ---------- depth: the pop-out ---------- */
+
+/** A band of the screen lifted off the device: the same pixels, larger, on a card with a shadow under it. */
+function drawPop(ctx: Ctx, image: Drawable, pop: Pop, d: { sx: number; sy: number; sw: number; sh: number }, onDark: boolean) {
+  const iw = "naturalWidth" in image ? image.naturalWidth : image.width;
+  const ih = "naturalHeight" in image ? image.naturalHeight : image.height;
+  if (!iw || !ih) return;
+  // The screen shows the image covering it from the top; the band maps back through the same fit.
+  const fit = Math.max(d.sw / iw, d.sh / ih);
+  const size = Math.min(0.7, Math.max(0.06, pop.size));
+  const at = Math.min(1 - size / 2, Math.max(size / 2, pop.at));
+  const srcX = (iw - d.sw / fit) / 2;
+  const srcY = ((at - size / 2) * d.sh) / fit;
+  const srcW = d.sw / fit;
+  const srcH = (size * d.sh) / fit;
+  const cw = d.sw * pop.scale;
+  const ch = (cw * srcH) / srcW;
+  const cx = d.sx + d.sw / 2 + pop.side * d.sw * 0.16 - cw / 2;
+  const cy = d.sy + at * d.sh - ch / 2;
+  const r = d.sw * 0.055;
+  ctx.save();
+  ctx.shadowColor = onDark ? "rgba(0,0,0,0.75)" : "rgba(20,14,10,0.42)";
+  ctx.shadowBlur = d.sw * 0.16;
+  ctx.shadowOffsetY = d.sw * 0.07;
+  ctx.fillStyle = "#0c0c0d";
+  roundRect(ctx, cx, cy, cw, ch, r);
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  roundRect(ctx, cx, cy, cw, ch, r);
+  ctx.clip();
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(image, srcX, srcY, srcW, Math.min(srcH, ih - srcY), cx, cy, cw, ch);
+  ctx.restore();
+  // A light edge all round, so a dark band still parts from a dark screen under it.
+  ctx.strokeStyle = "rgba(255,255,255,0.26)";
+  ctx.lineWidth = Math.max(1, d.sw * 0.006);
+  roundRect(ctx, cx, cy, cw, ch, r);
+  ctx.stroke();
+}
+
+/* ---------- overlays ---------- */
+
+/** A laurel wreath round the origin: leaves along an arc on the left, mirrored for the right. */
+function laurels(ctx: Ctx, r: number) {
+  for (const side of [1, -1]) {
+    ctx.save();
+    ctx.scale(side, 1);
+    const leaves = 9;
+    for (let i = 0; i < leaves; i++) {
+      const t = i / (leaves - 1);
+      // From the foot (below, just left of centre) round the left side to the tip above.
+      const a = ((118 + t * 128) * Math.PI) / 180;
+      const len = r * (0.4 - 0.16 * t);
+      ctx.save();
+      ctx.translate(Math.cos(a) * r, Math.sin(a) * r);
+      ctx.rotate(a + Math.PI / 2 - 0.62);
+      ctx.beginPath();
+      ctx.ellipse(len * 0.42, 0, len / 2, len * 0.21, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+}
+
+function star(ctx: Ctx, cx: number, cy: number, r: number) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rr = i % 2 ? r * 0.44 : r;
+    ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawOverlay(ctx: Ctx, o: Overlay, w: number, h: number, family: string, style: Style, bgDark: boolean) {
+  const u = (h / 1000) * o.scale;
+  const cx = o.x * w;
+  const cy = o.y * h;
+  const own = style.color && /^#[0-9a-f]{6}$/i.test(style.color) ? style.color : null;
+  // Laurels and stars sit straight on the ground, so they read it; cards and chips bring their own.
+  const onDark = style.ink === "auto" ? patchIsDark(ctx, w, h, cy - 30 * u, 60 * u, bgDark) : style.ink === "light";
+  const ink = own ?? (onDark ? "#ffffff" : "#141414");
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate((o.rotate * Math.PI) / 180);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.direction = "ltr";
+  if (o.kind === "laurel") {
+    const lines = o.text.split("\n").slice(0, 3);
+    const fs = 17 * u;
+    const r = 50 * u;
+    ctx.fillStyle = ink;
+    laurels(ctx, r);
+    ctx.font = `700 ${fs}px ${family}`;
+    lines.forEach((l, i) => ctx.fillText(l, 0, (i - (lines.length - 1) / 2) * fs * 1.16, r * 1.45));
+    if (o.sub) {
+      ctx.font = `500 ${fs * 0.7}px ${family}`;
+      ctx.globalAlpha = 0.75;
+      ctx.fillText(o.sub, 0, r * 1.25, r * 3);
+    }
+  } else if (o.kind === "stars") {
+    const r = 11 * u;
+    ctx.fillStyle = own ?? (onDark ? "#ffd75a" : "#f5a300");
+    for (let i = 0; i < 5; i++) star(ctx, (i - 2) * r * 2.35, 0, r);
+    if (o.text) {
+      ctx.fillStyle = ink;
+      ctx.font = `600 ${15 * u}px ${family}`;
+      ctx.fillText(o.text, 0, r * 2.6, w * 0.8);
+    }
+  } else if (o.kind === "chip") {
+    const fs = 17 * u;
+    ctx.font = `700 ${fs}px ${family}`;
+    const ph = fs * 2.1;
+    const pw = Math.min(w * 0.9, ctx.measureText(o.text).width + ph * 0.95);
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.25)";
+    ctx.shadowBlur = ph * 0.5;
+    ctx.shadowOffsetY = ph * 0.14;
+    ctx.fillStyle = "#ffffff";
+    roundRect(ctx, -pw / 2, -ph / 2, pw, ph, ph * 0.42);
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = "#141414";
+    ctx.fillText(o.text, 0, fs * 0.05, pw - ph * 0.5);
+  } else {
+    // A review: stars, the words wrapped, who said it, on a card that floats over the shot.
+    const cw = Math.min(w * 0.86, 330 * u);
+    const pad = 20 * u;
+    const fs = 16.5 * u;
+    const quote = fit(ctx, o.text, family, 600, fs, cw - 2 * pad, 5, 1.3);
+    const starsH = 14 * u;
+    const subH = o.sub ? fs * 0.82 * 1.5 : 0;
+    const chh = pad + starsH + 12 * u + quote.lines.length * quote.lineHeight + (o.sub ? 8 * u + subH : 0) + pad * 0.9;
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.28)";
+    ctx.shadowBlur = 34 * u;
+    ctx.shadowOffsetY = 12 * u;
+    ctx.fillStyle = "#ffffff";
+    roundRect(ctx, -cw / 2, -chh / 2, cw, chh, 22 * u);
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = "#f5a300";
+    for (let i = 0; i < 5; i++) star(ctx, -cw / 2 + pad + starsH * 0.5 + i * starsH * 1.2, -chh / 2 + pad + starsH / 2, starsH / 2);
+    drawBlock(ctx, quote, family, 600, -cw / 2 + pad, -chh / 2 + pad + starsH + 12 * u, "left", "#141414", -0.012);
+    if (o.sub) {
+      ctx.font = `500 ${fs * 0.82}px ${family}`;
+      ctx.fillStyle = "rgba(20,20,20,0.6)";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillText(o.sub, -cw / 2 + pad, chh / 2 - pad * 0.95, cw - 2 * pad);
+    }
+  }
   ctx.restore();
 }
 

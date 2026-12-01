@@ -106,7 +106,7 @@ export function useStudio() {
 
   const actions = useMemo(() => {
     const setStyle = (patch: Partial<Style>, key?: string) => edit((p) => ({ ...p, style: { ...p.style, ...patch } }), key);
-    const setShot = (id: string, patch: Partial<Shot>) => edit((p) => ({ ...p, shots: p.shots.map((s) => (s.id === id ? { ...s, ...patch } : s)) }));
+    const setShot = (id: string, patch: Partial<Shot>, key?: string) => edit((p) => ({ ...p, shots: p.shots.map((s) => (s.id === id ? { ...s, ...patch } : s)) }), key);
     const setCopy = (id: string, loc: string, patch: Partial<Copy>) =>
       edit((p) => ({ ...p, copy: { ...p.copy, [loc]: { ...p.copy[loc], [id]: { ...copyOf(p, id, loc), ...patch } } } }), `copy:${id}:${loc}:${Object.keys(patch)[0]}`);
     const rename = (name: string) => edit((p) => ({ ...p, name }), "name");

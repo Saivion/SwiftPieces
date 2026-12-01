@@ -3,9 +3,10 @@
 // screen size. Click selects, drag reorders, a dropped image becomes that shot's screenshot.
 import { useEffect, useLayoutEffect, useRef, useState, type DragEvent } from "react";
 import { MAX_SHOTS, canvasSize, copyOf, layoutById, type DeviceClass, type Project } from "@/lib/screenshots/model";
-import { loadFonts, renderShot, type Drawable } from "@/lib/screenshots/render";
+import { loadFonts, renderShot, shotInput, type Drawable } from "@/lib/screenshots/render";
 import { cn } from "@/lib/cn";
 import { Icon } from "./controls";
+import type { StoreRef } from "@/lib/screenshots/templates";
 import type { Studio } from "./use-studio";
 
 /** One shot, drawn at `width` CSS px (times the display's density). */
@@ -14,9 +15,7 @@ export function ShotCanvas({ project, index, device, locale, width, imageFor, ma
   const size = canvasSize(device);
   const height = Math.round((width * size.h) / size.w);
   const shot = project.shots[index];
-  const from = shot.layout === "pan-left" && index > 0 ? index - 1 : index;
-  const image = imageFor(from, device);
-  const copy = copyOf(project, shot.id, locale);
+  const input = shotInput(project, index, device, locale, imageFor);
   const [fonts, setFonts] = useState(0);
   useEffect(() => {
     let live = true;
@@ -36,16 +35,22 @@ export function ShotCanvas({ project, index, device, locale, width, imageFor, ma
     if (c.height !== h) c.height = h;
     const ctx = c.getContext("2d", { alpha: false });
     if (!ctx) return;
-    renderShot(ctx, { w, h, device, layout: layoutById(shot.layout).id, style: project.style, background: shot.background, copy, locale, image, mark, seed: project.shots[from].id });
-  }, [width, height, device, shot.layout, shot.background, project.style, copy.title, copy.subtitle, copy.eyebrow, locale, image, mark, from, project.shots, fonts]);
+    renderShot(ctx, { ...input, w, h, mark });
+  }, [width, height, device, shot, project.style, input.copy.title, input.copy.subtitle, input.copy.eyebrow, locale, input.image, input.backImage, input.seed, mark, fonts]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <canvas ref={ref} className={cn("block", className)} style={{ width, height }} aria-hidden />;
 }
 
 const files = (e: DragEvent) => [...(e.dataTransfer?.files ?? [])].filter((f) => f.type.startsWith("image/"));
 
-export function Stage({ studio, onSelect }: { studio: Studio; onSelect?: (id: string) => void }) {
+/** A larger cut of an App Store screenshot than the thumbnail the listing data names. */
+const larger = (url: string) => url.replace(/\/\d+x\d+bb\.(jpg|png)$/, "/600x1300bb.$1");
+
+export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect?: (id: string) => void; original?: StoreRef }) {
+  // The real set, ghosted over ours to line things up against. On screen only: it is never drawn into an export.
+  const [ghost, setGhost] = useState<0 | 0.5 | 1>(0);
   const { project, device, locale, selected, imageFor } = studio;
+  const compare = original && device === "iphone" ? ghost : 0;
   const setSelected = onSelect ?? studio.setSelected;
   const host = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
@@ -91,6 +96,19 @@ export function Stage({ studio, onSelect }: { studio: Studio; onSelect?: (id: st
   };
 
   return (
+    <div className="relative size-full">
+    {original && device === "iphone" ? (
+      <div className="absolute bottom-3 left-3 z-10 flex h-[38px] items-center gap-2 rounded-[16px] bg-surface-2 py-1 pr-1 pl-2 text-[12.5px] shadow-[0_1px_2px_rgb(0_0_0/0.05),0_12px_28px_-18px_rgb(0_0_0/0.3)] ring-1 ring-[var(--line)] max-md:hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element -- the app's own icon, from Apple */}
+        <img src={original.icon} alt="" className="size-[22px] rounded-[6.5px] ring-1 ring-black/[0.08]" />
+        <span className="text-muted">Compare with the original</span>
+        <span role="radiogroup" aria-label="Compare with the original" className="flex h-full items-center gap-0.5 rounded-[12px] bg-surface p-[3px]">
+          {([[0, "Off"], [0.5, "Ghost"], [1, "Full"]] as const).map(([v, name]) => (
+            <button key={name} type="button" role="radio" aria-checked={ghost === v} onClick={() => setGhost(v)} className={cn("h-full rounded-[9px] px-2.5", ghost === v ? "bg-surface-2 font-medium text-foreground ring-1 ring-[var(--line)]" : "text-muted hover:text-foreground")}>{name}</button>
+          ))}
+        </span>
+      </div>
+    ) : null}
     <div
       ref={host}
       className="size-full overflow-x-auto overflow-y-hidden [scrollbar-width:thin]"
@@ -141,6 +159,10 @@ export function Stage({ studio, onSelect }: { studio: Studio; onSelect?: (id: st
                 )}
               >
                 <ShotCanvas project={project} index={i} device={device} locale={locale} width={shotW} imageFor={imageFor} />
+                {compare && original?.shots[i] ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- the live App Store screenshot, as a tracing reference
+                  <img src={larger(original.shots[i])} alt="" className="pointer-events-none absolute inset-0 size-full object-cover" style={{ opacity: compare }} />
+                ) : null}
               </button>
               {/* The shot's own tools, on hover or when it is the selected one. */}
               <div className={cn("absolute top-2 right-2 flex items-center gap-0.5 rounded-[13px] max-md:hidden bg-surface-3 p-[3px] opacity-0 shadow-[var(--shadow-float)] ring-1 ring-[var(--line-strong)] transition-opacity group-hover/shot:opacity-100 focus-within:opacity-100", on && "opacity-100")}>
@@ -179,6 +201,7 @@ export function Stage({ studio, onSelect }: { studio: Studio; onSelect?: (id: st
           </li>
         ) : null}
       </ol>
+    </div>
     </div>
   );
 }

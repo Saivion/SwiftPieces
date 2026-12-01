@@ -88,6 +88,24 @@ export const WEIGHTS = [500, 600, 700, 800] as const;
 
 /* ---------- the project ---------- */
 
+/** Where the device sits, over its layout's own place: offsets as fractions of the shot, a size multiplier, a tilt in degrees. */
+export type Place = { x: number; y: number; scale: number; rotate: number };
+export const NO_PLACE: Place = { x: 0, y: 0, scale: 1, rotate: 0 };
+
+/** A band of the screen lifted off the device as a card of its own, larger and shadowed: depth, and the detail made readable. */
+export type Pop = { /** The band's centre down the screen, 0 to 1. */ at: number; /** Its height, as a fraction of the screen. */ size: number; /** How far it leans off the device: -1 left, 0 centred, 1 right. */ side: number; /** Its width against the screen's. */ scale: number };
+export const DEFAULT_POP: Pop = { at: 0.42, size: 0.2, side: 0, scale: 1.16 };
+
+/** Something laid over the shot: an award's laurels, a star rating, a review card, a sticker chip. */
+export type OverlayKind = "laurel" | "stars" | "review" | "chip";
+export type Overlay = { id: string; kind: OverlayKind; text: string; sub?: string; /** Its centre, as fractions of the shot. */ x: number; y: number; scale: number; rotate: number };
+export const OVERLAYS: Array<{ kind: OverlayKind; name: string; pro: boolean; text: string; sub?: string }> = [
+  { kind: "chip", name: "Chip", pro: false, text: "New" },
+  { kind: "stars", name: "Stars", pro: false, text: "4.9 · 120K ratings" },
+  { kind: "laurel", name: "Laurels", pro: true, text: "App of\nthe Day" },
+  { kind: "review", name: "Review", pro: true, text: "The one app I open every single morning.", sub: "A happy customer" },
+];
+
 export type Shot = {
   id: string;
   layout: LayoutId;
@@ -95,6 +113,12 @@ export type Shot = {
   image: Partial<Record<DeviceClass, string>>;
   /** A background of its own; unset follows the set's. */
   background?: string;
+  /** The device moved, sized or tilted from where the layout puts it. */
+  place?: Place;
+  /** A second device behind the first, to one side, showing the neighbouring shot's screen. */
+  back?: "left" | "right";
+  pop?: Pop;
+  overlays?: Overlay[];
 };
 
 /** A shot's words. In a headline, a word between *stars* is drawn in the set's highlight. */
@@ -112,6 +136,10 @@ export type Style = {
   ink: "auto" | "light" | "dark";
   /** A soft shadow under the device. */
   shadow: boolean;
+  /** Light behind the device, lifting it off the ground. */
+  glow?: "none" | "soft" | "strong";
+  /** A colour of its own for the words, over `ink`. Unset: `ink` decides. */
+  color?: string;
   /** The highlight colour for *starred* headline words. Unset: the default. */
   accent?: string;
   /** How a highlight is drawn: the word in colour, or a marker stroke behind it. */
@@ -130,6 +158,8 @@ export type Project = {
   locales: string[];
   /** Words by locale, then shot id. */
   copy: Record<string, Record<string, Copy>>;
+  /** The App Store app this set was started from (a template's `app`), for the compare overlay. */
+  ref?: string;
 };
 
 /** Looks that set the whole style at once. The Pro ones follow the Pro styles and templates. */
@@ -208,6 +238,9 @@ export function proUses(p: Project): string[] {
   if (FRAMES.find((f) => f.id === p.style.frame)?.pro) out.push("a Pro frame");
   if (fontById(p.style.font).pro) out.push("a Pro font");
   if (p.shots.some((s) => layoutById(s.layout).pro)) out.push("a Pro layout");
+  if (p.shots.some((s) => s.pop)) out.push("a pop-out");
+  if (p.shots.some((s) => s.back)) out.push("a second device");
+  if (p.shots.some((s) => s.overlays?.some((o) => OVERLAYS.find((k) => k.kind === o.kind)?.pro))) out.push("laurels or a review card");
   if (p.shots.length > FREE_SHOTS) out.push(`more than ${FREE_SHOTS} screenshots`);
   if (p.locales.length > 1) out.push("more than one language");
   return out;

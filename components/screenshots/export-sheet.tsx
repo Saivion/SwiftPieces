@@ -5,7 +5,7 @@
 import { proPlans } from "@/lib/pro-catalog";
 import { useEffect, useMemo, useState } from "react";
 import { exportProject } from "@/lib/screenshots/export";
-import { BACKGROUNDS, FONTS, FRAMES, FREE_SHOTS, LAYOUTS, SIZES, localeName, proUses, type Project } from "@/lib/screenshots/model";
+import { BACKGROUNDS, OVERLAYS, FONTS, FRAMES, FREE_SHOTS, LAYOUTS, SIZES, localeName, proUses, type Project } from "@/lib/screenshots/model";
 import { proSignInUrl, type ProSession } from "@/lib/pro-bridge";
 import { pro as proSite } from "@/lib/site";
 import { ProBadge } from "@/components/ui/pro-badge";
@@ -27,7 +27,7 @@ function toFree(p: Project): Project {
   return {
     ...p,
     style: { ...p.style, background: freeBg(p.style.background) ?? "paper", frame: FRAMES.find((f) => f.id === p.style.frame)?.pro ? "black" : p.style.frame, font: FONTS.find((f) => f.id === p.style.font)?.pro ? "manrope" : p.style.font },
-    shots: p.shots.slice(0, FREE_SHOTS).map((s) => ({ ...s, background: freeBg(s.background), layout: LAYOUTS.find((l) => l.id === s.layout)?.pro ? "top" : s.layout })),
+    shots: p.shots.slice(0, FREE_SHOTS).map((s) => ({ ...s, pop: undefined, back: undefined, overlays: s.overlays?.filter((o) => !OVERLAYS.find((k) => k.kind === o.kind)?.pro), background: freeBg(s.background), layout: LAYOUTS.find((l) => l.id === s.layout)?.pro ? "top" : s.layout })),
     locales: [p.locales[0]],
     copy: { [p.locales[0]]: p.copy[p.locales[0]] },
   };
