@@ -482,6 +482,8 @@ export function renderShot(ctx: Ctx, input: RenderInput) {
     }
     const d = drawDevice(ctx, device, frame, img, -width / 2, -height / 2, width, style.shadow, bg.dark);
     note(ctx, input.hits, "device", -width / 2, -height / 2, width, height, parent);
+    // The screen inside it: where a template's real screens are cut to fit.
+    note(ctx, input.hits, "screen", d.sx, d.sy, d.sw, d.sh, parent);
     if (img) (input.pops ?? []).forEach((pop, i) => {
       const r = drawPop(ctx, img, pop, d, bg.dark);
       if (r) note(ctx, input.hits, `pop:${i}`, r.x, r.y, r.w, r.h, undefined, { screen: { w: d.sw, h: d.sh } });

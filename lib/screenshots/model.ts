@@ -259,7 +259,8 @@ export function sampleProject(): Project {
   };
 }
 
-export const isSample = (image: string | undefined) => !!image && image.startsWith("/");
+/** A screen the site provides (ours under /, or a template's real screen on Apple's CDN), not one stored in this browser. */
+export const isSample = (image: string | undefined) => !!image && (image.startsWith("/") || image.startsWith("https://"));
 
 /** A shot's words in a locale, falling back to the source language. */
 export function copyOf(p: Project, shotId: string, locale: string): Copy {

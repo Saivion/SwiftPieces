@@ -8,10 +8,10 @@ import {
 } from "@/lib/screenshots/model";
 import { cn } from "@/lib/cn";
 import { Group, Icon, ProTag, Range, Seg, SelectRow, TextArea, field, focus } from "./controls";
-import { ALL_TEMPLATES, templateOf } from "@/lib/screenshots/templates";
+import { BackgroundTab, ElementsTab, TextTab } from "./panel-library";
 import type { Studio } from "./use-studio";
 
-export type Tab = "shot" | "style" | "languages";
+export type Tab = "shot" | "elements" | "text" | "background" | "languages";
 
 /** A layout as a small diagram: where the words and the device sit. */
 function LayoutGlyph({ id }: { id: LayoutId }) {
@@ -34,9 +34,9 @@ function LayoutGlyph({ id }: { id: LayoutId }) {
   );
 }
 
-const swatchOf = (b: Background) => (b.kind === "solid" ? b.color : b.kind === "linear" ? `linear-gradient(180deg, ${b.stops.join(", ")})` : b.kind === "mesh" ? `radial-gradient(90% 70% at 10% 0%, ${b.blobs[0][3]}, transparent), radial-gradient(90% 70% at 100% 40%, ${b.blobs[1][3]}, transparent), radial-gradient(100% 80% at 40% 100%, ${b.blobs[2][3]}, transparent), ${b.base}` : b.swatch);
+export const swatchOf = (b: Background) => (b.kind === "solid" ? b.color : b.kind === "linear" ? `linear-gradient(180deg, ${b.stops.join(", ")})` : b.kind === "mesh" ? `radial-gradient(90% 70% at 10% 0%, ${b.blobs[0][3]}, transparent), radial-gradient(90% 70% at 100% 40%, ${b.blobs[1][3]}, transparent), radial-gradient(100% 80% at 40% 100%, ${b.blobs[2][3]}, transparent), ${b.base}` : b.swatch);
 
-function Swatches({ value, onPick, pro, custom, onCustom, allowInherit }: { value: string | undefined; onPick: (id: string | undefined) => void; pro: boolean; custom: string; onCustom: (hex: string) => void; allowInherit?: boolean }) {
+export function Swatches({ value, onPick, pro, custom, onCustom, allowInherit }: { value: string | undefined; onPick: (id: string | undefined) => void; pro: boolean; custom: string; onCustom: (hex: string) => void; allowInherit?: boolean }) {
   return (
     <div className="grid grid-cols-8 gap-1.5">
       {allowInherit ? (
@@ -67,7 +67,6 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
   const rtl = RTL.has(locale) ? "rtl" : "ltr";
   const pick = (f: File | undefined) => f && f.type.startsWith("image/") && void studio.setImage(shot.id, f, device);
   const place = shot.place ?? NO_PLACE;
-  const overlays = shot.overlays ?? [];
   const pct = (v: number) => `${v}%`;
   const gate = (name: string) => (pro ? name : `${name} · Pro`);
   const setPlace = (p: Partial<Place>) => studio.setShot(shot.id, { place: { ...place, ...p } }, `place:${shot.id}:${Object.keys(p)[0]}`);
@@ -76,9 +75,6 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
   const free = shot.layout === "free";
   const text = { ...DEFAULT_TEXT, ...shot.text };
   const setText = (t: Partial<TextPlace>) => studio.setShot(shot.id, { text: { ...text, ...t } }, `text:${shot.id}:${Object.keys(t)[0]}`);
-  const picture = useRef<HTMLInputElement>(null);
-  const pictureFor = useRef<string | null>(null);
-  const setOverlays = (next: Overlay[], key?: string) => studio.setShot(shot.id, { overlays: next.length ? next : undefined }, key);
   return (
     <>
       <Group label={`Screenshot ${index + 1}`} aside={<span className="text-[12px] text-subtle">{device === "ipad" ? "iPad" : "iPhone"}</span>}>
@@ -91,12 +87,12 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
         >
           <span className="grid h-[72px] w-[46px] flex-none place-items-center overflow-hidden rounded-[9px] bg-surface-2 text-subtle ring-1 ring-[var(--line)]">
             {/* eslint-disable-next-line @next/next/no-img-element -- a local blob */}
-            {img ? <img src={img.src} alt="" className="size-full object-cover object-top" /> : Icon.image}
+            {img instanceof HTMLImageElement ? <img src={img.src} alt="" className="size-full object-cover object-top" /> : img ? <canvas ref={(c) => { if (!c) return; c.width = 92; c.height = Math.round((92 * img.height) / img.width); c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height); }} className="size-full object-cover object-top" /> : Icon.image}
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-[13.5px] font-medium text-foreground">{imageId && !isSample(imageId) ? "Replace screenshot" : "Add your screenshot"}</span>
             <span className="mt-0.5 block text-[12.5px] leading-[18px] text-muted">
-              {isSample(imageId) ? "This is a sample. Drop yours here, or click to choose." : fallback ? `Using the ${device === "ipad" ? "iPhone" : "iPad"} one. Add an ${device === "ipad" ? "iPad" : "iPhone"} screenshot.` : "PNG or JPEG, straight from the simulator."}
+              {isSample(imageId) ? "This is a sample. Drop, paste (⌘V) or click to add yours." : fallback ? `Using the ${device === "ipad" ? "iPhone" : "iPad"} one. Add an ${device === "ipad" ? "iPad" : "iPhone"} screenshot.` : "PNG or JPEG. Drop, paste (⌘V) or click."}
             </span>
           </span>
         </button>
@@ -179,111 +175,11 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
         )}
       </Group>
 
-      <Group label="Overlays" aside={<span className="text-[12px] text-subtle">{overlays.length ? `${overlays.length} on this shot` : "None"}</span>}>
-        <input ref={picture} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f && pictureFor.current) void studio.setPicture(shot.id, pictureFor.current, f); e.target.value = ""; }} />
-        <div className="grid grid-cols-4 gap-1.5">
-          {OVERLAYS.map((k) => (
-            <button key={k.kind} type="button" onClick={() => setOverlays([...overlays, { id: newId(), kind: k.kind, text: k.text, sub: k.sub, x: 0.5, y: k.kind === "review" ? 0.62 : 0.5, scale: 1, rotate: 0 }])} className={cn("relative flex h-9 items-center justify-center rounded-[15px] text-[12px] text-foreground", field, focus)}>
-              {k.name}
-              {k.pro && !pro ? <span className="absolute -top-1 -right-1"><ProTag show /></span> : null}
-            </button>
-          ))}
-        </div>
-        {overlays.map((o) => {
-          const patch = (p: Partial<Overlay>) => setOverlays(overlays.map((x) => (x.id === o.id ? { ...x, ...p } : x)), `overlay:${o.id}:${Object.keys(p)[0]}`);
-          return (
-            <div key={o.id} className="mt-3 flex flex-col gap-1.5 rounded-[19px] p-1.5 ring-1 ring-[var(--line)]">
-              <div className="flex h-6 items-center justify-between pr-0.5 pl-2 text-[12px] text-subtle">
-                {OVERLAYS.find((k) => k.kind === o.kind)?.name}
-                <button type="button" aria-label="Remove overlay" onClick={() => setOverlays(overlays.filter((x) => x.id !== o.id))} className="grid size-6 place-items-center rounded-[9px] hover:bg-surface hover:text-foreground">{Icon.close}</button>
-              </div>
-              {o.kind === "picture" ? (
-                <button type="button" onClick={() => { pictureFor.current = o.id; picture.current?.click(); }} className={cn("flex h-9 items-center justify-between rounded-[15px] px-3.5 text-[13px] text-foreground", field, focus)}>
-                  {o.image ? "Replace the picture" : "Choose a picture"}<span className="text-[12px] text-subtle">PNG, JPEG or SVG</span>
-                </button>
-              ) : <TextArea label={o.kind === "press" ? "Names, one row a line" : "Words"} rows={1} value={o.text} onChange={(v) => patch({ text: v })} />}
-              {o.kind === "text" ? <Seg fill label="Line up" value={o.align ?? "center"} onChange={(v) => patch({ align: v })} options={[{ id: "left", label: "Left" }, { id: "center", label: "Centre" }, { id: "right", label: "Right" }]} /> : null}
-              {o.kind === "review" || o.kind === "laurel" || o.kind === "press" || o.kind === "text" ? <TextArea label={o.kind === "review" ? "Who said it" : o.kind === "press" ? "Line over them" : "Line under it"} rows={1} value={o.sub ?? ""} placeholder="Optional" onChange={(v) => patch({ sub: v.replace(/\n/g, " ") })} /> : null}
-              <Range label="Across" min={-10} max={110} value={Math.round(o.x * 100)} reset={50} onChange={(v) => patch({ x: v / 100 })} />
-              <Range label="Down" min={-10} max={110} value={Math.round(o.y * 100)} onChange={(v) => patch({ y: v / 100 })} />
-              <Range label="Size" min={30} max={400} value={Math.round(o.scale * 100)} reset={100} format={pct} onChange={(v) => patch({ scale: v / 100 })} />
-              <Range label="Tilt" min={-180} max={180} value={o.rotate} reset={0} format={(v) => `${v}°`} onChange={(v) => patch({ rotate: v })} />
-            </div>
-          );
-        })}
-      </Group>
-
-      <Group label="Background" aside={<span className="text-[12px] text-subtle">{shot.background ? "This shot only" : "Same as the set"}</span>}>
-        <Swatches value={shot.background} allowInherit pro={pro} custom={project.style.custom} onCustom={(hex) => studio.setStyle({ custom: hex }, "custom")} onPick={(id) => studio.setShot(shot.id, { background: id })} />
-      </Group>
     </>
   );
 }
 
-function StyleTab({ studio, pro, onTemplates }: { studio: Studio; pro: boolean; onTemplates: () => void }) {
-  const { style } = studio.project;
-  const template = templateOf(studio.project);
-  const preset = PRESETS.find((p) => Object.entries(p.style).every(([k, v]) => style[k as keyof typeof style] === v));
-  return (
-    <>
-      <Group label="Template" aside={<span className="text-[12px] text-subtle">{template ? (template.appName ? `Like ${template.appName}` : template.name) : "Your own"}</span>}>
-        <button type="button" onClick={onTemplates} aria-pressed={studio.view === "templates"} className={cn("flex h-11 w-full items-center justify-between rounded-[15px] pr-3.5 pl-3.5 text-[13.5px] font-medium text-foreground", field, focus)}>
-          {studio.view === "templates" ? "Back to the canvas" : "Browse templates"}
-          <span className="text-[12px] font-normal text-subtle">{ALL_TEMPLATES.length} from the App Store</span>
-        </button>
-      </Group>
-      <Group label="Looks" aside={<span className="text-[12px] text-subtle">{preset?.name ?? "Your own"}</span>}>
-        <div className="grid grid-cols-4 gap-1.5">
-          {PRESETS.map((p) => {
-            const bg = BACKGROUNDS.find((b) => b.id === p.style.background) ?? BACKGROUNDS[0];
-            return (
-              <button key={p.id} type="button" aria-pressed={preset?.id === p.id} onClick={() => studio.setStyle(p.style)} className={cn("group relative flex flex-col items-center gap-1.5 rounded-[15px] p-1.5 pb-2 text-[11.5px] text-muted", focus, preset?.id === p.id ? "bg-surface text-foreground" : "hover:bg-surface")}>
-                <span className={cn("relative grid h-[52px] w-full place-items-end justify-center overflow-hidden rounded-[10px] ring-1 ring-[var(--line-strong)] ring-inset", preset?.id === p.id && "outline-2 outline-offset-1 outline-foreground")} style={{ background: swatchOf(bg) }}>
-                  <span className="mb-[-10px] h-9 w-5 rounded-[5px] border-[1.5px]" style={{ background: "#0c0c0d", borderColor: p.style.frame === "white" ? "#ecebe7" : p.style.frame === "natural" ? "#b9b0a4" : p.style.frame === "none" ? "transparent" : "#2a2a2c" }} />
-                </span>
-                <span className="flex items-center gap-1">{p.name}</span>
-                {p.pro && !pro ? <span className="absolute top-0.5 right-0.5"><ProTag show /></span> : null}
-              </button>
-            );
-          })}
-        </div>
-      </Group>
-      <Group label="Background" aside={<span className="text-[12px] text-subtle">{style.background === CUSTOM_BG ? style.custom.toUpperCase() : BACKGROUNDS.find((b) => b.id === style.background)?.name}</span>}>
-        <Swatches value={style.background} pro={pro} custom={style.custom} onCustom={(hex) => studio.setStyle({ custom: hex }, "custom")} onPick={(id) => id && studio.setStyle({ background: id })} />
-        <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">Solids and gradients are free. Grains and meshes come with Pro or the Studio add-on.</p>
-      </Group>
-      <Group label="Device">
-        <div className="flex flex-col gap-1.5">
-          <SelectRow label="Frame" value={style.frame} options={FRAMES.map((f) => [f.id, f.pro && !pro ? `${f.name} · Pro` : f.name] as const)} onChange={(v) => studio.setStyle({ frame: v as FrameId })} />
-          <SelectRow label="Glow" value={style.glow ?? "none"} options={[["none", "None"], ["soft", "Soft light behind"], ["strong", "Strong light behind"]]} onChange={(v) => studio.setStyle({ glow: v as "none" | "soft" | "strong" })} />
-          <SelectRow label="Shadow" value={style.shadow ? "on" : "off"} options={[["on", "Soft"], ["off", "None"]]} onChange={(v) => studio.setStyle({ shadow: v === "on" })} />
-        </div>
-      </Group>
-      <Group label="Type">
-        <div className="flex flex-col gap-1.5">
-          <SelectRow label="Font" value={style.font} options={FONTS.map((f) => [f.id, f.pro && !pro ? `${f.name} · Pro` : f.name] as const)} onChange={(v) => studio.setStyle({ font: v as FontId })} />
-          <SelectRow label="Weight" value={String(style.weight)} options={WEIGHTS.map((w) => [String(w), { 500: "Medium", 600: "Semibold", 700: "Bold", 800: "Heavy" }[w]] as const)} onChange={(v) => studio.setStyle({ weight: Number(v) as (typeof WEIGHTS)[number] })} />
-          <SelectRow label="Align" value={style.align} options={[["center", "Centred"], ["left", "Leading"]]} onChange={(v) => studio.setStyle({ align: v as "center" | "left" })} />
-          <div className="flex gap-1.5">
-            <SelectRow className="flex-1" label="Highlight" value={style.emphasis ?? "color"} options={[["color", "Colour the word"], ["marker", "Marker behind it"]]} onChange={(v) => studio.setStyle({ emphasis: v as "color" | "marker" })} />
-            <label title="Highlight colour" className={cn("relative grid size-9 flex-none cursor-pointer place-items-center rounded-[15px] focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent", field)}>
-              <span className="size-4 rounded-full ring-1 ring-[var(--line-strong)] ring-inset" style={{ background: style.accent ?? DEFAULT_ACCENT }} />
-              <input type="color" aria-label="Highlight colour" value={style.accent ?? DEFAULT_ACCENT} onChange={(e) => studio.setStyle({ accent: e.target.value }, "accent")} className="absolute inset-0 size-full cursor-pointer opacity-0" />
-            </label>
-          </div>
-          <SelectRow label="Words" value={style.ink} options={[["auto", "Follow the background"], ["dark", "Dark"], ["light", "Light"]]} onChange={(v) => studio.setStyle({ ink: v as "auto" | "light" | "dark" })} />
-        </div>
-      </Group>
-      <Group label="Set">
-        <button type="button" onClick={() => window.confirm("Start over with the sample set? Your screenshots and words in this browser are replaced.") && studio.reset()} className={cn("flex h-9 w-full items-center justify-between rounded-[15px] px-3.5 text-[13px] text-muted hover:text-foreground", field, focus)}>
-          Start over<span className="text-[12px] text-subtle">Back to the sample</span>
-        </button>
-      </Group>
-    </>
-  );
-}
-
-function LanguagesTab({ studio, pro }: { studio: Studio; pro: boolean }) {
+export function LanguagesTab({ studio, pro }: { studio: Studio; pro: boolean }) {
   const { project, locale } = studio;
   const [adding, setAdding] = useState("");
   const source = project.locales[0];
@@ -336,15 +232,34 @@ function LanguagesTab({ studio, pro }: { studio: Studio; pro: boolean }) {
   );
 }
 
-export function Panel({ studio, pro, tab, onTab, onTemplates, foot }: { studio: Studio; pro: boolean; tab: Tab; onTab: (t: Tab) => void; onTemplates: () => void; foot: ReactNode }) {
+const r = { fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const RAIL: Array<{ id: Tab; label: string; icon: ReactNode }> = [
+  { id: "shot", label: "Shot", icon: <svg aria-hidden viewBox="0 0 20 20" className="size-[18px]" {...r}><rect x="6" y="2.5" width="8" height="15" rx="2.2" /><path d="M9 5h2" /></svg> },
+  { id: "elements", label: "Pieces", icon: <svg aria-hidden viewBox="0 0 20 20" className="size-[18px]" {...r}><circle cx="7" cy="7" r="3.6" /><path d="M11.5 11.2h5.5v5.5h-5.5z" /><path d="m3.5 17 3.2-5.5L10 17z" /></svg> },
+  { id: "text", label: "Type", icon: <svg aria-hidden viewBox="0 0 20 20" className="size-[18px]" {...r}><path d="M3 16 7.5 4h.5L12.5 16M4.6 12h6.3" /><path d="M17 10.5v5.5M17 13a2 2 0 1 0-2.4 2.6" /></svg> },
+  { id: "background", label: "Background", icon: <svg aria-hidden viewBox="0 0 20 20" className="size-[18px]" {...r}><path d="M10 2.8a7.2 7.2 0 1 0 0 14.4c1.2 0 1.6-.8 1.3-1.7-.4-1 .2-2 1.3-2h1.9a2.7 2.7 0 0 0 2.7-2.8A7.6 7.6 0 0 0 10 2.8Z" /><circle cx="6.5" cy="9" r=".9" fill="currentColor" /><circle cx="9.3" cy="6" r=".9" fill="currentColor" /><circle cx="13" cy="6.8" r=".9" fill="currentColor" /></svg> },
+  { id: "languages", label: "Languages", icon: <svg aria-hidden viewBox="0 0 20 20" className="size-[18px]" {...r}><circle cx="10" cy="10" r="7.2" /><path d="M2.8 10h14.4M10 2.8c2 2 2.8 4.5 2.8 7.2S12 15.2 10 17.2C8 15.2 7.2 12.7 7.2 10S8 4.8 10 2.8Z" /></svg> },
+];
+
+export function Panel({ studio, pro, tab, onTab, foot }: { studio: Studio; pro: boolean; tab: Tab; onTab: (t: Tab) => void; foot: ReactNode }) {
+  const langs = studio.project.locales.length;
   return (
     <div className="flex min-h-0 flex-col lg:h-full lg:overflow-hidden">
-      <div className="flex-none px-4 pb-3">
-        <Seg fill label="Panel" value={tab} onChange={onTab} options={[{ id: "shot", label: "Shot" }, { id: "style", label: "Style" }, { id: "languages", label: <>Languages{studio.project.locales.length > 1 ? <span className="text-[11.5px] text-subtle">{studio.project.locales.length}</span> : null}</> }]} />
-      </div>
-      <div className="min-h-0 flex-1 px-4 pb-5 lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-width:thin]">
-        {tab === "shot" ? <ShotTab studio={studio} pro={pro} /> : tab === "style" ? <StyleTab studio={studio} pro={pro} onTemplates={onTemplates} /> : <LanguagesTab studio={studio} pro={pro} />}
-        {tab === "shot" && studio.project.shots.length > FREE_SHOTS && !pro ? <p className="mt-5 rounded-[15px] bg-surface px-3.5 py-2.5 text-[12.5px] leading-[19px] text-muted">Free sets hold {FREE_SHOTS} screenshots. Sets up to 10 export with Pro or the Studio add-on.</p> : null}
+      <div className="flex min-h-0 flex-1 max-lg:flex-col">
+        {/* The rail: what the panel is showing, one word and a glyph each. */}
+        <nav aria-label="Panel" className="flex flex-none gap-1 px-3 pb-3 max-lg:overflow-x-auto lg:w-[76px] lg:flex-col lg:border-r lg:border-[var(--line)] lg:px-2 lg:pt-1">
+          {RAIL.map((t) => (
+            <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => onTab(t.id)} className={cn("relative flex flex-none flex-col items-center gap-1.5 rounded-[16px] px-1 py-2.5 text-[11px] leading-none transition-colors max-lg:min-w-[64px]", focus, tab === t.id ? "bg-surface font-medium text-foreground" : "text-muted hover:bg-surface/60 hover:text-foreground")}>
+              <span className={cn("grid size-8 place-items-center rounded-[13px]", tab === t.id ? "bg-surface-2 ring-1 ring-[var(--line)]" : "")}>{t.icon}</span>
+              {t.label}
+              {t.id === "languages" && langs > 1 ? <span className="absolute top-1.5 right-2 text-[10px] text-subtle tabular-nums">{langs}</span> : null}
+            </button>
+          ))}
+        </nav>
+        <div className="min-h-0 min-w-0 flex-1 px-4 pb-5 lg:overflow-y-auto lg:overscroll-contain lg:pt-1 lg:[scrollbar-width:thin]">
+          {tab === "shot" ? <ShotTab studio={studio} pro={pro} /> : tab === "elements" ? <ElementsTab studio={studio} pro={pro} /> : tab === "text" ? <TextTab studio={studio} pro={pro} /> : tab === "background" ? <BackgroundTab studio={studio} pro={pro} /> : <LanguagesTab studio={studio} pro={pro} />}
+          {tab === "shot" && studio.project.shots.length > FREE_SHOTS && !pro ? <p className="mt-5 rounded-[15px] bg-surface px-3.5 py-2.5 text-[12.5px] leading-[19px] text-muted">Free sets hold {FREE_SHOTS} screenshots. Sets up to 10 export with Pro or the Studio add-on.</p> : null}
+        </div>
       </div>
       {foot}
     </div>
