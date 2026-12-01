@@ -10,8 +10,8 @@ import { cn } from "@/lib/cn";
 /*
  * Create: the tools you use in the browser, on one screen. The title holds the left column; every
  * tool is a tile on the right, the landing's tray and panel, its name in a pill over a hairline
- * drawing of what the tool makes. Open tools wear an ink pill; the newest wears the Pro badge's
- * ember foil; tools still on the way wear a dashed one.
+ * drawing of what the tool makes. Open tools wear a pill in their own soft tint; tools still on the
+ * way wear a dashed one.
  */
 
 type Status = "live" | "beta" | "new" | "soon";
@@ -42,17 +42,38 @@ const tag: Record<Status, ReactNode> = {
 
 /* ---------- the drawing behind each pill ---------- */
 
-const motif = "absolute inset-0 size-full text-[color:var(--line-strong)]";
+/* The drawings are hairlines in the line colour, faded out toward the tile's edges so they sit under the
+   pill instead of running into the frame (2026-12-01, Saivion: same simple look, just better). */
+const motif = "absolute inset-0 size-full text-[color:var(--line-strong)] [mask-image:radial-gradient(62%_72%_at_50%_50%,#000_30%,transparent_100%)]";
+/** A faint dot grid behind each drawing. */
+const Dots = () => <g fill="currentColor" stroke="none" opacity=".55">{Array.from({ length: 37 * 12 }, (_, k) => <circle key={k} cx={10 + (k % 37) * 19} cy={6 + Math.floor(k / 37) * 19} r=".9" />)}</g>;
+/** A phone outline with its island and a few rows of content, for the tool drawings. */
+function Phone({ x, y, w, h, rows = 4, r }: { x: number; y: number; w: number; h: number; rows?: number; r?: string }) {
+  const lx = x + w * 0.16, lw = w * 0.68;
+  return (
+    <g transform={r}>
+      <rect x={x} y={y} width={w} height={h} rx={w * 0.2} />
+      <rect x={x + w * 0.36} y={y + 6} width={w * 0.28} height="5" rx="2.5" />
+      {Array.from({ length: rows }, (_, i) => <rect key={i} x={lx} y={y + h * 0.3 + i * h * 0.13} width={i % 2 ? lw * 0.62 : lw} height={h * 0.07} rx={h * 0.035} />)}
+    </g>
+  );
+}
 function Motif({ id }: { id: string }) {
   const p = { ...stroke, strokeWidth: 1 };
   const box = { className: motif, viewBox: "0 0 400 220", preserveAspectRatio: "xMidYMid slice", "aria-hidden": true } as const;
   switch (id) {
     case "playground":
-      return <svg {...box} {...p}>{[-1, 0, 1].map((i) => <rect key={i} x={170 + i * 92} y={22 + Math.abs(i) * 18} width="64" height="138" rx="12" transform={`rotate(${i * 8} ${202 + i * 92} 110)`} />)}<path d="M0 196h400" strokeDasharray="2 5" /></svg>;
-    case "screenshots":
-      return <svg {...box} {...p}>{[0, 1, 2, 3, 4, 5, 6].map((i) => <g key={i}><rect x={-24 + i * 66} y="18" width="54" height="184" rx="9" /><path d={`M${-16 + i * 66} 34h30M${-16 + i * 66} 42h20`} /></g>)}</svg>;
+      // Three phones fanned out, the middle one in front, on a dashed floor.
+      return <svg {...box} {...p}><Dots /><g className="fill-[var(--surface-2)]"><Phone x={104} y={40} w={66} h={140} r="rotate(-9 137 110)" /><Phone x={230} y={40} w={66} h={140} r="rotate(9 263 110)" /><Phone x={164} y={22} w={72} h={154} rows={5} /></g><path d="M0 196h400" strokeDasharray="2 5" /></svg>;
+    case "screenshots": {
+      // An App Store set: a row of tall frames, each with a headline and a phone set into it, stepping down.
+      // Its own wider box, since this tile is twice as wide as the others.
+      const wide = { ...box, viewBox: "0 0 700 220" };
+      return <svg {...wide} {...p}><Dots />{Array.from({ length: 10 }, (_, i) => { const x = 8 + i * 70; const y = 22 + (i % 2) * 12; return <g key={i} className="fill-[var(--surface-2)]"><rect x={x} y={y} width="56" height="168" rx="10" /><path d={`M${x + 9} ${y + 15}h30M${x + 9} ${y + 23}h20`} /><Phone x={x + 9} y={y + 36} w={38} h={80} rows={3} /></g>; })}</svg>;
+    }
     case "styles":
-      return <svg {...box} {...p}>{[0, 1, 2, 3, 4, 5].map((i) => <rect key={i} x={170 - i * 26} y={80 - i * 16} width={60 + i * 52} height={60 + i * 32} rx={10 + i * 10} />)}</svg>;
+      // Corners stepping out from the pill, with a type sample and swatches in the corners.
+      return <svg {...box} {...p}><Dots />{[0, 1, 2, 3, 4].map((i) => <rect key={i} x={150 - i * 30} y={70 - i * 18} width={100 + i * 60} height={80 + i * 36} rx={14 + i * 12} />)}<text x="62" y="58" fill="currentColor" stroke="none" fontSize="34" fontWeight="500" fontFamily="inherit">Aa</text>{[0, 1, 2].map((i) => <circle key={i} cx={290 + i * 18} cy={180} r="7" />)}</svg>;
     case "icons":
       return <svg {...box} {...p}>{Array.from({ length: 24 }, (_, k) => <rect key={k} x={14 + (k % 8) * 48} y={20 + Math.floor(k / 8) * 64} width="38" height="38" rx="11" />)}</svg>;
     case "shaders":
@@ -65,17 +86,12 @@ function Motif({ id }: { id: string }) {
   return null;
 }
 
-/** A tool's name as a pill, corners about 42% of its height. */
+/** A tool's name as a pill, corners about 42% of its height. Each open tool wears its own soft tint
+    (2026-12-01, Saivion picked D "Soft tint" with the L2 light treatment): mint Screenshot Studio, aqua
+    Playground, sage Styles, kept clear of the badge colours. Colours live in globals.css (.tool-pill). */
 function Pill({ t, big }: { t: Tool; big?: boolean }) {
   const h = big ? "h-[56px] text-[18px]" : "h-[48px] text-[16px]";
   const tile = big ? "size-10 rounded-[17px]" : "size-9 rounded-[15px]";
-  if (t.status === "new")
-    return (
-      <span className={cn("pro-badge relative inline-flex items-center gap-3 rounded-[22px] pr-5 pl-2 font-medium whitespace-nowrap", h)}>
-        <span className={cn("grid place-items-center bg-[#fff]/20 text-[#fff]", tile)}>{t.icon}</span>
-        {t.name}
-      </span>
-    );
   if (t.status === "soon")
     return (
       <span className={cn("relative inline-flex items-center gap-3 rounded-[20px] border border-dashed border-[var(--line-strong)] bg-surface-2 pr-5 pl-2 font-medium whitespace-nowrap text-muted", h)}>
@@ -84,8 +100,8 @@ function Pill({ t, big }: { t: Tool; big?: boolean }) {
       </span>
     );
   return (
-    <span className={cn("relative inline-flex items-center gap-3 rounded-[20px] bg-foreground pr-5 pl-2 font-medium whitespace-nowrap text-background shadow-[0_10px_24px_-14px_rgb(0_0_0/0.6)] transition-transform duration-300 ease-[var(--ease-spring)] group-hover:scale-[1.04]", h)}>
-      <span className={cn("grid place-items-center bg-[color-mix(in_srgb,var(--background)_16%,transparent)]", tile)}>{t.icon}</span>
+    <span data-tool={t.id} className={cn("tool-pill relative inline-flex items-center gap-3 pr-5 pl-2 font-medium whitespace-nowrap transition-transform duration-300 ease-[var(--ease-spring)] group-hover:scale-[1.04]", big ? "rounded-[23px]" : "rounded-[20px]", h)}>
+      <span className={cn("grid place-items-center", tile)}>{t.icon}</span>
       {t.name}
     </span>
   );
@@ -113,15 +129,14 @@ function Tile({ t, big, className, panel }: { t: Tool; big?: boolean; className?
         ) : (
           <>
             <Motif id={t.id} />
-            {t.status === "new" ? <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-[radial-gradient(60%_80%_at_50%_100%,rgb(242_54_28/0.10),transparent)]" /> : null}
-            <Pill t={t} big={big} />
+                        <Pill t={t} big={big} />
           </>
         )}
       </div>
       <div className="px-3.5 pt-3 pb-2.5">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-[16px] font-medium tracking-[-0.01em] whitespace-nowrap text-foreground">{t.status === "soon" ? <><span aria-hidden className="blur-[5px] select-none">{t.name}</span><span className="sr-only">Unreleased tool</span></> : t.name}{tag[t.status]}</h2>
-          {t.href ? <OpenMark /> : null}
+          <h2 className="flex items-center gap-2 text-[16px] font-medium tracking-[-0.01em] whitespace-nowrap text-foreground">{t.status === "soon" ? <><span aria-hidden className="blur-[5px] select-none">{t.name}</span><span className="sr-only">Unreleased tool</span></> : t.name}{t.status === "soon" ? null : tag[t.status]}</h2>
+          {t.href ? <OpenMark /> : t.status === "soon" ? tag.soon : null}
         </div>
         <p aria-hidden={t.status === "soon" || undefined} className={cn("mt-1 text-[13.5px] leading-[21px] text-muted sm:line-clamp-1", t.status === "soon" && "blur-[4px] select-none")}>{t.line}</p>
       </div>
