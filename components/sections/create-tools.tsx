@@ -11,8 +11,8 @@ const LIVE = [
 ];
 const COMING = [
   { id: "shaders", name: "Shader Lab" },
+  { id: "icons", name: "App Icon Studio" },
   { id: "motion", name: "Motion Lab" },
-  { id: "haptics", name: "Haptics Lab" },
 ];
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" } as const;
@@ -22,7 +22,7 @@ const GLYPH: Record<string, React.ReactNode> = {
   playground: <><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M10 9l5 3-5 3z" /></>,
   shaders: <><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none" opacity=".35" /></>,
   motion: <path d="M3 18c3 0 4-12 7-12s3 9 5 9 2-4 3-4 2 2 3 2" />,
-  haptics: <path d="M4 12h2M8 8v8M12 5v14M16 8v8M20 12h-2" />,
+  icons: <><rect x="4" y="4" width="16" height="16" rx="5" /><path d="M12 8.5v7M8.5 12h7" /></>,
 };
 
 /** Spine heights, a little uneven like books on a shelf, and the live spines' marigold paper. */

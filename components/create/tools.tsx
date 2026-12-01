@@ -28,8 +28,8 @@ export const tools: Tool[] = [
   { id: "styles", name: "Styles", status: "live", href: "/styles", line: "Pick fonts, colours and corners once and every screen follows.", icon: <SectionIcon kind="style" tone="text-current" /> },
   { id: "icons", name: "App Icons", status: "live", href: "https://tinypersonas.com", line: "A one-off app icon made by hand, by TinyPersonas.", icon: <SectionIcon kind="appicon" tone="text-current" /> },
   { id: "shaders", name: "Shader Lab", status: "soon", line: "Tune SwiftUI Metal shaders on a live phone and copy the function.", icon: <Ico><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none" opacity=".35" /></Ico> },
+  { id: "iconstudio", name: "App Icon Studio", status: "soon", line: "Design your app icon in the browser and export every size Xcode asks for.", icon: <Ico><rect x="4" y="4" width="16" height="16" rx="5" /><path d="M12 8.5v7M8.5 12h7" /></Ico> },
   { id: "springs", name: "Motion Lab", status: "soon", line: "Shape springs and transitions by feel, then copy one line of Swift.", icon: <Ico><path d="M3 18c3 0 4-12 7-12s3 9 5 9 2-4 3-4 2 2 3 2" /></Ico> },
-  { id: "haptics", name: "Haptics Lab", status: "soon", line: "Draw a haptic pattern, feel it on your iPhone, export AHAP and Swift.", icon: <Ico><path d="M4 12h2M8 8v8M12 5v14M16 8v8M20 12h-2" /></Ico> },
 ];
 const by = (id: string) => tools.find((t) => t.id === id)!;
 
@@ -59,8 +59,8 @@ function Motif({ id }: { id: string }) {
       return <svg {...box} fill="currentColor">{Array.from({ length: 22 * 12 }, (_, k) => { const x = 10 + (k % 22) * 18; const y = 10 + Math.floor(k / 22) * 18; const d = Math.hypot(x - 200, (y - 110) * 1.4); return <circle key={k} cx={x} cy={y} r={Math.max(0.6, 3.6 - d / 40).toFixed(2)} />; })}</svg>;
     case "springs":
       return <svg {...box} {...p}><path d="M0 170C60 170 80 40 140 40s70 110 110 110 50-60 80-60 40 30 70 30" /><path d="M0 110h400" strokeDasharray="2 5" />{[[60, 128], [140, 40], [250, 150], [330, 92]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="5" />)}</svg>;
-    case "haptics":
-      return <svg {...box} {...p}>{Array.from({ length: 40 }, (_, k) => { const h = 10 + Math.abs(Math.sin(k * 0.55) * Math.cos(k * 0.21)) * 120; return <path key={k} d={`M${10 + k * 10} ${(110 - h / 2).toFixed(1)}v${h.toFixed(1)}`} />; })}</svg>;
+    case "iconstudio":
+      return <svg {...box} {...p}>{[28, 48, 80, 48, 28].map((s, i, a) => { const x = 56 + a.slice(0, i).reduce((m, n) => m + n + 14, 0); return <rect key={i} x={x} y={110 - s / 2} width={s} height={s} rx={s * 0.24} />; })}<path d="M0 196h400" strokeDasharray="2 5" /></svg>;
   }
   return null;
 }
@@ -162,7 +162,7 @@ export function CreateTools() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <Tile t={by("screenshots")} big panel={row} className="sm:col-span-2" />
-            {["playground", "styles", "icons", "shaders", "springs", "haptics"].map((id) => <Tile key={id} t={by(id)} panel={row} />)}
+            {["playground", "styles", "icons", "shaders", "iconstudio", "springs"].map((id) => <Tile key={id} t={by(id)} panel={row} />)}
             <Suggest panel={row} />
           </div>
         </div>
