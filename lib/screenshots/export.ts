@@ -3,8 +3,8 @@
 // the exact pixels App Store Connect asks for, into one zip laid out the way fastlane deliver reads
 // (screenshots/<locale>/…). One file downloads as itself.
 import { download, encodeJpeg, encodePng, zip } from "./files";
-import { copyOf, layoutById, sizeById, type Project } from "./model";
-import { renderShot, type Drawable } from "./render";
+import { sizeById, type Project } from "./model";
+import { renderShot, shotInput, type Drawable } from "./render";
 
 export type ExportOptions = {
   sizes: string[];
@@ -32,10 +32,7 @@ export async function exportProject(p: Project, o: ExportOptions) {
       const ctx = canvas.getContext("2d", { alpha: false, willReadFrequently: true });
       if (!ctx) throw new Error("This browser can't draw the export.");
       for (let i = 0; i < p.shots.length; i++) {
-        const shot = p.shots[i];
-        // A panorama's second half shows the device it shares with the shot before it.
-        const from = shot.layout === "pan-left" && i > 0 ? i - 1 : i;
-        renderShot(ctx, { w: size.w, h: size.h, device: size.device, layout: layoutById(shot.layout).id, style: p.style, background: shot.background, copy: copyOf(p, shot.id, locale), locale, image: o.image(from, size.device), mark: o.mark, seed: p.shots[from].id });
+        renderShot(ctx, { ...shotInput(p, i, size.device, locale, o.image), w: size.w, h: size.h, mark: o.mark });
         const blob = o.format === "png" ? await encodePng(canvas) : await encodeJpeg(canvas);
         const ext = o.format === "png" ? "png" : "jpg";
         files.push({ path: `screenshots/${locale}/${size.folder}-${String(i + 1).padStart(2, "0")}.${ext}`, blob });

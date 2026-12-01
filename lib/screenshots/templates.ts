@@ -2,9 +2,13 @@
 // apps in the store use today (the pattern, not any one app's artwork), written as plain data: a
 // style, and a run of shots with their layouts, backgrounds and words. Using one keeps your
 // screenshots and rewrites the set around them; every piece stays editable afterwards.
-import { DEFAULT_STYLE, isSample, newId, proUses, sampleProject, type Copy, type LayoutId, type Project, type Shot, type Style } from "./model";
+import { DEFAULT_STYLE, isSample, newId, proUses, sampleProject, type Copy, type LayoutId, type Overlay, type Place, type Pop, type Project, type Shot, type Style } from "./model";
 
-export type TemplateShot = { layout: LayoutId; background?: string; eyebrow?: string; title: string; subtitle: string };
+export type TemplateShot = {
+  layout: LayoutId; background?: string; eyebrow?: string; title: string; subtitle: string;
+  /** Depth: the device moved or tilted, a second one behind it, a band of the screen popped out, things laid over. */
+  place?: Partial<Place>; back?: "left" | "right"; pop?: Partial<Pop>; overlays?: Array<Partial<Overlay> & Pick<Overlay, "kind" | "text">>;
+};
 export type Template = {
   id: string;
   name: string;
@@ -117,10 +121,24 @@ export const TEMPLATES: Template[] = [
     why: "The first shot is the one everyone sees. Proof there lifts the rest.",
     style: { background: "peach", frame: "black", font: "manrope", weight: 800, align: "center", ink: "auto", shadow: true },
     shots: [
-      { layout: "statement", eyebrow: "★ 4.9 · 120K ratings", title: "The workout\napp people\nstick with", subtitle: "App of the Day in 40 countries." },
+      { layout: "statement", title: "The workout\napp people\nstick with", subtitle: "", overlays: [{ kind: "stars", text: "4.9 · 120K ratings", x: 0.5, y: 0.29, scale: 1.5 }, { kind: "laurel", text: "App of\nthe Day", sub: "in 40 countries", x: 0.5, y: 0.76, scale: 1.4 }] },
       { layout: "top", title: "A plan built\naround you", subtitle: "Adapts every week to how you did." },
       { layout: "bottom", title: "Coaching in\nevery move", subtitle: "Form cues as you go." },
       { layout: "top", title: "Progress you\ncan see", subtitle: "Strength, streaks and personal bests." },
+    ],
+  },
+  {
+    id: "layered",
+    name: "Layered",
+    pattern: "Depth in every shot: a second phone behind the first, a band of the screen popped out, a review card floating over the foot.",
+    seen: "Top-charting health, finance and productivity apps",
+    why: "Layers pull the eye to one detail per shot, and make a flat screen feel like a product.",
+    style: { background: "iris", frame: "black", font: "manrope", weight: 800, align: "center", ink: "auto", shadow: true, glow: "soft" },
+    shots: [
+      { layout: "top", title: "Everything,\nin one place", subtitle: "", back: "right", place: { x: -0.1, scale: 0.94 } },
+      { layout: "top", title: "The detail\nthat matters", subtitle: "", pop: { at: 0.4, size: 0.22, scale: 1.2 } },
+      { layout: "top", title: "Loved by\nthousands", subtitle: "", place: { scale: 0.8, y: -0.08 }, overlays: [{ kind: "review", text: "The one app I open every single morning.", sub: "A happy customer", x: 0.5, y: 0.84, scale: 1.15 }] },
+      { layout: "tilt", title: "Yours in\nminutes", subtitle: "", overlays: [{ kind: "chip", text: "Free to start", x: 0.7, y: 0.23, rotate: 8 }] },
     ],
   },
   {
@@ -221,7 +239,7 @@ export const INSPIRED: Template[] = [
     seen: "Mood, habit and lifestyle apps", why: "Each colour is one step, so the row reads as a walk through the app.",
     style: { background: "#00b98d", frame: "white", font: "rounded", weight: 800, align: "center", ink: "light", shadow: true },
     shots: [
-      { layout: "top", background: "#00b98d", eyebrow: "App of the Day", title: "Your days,\nin colour", subtitle: "" },
+      { layout: "top", background: "#00b98d", title: "", subtitle: "", place: { y: 0.12, scale: 0.92 }, overlays: [{ kind: "laurel", text: "App of\nthe Day", x: 0.5, y: 0.105, scale: 1.6 }, { kind: "chip", text: "Your days, in colour", x: 0.5, y: 0.235, scale: 1.3, rotate: -3 }] },
       { layout: "top", background: "#019be3", title: "Pick a Mood", subtitle: "" },
       { layout: "top", background: "#ff6e71", title: "Add Your Day", subtitle: "" },
       { layout: "top", background: "#2dcc70", title: "Look Back\nAny Time", subtitle: "" },
@@ -236,7 +254,7 @@ export const INSPIRED: Template[] = [
     style: { background: "#4a7cef", frame: "black", font: "manrope", weight: 700, align: "center", ink: "light", shadow: true },
     shots: [
       { layout: "tilt", title: "Split it,\nsorted", subtitle: "" },
-      { layout: "top", eyebrow: "Loved by millions", title: "The simplest way\nto share costs", subtitle: "" },
+      { layout: "top", title: "The simplest way\nto share costs", subtitle: "", overlays: [{ kind: "chip", text: "Loved by millions", x: 0.74, y: 0.262, scale: 1.1, rotate: 8 }], pop: { at: 0.5, size: 0.16, scale: 1.14 } },
       { layout: "top", title: "Add expenses\nin one tap", subtitle: "" },
       { layout: "top", title: "Divide it\nyour way", subtitle: "" },
       { layout: "top", title: "Square up\nin seconds", subtitle: "" },
@@ -249,7 +267,7 @@ export const INSPIRED: Template[] = [
     seen: "Budgeting and finance apps", why: "The opener sells; the calm shots after it let the interface speak.",
     style: { background: "#f9fbfa,#e9f6ef", frame: "white", font: "system", weight: 700, align: "center", ink: "auto", shadow: true },
     shots: [
-      { layout: "statement", background: "#0d2f52,#17806f,#2fbf96", eyebrow: "★★★★★ 500K downloads", title: "Budgeting,\nmade\nsimple", subtitle: "As seen in the places people trust." },
+      { layout: "statement", background: "#0d2f52,#17806f,#2fbf96", title: "Budgeting,\nmade\nsimple", subtitle: "Over 500K lifetime downloads", overlays: [{ kind: "stars", text: "", x: 0.5, y: 0.3, scale: 1.7 }, { kind: "laurel", text: "#1", sub: "in its category", x: 0.5, y: 0.8, scale: 1.5 }] },
       { layout: "full", title: "Every budget", subtitle: "On iPhone, iPad and Watch" },
       { layout: "full", title: "Add in a tap", subtitle: "Add one in seconds" },
       { layout: "full", title: "See what\u2019s left", subtitle: "Check your progress anytime" },
@@ -263,11 +281,11 @@ export const INSPIRED: Template[] = [
     seen: "Habit and productivity apps", why: "The blue phrase is the promise; the black one finishes the sentence.",
     style: { background: "#eaf4fe,#ffffff", frame: "black", font: "system", weight: 700, align: "center", ink: "dark", accent: "#2f6fe4", emphasis: "color", shadow: true },
     shots: [
-      { layout: "top", eyebrow: "App of the Day", title: "*Habits that*\n*survive* a bad day", subtitle: "" },
+      { layout: "top", title: "*Habits that*\n*survive* a bad day", subtitle: "", place: { rotate: -6, y: 0.03 }, overlays: [{ kind: "laurel", text: "App of\nthe Day", x: 0.5, y: 0.9, scale: 1.25 }, { kind: "chip", text: "Your streak is safe", x: 0.68, y: 0.3, rotate: 10 }] },
       { layout: "top", title: "*Small habits*\nthat last", subtitle: "Workout, diet, water. All in one place." },
-      { layout: "top", title: "Nudges that\n*actually land*", subtitle: "Smart nudges, widgets and quick check-ins." },
+      { layout: "top", title: "Nudges that\n*actually land*", subtitle: "Smart nudges, widgets and quick check-ins.", pop: { at: 0.3, size: 0.2, scale: 1.18 } },
       { layout: "top", title: "*Progress* you\ncan see", subtitle: "Spot patterns and trends shaping your days." },
-      { layout: "top", title: "With you\n*everywhere*", subtitle: "At work, at home and on the go." },
+      { layout: "top", title: "With you\n*everywhere*", subtitle: "At work, at home and on the go.", back: "right", place: { x: -0.1, scale: 0.92 } },
     ],
   },
   {
@@ -304,7 +322,7 @@ export const INSPIRED: Template[] = [
     seen: "Utilities and pro tools", why: "The black line names the feature; the grey one explains it. A feature list you can scan.",
     style: { background: "#f8f4e8", frame: "natural", font: "manrope", weight: 700, align: "center", ink: "dark", accent: "#8f8b7e", emphasis: "color", shadow: true },
     shots: [
-      { layout: "full", eyebrow: "Apple Design Award", title: "*Plan with*\nLight and Shade", subtitle: "" },
+      { layout: "full", title: "*Plan with*\nLight and Shade", subtitle: "", back: "right", place: { x: -0.1, y: -0.05, scale: 0.84 }, overlays: [{ kind: "laurel", text: "Design\nAward", x: 0.3, y: 0.925, scale: 1.05 }, { kind: "laurel", text: "App of\nthe Day", x: 0.7, y: 0.925, scale: 1.05 }] },
       { layout: "full", title: "Live View\n*in AR*", subtitle: "" },
       { layout: "full", title: "Any Place\n*on the map*", subtitle: "" },
       { layout: "full", title: "Golden Hour\n*Times & Alerts*", subtitle: "" },
@@ -318,10 +336,10 @@ export const INSPIRED: Template[] = [
     seen: "Journaling and focus apps", why: "No colour is the brand. It stands out in a row of gradients.",
     style: { background: "#f1f2f4,#e0e0e2", frame: "black", font: "system", weight: 700, align: "center", ink: "dark", shadow: false },
     shots: [
-      { layout: "statement", eyebrow: "App of the Day · Editors' Choice", title: "A calmer mind,\none day\nat a time.", subtitle: "" },
+      { layout: "statement", title: "A calmer mind,\none day\nat a time.", subtitle: "", overlays: [{ kind: "laurel", text: "App of\nthe Day", x: 0.32, y: 0.72, scale: 1.2 }, { kind: "laurel", text: "Editors'\nChoice", x: 0.68, y: 0.72, scale: 1.2 }] },
       { layout: "top", title: "Write & Reflect", subtitle: "Private and secure tools for a better mood" },
       { layout: "top", title: "Daily Gratitude", subtitle: "New prompts daily" },
-      { layout: "top", title: "Track Mood & Habits", subtitle: "Get insights and grow every day" },
+      { layout: "top", title: "Track Mood & Habits", subtitle: "Get insights and grow every day", pop: { at: 0.62, size: 0.2, scale: 1.14, side: -0.6 } },
       { layout: "top", title: "Slow Down", subtitle: "Reduce stress and anxiety" },
     ],
   },
@@ -332,7 +350,7 @@ export const INSPIRED: Template[] = [
     seen: "Plant care, home and lifestyle apps", why: "Small phones and lots of air read as premium and unhurried.",
     style: { background: "#e7eddf", frame: "black", font: "system", weight: 500, align: "center", ink: "dark", color: "#3c5a43", shadow: true },
     shots: [
-      { layout: "statement", eyebrow: "★★★★★", title: "Join millions\nof plant people", subtitle: "\u201cA review from someone who loves your app goes here.\u201d" },
+      { layout: "statement", title: "Join millions\nof plant people", subtitle: "", overlays: [{ kind: "review", text: "A review from someone who loves your app goes here.", sub: "A happy customer", x: 0.5, y: 0.74, scale: 1.25 }] },
       { layout: "full", title: "Gentle reminders", subtitle: "made for each plant" },
       { layout: "full", title: "Name any plant", subtitle: "from a single photo" },
       { layout: "full", title: "Find the light", subtitle: "and the best spot for it" },
@@ -358,11 +376,11 @@ export const INSPIRED: Template[] = [
     name: "Dark, with a tag",
     pattern: "Near-black fading to deep violet, a leading-aligned opener, then a small tag over a centred headline and a line of proof.",
     seen: "Travel, tracking and pro tools", why: "The tag carries the proof, so the headline can stay two words.",
-    style: { background: "#1c1c1e,#2b2847", frame: "black", font: "system", weight: 600, align: "center", ink: "light", accent: "#b9a7ff", emphasis: "color", shadow: true },
+    style: { background: "#1c1c1e,#2b2847", frame: "black", font: "system", weight: 600, align: "center", ink: "light", accent: "#b9a7ff", emphasis: "color", shadow: true, glow: "soft" },
     shots: [
-      { layout: "statement", eyebrow: "Apple Design Award", title: "Know before\nyou go\n*Travel calmer.*", subtitle: "" },
-      { layout: "tilt", background: "#1c1c1e,#17181a", title: "\u201cYour best review.\u201d", subtitle: "Who said it" },
-      { layout: "top", background: "#49175e,#09022b", eyebrow: "Most asked for", title: "Live Delay Alerts", subtitle: "Tracking, alerts and what it means for you." },
+      { layout: "statement", title: "Know before\nyou go\n*Travel calmer.*", subtitle: "", overlays: [{ kind: "laurel", text: "Design\nAward", sub: "Winner", x: 0.3, y: 0.82, scale: 1.1 }, { kind: "laurel", text: "App of\nthe Year", sub: "Finalist", x: 0.7, y: 0.82, scale: 1.1 }] },
+      { layout: "tilt", background: "#1c1c1e,#17181a", title: "\u201cYour best review.\u201d", subtitle: "Who said it", overlays: [{ kind: "stars", text: "", x: 0.5, y: 0.042, scale: 1 }] },
+      { layout: "top", background: "#49175e,#09022b", eyebrow: "Most asked for", title: "Live Delay Alerts", subtitle: "Tracking, alerts and what it means for you.", pop: { at: 0.55, size: 0.22, scale: 1.16 } },
       { layout: "top", background: "#1e0614,#2b0416", eyebrow: "New", title: "Straight From the Source", subtitle: "The same data the professionals read." },
       { layout: "top", background: "#0182bb,#015a7a", eyebrow: "Popular", title: "Share With Friends", subtitle: "They get every update automatically." },
     ],
@@ -374,8 +392,8 @@ export const INSPIRED: Template[] = [
     seen: "Media, audio and video apps", why: "The crossing phone joins the first two shots into one wide picture in search.",
     style: { background: "#010a11", frame: "black", font: "system", weight: 700, align: "center", ink: "light", shadow: true },
     shots: [
-      { layout: "pan-right", eyebrow: "App of the Day", title: "Made for people\nwho love this", subtitle: "" },
-      { layout: "pan-left", title: "", subtitle: "" },
+      { layout: "pan-right", title: "Made for people\nwho love this", subtitle: "", place: { rotate: -10, scale: 1.12, y: 0.06 }, overlays: [{ kind: "laurel", text: "App of\nthe Day", x: 0.3, y: 0.66, scale: 1.2 }] },
+      { layout: "pan-left", title: "", subtitle: "", place: { rotate: -10, scale: 1.12, y: 0.06 } },
       { layout: "top", title: "A place for\nevery kind", subtitle: "" },
       { layout: "top", title: "More of it.\nLess filler", subtitle: "" },
       { layout: "top", title: "Your next hours,\nalready sorted", subtitle: "" },
@@ -388,8 +406,8 @@ export const INSPIRED: Template[] = [
     seen: "Health and fitness apps", why: "The changing ground says each shot is a different part of the app.",
     style: { background: "#e0dfe5,#f4f3f7", frame: "black", font: "rounded", weight: 700, align: "center", ink: "auto", shadow: true },
     shots: [
-      { layout: "top", background: "#ff7537,#ffad97", title: "Know how\nyou\u2019re doing", subtitle: "" },
-      { layout: "top", background: "#e0dfe5,#f4f3f7", title: "All your\nvitals", subtitle: "" },
+      { layout: "top", background: "#ff7537,#ffad97", title: "Know how\nyou\u2019re doing", subtitle: "", place: { scale: 0.74, y: -0.11, rotate: -4 }, overlays: [{ kind: "review", text: "It isn\u2019t about closing rings. It\u2019s about looking after yourself.", sub: "A happy customer", x: 0.5, y: 0.86, scale: 1.1 }] },
+      { layout: "top", background: "#e0dfe5,#f4f3f7", title: "All your\nvitals", subtitle: "", pop: { at: 0.36, size: 0.24, scale: 1.2, side: 0.5 } },
       { layout: "top", background: "#301248,#1a0a2a", title: "Understand\nyour sleep", subtitle: "" },
       { layout: "statement", background: "#e0dfe5,#f4f3f7", title: "Private\nby design", subtitle: "Processed on-device. No accounts. No servers." },
       { layout: "top", background: "#f5c352,#f8d89f", title: "Steps, counted\nfor you", subtitle: "" },
@@ -427,14 +445,22 @@ export function applyTemplate(p: Project, t: Template, preview = false): Project
     const from = own.length ? own[i] : pool[i % pool.length];
     const id = from && i < pool.length ? from.id : preview ? `t${i}` : newId();
     // A words-only shot needs no screenshot; otherwise carry the image this slot already had.
-    shots.push({ id, layout: recipe.layout, image: from ? { ...from.image } : {}, ...(recipe.background ? { background: recipe.background } : {}) });
+    shots.push({
+      id, layout: recipe.layout, image: from ? { ...from.image } : {},
+      ...(recipe.background ? { background: recipe.background } : {}),
+      ...(recipe.place ? { place: { x: 0, y: 0, scale: 1, rotate: 0, ...recipe.place } } : {}),
+      ...(recipe.back ? { back: recipe.back } : {}),
+      ...(recipe.pop ? { pop: { at: 0.42, size: 0.2, side: 0, scale: 1.16, ...recipe.pop } } : {}),
+      ...(recipe.overlays ? { overlays: recipe.overlays.map((o, n) => ({ id: preview ? `${id}o${n}` : newId(), x: 0.5, y: 0.5, scale: 1, rotate: 0, ...o })) } : {}),
+    });
     const kept = own.length && from ? p.copy[src]?.[from.id] : undefined;
     words[id] = kept ? { ...kept, eyebrow: kept.eyebrow?.trim() ? kept.eyebrow : recipe.eyebrow } : { title: recipe.title, subtitle: recipe.subtitle, ...(recipe.eyebrow ? { eyebrow: recipe.eyebrow } : {}) };
     // Translations of a kept shot come along.
     if (kept && from) for (const l of p.locales.slice(1)) if (p.copy[l]?.[from.id]) copy[l][id] = p.copy[l][from.id];
   }
   copy[src] = words;
-  return { ...p, style: { ...DEFAULT_STYLE, custom: p.style.custom, ...t.style }, shots, copy };
+  const { ref: _was, ...rest } = p;
+  return { ...rest, style: { ...DEFAULT_STYLE, custom: p.style.custom, ...t.style }, shots, copy, ...(t.app ? { ref: t.app } : {}) };
 }
 
 /** The template a project still matches (its style and its run of layouts), if any. */

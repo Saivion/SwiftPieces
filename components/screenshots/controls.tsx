@@ -76,6 +76,17 @@ export function SelectRow({ label, value, options, onChange, className }: { labe
   );
 }
 
+/** A labelled slider: the value shown on the right, double-click to reset. */
+export function Range({ label, value, min, max, step = 1, format, reset, onChange }: { label: string; value: number; min: number; max: number; step?: number; format?: (v: number) => string; reset?: number; onChange: (v: number) => void }) {
+  return (
+    <label className={cn("relative flex h-9 items-center gap-3 rounded-[15px] px-3.5 text-[13px] focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent", field)} onDoubleClick={() => reset !== undefined && onChange(reset)}>
+      <span className="w-[64px] flex-none text-muted">{label}</span>
+      <input type="range" aria-label={label} min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="h-1 min-w-0 flex-1 cursor-pointer appearance-none rounded-full bg-[var(--line-strong)] accent-foreground outline-none [&::-moz-range-thumb]:size-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-foreground [&::-webkit-slider-thumb]:size-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-foreground" />
+      <span className="w-[38px] flex-none text-right text-[12px] text-subtle tabular-nums">{format ? format(value) : value}</span>
+    </label>
+  );
+}
+
 export function TextArea({ label, value, onChange, rows = 2, placeholder, dir }: { label: string; value: string; onChange: (v: string) => void; rows?: number; placeholder?: string; dir?: "rtl" | "ltr" }) {
   return (
     <label className="block">

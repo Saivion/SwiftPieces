@@ -122,7 +122,7 @@ export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => vo
           </div>
         </header>
         {studio.view === "canvas" ? (
-          <Stage studio={studio} onSelect={openShot} />
+          <Stage studio={studio} onSelect={openShot} original={studio.project.ref ? refs[studio.project.ref] : undefined} />
         ) : studio.view === "templates" ? (
           <Templates studio={studio} pro={pro} refs={refs} onUsed={(p) => { studio.setView("canvas"); openShot(p.shots[0].id); }} />
         ) : (

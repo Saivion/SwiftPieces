@@ -10,7 +10,7 @@ import { INSPIRED_APPS, type StoreRef } from "@/lib/screenshots/templates";
 /** The App Store listings the app-inspired templates name: read here, on the server, so the studio's bundle carries only these. */
 const apps = store.apps as Record<string, { name: string; developer: string; icon: string; url: string; screenshots: Array<{ url: string }> }>;
 const refs: Record<string, StoreRef> = Object.fromEntries(
-  INSPIRED_APPS.filter((id) => apps[id]).map((id) => [id, { name: apps[id].name, developer: apps[id].developer, icon: apps[id].icon.replace("512x512bb", "88x88bb"), url: apps[id].url, shots: apps[id].screenshots.slice(0, 4).map((s) => s.url) }]),
+  INSPIRED_APPS.filter((id) => apps[id]).map((id) => [id, { name: apps[id].name, developer: apps[id].developer, icon: apps[id].icon.replace("512x512bb", "88x88bb"), url: apps[id].url, shots: apps[id].screenshots.slice(0, 8).map((s) => s.url) }]),
 );
 
 const PATH = "/create/screenshots";
