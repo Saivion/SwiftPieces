@@ -53,7 +53,7 @@ export function CreateTools({ className }: { className?: string }) {
           ))}
           <li className={cn(row, "ring-[1.5px] ring-foreground ring-inset")}>
             <div className="min-w-0">
-              <p className="flex items-center gap-2.5 text-[16px] font-medium tracking-[-0.01em]">Creative Suite<ProBadge tone="addon" size="sm" label="Every tool" /></p>
+              <p className="flex items-center gap-2.5 text-[16px] font-medium tracking-[-0.01em]">Creative Suite<ProBadge tone="addon" size="sm" label="Every Tool" /></p>
               <p className="mt-1 text-[13px] leading-[19px] text-muted">Every tool here, and every tool we add. Own one already? The suite is ${proPlans.suite - proPlans.tool} for you.</p>
             </div>
             <p className="flex items-baseline gap-1.5 sm:block sm:text-right">
