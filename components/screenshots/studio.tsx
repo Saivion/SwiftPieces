@@ -1,7 +1,8 @@
 "use client";
 // Screenshot Studio: App Store screenshots made in the browser. One window, as the Styles studio
 // and the Playground: a settings panel docked on the left, a bar over the canvas (device, view,
-// language, undo, export), and the set itself on the canvas. Everything stays on this device.
+// language, undo, save, export), and the set itself on the canvas. The set stays in this browser as
+// you go; Save keeps it in the account (save-button.tsx), to open again from Pro's Saved.
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { LogoMark } from "@/components/ui/logo";
@@ -15,6 +16,7 @@ import { cn } from "@/lib/cn";
 import { Stage } from "./canvas";
 import { Icon, IconButton, Seg, focus } from "./controls";
 import { ExportSheet } from "./export-sheet";
+import { SaveButton } from "./save-button";
 import { Panel, type Tab } from "./panel";
 import { StorePreview } from "./store-preview";
 import { Templates } from "./templates";
@@ -123,6 +125,7 @@ export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => vo
             <IconButton label="Undo (⌘Z)" onClick={studio.undo} disabled={!studio.canUndo}>{Icon.undo}</IconButton>
             <IconButton label="Redo (⇧⌘Z)" onClick={studio.redo} disabled={!studio.canRedo}>{Icon.redo}</IconButton>
             <ThemeButton className="size-[34px] rounded-[14.3px] hover:bg-surface max-sm:hidden" />
+            <SaveButton studio={studio} session={session} />
             <button type="button" onClick={() => setExporting(true)} className={cn("ml-1 inline-flex h-[34px] items-center gap-1.5 rounded-[14.3px] bg-foreground pr-3.5 pl-3 text-[13px] font-semibold text-background", focus)}>
               {Icon.download}Export
             </button>
@@ -153,7 +156,7 @@ export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => vo
             foot={
               <div className="flex-none border-t border-[var(--line)] px-4 py-3.5">
                 {pro ? (
-                  <p className="px-1 text-[12.5px] leading-[19px] text-muted">Unlocked: clean exports, every size and every language. Saved in this browser as you go.</p>
+                  <p className="px-1 text-[12.5px] leading-[19px] text-muted">Unlocked: clean exports, every size and every language. Kept in this browser as you go; Save keeps it in your account.</p>
                 ) : (
                   <div className="flex items-center gap-3 px-1">
                     <p className="min-w-0 flex-1 text-[12.5px] leading-[19px] text-muted">Free exports carry a small SwiftPieces mark. Pro, or the ${proPlans.tool} Studio add-on, exports clean, in every size and language.</p>

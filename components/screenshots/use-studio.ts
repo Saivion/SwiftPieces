@@ -18,6 +18,8 @@ export function useStudio() {
   const past = useRef<Project[]>([]);
   const future = useRef<Project[]>([]);
   const [, bump] = useState(0);
+  /** Counts the times the set was replaced by a new one (Start over), for Save (save-button.tsx). A template restyles the same set. */
+  const [fresh, setFresh] = useState(0);
   const lastKey = useRef<string | null>(null);
   const lastAt = useRef(0);
 
@@ -174,8 +176,15 @@ export function useStudio() {
         const { [code]: _gone, ...copy } = p.copy;
         return { ...p, locales: p.locales.filter((l) => l !== code), copy };
       });
-    const reset = () => edit(() => sampleProject());
-    const load = (p: Project) => edit(() => p);
+    const reset = () => {
+      setFresh((n) => n + 1);
+      edit(() => sampleProject());
+    };
+    /** Replaces the set. `fresh`: a new set, not the same one changed, so Save makes a new item. */
+    const load = (p: Project, opts?: { fresh?: boolean }) => {
+      if (opts?.fresh) setFresh((n) => n + 1);
+      edit(() => p);
+    };
     return { setStyle, setShot, setCopy, rename, addShot, duplicate, remove, move, setImage, setPicture, addLocale, removeLocale, reset, load };
   }, [edit]);
 
@@ -204,7 +213,7 @@ export function useStudio() {
   const pictureFor = useCallback((id: string): HTMLImageElement | null => images.get(id) ?? null, [images]);
 
   return {
-    project, loaded, shot, index, selected, setSelected, device, setDevice, locale, setLocale, view, setView, images, imageFor, pictureFor,
+    project, loaded, fresh, shot, index, selected, setSelected, device, setDevice, locale, setLocale, view, setView, images, imageFor, pictureFor,
     canUndo: past.current.length > 0, canRedo: future.current.length > 0, undo, redo, ...actions,
     overFree: project.shots.length > FREE_SHOTS,
   };
