@@ -2885,7 +2885,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/lists/done-sinks",
     "added": "2026-11-30",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": false,
     "metal": false
   },
@@ -2971,7 +2971,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/lists/filter-reflow",
     "added": "2026-11-30",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": false,
     "metal": false
   },
@@ -3059,7 +3059,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/lists/inline-add",
     "added": "2026-11-30",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": true,
     "metal": false
   },
@@ -3145,7 +3145,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/lists/pin-to-top",
     "added": "2026-11-30",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": false,
     "metal": false
   },
@@ -3233,7 +3233,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/lists/regroup",
     "added": "2026-11-30",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": false,
     "metal": false
   },
@@ -3366,7 +3366,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/lists/section-fold",
     "added": "2026-11-30",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": false,
     "metal": false
   },
@@ -3407,7 +3407,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/lists/sort-reflow",
     "added": "2026-11-30",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": false,
     "metal": false
   },
@@ -4658,7 +4658,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/sheets/step-tray",
     "added": "2026-12-01",
-    "isNew": false,
+    "isNew": true,
     "liquidGlass": false,
     "metal": false
   },
