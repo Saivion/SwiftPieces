@@ -1,8 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import Link from "next/link";
-import { LogoMark } from "@/components/ui/logo";
 import { useSearchContext } from "fumadocs-ui/contexts/search";
 import type * as PageTree from "fumadocs-core/page-tree";
 import { cn } from "@/lib/cn";
@@ -130,9 +128,8 @@ export function SidebarFilter({ title = "Docs", meta, studio = false }: { title?
     <div>
       {/* The panel head, as on the Playground's panels: title left, a quiet note right, hairline under. */}
       {studio ? (
-        // The studios' head (Styles, Screenshot Studio, the Playground): the mark home, the name, a quiet note.
-        <div className="flex h-[58px] items-center gap-2.5 pr-3 pl-4 max-md:pl-4">
-          <Link href="/" aria-label="SwiftPieces home" className="flex-none max-md:hidden [&_img]:size-[22px]"><LogoMark /></Link>
+        // The studios' head (Styles, Screenshot Studio, the Playground): the panel's name; the mark is in the navbar above.
+        <div className="flex h-[58px] items-center gap-2.5 pr-3 pl-5">
           <p className="mr-auto text-[15.5px] font-semibold tracking-[-0.03em] text-foreground">{title}</p>
           <DrawerClose />
         </div>
