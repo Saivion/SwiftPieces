@@ -5,14 +5,14 @@ import {
   type CSSProperties,
   useCallback,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { createPortal } from "react-dom";
 import { DOORS, kindLabel } from "@/lib/advent-doors";
 import { adventDay } from "@/lib/advent";
-import { Advent, CSS as APP_CSS } from "./advent-app";
+import { Advent } from "./advent-app";
+import { Shadow, mirror } from "./shadow";
 
 const FREE = "https://swiftpieces.com";
 const PRO = "https://pro.swiftpieces.com";
@@ -151,7 +151,7 @@ export function FoldStage({
   /** Development only: `?slow=4` stretches the open and close, for recording them frame by frame. */
   const slow = useRef(1);
   const timers = useRef<number[]>([]);
-  const liveRef = useRef<HTMLDivElement>(null);
+  const liveRef = useRef<HTMLDivElement | null>(null);
   const leftPage = useRef<HTMLDivElement>(null);
   const rightPage = useRef<HTMLDivElement>(null);
   const autoOpen = useRef(false);
@@ -219,12 +219,7 @@ export function FoldStage({
       [rightPage.current, -SW],
     ] as const) {
       if (!page) continue;
-      const copy = src ? (src.cloneNode(true) as HTMLElement) : null;
-      if (copy) {
-        copy.style.cssText = `position:absolute;top:0;left:${x}px;width:${2 * SW}px;height:${SH}px;visibility:visible`;
-        copy.removeAttribute("id");
-      }
-      page.replaceChildren(...(copy ? [copy] : []));
+      mirror(page, src, `position:absolute;top:0;left:${x}px;width:${2 * SW}px;height:${SH}px`);
     }
   }, []);
 
@@ -238,8 +233,11 @@ export function FoldStage({
   }, [phase, later]);
 
   // The live calendar has just mounted (still asleep): copy it onto the pages before the hinge swings.
-  useLayoutEffect(() => {
-    if (phase === "flying") snap();
+  // A frame later, once the calendar has rendered into its shadow root.
+  useEffect(() => {
+    if (phase !== "flying") return;
+    const id = requestAnimationFrame(snap);
+    return () => cancelAnimationFrame(id);
   }, [phase, snap]);
 
   const close = useCallback(() => {
@@ -333,7 +331,7 @@ export function FoldStage({
       {mounted && geo
         ? createPortal(
             <>
-              <style>{FLOAT_CSS + APP_CSS}</style>
+              <style>{FLOAT_CSS}</style>
               {/* The floating phone's shadow on the page, breathing with the float. */}
               <div
                 aria-hidden
@@ -491,7 +489,9 @@ export function FoldStage({
                               background: "#f5f4f1",
                             }}
                           >
-                            <Advent os={{ display: "cover", arg }} />
+                            <Shadow style={{ position: "absolute", inset: 0 }}>
+                              <Advent os={{ display: "cover", arg }} />
+                            </Shadow>
                             {/* Darkens as the cover turns away. */}
                             <div
                               className="absolute inset-0 bg-black"
@@ -535,12 +535,12 @@ export function FoldStage({
                             pointerEvents: isOpen ? "auto" : "none",
                           }}
                         >
-                          <div ref={liveRef} className="absolute inset-0">
+                          <Shadow rootRef={liveRef} style={{ position: "absolute", inset: 0 }}>
                             <Advent
                               key={live}
                               os={{ display: "inner", arg, wake: isOpen }}
                             />
-                          </div>
+                          </Shadow>
                         </div>
                       ) : null}
                     </div>
