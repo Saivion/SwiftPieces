@@ -83,7 +83,7 @@ export const log = {
 };
 
 /**
- * Databuddy, beside PostHog: page views and visits, Core Web Vitals (LCP, INP, CLS, TTFB), uncaught
+ * Databuddy, beside PostHog: page views and visits, uncaught
  * errors, clicks on links that leave the site (GitHub, Pro, the App Store), rage and dead clicks, and
  * the Playground moments below. The AI crawlers that read the site without running scripts are
  * reported from middleware.ts.
@@ -106,8 +106,12 @@ function databuddyEnabled(): boolean {
   return Boolean(databuddyClientId) && onSite();
 }
 
-/** Adds Databuddy's script, once. Does nothing where analytics are off. */
+/**
+ * Adds Databuddy's script, once. Does nothing where analytics are off. Web Vitals stay off (left out, since a
+ * data-track-web-vitals attribute of any value may read as on): each page
+ * view sent 4 to 6 readings, about 44% of the billed events (2026-12-01).
+ */
 export function startDatabuddy(): void {
   if (!databuddyClientId || !databuddyEnabled() || isScriptInjected()) return;
-  document.head.appendChild(createScript({ clientId: databuddyClientId, trackWebVitals: true, trackErrors: true, trackOutgoingLinks: true }));
+  document.head.appendChild(createScript({ clientId: databuddyClientId, trackErrors: true, trackOutgoingLinks: true }));
 }

@@ -16,7 +16,7 @@ function start() {
 FIRST.forEach((e) => window.addEventListener(e, start, { passive: true }));
 
 // Databuddy waits for the page to load and the browser to go idle instead, so a visit that never
-// interacts still counts and its Web Vitals still arrive (lib/analytics.ts).
+// interacts still counts (lib/analytics.ts).
 function startWhenIdle() {
   if ("requestIdleCallback" in window) window.requestIdleCallback(startDatabuddy, { timeout: 2000 });
   else setTimeout(startDatabuddy, 1000);
