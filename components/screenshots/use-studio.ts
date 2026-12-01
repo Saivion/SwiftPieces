@@ -39,7 +39,10 @@ export function useStudio() {
     if (!loaded) return;
     let live = true;
     const wanted = new Set<string>();
-    for (const s of project.shots) for (const id of Object.values(s.image)) if (id) wanted.add(id);
+    for (const s of project.shots) {
+      for (const id of Object.values(s.image)) if (id) wanted.add(id);
+      for (const o of s.overlays ?? []) if (o.image) wanted.add(o.image);
+    }
     for (const id of wanted) {
       if (images.has(id)) continue;
       void (async () => {
@@ -157,6 +160,12 @@ export function useStudio() {
       await putImage(imageId, file);
       edit((p) => ({ ...p, shots: p.shots.map((s) => (s.id === id ? { ...s, image: { ...s.image, [cls]: imageId } } : s)) }));
     };
+    /** Stores a file as a picture overlay's image. */
+    const setPicture = async (shotId: string, overlayId: string, file: Blob) => {
+      const imageId = newId();
+      await putImage(imageId, file);
+      edit((p) => ({ ...p, shots: p.shots.map((s) => (s.id === shotId ? { ...s, overlays: s.overlays?.map((o) => (o.id === overlayId ? { ...o, image: imageId } : o)) } : s)) }));
+    };
     const addLocale = (code: string) => edit((p) => (p.locales.includes(code) ? p : { ...p, locales: [...p.locales, code], copy: { ...p.copy, [code]: {} } }));
     const removeLocale = (code: string) =>
       edit((p) => {
@@ -166,14 +175,14 @@ export function useStudio() {
       });
     const reset = () => edit(() => sampleProject());
     const load = (p: Project) => edit(() => p);
-    return { setStyle, setShot, setCopy, rename, addShot, duplicate, remove, move, setImage, addLocale, removeLocale, reset, load };
+    return { setStyle, setShot, setCopy, rename, addShot, duplicate, remove, move, setImage, setPicture, addLocale, removeLocale, reset, load };
   }, [edit]);
 
   // Stored screenshots nothing names any more (and no undo step can bring back) are dropped on load.
   useEffect(() => {
     if (!loaded) return;
     void imageKeys().then((keys) => {
-      const used = new Set(loadProject().shots.flatMap((s) => Object.values(s.image)));
+      const used = new Set(loadProject().shots.flatMap((s) => [...Object.values(s.image), ...(s.overlays ?? []).map((o) => o.image)]));
       for (const k of keys) if (!used.has(k)) void deleteImage(k);
     });
     // Once, on load: later edits may be undone, so their images stay until the next visit.
@@ -191,8 +200,10 @@ export function useStudio() {
     [project.shots, images],
   );
 
+  const pictureFor = useCallback((id: string): HTMLImageElement | null => images.get(id) ?? null, [images]);
+
   return {
-    project, loaded, shot, index, selected, setSelected, device, setDevice, locale, setLocale, view, setView, images, imageFor,
+    project, loaded, shot, index, selected, setSelected, device, setDevice, locale, setLocale, view, setView, images, imageFor, pictureFor,
     canUndo: past.current.length > 0, canRedo: future.current.length > 0, undo, redo, ...actions,
     overFree: project.shots.length > FREE_SHOTS,
   };

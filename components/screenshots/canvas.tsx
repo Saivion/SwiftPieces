@@ -10,12 +10,12 @@ import type { StoreRef } from "@/lib/screenshots/templates";
 import type { Studio } from "./use-studio";
 
 /** One shot, drawn at `width` CSS px (times the display's density). */
-export function ShotCanvas({ project, index, device, locale, width, imageFor, mark, className }: { project: Project; index: number; device: DeviceClass; locale: string; width: number; imageFor: (i: number, d: DeviceClass) => Drawable | null; mark?: Drawable | null; className?: string }) {
+export function ShotCanvas({ project, index, device, locale, width, imageFor, pictureFor, mark, className, guides }: { project: Project; index: number; device: DeviceClass; locale: string; width: number; imageFor: (i: number, d: DeviceClass) => Drawable | null; pictureFor?: (id: string) => Drawable | null; mark?: Drawable | null; className?: string; guides?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const size = canvasSize(device);
   const height = Math.round((width * size.h) / size.w);
   const shot = project.shots[index];
-  const input = shotInput(project, index, device, locale, imageFor);
+  const input = shotInput(project, index, device, locale, imageFor, pictureFor);
   const [fonts, setFonts] = useState(0);
   useEffect(() => {
     let live = true;
@@ -35,8 +35,8 @@ export function ShotCanvas({ project, index, device, locale, width, imageFor, ma
     if (c.height !== h) c.height = h;
     const ctx = c.getContext("2d", { alpha: false });
     if (!ctx) return;
-    renderShot(ctx, { ...input, w, h, mark });
-  }, [width, height, device, shot, project.style, input.copy.title, input.copy.subtitle, input.copy.eyebrow, locale, input.image, input.backImage, input.seed, mark, fonts]); // eslint-disable-line react-hooks/exhaustive-deps
+    renderShot(ctx, { ...input, w, h, mark, guides });
+  }, [width, height, device, shot, project.style, input.copy.title, input.copy.subtitle, input.copy.eyebrow, locale, input.image, input.backImage, input.seed, mark, fonts, pictureFor, guides]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <canvas ref={ref} className={cn("block", className)} style={{ width, height }} aria-hidden />;
 }
@@ -49,7 +49,7 @@ const larger = (url: string) => url.replace(/\/\d+x\d+bb\.(jpg|png)$/, "/600x130
 export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect?: (id: string) => void; original?: StoreRef }) {
   // The real set, ghosted over ours to line things up against. On screen only: it is never drawn into an export.
   const [ghost, setGhost] = useState<0 | 0.5 | 1>(0);
-  const { project, device, locale, selected, imageFor } = studio;
+  const { project, device, locale, selected, imageFor, pictureFor } = studio;
   const compare = original && device === "iphone" ? ghost : 0;
   const setSelected = onSelect ?? studio.setSelected;
   const host = useRef<HTMLDivElement>(null);
@@ -158,7 +158,7 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
                   over === s.id && "outline-accent",
                 )}
               >
-                <ShotCanvas project={project} index={i} device={device} locale={locale} width={shotW} imageFor={imageFor} />
+                <ShotCanvas project={project} index={i} device={device} locale={locale} width={shotW} imageFor={imageFor} pictureFor={pictureFor} guides />
                 {compare && original?.shots[i] ? (
                   // eslint-disable-next-line @next/next/no-img-element -- the live App Store screenshot, as a tracing reference
                   <img src={larger(original.shots[i])} alt="" className="pointer-events-none absolute inset-0 size-full object-cover" style={{ opacity: compare }} />

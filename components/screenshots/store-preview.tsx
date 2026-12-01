@@ -7,7 +7,7 @@ import { ShotCanvas } from "./canvas";
 import type { Studio } from "./use-studio";
 
 export function StorePreview({ studio }: { studio: Studio }) {
-  const { project, device, locale, imageFor } = studio;
+  const { project, device, locale, imageFor, pictureFor } = studio;
   const size = canvasSize(device);
   const ipad = device === "ipad";
   const initial = (project.name.trim()[0] ?? "A").toUpperCase();
@@ -37,7 +37,7 @@ export function StorePreview({ studio }: { studio: Studio }) {
             <div className="mt-3.5 flex gap-2">
               {first.map((s) => (
                 <span key={s.id} className="overflow-hidden rounded-[9px] ring-1 ring-black/[0.06]">
-                  <ShotCanvas project={project} index={project.shots.indexOf(s)} device={device} locale={locale} width={thumbW} imageFor={imageFor} />
+                  <ShotCanvas project={project} index={project.shots.indexOf(s)} device={device} locale={locale} width={thumbW} imageFor={imageFor} pictureFor={pictureFor} />
                 </span>
               ))}
             </div>
@@ -55,7 +55,7 @@ export function StorePreview({ studio }: { studio: Studio }) {
             <div className="flex w-max gap-2.5">
               {project.shots.map((s, i) => (
                 <span key={s.id} className="overflow-hidden rounded-[16px] ring-1 ring-black/[0.06]">
-                  <ShotCanvas project={project} index={i} device={device} locale={locale} width={ipad ? 300 : 214} imageFor={imageFor} />
+                  <ShotCanvas project={project} index={i} device={device} locale={locale} width={ipad ? 300 : 214} imageFor={imageFor} pictureFor={pictureFor} />
                 </span>
               ))}
             </div>

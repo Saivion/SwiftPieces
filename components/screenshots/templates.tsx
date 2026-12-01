@@ -2,10 +2,10 @@
 // Templates: whole sets to start from, each built on a layout App Store apps use today. Every card
 // is drawn by the export's own renderer with the screenshots already in the set, so the gallery
 // shows your app in each one. Using a template rewrites the set; every piece stays editable.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ProBadge } from "@/components/ui/pro-badge";
 import type { DeviceClass, Project } from "@/lib/screenshots/model";
-import { ALL_TEMPLATES, INSPIRED, TEMPLATES, applyTemplate, templateIsPro, templateOf, templateProject, type StoreRef, type Template } from "@/lib/screenshots/templates";
+import { ALL_TEMPLATES, INSPIRED, SAMPLE_SCREENS, TEMPLATES, applyTemplate, templateIsPro, templateOf, templateProject, type StoreRef, type Template } from "@/lib/screenshots/templates";
 import { cn } from "@/lib/cn";
 import { ShotCanvas } from "./canvas";
 import { Seg, focus } from "./controls";
@@ -15,14 +15,14 @@ type Filter = "all" | "free" | "pro";
 const PRO = new Map(ALL_TEMPLATES.map((t) => [t.id, templateIsPro(t)]));
 const SHOT_W = 100;
 
-function Card({ t, studio, pro, inUse, onUse, store }: { t: Template; studio: Studio; pro: boolean; inUse: boolean; onUse: () => void; store?: StoreRef }) {
+function Card({ t, studio, pro, inUse, onUse, store, samples }: { t: Template; studio: Studio; pro: boolean; inUse: boolean; onUse: () => void; store?: StoreRef; samples: Map<string, HTMLImageElement> }) {
   const { project, device, locale, images } = studio;
   // The template on this set's own screenshots (the samples, until yours are in).
   const preview = useMemo(() => templateProject(t, project), [t, project]);
   const imageFor = (i: number, cls: DeviceClass) => {
     const s = preview.shots[i];
     const id = s?.image[cls] ?? s?.image[cls === "ipad" ? "iphone" : "ipad"];
-    return (id && images.get(id)) || null;
+    return (id && (images.get(id) ?? samples.get(id))) || null;
   };
   const shown = preview.shots.slice(0, 3);
   return (
@@ -65,6 +65,20 @@ function Card({ t, studio, pro, inUse, onUse, store }: { t: Template; studio: St
 export function Templates({ studio, pro, onUsed, refs }: { studio: Studio; pro: boolean; onUsed: (p: Project) => void; refs: Record<string, StoreRef> }) {
   const [filter, setFilter] = useState<Filter>("all");
   const current = templateOf(studio.project);
+  // The screens of ours that templates stand in with, loaded once for every card.
+  const [samples, setSamples] = useState<Map<string, HTMLImageElement>>(() => new Map());
+  useEffect(() => {
+    let live = true;
+    for (const src of SAMPLE_SCREENS) {
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => live && setSamples((m) => new Map(m).set(src, img));
+      img.src = src;
+    }
+    return () => {
+      live = false;
+    };
+  }, []);
   const keep = (t: Template) => filter === "all" || (filter === "pro") === PRO.get(t.id);
   const use = (t: Template) => {
     const next = applyTemplate(studio.project, t);
@@ -89,15 +103,15 @@ export function Templates({ studio, pro, onUsed, refs }: { studio: Studio; pro: 
         {inspired.length ? (
           <section className="mt-7">
             <h3 className="px-1 text-[13px] font-medium">From apps in the App Store</h3>
-            <p className="mt-1 max-w-[640px] px-1 text-[12.5px] leading-[19px] text-muted">Rebuilt from sets live in the store now, with the original under each one. You get the layout, colours and type to edit; the app&rsquo;s own artwork and screens stay theirs.</p>
-            <ul className={grid}>{inspired.map((t) => <Card key={t.id} t={t} studio={studio} pro={pro} inUse={current?.id === t.id} onUse={() => use(t)} store={t.app ? refs[t.app] : undefined} />)}</ul>
+            <p className="mt-1 max-w-[640px] px-1 text-[12.5px] leading-[19px] text-muted">Each one follows a set live in the store now shot for shot: the same grounds, type, placement, devices, badges and count, with the original under it. The screens are yours, and every word and piece can be edited.</p>
+            <ul className={grid}>{inspired.map((t) => <Card key={t.id} t={t} studio={studio} pro={pro} inUse={current?.id === t.id} onUse={() => use(t)} store={t.app ? refs[t.app] : undefined} samples={samples} />)}</ul>
           </section>
         ) : null}
         {layouts.length ? (
           <section className="mt-9">
             <h3 className="px-1 text-[13px] font-medium">Layouts that work</h3>
             <p className="mt-1 px-1 text-[12.5px] leading-[19px] text-muted">The patterns behind most sets in the store, with no one app in mind.</p>
-            <ul className={grid}>{layouts.map((t) => <Card key={t.id} t={t} studio={studio} pro={pro} inUse={current?.id === t.id} onUse={() => use(t)} />)}</ul>
+            <ul className={grid}>{layouts.map((t) => <Card key={t.id} t={t} studio={studio} pro={pro} inUse={current?.id === t.id} onUse={() => use(t)} samples={samples} />)}</ul>
           </section>
         ) : null}
         <p className="mt-6 px-1 text-[12px] leading-[18px] text-subtle">
