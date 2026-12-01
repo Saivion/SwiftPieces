@@ -10,7 +10,7 @@ export function StudioShell() {
   return (
     <div aria-busy="true" className="grid size-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,56fr)_minmax(0,44fr)] bg-surface lg:grid-cols-[340px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-3 lg:p-3 xl:grid-cols-[372px_minmax(0,1fr)]">
       <div className="relative min-h-0 min-w-0 overflow-hidden bg-background lg:order-2 lg:rounded-[22px] lg:ring-1 lg:ring-[var(--line)]">
-        <div className="flex size-full items-center justify-center gap-5 px-8 pt-[72px] pb-14">
+        <div className="flex size-full items-center justify-center gap-5 px-8 pt-[84px] pb-14">
           {[0, 1, 2].map((i) => <div key={i} className="aspect-[1320/2868] h-full max-h-[760px] animate-pulse rounded-[14px] bg-foreground/[.05]" />)}
         </div>
       </div>

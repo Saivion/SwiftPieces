@@ -89,7 +89,7 @@ export function Templates({ studio, pro, onUsed, refs }: { studio: Studio; pro: 
   const inspired = INSPIRED.filter(keep);
   const layouts = TEMPLATES.filter(keep);
   return (
-    <div className="size-full overflow-y-auto px-5 pt-[84px] pb-10 [scrollbar-width:thin] sm:px-6">
+    <div className="size-full overflow-y-auto px-5 pt-[92px] pb-10 [scrollbar-width:thin] sm:px-6">
       <div className="mx-auto max-w-[1180px]">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div className="max-w-[600px]">

@@ -25,33 +25,47 @@ import { useStudio, type View } from "./use-studio";
 
 /**
  * The visitor's tier here: "pro" with Pro, the Creative Suite or the Studio add-on, and whether that is
- * Pro itself (the header's badge says which). In development, `?plan=pro`, `?plan=addon` or
- * `?plan=free` stands in for the Pro site's answer.
+ * Pro itself (the header's badge says which). `known` turns true once the Pro site has answered (or
+ * stopped answering): until then nothing tier-specific is drawn, so no badge shows in one place and
+ * then jumps to another. In development, `?plan=pro`, `?plan=addon` or `?plan=free` stands in for
+ * the Pro site's answer.
  */
-function usePlan(): { session: ProSession; ownsPro: boolean } {
+function usePlan(): { session: ProSession; ownsPro: boolean; known: boolean } {
   const tool = useToolSession("studio");
   const plan = useProSession();
   const [forced, setForced] = useState<"pro" | "addon" | "free" | null>(null);
+  const [gaveUp, setGaveUp] = useState(false);
   useEffect(() => {
-    if (process.env.NODE_ENV !== "development") return;
-    const v = new URLSearchParams(location.search).get("plan");
-    if (v === "pro" || v === "addon" || v === "free") setForced(v);
+    if (process.env.NODE_ENV === "development") {
+      const v = new URLSearchParams(location.search).get("plan");
+      if (v === "pro" || v === "addon" || v === "free") setForced(v);
+    }
+    // A slow Pro site never holds the studio back for long: past this, it opens as Free.
+    const t = window.setTimeout(() => setGaveUp(true), 2500);
+    return () => window.clearTimeout(t);
   }, []);
-  if (forced) return { session: forced === "free" ? "free" : "pro", ownsPro: forced === "pro" };
-  return { session: tool, ownsPro: plan === "pro" };
+  if (forced) return { session: forced === "free" ? "free" : "pro", ownsPro: forced === "pro", known: true };
+  const known = gaveUp || (tool !== "checking" && plan !== "checking");
+  return { session: tool, ownsPro: plan === "pro", known };
 }
+
+// The header's floating bars: corners about 42% of their height, as everywhere on the site.
+const bar = "flex h-12 items-center rounded-[20px] bg-surface-2 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_12px_28px_-18px_rgb(0_0_0/0.3)] ring-1 ring-[var(--line)]";
+const segBar = "h-12 gap-1 rounded-[20px] bg-surface-2 p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_12px_28px_-18px_rgb(0_0_0/0.3)] ring-1 ring-[var(--line)] [&>button]:rounded-[15px] [&>button]:px-3.5 [&>button]:text-[13.5px] [&>button[aria-checked=true]]:bg-surface [&>button[aria-checked=true]]:shadow-none [&>button[aria-checked=true]]:ring-0";
 
 export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => void; refs: Record<string, StoreRef> }) {
   const studio = useStudio();
-  const { session, ownsPro } = usePlan();
+  const plan = usePlan();
+  const { session, ownsPro } = plan;
   const pro = session === "pro";
   const [tab, setTab] = useState<Tab>("shot");
   const [exporting, setExporting] = useState(false);
   const [mark, setMark] = useState<HTMLImageElement | null>(null);
 
   useEffect(() => {
-    if (studio.loaded) onReady?.();
-  }, [studio.loaded, onReady]);
+    // The shell stays up until the set and the visitor's tier are both known, so the studio opens drawn as it will stay.
+    if (studio.loaded && plan.known) onReady?.();
+  }, [studio.loaded, plan.known, onReady]);
 
   useEffect(() => {
     const img = new Image();
@@ -91,42 +105,50 @@ export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => vo
     <div className="grid size-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,56fr)_minmax(0,44fr)] bg-surface lg:grid-cols-[340px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-3 lg:p-3 xl:grid-cols-[372px_minmax(0,1fr)]">
       {/* The canvas, its bar floating over its top edge. */}
       <div className="relative min-h-0 min-w-0 overflow-hidden bg-background lg:order-2 lg:rounded-[22px] lg:ring-1 lg:ring-[var(--line)]">
-        <header className="absolute inset-x-3 top-3 z-10 flex items-center gap-2">
-          <div className="flex h-[46px] min-w-0 items-center gap-1 rounded-[19px] bg-surface-2 py-1.5 pr-2 pl-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_12px_28px_-18px_rgb(0_0_0/0.3)] ring-1 ring-[var(--line)]">
-            <Link href="/create" aria-label="Back to Create" title="Back to Create" className={cn("grid size-[34px] flex-none place-items-center rounded-[14.3px] text-muted hover:bg-surface hover:text-foreground", focus)}>{Icon.left}</Link>
-            <nav aria-label="Breadcrumb" className="flex flex-none items-center gap-1.5 pr-1 text-[13px] text-muted max-sm:hidden">
-              <Link href="/create" className="hover:text-foreground">Create</Link>
+        <header className="@container absolute inset-x-4 top-4 z-10 flex items-center gap-3">
+          {/* Where you are, and the set's name: sized to the name, so it never cuts off. */}
+          <div className={cn(bar, "min-w-0 gap-1 pr-2 pl-1.5")}>
+            <Link href="/create" aria-label="Back to Create" title="Back to Create" className={cn("grid size-9 flex-none place-items-center rounded-[15px] text-muted transition-colors hover:bg-surface hover:text-foreground", focus)}>{Icon.left}</Link>
+            <nav aria-label="Breadcrumb" className="flex flex-none items-center gap-2 pr-0.5 pl-0.5 text-[13.5px] text-muted @max-[980px]:hidden">
+              <Link href="/create" className="transition-colors hover:text-foreground">Create</Link>
               <span aria-hidden className="text-subtle">/</span>
-              <span className="whitespace-nowrap text-muted max-[1640px]:hidden">Screenshot Studio</span>
-              <span aria-hidden className="text-subtle max-[1640px]:hidden">/</span>
             </nav>
-            <input
-              aria-label="App name"
-              value={studio.project.name}
-              onChange={(e) => studio.rename(e.target.value)}
-              placeholder="App name"
-              className="h-[34px] w-[9ch] min-w-0 rounded-[14.3px] bg-transparent px-2 text-[13px] font-medium text-foreground outline-none [field-sizing:content] hover:bg-surface focus:bg-surface sm:max-w-[22ch]"
-            />
+            <label className="relative inline-grid min-w-0 max-w-[26ch] items-center @max-[1180px]:max-w-[16ch]">
+              <span aria-hidden className="invisible col-start-1 row-start-1 truncate px-2.5 text-[13.5px] font-medium whitespace-pre">{studio.project.name || "App name"}</span>
+              <input
+                aria-label="App name"
+                value={studio.project.name}
+                onChange={(e) => studio.rename(e.target.value)}
+                placeholder="App name"
+                spellCheck={false}
+                size={1}
+                className="col-start-1 row-start-1 h-9 w-full min-w-[6ch] rounded-[15px] bg-transparent px-2.5 text-[13.5px] font-medium text-ellipsis text-foreground outline-none transition-colors placeholder:text-subtle hover:bg-surface focus:bg-surface"
+              />
+            </label>
           </div>
-          <div className="mx-auto flex items-center gap-2 max-md:hidden">
-            <Seg<DeviceClass> label="Device" value={studio.device} onChange={studio.setDevice} className="h-[46px] rounded-[19px] bg-surface-2 p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_12px_28px_-18px_rgb(0_0_0/0.3)] ring-1 ring-[var(--line)] [&>button]:rounded-[14.3px] [&>button[aria-checked=true]]:bg-surface [&>button[aria-checked=true]]:shadow-none [&>button[aria-checked=true]]:ring-0" options={[{ id: "iphone", label: <>{Icon.phone}iPhone</> }, { id: "ipad", label: <>{Icon.tablet}iPad{!pro ? <ProBadge size="sm" className="!rotate-0 scale-90" /> : null}</> }]} />
-            <Seg<View> label="View" value={studio.view} onChange={studio.setView} className="h-[46px] rounded-[19px] bg-surface-2 p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_12px_28px_-18px_rgb(0_0_0/0.3)] ring-1 ring-[var(--line)] [&>button]:rounded-[14.3px] [&>button[aria-checked=true]]:bg-surface [&>button[aria-checked=true]]:shadow-none [&>button[aria-checked=true]]:ring-0" options={[{ id: "canvas", label: "Canvas" }, { id: "templates", label: "Templates", title: "Start from a layout App Store apps use" }, { id: "store", label: "In the App Store", title: "See the set as search results and the product page show it" }]} />
+          <div className="mx-auto flex flex-none items-center gap-3 max-md:hidden">
+            <Seg<DeviceClass> label="Device" value={studio.device} onChange={studio.setDevice} className={segBar} options={[{ id: "iphone", label: <>{Icon.phone}<span className="@max-[1180px]:sr-only">iPhone</span></>, title: "iPhone" }, { id: "ipad", label: <>{Icon.tablet}<span className="@max-[1180px]:sr-only">iPad</span>{plan.known && !pro ? <ProBadge size="sm" className="!rotate-0 scale-90" /> : null}</>, title: pro ? "iPad" : "iPad sizes export with Pro" }]} />
+            <Seg<View> label="View" value={studio.view} onChange={studio.setView} className={segBar} options={[{ id: "canvas", label: "Canvas" }, { id: "templates", label: "Templates", title: "Start from a layout App Store apps use" }, { id: "store", label: <><span className="@max-[1120px]:hidden">In the App Store</span><span className="@min-[1120px]:hidden">App Store</span></>, title: "See the set as search results and the product page show it" }]} />
           </div>
-          <div className="ml-auto flex h-[46px] flex-none items-center gap-0.5 rounded-[19px] bg-surface-2 p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_12px_28px_-18px_rgb(0_0_0/0.3)] ring-1 ring-[var(--line)]">
+          <div className={cn(bar, "ml-auto flex-none gap-1 px-1.5")}>
             {studio.project.locales.length > 1 ? (
-              <label className="relative flex h-[34px] items-center gap-1 rounded-[14.3px] px-2.5 text-[13px] text-foreground hover:bg-surface">
-                {localeName(studio.locale)}
-                <svg aria-hidden viewBox="0 0 16 16" className="size-3 text-muted" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="m4.5 6.5 3.5 3.5 3.5-3.5" /></svg>
-                <select aria-label="Language" value={studio.locale} onChange={(e) => studio.setLocale(e.target.value)} className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0">
-                  {studio.project.locales.map((c) => <option key={c} value={c}>{localeName(c)}</option>)}
-                </select>
-              </label>
+              <>
+                <label className="relative flex h-9 items-center gap-1.5 rounded-[15px] px-3 text-[13.5px] text-foreground transition-colors hover:bg-surface">
+                  <span className="max-w-[16ch] truncate">{localeName(studio.locale)}</span>
+                  <svg aria-hidden viewBox="0 0 16 16" className="size-3 text-muted" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="m4.5 6.5 3.5 3.5 3.5-3.5" /></svg>
+                  <select aria-label="Language" value={studio.locale} onChange={(e) => studio.setLocale(e.target.value)} className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0">
+                    {studio.project.locales.map((c) => <option key={c} value={c}>{localeName(c)}</option>)}
+                  </select>
+                </label>
+                <span aria-hidden className="mx-1 h-5 w-px bg-[var(--line)]" />
+              </>
             ) : null}
-            <IconButton label="Undo (⌘Z)" onClick={studio.undo} disabled={!studio.canUndo}>{Icon.undo}</IconButton>
-            <IconButton label="Redo (⇧⌘Z)" onClick={studio.redo} disabled={!studio.canRedo}>{Icon.redo}</IconButton>
-            <ThemeButton className="size-[34px] rounded-[14.3px] hover:bg-surface max-sm:hidden" />
+            <IconButton label="Undo (⌘Z)" onClick={studio.undo} disabled={!studio.canUndo} className="size-9 rounded-[15px]">{Icon.undo}</IconButton>
+            <IconButton label="Redo (⇧⌘Z)" onClick={studio.redo} disabled={!studio.canRedo} className="size-9 rounded-[15px]">{Icon.redo}</IconButton>
+            <ThemeButton className="size-9 rounded-[15px] hover:bg-surface max-sm:hidden @max-[1180px]:hidden" />
+            <span aria-hidden className="mx-1 h-5 w-px bg-[var(--line)]" />
             <SaveButton studio={studio} session={session} />
-            <button type="button" onClick={() => setExporting(true)} className={cn("ml-1 inline-flex h-[34px] items-center gap-1.5 rounded-[14.3px] bg-foreground pr-3.5 pl-3 text-[13px] font-semibold text-background", focus)}>
+            <button type="button" onClick={() => setExporting(true)} className={cn("ml-1 inline-flex h-9 items-center gap-1.5 rounded-[15px] bg-foreground pr-4 pl-3.5 text-[13.5px] font-semibold text-background transition-opacity hover:opacity-90", focus)}>
               {Icon.download}Export
             </button>
           </div>
@@ -144,7 +166,7 @@ export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => vo
         <div className="flex h-[58px] flex-none items-center gap-2.5 pr-3 pl-5">
           <Link href="/" aria-label="SwiftPieces home" className="flex-none [&_img]:size-[22px]"><LogoMark /></Link>
           <span className="min-w-0 flex-1 truncate text-[15.5px] font-semibold tracking-[-0.03em]">Screenshot Studio</span>
-          {pro ? <ProBadge size="sm" tone={ownsPro ? "pro" : "addon"} label={ownsPro ? "Pro" : "Add-On"} /> : <span className="inline-flex h-5 items-center rounded-[8.5px] bg-surface px-2 text-[11px] font-medium text-muted">Free</span>}
+          {!plan.known ? null : pro ? <ProBadge size="sm" tone={ownsPro ? "pro" : "addon"} label={ownsPro ? "Pro" : "Add-On"} /> : <span className="inline-flex h-5 items-center rounded-[8.5px] bg-surface px-2 text-[11px] font-medium text-muted">Free</span>}
         </div>
         <div className="min-h-0 flex-1 max-lg:flex-none">
           <Panel

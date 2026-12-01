@@ -1,71 +1,171 @@
 "use client";
 // The set as the App Store shows it: the search result first (only the first three screenshots, at
 // a size where a headline is a few points tall), then the product page's row. Screenshot tools
-// stop at the canvas; this is where the set is actually judged.
+// stop at the canvas; this is where the set is actually judged. The store follows the site's theme,
+// as the App Store follows the phone's.
+import type { ReactNode } from "react";
 import { canvasSize, copyOf, localeName } from "@/lib/screenshots/model";
+import { cn } from "@/lib/cn";
 import { ShotCanvas } from "./canvas";
 import type { Studio } from "./use-studio";
+
+// The App Store's own greys and blue, light and dark.
+const ink = "text-[#0b0b0c] dark:text-[#f5f5f7]";
+const grey = "text-[#8a8a8e] dark:text-[#98989f]";
+const hair = "bg-black/[0.08] dark:bg-white/[0.1]";
+const sheet = "rounded-[26px] bg-[#fff] ring-1 ring-black/[0.06] dark:bg-[#0b0b0c] dark:ring-white/[0.08]";
 
 export function StorePreview({ studio }: { studio: Studio }) {
   const { project, device, locale, imageFor, pictureFor } = studio;
   const size = canvasSize(device);
   const ipad = device === "ipad";
-  const initial = (project.name.trim()[0] ?? "A").toUpperCase();
+  const name = project.name.trim() || "Your app";
   // In search, three portrait screenshots share the card's width.
-  const cardW = 358;
-  const thumbW = ipad ? 172 : Math.floor((cardW - 2 * 8) / 3);
+  const cardW = 342;
+  const thumbW = ipad ? Math.floor((cardW - 8) / 2) : Math.floor((cardW - 2 * 8) / 3);
   const first = project.shots.slice(0, ipad ? 2 : 3);
   const longest = Math.max(...first.map((s) => Math.max(...copyOf(project, s.id, locale).title.split("\n").map((l) => l.length))));
   // The headline's size in points at this width (the renderer's 41 units of 1000, before any shrink).
   const pt = Math.round(((thumbW * size.h) / size.w) * (ipad ? 0.044 : 0.041) * 10) / 10;
+  const n = project.shots.length;
+  const checks = [
+    { ok: pt >= 5.5, text: pt >= 5.5 ? `Headlines read at ${pt}pt in search` : `Headlines are only ${pt}pt in search: fewer, bigger words` },
+    { ok: longest <= 16, text: longest <= 16 ? `Longest line, ${longest} characters` : `Longest line is ${longest} characters, aim for 16` },
+    { ok: n >= 3, text: n >= 3 ? `${n} screenshots, the first ${first.length} carry the pitch` : "Add at least three screenshots to fill the row" },
+  ];
+
   return (
-    <div className="size-full overflow-y-auto px-6 pt-[84px] pb-8 [scrollbar-width:thin]">
-      <div className="mx-auto grid max-w-[1040px] items-start gap-10 lg:grid-cols-[390px_minmax(0,1fr)]">
-        <section>
-          <h2 className="text-[13px] font-medium">Search result</h2>
-          <p className="mt-1 text-[12.5px] leading-[19px] text-muted">Most people decide here, from the first {first.length} screenshots, without opening your page.</p>
-          <div className="mt-4 rounded-[26px] bg-[#fff] p-4 text-[#141414] shadow-[0_1px_2px_rgb(0_0_0/0.06),0_24px_48px_-28px_rgb(0_0_0/0.3)] ring-1 ring-black/[0.06]" style={{ width: cardW + 32 }}>
-            <div className="flex items-center gap-3">
-              <span className="grid size-[60px] flex-none place-items-center rounded-[14px] bg-[#141414] text-[26px] font-semibold text-[#fff]">{initial}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[16px] font-semibold tracking-[-0.01em]">{project.name || "Your app"}</span>
-                <span className="block truncate text-[13px] text-[#8a8a8e]">Your subtitle goes here</span>
-                <span className="mt-0.5 flex items-center gap-1 text-[11px] text-[#8a8a8e]"><span className="tracking-[1px]">★★★★★</span>1.2K</span>
-              </span>
-              <span className="grid h-[30px] flex-none place-items-center rounded-full bg-[#efeff0] px-5 text-[14.5px] font-bold text-[#0a7aff]">Get</span>
-            </div>
-            <div className="mt-3.5 flex gap-2">
-              {first.map((s) => (
-                <span key={s.id} className="overflow-hidden rounded-[9px] ring-1 ring-black/[0.06]">
-                  <ShotCanvas project={project} index={project.shots.indexOf(s)} device={device} locale={locale} width={thumbW} imageFor={imageFor} pictureFor={pictureFor} />
-                </span>
-              ))}
-            </div>
+    <div className="size-full overflow-y-auto px-5 pt-[92px] pb-12 [scrollbar-width:thin] sm:px-8">
+      <div className="mx-auto max-w-[1200px]">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 px-1">
+          <div>
+            <h2 className="text-[20px] font-semibold tracking-[-0.025em]">In the App Store</h2>
+            <p className="mt-1 text-[13.5px] text-muted">Search shows the first {first.length}. Your page shows all {n}{project.locales.length > 1 ? `, in ${localeName(locale)}` : ""}.</p>
           </div>
-          <ul className="mt-4 flex flex-col gap-1.5 text-[12.5px] leading-[19px] text-muted">
-            <li className="flex gap-2"><Dot ok={pt >= 5.5} />Headlines draw at about {pt}pt here. {pt >= 5.5 ? "Readable." : "Too small to read: use fewer, bigger words."}</li>
-            <li className="flex gap-2"><Dot ok={longest <= 16} />{longest <= 16 ? "Lines are short enough to read at a glance." : `Your longest line is ${longest} characters. Aim for 16 or fewer.`}</li>
-            <li className="flex gap-2"><Dot ok={project.shots.length >= 3} />{project.shots.length >= 3 ? `${project.shots.length} screenshots. The first ${first.length} carry the pitch.` : "Add at least three screenshots to fill the row."}</li>
+          <ul className="flex flex-wrap gap-2" aria-label="Checks">
+            {checks.map((c) => (
+              <li key={c.text} className="flex h-9 items-center gap-2 rounded-[15px] bg-surface-2 pr-3.5 pl-2 text-[12.5px] text-muted ring-1 ring-[var(--line)]">
+                <Mark ok={c.ok} />
+                <span className={c.ok ? undefined : "text-foreground"}>{c.text}</span>
+              </li>
+            ))}
           </ul>
-        </section>
-        <section className="min-w-0">
-          <h2 className="text-[13px] font-medium">Product page</h2>
-          <p className="mt-1 text-[12.5px] leading-[19px] text-muted">The row people swipe once they open your page{project.locales.length > 1 ? `, in ${localeName(locale)}` : ""}.</p>
-          <div className="mt-4 overflow-x-auto rounded-[26px] bg-[#fff] p-4 shadow-[0_1px_2px_rgb(0_0_0/0.06),0_24px_48px_-28px_rgb(0_0_0/0.3)] ring-1 ring-black/[0.06] [scrollbar-width:thin]">
-            <div className="flex w-max gap-2.5">
-              {project.shots.map((s, i) => (
-                <span key={s.id} className="overflow-hidden rounded-[16px] ring-1 ring-black/[0.06]">
-                  <ShotCanvas project={project} index={i} device={device} locale={locale} width={ipad ? 300 : 214} imageFor={imageFor} pictureFor={pictureFor} />
+        </div>
+
+        <div className="mt-6 grid items-stretch gap-4 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
+          <Tray label="Search result" hint="Where most people decide">
+            <div className={cn(sheet, "mx-auto w-full max-w-[374px] px-4 pt-4 pb-4")}>
+              <div className={cn("flex h-9 items-center gap-2 rounded-[11px] bg-[#f2f2f4] px-2.5 text-[14px] dark:bg-[#1f1f22]", grey)}>
+                <svg aria-hidden viewBox="0 0 16 16" className="size-3.5 flex-none" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>
+                <span className={cn("truncate", ink)}>{name.toLowerCase()}</span>
+              </div>
+              <div className="mt-4 flex items-center gap-3">
+                <AppIcon name={name} className="size-[58px] rounded-[13px] text-[24px]" />
+                <span className="min-w-0 flex-1">
+                  <span className={cn("block truncate text-[15.5px] font-semibold tracking-[-0.01em]", ink)}>{name}</span>
+                  <span className={cn("block truncate text-[13px]", grey)}>Your subtitle goes here</span>
+                  <Stars className="mt-0.5" />
                 </span>
-              ))}
+                <GetButton />
+              </div>
+              <div className="mt-3.5 flex gap-2">
+                {first.map((s) => (
+                  <span key={s.id} className="overflow-hidden rounded-[10px] ring-1 ring-black/[0.06] dark:ring-white/[0.08]">
+                    <ShotCanvas project={project} index={project.shots.indexOf(s)} device={device} locale={locale} width={thumbW} imageFor={imageFor} pictureFor={pictureFor} />
+                  </span>
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </Tray>
+
+          <Tray label="Product page" hint={n > 3 ? "Swipe the row" : undefined}>
+            <div className={cn(sheet, "min-w-0 overflow-hidden py-5")}>
+              <div className="flex items-center gap-4 px-5">
+                <AppIcon name={name} className="size-[84px] rounded-[19px] text-[34px]" />
+                <span className="min-w-0 flex-1">
+                  <span className={cn("block truncate text-[20px] leading-[25px] font-semibold tracking-[-0.02em]", ink)}>{name}</span>
+                  <span className={cn("block truncate text-[14px]", grey)}>Your subtitle goes here</span>
+                  <span className="mt-2.5 flex items-center gap-3">
+                    <span className="grid h-[30px] place-items-center rounded-full bg-[#0a7aff] px-5 text-[14.5px] font-bold text-[#fff]">Get</span>
+                    <span className={cn("text-[11px] leading-[13px]", grey)}>In-App<br />Purchases</span>
+                  </span>
+                </span>
+              </div>
+              <div className={cn("mx-5 mt-4 h-px", hair)} />
+              <dl className="grid grid-cols-3 px-2 py-2.5 text-center">
+                {[
+                  ["1.2K ratings", "4.8", <Stars key="s" className="justify-center" />],
+                  ["Ages", "4+", "Years old"],
+                  ["Chart", "No. 12", "Productivity"],
+                ].map(([k, v, f], i) => (
+                  <div key={i} className={cn("flex flex-col items-center gap-0.5 px-2", i > 0 && "border-l border-black/[0.08] dark:border-white/[0.1]")}>
+                    <dt className={cn("text-[10.5px] font-medium tracking-[0.04em] uppercase", grey)}>{k}</dt>
+                    <dd className={cn("text-[19px] leading-[24px] font-semibold tracking-[-0.02em] opacity-80", ink)}>{v}</dd>
+                    <dd className={cn("text-[11.5px]", grey)}>{f}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className={cn("mx-5 mb-4 h-px", hair)} />
+              <div className="overflow-x-auto px-5 [scrollbar-width:none]">
+                <div className="flex w-max gap-2.5 pr-5">
+                  {project.shots.map((s, i) => (
+                    <span key={s.id} className="overflow-hidden rounded-[16px] ring-1 ring-black/[0.06] dark:ring-white/[0.08]">
+                      <ShotCanvas project={project} index={i} device={device} locale={locale} width={ipad ? 300 : 214} imageFor={imageFor} pictureFor={pictureFor} />
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <p className={cn("mt-3.5 flex items-center gap-1.5 px-5 text-[12.5px]", grey)}>
+                <svg aria-hidden viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5">{ipad ? <rect x="2.5" y="2" width="11" height="12" rx="2" /> : <rect x="4.5" y="1.5" width="7" height="13" rx="2" />}</svg>
+                {ipad ? "iPad" : "iPhone"}
+              </p>
+            </div>
+          </Tray>
+        </div>
       </div>
     </div>
   );
 }
 
-function Dot({ ok }: { ok: boolean }) {
-  return <span aria-hidden className="mt-[7px] size-1.5 flex-none rounded-full" style={{ background: ok ? "#2fb86a" : "#ff9f0a" }} />;
+/** One of the two places, on a quiet tray of the studio's own surface. */
+function Tray({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  return (
+    <section className="flex min-w-0 flex-col rounded-[24px] bg-surface-2 p-3 ring-1 ring-[var(--line)]">
+      <header className="flex h-9 items-center justify-between gap-3 px-2.5">
+        <h3 className="text-[13px] font-medium">{label}</h3>
+        {hint ? <span className="text-[12.5px] text-subtle">{hint}</span> : null}
+      </header>
+      <div className="flex flex-1 flex-col pt-1">{children}</div>
+    </section>
+  );
+}
+
+function AppIcon({ name, className }: { name: string; className?: string }) {
+  return <span aria-hidden className={cn("grid flex-none place-items-center bg-[#141414] font-semibold text-[#fff] ring-1 ring-black/[0.06] dark:bg-[#f5f5f7] dark:text-[#0b0b0c]", className)}>{(name[0] ?? "A").toUpperCase()}</span>;
+}
+
+function GetButton() {
+  return <span className="grid h-[30px] flex-none place-items-center rounded-full bg-[#efeff0] px-5 text-[14.5px] font-bold text-[#0a7aff] dark:bg-[#232326] dark:text-[#3b9cff]">Get</span>;
+}
+
+function Stars({ className }: { className?: string }) {
+  return (
+    <span className={cn("flex items-center gap-[1.5px] text-[#8a8a8e] dark:text-[#98989f]", className)} aria-label="Rated 4.8 of 5">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <svg key={i} aria-hidden viewBox="0 0 12 12" className="size-[10px]" fill="currentColor"><path d="m6 .9 1.55 3.25 3.55.45-2.6 2.45.66 3.52L6 8.86 2.84 10.57l.66-3.52L.9 4.6l3.55-.45Z" /></svg>
+      ))}
+    </span>
+  );
+}
+
+function Mark({ ok }: { ok: boolean }) {
+  return (
+    <span aria-label={ok ? "Good" : "Worth a look"} className={cn("grid size-5 flex-none place-items-center rounded-full text-[#fff]", ok ? "bg-[#2fb86a]" : "bg-[#ff9f0a]")}>
+      {ok ? (
+        <svg aria-hidden viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m4 8.5 2.5 2.5L12 5.5" /></svg>
+      ) : (
+        <svg aria-hidden viewBox="0 0 16 16" className="size-3" fill="currentColor"><rect x="7" y="3.5" width="2" height="6" rx="1" /><circle cx="8" cy="12" r="1.1" /></svg>
+      )}
+    </span>
+  );
 }

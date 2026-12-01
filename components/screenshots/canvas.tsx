@@ -1,8 +1,9 @@
 "use client";
 // The studio's canvas: the whole set in a row, each shot drawn by the export's own renderer at
-// screen size. Click selects, drag reorders, a dropped image becomes that shot's screenshot, and a
+// screen size. Click selects, dragging a shot by its strip (or the grip in its tools) lifts the whole
+// shot and the others slide aside to show where it lands, a dropped image becomes that shot's screenshot, and a
 // shot's pieces (device, words, overlays, pop-outs) are moved, sized and turned by hand on it.
-import { useEffect, useLayoutEffect, useRef, useState, type DragEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { MAX_SHOTS, canvasSize, copyOf, layoutById, type DeviceClass, type Project } from "@/lib/screenshots/model";
 import { loadFonts, renderShot, shotInput, type Drawable, type Hit } from "@/lib/screenshots/render";
 import { cn } from "@/lib/cn";
@@ -61,7 +62,12 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
   const host = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [over, setOver] = useState<string | null>(null);
-  const dragging = useRef<string | null>(null);
+  // A shot being reordered: where it started, the slot it would land in, and how far it has travelled.
+  const [drag, setDrag] = useState<{ id: string; from: number; to: number; dx: number } | null>(null);
+  // Just after a drop: the moved shot's leftover offset, and one frame with no transitions, so the
+  // new order paints where the eye already sees it and the shot then glides the last bit home.
+  const [settle, setSettle] = useState<{ id: string; dx: number } | null>(null);
+  const [frozen, setFrozen] = useState(false);
   // The pieces of each shot as last drawn, the one in hand, and whether a gesture is under way.
   const [hits, setHits] = useState<Record<string, { list: Hit[]; k: number; sig: string }>>({});
   const [picked, setPicked] = useState<{ shot: string; key: string } | null>(null);
@@ -85,8 +91,85 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
   const size = canvasSize(device);
   const aspect = size.w / size.h;
   const labelH = 34;
-  const shotH = Math.max(160, Math.min(box.h - 72 - 22 - labelH, ((box.w - 64) / 3.25 - 20) / aspect, 760));
+  const shotH = Math.max(160, Math.min(box.h - 84 - 22 - labelH, ((box.w - 64) / 3.25 - 20) / aspect, 760));
   const shotW = Math.round(shotH * aspect);
+  const gap = 20;
+  const step = shotW + gap;
+
+  /** Picks a shot up by its handle. A press that doesn't travel is a click: it selects the shot. */
+  const startReorder = (e: ReactPointerEvent, id: string, from: number) => {
+    if (e.button !== 0 || !host.current) return;
+    e.preventDefault();
+    const el = host.current;
+    const n = project.shots.length;
+    const x0 = e.clientX;
+    const s0 = el.scrollLeft;
+    let x = x0;
+    let started = false;
+    let raf = 0;
+    const read = () => {
+      const dx = x - x0 + (el.scrollLeft - s0);
+      return { dx, to: Math.max(0, Math.min(n - 1, from + Math.round(dx / step))) };
+    };
+    const update = () => setDrag({ id, from, ...read() });
+    // Near either edge, the row scrolls under the shot in hand.
+    const tick = () => {
+      const r = el.getBoundingClientRect();
+      const edge = 96;
+      const v = x < r.left + edge ? -((r.left + edge - x) / edge) * 16 : x > r.right - edge ? ((x - (r.right - edge)) / edge) * 16 : 0;
+      if (v) {
+        el.scrollLeft += v;
+        update();
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    const move = (ev: PointerEvent) => {
+      x = ev.clientX;
+      if (!started && Math.abs(x - x0) < 4) return;
+      if (!started) {
+        started = true;
+        document.body.style.cursor = "grabbing";
+        raf = requestAnimationFrame(tick);
+      }
+      update();
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      cancelAnimationFrame(raf);
+      document.body.style.cursor = "";
+      if (!started) {
+        setSelected(id);
+        return;
+      }
+      const { dx, to } = read();
+      setDrag(null);
+      if (to === from) return; // The others are already home; the shot slides back into its slot.
+      setFrozen(true);
+      setSettle({ id, dx: dx - (to - from) * step });
+      studio.move(id, to);
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          setFrozen(false);
+          setSettle(null);
+        }),
+      );
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  };
+
+  /** How far a shot sits from its slot while another is being dragged across the row. */
+  const offsetOf = (id: string, i: number) => {
+    if (settle?.id === id) return settle.dx;
+    if (!drag) return 0;
+    if (drag.id === id) return drag.dx;
+    if (drag.from < drag.to && i > drag.from && i <= drag.to) return -step;
+    if (drag.to < drag.from && i >= drag.to && i < drag.from) return step;
+    return 0;
+  };
 
   // Keep the selected shot in view.
   useEffect(() => {
@@ -129,9 +212,11 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => void dropImages(e, null)}
     >
-      <ol className="mx-auto flex h-full w-max items-center gap-5 px-8 pt-[72px] pb-5" aria-label="Screenshots">
+      <ol className="mx-auto flex h-full w-max items-center gap-5 px-8 pt-[84px] pb-5" aria-label="Screenshots">
         {project.shots.map((s, i) => {
           const on = s.id === selected;
+          const lifted = drag?.id === s.id;
+          const tx = offsetOf(s.id, i);
           return (
             <li
               key={s.id}
@@ -144,11 +229,10 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
               onDrop={async (e) => {
                 e.stopPropagation();
                 setOver(null);
-                if (await dropImages(e, s.id)) return;
-                const id = dragging.current;
-                if (id && id !== s.id) studio.move(id, i);
+                await dropImages(e, s.id);
               }}
-              className="group/shot relative flex flex-none flex-col"
+              className={cn("group/shot relative flex flex-none flex-col", lifted && "z-20")}
+              style={{ transform: tx ? `translateX(${tx}px)` : undefined, transition: lifted || frozen ? "none" : "transform 280ms cubic-bezier(.2,.8,.2,1)" }}
             >
               <button
                 type="button"
@@ -159,8 +243,9 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
                 onDragStart={(e) => e.preventDefault()}
                 aria-label={`Screenshot ${i + 1}: ${copyOf(project, s.id, locale).title.replace(/\n/g, " ") || layoutById(s.layout).name}`}
                 className={cn(
-                  "relative block overflow-hidden rounded-[14px] outline-offset-[5px] transition-[outline-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-accent",
+                  "relative block overflow-hidden rounded-[14px] outline-offset-[5px] transition-[outline-color,box-shadow,scale] duration-200 focus-visible:outline-2 focus-visible:outline-accent",
                   "shadow-[0_1px_2px_rgb(0_0_0/0.06),0_18px_40px_-24px_rgb(0_0_0/0.35)] ring-1 ring-[var(--line)]",
+                  lifted && "scale-[1.025] shadow-[0_2px_4px_rgb(0_0_0/0.1),0_36px_70px_-24px_rgb(0_0_0/0.55)]",
                   on ? "outline-2 outline-foreground" : "outline-2 outline-transparent hover:outline-[var(--line-strong)]",
                   over === s.id && "outline-accent",
                 )}
@@ -185,7 +270,18 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
                 ) : null}
               </button>
               {/* The shot's own tools, on hover or when it is the selected one. */}
-              <div className={cn("absolute top-2 right-2 flex items-center gap-0.5 rounded-[13px] max-md:hidden bg-surface-3 p-[3px] opacity-0 shadow-[var(--shadow-float)] ring-1 ring-[var(--line-strong)] transition-opacity group-hover/shot:opacity-100 focus-within:opacity-100", on && "opacity-100")}>
+              <div className={cn("absolute top-2 right-2 flex items-center gap-0.5 rounded-[13px] max-md:hidden bg-surface-3 p-[3px] opacity-0 shadow-[var(--shadow-float)] ring-1 ring-[var(--line-strong)] transition-opacity group-hover/shot:opacity-100 focus-within:opacity-100", on && "opacity-100", drag && "!opacity-0")}>
+                <span
+                  role="button"
+                  tabIndex={-1}
+                  aria-label="Drag to reorder"
+                  title="Drag to reorder"
+                  onPointerDown={(e) => startReorder(e, s.id, i)}
+                  className="grid size-7 cursor-grab touch-none place-items-center rounded-[10.5px] text-muted transition-colors hover:bg-surface hover:text-foreground active:cursor-grabbing"
+                >
+                  {Icon.grip}
+                </span>
+                <span aria-hidden className="mx-0.5 h-4 w-px bg-[var(--line)]" />
                 {[
                   { label: "Move left", icon: Icon.left, run: () => studio.move(s.id, i - 1), off: i === 0 },
                   { label: "Move right", icon: Icon.right, run: () => studio.move(s.id, i + 1), off: i === project.shots.length - 1 },
@@ -197,26 +293,17 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
                   </button>
                 ))}
               </div>
-              {/* The strip under a shot is its handle: the shot is picked up here to reorder, never by its picture. */}
+              {/* The strip under a shot is its handle: the shot is picked up here (or by the grip in its
+                  tools) to reorder, never by its picture, where the pieces move. */}
               <div
-                draggable
+                onPointerDown={(e) => startReorder(e, s.id, i)}
                 title="Drag to reorder"
-                onDragStart={(e) => {
-                  dragging.current = s.id;
-                  e.dataTransfer.effectAllowed = "move";
-                  e.dataTransfer.setData("text/x-shot", s.id);
-                  const whole = e.currentTarget.parentElement;
-                  if (whole) e.dataTransfer.setDragImage(whole, e.nativeEvent.offsetX, whole.offsetHeight - labelH + e.nativeEvent.offsetY);
-                }}
-                onDragEnd={() => {
-                  dragging.current = null;
-                  setOver(null);
-                }}
-                className="flex cursor-grab items-center justify-between gap-2 px-1 pt-2.5 text-[12.5px] select-none active:cursor-grabbing"
+                className={cn("group/strip flex cursor-grab touch-none items-center gap-1.5 px-1 pt-2.5 text-[12.5px] select-none", lifted && "cursor-grabbing")}
                 style={{ height: labelH, width: shotW }}
               >
+                <span className={cn("-ml-1 grid w-4 place-items-center text-subtle opacity-0 transition-opacity group-hover/shot:opacity-100", lifted && "opacity-100")}>{Icon.grip}</span>
                 <span className={cn("tabular-nums", on ? "text-foreground" : "text-subtle")}>{String(i + 1).padStart(2, "0")}</span>
-                <span className="truncate text-subtle">{layoutById(s.layout).name}</span>
+                <span className="ml-auto truncate text-subtle">{layoutById(s.layout).name}</span>
               </div>
             </li>
           );

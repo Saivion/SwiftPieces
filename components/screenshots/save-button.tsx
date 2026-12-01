@@ -139,13 +139,13 @@ export function SaveButton({ studio, session }: { studio: Studio; session: ProSe
         onClick={() => void save()}
         disabled={!!busy}
         title={clean ? "Saved to your account" : "Save to your account (⌘S)"}
-        className={cn("ml-1 inline-flex h-[34px] items-center gap-1.5 rounded-[14.3px] px-3 text-[13px] font-semibold text-foreground ring-1 ring-[var(--line-strong)] transition-colors hover:bg-surface disabled:cursor-default disabled:opacity-70", focus)}
+        className={cn("inline-flex h-9 items-center gap-1.5 rounded-[15px] px-3.5 text-[13.5px] font-semibold text-foreground ring-1 ring-[var(--line-strong)] transition-colors hover:bg-surface disabled:cursor-default disabled:opacity-70", focus)}
       >
         <BookmarkIcon done={clean} />
-        <span className="max-sm:hidden">{label}</span>
+        <span className="max-sm:hidden @max-[1180px]:hidden">{label}</span>
       </button>
       {pop ? (
-        <span role="status" className="absolute top-[46px] right-0 z-30 block w-[280px] rounded-[18px] bg-surface-2 p-3.5 text-left shadow-[0_1px_2px_rgb(0_0_0/0.06),0_18px_40px_-16px_rgb(0_0_0/0.3)] ring-1 ring-[var(--line)] max-sm:-right-12">
+        <span role="status" className="absolute top-[50px] right-0 z-30 block w-[280px] rounded-[18px] bg-surface-2 p-3.5 text-left shadow-[0_1px_2px_rgb(0_0_0/0.06),0_18px_40px_-16px_rgb(0_0_0/0.3)] ring-1 ring-[var(--line)] max-sm:-right-12">
           {pop.kind === "saved" || pop.kind === "opened" ? (
             <>
               <span className="block text-[13.5px] font-medium text-foreground">{pop.kind === "saved" ? "Saved to your account" : `Opened “${pop.text}”`}</span>
