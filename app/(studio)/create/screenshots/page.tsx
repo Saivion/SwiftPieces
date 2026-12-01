@@ -15,7 +15,7 @@ const refs: Record<string, StoreRef> = Object.fromEntries(
 );
 
 const PATH = "/create/screenshots";
-const description = "SwiftPieces Screenshot Studio makes App Store screenshots in your browser: drop in your screens, write a headline, pick a layout, and export at the exact sizes App Store Connect asks for. Free to use, and nothing is uploaded.";
+const description = "SwiftPieces Screenshot Studio makes App Store screenshots in your browser: drop in your screens, write a headline, pick a layout, and export at the exact sizes App Store Connect asks for. Free to use, and nothing leaves your browser until you choose to save it to your account.";
 
 export const metadata: Metadata = pageMetadata({
   title: "Screenshot Studio: Free App Store Screenshot Maker",

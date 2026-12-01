@@ -1,6 +1,7 @@
 "use client";
 // Where a project lives: in this browser only. The project (words, layouts, style) is a small JSON
-// in localStorage; the screenshots themselves are blobs in IndexedDB. Nothing is uploaded.
+// in localStorage; the screenshots themselves are blobs in IndexedDB. Nothing is uploaded until the
+// person presses Save, which keeps a copy in their account (cloud.ts).
 import { sampleProject, type Project } from "./model";
 
 const KEY = "sp:screenshots:v1";

@@ -5,7 +5,7 @@
 // `credentials: "omit"`. The Pro server verifies the token, the account's Pro access and ownership on
 // every request, so nothing here decides what anyone may do; it only shows or hides the way in.
 //
-// Loaded only by the playground (components/playground/*), never by the marketing pages.
+// Loaded only by the Create tools (the playground and Screenshot Studio), never by the marketing pages.
 import { useEffect, useState } from "react";
 import { acceptTokenReply, isAllowedProPath, isReadySignal, requestId, tokenExpiry } from "./pro-bridge-core";
 import { site } from "./site";
