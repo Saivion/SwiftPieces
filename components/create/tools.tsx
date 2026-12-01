@@ -71,7 +71,7 @@ function Pill({ t, big }: { t: Tool; big?: boolean }) {
   const tile = big ? "size-10 rounded-[17px]" : "size-9 rounded-[15px]";
   if (t.status === "new")
     return (
-      <span className={cn("pro-badge relative inline-flex items-center gap-3 rounded-[22px] pr-5 pl-2 font-medium whitespace-nowrap transition-[rotate] duration-300 ease-[var(--ease-spring)] group-hover:!rotate-0", h)} style={{ rotate: "-2deg" }}>
+      <span className={cn("pro-badge relative inline-flex items-center gap-3 rounded-[22px] pr-5 pl-2 font-medium whitespace-nowrap", h)}>
         <span className={cn("grid place-items-center bg-[#fff]/20 text-[#fff]", tile)}>{t.icon}</span>
         {t.name}
       </span>

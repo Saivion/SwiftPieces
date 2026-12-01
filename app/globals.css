@@ -78,7 +78,7 @@
    wine shadow) swept round the chip's centre and turning once every 7 seconds, under a diagonal white sheen.
    2026-11-25 (Saivion picked B "softer core"): the pivot moved from 38% to the centre and the wine core is
    mixed 70/30 with red over a wider band, so the dark no longer floods one end and snaps through the pivot. A white
-   die-cut edge, a soft lift and a small tilt, as if slapped on by hand. Same in both themes. Pro's
+   die-cut edge and a soft lift, kept straight (2026-12-01, Saivion: no tilt). Same in both themes. Pro's
    components/layout/pro-badge.tsx and Free's components/ui/pro-badge.tsx share this rule. */
 @property --pb-turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @keyframes pb-turn { to { --pb-turn: 360deg; } }
@@ -90,16 +90,15 @@
   text-shadow: 0 1px 1px rgb(74 10 8 / 0.25);
   background: conic-gradient(from calc(210deg + var(--pb-turn)) at 50% 50%, var(--pb-pink), var(--pb-orange) 15%, var(--pb-red) 32%, color-mix(in srgb, var(--pb-wine) 70%, var(--pb-red)) 50%, var(--pb-red) 68%, var(--pb-orange) 85%, var(--pb-pink));
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1.5px #ffffff, 0 1px 2px 1.5px rgb(74 10 8 / 0.14), 0 3px 8px rgb(74 10 8 / 0.12);
-  rotate: -3deg;
   animation: pb-turn 7s linear infinite;
 }
 .pro-badge::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.38) 45%, transparent 58%); }
 .pro-badge .pro-mark::before, .pro-badge .pro-mark::after { background: #ffffff; animation: none; }
-.pro-badge.h-4 { rotate: -2deg; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1px #ffffff, 0 1px 2px 1px rgb(74 10 8 / 0.14); }
+.pro-badge.h-4 { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1px #ffffff, 0 1px 2px 1px rgb(74 10 8 / 0.14); }
 @media (prefers-reduced-motion: reduce) { .pro-badge { animation: none; } }
-/* As a link (the owner's way to their account), the sticker presses flat and lifts a touch on hover. */
-a.pro-badge { transition: rotate .3s cubic-bezier(.3,1.6,.5,1), box-shadow .3s ease; }
-a.pro-badge:hover { rotate: 0deg; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1.5px #ffffff, 0 2px 4px 1.5px rgb(74 10 8 / 0.16), 0 6px 14px rgb(74 10 8 / 0.16); }
+/* As a link (the owner's way to their account), the sticker lifts a touch on hover. */
+a.pro-badge { transition: box-shadow .3s ease; }
+a.pro-badge:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1.5px #ffffff, 0 2px 4px 1.5px rgb(74 10 8 / 0.16), 0 6px 14px rgb(74 10 8 / 0.16); }
 
 /* Get Pro (2026-11-25): the navbar's buy button, black with white type (Saivion), wearing the Pro badge's
    mark in its own turning colours and the badge's white die-cut edge, kept straight (Saivion). Button variant="pro" (components/ui/button.tsx). Same in both themes. */
