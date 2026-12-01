@@ -42,7 +42,7 @@ const library: MenuItem[] = [
   { label: "Games", href: pro.games, desc: "Complete iOS games, ready to reskin and ship", icon: "games", badge: "New" },
 ];
 const create: MenuItem[] = [
-  { label: "Screenshot Studio", href: "/create/screenshots", desc: "App Store screenshots, every size Apple asks for", icon: "screens", badge: "New" },
+  { label: "Screenshot Studio", href: "/create/screenshots", desc: "App Store screenshots in every size", icon: "screens", badge: "New" },
   { label: "Apps", href: "/apps", desc: "Remix real app screens in the Playground", icon: "playground", badge: "Beta" },
   { label: "Styles", href: "/styles", desc: "Make one theme for every screen and app", icon: "style" },
   // Saivion's own store: a one-off logo for the app you build here. Opens tinypersonas.com.
