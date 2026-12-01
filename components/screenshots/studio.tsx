@@ -7,7 +7,8 @@ import { useEffect, useState } from "react";
 import { LogoMark } from "@/components/ui/logo";
 import { ThemeButton } from "@/components/layout/theme-toggle";
 import { ProBadge } from "@/components/ui/pro-badge";
-import { useProSession, type ProSession } from "@/lib/pro-bridge";
+import { useToolSession, type ProSession } from "@/lib/pro-bridge";
+import { proPlans } from "@/lib/pro-catalog";
 import { localeName, type DeviceClass } from "@/lib/screenshots/model";
 import { pro as proSite } from "@/lib/site";
 import { cn } from "@/lib/cn";
@@ -19,9 +20,12 @@ import { StorePreview } from "./store-preview";
 import { Templates } from "./templates";
 import { useStudio, type View } from "./use-studio";
 
-/** The visitor's plan. In development, `?plan=pro` or `?plan=free` stands in for the Pro site's answer. */
+/**
+ * The visitor's tier here: "pro" with Pro, the Creative Suite or the Studio add-on. In development,
+ * `?plan=pro` or `?plan=free` stands in for the Pro site's answer.
+ */
 function usePlan(): ProSession {
-  const real = useProSession();
+  const real = useToolSession("studio");
   const [forced, setForced] = useState<ProSession | null>(null);
   useEffect(() => {
     if (process.env.NODE_ENV !== "development") return;
@@ -145,11 +149,11 @@ export default function ScreenshotStudio({ onReady }: { onReady?: () => void }) 
             foot={
               <div className="flex-none border-t border-[var(--line)] px-4 py-3.5">
                 {pro ? (
-                  <p className="px-1 text-[12.5px] leading-[19px] text-muted">Pro: clean exports, every size and every language. Saved in this browser as you go.</p>
+                  <p className="px-1 text-[12.5px] leading-[19px] text-muted">Unlocked: clean exports, every size and every language. Saved in this browser as you go.</p>
                 ) : (
                   <div className="flex items-center gap-3 px-1">
-                    <p className="min-w-0 flex-1 text-[12.5px] leading-[19px] text-muted">Free exports carry a small SwiftPieces mark. Pro exports clean, in every size and language.</p>
-                    <a href={proSite.pricing} className="inline-flex h-8 flex-none items-center rounded-[13.5px] bg-surface px-3 text-[12.5px] font-semibold text-foreground hover:bg-[color-mix(in_srgb,var(--foreground)_9%,var(--surface))]">Get Pro</a>
+                    <p className="min-w-0 flex-1 text-[12.5px] leading-[19px] text-muted">Free exports carry a small SwiftPieces mark. Pro, or the ${proPlans.tool} Studio add-on, exports clean, in every size and language.</p>
+                    <a href={proSite.create} className="inline-flex h-8 flex-none items-center rounded-[13.5px] bg-surface px-3 text-[12.5px] font-semibold text-foreground hover:bg-[color-mix(in_srgb,var(--foreground)_9%,var(--surface))]">Unlock</a>
                   </div>
                 )}
               </div>

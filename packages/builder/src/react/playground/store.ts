@@ -326,7 +326,7 @@ export function createPlayStore(initial: Partial<PlayState>, deps: Deps) {
   /** Whether `adding` more components fit the tier's per-screen cap; says so when they don't. */
   const roomFor = (screen: Screen, adding: number): boolean => {
     if (countNodes(screen.root) + adding <= deps.limits.maxNodesPerScreen) return true;
-    notify(deps.limits.tier === "free" ? `A screen holds up to ${deps.limits.maxNodesPerScreen} components on Free. Pro raises it.` : `A screen holds up to ${deps.limits.maxNodesPerScreen} components.`);
+    notify(deps.limits.tier === "free" ? `A screen holds up to ${deps.limits.maxNodesPerScreen} components on Free. Pro or the Playground add-on raises it.` : `A screen holds up to ${deps.limits.maxNodesPerScreen} components.`);
     return false;
   };
 

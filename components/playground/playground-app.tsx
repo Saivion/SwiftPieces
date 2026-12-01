@@ -20,11 +20,14 @@ import { SCREEN_TAGS } from "@/lib/apps/screen-tags";
 import { capture, log } from "@/lib/analytics";
 import { appForEntry, playgroundPath, playgroundTitle } from "@/lib/playground";
 import { proAppsSource } from "@/lib/pro-apps";
-import { proFetch, proSignInUrl, proSignUpUrl, useProSession } from "@/lib/pro-bridge";
-import { proCatalog } from "@/lib/pro-catalog";
-import { site } from "@/lib/site";
+import { proFetch, proSignInUrl, proSignUpUrl, useProSession, useToolSession } from "@/lib/pro-bridge";
+import { proCatalog, proPlans } from "@/lib/pro-catalog";
+import { pro as pro_, site } from "@/lib/site";
 import { AppBadge, AppSidebarFooter, AppsSidebar, sidebarItems } from "./app-sidebar";
 import { LockedApp } from "./locked-app";
+
+/** The Playground add-on (Create suite): the paid tier's room to build, with the free pieces only, since the Pro pieces are Pro's library. */
+const ADDON_LIMITS = { ...PRO_LIMITS, availability: FREE_LIMITS.availability };
 
 const registry = createRegistry(freeDefinitions);
 /**
@@ -89,7 +92,11 @@ type Props = { page: PlaygroundPage; project: Project | null; onReady?: () => vo
 export default function PlaygroundApp({ page, project, onReady }: Props) {
   const session = useProSession();
   const pro = session === "pro";
-  // Any account saves (Pro keeps more); the Pro server enforces who, which plan and how many.
+  // The Playground's paid tier (2026-12-01, the Create suite): Pro, the Creative Suite or the $29
+  // Playground add-on keep more remixes, remix with AI and build bigger. The Pro apps' screens stay
+  // Pro's (`pro`): the add-on is the tool, not the library.
+  const plus = useToolSession("playground") === "pro" || pro;
+  // Any account saves (the paid tier keeps more); the Pro server enforces who, which plan and how many.
   const signedIn = session === "free" || pro;
   // The app open now: the page's at first, then whichever the Apps tab (or Back) opens in place.
   const [current, setCurrent] = useState<LibraryEntry>(page.app);
@@ -147,7 +154,7 @@ export default function PlaygroundApp({ page, project, onReady }: Props) {
     () => ({
       product: "SwiftPieces",
       // What the Playground offers follows the plan; what costs or keeps anything is the server's call.
-      limits: pro ? PRO_LIMITS : FREE_LIMITS,
+      limits: pro ? PRO_LIMITS : plus ? ADDON_LIMITS : FREE_LIMITS,
       session: session === "checking" ? null : { signedIn: session !== "signed-out", pro },
       registry,
       catalog,
@@ -214,7 +221,7 @@ export default function PlaygroundApp({ page, project, onReady }: Props) {
             },
           }
         : {}),
-      ...(pro
+      ...(plus
         ? {
             remixWithAI: async (prompt: string, screen: unknown) => {
               const traceId = crypto.randomUUID();
@@ -267,10 +274,14 @@ export default function PlaygroundApp({ page, project, onReady }: Props) {
         // "Open in the Playground", so a round trip comes back here.
         styles: (code) => `/styles?style=${encodeURIComponent(code)}&app=${current.slug}`,
         // Everyone without Pro sees what it adds (no prices here). Owners already have it all here.
-        ...(pro ? {} : { handoff: { label: "Take it further with Pro", desc: `Unlock all ${proCatalog.remixing.apps} apps and every future app, keep up to ${proCatalog.remixing.saves} remixes and remix with AI, with every screen, flow, template and the Build Kit.`, url: () => `${site.proUrl}/pro`, icon: "crown" as const } }),
+        ...(pro
+          ? {}
+          : plus
+            ? { handoff: { label: "Every app comes with Pro", desc: `Your add-on unlocks the Playground. Pro opens all ${proCatalog.remixing.apps} apps and every future app, with every screen, flow, template and the Build Kit.`, url: () => `${site.proUrl}/pro`, icon: "crown" as const } }
+            : { handoff: { label: "Take it further", desc: `Pro unlocks all ${proCatalog.remixing.apps} apps and every future app, keeps up to ${proCatalog.remixing.saves} remixes and remixes with AI. Just the Playground? Its add-on is $${proPlans.tool}, lifetime.`, url: () => pro_.create, icon: "crown" as const } }),
       },
     }),
-    [session, pro, signedIn, current, onEntry, signInHere, remember, aiSessionId],
+    [session, pro, plus, signedIn, current, onEntry, signInHere, remember, aiSessionId],
   );
   useEffect(() => {
     if (cloud !== undefined) onReady?.();

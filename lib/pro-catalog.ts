@@ -136,4 +136,10 @@ export const proPlans = {
   upgrade: 129,
   /** The founding offer: a Pro owner from before Games launched adds Games for this (Pro lib/product.ts `founding`). */
   founding: 65,
+  /**
+   * The Create suite (Pro lib/product.ts `tools`): Pro includes every creative tool. Anyone without Pro
+   * buys one tool for `tool`, or every tool, later ones too, for `suite`. Lifetime, one-time.
+   */
+  tool: 29,
+  suite: 49,
 } as const;
