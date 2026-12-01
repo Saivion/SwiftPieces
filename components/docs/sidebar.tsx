@@ -131,7 +131,6 @@ export function SidebarFilter({ title = "Docs", meta, studio = false }: { title?
         // The studios' head (Styles, Screenshot Studio, the Playground): the panel's name; the mark is in the navbar above.
         <div className="flex h-[58px] items-center gap-2.5 pr-3 pl-5">
           <p className="mr-auto text-[15.5px] font-semibold tracking-[-0.03em] text-foreground">{title}</p>
-          {meta ? <span className="text-[11.5px] whitespace-nowrap text-subtle">{meta}</span> : null}
           <DrawerClose />
         </div>
       ) : (
