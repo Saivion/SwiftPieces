@@ -84,7 +84,7 @@ export const isProApp = (a: Pick<LibraryEntry, "pattern">) => a.pattern.availabi
 
 /**
  * A Pro app's screen as Free shows it: blurred past reading (public/app-remixes/locked, made by
- * scripts/app-remixes/capture.ts --locked). Nothing sharp of a Pro remix is published.
+ * scripts/app-remixes/capture.ts --locked). The Playground publishes nothing sharp of a Pro remix; the Screenshot Studio does show sharp stills of 13 of them, as the screens in its App Store templates (public/app-remixes/studio).
  */
 export const lockedStill = (slug: string, step: number) => `/app-remixes/locked/${slug}-${step}.webp`;
 

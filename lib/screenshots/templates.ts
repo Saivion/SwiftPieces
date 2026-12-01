@@ -30,12 +30,12 @@ export type Template = {
   samples?: string[];
 };
 
-/** Screens from SwiftPieces' own templates: what a template shows before your screenshots are in. Light ones first. */
-const OURS = { focus: "/pro-screens/focus-timer.webp", ring: "/pro-screens/spending-ring.webp", dash: "/pro-screens/dashboard-screen.webp", wallet: "/pro-screens/wallet-stack.webp", habits: "/pro-stage/onboarding-stack.webp", read: "/pro-stage/reading-now.webp", hub: "/pro-stage/device-hub.webp", orb: "/pro-screens/voice-orb.webp" };
-/** Every screen of ours a template can stand in with: a gallery loads them once. */
-export const SAMPLE_SCREENS = Object.values(OURS);
-const LIGHT_FIRST = [OURS.focus, OURS.ring, OURS.habits, OURS.wallet, OURS.read, OURS.dash, OURS.hub, OURS.orb];
-const DARK_FIRST = [OURS.dash, OURS.wallet, OURS.hub, OURS.read, OURS.habits, OURS.orb, OURS.ring, OURS.focus];
+/**
+ * Our Playground remix of an app, one screen per App Store shot: shot i holds the screen we rebuilt from that shot
+ * (lib/apps/library.ts maps them). A number is a step of the remix; "n3" is a screen made for shot 3, where the
+ * store shows something the remix has no screen for (a lock screen, widgets, a watch).
+ */
+const remix = (slug: string, order: string) => order.split(" ").map((k) => `/app-remixes/studio/${slug}-${k}.webp`);
 
 /** An app's live App Store listing, as the gallery shows it beside our rebuild: the reference, never part of an export. */
 export type StoreRef = { name: string; developer: string; icon: string; url: string; shots: string[] };
@@ -242,16 +242,16 @@ export const INSPIRED: Template[] = [
     name: "Warm paper, one ink",
     pattern: "A warm off-white ground, the whole phone in view, short teal headlines that swap from above the phone to below it.",
     seen: "Reading and tracking apps", why: "One colour of ink on paper is calm, and the up-down rhythm keeps a long row from blurring.",
-    style: { background: "#fefaf9", frame: "black", font: "poppins", tracking: -0.005, weight: 700, leading: 1.12, ink: "auto", color: "#12808a", shadow: false }, samples: LIGHT_FIRST,
+    style: { background: "#fefaf9", frame: "black", font: "poppins", tracking: -0.005, weight: 700, leading: 1.12, ink: "auto", color: "#12808a", shadow: false }, samples: remix("storygraph", "0 2 n2 1 3 4 n6 5"),
     shots: [
-      fr(0.085, 37, "Keep track of\nyour habits", { place: dv(0.71, 0.23) }),
-      fr(0.845, 35, "Discover\ninsights about\nyour routine", { place: dv(0.71, 0.077) }),
+      fr(0.085, 37, "Keep track of\nyour books", { place: dv(0.71, 0.23) }),
+      fr(0.845, 35, "Discover\ninsights about\nyour reading", { place: dv(0.71, 0.077) }),
       fr(0.075, 37, "See how your\nhabits change\nover time", { place: dv(0.71, 0.23) }),
-      fr(0.825, 31, "Get suggestions\nbased on your fave\nroutines, past wins,\nand similar people", { place: dv(0.71, 0.077) }),
-      fr(0.07, 34, "Build consistent\ndaily habits with a\ncustomisable streak", { place: dv(0.71, 0.23) }),
-      fr(0.835, 36, "See what your\nfriends are\ndoing...", { place: dv(0.71, 0.077) }),
-      fr(0.09, 38, "... and share\nwith friends", { place: dv(0.71, 0.23) }),
-      fr(0.825, 35, "Take part in weekly\nchallenges with the\ncommunity", { place: dv(0.71, 0.077) }),
+      fr(0.825, 31, "Get recommendations\nbased on your fave\ntopics, previous reads,\nand similar readers", { place: dv(0.71, 0.077) }),
+      fr(0.07, 34, "Build consistent\nreading habits with a\ncustomisable streak", { place: dv(0.71, 0.23) }),
+      fr(0.835, 36, "See what your\nfriends are\nreading...", { place: dv(0.71, 0.077) }),
+      fr(0.09, 38, "... and read\nwith friends", { place: dv(0.71, 0.23) }),
+      fr(0.825, 35, "Take part in reading\nchallenges with the\ncommunity", { place: dv(0.71, 0.077) }),
     ],
   },
   {
@@ -259,14 +259,14 @@ export const INSPIRED: Template[] = [
     name: "A colour per step",
     pattern: "Each shot on its own saturated flat colour, a white rounded headline naming one action, a white phone rising.",
     seen: "Mood, habit and lifestyle apps", why: "Each colour is one step, so the row reads as a walk through the app.",
-    style: { background: "#00b98d", frame: "band", font: "fredoka", tracking: 0, weight: 700, leading: 1.12, ink: "light", shadow: true }, samples: LIGHT_FIRST,
+    style: { background: "#00b98d", frame: "band", font: "fredoka", tracking: 0, weight: 700, leading: 1.12, ink: "light", shadow: true }, samples: remix("daylio", "n0 0 1 3 4 5 n6 2"),
     shots: [
       fr(0.03, 20, "", { background: "#00b98d", frame: "none", place: dv(0.875, 0.415), overlays: [{ kind: "laurel", text: "App of\nthe Day", sub: "", x: 0.5, y: 0.135, scale: 2.05 }, { kind: "press", text: "The Paper | Morning Post\nDAILY TECH | lifewire", sub: "THEY TALK ABOUT US", x: 0.5, y: 0.315, scale: 1.2 }] }),
-      fr(0.082, 45, "Pick a Mood", { background: "#019be3", place: dv(0.82, 0.21) }),
-      fr(0.082, 45, "Pick Activities", { background: "#ff6e71", place: dv(0.82, 0.21) }),
-      fr(0.055, 45, "Keep Track of\nYour Days", { background: "#2dcc70", place: dv(0.82, 0.21) }),
+      fr(0.082, 45, "Select Mood", { background: "#019be3", place: dv(0.82, 0.21) }),
+      fr(0.082, 45, "Select Activities", { background: "#ff6e71", place: dv(0.82, 0.21) }),
+      fr(0.055, 45, "Keep Track of\nYour Life", { background: "#2dcc70", place: dv(0.82, 0.21) }),
       fr(0.082, 45, "Explore Charts", { background: "#00b98d", place: dv(0.82, 0.21) }),
-      fr(0.082, 45, "Year in Colour", { background: "#ffa60c", place: dv(0.82, 0.21) }),
+      fr(0.082, 45, "Year in Pixels", { background: "#ffa60c", place: dv(0.82, 0.21) }),
       fr(0.082, 43, "Locked & Private", { background: "#3e5463", place: dv(0.82, 0.21) }),
       fr(0.037, 39, "Discover\nFormatting and\nWriting Prompts", { background: "#019be3", place: dv(0.82, 0.21) }),
     ],
@@ -276,16 +276,16 @@ export const INSPIRED: Template[] = [
     name: "One brand blue",
     pattern: "The same brand blue behind every shot, a tilted phone to open, then white two-line headlines over a rising phone.",
     seen: "Payments and money-sharing apps", why: "A single colour makes the whole row one block of brand in search results.",
-    style: { background: "#4a6cf7", frame: "black", font: "poppins", tracking: -0.005, weight: 700, leading: 1.26, ink: "light", shadow: true, subWeight: 500 }, samples: LIGHT_FIRST,
+    style: { background: "#4a6cf7", frame: "black", font: "poppins", tracking: -0.005, weight: 700, leading: 1.26, ink: "light", shadow: true, subWeight: 500 }, samples: remix("tricount", "1 0 0 4 1 5 3 2"),
     shots: [
       fr(0.055, 70, "yourapp", { sub: 33, subtitle: "by you", place: dv(1.02, 0.3, 0.63, -14) }),
-      fr(0.105, 41, "The easiest way\nto share the day", { bare: true, overlays: [{ kind: "picture", text: "Your photo", x: 0.5, y: 0.53, scale: 1.3 }, { kind: "chip", text: "+1M users", color: "#111111", x: 0.77, y: 0.325, scale: 1.9, rotate: 12 }, { kind: "text", text: "No limits.\nNo ads.\nNo fees.", align: "right", weight: 600, x: 0.93, y: 0.87, scale: 1.75 }] }),
-      fr(0.105, 41, "Manage everything\nin one tap", { place: dv(0.81, 0.317), pops: [{ at: 0.48, size: 0.125, scale: 1.14 }, { at: 0.64, size: 0.125, scale: 1.14 }, { at: 0.79, size: 0.125, scale: 1.14 }] }),
-      fr(0.105, 41, "Set it any way\nyou like", { place: dv(0.81, 0.317), pops: [{ at: 0.66, size: 0.09, scale: 1.14 }, { at: 0.755, size: 0.09, scale: 1.14 }, { at: 0.85, size: 0.09, scale: 1.14 }] }),
-      fr(0.105, 41, "Stay on top\nwith zero effort", { place: dv(0.81, 0.317), pops: [{ at: 0.54, size: 0.125, scale: 1.14 }, { at: 0.68, size: 0.125, scale: 1.14 }, { at: 0.81, size: 0.125, scale: 1.14 }] }),
-      fr(0.1, 41, "Works in every\ncurrency", { place: dv(0.81, 0.317), pops: [{ at: 0.3, size: 0.21, scale: 1.14 }] }),
-      fr(0.1, 41, "Works even\nwithout internet", { place: dv(0.81, 0.317), pops: [{ at: 0.5, size: 0.26, scale: 1.12 }] }),
-      fr(0.1, 41, "Keep all photos\nin one place", { place: dv(0.81, 0.317), pops: [{ at: 0.76, size: 0.12, scale: 1.14 }] }),
+      fr(0.105, 41, "The easiest way\nto split the bill", { bare: true, overlays: [{ kind: "picture", text: "Your photo", x: 0.5, y: 0.53, scale: 1.3 }, { kind: "chip", text: "+1M users", color: "#111111", x: 0.77, y: 0.325, scale: 1.9, rotate: 12 }, { kind: "text", text: "No limits.\nNo ads.\nNo fees.", align: "right", weight: 600, x: 0.93, y: 0.87, scale: 1.75 }] }),
+      fr(0.105, 41, "Manage expenses\nin one tap", { place: dv(0.81, 0.317), pops: [{ at: 0.48, size: 0.125, scale: 1.14 }, { at: 0.64, size: 0.125, scale: 1.14 }, { at: 0.79, size: 0.125, scale: 1.14 }] }),
+      fr(0.105, 41, "Split any way\nyou like", { place: dv(0.81, 0.317), pops: [{ at: 0.66, size: 0.09, scale: 1.14 }, { at: 0.755, size: 0.09, scale: 1.14 }, { at: 0.85, size: 0.09, scale: 1.14 }] }),
+      fr(0.105, 41, "Settle up\nwith zero effort", { place: dv(0.81, 0.317), pops: [{ at: 0.54, size: 0.125, scale: 1.14 }, { at: 0.68, size: 0.125, scale: 1.14 }, { at: 0.81, size: 0.125, scale: 1.14 }] }),
+      fr(0.1, 41, "Split in multiple\ncurrencies", { place: dv(0.81, 0.317), pops: [{ at: 0.3, size: 0.21, scale: 1.14 }] }),
+      fr(0.1, 41, "Split even\nwithout internet", { place: dv(0.81, 0.317), pops: [{ at: 0.5, size: 0.26, scale: 1.12 }] }),
+      fr(0.1, 41, "Share all photos\nin one place", { place: dv(0.81, 0.317), pops: [{ at: 0.76, size: 0.12, scale: 1.14 }] }),
     ],
   },
   {
@@ -293,21 +293,21 @@ export const INSPIRED: Template[] = [
     name: "Claim, then calm",
     pattern: "A loud words-only opener with the claim and the rating, then quiet near-white shots with a small bold headline and a line under it.",
     seen: "Budgeting and finance apps", why: "The opener sells; the calm shots after it let the interface speak.",
-    style: { background: "#ffffff,#f1fbf8,#ffffff", frame: "band", font: "poppins", tracking: -0.005, weight: 600, leading: 1.2, ink: "dark", shadow: true, subColor: "#1c1c1c", subWeight: 500 }, samples: LIGHT_FIRST,
+    style: { background: "#ffffff,#f1fbf8,#ffffff", frame: "band", font: "poppins", tracking: -0.005, weight: 600, leading: 1.2, ink: "dark", shadow: true, subColor: "#1c1c1c", subWeight: 500 }, samples: remix("pennies", "0 0 2 1 3 4 n6 5"),
     shots: [
       fr(0.085, 33, "yourapp", { align: "left", bare: true, background: "#123a5e,#1c6b6e,#3fd391", color: "#ffffff", overlays: [
-        { kind: "text", text: "#1\nSimple\nHabit\nApp", align: "left", weight: 800, x: 0.09, y: 0.305, scale: 3.2 },
+        { kind: "text", text: "#1\nSimple\nBudgeting\nApp", align: "left", weight: 800, x: 0.09, y: 0.305, scale: 2.8 },
         { kind: "stars", text: "", x: 0.33, y: 0.565, scale: 1.7, color: "#5cf0b0" },
         { kind: "text", text: "over 600K lifetime\ndownloads", align: "left", weight: 500, x: 0.09, y: 0.645, scale: 1.5 },
         { kind: "press", text: "THE PAPER | DAILY TECH\nMorning Post | lifewire\nthe weekly", sub: "As seen on", x: 0.5, y: 0.86, scale: 1.25 },
       ] }),
-      fr(0.078, 29, "Manage your days", { sub: 24, subtitle: "on iPhone, iPad, & Watch", place: dv(0.8, 0.227) }),
-      fr(0.078, 29, "Easily add entries", { sub: 24, subtitle: "Log anything in seconds", place: dv(0.8, 0.227) }),
-      fr(0.078, 29, "Track goals real-time", { sub: 24, subtitle: "Check your progress anytime", place: dv(0.8, 0.227) }),
-      fr(0.078, 29, "Add unlimited goals", { sub: 24, subtitle: "As many as you need", place: dv(0.8, 0.227) }),
-      fr(0.078, 29, "Sync with your week", { sub: 24, subtitle: "Plans that follow your days", place: dv(0.8, 0.227) }),
-      fr(0.078, 27, "Update from anywhere", { sub: 24, subtitle: "Sync across iCloud devices", place: dv(0.8, 0.227) }),
-      fr(0.078, 29, "Move between goals", { sub: 24, subtitle: "Stay flexible and precise", place: dv(0.8, 0.227) }),
+      fr(0.078, 29, "Manage budgets", { sub: 24, subtitle: "on iPhone, iPad, & Watch", place: dv(0.8, 0.227) }),
+      fr(0.078, 29, "Easily input expenses", { sub: 24, subtitle: "Add expenses in seconds", place: dv(0.8, 0.227) }),
+      fr(0.078, 29, "Track budgets real-time", { sub: 24, subtitle: "Check your progress anytime", place: dv(0.8, 0.227) }),
+      fr(0.078, 29, "Add unlimited budgets", { sub: 24, subtitle: "As many budgets as you need", place: dv(0.8, 0.227) }),
+      fr(0.078, 29, "Sync with your paydays", { sub: 24, subtitle: "Budgets that follow your pay", place: dv(0.8, 0.227) }),
+      fr(0.078, 27, "Update budgets anywhere", { sub: 24, subtitle: "Sync across iCloud devices", place: dv(0.8, 0.227) }),
+      fr(0.078, 29, "Transfer across budgets", { sub: 24, subtitle: "Stay flexible and precise", place: dv(0.8, 0.227) }),
     ],
   },
   {
@@ -315,7 +315,7 @@ export const INSPIRED: Template[] = [
     name: "Two-tone headline",
     pattern: "A pale blue-to-white ground, tight heavy headlines where one phrase turns brand blue, a line of detail, the phone rising.",
     seen: "Habit and productivity apps", why: "The blue phrase is the promise; the black one finishes the sentence.",
-    style: { background: "#d7e6fb,#f3f8ff,#ffffff", frame: "black", font: "manrope", weight: 700, leading: 1.04, ink: "dark", accent: "#2f6fe0", emphasis: "color", shadow: true, subColor: "#1c1c1c", subWeight: 500 }, samples: LIGHT_FIRST,
+    style: { background: "#d7e6fb,#f3f8ff,#ffffff", frame: "black", font: "manrope", weight: 700, leading: 1.04, ink: "dark", accent: "#2f6fe0", emphasis: "color", shadow: true, subColor: "#1c1c1c", subWeight: 500 }, samples: remix("habitify", "3 0 3 1 0 4 2"),
     shots: [
       fr(0.045, 63, "*Stop*\n*Rebuilding*\n*Habits*\nFrom Scratch", { tw: 0.98, place: dv(1.15, 0.4, 0.62, 13), frame: "none", overlays: [{ kind: "laurel", text: "App of the day", sub: "100+ countries", x: 0.5, y: 0.93, scale: 1.25 }] }),
       fr(0.04, 53, "*Built For*\n*Micro-Habits*\nThat Last", { sub: 19, tw: 0.97, subtitle: "Workout, Diet, Water.\nTrack all habits in one place.", place: dv(0.8, 0.47), pops: [{ at: 0.25, size: 0.13, scale: 1.16 }] }),
@@ -331,7 +331,7 @@ export const INSPIRED: Template[] = [
     name: "Two grounds, serif",
     pattern: "A soft teal and a cream that swap from shot to shot, a light serif headline, a white phone rising.",
     seen: "Learning and reading apps", why: "Two alternating grounds pace the row; the serif says words matter here.",
-    style: { background: "#f0ebe0", frame: "band", font: "sourceserif", weight: 600, leading: 1.2, ink: "dark", accent: "#6d6a63", emphasis: "color", shadow: false, color: "#2a2a2a" }, samples: LIGHT_FIRST,
+    style: { background: "#f0ebe0", frame: "band", font: "sourceserif", weight: 600, leading: 1.2, ink: "dark", accent: "#6d6a63", emphasis: "color", shadow: false, color: "#2a2a2a" }, samples: remix("vocabulary", "0 n1 n2 1 2 n2 4 5"),
     shots: [
       fr(0.068, 36, "Improve *your*\nvocabulary", { background: "#8dc0c3", place: dv(0.78, 0.23), overlays: [{ kind: "picture", text: "Your drawing", x: 0.84, y: 0.24, scale: 0.42 }, { kind: "picture", text: "Your drawing", x: 0.14, y: 0.76, scale: 0.5 }] }),
       fr(0.075, 50, "*Only* 1 min\n*per day*", { place: dv(0.88, 0.35) }),
@@ -348,7 +348,7 @@ export const INSPIRED: Template[] = [
     name: "Black, serif, no frame",
     pattern: "Near-black ground, a three-line white serif headline, the screen itself with no device around it.",
     seen: "Journaling and wellbeing apps", why: "With no frame and no colour, the app's own screen is the only bright thing in the shot.",
-    style: { background: "#1c1c1c", frame: "none", font: "sourceserif", weight: 500, leading: 1.14, ink: "light", shadow: false }, samples: DARK_FIRST,
+    style: { background: "#1c1c1c", frame: "none", font: "sourceserif", weight: 500, leading: 1.14, ink: "light", shadow: false }, samples: remix("how-we-feel", "0 1 2 3 4 5 0 1"),
     shots: [
       fr(0.105, 37, "A free journal for\nyour wellbeing", { place: dv(0.81, 0.29) }),
       fr(0.08, 37, "Check in to\nlearn about\nyour emotions", { place: dv(0.81, 0.29) }),
@@ -365,7 +365,7 @@ export const INSPIRED: Template[] = [
     name: "Name and note",
     pattern: "Cream ground, a two-line headline where the feature's name is black and the note under it grey, the whole phone below.",
     seen: "Utilities and pro tools", why: "The black line names the feature; the grey one explains it. A feature list you can scan.",
-    style: { background: "#f6f1e4", frame: "black", font: "manrope", weight: 800, leading: 1.2, ink: "dark", accent: "#b9b19f", emphasis: "color", shadow: true }, samples: DARK_FIRST,
+    style: { background: "#f6f1e4", frame: "black", font: "manrope", weight: 800, leading: 1.2, ink: "dark", accent: "#b9b19f", emphasis: "color", shadow: true }, samples: remix("sunlitt", "0 4 2 5 0 3 1 n7"),
     shots: [
       fr(0.028, 42, "*Plan with*\nSun and Shade", { eyebrow: "yourapp", place: dv(0.6, 0.215, 0.34), back: "right", overlays: [{ kind: "laurel", text: "DESIGN\nAWARD", sub: "FINALIST 2024", x: 0.27, y: 0.862, scale: 1.12 }, { kind: "laurel", text: "APP OF\nTHE DAY", sub: "APP STORE", x: 0.73, y: 0.862, scale: 1.12 }, { kind: "text", text: "HELPFUL TOOLS • YOUR ULTIMATE TOOLKIT", weight: 500, x: 0.5, y: 0.966, scale: 0.42 }] }),
       fr(0.045, 47, "Sun Path\n*in AR*", { place: dv(0.83, 0.183) }),
@@ -382,7 +382,7 @@ export const INSPIRED: Template[] = [
     name: "Monochrome",
     pattern: "A light grey ground with no colour at all: a words-only opener, then a small bold headline, a fine line under it and a rising phone.",
     seen: "Journaling and focus apps", why: "No colour is the brand. It stands out in a row of gradients.",
-    style: { background: "#f1f1f1,#d6d6d6", frame: "line", font: "poppins", tracking: -0.005, weight: 600, leading: 1.25, ink: "dark", shadow: false, subColor: "#1c1c1c", subWeight: 500 }, samples: LIGHT_FIRST,
+    style: { background: "#f1f1f1,#d6d6d6", frame: "line", font: "poppins", tracking: -0.005, weight: 600, leading: 1.25, ink: "dark", shadow: false, subColor: "#1c1c1c", subWeight: 500 }, samples: remix("stoic", "0 0 1 2 3 4 5 5"),
     shots: [
       fr(0.09, 31, "yourapp.", { align: "left", tx: 0.085, bare: true, overlays: [{ kind: "text", text: "Daily Self Care\nfor Better\nMental Health.", align: "left", weight: 600, x: 0.085, y: 0.27, scale: 1.95 }, { kind: "laurel", text: "APP OF\nTHE DAY", x: 0.3, y: 0.475, scale: 0.95 }, { kind: "laurel", text: "EDITORS'\nCHOICE", x: 0.72, y: 0.475, scale: 0.95 }, { kind: "picture", text: "Your drawing", x: 0.46, y: 0.79, scale: 1.25 }] }),
       fr(0.06, 35, "Journal & Reflect", { sub: 22, subtitle: "Private & Secure Tools\nfor Better Mood", place: dv(0.76, 0.245), pops: [{ at: 0.3, size: 0.26, scale: 1.3 }] }),
@@ -399,7 +399,7 @@ export const INSPIRED: Template[] = [
     name: "Soft sage",
     pattern: "A pale sage ground, a quiet medium-weight headline with a lighter line under it, the whole phone small in the middle.",
     seen: "Plant care, home and lifestyle apps", why: "Small phones and lots of air read as premium and unhurried.",
-    style: { background: "#e4ecd9", frame: "black", font: "poppins", tracking: -0.005, weight: 600, leading: 1.2, ink: "dark", color: "#1f4a33", subColor: "#2f5a43", subWeight: 500, shadow: true }, samples: LIGHT_FIRST,
+    style: { background: "#e4ecd9", frame: "black", font: "poppins", tracking: -0.005, weight: 600, leading: 1.2, ink: "dark", color: "#1f4a33", subColor: "#2f5a43", subWeight: 500, shadow: true }, samples: remix("planta", "0 1 2 3 4 5 n6 0"),
     shots: [
       fr(0.085, 52, "Yourapp", { align: "left", tx: 0.1, sub: 28, subtitle: "Join over 7 million users\nand 32 million plants", background: "#f6f2f1,#eef0e6", bare: true, overlays: [{ kind: "text", text: "\"I downloaded this app a\nfew months ago and\nabsolutely LOVE it.\nMy days have been\nbetter ever since.\"", align: "left", weight: 500, x: 0.4, y: 0.53, scale: 0.82 }, { kind: "stars", text: "", x: 0.52, y: 0.645, scale: 0.75, color: "#1f4a33" }, { kind: "picture", text: "Your photo", x: 0.2, y: 0.82, scale: 1.0 }] }),
       fr(0.095, 36, "Care reminders", { sub: 24, tw: 0.96, subtitle: "for your unique plant", place: dv(0.585, 0.25) }),
@@ -416,7 +416,7 @@ export const INSPIRED: Template[] = [
     name: "Caption underneath",
     pattern: "A flat warm red, the screen first with no device frame, and a small capitals caption at the foot like a photo credit.",
     seen: "Recipe, notes and reading apps", why: "Screen first, words second: for apps whose interface is the selling point.",
-    style: { background: "#e2594b", frame: "none", font: "fredoka", weight: 700, leading: 1.0, ink: "light", color: "#ffd9c7", subColor: "#7c1d15", subWeight: 700, shadow: true }, samples: LIGHT_FIRST,
+    style: { background: "#e2594b", frame: "none", font: "fredoka", weight: 700, leading: 1.0, ink: "light", color: "#ffd9c7", subColor: "#7c1d15", subWeight: 700, shadow: true }, samples: remix("mela", "1 0 2 4 5 3 n6"),
     shots: [
       fr(0.03, 20, "", { place: dv(0.82, 0.19), overlays: [{ kind: "picture", text: "Your photo", x: 0.42, y: 0.07, scale: 0.7 }, { kind: "picture", text: "Your photo", x: 0.88, y: 0.04, scale: 0.55 }] }),
       fr(0.872, 37, "YOUR RECIPES", { sub: 23, subtitle: "Synced with iCloud", place: dv(0.9, -0.12) }),
@@ -432,16 +432,16 @@ export const INSPIRED: Template[] = [
     name: "Dark, with a tag",
     pattern: "Near-black fading to deep violet, a leading-aligned opener, then a small tag over a centred headline and a line of proof.",
     seen: "Travel, tracking and pro tools", why: "The tag carries the proof, so the headline can stay two words.",
-    style: { background: "#1b1b20,#111114", frame: "black", font: "manrope", weight: 600, leading: 1.18, ink: "light", accent: "#f0a030", label: "outline", subColor: "#b9a8ee", subWeight: 500, shadow: true }, samples: DARK_FIRST,
+    style: { background: "#1b1b20,#111114", frame: "black", font: "manrope", weight: 600, leading: 1.18, ink: "light", accent: "#f0a030", label: "outline", subColor: "#b9a8ee", subWeight: 500, shadow: true }, samples: remix("flighty", "0 0 n2 2 4 3 n6 1"),
     shots: [
-      fr(0.055, 45, "First-class\nhabit tracker", { align: "left", tx: 0.11, sub: 33, subtitle: "Do it smarter.", bare: true, overlays: [{ kind: "picture", text: "Your picture", x: 0.42, y: 0.44, scale: 1.3 }, { kind: "text", text: "Design Award", sub: "Winner 2023", align: "left", weight: 600, x: 0.31, y: 0.83, scale: 0.92 }, { kind: "text", text: "App of the Year", sub: "Finalist 2023", align: "left", weight: 600, x: 0.31, y: 0.93, scale: 0.92 }] }),
+      fr(0.055, 45, "First-class\nflight tracker", { align: "left", tx: 0.11, sub: 33, subtitle: "Fly smarter.", bare: true, overlays: [{ kind: "picture", text: "Your picture", x: 0.42, y: 0.44, scale: 1.3 }, { kind: "text", text: "Design Award", sub: "Winner 2023", align: "left", weight: 600, x: 0.31, y: 0.83, scale: 0.92 }, { kind: "text", text: "App of the Year", sub: "Finalist 2023", align: "left", weight: 600, x: 0.31, y: 0.93, scale: 0.92 }] }),
       fr(0.085, 31, "Wow! Truly phenomenal.", { align: "left", tx: 0.125, sub: 18, subtitle: "by A Reviewer", background: "#19191f,#231a40", place: dv(0.98, 0.25, 0.42, 9), overlays: [{ kind: "press", text: "The Morning Post", x: 0.4, y: 0.187, scale: 0.72 }] }),
-      fr(0.385, 32, "✓  Live Activities\n✓  Dynamic Island", { sub: 23, subtitle: "Track your status\non your lock and home screen", background: "#2b1560,#140a2e", place: dv(0.8, 0.615) }),
-      fr(0.055, 37, "Late Arrivals, Predicted", { eyebrow: "#1 CAUSE OF DELAYS", sub: 23, tw: 0.96, subtitle: "Fully automatic tracking, alerts, and\npredicted impact to your day.", background: "#2c1466,#190c3c", place: dv(0.84, 0.29) }),
-      fr(0.055, 37, "Straight From Control", { eyebrow: "#2 CAUSE OF DELAYS", sub: 23, tw: 0.96, subtitle: "Updates directly from the source,\njust like the pros.", background: "#3b1030,#1a0a24", place: dv(0.94, 0.6) }),
-      fr(0.055, 37, "Friends Included", { eyebrow: "POPULAR", sub: 23, tw: 0.96, subtitle: "Share plans, get updates,\nand coordinate – automatically.", background: "#2ab6e8,#0f5bc9", place: dv(0.84, 0.29) }),
-      fr(0.055, 37, "Pro-Grade Alerts", { eyebrow: "FASTER THAN THE REST", background: "#84203a,#3c1b70", place: dv(0.9, -0.18), overlays: [{ kind: "stars", text: "", x: 0.19, y: 0.742, scale: 0.9 }, { kind: "text", text: "As a daily user, this is my go-to\napp for staying on top of things.\nIts real-time updates are faster\nand more accurate than anything\nelse out there.", sub: "by A Reviewer", align: "left", weight: 500, x: 0.07, y: 0.86, scale: 1.02 }] }),
-      fr(0.055, 37, "Every Place and\nProvider Worldwide", { eyebrow: "LIVE", background: "#17171a,#1f1f24", place: dv(0.78, 0.25) }),
+      fr(0.385, 32, "✓  Live Activities\n✓  Dynamic Island", { sub: 23, subtitle: "Track your flight status\non your lock and home screen", background: "#2b1560,#140a2e", place: dv(0.8, 0.615) }),
+      fr(0.055, 37, "Late Inbound Aircraft", { eyebrow: "#1 CAUSE OF DELAYS", sub: 23, tw: 0.96, subtitle: "Fully automatic tracking, alerts, and\npredicted impact to your flight.", background: "#2c1466,#190c3c", place: dv(0.84, 0.29) }),
+      fr(0.055, 37, "Air Traffic Control", { eyebrow: "#2 CAUSE OF DELAYS", sub: 23, tw: 0.96, subtitle: "Delays directly from ATC,\njust like your pilot.", background: "#3b1030,#1a0a24", place: dv(0.94, 0.6) }),
+      fr(0.055, 37, "Friends' Flights", { eyebrow: "POPULAR", sub: 23, tw: 0.96, subtitle: "Share travel plans, get flight updates,\nand coordinate trips – automatically.", background: "#2ab6e8,#0f5bc9", place: dv(0.84, 0.29) }),
+      fr(0.055, 37, "Pilot-Grade Alerts", { eyebrow: "FASTER THAN AIRLINES", background: "#84203a,#3c1b70", place: dv(0.9, -0.18), overlays: [{ kind: "stars", text: "", x: 0.19, y: 0.742, scale: 0.9 }, { kind: "text", text: "As a daily user, this is my go-to\napp for staying on top of things.\nIts real-time updates are faster\nand more accurate than anything\nelse out there.", sub: "by A Reviewer", align: "left", weight: 500, x: 0.07, y: 0.86, scale: 1.02 }] }),
+      fr(0.055, 37, "All Airlines and\nAirports Worldwide", { eyebrow: "LIVE", background: "#17171a,#1f1f24", place: dv(0.78, 0.25) }),
     ],
   },
   {
@@ -449,12 +449,12 @@ export const INSPIRED: Template[] = [
     name: "Black panorama",
     pattern: "Black ground, one phone crossing the gap between the first two shots, then white bold headlines over a rising phone.",
     seen: "Media, audio and video apps", why: "The crossing phone joins the first two shots into one wide picture in search.",
-    style: { background: "#1a1a1c,#121213", frame: "black", font: "manrope", weight: 700, leading: 1.22, ink: "light", shadow: true }, samples: DARK_FIRST,
+    style: { background: "#1a1a1c,#121213", frame: "black", font: "manrope", weight: 700, leading: 1.22, ink: "light", shadow: true }, samples: remix("pocket-casts", "1 1 0 2 4 3 0"),
     shots: [
-      fr(0.05, 39, "The habit app\nfor habit people", { align: "left", tx: 0.11, place: dv(1.02, 0.14, 1.02, 16), overlays: [{ kind: "laurel", text: "App\nof the Day", x: 0.35, y: 0.66, scale: 1.65 }, { kind: "text", text: "Your App", align: "left", weight: 700, x: 0.11, y: 0.955, scale: 1.3 }] }),
+      fr(0.05, 39, "The podcast app\nfor podcast people", { align: "left", tx: 0.11, place: dv(1.02, 0.14, 1.02, 16), overlays: [{ kind: "laurel", text: "App\nof the Day", x: 0.35, y: 0.66, scale: 1.65 }, { kind: "text", text: "Your App", align: "left", weight: 700, x: 0.11, y: 0.955, scale: 1.3 }] }),
       fr(0.05, 39, "", { prev: true, place: dv(1.02, 0.14, 0.02, 16) }),
-      fr(0.04, 39, "A Folder for every\nkind of habit", { place: dv(0.82, 0.165) }),
-      fr(0.04, 39, "More doing.\nLess filler", { place: dv(0.82, 0.165) }),
+      fr(0.04, 39, "A Folder for every\nkind of podcast", { place: dv(0.82, 0.165) }),
+      fr(0.04, 39, "More episode.\nLess filler", { place: dv(0.82, 0.165) }),
       fr(0.04, 39, "Your next 14 hours,\nalready sorted", { place: dv(0.82, 0.165) }),
       fr(0.04, 39, "Every mood\nhas a playlist", { place: dv(0.82, 0.165) }),
       fr(0.04, 39, "They noticed.\nYou already knew", { bare: true, overlays: [{ kind: "press", text: "the gadget\nFAST DAILY\nThe Morning Post\nTHE EDGE\nW I R E S\nlifewire\nINSIDER\nTIMES", x: 0.5, y: 0.56, scale: 1.75 }] }),
@@ -465,7 +465,7 @@ export const INSPIRED: Template[] = [
     name: "A mood per shot",
     pattern: "Every shot its own ground (warm orange, pale grey, deep violet, yellow), a bold two-line headline that turns white on the dark ones.",
     seen: "Health and fitness apps", why: "The changing ground says each shot is a different part of the app.",
-    style: { background: "#e9e9ee", frame: "band", font: "manrope", weight: 800, leading: 1.14, ink: "dark", shadow: true, subColor: "#141414", subWeight: 500 }, samples: LIGHT_FIRST,
+    style: { background: "#e9e9ee", frame: "band", font: "manrope", weight: 800, leading: 1.14, ink: "dark", shadow: true, subColor: "#141414", subWeight: 500 }, samples: remix("gentler-streak", "0 2 3 1 1 n5 4 n7"),
     shots: [
       fr(0.05, 50, "Track your\nhealth & fitness", { tw: 0.98, background: "#ff7a3a,#ffb07f,#ffe9d9", frame: "black", place: dv(0.56, 0.2), overlays: [{ kind: "stars", text: "", x: 0.5, y: 0.8, scale: 1.45, color: "#141414" }, { kind: "text", text: "“This app isn’t about\nclosing rings – it’s about\ntaking care of yourself”", sub: "A Reviewer, The Paper", weight: 500, x: 0.5, y: 0.9, scale: 1.18 }] }),
       fr(0.062, 41, "Monitor your\nwellness", { place: dv(0.92, 0.2), overlays: [{ kind: "picture", text: "Icon", x: 0.84, y: 0.22, scale: 0.42 }] }),
@@ -478,6 +478,8 @@ export const INSPIRED: Template[] = [
     ],
   },
 ];
+/** The remix screens a gallery card shows (a card previews three shots): loaded once for every card. */
+export const SAMPLE_SCREENS = [...new Set(INSPIRED.flatMap((t) => t.samples?.slice(0, 3) ?? []))];
 export const INSPIRED_APPS = [...new Set(INSPIRED.map((t) => t.app!))];
 export const ALL_TEMPLATES = [...INSPIRED, ...TEMPLATES];
 
