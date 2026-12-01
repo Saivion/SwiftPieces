@@ -104,9 +104,19 @@ function Tile({ t, big, className, panel }: { t: Tool; big?: boolean; className?
   const body = (
     <>
       <div className={cn("panel grid flex-auto place-items-center", panel)}>
-        <Motif id={t.id} />
-        {t.status === "new" ? <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-[radial-gradient(60%_80%_at_50%_100%,rgb(242_54_28/0.10),transparent)]" /> : null}
-        <Pill t={t} big={big} />
+        {t.status === "soon" ? (
+          /* Not out yet: the art is blurred so it reads as a preview; name, badge and line stay sharp. */
+          <div aria-hidden className="absolute inset-0 grid scale-[1.04] place-items-center blur-[3.5px] select-none">
+            <Motif id={t.id} />
+            <Pill t={t} big={big} />
+          </div>
+        ) : (
+          <>
+            <Motif id={t.id} />
+            {t.status === "new" ? <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-[radial-gradient(60%_80%_at_50%_100%,rgb(242_54_28/0.10),transparent)]" /> : null}
+            <Pill t={t} big={big} />
+          </>
+        )}
       </div>
       <div className="px-3.5 pt-3 pb-2.5">
         <div className="flex items-center justify-between gap-3">
