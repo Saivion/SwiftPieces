@@ -124,7 +124,7 @@ function SaveDialog({ onClose }: { onClose: () => void }) {
               <h2 id="spp-save-title">Keep your remixes</h2>
               <p className="spp-build-meta">
                 Sign in, or create a free account, to save remixes and open them again on any device.
-                {limits ? ` Free accounts keep ${limits.free}; Pro keeps ${limits.pro}.` : ""} You&apos;ll come straight back here.
+                {limits ? ` Free accounts keep ${limits.free}; Pro and the Playground add-on keep ${limits.pro}.` : ""} You&apos;ll come straight back here.
               </p>
             </div>
             <button type="button" className="spp-icon-btn" onClick={onClose} aria-label="Close">

@@ -99,8 +99,21 @@ export async function proFetch(path: string, init: RequestInit = {}): Promise<Re
 
 export type ProSession = "checking" | "signed-out" | "free" | "pro";
 
+/** The creative tools (Create suite) the Pro site says this account has: every one with Pro or the Creative Suite. */
+export type ToolId = "studio" | "playground";
+type SessionBody = { signedIn?: boolean; pro?: boolean; tools?: Partial<Record<ToolId | "suite", boolean>> };
+
+let raw: Promise<SessionBody | null> | null = null;
 let session: Promise<Exclude<ProSession, "checking">> | null = null;
 const HINT_KEY = "sp:plan";
+
+/** /api/session on the Pro site, asked once per page. Any failure reads as signed out. */
+function sessionBody(): Promise<SessionBody | null> {
+  raw ??= proFetch("/api/session")
+    .then((r) => (r.ok ? (r.json() as Promise<SessionBody>) : null))
+    .catch(() => null);
+  return raw;
+}
 
 /**
  * Who the visitor is on the Pro site: asked once per page, by whoever asks first (the playground's
@@ -108,10 +121,8 @@ const HINT_KEY = "sp:plan";
  * failure reads as signed out.
  */
 export function proSession(): Promise<Exclude<ProSession, "checking">> {
-  session ??= proFetch("/api/session")
-    .then((r) => (r.ok ? (r.json() as Promise<{ signedIn?: boolean; pro?: boolean }>) : null))
+  session ??= sessionBody()
     .then((s): Exclude<ProSession, "checking"> => (!s?.signedIn ? "signed-out" : s.pro ? "pro" : "free"))
-    .catch(() => "signed-out" as const)
     .then((answer) => {
       try {
         localStorage.setItem(HINT_KEY, answer);
@@ -119,6 +130,29 @@ export function proSession(): Promise<Exclude<ProSession, "checking">> {
       return answer;
     });
   return session;
+}
+
+/**
+ * A creative tool's tier for this visitor: "pro" when the account has the tool's paid tier (Pro, the
+ * Creative Suite, or the tool's own $29 add-on), "free" for any other account, "signed-out", or
+ * "checking" until the Pro site answers. Only shows or hides the way in: the Pro server decides
+ * every request that costs or keeps anything.
+ */
+export function toolSession(tool: ToolId): Promise<Exclude<ProSession, "checking">> {
+  return sessionBody().then((s) => (!s?.signedIn ? "signed-out" : s.pro || s.tools?.[tool] ? "pro" : "free"));
+}
+
+/** `toolSession` for a component, "checking" until this page's check answers. */
+export function useToolSession(tool: ToolId): ProSession {
+  const [state, setState] = useState<ProSession>("checking");
+  useEffect(() => {
+    let live = true;
+    void toolSession(tool).then((s) => live && setState(s));
+    return () => {
+      live = false;
+    };
+  }, [tool]);
+  return state;
 }
 
 /**

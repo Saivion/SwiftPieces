@@ -36,7 +36,7 @@ import {
 import { categories } from "../lib/categories";
 import { SEO_PATTERNS_ON_PRO } from "../lib/seo-flags";
 import { blockCategories, blockCategoryIds, blockPath, blockSlug, patternSlug, proBlocks, proBlockUrl, type BlockCategory } from "../lib/blocks";
-import { exploreProPages, proCatalog, proCountsLabel } from "../lib/pro-catalog";
+import { exploreProPages, proCatalog, proCountsLabel, proPlans } from "../lib/pro-catalog";
 import { hubs, hubItems, hubPath } from "../lib/hubs";
 import { homeFaqs } from "../lib/faqs";
 import { changelog, changelogPath } from "../lib/changelog";
@@ -734,7 +734,9 @@ function writeLlms(items: RegistryItem[], blocks: BlockItem[]) {
     "",
     "## Tools",
     "",
-    `- [Playground](${SITE_URL}/apps): App Store apps remixed as original SwiftUI screens to try, take apart and remix in the browser. Five are free; the rest come with Pro.`,
+    `- [Playground](${SITE_URL}/apps): App Store apps remixed as original SwiftUI screens to try, take apart and remix in the browser. Five are free; the rest come with Pro. Remixing more (100 saves, AI, bigger projects) comes with Pro or the $${proPlans.tool} Playground add-on.`,
+    `- [Create](${SITE_URL}/create): every SwiftPieces browser tool on one page: Screenshot Studio, the Playground, Styles and app icons, with Shader Lab, App Icon Studio and Motion Lab on the way. Pro includes every creative tool; without Pro, each tool is a $${proPlans.tool} lifetime add-on, or $${proPlans.suite} for the Creative Suite (every tool, later ones too): ${PRO_URL}/pro#create.`,
+    `- [Screenshot Studio](${SITE_URL}/create/screenshots): a free App Store screenshot maker that runs in the browser. Drop in your screens, write a headline, pick a layout and background, preview the set as App Store search shows it, and export at the exact sizes App Store Connect asks for (iPhone 6.9-inch 1320 × 2868 free; iPhone 6.5, 6.3 and 6.1-inch and iPad 13 and 11-inch with Pro) as PNGs without an alpha channel, in folders fastlane deliver reads. Nothing is uploaded. Free exports carry a small SwiftPieces mark; Pro, or the $${proPlans.tool} Studio add-on, exports clean, in every size and language.`,
     `- [Styles](${SITE_URL}/styles): make one style for every screen (accent, light and dark, iOS fonts, corners, cards, buttons, spacing, motion) on live SwiftUI components. A style travels as a short code (SP2-…) that the Playground's Style tab and its \`?style=\` links read, and exports as Theme.swift.`,
     "",
   ];

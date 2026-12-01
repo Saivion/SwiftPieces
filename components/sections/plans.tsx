@@ -8,6 +8,7 @@ import { SectionHead, Glyph } from "@/components/sections/feature-row";
 import { proCatalog, proGames, proGamesPricingList, proPlans } from "@/lib/pro-catalog";
 import { pro } from "@/lib/site";
 import { cn } from "@/lib/cn";
+import { CreateTools } from "@/components/sections/create-tools";
 
 function Check() {
   return <svg aria-hidden viewBox="0 0 16 16" className="mt-0.5 size-4 shrink-0 text-foreground" fill="none" stroke="currentColor" strokeWidth="1.75"><path d="M3.5 8.5l3 3 6-7" strokeLinecap="round" strokeLinejoin="round" /></svg>;
@@ -25,7 +26,7 @@ function plans(): Plan[] {
       name: "SwiftPieces Pro",
       line: "Screens, patterns and complete app templates.",
       price: proPlans.pro,
-      items: [`${proCatalog.screens} screens and ${proCatalog.blocks} patterns`, `${proCatalog.templates} complete app templates`, "The Game UI screens, as they land", "Build Kit skills for your agent", "Everything added to the Pro library"],
+      items: [`${proCatalog.screens} screens and ${proCatalog.blocks} patterns`, `${proCatalog.templates} complete app templates`, "The Game UI screens, as they land", "Build Kit skills for your agent", "Every Create tool: Screenshot Studio, Playground", "Everything added to the Pro library"],
       cta: "Get SwiftPieces Pro",
       href: pro.pricing,
     },
@@ -97,6 +98,8 @@ export function Plans({ className }: { className?: string }) {
         <div className="mx-auto mt-6 flex max-w-[760px] flex-col items-center gap-2 text-center text-[14px] text-muted">
           <p><strong className="font-semibold text-foreground">For Pro owners:</strong> if you had Pro before Games launched, Games is half the add-on price, ${proPlans.founding}. It is applied at checkout.</p>
         </div>
+        {/* The Create suite: included with Pro, or a $29 add-on each (Pro's CreateTools). */}
+        <CreateTools className="mt-6" />
       </Container>
     </section>
   );

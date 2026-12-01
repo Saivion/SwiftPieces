@@ -32,4 +32,6 @@ export const pro = {
   /** SwiftPieces Games, sold on Pro: its landing and its plans. */
   games: `${site.proUrl}/games`,
   gamesPricing: `${site.proUrl}/games#pricing`,
+  /** The Create suite's add-ons on Pro's pricing: each tool $29, or the Creative Suite. */
+  create: `${site.proUrl}/pro#create`,
 } as const;
