@@ -1,5 +1,5 @@
 import { Hero } from "@/components/landing/hero";
-import { AppIconTile, Bento, CloseTile, MoreTiles, Ways } from "@/components/landing/tiles";
+import { AppIconTile, Bento, CloseTile, MoreTiles } from "@/components/landing/tiles";
 import { SponsorStrip } from "@/components/sections/sponsors";
 import { getSponsorsFrom } from "@/lib/sponsors";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -68,7 +68,7 @@ export const revalidate = 300;
 
 /**
  * The landing page as tiles (Pro's bento unit: a tray, a white panel, a caption), set small and quiet.
- * The claim and a wall of whole pieces, three ways in (copy, style, agent), the library bento with the
+ * The claim and a wall of whole pieces, the library bento with the
  * facts every piece shares, Pro and Games, the app icon hand-off and the
  * close on the pricing card's ember. Pricing lives only on pro.swiftpieces.com.
  */
@@ -80,7 +80,6 @@ export default async function HomePage() {
       <JsonLd data={structuredData} />
       <Hero />
       <SponsorStrip sponsors={gold} />
-      <Ways />
       <Bento />
       <MoreTiles />
       <AppIconTile />

@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
  * the big moments; plain, it is the icon that sits in a line or inside the Pro badge. `tone="games"`
  * wears the Games colourway. Server-safe, kept identical to Pro's components/layout/pro-mark.tsx.
  */
-export function ProMark({ sticker, tone = "pro", className }: { sticker?: boolean; tone?: "pro" | "games"; className?: string }) {
-  const mark = <span aria-hidden className={cn("pro-mark", tone === "games" && "games-mark", !sticker && className)} />;
-  return sticker ? <span aria-hidden className={cn("pro-sticker", tone === "games" && "games-mark", className)}>{mark}</span> : mark;
+export function ProMark({ sticker, tone = "pro", className }: { sticker?: boolean; tone?: "pro" | "games" | "addon"; className?: string }) {
+  const mark = <span aria-hidden className={cn("pro-mark", tone === "games" && "games-mark", tone === "addon" && "addon-mark", !sticker && className)} />;
+  return sticker ? <span aria-hidden className={cn("pro-sticker", tone === "games" && "games-mark", tone === "addon" && "addon-mark", className)}>{mark}</span> : mark;
 }

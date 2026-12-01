@@ -2,6 +2,7 @@
 // The export sheet: which languages, which sizes, which format, and what the visitor's plan gives.
 // Free: the required iPhone size, one language, with a small SwiftPieces mark. Pro: clean, every
 // size, every language, every style. Pro's pieces can be tried free; the sheet says what needs Pro.
+import { proPlans } from "@/lib/pro-catalog";
 import { useEffect, useMemo, useState } from "react";
 import { exportProject } from "@/lib/screenshots/export";
 import { BACKGROUNDS, OVERLAYS, FONTS, FRAMES, FREE_SHOTS, LAYOUTS, SIZES, localeName, proUses, type Project } from "@/lib/screenshots/model";
@@ -124,18 +125,18 @@ export function ExportSheet({ studio, session, mark, onClose }: { studio: Studio
           {blocked ? (
             <div className="mt-5 rounded-[18px] bg-surface p-4">
               <p className="flex items-center gap-2 text-[13.5px] font-medium"><ProBadge size="sm" className="!rotate-0" />This set uses Pro pieces</p>
-              <p className="mt-1.5 text-[13px] leading-[20px] text-muted">It has {needs.join(", ").replace(/, ([^,]*)$/, " and $1")}. Export it clean with Pro, or switch to the nearest free pieces and export now.</p>
+              <p className="mt-1.5 text-[13px] leading-[20px] text-muted">It has {needs.join(", ").replace(/, ([^,]*)$/, " and $1")}. Export it clean with Pro or the ${proPlans.tool} Studio add-on, or switch to the nearest free pieces and export now.</p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <a href={proSite.pricing} className="inline-flex h-9 items-center rounded-[15px] bg-foreground px-4 text-[13px] font-semibold text-background">Get Pro</a>
+                <a href={proSite.create} className="inline-flex h-9 items-center rounded-[15px] bg-foreground px-4 text-[13px] font-semibold text-background">Unlock</a>
                 <button type="button" onClick={() => { studio.load(toFree(project)); setLocales([project.locales[0]]); }} className={cn("inline-flex h-9 items-center rounded-[15px] px-3 text-[13px] font-medium text-foreground hover:bg-surface-2", focus)}>Use free pieces</button>
-                {session === "signed-out" ? <a href={proSignInUrl(typeof location === "undefined" ? "" : location.href)} className="ml-auto text-[13px] text-muted underline-offset-4 hover:text-foreground hover:underline">Have Pro? Sign in</a> : null}
+                {session === "signed-out" ? <a href={proSignInUrl(typeof location === "undefined" ? "" : location.href)} className="ml-auto text-[13px] text-muted underline-offset-4 hover:text-foreground hover:underline">Have Pro or the add-on? Sign in</a> : null}
               </div>
             </div>
           ) : null}
         </div>
         <div className="flex flex-none items-center gap-3 border-t border-[var(--line)] px-6 py-4">
           <p className="min-w-0 flex-1 text-[12.5px] leading-[18px] text-muted" aria-live="polite">
-            {error ? <span className="text-accent">{error}</span> : busy ? `Drawing ${busy.done} of ${busy.total}…` : done ? `${done} ${done === 1 ? "file" : "files"} saved to your downloads.` : pro ? `${count} ${count === 1 ? "file" : "files"}, clean, in one zip.` : <>{count} {count === 1 ? "file" : "files"} with a small SwiftPieces mark. <a href={proSite.pricing} className="text-foreground underline underline-offset-4">Pro removes it</a>.</>}
+            {error ? <span className="text-accent">{error}</span> : busy ? `Drawing ${busy.done} of ${busy.total}…` : done ? `${done} ${done === 1 ? "file" : "files"} saved to your downloads.` : pro ? `${count} ${count === 1 ? "file" : "files"}, clean, in one zip.` : <>{count} {count === 1 ? "file" : "files"} with a small SwiftPieces mark. <a href={proSite.create} className="text-foreground underline underline-offset-4">Pro or the ${proPlans.tool} add-on removes it</a>.</>}
           </p>
           <button type="button" disabled={!!busy || blocked} onClick={() => void run()} className={cn("relative inline-flex h-10 flex-none items-center gap-2 overflow-hidden rounded-[17px] bg-foreground px-4 text-[13.5px] font-semibold text-background transition-opacity disabled:opacity-40", focus)}>
             {busy ? <span aria-hidden className="absolute inset-y-0 left-0 bg-background/20 transition-[width]" style={{ width: `${(busy.done / Math.max(1, busy.total)) * 100}%` }} /> : null}

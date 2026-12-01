@@ -250,7 +250,7 @@ function StyleTab({ studio, pro, onTemplates }: { studio: Studio; pro: boolean; 
       </Group>
       <Group label="Background" aside={<span className="text-[12px] text-subtle">{style.background === CUSTOM_BG ? style.custom.toUpperCase() : BACKGROUNDS.find((b) => b.id === style.background)?.name}</span>}>
         <Swatches value={style.background} pro={pro} custom={style.custom} onCustom={(hex) => studio.setStyle({ custom: hex }, "custom")} onPick={(id) => id && studio.setStyle({ background: id })} />
-        <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">Solids and gradients are free. Grains and meshes come with Pro.</p>
+        <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">Solids and gradients are free. Grains and meshes come with Pro or the Studio add-on.</p>
       </Group>
       <Group label="Device">
         <div className="flex flex-col gap-1.5">
@@ -309,7 +309,7 @@ function LanguagesTab({ studio, pro }: { studio: Studio; pro: boolean }) {
           <SelectRow label="Add a language" value={adding} options={[["", "Choose"], ...left]} onChange={(v) => { if (v) { studio.addLocale(v); studio.setLocale(v); } setAdding(""); }} />
         </div>
         <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">
-          {pro ? "Every language exports to its own folder, named the way App Store Connect and fastlane read them." : "Add languages and preview them free. Exporting more than one comes with Pro."}
+          {pro ? "Every language exports to its own folder, named the way App Store Connect and fastlane read them." : "Add languages and preview them free. Exporting more than one comes with Pro or the Studio add-on."}
         </p>
       </Group>
       {locale !== source ? (
@@ -344,7 +344,7 @@ export function Panel({ studio, pro, tab, onTab, onTemplates, foot }: { studio: 
       </div>
       <div className="min-h-0 flex-1 px-4 pb-5 lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-width:thin]">
         {tab === "shot" ? <ShotTab studio={studio} pro={pro} /> : tab === "style" ? <StyleTab studio={studio} pro={pro} onTemplates={onTemplates} /> : <LanguagesTab studio={studio} pro={pro} />}
-        {tab === "shot" && studio.project.shots.length > FREE_SHOTS && !pro ? <p className="mt-5 rounded-[15px] bg-surface px-3.5 py-2.5 text-[12.5px] leading-[19px] text-muted">Free sets hold {FREE_SHOTS} screenshots. Sets up to 10 export with Pro.</p> : null}
+        {tab === "shot" && studio.project.shots.length > FREE_SHOTS && !pro ? <p className="mt-5 rounded-[15px] bg-surface px-3.5 py-2.5 text-[12.5px] leading-[19px] text-muted">Free sets hold {FREE_SHOTS} screenshots. Sets up to 10 export with Pro or the Studio add-on.</p> : null}
       </div>
       {foot}
     </div>

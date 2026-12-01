@@ -126,6 +126,21 @@ a.pro-badge:hover { rotate: 0deg; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.
   background: conic-gradient(from calc(210deg + var(--pb-turn)) at 50% 50%, #e0d4ff, #9d7bff 15%, #ff005c 32%, color-mix(in srgb, #2a0d52 70%, #ff005c) 50%, #ff005c 68%, #9d7bff 85%, #e0d4ff);
 }
 
+/* The Add-On badge (2026-12-01, Saivion picked B "Marigold", label "Add-On"): the Create suite's tool
+   add-ons, in the Pro badge family. Butter, sunflower, amber and a brown shadow on the same foil, edge,
+   sheen and tilt; the mark is a ring with a plus (an add-on) instead of Pro's bar. ProBadge tone="addon"
+   and ProMark tone="addon" on both sites. */
+.addon-mark .pro-mark, .pro-mark.addon-mark, .addon-badge .pro-mark { --pm-a: #fff3b8; --pm-b: #ffd23f; --pm-c: #ff9f1a; --pm-d: #5a2a00; }
+.addon-mark .pro-mark::before, .pro-mark.addon-mark::before, .addon-badge .pro-mark::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9.4' fill='none' stroke='%23000' stroke-width='3.2'/%3E%3Cpath d='M12 7.2v9.6M7.2 12h9.6' stroke='%23000' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9.4' fill='none' stroke='%23000' stroke-width='3.2'/%3E%3Cpath d='M12 7.2v9.6M7.2 12h9.6' stroke='%23000' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.addon-mark .pro-mark::after, .pro-mark.addon-mark::after, .addon-badge .pro-mark::after { display: none; }
+.pro-badge.addon-badge {
+  border-color: rgb(90 42 0 / 0.28);
+  text-shadow: 0 1px 1px rgb(90 42 0 / 0.42);
+  background: conic-gradient(from calc(210deg + var(--pb-turn)) at 50% 50%, #fff3b8, #ffd23f 15%, #ff9f1a 32%, color-mix(in srgb, #5a2a00 70%, #ff9f1a) 50%, #ff9f1a 68%, #ffd23f 85%, #fff3b8);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1.5px #ffffff, 0 1px 2px 1.5px rgb(90 42 0 / 0.14), 0 3px 8px rgb(90 42 0 / 0.12);
+}
+
+
 /* A text link's underline (.u-link, brand theme.css) draws when anywhere on its link is hovered,
    so the arrow and any badge beside the words count too. */
 .group:hover > .u-link::after, .group:focus-visible > .u-link::after { transform: scaleX(1); transform-origin: left; }
@@ -667,13 +682,11 @@ html.light .plan-ink { background: #ffffff; box-shadow: 0 30px 70px -34px rgb(60
   inset: -2rem -1.75rem -6rem; mask-image: linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%);
 }
 @media (min-width: 64rem) { .plan-cover { top: -2.75rem; } }
-/* The Playground's docked panels are the same trays. */
-.spp[data-layout="docked"] :is(.spp-left, .spp-dockbar, .spp-rail) {
-  background-color: color-mix(in srgb, var(--surface) 94%, transparent) !important;
+/* The Playground's docked panel is the studios' white panel (packages/builder builder.css, Studio). */
+.spp[data-layout="docked"] .spp-left {
+  background-color: var(--surface-2) !important;
   border-color: transparent !important;
-  box-shadow: none !important;
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 0 0 1px var(--line) !important;
 }
 
 /* Phones: under 768px Fumadocs swaps the sidebar for a drawer, #nd-sidebar-mobile. It is the same
@@ -1083,3 +1096,33 @@ html.light .aura { --aura-o: 0.34; }
 .sound-bar { height: 4px; animation: sound-bar 600ms ease-in-out infinite alternate; }
 @keyframes sound-bar { to { height: 12px; } }
 @media (prefers-reduced-motion: reduce) { .sound-bar { animation: none; height: 8px; } }
+
+/* ---------------------------------------------------------------- Docs studio (2026-12-01)
+   The docs in the studios' look (Styles, Screenshot Studio, the Playground) under the site's own bar:
+   the window on the tray colour, the full-width navbar and the sidebar as white panels, and the page a
+   rounded canvas beside the sidebar. The canvas is a fixed frame (.docs-frame) whose wide shadow paints
+   the tray around it, so the page scrolls inside its rounded edge. Phones keep the drawer and bar. */
+.docs-frame { display: none; }
+@media (min-width: 48rem) {
+  :root:has(.docs-studio) { --docs-canvas-l: 284px; }
+  .docs-frame {
+    display: block; position: fixed; z-index: 30; pointer-events: none;
+    inset: calc(var(--nav-h) + 12px) 12px 12px var(--docs-canvas-l); border-radius: 22px;
+    box-shadow: 0 0 0 100vmax var(--surface), inset 0 0 0 1px var(--line);
+  }
+  /* The sidebar: a white panel above the frame's tray. */
+  :root:has(.docs-studio) div:has(> #nd-sidebar) { z-index: 40; }
+  :root:has(.docs-studio) #nd-sidebar {
+    background-color: var(--surface-2) !important;
+    box-shadow: 0 0 0 1px var(--line) !important;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  /* The navbar stays as it is everywhere else, as a white panel on the tray like the sidebar. */
+  :root:has(.docs-studio) header nav.docs-glass {
+    background-color: var(--surface-2) !important;
+    box-shadow: 0 0 0 1px var(--line) !important;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+}
+/* On the white panel the current page sits on the tray colour, like the studios' selected rows. */
+:root:has(.docs-studio) :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active="true"] { background: var(--surface); }

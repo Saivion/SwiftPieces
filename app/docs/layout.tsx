@@ -199,7 +199,9 @@ export default async function Layout({ children }: { children: ReactNode }) {
     <>
       {/* The site's own navbar sits on top; the sidebar and table of contents stick below it. */}
       <Navbar docked fresh={freshCount()} star={<GitHubStarLive className="hidden sm:inline-flex" />} starMobile={<GitHubStarLive className="h-12 justify-center text-[14px]" />} />
-      <div style={{ "--fd-banner-height": "var(--nav-h)", "--fd-layout-width": "100vw" } as CSSProperties}>
+      {/* Studio look: the page as a rounded canvas beside the sidebar panel (app/globals.css, Docs studio). */}
+      <div aria-hidden className="docs-frame" />
+      <div className="docs-studio" style={{ "--fd-banner-height": "var(--nav-h)", "--fd-layout-width": "100vw" } as CSSProperties}>
     <DocsLayout
       tree={flatSidebar(source.getPageTree())}
       {...baseOptions()}
@@ -219,7 +221,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
         prefetch: false,
         banner: (
           <div key="sidebar-banner">
-            <SidebarFilter meta={`${getRegistryIndex().length} components · ${getBlocks().length + getProBlocks().length} patterns`} />
+            <SidebarFilter studio meta={`${getRegistryIndex().length} components · ${getBlocks().length + getProBlocks().length} patterns`} />
             <SidebarPreview items={previewItems()} />
           </div>
         ),
