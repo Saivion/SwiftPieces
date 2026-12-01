@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/effects/reveal";
@@ -151,76 +151,6 @@ export function HeroTile() {
   );
 }
 
-/* ---------- Three ways in ---------- */
-
-const COPY_ICON = <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="2" /><path d="M10.5 5.5V4a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" /></svg>;
-const centred = "absolute inset-0 flex flex-col items-center justify-center gap-3 p-6";
-
-function CopyVisual() {
-  return (
-    <div className={centred}>
-      <div className="flex w-full max-w-[300px] items-center gap-3 rounded-[20px] bg-background p-2.5">
-        <span className="grid size-11 shrink-0 place-items-center rounded-[13px] bg-foreground text-[11px] font-semibold tracking-[0.02em] text-background">.swift</span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[14.5px]">WalletStack.swift</span>
-          <span className="mt-0.5 block text-[12.5px] text-subtle">One file · SwiftUI only</span>
-        </span>
-        <span className="inline-flex h-8 items-center gap-1.5 rounded-[13px] border border-[var(--line-strong)] bg-surface-2 px-3 text-[13px] font-medium">{COPY_ICON}Copy</span>
-      </div>
-      <p className="flex gap-1.5"><span className={factPill}>No package</span><span className={factPill}>No dependencies</span></p>
-    </div>
-  );
-}
-
-/** Swatches from the default style, the brand red and the piece palette. */
-const SWATCHES = ["#141414", "#ff3b30", "#34c3a0", "#ffc21a", "#3d8bff"];
-
-function StyleVisual() {
-  return (
-    <div className={centred}>
-      <div className="h-[124px] w-full max-w-[300px] overflow-hidden rounded-[16px] bg-background">
-        <Piece slug="wallet-stack" alt="" className="mix-blend-multiply [html:not(.light)_&]:mix-blend-normal" />
-      </div>
-      <div className="flex gap-1.5">
-        {SWATCHES.map((c) => <span key={c} className="size-[22px] rounded-[9px] ring-1 ring-black/10 ring-inset" style={{ background: c }} />)}
-      </div>
-    </div>
-  );
-}
-
-function AgentVisual() {
-  return (
-    <div className="absolute inset-6 flex flex-col justify-end gap-2">
-      <p className="max-w-[80%] self-end rounded-[16px] bg-foreground px-3.5 py-2.5 text-[13.5px] leading-5 text-background">Add a wallet of passes to the trip screen</p>
-      <p className="max-w-[86%] rounded-[16px] bg-background px-3.5 py-2.5 text-[13.5px] leading-5 text-muted">Using <span className="text-foreground">swiftpieces · Wallet Stack</span>. Added WalletStack.swift and wired it to TripView.</p>
-    </div>
-  );
-}
-
-export function Ways() {
-  const ways = [
-    { href: "/docs/installation", meta: "01 · Copy", title: "Copy one file", text: "A single Swift file on Apple frameworks only.", visual: <CopyVisual /> },
-    { href: "/styles", meta: "02 · Styles", title: "Make it yours", text: "Pick a style and every piece follows it.", visual: <StyleVisual /> },
-    { href: "/docs/mcp", meta: "03 · MCP", title: "Ask your agent", text: "Claude Code, Cursor and Codex find the right piece.", visual: <AgentVisual /> },
-  ];
-  return (
-    <Container className={gap}>
-      <section aria-labelledby="ways">
-        <Head id="ways" title="Three ways in." rest="Pick whichever fits how you work today." />
-        <div className="grid gap-3 md:grid-cols-3">
-          {ways.map((w, i) => (
-            <Reveal key={w.title} delay={i * 0.06}>
-              <TileCard href={w.href} panel={w.visual} panelClass="h-[240px] sm:h-[260px]">
-                <Caption meta={w.meta} title={w.title} text={w.text} />
-              </TileCard>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-    </Container>
-  );
-}
-
 /* ---------- Pieces you can hear ---------- */
 
 /** The liquid glass pieces with sound built in, in the order they take turns being heard. */
@@ -303,26 +233,30 @@ export function Bento() {
           {BENTO.map(([a, b], r) => {
             const wideFirst = r % 2 === 0;
             return (
-              <Reveal key={a.name} className={cn("grid gap-3", wideFirst ? "lg:grid-cols-[1.45fr_1fr]" : "lg:grid-cols-[1fr_1.45fr]")}>
-                <BentoTile p={a} wide={wideFirst} />
-                <BentoTile p={b} wide={!wideFirst} />
-              </Reveal>
+              <Fragment key={a.name}>
+                {/* The four category tiles sit between the first four pieces and the last four. */}
+                {r === SHELVES_AFTER_ROW ? <Shelves /> : null}
+                <Reveal className={cn("grid gap-3", wideFirst ? "lg:grid-cols-[1.45fr_1fr]" : "lg:grid-cols-[1fr_1.45fr]")}>
+                  <BentoTile p={a} wide={wideFirst} />
+                  <BentoTile p={b} wide={!wideFirst} />
+                </Reveal>
+              </Fragment>
             );
           })}
         </div>
-        <Shelves />
       </section>
     </Container>
   );
 }
 
-/** Four category tiles under the bento, each with one of its pieces whole in the panel and its count. */
-const SHELVES = ["liquid-switch", "date-strip", "voice-recorder", "live-stat"];
+/** Four category tiles in the middle of the bento, each with one of its pieces whole in the panel and its count. */
+const SHELVES_AFTER_ROW = 2;
+const SHELVES = ["liquid-switch", "scroll-island", "voice-recorder", "live-stat"];
 
 function Shelves() {
   const all = getRegistryIndex();
   return (
-    <Reveal className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <Reveal className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {SHELVES.map((slug) => {
         const item = getRegistryItem(slug);
         if (!item) return null;
