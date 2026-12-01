@@ -174,7 +174,6 @@ export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => vo
             pro={pro}
             tab={tab}
             onTab={setTab}
-            onTemplates={() => studio.setView(studio.view === "templates" ? "canvas" : "templates")}
             foot={
               <div className="flex-none border-t border-[var(--line)] px-4 py-3.5">
                 {pro ? (
