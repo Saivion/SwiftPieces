@@ -67,12 +67,12 @@
 }
 /* 2026-12-01 (Saivion): the Pro mark wears the badge's five stops too, light pink, hot pink, red-orange, red, wine,
    on the ring and the bar. Games and Add-On marks keep their own four-stop sweep above. */
-.pro-mark:not(.games-mark, .addon-mark):not(:is(.games-mark, .addon-mark, .games-badge, .addon-badge) *)::before {
+.pro-mark:not(.games-mark, .addon-mark):not(:is(.games-mark, .addon-mark, .pro-badge) *)::before {
   background:
     radial-gradient(55% 55% at 30% 24%, rgb(255 255 255 / 0.45), transparent 70%),
     conic-gradient(from var(--pm-turn) at 50% 50%, #ffc1d6, #ff005c 14%, #ff4a3a 28%, #f2361c 42%, #4a0a08 62%, #f2361c 78%, #ff4a3a 88%, #ffc1d6);
 }
-.pro-mark:not(.games-mark, .addon-mark):not(:is(.games-mark, .addon-mark, .games-badge, .addon-badge) *)::after {
+.pro-mark:not(.games-mark, .addon-mark):not(:is(.games-mark, .addon-mark, .pro-badge) *)::after {
   background: linear-gradient(180deg, #ffc1d6, #ff005c 22%, #ff4a3a 44%, #f2361c 66%, #4a0a08);
 }
 .games-mark .pro-mark, .pro-mark.games-mark, .games-badge .pro-mark { --pm-a: #e0d4ff; --pm-b: #9d7bff; --pm-c: #ff005c; --pm-d: #2a0d52; }
