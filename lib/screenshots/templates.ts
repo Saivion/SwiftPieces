@@ -517,7 +517,8 @@ export const templateIsPro = (t: Template) => proUses({ ...templateProject(t), l
  * sample or empty one takes the template's. `preview` reuses shot ids so a gallery can redraw cheaply.
  */
 export function applyTemplate(p: Project, t: Template, preview = false, store?: StoreRef): Project {
-  const samples = standIns(t, store);
+  // Stand-in screens: the app's own or our remix, else the sample set's.
+  const samples = standIns(t, store) ?? sampleProject().shots.map((s) => s.image.iphone).filter((x): x is string => !!x);
   const own = p.shots.filter((s) => Object.values(s.image).some((id) => id && !isSample(id)));
   // Your own screenshots lead; with none yet, the sample screens stand in.
   const pool = own.length ? own : p.shots;
@@ -532,7 +533,13 @@ export function applyTemplate(p: Project, t: Template, preview = false, store?: 
     const from = own.length ? own[i] : pool[i % pool.length];
     const id = from && i < pool.length ? from.id : preview ? `t${i}` : newId();
     // With none of your screenshots in yet, a template brings screens of ours to stand in.
-    const image = !own.length && samples?.length ? { iphone: samples[i % samples.length] } : from ? { ...from.image } : {};
+    // Past your own screenshots the set doesn't stand empty: the template's own stand-in screens fill it until you drop yours in.
+    const standIn = samples?.length ? { iphone: samples[i % samples.length] } : {};
+    const image = !own.length ? (samples?.length ? standIn : from ? { ...from.image } : {}) : i < own.length && from ? { ...from.image } : standIn;
+    const kept = own.length && from ? p.copy[src]?.[from.id] : undefined;
+    // Your own headline keeps the template's spacing: one longer than the template's shrinks to the room it was written for.
+    const len = (x: string) => x.replace(/\*/g, "").length;
+    const room = kept?.title && recipe.title && recipe.text && len(kept.title) > len(recipe.title) * 1.1 ? Math.max(0.68, Math.sqrt(len(recipe.title) / len(kept.title))) : 1;
     // A words-only shot needs no screenshot; otherwise carry the image this slot already had.
     shots.push({
       id, layout: recipe.layout, image,
@@ -540,14 +547,13 @@ export function applyTemplate(p: Project, t: Template, preview = false, store?: 
       ...(recipe.place ? { place: { x: 0, y: 0, scale: 1, rotate: 0, ...recipe.place } } : {}),
       ...(recipe.back ? { back: recipe.back } : {}),
       ...(recipe.pops ? { pops: recipe.pops.map((pop) => ({ ...DEFAULT_POP, ...pop })) } : {}),
-      ...(recipe.text ? { text: { ...DEFAULT_TEXT, ...recipe.text } } : {}),
+      ...(recipe.text ? { text: { ...DEFAULT_TEXT, ...recipe.text, size: (recipe.text.size ?? DEFAULT_TEXT.size) * room } } : {}),
       ...(recipe.bare ? { bare: true } : {}),
       ...(recipe.prev ? { prev: true } : {}),
       ...(recipe.color ? { color: recipe.color } : {}),
       ...(recipe.frame ? { frame: recipe.frame } : {}),
       ...(recipe.overlays ? { overlays: recipe.overlays.map((o, n) => ({ id: preview ? `${id}o${n}` : newId(), x: 0.5, y: 0.5, scale: 1, rotate: 0, ...o })) } : {}),
     });
-    const kept = own.length && from ? p.copy[src]?.[from.id] : undefined;
     words[id] = kept ? { ...kept, eyebrow: kept.eyebrow?.trim() ? kept.eyebrow : recipe.eyebrow } : { title: recipe.title, subtitle: recipe.subtitle, ...(recipe.eyebrow ? { eyebrow: recipe.eyebrow } : {}) };
     // Translations of a kept shot come along.
     if (kept && from) for (const l of p.locales.slice(1)) if (p.copy[l]?.[from.id]) copy[l][id] = p.copy[l][from.id];
