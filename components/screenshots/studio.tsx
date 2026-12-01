@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { LogoMark } from "@/components/ui/logo";
 import { ThemeButton } from "@/components/layout/theme-toggle";
 import { ProBadge } from "@/components/ui/pro-badge";
-import { useToolSession, type ProSession } from "@/lib/pro-bridge";
+import { useProSession, useToolSession, type ProSession } from "@/lib/pro-bridge";
 import { proPlans } from "@/lib/pro-catalog";
 import { localeName, type DeviceClass } from "@/lib/screenshots/model";
 import { pro as proSite } from "@/lib/site";
@@ -21,23 +21,26 @@ import { Templates } from "./templates";
 import { useStudio, type View } from "./use-studio";
 
 /**
- * The visitor's tier here: "pro" with Pro, the Creative Suite or the Studio add-on. In development,
- * `?plan=pro` or `?plan=free` stands in for the Pro site's answer.
+ * The visitor's tier here: "pro" with Pro, the Creative Suite or the Studio add-on, and whether that is
+ * Pro itself (the header's badge says which). In development, `?plan=pro`, `?plan=addon` or
+ * `?plan=free` stands in for the Pro site's answer.
  */
-function usePlan(): ProSession {
-  const real = useToolSession("studio");
-  const [forced, setForced] = useState<ProSession | null>(null);
+function usePlan(): { session: ProSession; ownsPro: boolean } {
+  const tool = useToolSession("studio");
+  const plan = useProSession();
+  const [forced, setForced] = useState<"pro" | "addon" | "free" | null>(null);
   useEffect(() => {
     if (process.env.NODE_ENV !== "development") return;
     const v = new URLSearchParams(location.search).get("plan");
-    if (v === "pro" || v === "free") setForced(v);
+    if (v === "pro" || v === "addon" || v === "free") setForced(v);
   }, []);
-  return forced ?? real;
+  if (forced) return { session: forced === "free" ? "free" : "pro", ownsPro: forced === "pro" };
+  return { session: tool, ownsPro: plan === "pro" };
 }
 
 export default function ScreenshotStudio({ onReady }: { onReady?: () => void }) {
   const studio = useStudio();
-  const session = usePlan();
+  const { session, ownsPro } = usePlan();
   const pro = session === "pro";
   const [tab, setTab] = useState<Tab>("shot");
   const [exporting, setExporting] = useState(false);
@@ -137,7 +140,7 @@ export default function ScreenshotStudio({ onReady }: { onReady?: () => void }) 
         <div className="flex h-[58px] flex-none items-center gap-2.5 pr-3 pl-5">
           <Link href="/" aria-label="SwiftPieces home" className="flex-none [&_img]:size-[22px]"><LogoMark /></Link>
           <span className="min-w-0 flex-1 truncate text-[15.5px] font-semibold tracking-[-0.03em]">Screenshot Studio</span>
-          {pro ? <ProBadge size="sm" /> : <span className="inline-flex h-5 items-center rounded-[8.5px] bg-surface px-2 text-[11px] font-medium text-muted">Free</span>}
+          {pro ? <ProBadge size="sm" tone={ownsPro ? "pro" : "addon"} label={ownsPro ? "Pro" : "Add-On"} /> : <span className="inline-flex h-5 items-center rounded-[8.5px] bg-surface px-2 text-[11px] font-medium text-muted">Free</span>}
         </div>
         <div className="min-h-0 flex-1 max-lg:flex-none">
           <Panel
