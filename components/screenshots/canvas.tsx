@@ -44,7 +44,7 @@ export function ShotCanvas({ project, index, device, locale, width, imageFor, pi
     if (hits) tell.current?.(hits, w / width);
   }, [width, height, device, shot, project.style, input.copy.title, input.copy.subtitle, input.copy.eyebrow, locale, input.image, input.backImage, input.seed, mark, fonts, pictureFor, guides]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return <canvas ref={ref} className={cn("block", className)} style={{ width, height }} aria-hidden />;
+  return <canvas ref={ref} draggable={false} className={cn("block select-none [-webkit-user-drag:none]", className)} style={{ width, height }} aria-hidden />;
 }
 
 const files = (e: DragEvent) => [...(e.dataTransfer?.files ?? [])].filter((f) => f.type.startsWith("image/"));
@@ -136,18 +136,6 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
             <li
               key={s.id}
               data-shot={s.id}
-              draggable
-              onDragStart={(e) => {
-                // A piece in hand moves on its shot; the shot itself stays where it is.
-                if (held.current) return e.preventDefault();
-                dragging.current = s.id;
-                e.dataTransfer.effectAllowed = "move";
-                e.dataTransfer.setData("text/x-shot", s.id);
-              }}
-              onDragEnd={() => {
-                dragging.current = null;
-                setOver(null);
-              }}
               onDragOver={(e) => {
                 e.preventDefault();
                 setOver(s.id);
@@ -166,6 +154,9 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
                 type="button"
                 onClick={() => setSelected(s.id)}
                 aria-pressed={on}
+                draggable={false}
+                // A shot's pieces move on the shot: the browser never lifts the picture itself.
+                onDragStart={(e) => e.preventDefault()}
                 aria-label={`Screenshot ${i + 1}: ${copyOf(project, s.id, locale).title.replace(/\n/g, " ") || layoutById(s.layout).name}`}
                 className={cn(
                   "relative block overflow-hidden rounded-[14px] outline-offset-[5px] transition-[outline-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-accent",
@@ -190,7 +181,7 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
                 ) : null}
                 {compare && original?.shots[i] ? (
                   // eslint-disable-next-line @next/next/no-img-element -- the live App Store screenshot, as a tracing reference
-                  <img src={larger(original.shots[i])} alt="" className="pointer-events-none absolute inset-0 size-full object-cover" style={{ opacity: compare }} />
+                  <img src={larger(original.shots[i])} alt="" draggable={false} className="pointer-events-none absolute inset-0 size-full object-cover" style={{ opacity: compare }} />
                 ) : null}
               </button>
               {/* The shot's own tools, on hover or when it is the selected one. */}
@@ -206,7 +197,24 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
                   </button>
                 ))}
               </div>
-              <div className="flex items-center justify-between gap-2 px-1 pt-2.5 text-[12.5px]" style={{ height: labelH, width: shotW }}>
+              {/* The strip under a shot is its handle: the shot is picked up here to reorder, never by its picture. */}
+              <div
+                draggable
+                title="Drag to reorder"
+                onDragStart={(e) => {
+                  dragging.current = s.id;
+                  e.dataTransfer.effectAllowed = "move";
+                  e.dataTransfer.setData("text/x-shot", s.id);
+                  const whole = e.currentTarget.parentElement;
+                  if (whole) e.dataTransfer.setDragImage(whole, e.nativeEvent.offsetX, whole.offsetHeight - labelH + e.nativeEvent.offsetY);
+                }}
+                onDragEnd={() => {
+                  dragging.current = null;
+                  setOver(null);
+                }}
+                className="flex cursor-grab items-center justify-between gap-2 px-1 pt-2.5 text-[12.5px] select-none active:cursor-grabbing"
+                style={{ height: labelH, width: shotW }}
+              >
                 <span className={cn("tabular-nums", on ? "text-foreground" : "text-subtle")}>{String(i + 1).padStart(2, "0")}</span>
                 <span className="truncate text-subtle">{layoutById(s.layout).name}</span>
               </div>
