@@ -149,9 +149,9 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
       <Group label="Device" aside={shot.place || shot.back ? <button type="button" onClick={() => studio.setShot(shot.id, { place: undefined, back: undefined })} className="text-[12px] text-subtle hover:text-foreground">Reset</button> : <span className="text-[12px] text-subtle">As the layout</span>}>
         <div className="flex flex-col gap-1.5">
           <Range label="Size" min={30} max={260} value={Math.round(place.scale * 100)} reset={100} format={pct} onChange={(v) => setPlace({ scale: v / 100 })} />
-          <Range label="Across" min={-80} max={80} value={Math.round(place.x * 100)} reset={0} onChange={(v) => setPlace({ x: v / 100 })} />
-          <Range label="Down" min={-80} max={80} value={Math.round(place.y * 100)} reset={0} onChange={(v) => setPlace({ y: v / 100 })} />
-          <Range label="Tilt" min={-45} max={45} value={place.rotate} reset={0} format={(v) => `${v}°`} onChange={(v) => setPlace({ rotate: v })} />
+          <Range label="Across" min={-120} max={120} value={Math.round(place.x * 100)} reset={0} onChange={(v) => setPlace({ x: v / 100 })} />
+          <Range label="Down" min={-120} max={120} value={Math.round(place.y * 100)} reset={0} onChange={(v) => setPlace({ y: v / 100 })} />
+          <Range label="Tilt" min={-180} max={180} value={place.rotate} reset={0} format={(v) => `${v}°`} onChange={(v) => setPlace({ rotate: v })} />
           <SelectRow label="Frame" value={shot.frame ?? ""} options={[["", "Same as the set"], ...FRAMES.map((f) => [f.id, f.pro && !pro ? `${f.name} · Pro` : f.name] as const)]} onChange={(v) => studio.setShot(shot.id, { frame: (v || undefined) as FrameId | undefined })} />
           {free ? <SelectRow label="Show" value={shot.bare ? "off" : "on"} options={[["on", "The device"], ["off", "Words and overlays only"]]} onChange={(v) => studio.setShot(shot.id, { bare: v === "off" ? true : undefined })} /> : null}
           <SelectRow label="Behind it" value={shot.back ?? ""} options={[["", "Nothing"], ["left", gate("A second phone, left")], ["right", gate("A second phone, right")]]} onChange={(v) => studio.setShot(shot.id, { back: (v || undefined) as "left" | "right" | undefined })} />
@@ -170,8 +170,8 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
               </div>
               <Range label="Where" min={3} max={97} value={Math.round(pop.at * 100)} format={pct} onChange={(v) => patch({ at: v / 100 })} />
               <Range label="Height" min={4} max={70} value={Math.round(pop.size * 100)} format={pct} onChange={(v) => patch({ size: v / 100 })} />
-              <Range label="Size" min={100} max={160} value={Math.round(pop.scale * 100)} format={pct} onChange={(v) => patch({ scale: v / 100 })} />
-              <Range label="Lean" min={-100} max={100} step={5} value={Math.round(pop.side * 100)} reset={0} onChange={(v) => patch({ side: v / 100 })} />
+              <Range label="Size" min={60} max={220} value={Math.round(pop.scale * 100)} format={pct} onChange={(v) => patch({ scale: v / 100 })} />
+              <Range label="Lean" min={-250} max={250} step={5} value={Math.round(pop.side * 100)} reset={0} onChange={(v) => patch({ side: v / 100 })} />
             </div>
           );
         }) : (
@@ -207,7 +207,7 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
               <Range label="Across" min={-10} max={110} value={Math.round(o.x * 100)} reset={50} onChange={(v) => patch({ x: v / 100 })} />
               <Range label="Down" min={-10} max={110} value={Math.round(o.y * 100)} onChange={(v) => patch({ y: v / 100 })} />
               <Range label="Size" min={30} max={400} value={Math.round(o.scale * 100)} reset={100} format={pct} onChange={(v) => patch({ scale: v / 100 })} />
-              <Range label="Tilt" min={-30} max={30} value={o.rotate} reset={0} format={(v) => `${v}°`} onChange={(v) => patch({ rotate: v })} />
+              <Range label="Tilt" min={-180} max={180} value={o.rotate} reset={0} format={(v) => `${v}°`} onChange={(v) => patch({ rotate: v })} />
             </div>
           );
         })}

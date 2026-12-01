@@ -38,7 +38,36 @@ export type RenderInput = {
   mark?: Drawable | null;
   /** Varies the grain from shot to shot. */
   seed: string;
+  /** Filled as the shot is drawn with where each piece landed: what the canvas picks pieces up by. An export leaves it out. */
+  hits?: Hit[];
 };
+
+/**
+ * Where one piece of a shot landed, in the canvas's own pixels: a box round its centre, turned by
+ * `rotate` degrees. `m` is the space the piece moves in (the linear part of its parent's transform),
+ * so a drag on screen maps back to the piece's own numbers.
+ */
+export type Hit = {
+  /** "device", "text", "overlay:<id>" or "pop:<index>". */
+  key: string;
+  cx: number; cy: number; w: number; h: number; rotate: number;
+  m: [number, number, number, number];
+  /** The words: the placement that draws them exactly here, whatever the layout. */
+  text?: TextPlace;
+  /** A pop-out: the screen it is cut from, in its device's own units. */
+  screen?: { w: number; h: number };
+};
+
+/** Notes a piece's box, given in the current transform's own units. `parent`: the transform it moves in, when not the current one. */
+function note(ctx: Ctx, hits: Hit[] | undefined, key: string, x: number, y: number, w: number, h: number, parent?: DOMMatrix, extra?: Partial<Hit>) {
+  if (!hits) return;
+  const t = ctx.getTransform();
+  const p = parent ?? t;
+  const k = Math.hypot(t.a, t.b);
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  hits.push({ key, cx: t.a * cx + t.c * cy + t.e, cy: t.b * cx + t.d * cy + t.f, w: w * k, h: h * k, rotate: (Math.atan2(t.b, t.a) * 180) / Math.PI, m: [p.a, p.b, p.c, p.d], ...extra });
+}
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -387,6 +416,7 @@ export function renderShot(ctx: Ctx, input: RenderInput) {
     const own = hex(input.color) ?? hex(style.color);
     const ink = own ?? (onDark ? "#ffffff" : "#141414");
     const soft = hex(style.subColor) ?? (own ? `${own}c7` : onDark ? "rgba(255,255,255,0.78)" : "rgba(20,20,20,0.64)");
+    if (textH > 0) note(ctx, input.hits, "text", align === "center" ? tx - textW / 2 : align === "left" ? tx : tx - textW, top, textW, textH, undefined, { text: { x: tx / w, y: top / h, w: textW / w, size: titleSize / u, sub: subSize / u, align: align as TextPlace["align"] } });
     let y = top;
     if (label) {
       // The label: a pill in the words' own colour, washed out, on the same edge as the headline.
@@ -422,6 +452,7 @@ export function renderShot(ctx: Ctx, input: RenderInput) {
     const height = deviceHeight(device, frame, width);
     const cx = x + width / 2 + place.x * w;
     const cy = y + height / 2 + place.y * h;
+    const parent = input.hits ? ctx.getTransform() : undefined;
     ctx.save();
     ctx.translate(cx, cy);
     if (style.glow && style.glow !== "none") {
@@ -450,7 +481,11 @@ export function renderShot(ctx: Ctx, input: RenderInput) {
       ctx.restore();
     }
     const d = drawDevice(ctx, device, frame, img, -width / 2, -height / 2, width, style.shadow, bg.dark);
-    if (img) for (const pop of input.pops ?? []) drawPop(ctx, img, pop, d, bg.dark);
+    note(ctx, input.hits, "device", -width / 2, -height / 2, width, height, parent);
+    if (img) (input.pops ?? []).forEach((pop, i) => {
+      const r = drawPop(ctx, img, pop, d, bg.dark);
+      if (r) note(ctx, input.hits, `pop:${i}`, r.x, r.y, r.w, r.h, undefined, { screen: { w: d.sw, h: d.sh } });
+    });
     ctx.restore();
   };
 
@@ -559,6 +594,7 @@ function drawPop(ctx: Ctx, image: Drawable, pop: Pop, d: { sx: number; sy: numbe
   ctx.lineWidth = Math.max(1, d.sw * 0.006);
   roundRect(ctx, cx, cy, cw, ch, r);
   ctx.stroke();
+  return { x: cx, y: cy, w: cw, h: ch };
 }
 
 /* ---------- overlays ---------- */
@@ -608,6 +644,9 @@ function drawOverlay(ctx: Ctx, o: Overlay, w: number, h: number, family: string,
   // Laurels and stars sit straight on the ground, so they read it; cards and chips bring their own.
   const onDark = style.ink === "auto" ? patchIsDark(ctx, w, h, cy - 30 * u, 60 * u, bgDark) : style.ink === "light";
   const ink = own ?? (onDark ? "#ffffff" : "#141414");
+  const parent = input.hits ? ctx.getTransform() : undefined;
+  // The piece's own box round its centre, for the canvas to pick it up by.
+  let box = { x: 0, y: 0, w: 0, h: 0 };
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate((o.rotate * Math.PI) / 180);
@@ -623,6 +662,8 @@ function drawOverlay(ctx: Ctx, o: Overlay, w: number, h: number, family: string,
     ctx.font = `${o.weight ?? 700} ${fs}px ${family}`;
     const total = lines.length * lh + (o.sub ? fs * 0.95 : 0);
     lines.forEach((l, i) => ctx.fillText(l, 0, -total / 2 + lh / 2 + i * lh));
+    const mw = Math.max(fs, ...lines.map((l) => ctx.measureText(l).width));
+    box = { x: ctx.textAlign === "center" ? -mw / 2 : ctx.textAlign === "left" ? 0 : -mw, y: -total / 2, w: mw, h: total };
     if (o.sub) {
       ctx.font = `500 ${fs * 0.62}px ${family}`;
       ctx.globalAlpha = 0.78;
@@ -645,12 +686,15 @@ function drawOverlay(ctx: Ctx, o: Overlay, w: number, h: number, family: string,
       ctx.globalAlpha = 1;
     }
     let n = 0;
+    let widest = fs * 3;
     rows.forEach((row, r) => {
       const y = -total / 2 + head + lh / 2 + r * lh;
       const fonts = row.map(() => PRESS_FACES[n++ % PRESS_FACES.length].replace(/([\d.]+)em/, (_, m) => `${Number(m) * fs}px`));
       const widths = row.map((name, i) => ((ctx.font = fonts[i]), ctx.measureText(name).width));
       const gapX = fs * 0.8;
-      let x = -(widths.reduce((a, b) => a + b, 0) + gapX * (row.length - 1)) / 2;
+      const rowW = widths.reduce((a, b) => a + b, 0) + gapX * (row.length - 1);
+      widest = Math.max(widest, rowW);
+      let x = -rowW / 2;
       ctx.textAlign = "left";
       row.forEach((name, i) => {
         ctx.font = fonts[i];
@@ -658,13 +702,16 @@ function drawOverlay(ctx: Ctx, o: Overlay, w: number, h: number, family: string,
         x += widths[i] + gapX;
       });
     });
+    box = { x: -widest / 2, y: -total / 2, w: widest, h: total };
   } else if (o.kind === "picture") {
     const img = o.image ? input.picture?.(o.image) : null;
     const pw = 300 * u;
+    box = { x: -pw / 2, y: -pw / 2, w: pw, h: pw };
     if (img) {
       const iw = "naturalWidth" in img ? img.naturalWidth : img.width;
       const ih = "naturalHeight" in img ? img.naturalHeight : img.height;
       if (iw && ih) {
+        box = { x: -pw / 2, y: -(pw * ih) / iw / 2, w: pw, h: (pw * ih) / iw };
         ctx.imageSmoothingQuality = "high";
         ctx.drawImage(img, -pw / 2, -(pw * ih) / iw / 2, pw, (pw * ih) / iw);
       }
@@ -687,6 +734,7 @@ function drawOverlay(ctx: Ctx, o: Overlay, w: number, h: number, family: string,
     const fs = 17 * u;
     const r = 50 * u;
     ctx.fillStyle = ink;
+    box = { x: -r * 1.5, y: -r * 1.25, w: r * 3, h: r * (o.sub ? 2.75 : 2.5) };
     laurels(ctx, r);
     ctx.font = `700 ${fs}px ${family}`;
     lines.forEach((l, i) => ctx.fillText(l, 0, (i - (lines.length - 1) / 2) * fs * 1.16, r * 1.45));
@@ -699,9 +747,12 @@ function drawOverlay(ctx: Ctx, o: Overlay, w: number, h: number, family: string,
     const r = 11 * u;
     ctx.fillStyle = own ?? (onDark ? "#ffd75a" : "#f5a300");
     for (let i = 0; i < 5; i++) star(ctx, (i - 2) * r * 2.35, 0, r);
+    box = { x: -r * 5.9, y: -r * 1.2, w: r * 11.8, h: r * (o.text ? 4.6 : 2.4) };
     if (o.text) {
       ctx.fillStyle = ink;
       ctx.font = `600 ${15 * u}px ${family}`;
+      const tw = Math.min(w * 0.8, ctx.measureText(o.text).width);
+      if (tw > box.w) box = { ...box, x: -tw / 2, w: tw };
       ctx.fillText(o.text, 0, r * 2.6, w * 0.8);
     }
   } else if (o.kind === "chip") {
@@ -709,6 +760,7 @@ function drawOverlay(ctx: Ctx, o: Overlay, w: number, h: number, family: string,
     ctx.font = `700 ${fs}px ${family}`;
     const ph = fs * 2.1;
     const pw = Math.min(w * 0.9, ctx.measureText(o.text).width + ph * 0.95);
+    box = { x: -pw / 2, y: -ph / 2, w: pw, h: ph };
     ctx.save();
     ctx.shadowColor = "rgba(0,0,0,0.25)";
     ctx.shadowBlur = ph * 0.5;
@@ -729,6 +781,7 @@ function drawOverlay(ctx: Ctx, o: Overlay, w: number, h: number, family: string,
     const starsH = 14 * u;
     const subH = o.sub ? fs * 0.82 * 1.5 : 0;
     const chh = pad + starsH + 12 * u + quote.lines.length * quote.lineHeight + (o.sub ? 8 * u + subH : 0) + pad * 0.9;
+    box = { x: -cw / 2, y: -chh / 2, w: cw, h: chh };
     ctx.save();
     ctx.shadowColor = "rgba(0,0,0,0.28)";
     ctx.shadowBlur = 34 * u;
@@ -748,6 +801,7 @@ function drawOverlay(ctx: Ctx, o: Overlay, w: number, h: number, family: string,
       ctx.fillText(o.sub, -cw / 2 + pad, chh / 2 - pad * 0.95, cw - 2 * pad);
     }
   }
+  note(ctx, input.hits, `overlay:${o.id}`, box.x, box.y, box.w, box.h, parent);
   ctx.restore();
 }
 

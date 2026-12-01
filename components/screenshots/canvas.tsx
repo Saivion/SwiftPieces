@@ -1,17 +1,21 @@
 "use client";
 // The studio's canvas: the whole set in a row, each shot drawn by the export's own renderer at
-// screen size. Click selects, drag reorders, a dropped image becomes that shot's screenshot.
+// screen size. Click selects, drag reorders, a dropped image becomes that shot's screenshot, and a
+// shot's pieces (device, words, overlays, pop-outs) are moved, sized and turned by hand on it.
 import { useEffect, useLayoutEffect, useRef, useState, type DragEvent } from "react";
 import { MAX_SHOTS, canvasSize, copyOf, layoutById, type DeviceClass, type Project } from "@/lib/screenshots/model";
-import { loadFonts, renderShot, shotInput, type Drawable } from "@/lib/screenshots/render";
+import { loadFonts, renderShot, shotInput, type Drawable, type Hit } from "@/lib/screenshots/render";
 import { cn } from "@/lib/cn";
 import { Icon } from "./controls";
+import { Pieces } from "./pieces";
 import type { StoreRef } from "@/lib/screenshots/templates";
 import type { Studio } from "./use-studio";
 
 /** One shot, drawn at `width` CSS px (times the display's density). */
-export function ShotCanvas({ project, index, device, locale, width, imageFor, pictureFor, mark, className, guides }: { project: Project; index: number; device: DeviceClass; locale: string; width: number; imageFor: (i: number, d: DeviceClass) => Drawable | null; pictureFor?: (id: string) => Drawable | null; mark?: Drawable | null; className?: string; guides?: boolean }) {
+export function ShotCanvas({ project, index, device, locale, width, imageFor, pictureFor, mark, className, guides, onHits }: { project: Project; index: number; device: DeviceClass; locale: string; width: number; imageFor: (i: number, d: DeviceClass) => Drawable | null; pictureFor?: (id: string) => Drawable | null; mark?: Drawable | null; className?: string; guides?: boolean; /** Where each piece landed, in canvas pixels, and how many of those make a CSS pixel. */ onHits?: (hits: Hit[], k: number) => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const tell = useRef(onHits);
+  tell.current = onHits;
   const size = canvasSize(device);
   const height = Math.round((width * size.h) / size.w);
   const shot = project.shots[index];
@@ -35,7 +39,9 @@ export function ShotCanvas({ project, index, device, locale, width, imageFor, pi
     if (c.height !== h) c.height = h;
     const ctx = c.getContext("2d", { alpha: false });
     if (!ctx) return;
-    renderShot(ctx, { ...input, w, h, mark, guides });
+    const hits: Hit[] | undefined = tell.current ? [] : undefined;
+    renderShot(ctx, { ...input, w, h, mark, guides, hits });
+    if (hits) tell.current?.(hits, w / width);
   }, [width, height, device, shot, project.style, input.copy.title, input.copy.subtitle, input.copy.eyebrow, locale, input.image, input.backImage, input.seed, mark, fonts, pictureFor, guides]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <canvas ref={ref} className={cn("block", className)} style={{ width, height }} aria-hidden />;
@@ -56,6 +62,14 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [over, setOver] = useState<string | null>(null);
   const dragging = useRef<string | null>(null);
+  // The pieces of each shot as last drawn, the one in hand, and whether a gesture is under way.
+  const [hits, setHits] = useState<Record<string, { list: Hit[]; k: number; sig: string }>>({});
+  const [picked, setPicked] = useState<{ shot: string; key: string } | null>(null);
+  const held = useRef(false);
+  const noteHits = (id: string, list: Hit[], k: number) => {
+    const sig = JSON.stringify(list.map((x) => [x.key, Math.round(x.cx), Math.round(x.cy), Math.round(x.w), Math.round(x.h), Math.round(x.rotate * 10)])) + k;
+    setHits((m) => (m[id]?.sig === sig ? m : { ...m, [id]: { list, k, sig } }));
+  };
 
   useLayoutEffect(() => {
     const el = host.current;
@@ -124,6 +138,8 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
               data-shot={s.id}
               draggable
               onDragStart={(e) => {
+                // A piece in hand moves on its shot; the shot itself stays where it is.
+                if (held.current) return e.preventDefault();
                 dragging.current = s.id;
                 e.dataTransfer.effectAllowed = "move";
                 e.dataTransfer.setData("text/x-shot", s.id);
@@ -158,7 +174,20 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
                   over === s.id && "outline-accent",
                 )}
               >
-                <ShotCanvas project={project} index={i} device={device} locale={locale} width={shotW} imageFor={imageFor} pictureFor={pictureFor} guides />
+                <ShotCanvas project={project} index={i} device={device} locale={locale} width={shotW} imageFor={imageFor} pictureFor={pictureFor} guides onHits={(list, k) => noteHits(s.id, list, k)} />
+                {hits[s.id] ? (
+                  <Pieces
+                    shot={s}
+                    hits={hits[s.id].list}
+                    k={hits[s.id].k}
+                    width={shotW}
+                    height={Math.round(shotW / aspect)}
+                    picked={picked?.shot === s.id ? picked.key : null}
+                    onPick={(key) => setPicked(key ? { shot: s.id, key } : null)}
+                    onChange={(next, key) => studio.setShot(s.id, next, key)}
+                    held={held}
+                  />
+                ) : null}
                 {compare && original?.shots[i] ? (
                   // eslint-disable-next-line @next/next/no-img-element -- the live App Store screenshot, as a tracing reference
                   <img src={larger(original.shots[i])} alt="" className="pointer-events-none absolute inset-0 size-full object-cover" style={{ opacity: compare }} />
