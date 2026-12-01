@@ -39,7 +39,7 @@ export function StorePreview({ studio }: { studio: Studio }) {
       <div className="mx-auto max-w-[1200px]">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 px-1">
           <div>
-            <h2 className="text-[20px] font-semibold tracking-[-0.025em]">In the App Store</h2>
+            <h2 className="text-[20px] font-semibold tracking-[-0.025em]">App Store</h2>
             <p className="mt-1 text-[13.5px] text-muted">Search shows the first {first.length}. Your page shows all {n}{project.locales.length > 1 ? `, in ${localeName(locale)}` : ""}.</p>
           </div>
           <ul className="flex flex-wrap gap-2" aria-label="Checks">
@@ -59,22 +59,28 @@ export function StorePreview({ studio }: { studio: Studio }) {
                 <svg aria-hidden viewBox="0 0 16 16" className="size-3.5 flex-none" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>
                 <span className={cn("truncate", ink)}>{name.toLowerCase()}</span>
               </div>
-              <div className="mt-4 flex items-center gap-3">
-                <AppIcon name={name} className="size-[58px] rounded-[13px] text-[24px]" />
-                <span className="min-w-0 flex-1">
-                  <span className={cn("block truncate text-[15.5px] font-semibold tracking-[-0.01em]", ink)}>{name}</span>
-                  <span className={cn("block truncate text-[13px]", grey)}>Your subtitle goes here</span>
-                  <Stars className="mt-0.5" />
-                </span>
-                <GetButton />
-              </div>
-              <div className="mt-3.5 flex gap-2">
-                {first.map((s) => (
-                  <span key={s.id} className="overflow-hidden rounded-[10px] ring-1 ring-black/[0.06] dark:ring-white/[0.08]">
-                    <ShotCanvas project={project} index={project.shots.indexOf(s)} device={device} locale={locale} width={thumbW} imageFor={imageFor} pictureFor={pictureFor} />
+              {/* Ours among other results, as it actually sits in a list: the neighbours quiet, ours lit. */}
+              <Neighbour app={NEIGHBOURS[0]} thumbW={thumbW} ratio={size.h / size.w} count={first.length} cut="top" />
+              <div className="relative -mx-2 mt-5 rounded-[18px] p-2 ring-2 ring-[#0a7aff] dark:ring-[#3b9cff]">
+                <span className="absolute -top-2.5 left-3 rounded-full bg-[#0a7aff] px-2 py-px text-[10.5px] font-semibold tracking-[0.02em] text-[#fff] dark:bg-[#3b9cff]">Your app</span>
+                <div className="flex items-center gap-3">
+                  <AppIcon name={name} className="size-[58px] rounded-[13px] text-[24px]" />
+                  <span className="min-w-0 flex-1">
+                    <span className={cn("block truncate text-[15.5px] font-semibold tracking-[-0.01em]", ink)}>{name}</span>
+                    <span className={cn("block truncate text-[13px]", grey)}>Your subtitle goes here</span>
+                    <Stars className="mt-0.5" />
                   </span>
-                ))}
+                  <GetButton />
+                </div>
+                <div className="mt-3.5 flex gap-2">
+                  {first.map((s) => (
+                    <span key={s.id} className="overflow-hidden rounded-[10px] ring-1 ring-black/[0.06] dark:ring-white/[0.08]">
+                      <ShotCanvas project={project} index={project.shots.indexOf(s)} device={device} locale={locale} width={thumbW} imageFor={imageFor} pictureFor={pictureFor} />
+                    </span>
+                  ))}
+                </div>
               </div>
+              <Neighbour app={NEIGHBOURS[1]} thumbW={thumbW} ratio={size.h / size.w} count={first.length} cut="bottom" />
             </div>
           </Tray>
 
@@ -137,6 +143,45 @@ function Tray({ label, hint, children }: { label: string; hint?: string; childre
       </header>
       <div className="flex flex-1 flex-col pt-1">{children}</div>
     </section>
+  );
+}
+
+/** Made-up apps for the rows around yours: a name, a tint, and blank screenshots. Never a real app. */
+const NEIGHBOURS = [
+  { name: "Daybook", sub: "Plans, notes and habits", tint: ["#c9d6ff", "#e8ecff"], icon: "#5b6cff" },
+  { name: "Tally Habits", sub: "Small steps, every day", tint: ["#ffd9c7", "#fff0e8"], icon: "#ff7a45" },
+];
+
+/** Another result, its screenshots cut short and quiet, so yours reads as one in a list. */
+function Neighbour({ app, thumbW, ratio, count, cut }: { app: (typeof NEIGHBOURS)[number]; thumbW: number; ratio: number; count: number; cut: "top" | "bottom" }) {
+  const shown = Math.round(thumbW * ratio * (cut === "top" ? 0.34 : 0.42));
+  const head = (
+    <div className="flex items-center gap-3">
+      <span aria-hidden className="size-[58px] flex-none rounded-[13px]" style={{ background: app.icon }} />
+      <span className="min-w-0 flex-1">
+        <span className={cn("block truncate text-[15.5px] font-semibold tracking-[-0.01em]", ink)}>{app.name}</span>
+        <span className={cn("block truncate text-[13px]", grey)}>{app.sub}</span>
+        <Stars className="mt-0.5" />
+      </span>
+      <GetButton />
+    </div>
+  );
+  const thumbs = (
+    <div className="mt-3.5 flex items-start gap-2 overflow-hidden" style={{ height: shown }}>
+      {Array.from({ length: count }, (_, i) => (
+        <span key={i} className="flex flex-none flex-col items-center gap-[6%] overflow-hidden rounded-[10px] pt-[12%]" style={{ width: thumbW, height: thumbW * ratio, background: `linear-gradient(180deg, ${app.tint[0]}, ${app.tint[1]})` }}>
+          <span className="h-[3.5%] w-[62%] rounded-full bg-black/[0.16]" />
+          <span className="h-[2.5%] w-[40%] rounded-full bg-black/[0.1]" />
+          <span className="mt-[6%] h-full w-[70%] rounded-t-[14px] bg-[#fff]/70 dark:bg-[#fff]/40" />
+        </span>
+      ))}
+    </div>
+  );
+  return (
+    <div aria-hidden className={cn("opacity-50 select-none [mask-image:linear-gradient(to_top,transparent,#000_55%)]", cut === "top" ? "mt-4" : "mt-5")}>
+      {head}
+      {thumbs}
+    </div>
   );
 }
 

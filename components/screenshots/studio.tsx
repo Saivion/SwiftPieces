@@ -128,7 +128,7 @@ export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => vo
           </div>
           <div className="mx-auto flex flex-none items-center gap-3 max-md:hidden">
             <Seg<DeviceClass> label="Device" value={studio.device} onChange={studio.setDevice} className={segBar} options={[{ id: "iphone", label: <>{Icon.phone}<span className="@max-[1180px]:sr-only">iPhone</span></>, title: "iPhone" }, { id: "ipad", label: <>{Icon.tablet}<span className="@max-[1180px]:sr-only">iPad</span>{plan.known && !pro ? <ProBadge size="sm" className="!rotate-0 scale-90" /> : null}</>, title: pro ? "iPad" : "iPad sizes export with Pro" }]} />
-            <Seg<View> label="View" value={studio.view} onChange={studio.setView} className={segBar} options={[{ id: "canvas", label: "Canvas" }, { id: "templates", label: "Templates", title: "Start from a layout App Store apps use" }, { id: "store", label: <><span className="@max-[1120px]:hidden">In the App Store</span><span className="@min-[1120px]:hidden">App Store</span></>, title: "See the set as search results and the product page show it" }]} />
+            <Seg<View> label="View" value={studio.view} onChange={studio.setView} className={segBar} options={[{ id: "canvas", label: "Canvas" }, { id: "templates", label: "Templates", title: "Start from a layout App Store apps use" }, { id: "store", label: "App Store", title: "See the set as search results and the product page show it" }]} />
           </div>
           <div className={cn(bar, "ml-auto flex-none gap-1 px-1.5")}>
             {studio.project.locales.length > 1 ? (
