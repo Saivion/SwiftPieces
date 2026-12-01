@@ -26,7 +26,7 @@ export const tools: Tool[] = [
   { id: "screenshots", name: "Screenshot Studio", status: "new", href: SCREENSHOTS_PATH, line: "Frame your screens into App Store sets and export every size Apple asks for.", icon: <Ico><rect x="4" y="3" width="7" height="18" rx="2" /><rect x="13" y="3" width="7" height="18" rx="2" /><path d="M6.5 6.5h2M15.5 6.5h2" /></Ico> },
   { id: "playground", name: "Playground", status: "beta", href: "/apps", line: "Remix real App Store screens as SwiftUI, live in the browser.", icon: <SectionIcon kind="playground" tone="text-current" /> },
   { id: "styles", name: "Styles", status: "live", href: "/styles", line: "Pick fonts, colours and corners once and every screen follows.", icon: <SectionIcon kind="style" tone="text-current" /> },
-  { id: "icons", name: "App Icons", status: "live", href: "https://tinypersonas.com", line: "A one-off app icon made by hand, by TinyPersonas.", icon: <SectionIcon kind="appicon" tone="text-current" /> },
+  { id: "icons", name: "App Icons", status: "soon", line: "A one-off app icon made by hand, by TinyPersonas.", icon: <SectionIcon kind="appicon" tone="text-current" /> },
   { id: "shaders", name: "Shader Lab", status: "soon", line: "Tune SwiftUI Metal shaders on a live phone and copy the function.", icon: <Ico><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none" opacity=".35" /></Ico> },
   { id: "iconstudio", name: "App Icon Studio", status: "soon", line: "Design your app icon in the browser and export every size Xcode asks for.", icon: <Ico><rect x="4" y="4" width="16" height="16" rx="5" /><path d="M12 8.5v7M8.5 12h7" /></Ico> },
   { id: "springs", name: "Motion Lab", status: "soon", line: "Shape springs and transitions by feel, then copy one line of Swift.", icon: <Ico><path d="M3 18c3 0 4-12 7-12s3 9 5 9 2-4 3-4 2 2 3 2" /></Ico> },
@@ -123,7 +123,7 @@ function Tile({ t, big, className, panel }: { t: Tool; big?: boolean; className?
           <h2 className="flex items-center gap-2 text-[16px] font-medium tracking-[-0.01em] whitespace-nowrap text-foreground">{t.status === "soon" ? <><span aria-hidden className="blur-[5px] select-none">{t.name}</span><span className="sr-only">Unreleased tool</span></> : t.name}{tag[t.status]}</h2>
           {t.href ? <OpenMark /> : null}
         </div>
-        <p className="mt-1 text-[13.5px] leading-[21px] text-muted sm:line-clamp-1">{t.line}</p>
+        <p aria-hidden={t.status === "soon" || undefined} className={cn("mt-1 text-[13.5px] leading-[21px] text-muted sm:line-clamp-1", t.status === "soon" && "blur-[4px] select-none")}>{t.line}</p>
       </div>
     </>
   );
