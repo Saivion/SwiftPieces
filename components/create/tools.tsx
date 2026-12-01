@@ -71,7 +71,7 @@ function Pill({ t, big }: { t: Tool; big?: boolean }) {
   const tile = big ? "size-10 rounded-[17px]" : "size-9 rounded-[15px]";
   if (t.status === "new")
     return (
-      <span className={cn("pro-badge relative inline-flex items-center gap-3 rounded-[22px] pr-5 pl-2 font-medium whitespace-nowrap transition-[rotate] duration-300 ease-[var(--ease-spring)] group-hover:!rotate-0", h)} style={{ rotate: "-2deg" }}>
+      <span className={cn("pro-badge relative inline-flex items-center gap-3 rounded-[22px] pr-5 pl-2 font-medium whitespace-nowrap", h)}>
         <span className={cn("grid place-items-center bg-[#fff]/20 text-[#fff]", tile)}>{t.icon}</span>
         {t.name}
       </span>
@@ -159,6 +159,10 @@ export function CreateTools() {
             <h1 className={cn(display, "mt-5")}>
               Make your app look its best. <span className="text-muted">Creative tools for SwiftUI apps, from remixing screens to shipping App Store shots.</span>
             </h1>
+            {/* The title's line under it (2026-12-01, Saivion): what the tools are and how you get them. */}
+            <p className="mt-5 max-w-[340px] text-[15px] leading-[24px] text-pretty text-muted">
+              Each tool runs in your browser and hands back SwiftUI code or App Store-ready files. Pro includes every tool, now and later.
+            </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <Tile t={by("screenshots")} big panel={row} className="sm:col-span-2" />
