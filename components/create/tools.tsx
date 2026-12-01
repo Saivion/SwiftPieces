@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { NewBadge } from "@/components/ui/new-badge";
 import { SectionIcon } from "@/components/docs/section-icons";
+import { DuoIcon, type DuoName } from "@/components/icons/duo";
 import { display } from "@/components/landing/type";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/cn";
@@ -18,18 +19,18 @@ type Status = "live" | "beta" | "new" | "soon";
 export type Tool = { id: string; name: string; status: Status; line: string; href?: string; icon: ReactNode };
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" } as const;
-const Ico = ({ children }: { children: ReactNode }) => <svg aria-hidden viewBox="0 0 24 24" className="size-[18px]" {...stroke}>{children}</svg>;
+const Ico = ({ name }: { name: DuoName }) => <DuoIcon name={name} className="size-5" />;
 
 export const SCREENSHOTS_PATH = "/create/screenshots";
 
 export const tools: Tool[] = [
-  { id: "screenshots", name: "Screenshot Studio", status: "new", href: SCREENSHOTS_PATH, line: "Frame your screens into App Store sets and export every size Apple asks for.", icon: <Ico><rect x="4" y="3" width="7" height="18" rx="2" /><rect x="13" y="3" width="7" height="18" rx="2" /><path d="M6.5 6.5h2M15.5 6.5h2" /></Ico> },
+  { id: "screenshots", name: "Screenshot Studio", status: "new", href: SCREENSHOTS_PATH, line: "Frame your screens into App Store sets and export every size Apple asks for.", icon: <Ico name="images" /> },
   { id: "playground", name: "Playground", status: "beta", href: "/apps", line: "Remix real App Store screens as SwiftUI, live in the browser.", icon: <SectionIcon kind="playground" tone="text-current" /> },
   { id: "styles", name: "Styles", status: "live", href: "/styles", line: "Pick fonts, colours and corners once and every screen follows.", icon: <SectionIcon kind="style" tone="text-current" /> },
   { id: "icons", name: "App Icons", status: "soon", line: "A one-off app icon made by hand, by TinyPersonas.", icon: <SectionIcon kind="appicon" tone="text-current" /> },
-  { id: "shaders", name: "Shader Lab", status: "soon", line: "Tune SwiftUI Metal shaders on a live phone and copy the function.", icon: <Ico><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none" opacity=".35" /></Ico> },
-  { id: "iconstudio", name: "App Icon Studio", status: "soon", line: "Design your app icon in the browser and export every size Xcode asks for.", icon: <Ico><rect x="4" y="4" width="16" height="16" rx="5" /><path d="M12 8.5v7M8.5 12h7" /></Ico> },
-  { id: "springs", name: "Motion Lab", status: "soon", line: "Shape springs and transitions by feel, then copy one line of Swift.", icon: <Ico><path d="M3 18c3 0 4-12 7-12s3 9 5 9 2-4 3-4 2 2 3 2" /></Ico> },
+  { id: "shaders", name: "Shader Lab", status: "soon", line: "Tune SwiftUI Metal shaders on a live phone and copy the function.", icon: <Ico name="circle-half" /> },
+  { id: "iconstudio", name: "App Icon Studio", status: "soon", line: "Design your app icon in the browser and export every size Xcode asks for.", icon: <Ico name="pen-nib" /> },
+  { id: "springs", name: "Motion Lab", status: "soon", line: "Shape springs and transitions by feel, then copy one line of Swift.", icon: <Ico name="wave-sine" /> },
 ];
 const by = (id: string) => tools.find((t) => t.id === id)!;
 
