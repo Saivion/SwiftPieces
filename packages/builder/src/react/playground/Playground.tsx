@@ -369,7 +369,7 @@ function PanelHead() {
         </a>
       ) : null}
       <span className="spp-panel-title">Playground</span>
-      {plan ? <span className="spp-panel-plan" data-plan={plan.toLowerCase()}>{plan}</span> : null}
+      {plan ? (host.planBadge ? <span className="spp-panel-plan-host">{host.planBadge(plan === "Pro" ? "pro" : "free")}</span> : <span className="spp-panel-plan" data-plan={plan.toLowerCase()}>{plan}</span>) : null}
     </div>
   );
 }

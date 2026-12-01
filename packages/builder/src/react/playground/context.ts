@@ -68,6 +68,11 @@ export type PlaygroundHost = {
   /** The site mark in the top bar, linking home. */
   brand?: { href: string; name: string; mark?: ReactNode };
   /**
+   * The visitor's plan as the host draws it in the docked panel's head (Free: the site's Pro badge).
+   * Absent: a plain chip with the plan's name.
+   */
+  planBadge?: (plan: "pro" | "free") => ReactNode;
+  /**
    * The site's colour artwork (Free: the grain stage its landing cards stand on), filling the
    * colour side of the Build dialog. Absent: a soft gradient in the accent.
    */
