@@ -180,7 +180,6 @@ export const CSS = `
 .spa .app.grain{background:var(--grain) center/cover;color:#fff}
 .spa .app.grain .tag{opacity:.75}
 .spa .app.grain .dd{opacity:.85}
-.spa .app.grain .go{background:#fff;color:#4a0a08}
 .spa .app.grain .x{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);color:#fff}
 .spa .app.grain .txt .ic{background:#fff;color:#4a0a08;box-shadow:none}
 .spa .app.grain .tt{font-size:38px;letter-spacing:-.03em}
@@ -227,7 +226,6 @@ export const CSS = `
 .spa .tag{font-size:13px;font-weight:600;opacity:.45}
 .spa .tt{font-size:34px;font-weight:700;letter-spacing:-.015em;line-height:1.1}
 .spa .dd{font-size:15px;opacity:.68;line-height:1.45}
-.spa .go{margin-top:8px;height:40px;padding:0 20px;border-radius:17px;border:0;font:700 14px Manrope,system-ui,sans-serif;cursor:pointer;align-self:flex-start;background:#141414;color:#fff}
 .spa .x{position:absolute;top:52px;left:28px;height:34px;padding:0 14px;border-radius:14px;border:0;background:#fff;box-shadow:inset 0 0 0 1px rgba(20,20,20,.1);font:700 13px Manrope,system-ui,sans-serif;color:#141414;cursor:pointer}
 .spa.cover .home{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:40px 28px 28px}
 .spa.cover .big{font-size:30px;margin:6px 0 26px}
@@ -235,7 +233,6 @@ export const CSS = `
 .spa.cover .next{text-align:center;font-size:13px}
 .spa.cover .app{flex-direction:column;justify-content:center;gap:8px;text-align:center}
 .spa.cover .app .txt{align-items:center}
-.spa.cover .go{align-self:center}
 .spa .box{position:relative;display:block;width:153px;height:150px;margin:4px 0 6px;background:var(--gift) center/contain no-repeat;animation:spa-bob 4s ease-in-out infinite}
 .spa .box .tg{position:absolute;left:98px;top:126.5px;width:34px;height:30px;margin:-15px 0 0 -17px;display:grid;place-items:center;font-weight:700;font-size:16px;color:#fff;letter-spacing:-.03em;transform:rotate(-2deg)}
 .spa .box .tg.two{font-size:13.5px;letter-spacing:-.05em}
@@ -410,9 +407,6 @@ export function Advent({ os }: { os: Os }) {
         </span>
         <div className="tt">{title}</div>
         <div className="dd">{desc}</div>
-        <button type="button" className="go" onClick={() => announce(shown)}>
-          Open
-        </button>
       </div>
     </div>
   );
