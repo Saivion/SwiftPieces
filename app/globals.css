@@ -667,13 +667,11 @@ html.light .plan-ink { background: #ffffff; box-shadow: 0 30px 70px -34px rgb(60
   inset: -2rem -1.75rem -6rem; mask-image: linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%);
 }
 @media (min-width: 64rem) { .plan-cover { top: -2.75rem; } }
-/* The Playground's docked panels are the same trays. */
-.spp[data-layout="docked"] :is(.spp-left, .spp-dockbar, .spp-rail) {
-  background-color: color-mix(in srgb, var(--surface) 94%, transparent) !important;
+/* The Playground's docked panel is the studios' white panel (packages/builder builder.css, Studio). */
+.spp[data-layout="docked"] .spp-left {
+  background-color: var(--surface-2) !important;
   border-color: transparent !important;
-  box-shadow: none !important;
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 0 0 1px var(--line) !important;
 }
 
 /* Phones: under 768px Fumadocs swaps the sidebar for a drawer, #nd-sidebar-mobile. It is the same
@@ -1083,3 +1081,4 @@ html.light .aura { --aura-o: 0.34; }
 .sound-bar { height: 4px; animation: sound-bar 600ms ease-in-out infinite alternate; }
 @keyframes sound-bar { to { height: 12px; } }
 @media (prefers-reduced-motion: reduce) { .sound-bar { animation: none; height: 8px; } }
+

@@ -46,6 +46,12 @@ export function PlaygroundShell({ page }: { page: ShellPage; project?: Project |
         </div>
       </header>
       <aside className="spp-panel spp-left" aria-label="Apps">
+        <div className="spp-panel-brand">
+          <Link className="spp-panel-mark" href="/" aria-label="SwiftPieces home">
+            <LogoMark />
+          </Link>
+          <span className="spp-panel-title">Playground</span>
+        </div>
         <div className="spp-inspector">
           <div className="spp-panel-head">
             {/* The same tabs as the running Playground, on Apps. */}
