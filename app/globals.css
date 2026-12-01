@@ -627,6 +627,10 @@ html.light [data-tone="black"] { --background: #f5f5f3; --surface: #efefec; --su
 [data-tier-mode="pro"] a:has([data-tier="free"]),
 [data-tier-mode="pro"] p:has([data-group-tier="free"]),
 [data-tier-mode="pro"] [data-sidebar-folder]:has(> button [data-folder-tier="free"]) { display: none; }
+/* Fumadocs truncates a folder's name in an overflow-hidden span, which shaved the tilted Pro sticker's die-cut
+   edge and lift (Patterns folders). Room for the spill inside the clip, given back by a matching negative
+   margin, so the row keeps its size and long names still ellipsize. */
+:is(#nd-sidebar, #nd-sidebar-mobile) .truncate:has(.pro-badge) { padding: 5px 6px; margin: -5px -6px; }
 /* The list's own inset matches the head's, so rows start on the filter's left edge. */
 :is(#nd-sidebar, #nd-sidebar-mobile) .overscroll-contain { padding: 10px 12px !important; }
 :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active] {
