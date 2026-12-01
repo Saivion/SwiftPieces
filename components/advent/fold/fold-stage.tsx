@@ -205,6 +205,16 @@ export function FoldStage({
     if (mounted) onUp?.();
   }, [mounted, onUp]);
 
+  /** Fades the phone in on its first frame instead of popping in: there is no still under it any more. */
+  const [appeared, setAppeared] = useState(false);
+  useEffect(() => {
+    if (!mounted) return;
+    let id = requestAnimationFrame(() => {
+      id = requestAnimationFrame(() => setAppeared(true));
+    });
+    return () => cancelAnimationFrame(id);
+  }, [mounted]);
+
   const later = useCallback((fn: () => void, ms: number) => {
     timers.current.push(
       window.setTimeout(fn, reduce.current ? Math.min(ms, 30) : ms * slow.current),
@@ -340,7 +350,7 @@ export function FoldStage({
                   ...geo.shadow,
                   background:
                     "radial-gradient(closest-side, rgb(0 0 0 / .22), rgb(0 0 0 / 0))",
-                  opacity: phase === "closed" ? 1 : 0,
+                  opacity: phase === "closed" && appeared ? 1 : 0,
                   animation: floating
                     ? `fold-shadow 6.5s ease-in-out ${floatDelay} infinite`
                     : "none",
@@ -382,7 +392,8 @@ export function FoldStage({
                   width: 0,
                   height: 0,
                   transform: centred ? geo.open : geo.rest,
-                  transition: motion ?? `transform ${FLY_MS}ms ${EASE}`,
+                  opacity: appeared ? 1 : 0,
+                  transition: motion ?? `transform ${FLY_MS}ms ${EASE}, opacity .5s ease-out`,
                   perspective: 2600,
                 }}
               >
