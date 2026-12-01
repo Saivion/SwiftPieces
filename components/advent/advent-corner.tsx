@@ -17,17 +17,15 @@ const FLOAT_CSS = `@keyframes duo-float{0%,100%{translate:0 0}50%{translate:0 -9
 @keyframes duo-shadow{0%,100%{transform:scale(1)}50%{transform:scale(.82)}}`;
 
 /**
- * The folded advent Duo in the bottom-right corner of the home page. It starts as a picture
- * (public/advent/duo/closed-<day>.webp, about 15 KB, today's cover) so the page paints without it.
- * Once that is up and the page has settled, the real simulator boots behind it, folded and open both,
- * and sleeps there, undrawn, while the still stands in for it. A tap wakes it over the still and it
- * unfolds in place at once; a tap before it is up opens it as soon as it is. A new-tab click goes to
+ * The folded advent phone in the bottom-right corner of the home page. Once the page has settled, the
+ * 3D fold phone loads and fades in there itself. There is no picture standing in for it first: the old
+ * Duo still looked different and flashed before the real phone took over. Until the phone is up, an
+ * invisible link holds its place, so a tap then opens it as soon as it is. A new-tab click goes to
  * /advent?open=1.
  */
 export function AdventCorner({ site }: { site: "free" | "pro" }) {
   const pathname = usePathname();
   const [day, setDay] = useState<number | null>(null);
-  const [loaded, setLoaded] = useState(false);
   const [still, setStill] = useState(false);
   /** The real phone is booting behind the still; it takes over the corner once it is up. */
   const [live, setLive] = useState(false);
@@ -71,12 +69,12 @@ export function AdventCorner({ site }: { site: "free" | "pro" }) {
   // Once the still is showing and the page has settled, boot the real phone behind it. Skipped when
   // the visitor asked to save data; then the first tap boots it.
   useEffect(() => {
-    if (!loaded || live || parked || pathname !== "/") return;
+    if (day === null || live || parked || pathname !== "/") return;
     const c = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (c?.saveData) return;
     const t = window.setTimeout(() => setLive(true), 300);
     return () => window.clearTimeout(t);
-  }, [loaded, live, parked, pathname]);
+  }, [day, live, parked, pathname]);
 
   // The home page only: elsewhere it would sit over the work people came for.
   if (day === null || pathname !== "/") return null;
@@ -104,23 +102,12 @@ export function AdventCorner({ site }: { site: "free" | "pro" }) {
     <div
       className="group fixed right-4 bottom-4 z-40 h-[180px] w-[124px] sm:right-8 sm:bottom-8 sm:h-[300px] sm:w-[207px] print:hidden"
       style={{
-        // Once the live phone is up it sleeps behind this still and they swap in place on a tap.
-        opacity: loaded && !up ? 1 : 0,
+        // Only a tap target now: the live phone draws itself, and this steps aside once it is up.
+        opacity: 0,
         pointerEvents: up ? "none" : undefined,
-        transition: up ? "none" : "opacity .5s",
       }}
     >
       <style>{FLOAT_CSS}</style>
-      {/* The phone's soft shadow on the page, tightening as it rises. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-[22px] left-[14%] h-[26px] w-[72%] rounded-[50%]"
-        style={{
-          background:
-            "radial-gradient(closest-side, rgb(0 0 0 / .22), rgb(0 0 0 / 0))",
-          animation: still ? "none" : `duo-shadow 6.5s ease-in-out ${floatDelay} infinite`,
-        }}
-      />
       <Link
         href="/advent?open=1"
         aria-label={label}
@@ -128,20 +115,7 @@ export function AdventCorner({ site }: { site: "free" | "pro" }) {
         aria-busy={taps > 0 && !up}
         className="absolute inset-0 block rounded-[30px] outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
         style={{ transform: "rotate(6deg)", animation: float }}
-      >
-        {/* biome-ignore lint/performance/noImgElement: a fixed, decorative still; next/image would add a request hop for nothing */}
-        <img
-          src={`/advent/duo/closed-${day}.webp`}
-          alt=""
-          width={410}
-          height={600}
-          decoding="async"
-          fetchPriority="low"
-          draggable={false}
-          onLoad={() => setLoaded(true)}
-          className="size-full object-contain select-none"
-        />
-      </Link>
+      />
     </div>
     </>
   );
