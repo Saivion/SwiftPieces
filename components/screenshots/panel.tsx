@@ -92,7 +92,7 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
           <span className="min-w-0 flex-1">
             <span className="block text-[13.5px] font-medium text-foreground">{imageId && !isSample(imageId) ? "Replace screenshot" : "Add your screenshot"}</span>
             <span className="mt-0.5 block text-[12.5px] leading-[18px] text-muted">
-              {isSample(imageId) ? "This is a sample. Drop yours here, or click to choose." : fallback ? `Using the ${device === "ipad" ? "iPhone" : "iPad"} one. Add an ${device === "ipad" ? "iPad" : "iPhone"} screenshot.` : "PNG or JPEG, straight from the simulator."}
+              {isSample(imageId) ? "This is a sample. Drop, paste (⌘V) or click to add yours." : fallback ? `Using the ${device === "ipad" ? "iPhone" : "iPad"} one. Add an ${device === "ipad" ? "iPad" : "iPhone"} screenshot.` : "PNG or JPEG. Drop, paste (⌘V) or click."}
             </span>
           </span>
         </button>

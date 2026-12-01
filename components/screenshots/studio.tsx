@@ -96,6 +96,22 @@ export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => vo
     return () => window.removeEventListener("keydown", onKey);
   }, [undo, redo, project.shots, selected, setSelected, remove, exporting]);
 
+  // A screenshot on the clipboard (⌘V after a simulator capture or a copy from Finder) lands in the
+  // selected shot, as a dropped file would.
+  const { setImage, device } = studio;
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
+      const file = [...(e.clipboardData?.files ?? [])].find((f) => f.type.startsWith("image/"));
+      if (!file || exporting) return;
+      e.preventDefault();
+      void setImage(selected, file, device);
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, [setImage, selected, device, exporting]);
+
   const openShot = (id: string) => {
     setSelected(id);
     setTab("shot");
