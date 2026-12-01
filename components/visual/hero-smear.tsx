@@ -16,8 +16,8 @@ export type SmearVeil = { x: number; y: number; rx: number; ry: number };
 
 const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 // inside out, as on the pricing card: wine core, red, orange, pink edge, blush
-const RAMP = ["#4a0a08", "#f2361c", "#ff8a5c", "#ff005c", "#ffeae2"];
-const SPEC = ["#f2361c", "#ff8a5c", "#ff005c", "#ffeae2"];
+const RAMP = ["#4a0a08", "#f2361c", "#ff8a5c", "#ffc1d6", "#ffeae2"];
+const SPEC = ["#f2361c", "#ff8a5c", "#ffc1d6", "#ffeae2"];
 const STOPS = [0.555, 0.625, 0.672, 0.715, 0.8];
 /** One loop of the streaks, in seconds. */
 const LOOP = 9;

@@ -16,7 +16,7 @@ const STOPS: RGB[] = [
   [74, 10, 8], // wine #4a0a08
   [242, 54, 28], // ember red #f2361c
   [255, 138, 92], // orange #ff8a5c
-  [255, 0, 92], // pink #ff005c (2026-12-01)
+  [255, 193, 214], // pink #ffc1d6
   [255, 234, 226], // blush #ffeae2
 ];
 
