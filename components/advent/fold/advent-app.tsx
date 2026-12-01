@@ -16,7 +16,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { Showcase } from "./showcase";
+import { DoorMedia, MEDIA_CSS } from "./door-media";
 import { strokes } from "./sketch";
 
 type Kind = "free" | "pro" | "games" | "skill" | "deal" | "gift";
@@ -397,7 +397,7 @@ export function Advent({ os }: { os: Os }) {
       <button type="button" className="x" onClick={() => setApp(null)}>
         Done
       </button>
-      <div className="stage">{app !== null && <Showcase n={shown} />}</div>
+      <div className="stage">{app !== null && <DoorMedia n={shown} />}</div>
       <div className="txt">
         <Icon
           n={shown}

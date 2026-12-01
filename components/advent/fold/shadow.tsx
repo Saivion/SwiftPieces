@@ -3,6 +3,7 @@
 import { type CSSProperties, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CSS as APP_CSS } from "./advent-app";
+import { MEDIA_CSS } from "./door-media";
 
 /**
  * The calendar's own styles, inside a shadow root. In the Duo it ran in a frame; on the page, the site's
@@ -15,7 +16,7 @@ export const SHADOW_CSS = `:host{display:block}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;border:0 solid}
 button{font:inherit;color:inherit;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 svg{display:block}
-${APP_CSS}`;
+${APP_CSS}${MEDIA_CSS}`;
 
 /** Puts a copy of `node` (a shadow page's root) on `host`, in a shadow root of its own. */
 export function mirror(host: HTMLElement, node: HTMLElement | null, style: string) {
