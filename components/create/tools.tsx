@@ -159,6 +159,10 @@ export function CreateTools() {
             <h1 className={cn(display, "mt-5")}>
               Make your app look its best. <span className="text-muted">Creative tools for SwiftUI apps, from remixing screens to shipping App Store shots.</span>
             </h1>
+            {/* The title's line under it (2026-12-01, Saivion): what the tools are and how you get them. */}
+            <p className="mt-5 max-w-[340px] text-[15px] leading-[24px] text-pretty text-muted">
+              Each tool runs in your browser and hands back SwiftUI code or App Store-ready files. Pro includes every tool, now and later.
+            </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <Tile t={by("screenshots")} big panel={row} className="sm:col-span-2" />
