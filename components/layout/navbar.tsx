@@ -79,7 +79,7 @@ function Badge({ label }: { label?: string }) {
 function MenuRow({ item: l, active, onPick }: { item: MenuItem; active: boolean; onPick: () => void }) {
   return (
     <Link href={l.href} onClick={onPick} className={cn("group/item flex items-center gap-3 rounded-[16px] p-2.5 transition-colors hover:bg-surface", active && "bg-surface")}>
-      <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[10px] bg-surface text-muted transition-colors group-hover/item:bg-surface-2 group-hover/item:text-foreground"><SectionIcon kind={l.icon} tone={l.tone} /></span>
+      <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[10px] bg-surface text-muted transition-colors group-hover/item:bg-surface-2 group-hover/item:text-foreground"><SectionIcon kind={l.icon} tone={l.tone} on={active} /></span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center justify-between gap-3 text-[14px] font-medium text-foreground">
           <span className="flex items-center gap-2">{l.label}<Badge label={l.badge} /></span>

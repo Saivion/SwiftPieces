@@ -1154,3 +1154,15 @@ html.light .aura { --aura-o: 0.34; }
 .tool-pill[data-tool="styles"] { --tp: 132 170 30; --tp-ink: #4a6210; --tpd: 168 193 62; --tpd-ink: #cbe06e; }
 .dark .tool-pill { background: linear-gradient(rgb(var(--tpd) / 0.16), rgb(var(--tpd) / 0.16)), var(--surface-2); color: var(--tpd-ink); border-color: rgb(var(--tpd) / 0.4); }
 .dark .tool-pill > span { background: rgb(255 255 255 / 0.08); }
+
+/* Two-tone icons (components/icons/duo.tsx; 2026-12-01, Saivion picked A2 "Contrast"): a near-ink
+   shape over a solid mid grey fill, both a step darker on the current row. A tinted context (the
+   Create pills, .duo-tint) draws both tones in its own colour, the fill at a third. */
+.duo { --duo-f: #262624; --duo-b: #bcbcb5; }
+.dark .duo { --duo-f: #e6e6e6; --duo-b: #4d4d4d; }
+:is([aria-current="page"], [data-active="true"], .duo-on) .duo, .duo.duo-on { --duo-f: #000000; --duo-b: #a3a39c; }
+.dark :is([aria-current="page"], [data-active="true"], .duo-on) .duo, .dark .duo.duo-on { --duo-f: #ffffff; --duo-b: #666666; }
+:is(.tool-pill, .duo-tint) .duo, .duo.duo-tint,
+.dark :is(.tool-pill, .duo-tint) .duo, .dark .duo.duo-tint { --duo-f: currentColor; --duo-b: color-mix(in srgb, currentColor 32%, transparent); }
+.duo-f { fill: var(--duo-f); }
+.duo-b { fill: var(--duo-b); }
