@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import Link from "next/link";
+import { LogoMark } from "@/components/ui/logo";
 import { useSearchContext } from "fumadocs-ui/contexts/search";
 import type * as PageTree from "fumadocs-core/page-tree";
 import { cn } from "@/lib/cn";
@@ -108,7 +110,7 @@ function TierPills() {
   );
 }
 
-export function SidebarFilter({ title = "Docs", meta }: { title?: string; meta?: string }) {
+export function SidebarFilter({ title = "Docs", meta, studio = false }: { title?: string; meta?: string; studio?: boolean }) {
   const [q, setQ] = useState("");
   const ref = useRef<HTMLInputElement>(null);
   const { setOpenSearch } = useSearchContext();
@@ -127,12 +129,21 @@ export function SidebarFilter({ title = "Docs", meta }: { title?: string; meta?:
   return (
     <div>
       {/* The panel head, as on the Playground's panels: title left, a quiet note right, hairline under. */}
+      {studio ? (
+        // The studios' head (Styles, Screenshot Studio, the Playground): the mark home, the name, a quiet note.
+        <div className="flex h-[58px] items-center gap-2.5 pr-3 pl-4 max-md:pl-4">
+          <Link href="/" aria-label="SwiftPieces home" className="flex-none max-md:hidden [&_img]:size-[22px]"><LogoMark /></Link>
+          <p className="mr-auto text-[15.5px] font-semibold tracking-[-0.03em] text-foreground">{title}</p>
+          <DrawerClose />
+        </div>
+      ) : (
       <div className="flex h-12 items-center gap-2.5 border-b border-[var(--docs-line)] px-4">
         <p className="mr-auto text-[13px] font-semibold tracking-[-0.01em] text-foreground">{title}</p>
         {meta ? <span className="text-[11.5px] text-subtle">{meta}</span> : null}
         <DrawerClose />
       </div>
-      <div className="px-3 pt-3">
+      )}
+      <div className={studio ? "px-3" : "px-3 pt-3"}>
     {/* max-md: is the phone drawer. The field takes 16px type there, under which iOS zooms the page
         in on focus, and the shortcut chip names what it does, since a phone has no ⌘K. */}
     <label className="flex h-9 items-center gap-2 rounded-[15px] bg-[var(--docs-fill)] pl-3 pr-1.5 text-[13px] text-muted ring-1 ring-transparent transition-shadow focus-within:ring-[var(--line-strong)] max-md:h-10 max-md:rounded-[17px]">
