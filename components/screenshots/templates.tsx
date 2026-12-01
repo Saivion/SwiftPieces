@@ -5,11 +5,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { BACKGROUNDS, type DeviceClass, type Project } from "@/lib/screenshots/model";
-import { ALL_TEMPLATES, INSPIRED, SAMPLE_SCREENS, TEMPLATES, applyTemplate, templateIsPro, templateOf, templateProject, type StoreRef, type Template } from "@/lib/screenshots/templates";
+import { ALL_TEMPLATES, INSPIRED, SAMPLE_SCREENS, TEMPLATES, applyTemplate, standIns, templateIsPro, templateOf, templateProject, type StoreRef, type Template } from "@/lib/screenshots/templates";
 import { cn } from "@/lib/cn";
 import { ShotCanvas } from "./canvas";
 import { focus } from "./controls";
 import type { Studio } from "./use-studio";
+import type { Drawable } from "@/lib/screenshots/render";
+import { isStoreScreen, loadStoreScreen } from "@/lib/screenshots/screens";
 
 const PRO = new Map(ALL_TEMPLATES.map((t) => [t.id, templateIsPro(t)]));
 const SHOT_W = 104;
@@ -42,10 +44,10 @@ function tagsOf(t: Template): Set<Tag> {
 }
 const TAGS = new Map(ALL_TEMPLATES.map((t) => [t.id, tagsOf(t)]));
 
-function Card({ t, studio, pro, inUse, onUse, store, samples }: { t: Template; studio: Studio; pro: boolean; inUse: boolean; onUse: () => void; store?: StoreRef; samples: Map<string, HTMLImageElement> }) {
+function Card({ t, studio, pro, inUse, onUse, store, samples }: { t: Template; studio: Studio; pro: boolean; inUse: boolean; onUse: () => void; store?: StoreRef; samples: Map<string, Drawable> }) {
   const { project, device, locale, images } = studio;
   // The template on this set's own screenshots (the samples, until yours are in).
-  const preview = useMemo(() => templateProject(t, project), [t, project]);
+  const preview = useMemo(() => templateProject(t, project, store), [t, project, store]);
   const own = (i: number, cls: DeviceClass) => {
     const s = preview.shots[i];
     const id = s?.image[cls] ?? s?.image[cls === "ipad" ? "iphone" : "ipad"];
@@ -97,9 +99,12 @@ export function Templates({ studio, pro, onUsed, refs }: { studio: Studio; pro: 
   const [filter, setFilter] = useState<"all" | Tag>("all");
   const current = templateOf(studio.project);
   // The screens of ours that templates stand in with, loaded once for every card.
-  const [samples, setSamples] = useState<Map<string, HTMLImageElement>>(() => new Map());
+  const [samples, setSamples] = useState<Map<string, Drawable>>(() => new Map());
   useEffect(() => {
     let live = true;
+    // The apps' own screens, cut from their live App Store sets: the first few of each card.
+    const real = new Set(INSPIRED.flatMap((t) => (t.app && refs[t.app] ? standIns(t, refs[t.app])?.slice(0, SHOWN) ?? [] : [])).filter(isStoreScreen));
+    for (const id of real) void loadStoreScreen(id).then((c) => c && live && setSamples((m) => new Map(m).set(id, c)));
     for (const src of SAMPLE_SCREENS) {
       const img = new Image();
       img.decoding = "async";
@@ -109,10 +114,10 @@ export function Templates({ studio, pro, onUsed, refs }: { studio: Studio; pro: 
     return () => {
       live = false;
     };
-  }, []);
+  }, [refs]);
   const keep = (t: Template) => filter === "all" || !!TAGS.get(t.id)?.has(filter);
   const use = (t: Template) => {
-    const next = applyTemplate(studio.project, t);
+    const next = applyTemplate(studio.project, t, false, t.app ? refs[t.app] : undefined);
     studio.load(next);
     onUsed(next);
   };
@@ -145,8 +150,9 @@ export function Templates({ studio, pro, onUsed, refs }: { studio: Studio; pro: 
         </section>
       ) : null}
       {!inspired.length && !layouts.length ? <p className="mt-10 px-2 text-[13px] text-muted">No sets match that yet.</p> : null}
-      <p className="mt-6 px-2 text-[12px] leading-[18px] text-subtle">
-        Pro templates can be tried here; the export says what they need. App names and screenshots belong to their owners and are shown for reference.
+      <p className="mt-6 max-w-3xl px-2 text-[12px] leading-[18px] text-subtle">
+        Pro templates can be tried here; the export says what they need. Sets inspired by an app open on that app&apos;s own screens, shown from its live App Store listing until you add yours. App names, icons and screenshots belong to their developers, who aren&apos;t affiliated with SwiftPieces.{" "}
+        <a href="/terms#removal" className="text-muted underline underline-offset-2 hover:text-foreground">Ask for an app to be removed</a>
       </p>
     </div>
   );

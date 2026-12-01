@@ -4,6 +4,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FREE_SHOTS, MAX_SHOTS, copyOf, isSample, newId, sampleProject, type Copy, type DeviceClass, type LayoutId, type Project, type Shot, type Style } from "@/lib/screenshots/model";
 import { deleteImage, getImage, imageKeys, loadProject, putImage, saveProject } from "@/lib/screenshots/store";
+import { isStoreScreen, loadStoreScreen } from "@/lib/screenshots/screens";
+import type { Drawable } from "@/lib/screenshots/render";
 
 export type View = "canvas" | "templates" | "store";
 
@@ -14,7 +16,7 @@ export function useStudio() {
   const [device, setDevice] = useState<DeviceClass>("iphone");
   const [locale, setLocale] = useState("en-US");
   const [view, setView] = useState<View>("canvas");
-  const [images, setImages] = useState<Map<string, HTMLImageElement>>(() => new Map());
+  const [images, setImages] = useState<Map<string, Drawable>>(() => new Map());
   const past = useRef<Project[]>([]);
   const future = useRef<Project[]>([]);
   const [, bump] = useState(0);
@@ -48,6 +50,11 @@ export function useStudio() {
     for (const id of wanted) {
       if (images.has(id)) continue;
       void (async () => {
+        if (isStoreScreen(id)) {
+          const c = await loadStoreScreen(id);
+          if (c && live) setImages((m) => new Map(m).set(id, c));
+          return;
+        }
         const src = isSample(id) ? id : await getImage(id).then((b) => (b ? URL.createObjectURL(b) : null));
         if (!src || !live) return;
         const img = new Image();
@@ -201,7 +208,7 @@ export function useStudio() {
 
   /** The screenshot a shot shows on a device class: its own, else the other class's. */
   const imageFor = useCallback(
-    (i: number, cls: DeviceClass): HTMLImageElement | null => {
+    (i: number, cls: DeviceClass): Drawable | null => {
       const s = project.shots[i];
       if (!s) return null;
       const id = s.image[cls] ?? s.image[cls === "ipad" ? "iphone" : "ipad"];
@@ -210,7 +217,7 @@ export function useStudio() {
     [project.shots, images],
   );
 
-  const pictureFor = useCallback((id: string): HTMLImageElement | null => images.get(id) ?? null, [images]);
+  const pictureFor = useCallback((id: string): Drawable | null => images.get(id) ?? null, [images]);
 
   return {
     project, loaded, fresh, shot, index, selected, setSelected, device, setDevice, locale, setLocale, view, setView, images, imageFor, pictureFor,

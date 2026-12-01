@@ -22,7 +22,7 @@ function inside(hit: Hit, x: number, y: number, slack: number) {
 const rank = (key: string) => (key.startsWith("overlay:") ? 3 : key.startsWith("pop:") ? 2 : key === "text" ? 1 : 0);
 
 function pieceAt(hits: Hit[], x: number, y: number, slack: number, picked: string | null): Hit | null {
-  const on = hits.map((h, i) => ({ h, i })).filter(({ h }) => inside(h, x, y, slack)).sort((a, b) => rank(b.h.key) - rank(a.h.key) || b.i - a.i).map(({ h }) => h);
+  const on = hits.map((h, i) => ({ h, i })).filter(({ h }) => h.key !== "screen" && inside(h, x, y, slack)).sort((a, b) => rank(b.h.key) - rank(a.h.key) || b.i - a.i).map(({ h }) => h);
   if (!on.length) return null;
   // The piece already in hand keeps the pointer where it and another large piece overlap.
   const held = on.find((h) => h.key === picked);

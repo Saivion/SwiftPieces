@@ -87,7 +87,7 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
         >
           <span className="grid h-[72px] w-[46px] flex-none place-items-center overflow-hidden rounded-[9px] bg-surface-2 text-subtle ring-1 ring-[var(--line)]">
             {/* eslint-disable-next-line @next/next/no-img-element -- a local blob */}
-            {img ? <img src={img.src} alt="" className="size-full object-cover object-top" /> : Icon.image}
+            {img instanceof HTMLImageElement ? <img src={img.src} alt="" className="size-full object-cover object-top" /> : img ? <canvas ref={(c) => { if (!c) return; c.width = 92; c.height = Math.round((92 * img.height) / img.width); c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height); }} className="size-full object-cover object-top" /> : Icon.image}
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-[13.5px] font-medium text-foreground">{imageId && !isSample(imageId) ? "Replace screenshot" : "Add your screenshot"}</span>

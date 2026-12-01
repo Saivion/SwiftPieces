@@ -2,6 +2,8 @@
 // apps in the store use today (the pattern, not any one app's artwork), written as plain data: a
 // style, and a run of shots with their layouts, backgrounds and words. Using one keeps your
 // screenshots and rewrites the set around them; every piece stays editable afterwards.
+import { screenId, type Cut } from "./screens";
+import realScreens from "./real-screens.json";
 import { DEFAULT_POP, DEFAULT_STYLE, DEFAULT_TEXT, isSample, newId, proUses, sampleProject, type Copy, type FrameId, type TextPlace, type LayoutId, type Overlay, type Place, type Pop, type Project, type Shot, type Style } from "./model";
 
 export type TemplateShot = {
@@ -28,6 +30,8 @@ export type Template = {
   appName?: string;
   /** Screens of ours a preview fills the set with, in order, until yours are in. Unset: the sample set's. */
   samples?: string[];
+  /** Where each shot's screen sits in the app's live App Store shot of the same place (null: a words-only shot), so the set can open on the app's own screens. Filled from lib/screenshots/real-screens.json. */
+  real?: Array<Cut | null>;
 };
 
 /**
@@ -39,6 +43,9 @@ const remix = (slug: string, order: string) => order.split(" ").map((k) => `/app
 
 /** An app's live App Store listing, as the gallery shows it beside our rebuild: the reference, never part of an export. */
 export type StoreRef = { name: string; developer: string; icon: string; url: string; shots: string[] };
+
+/** Each app-inspired template's screen cuts, by template id: found by edge detection on the live store shots, then checked by eye (a shot whose screen is a watch, a desktop or hard to cut stays null). */
+const REAL = realScreens as Record<string, Array<Cut | null>>;
 
 export const TEMPLATES: Template[] = [
   {
@@ -484,8 +491,21 @@ export const INSPIRED_APPS = [...new Set(INSPIRED.map((t) => t.app!))];
 export const ALL_TEMPLATES = [...INSPIRED, ...TEMPLATES];
 
 /** A template as a project of its own, on the sample screens: what the gallery draws. */
-export function templateProject(t: Template, base?: Project): Project {
-  return applyTemplate(base ?? sampleProject(), t, true);
+export function templateProject(t: Template, base?: Project, store?: StoreRef): Project {
+  return applyTemplate(base ?? sampleProject(), t, true, store);
+}
+
+/** The screens a template opens on before yours are in: the app's own, cut from its live App Store set, else our remix's. */
+export function standIns(t: Template, store?: StoreRef): string[] | undefined {
+  const cuts = REAL[t.id];
+  if (cuts && store?.shots.length) {
+    const real = cuts.map((c, i) => (c && store.shots[i] ? screenId(store.shots[i], c) : null));
+    // A words-only shot has no screen; it borrows the next one so a set still cycles through real screens.
+    const any = real.filter((x): x is string => !!x);
+    // Too few real screens and a set would show one screen over and over: it keeps our remix then.
+    if (any.length >= 3) return real.map((x, i) => x ?? any[i % any.length]);
+  }
+  return t.samples;
 }
 
 /** Whether a template uses anything that exports with Pro only. */
@@ -496,7 +516,8 @@ export const templateIsPro = (t: Template) => proUses({ ...templateProject(t), l
  * style, layouts, backgrounds and labels. A shot holding your own screenshot keeps its words; a
  * sample or empty one takes the template's. `preview` reuses shot ids so a gallery can redraw cheaply.
  */
-export function applyTemplate(p: Project, t: Template, preview = false): Project {
+export function applyTemplate(p: Project, t: Template, preview = false, store?: StoreRef): Project {
+  const samples = standIns(t, store);
   const own = p.shots.filter((s) => Object.values(s.image).some((id) => id && !isSample(id)));
   // Your own screenshots lead; with none yet, the sample screens stand in.
   const pool = own.length ? own : p.shots;
@@ -511,7 +532,7 @@ export function applyTemplate(p: Project, t: Template, preview = false): Project
     const from = own.length ? own[i] : pool[i % pool.length];
     const id = from && i < pool.length ? from.id : preview ? `t${i}` : newId();
     // With none of your screenshots in yet, a template brings screens of ours to stand in.
-    const image = !own.length && t.samples?.length ? { iphone: t.samples[i % t.samples.length] } : from ? { ...from.image } : {};
+    const image = !own.length && samples?.length ? { iphone: samples[i % samples.length] } : from ? { ...from.image } : {};
     // A words-only shot needs no screenshot; otherwise carry the image this slot already had.
     shots.push({
       id, layout: recipe.layout, image,
