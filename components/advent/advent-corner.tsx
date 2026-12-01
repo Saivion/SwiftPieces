@@ -1,17 +1,16 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type MouseEvent, useCallback, useEffect, useState } from "react";
 import { adventDay } from "@/lib/advent";
+import { DESKTOP } from "./use-desktop";
+import { LazyFoldStage as DuoStage } from "./lazy-fold-stage";
 import { useParked } from "./use-parked";
 
 /** The corner phone leaves once the season is over: New Year's Day, midnight Pacific. */
 const UNTIL = Date.UTC(2027, 0, 1, 8);
 
-/** The real simulator: booted behind the still once the page is idle, so a tap opens it at once. */
-const DuoStage = dynamic(() => import("./duo-stage").then((m) => m.DuoStage), { ssr: false });
 
 const FLOAT_CSS = `@keyframes duo-float{0%,100%{translate:0 0}50%{translate:0 -9px}}
 @keyframes duo-wait{50%{opacity:.55}}
@@ -52,6 +51,8 @@ export function AdventCorner({ site }: { site: "free" | "pro" }) {
 
   useEffect(() => {
     if (Date.now() >= UNTIL) return;
+    // Phones get no corner phone at all, not even its still: nothing to draw or load.
+    if (!window.matchMedia(DESKTOP).matches) return;
     const d = adventDay();
     setStill(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     // After the page itself: the phone is never what a visitor waits for.
@@ -98,13 +99,13 @@ export function AdventCorner({ site }: { site: "free" | "pro" }) {
   return (
     <>
     {live && !parked ? (
-      <DuoStage site={site} inline prewarm openSignal={taps} onUp={onUp} onAwake={setAwake} />
+      <DuoStage site={site} inline openSignal={taps} onUp={onUp} />
     ) : null}
     <div
       className="group fixed right-4 bottom-4 z-40 h-[180px] w-[124px] sm:right-8 sm:bottom-8 sm:h-[300px] sm:w-[207px] print:hidden"
       style={{
         // Once the live phone is up it sleeps behind this still and they swap in place on a tap.
-        opacity: loaded && !awake ? 1 : 0,
+        opacity: loaded && !up ? 1 : 0,
         pointerEvents: up ? "none" : undefined,
         transition: up ? "none" : "opacity .5s",
       }}
