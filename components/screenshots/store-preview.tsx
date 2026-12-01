@@ -35,9 +35,10 @@ export function StorePreview({ studio }: { studio: Studio }) {
   ];
 
   return (
-    <div className="size-full overflow-y-auto px-5 pt-[92px] pb-12 [scrollbar-width:thin] sm:px-8">
-      <div className="mx-auto max-w-[1200px]">
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 px-1">
+    <div className="size-full overflow-y-auto px-4 pt-[92px] pb-4 [scrollbar-width:thin]">
+      {/* Edge to edge with the header bars above, so the page lines up with them. */}
+      <div>
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 px-2 pt-2">
           <div>
             <h2 className="text-[20px] font-semibold tracking-[-0.025em]">App Store</h2>
             <p className="mt-1 text-[13.5px] text-muted">Search shows the first {first.length}. Your page shows all {n}{project.locales.length > 1 ? `, in ${localeName(locale)}` : ""}.</p>
@@ -178,7 +179,7 @@ function Neighbour({ app, thumbW, ratio, count, cut }: { app: (typeof NEIGHBOURS
     </div>
   );
   return (
-    <div aria-hidden className={cn("opacity-50 select-none [mask-image:linear-gradient(to_top,transparent,#000_55%)]", cut === "top" ? "mt-4" : "mt-5")}>
+    <div aria-hidden className={cn("opacity-45 grayscale select-none [mask-image:linear-gradient(to_top,transparent,#000_55%)]", cut === "top" ? "mt-4" : "mt-5")}>
       {head}
       {thumbs}
     </div>
