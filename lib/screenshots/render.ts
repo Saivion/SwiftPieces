@@ -1,0 +1,411 @@
+// Draws one screenshot onto a 2D canvas at any size. The studio's canvas and the export call the
+// same function, so what you see is what you upload: only the pixel count changes.
+import { grainSpec, paintGrain } from "@/lib/grain";
+import { BACKGROUNDS, CUSTOM_BG, RTL, fontById, type Background, type Copy, type DeviceClass, type FrameId, type LayoutId, type Style } from "./model";
+
+export type Drawable = HTMLImageElement | HTMLCanvasElement | ImageBitmap;
+
+export type RenderInput = {
+  w: number;
+  h: number;
+  device: DeviceClass;
+  layout: LayoutId;
+  style: Style;
+  /** The shot's own background id, if it has one. */
+  background?: string;
+  copy: Copy;
+  locale: string;
+  /** The screen in the device. For "pan-left" this is the previous shot's. */
+  image: Drawable | null;
+  /** The small SwiftPieces mark on free exports. */
+  mark?: Drawable | null;
+  /** Varies the grain from shot to shot. */
+  seed: string;
+};
+
+type Ctx = CanvasRenderingContext2D;
+
+/* ---------- colour ---------- */
+
+function luminance(hex: string) {
+  const n = Number.parseInt(hex.replace("#", "").padEnd(6, "0").slice(0, 6), 16);
+  const f = (c: number) => {
+    const x = c / 255;
+    return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * f((n >> 16) & 255) + 0.7152 * f((n >> 8) & 255) + 0.0722 * f(n & 255);
+}
+
+export function resolveBackground(style: Style, own?: string): Background {
+  const id = own ?? style.background;
+  if (id === CUSTOM_BG) return { id: CUSTOM_BG, name: "Custom", kind: "solid", color: style.custom, dark: luminance(style.custom) < 0.4, pro: false };
+  return BACKGROUNDS.find((b) => b.id === id) ?? BACKGROUNDS[0];
+}
+
+/* ---------- background ---------- */
+
+const grainCache = new Map<string, HTMLCanvasElement>();
+
+function paintBackground(ctx: Ctx, w: number, h: number, bg: Background, seed: string) {
+  if (bg.kind === "solid") {
+    ctx.fillStyle = bg.color;
+    ctx.fillRect(0, 0, w, h);
+    return;
+  }
+  if (bg.kind === "linear") {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    bg.stops.forEach((c, i) => g.addColorStop(i / (bg.stops.length - 1), c));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    return;
+  }
+  if (bg.kind === "mesh") {
+    ctx.fillStyle = bg.base;
+    ctx.fillRect(0, 0, w, h);
+    for (const [x, y, r, color] of bg.blobs) {
+      const g = ctx.createRadialGradient(x * w, y * h, 0, x * w, y * h, r * h);
+      g.addColorStop(0, color);
+      g.addColorStop(1, `${color}00`);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+    }
+    return;
+  }
+  // Grain: the site's own painter (lib/grain.ts), cached per size and seed. Fields are mixed at
+  // a third of the size, the grain itself at full size, so an export stays crisp.
+  const key = `${bg.grain}:${seed}:${w}x${h}`;
+  let c = grainCache.get(key);
+  if (!c) {
+    c = document.createElement("canvas");
+    const scale = Math.max(1, w / 440);
+    paintGrain(c, w / scale, h / scale, scale, grainSpec(`shots-${seed}`, bg.grain, false, bg.grain === "brand" ? [0.5, 1, 1.1, 0.9] : undefined));
+    if (grainCache.size > 24) grainCache.delete(grainCache.keys().next().value as string);
+    grainCache.set(key, c);
+  }
+  ctx.drawImage(c, 0, 0, w, h);
+}
+
+/* ---------- words ---------- */
+
+type Block = { lines: string[]; size: number; lineHeight: number };
+
+/** Wraps to the width, keeping the writer's own line breaks, and shrinks until it fits `maxLines`. */
+function fit(ctx: Ctx, text: string, family: string, weight: number, size: number, maxWidth: number, maxLines: number, leading: number): Block {
+  const wrap = (s: number) => {
+    ctx.font = `${weight} ${s}px ${family}`;
+    const out: string[] = [];
+    for (const para of text.split("\n")) {
+      // Languages written without spaces wrap by character.
+      const words = /\s/.test(para) || para.length < 12 ? para.split(/\s+/).filter(Boolean) : [...para];
+      const joiner = /\s/.test(para) || para.length < 12 ? " " : "";
+      let line = "";
+      for (const word of words) {
+        const next = line ? `${line}${joiner}${word}` : word;
+        if (line && ctx.measureText(next).width > maxWidth) {
+          out.push(line);
+          line = word;
+        } else line = next;
+      }
+      out.push(line);
+    }
+    return out;
+  };
+  let s = size;
+  let lines = wrap(s);
+  const widest = () => Math.max(0, ...lines.map((l) => ctx.measureText(l).width));
+  for (let i = 0; i < 14 && (lines.length > maxLines || widest() > maxWidth); i++) {
+    s *= 0.94;
+    lines = wrap(s);
+  }
+  return { lines, size: s, lineHeight: s * leading };
+}
+
+function drawBlock(ctx: Ctx, b: Block, family: string, weight: number, x: number, y: number, align: CanvasTextAlign, color: string, tracking: number) {
+  ctx.font = `${weight} ${b.size}px ${family}`;
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  ctx.textBaseline = "alphabetic";
+  try {
+    (ctx as Ctx & { letterSpacing: string }).letterSpacing = `${(tracking * b.size).toFixed(2)}px`;
+  } catch {}
+  b.lines.forEach((line, i) => ctx.fillText(line, x, y + b.size * 0.82 + i * b.lineHeight));
+  try {
+    (ctx as Ctx & { letterSpacing: string }).letterSpacing = "0px";
+  } catch {}
+}
+
+/* ---------- the device ---------- */
+
+function roundRect(ctx: Ctx, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2));
+}
+
+const FRAME_TONES: Record<Exclude<FrameId, "none">, { edge: [string, string]; button: string }> = {
+  black: { edge: ["#3a3a3d", "#161617"], button: "#1c1c1e" },
+  natural: { edge: ["#d0c8bd", "#9a9186"], button: "#a59c91" },
+  white: { edge: ["#f6f5f2", "#d2d0ca"], button: "#dcdad5" },
+};
+
+/** Screen aspect and proportions by device class, as fractions of the screen's width. */
+const GEOMETRY = {
+  iphone: { aspect: 2868 / 1320, bezel: 0.034, rim: 0.011, radius: 0.142 },
+  ipad: { aspect: 2752 / 2064, bezel: 0.03, rim: 0.007, radius: 0.045 },
+} as const;
+
+/** How wide the whole device is for a screen of width `sw`. */
+const outerScale = (device: DeviceClass, frame: FrameId) => (frame === "none" ? 1 : 1 + 2 * (GEOMETRY[device].bezel + GEOMETRY[device].rim));
+
+/**
+ * Draws the device with its top-left outer corner at (x, y) and outer width `width`.
+ * Returns its outer height.
+ */
+function drawDevice(ctx: Ctx, device: DeviceClass, frame: FrameId, image: Drawable | null, x: number, y: number, width: number, shadow: boolean, onDark: boolean) {
+  const g = GEOMETRY[device];
+  const sw = width / outerScale(device, frame);
+  const sh = sw * g.aspect;
+  const pad = frame === "none" ? 0 : (g.bezel + g.rim) * sw;
+  const height = sh + 2 * pad;
+  const outerR = g.radius * sw + pad;
+
+  if (shadow) {
+    ctx.save();
+    ctx.shadowColor = onDark ? "rgba(0,0,0,0.55)" : "rgba(20,14,10,0.28)";
+    ctx.shadowBlur = sw * 0.11;
+    ctx.shadowOffsetY = sw * 0.05;
+    ctx.fillStyle = "#000";
+    roundRect(ctx, x, y, width, height, outerR);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  if (frame !== "none") {
+    const tone = FRAME_TONES[frame];
+    // Side buttons, tucked behind the body.
+    ctx.fillStyle = tone.button;
+    const bw = sw * 0.012;
+    if (device === "iphone") {
+      for (const [side, top, len] of [[-1, 0.2, 0.045], [-1, 0.29, 0.085], [-1, 0.4, 0.085], [1, 0.33, 0.13]] as const) {
+        roundRect(ctx, side < 0 ? x - bw * 0.6 : x + width - bw * 0.4, y + top * sw * 2, bw, len * sw * 2, bw / 2);
+        ctx.fill();
+      }
+    }
+    // The band, lit from the top left.
+    const band = ctx.createLinearGradient(x, y, x + width, y + height);
+    band.addColorStop(0, tone.edge[0]);
+    band.addColorStop(1, tone.edge[1]);
+    ctx.fillStyle = band;
+    roundRect(ctx, x, y, width, height, outerR);
+    ctx.fill();
+    // The black border round the glass.
+    ctx.fillStyle = "#050506";
+    const rim = g.rim * sw;
+    roundRect(ctx, x + rim, y + rim, width - 2 * rim, height - 2 * rim, outerR - rim);
+    ctx.fill();
+  }
+
+  // The screen.
+  const sx = x + pad;
+  const sy = y + pad;
+  ctx.save();
+  roundRect(ctx, sx, sy, sw, sh, g.radius * sw);
+  ctx.clip();
+  ctx.fillStyle = "#0c0c0d";
+  ctx.fillRect(sx, sy, sw, sh);
+  if (image) {
+    const iw = "naturalWidth" in image ? image.naturalWidth : image.width;
+    const ih = "naturalHeight" in image ? image.naturalHeight : image.height;
+    if (iw && ih) {
+      // Cover the screen, anchored to the top so a status bar stays put.
+      const scale = Math.max(sw / iw, sh / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(image, sx + (sw - dw) / 2, sy, dw, dh);
+    }
+  } else {
+    // An empty screen: a quiet placeholder that says where the screenshot goes.
+    ctx.fillStyle = "#1a1a1c";
+    ctx.fillRect(sx, sy, sw, sh);
+    ctx.fillStyle = "rgba(255,255,255,0.5)";
+    ctx.font = `600 ${sw * 0.052}px "Manrope", sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("Drop a screenshot", sx + sw / 2, sy + Math.min(sh * 0.5, sw * 0.8));
+  }
+  ctx.restore();
+
+  if (frame !== "none" && device === "iphone") {
+    // The Dynamic Island.
+    ctx.fillStyle = "#000";
+    roundRect(ctx, sx + sw * 0.357, sy + sw * 0.028, sw * 0.286, sw * 0.084, sw * 0.042);
+    ctx.fill();
+  }
+  if (frame === "none") {
+    // A hairline so a white screen holds its edge on a white ground.
+    ctx.strokeStyle = onDark ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.08)";
+    ctx.lineWidth = Math.max(1, sw * 0.003);
+    roundRect(ctx, sx, sy, sw, sh, g.radius * sw);
+    ctx.stroke();
+  }
+  return height;
+}
+
+/** A device's outer height for an outer width. */
+function deviceHeight(device: DeviceClass, frame: FrameId, width: number) {
+  const g = GEOMETRY[device];
+  const sw = width / outerScale(device, frame);
+  return sw * g.aspect + (frame === "none" ? 0 : 2 * (g.bezel + g.rim) * sw);
+}
+
+/* ---------- the shot ---------- */
+
+export function renderShot(ctx: Ctx, input: RenderInput) {
+  const { w, h, device, layout, style, copy, image } = input;
+  const bg = resolveBackground(style, input.background);
+  ctx.save();
+  ctx.clearRect(0, 0, w, h);
+  paintBackground(ctx, w, h, bg, input.seed);
+
+  const family = fontById(style.font).css;
+  const rtl = RTL.has(input.locale);
+  ctx.direction = rtl ? "rtl" : "ltr";
+
+  const ipad = device === "ipad";
+  // One unit: a thousandth of the height, so a layout holds across every size of a class.
+  const u = h / 1000;
+  const margin = w * (ipad ? 0.07 : 0.075);
+  const textW = w - 2 * margin;
+  const statement = layout === "statement";
+  const titleSize = (statement ? 62 : ipad ? 44 : 41) * u * (ipad ? 1 : 1);
+  const subSize = (statement ? 21 : ipad ? 17.5 : 16) * u;
+  const tracking = style.font === "mono" ? -0.04 : -0.028;
+  const align: CanvasTextAlign = style.align === "left" && !statement ? (rtl ? "right" : "left") : "center";
+  const tx = align === "center" ? w / 2 : align === "left" ? margin : w - margin;
+
+  const title = copy.title.trim() ? fit(ctx, copy.title.trim(), family, style.weight, titleSize, textW, statement ? 5 : 3, 1.06) : null;
+  const sub = copy.subtitle.trim() ? fit(ctx, copy.subtitle.trim(), family, 500, subSize, textW * (statement ? 0.86 : 0.94), 3, 1.32) : null;
+  const gap = 14 * u;
+  const textH = (title ? title.lines.length * title.lineHeight : 0) + (title && sub ? gap : 0) + (sub ? sub.lines.length * sub.lineHeight : 0);
+  const drawText = (top: number) => {
+    // The words' colour follows what is actually behind them: a gradient or grain can be light at
+    // the top and dark at the foot, so the block's own patch of the background decides.
+    const onDark = style.ink === "auto" ? (bg.kind === "solid" ? bg.dark : patchIsDark(ctx, w, h, top, textH, bg.dark)) : style.ink === "light";
+    const ink = onDark ? "#ffffff" : "#141414";
+    const soft = onDark ? "rgba(255,255,255,0.78)" : "rgba(20,20,20,0.64)";
+    let y = top;
+    if (title) {
+      drawBlock(ctx, title, family, style.weight, tx, y, align, ink, tracking);
+      y += title.lines.length * title.lineHeight + gap;
+    }
+    if (sub) drawBlock(ctx, sub, family, 500, tx, y, align, soft, -0.012);
+  };
+
+  const dev = (x: number, y: number, width: number, img: Drawable | null = image) => drawDevice(ctx, device, style.frame, img, x, y, width, style.shadow, bg.dark);
+
+  if (statement) {
+    drawText((h - textH) / 2);
+  } else if (layout === "top") {
+    const top = (ipad ? 62 : 70) * u;
+    drawText(top);
+    const dw = w * (ipad ? 0.8 : 0.81);
+    dev((w - dw) / 2, Math.max(top + textH + 44 * u, h * 0.2), dw);
+  } else if (layout === "bottom") {
+    const dw = w * (ipad ? 0.8 : 0.81);
+    const dh = deviceHeight(device, style.frame, dw);
+    const bottom = h - (ipad ? 60 : 68) * u - textH - 46 * u;
+    dev((w - dw) / 2, Math.min(bottom - dh, h * 0.8 - dh), dw);
+    drawText(h - (ipad ? 60 : 68) * u - textH);
+  } else if (layout === "full") {
+    const top = (ipad ? 56 : 62) * u;
+    drawText(top);
+    const room = h - (top + textH + 40 * u) - 48 * u;
+    const dwByH = room / (deviceHeight(device, style.frame, 1000) / 1000);
+    const dw = Math.min(w * 0.84, dwByH);
+    dev((w - dw) / 2, top + textH + 40 * u, dw);
+  } else if (layout === "tilt") {
+    const top = (ipad ? 62 : 70) * u;
+    drawText(top);
+    const dw = w * (ipad ? 0.78 : 0.8);
+    const y = Math.max(top + textH + 70 * u, h * 0.24);
+    ctx.save();
+    ctx.translate(w / 2, y + dw);
+    ctx.rotate((-8 * Math.PI) / 180);
+    dev(-dw / 2 + w * 0.04, -dw, dw);
+    ctx.restore();
+  } else {
+    // A panorama: one device shared by two neighbours, centred on the edge between them.
+    const top = (ipad ? 62 : 70) * u;
+    drawText(top);
+    const dw = w * (ipad ? 0.8 : 0.84);
+    const y = Math.max(top + textH + 48 * u, h * 0.25);
+    dev(layout === "pan-right" ? w - dw / 2 : -dw / 2, y, dw);
+  }
+
+  if (input.mark) drawMark(ctx, w, h, input.mark, bg.dark);
+  ctx.restore();
+}
+
+/** Whether the background behind a block of words is dark: the mean of a few samples across it. */
+function patchIsDark(ctx: Ctx, w: number, h: number, top: number, height: number, fallback: boolean) {
+  try {
+    let sum = 0;
+    let n = 0;
+    for (const fy of [0.15, 0.5, 0.85]) {
+      for (const fx of [0.2, 0.5, 0.8]) {
+        const x = Math.round(Math.min(w - 2, Math.max(0, w * fx)));
+        const y = Math.round(Math.min(h - 2, Math.max(0, top + height * fy)));
+        const d = ctx.getImageData(x, y, 2, 2).data;
+        sum += 0.2126 * d[0] + 0.7152 * d[1] + 0.0722 * d[2];
+        n++;
+      }
+    }
+    return sum / n < 150;
+  } catch {
+    return fallback;
+  }
+}
+
+/** The free export's mark: a small pill at the foot, the logo and the name. */
+function drawMark(ctx: Ctx, w: number, h: number, mark: Drawable, onDark: boolean) {
+  const ph = Math.round(h * 0.0215);
+  const fs = ph * 0.46;
+  ctx.font = `600 ${fs}px "Manrope", sans-serif`;
+  try {
+    (ctx as Ctx & { letterSpacing: string }).letterSpacing = "0px";
+  } catch {}
+  const label = "Made with SwiftPieces";
+  const tw = ctx.measureText(label).width;
+  const icon = ph * 0.56;
+  const padX = ph * 0.34;
+  const pw = padX + icon + ph * 0.22 + tw + padX * 1.25;
+  const x = (w - pw) / 2;
+  const y = h - ph - h * 0.012;
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.22)";
+  ctx.shadowBlur = ph * 0.5;
+  ctx.shadowOffsetY = ph * 0.12;
+  ctx.fillStyle = onDark ? "rgba(255,255,255,0.96)" : "rgba(255,255,255,0.98)";
+  roundRect(ctx, x, y, pw, ph, ph * 0.42);
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  roundRect(ctx, x + padX, y + (ph - icon) / 2, icon, icon, icon * 0.3);
+  ctx.clip();
+  ctx.drawImage(mark, x + padX, y + (ph - icon) / 2, icon, icon);
+  ctx.restore();
+  ctx.fillStyle = "#141414";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.direction = "ltr";
+  ctx.fillText(label, x + padX + icon + ph * 0.22, y + ph / 2 + fs * 0.04);
+}
+
+/** Loads the faces a style draws with, so the first paint is already in them. */
+export async function loadFonts(style: Style) {
+  if (typeof document === "undefined" || !document.fonts) return;
+  const family = fontById(style.font).css;
+  try {
+    await Promise.all([document.fonts.load(`${style.weight} 40px ${family}`), document.fonts.load(`500 40px ${family}`), document.fonts.load('600 40px "Manrope"')]);
+  } catch {}
+}

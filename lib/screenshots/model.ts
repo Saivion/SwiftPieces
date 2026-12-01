@@ -1,0 +1,203 @@
+// Screenshot Studio's data: what a project is made of, what Free and Pro each open, and the sizes
+// App Store Connect takes. Everything here is plain data, shared by the renderer (render.ts), the
+// studio (components/screenshots) and the export.
+import type { GrainKind } from "@/lib/grain";
+
+export type DeviceClass = "iphone" | "ipad";
+
+/** One export size, exactly as App Store Connect lists it (portrait). */
+export type Size = { id: string; device: DeviceClass; label: string; note: string; w: number; h: number; pro: boolean; folder: string };
+
+/**
+ * Screenshot sizes App Store Connect accepts (portrait). The 6.9-inch iPhone set is the one Apple
+ * asks for and scales down from, so it is the free export; the rest come with Pro.
+ */
+export const SIZES: Size[] = [
+  { id: "iphone-69", device: "iphone", label: "iPhone 6.9″", note: "Required. App Store Connect scales it down for smaller iPhones.", w: 1320, h: 2868, pro: false, folder: "iPhone-6.9" },
+  { id: "iphone-65", device: "iphone", label: "iPhone 6.5″", note: "For apps that still list the 6.5-inch set.", w: 1284, h: 2778, pro: true, folder: "iPhone-6.5" },
+  { id: "iphone-63", device: "iphone", label: "iPhone 6.3″", note: "iPhone 16 Pro and 17 Pro.", w: 1206, h: 2622, pro: true, folder: "iPhone-6.3" },
+  { id: "iphone-61", device: "iphone", label: "iPhone 6.1″", note: "iPhone 14, 15 and 16.", w: 1179, h: 2556, pro: true, folder: "iPhone-6.1" },
+  { id: "ipad-13", device: "ipad", label: "iPad 13″", note: "Required when the app runs on iPad.", w: 2064, h: 2752, pro: true, folder: "iPad-13" },
+  { id: "ipad-11", device: "ipad", label: "iPad 11″", note: "iPad Pro 11-inch and iPad Air.", w: 1668, h: 2420, pro: true, folder: "iPad-11" },
+];
+export const sizeById = (id: string) => SIZES.find((s) => s.id === id) ?? SIZES[0];
+/** The size the canvas draws for a device class: its largest. */
+export const canvasSize = (device: DeviceClass) => (device === "ipad" ? SIZES[4] : SIZES[0]);
+
+/* ---------- layouts ---------- */
+
+export type LayoutId = "top" | "bottom" | "full" | "tilt" | "statement" | "pan-right" | "pan-left";
+export type Layout = { id: LayoutId; name: string; hint: string; pro: boolean };
+export const LAYOUTS: Layout[] = [
+  { id: "top", name: "Headline on top", hint: "Words first, the screen rising from the bottom edge.", pro: false },
+  { id: "bottom", name: "Headline below", hint: "The screen hangs from the top, words under it.", pro: false },
+  { id: "full", name: "Whole phone", hint: "The whole device in view, a short line over it.", pro: false },
+  { id: "tilt", name: "Tilted", hint: "The device leans, for one shot that breaks the row.", pro: true },
+  { id: "statement", name: "Statement", hint: "Words only: a claim, an award, a number.", pro: true },
+  { id: "pan-right", name: "Panorama, first half", hint: "The device runs off the right edge into the next shot.", pro: true },
+  { id: "pan-left", name: "Panorama, second half", hint: "Picks up the previous shot's device from the left edge.", pro: true },
+];
+export const layoutById = (id: string) => LAYOUTS.find((l) => l.id === id) ?? LAYOUTS[0];
+
+/* ---------- backgrounds ---------- */
+
+export type Background =
+  | { id: string; name: string; kind: "solid"; color: string; dark: boolean; pro: boolean }
+  | { id: string; name: string; kind: "linear"; stops: string[]; dark: boolean; pro: boolean }
+  | { id: string; name: string; kind: "mesh"; base: string; blobs: Array<[x: number, y: number, r: number, color: string]>; dark: boolean; pro: boolean }
+  | { id: string; name: string; kind: "grain"; grain: GrainKind; swatch: string; dark: boolean; pro: boolean };
+
+export const BACKGROUNDS: Background[] = [
+  { id: "paper", name: "Paper", kind: "solid", color: "#f5f5f3", dark: false, pro: false },
+  { id: "white", name: "White", kind: "solid", color: "#ffffff", dark: false, pro: false },
+  { id: "ink", name: "Ink", kind: "solid", color: "#111111", dark: true, pro: false },
+  { id: "dawn", name: "Dawn", kind: "linear", stops: ["#ffe9dc", "#ffb48f"], dark: false, pro: false },
+  { id: "sky", name: "Sky", kind: "linear", stops: ["#e6efff", "#9dbfff"], dark: false, pro: false },
+  { id: "night", name: "Night", kind: "linear", stops: ["#22223a", "#0a0a12"], dark: true, pro: false },
+  { id: "peach", name: "Peach", kind: "mesh", base: "#ffe7dc", blobs: [[0.1, 0.1, 0.7, "#ffc1d6"], [0.95, 0.3, 0.6, "#ffb07a"], [0.4, 1, 0.8, "#ff8a5c"]], dark: false, pro: true },
+  { id: "aurora", name: "Aurora", kind: "mesh", base: "#0d1030", blobs: [[0.1, 0.05, 0.7, "#6b33c9"], [1, 0.4, 0.7, "#2f6bff"], [0.3, 1, 0.8, "#12b8a6"]], dark: true, pro: true },
+  { id: "iris", name: "Iris", kind: "mesh", base: "#efe9ff", blobs: [[0.05, 0.1, 0.7, "#e0d4ff"], [1, 0.35, 0.6, "#ffc1d6"], [0.5, 1.05, 0.8, "#9d7bff"]], dark: false, pro: true },
+  { id: "signature", name: "Signature", kind: "grain", grain: "brand", swatch: "radial-gradient(90% 90% at 50% 100%, #4a0a08, #f2361c 45%, #ff8a5c 70%, #ffc1d6)", dark: true, pro: true },
+  { id: "dusk", name: "Dusk", kind: "grain", grain: "template", swatch: "linear-gradient(180deg, #ffc2da, #e07ad0 45%, #6b33c9 75%, #170a36)", dark: true, pro: true },
+  { id: "tide", name: "Tide", kind: "grain", grain: "flow", swatch: "linear-gradient(180deg, #b9cdff, #4d8dff 50%, #1f3fa8 78%, #070d2b)", dark: true, pro: true },
+  { id: "flare", name: "Flare", kind: "grain", grain: "kit", swatch: "linear-gradient(180deg, #ffd9b0, #ff9a4a 50%, #e0561c 78%, #3a1205)", dark: true, pro: true },
+  { id: "lagoon", name: "Lagoon", kind: "grain", grain: "block", swatch: "linear-gradient(180deg, #b6ecda, #2fc4a0 50%, #0b7a74 78%, #03222a)", dark: true, pro: true },
+];
+export const CUSTOM_BG = "custom";
+
+/* ---------- frames and type ---------- */
+
+export type FrameId = "black" | "natural" | "white" | "none";
+export const FRAMES: Array<{ id: FrameId; name: string; pro: boolean; swatch: string }> = [
+  { id: "black", name: "Black", pro: false, swatch: "#1b1b1d" },
+  { id: "none", name: "No frame", pro: false, swatch: "transparent" },
+  { id: "natural", name: "Natural", pro: true, swatch: "#b9b0a4" },
+  { id: "white", name: "White", pro: true, swatch: "#ecebe7" },
+];
+
+export type FontId = "manrope" | "system" | "rounded" | "serif" | "mono";
+export const FONTS: Array<{ id: FontId; name: string; css: string; pro: boolean }> = [
+  { id: "manrope", name: "Manrope", css: '"Manrope", "Manrope Fallback", sans-serif', pro: false },
+  { id: "system", name: "SF Pro", css: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif', pro: false },
+  { id: "rounded", name: "SF Rounded", css: 'ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif', pro: true },
+  { id: "serif", name: "New York", css: 'ui-serif, "New York", Georgia, "Times New Roman", serif', pro: true },
+  { id: "mono", name: "SF Mono", css: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace', pro: true },
+];
+export const fontById = (id: string) => FONTS.find((f) => f.id === id) ?? FONTS[0];
+export const WEIGHTS = [500, 600, 700, 800] as const;
+
+/* ---------- the project ---------- */
+
+export type Shot = {
+  id: string;
+  layout: LayoutId;
+  /** Image ids (store.ts) by device class. A sample path ("/app-remixes/…") stands in until replaced. */
+  image: Partial<Record<DeviceClass, string>>;
+  /** A background of its own; unset follows the set's. */
+  background?: string;
+};
+
+export type Copy = { title: string; subtitle: string };
+
+export type Style = {
+  background: string;
+  /** The custom background colour, when background is CUSTOM_BG. */
+  custom: string;
+  frame: FrameId;
+  font: FontId;
+  weight: (typeof WEIGHTS)[number];
+  align: "center" | "left";
+  /** Words colour: "auto" reads the background. */
+  ink: "auto" | "light" | "dark";
+  /** A soft shadow under the device. */
+  shadow: boolean;
+};
+
+export type Project = {
+  v: 1;
+  name: string;
+  style: Style;
+  shots: Shot[];
+  /** Locales in order; the first is the source language. */
+  locales: string[];
+  /** Words by locale, then shot id. */
+  copy: Record<string, Record<string, Copy>>;
+};
+
+/** Looks that set the whole style at once. The Pro ones follow the Pro styles and templates. */
+export type Preset = { id: string; name: string; pro: boolean; style: Partial<Style> };
+export const PRESETS: Preset[] = [
+  { id: "paper", name: "Paper", pro: false, style: { background: "paper", frame: "black", font: "manrope", weight: 700, ink: "auto" } },
+  { id: "ink", name: "Ink", pro: false, style: { background: "ink", frame: "black", font: "manrope", weight: 700, ink: "auto" } },
+  { id: "dawn", name: "Dawn", pro: false, style: { background: "dawn", frame: "black", font: "system", weight: 700, ink: "auto" } },
+  { id: "signature", name: "Signature", pro: true, style: { background: "signature", frame: "black", font: "manrope", weight: 700, ink: "auto" } },
+  { id: "dusk", name: "Dusk", pro: true, style: { background: "dusk", frame: "white", font: "rounded", weight: 700, ink: "auto" } },
+  { id: "tide", name: "Tide", pro: true, style: { background: "tide", frame: "natural", font: "system", weight: 600, ink: "auto" } },
+  { id: "editorial", name: "Editorial", pro: true, style: { background: "white", frame: "none", font: "serif", weight: 600, ink: "auto" } },
+  { id: "aurora", name: "Aurora", pro: true, style: { background: "aurora", frame: "black", font: "manrope", weight: 800, ink: "auto" } },
+];
+
+/** App Store Connect locales, by the folder names fastlane deliver reads. */
+export const LOCALES: Array<[code: string, name: string]> = [
+  ["en-US", "English (U.S.)"], ["en-GB", "English (U.K.)"], ["en-AU", "English (Australia)"], ["en-CA", "English (Canada)"],
+  ["es-ES", "Spanish (Spain)"], ["es-MX", "Spanish (Mexico)"], ["fr-FR", "French"], ["fr-CA", "French (Canada)"], ["de-DE", "German"],
+  ["it", "Italian"], ["pt-BR", "Portuguese (Brazil)"], ["pt-PT", "Portuguese (Portugal)"], ["nl-NL", "Dutch"], ["sv", "Swedish"],
+  ["da", "Danish"], ["no", "Norwegian"], ["fi", "Finnish"], ["pl", "Polish"], ["cs", "Czech"], ["sk", "Slovak"], ["hu", "Hungarian"],
+  ["ro", "Romanian"], ["hr", "Croatian"], ["el", "Greek"], ["tr", "Turkish"], ["uk", "Ukrainian"], ["ru", "Russian"], ["ca", "Catalan"],
+  ["ja", "Japanese"], ["ko", "Korean"], ["zh-Hans", "Chinese (Simplified)"], ["zh-Hant", "Chinese (Traditional)"], ["hi", "Hindi"],
+  ["id", "Indonesian"], ["ms", "Malay"], ["th", "Thai"], ["vi", "Vietnamese"], ["ar-SA", "Arabic"], ["he", "Hebrew"],
+];
+export const localeName = (code: string) => LOCALES.find((l) => l[0] === code)?.[1] ?? code;
+export const RTL = new Set(["ar-SA", "he"]);
+
+/** What Free opens: a set this long, one language. */
+export const FREE_SHOTS = 5;
+export const MAX_SHOTS = 10;
+
+let n = 0;
+export const newId = () => `${Date.now().toString(36)}${(n++).toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+
+export const DEFAULT_STYLE: Style = { background: "paper", custom: "#ff5a36", frame: "black", font: "manrope", weight: 700, align: "center", ink: "auto", shadow: true };
+
+/** The set a first visit opens on: three sample screens from the Playground's free remixes. */
+export function sampleProject(): Project {
+  const shots: Shot[] = [
+    { id: "s1", layout: "top", image: { iphone: "/app-remixes/pocket-casts-2.webp" } },
+    { id: "s2", layout: "bottom", image: { iphone: "/app-remixes/timepage-7.webp" } },
+    { id: "s3", layout: "top", image: { iphone: "/app-remixes/waterllama-2.webp" } },
+  ];
+  return {
+    v: 1,
+    name: "My app",
+    style: { ...DEFAULT_STYLE },
+    shots,
+    locales: ["en-US"],
+    copy: {
+      "en-US": {
+        s1: { title: "Every show,\nin one place", subtitle: "Pick up right where you left off." },
+        s2: { title: "Your week\nat a glance", subtitle: "Plans, busy days and what's next." },
+        s3: { title: "Drink, and\nwatch it fill", subtitle: "A goal you can see." },
+      },
+    },
+  };
+}
+
+export const isSample = (image: string | undefined) => !!image && image.startsWith("/");
+
+/** A shot's words in a locale, falling back to the source language. */
+export function copyOf(p: Project, shotId: string, locale: string): Copy {
+  return p.copy[locale]?.[shotId] ?? p.copy[p.locales[0]]?.[shotId] ?? { title: "", subtitle: "" };
+}
+
+/** What in a project needs Pro, in the words the export sheet shows. Empty: the project is all Free. */
+export function proUses(p: Project): string[] {
+  const out: string[] = [];
+  const bgs = new Set([p.style.background, ...p.shots.map((s) => s.background).filter(Boolean)]);
+  if ([...bgs].some((id) => BACKGROUNDS.find((b) => b.id === id)?.pro)) out.push("a Pro background");
+  if (FRAMES.find((f) => f.id === p.style.frame)?.pro) out.push("a Pro frame");
+  if (fontById(p.style.font).pro) out.push("a Pro font");
+  if (p.shots.some((s) => layoutById(s.layout).pro)) out.push("a Pro layout");
+  if (p.shots.length > FREE_SHOTS) out.push(`more than ${FREE_SHOTS} screenshots`);
+  if (p.locales.length > 1) out.push("more than one language");
+  return out;
+}
