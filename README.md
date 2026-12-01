@@ -154,7 +154,7 @@ Or in the dashboard: R2 → `swiftpieces-cache` → Settings → Object lifecycl
 
 **Analytics (swiftpieces.com only).** The official deploy measures page views, visits and Playground usage with PostHog, and shows the all-time page views in the hero ("Explored N times"). PostHog never starts anywhere else, so forks, previews and local builds send nothing, and there is nothing to configure to run this project.
 
-Databuddy runs beside PostHog, on swiftpieces.com only too: page views, Web Vitals, errors, outbound link clicks and the Playground's key events (`lib/analytics.ts`), plus AI crawlers' reads of pages, `llms.txt` and `llms-full.txt`, reported by `middleware.ts`. Its script waits until the page has loaded and the browser is idle. Error tracking needs Databuddy's Hobby plan or above.
+Databuddy runs beside PostHog, on swiftpieces.com only too: page views, errors, outbound link clicks and the Playground's key events (`lib/analytics.ts`), plus AI crawlers' reads of pages, `llms.txt` and `llms-full.txt`, reported by `middleware.ts`. Its script waits until the page has loaded and the browser is idle. Error tracking needs Databuddy's Hobby plan or above.
 
 | Variable | Where | What |
 | --- | --- | --- |
