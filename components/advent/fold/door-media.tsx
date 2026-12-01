@@ -1,6 +1,6 @@
-// The real thing for each door, shown big on the open calendar's left page: the component's preview still,
-// or the screen, pattern, template or game's own preview loop. Both sites' CSP only allows their own origin
-// and the media origin, so component stills and game loops are copied into public/advent/doors/ on both
+// The real thing for each door, shown big on the open calendar's left page, always moving: the component's
+// preview running its flow, or the screen, pattern, template or game's own preview loop. Both sites' CSP only allows
+// their own origin and the media origin, so component and game loops are copied into public/advent/doors/ on both
 // sites, and Pro screens play from media.swiftpieces.com. Doors with nothing to show yet (deals, styles, watch, widgets) keep
 // their drawn sketch (showcase.tsx).
 
@@ -10,15 +10,17 @@ const DOORS = "/advent/doors";
 const MEDIA = "https://media.swiftpieces.com/pro";
 
 type Media =
-  /** A component's preview still (4:3 on paper), its edges faded into the page's paper. */
-  | { card: string }
+  /** A component's preview walking its flow (4:3 on paper), its edges faded into the page's paper. */
+  | { card: string[]; poster: string }
   /** A phone screen: its loop, with a still while it loads. */
   | { video: string[]; poster: string };
 
-/** A Free component's light preview still (public/previews/<group>/<id>/<id>-light.webp on Free). */
-const free = (path: string): Media => ({
-  card: `${DOORS}/${path.split("/")[1]}.webp`,
-});
+/** A Free component's live site preview (components/previews on Free, light theme) recorded as a seamless loop.
+ *  The poster is the loop's first frame, so nothing jumps when it starts. */
+const free = (path: string): Media => {
+  const id = path.split("/")[1];
+  return { card: [`${DOORS}/${id}.webm`, `${DOORS}/${id}.mp4`], poster: `${DOORS}/${id}.webp` };
+};
 const pro = (id: string): Media => ({
   video: [`${MEDIA}/${id}.webm`],
   poster: `${MEDIA}/${id}.png`,
@@ -52,7 +54,7 @@ const MEDIA_FOR: Partial<Record<number, Media>> = {
 
 export const MEDIA_CSS = `
 .spa .shot-card{width:108%;aspect-ratio:4/3;flex:none}
-.spa .shot-card img{display:block;width:100%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent),linear-gradient(transparent,#000 8%,#000 97%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent),linear-gradient(transparent,#000 8%,#000 97%,transparent);mask-composite:intersect}
+.spa .shot-card video{display:block;background:center/cover no-repeat;width:100%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent),linear-gradient(transparent,#000 8%,#000 97%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent),linear-gradient(transparent,#000 8%,#000 97%,transparent);mask-composite:intersect}
 .spa .shot-phone{height:74%;max-height:460px;margin-top:24px;aspect-ratio:9/19.5;padding:7px;border-radius:44px;background:#141414}
 .spa .shot-phone video,.spa .shot-phone img{display:block;width:100%;height:100%;object-fit:cover;border-radius:37px;background:#141414 center/cover no-repeat}
 .spa.cover .shot-card{width:100%}
@@ -66,8 +68,11 @@ export function DoorMedia({ n }: { n: number }) {
   if ("card" in m)
     return (
       <div className="shot-card">
-        {/* biome-ignore lint/performance/noImgElement: inside the calendar's shadow root, from the other site */}
-        <img src={m.card} alt="" decoding="async" draggable={false} />
+        <video poster={m.poster} autoPlay muted loop playsInline preload="auto" style={{ backgroundImage: `url(${m.poster})` }}>
+          {m.card.map((src) => (
+            <source key={src} src={src} type={src.endsWith(".webm") ? "video/webm" : "video/mp4"} />
+          ))}
+        </video>
       </div>
     );
   return (
