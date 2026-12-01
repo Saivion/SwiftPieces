@@ -106,7 +106,7 @@ function Tile({ t, big, className, panel }: { t: Tool; big?: boolean; className?
       <div className={cn("panel grid flex-auto place-items-center", panel)}>
         {t.status === "soon" ? (
           /* Not out yet: the art is blurred so it reads as a preview; name, badge and line stay sharp. */
-          <div aria-hidden className="absolute inset-0 grid scale-[1.04] place-items-center blur-[3.5px] select-none">
+          <div aria-hidden className="absolute inset-0 grid scale-[1.06] place-items-center blur-[6px] select-none">
             <Motif id={t.id} />
             <Pill t={t} big={big} />
           </div>
@@ -120,7 +120,7 @@ function Tile({ t, big, className, panel }: { t: Tool; big?: boolean; className?
       </div>
       <div className="px-3.5 pt-3 pb-2.5">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-[16px] font-medium tracking-[-0.01em] whitespace-nowrap text-foreground">{t.name}{tag[t.status]}</h2>
+          <h2 className="flex items-center gap-2 text-[16px] font-medium tracking-[-0.01em] whitespace-nowrap text-foreground">{t.status === "soon" ? <><span aria-hidden className="blur-[5px] select-none">{t.name}</span><span className="sr-only">Unreleased tool</span></> : t.name}{tag[t.status]}</h2>
           {t.href ? <OpenMark /> : null}
         </div>
         <p className="mt-1 text-[13.5px] leading-[21px] text-muted sm:line-clamp-1">{t.line}</p>
