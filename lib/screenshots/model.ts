@@ -112,6 +112,8 @@ export type Style = {
   ink: "auto" | "light" | "dark";
   /** A soft shadow under the device. */
   shadow: boolean;
+  /** A colour of its own for the words, over `ink`. Unset: `ink` decides. */
+  color?: string;
   /** The highlight colour for *starred* headline words. Unset: the default. */
   accent?: string;
   /** How a highlight is drawn: the word in colour, or a marker stroke behind it. */

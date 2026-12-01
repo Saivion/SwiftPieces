@@ -354,8 +354,9 @@ export function renderShot(ctx: Ctx, input: RenderInput) {
     // The words' colour follows what is actually behind them: a gradient or grain can be light at
     // the top and dark at the foot, so the block's own patch of the background decides.
     const onDark = style.ink === "auto" ? (bg.kind === "solid" ? bg.dark : patchIsDark(ctx, w, h, top, textH, bg.dark)) : style.ink === "light";
-    const ink = onDark ? "#ffffff" : "#141414";
-    const soft = onDark ? "rgba(255,255,255,0.78)" : "rgba(20,20,20,0.64)";
+    const own = style.color && /^#[0-9a-f]{6}$/i.test(style.color) ? style.color : null;
+    const ink = own ?? (onDark ? "#ffffff" : "#141414");
+    const soft = own ? `${own}c7` : onDark ? "rgba(255,255,255,0.78)" : "rgba(20,20,20,0.64)";
     let y = top;
     if (label) {
       // The label: a pill in the words' own colour, washed out, on the same edge as the headline.

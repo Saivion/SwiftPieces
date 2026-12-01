@@ -16,7 +16,14 @@ export type Template = {
   why: string;
   style: Partial<Style>;
   shots: TemplateShot[];
+  /** The App Store app whose current screenshot set this one is rebuilt from (a slug of lib/apps/app-store.json). */
+  app?: string;
+  /** That app's name, short. */
+  appName?: string;
 };
+
+/** An app's live App Store listing, as the gallery shows it beside our rebuild: the reference, never part of an export. */
+export type StoreRef = { name: string; developer: string; icon: string; url: string; shots: string[] };
 
 export const TEMPLATES: Template[] = [
   {
@@ -185,6 +192,213 @@ export const TEMPLATES: Template[] = [
   },
 ];
 
+
+/**
+ * Rebuilt from sets in the App Store today. Each takes an app's current screenshots as the
+ * reference (the gallery shows them beside it) and rebuilds what makes the set: the ground colours,
+ * where the words sit, the type, the device. The words are placeholders of ours, and the app's own
+ * illustrations, logo and screens are not part of the template: the set is filled with yours.
+ */
+export const INSPIRED: Template[] = [
+  {
+    id: "like-storygraph", app: "storygraph", appName: "StoryGraph",
+    name: "Warm paper, one ink",
+    pattern: "A warm off-white ground, the whole phone in view, short teal headlines that swap from above the phone to below it.",
+    seen: "Reading and tracking apps", why: "One colour of ink on paper is calm, and the up-down rhythm keeps a long row from blurring.",
+    style: { background: "#fefaf9", frame: "black", font: "manrope", weight: 800, align: "center", ink: "auto", color: "#12808a", shadow: false },
+    shots: [
+      { layout: "full", title: "Keep track of\neverything", subtitle: "" },
+      { layout: "bottom", title: "Discover insights\nabout your habits", subtitle: "" },
+      { layout: "full", title: "See how your\nhabits change", subtitle: "" },
+      { layout: "bottom", title: "Get picks based\non what you love", subtitle: "" },
+      { layout: "full", title: "Build a streak\nthat sticks", subtitle: "" },
+    ],
+  },
+  {
+    id: "like-daylio", app: "daylio", appName: "Daylio",
+    name: "A colour per step",
+    pattern: "Each shot on its own saturated flat colour, a white rounded headline naming one action, a white phone rising.",
+    seen: "Mood, habit and lifestyle apps", why: "Each colour is one step, so the row reads as a walk through the app.",
+    style: { background: "#00b98d", frame: "white", font: "rounded", weight: 800, align: "center", ink: "light", shadow: true },
+    shots: [
+      { layout: "top", background: "#00b98d", eyebrow: "App of the Day", title: "Your days,\nin colour", subtitle: "" },
+      { layout: "top", background: "#019be3", title: "Pick a Mood", subtitle: "" },
+      { layout: "top", background: "#ff6e71", title: "Add Your Day", subtitle: "" },
+      { layout: "top", background: "#2dcc70", title: "Look Back\nAny Time", subtitle: "" },
+      { layout: "top", background: "#ffa60c", title: "Your Whole Year", subtitle: "" },
+    ],
+  },
+  {
+    id: "like-tricount", app: "tricount", appName: "Tricount",
+    name: "One brand blue",
+    pattern: "The same brand blue behind every shot, a tilted phone to open, then white two-line headlines over a rising phone.",
+    seen: "Payments and money-sharing apps", why: "A single colour makes the whole row one block of brand in search results.",
+    style: { background: "#4a7cef", frame: "black", font: "manrope", weight: 700, align: "center", ink: "light", shadow: true },
+    shots: [
+      { layout: "tilt", title: "Split it,\nsorted", subtitle: "" },
+      { layout: "top", eyebrow: "Loved by millions", title: "The simplest way\nto share costs", subtitle: "" },
+      { layout: "top", title: "Add expenses\nin one tap", subtitle: "" },
+      { layout: "top", title: "Divide it\nyour way", subtitle: "" },
+      { layout: "top", title: "Square up\nin seconds", subtitle: "" },
+    ],
+  },
+  {
+    id: "like-pennies", app: "pennies", appName: "Pennies",
+    name: "Claim, then calm",
+    pattern: "A loud words-only opener with the claim and the rating, then quiet near-white shots with a small bold headline and a line under it.",
+    seen: "Budgeting and finance apps", why: "The opener sells; the calm shots after it let the interface speak.",
+    style: { background: "#f9fbfa,#e9f6ef", frame: "white", font: "system", weight: 700, align: "center", ink: "auto", shadow: true },
+    shots: [
+      { layout: "statement", background: "#0d2f52,#17806f,#2fbf96", eyebrow: "★★★★★ 500K downloads", title: "Budgeting,\nmade\nsimple", subtitle: "As seen in the places people trust." },
+      { layout: "full", title: "Every budget", subtitle: "On iPhone, iPad and Watch" },
+      { layout: "full", title: "Add in a tap", subtitle: "Add one in seconds" },
+      { layout: "full", title: "See what\u2019s left", subtitle: "Check your progress anytime" },
+      { layout: "full", title: "Follows your payday", subtitle: "Budgets that follow your pay" },
+    ],
+  },
+  {
+    id: "like-habitify", app: "habitify", appName: "Habitify",
+    name: "Two-tone headline",
+    pattern: "A pale blue-to-white ground, tight heavy headlines where one phrase turns brand blue, a line of detail, the phone rising.",
+    seen: "Habit and productivity apps", why: "The blue phrase is the promise; the black one finishes the sentence.",
+    style: { background: "#eaf4fe,#ffffff", frame: "black", font: "system", weight: 700, align: "center", ink: "dark", accent: "#2f6fe4", emphasis: "color", shadow: true },
+    shots: [
+      { layout: "top", eyebrow: "App of the Day", title: "*Habits that*\n*survive* a bad day", subtitle: "" },
+      { layout: "top", title: "*Small habits*\nthat last", subtitle: "Workout, diet, water. All in one place." },
+      { layout: "top", title: "Nudges that\n*actually land*", subtitle: "Smart nudges, widgets and quick check-ins." },
+      { layout: "top", title: "*Progress* you\ncan see", subtitle: "Spot patterns and trends shaping your days." },
+      { layout: "top", title: "With you\n*everywhere*", subtitle: "At work, at home and on the go." },
+    ],
+  },
+  {
+    id: "like-vocabulary", app: "vocabulary", appName: "Vocabulary",
+    name: "Two grounds, serif",
+    pattern: "A soft teal and a cream that swap from shot to shot, a light serif headline, a white phone rising.",
+    seen: "Learning and reading apps", why: "Two alternating grounds pace the row; the serif says words matter here.",
+    style: { background: "#efebe0", frame: "white", font: "serif", weight: 500, align: "center", ink: "dark", shadow: false },
+    shots: [
+      { layout: "top", background: "#93c1c1", title: "Grow your\nvocabulary", subtitle: "" },
+      { layout: "top", background: "#efebe0", title: "One minute\na day", subtitle: "" },
+      { layout: "top", background: "#efebe0", title: "Thousands\nof words", subtitle: "" },
+      { layout: "top", background: "#93c1c1", title: "Practise until\nit sticks", subtitle: "" },
+      { layout: "top", background: "#efebe0", title: "Pick the topics\nyou love", subtitle: "" },
+    ],
+  },
+  {
+    id: "like-how-we-feel", app: "how-we-feel", appName: "How We Feel",
+    name: "Black, serif, no frame",
+    pattern: "Near-black ground, a three-line white serif headline, the screen itself with no device around it.",
+    seen: "Journaling and wellbeing apps", why: "With no frame and no colour, the app's own screen is the only bright thing in the shot.",
+    style: { background: "#181818", frame: "none", font: "serif", weight: 500, align: "center", ink: "light", shadow: false },
+    shots: [
+      { layout: "top", title: "A quiet journal\nfor how you feel", subtitle: "" },
+      { layout: "top", title: "Check in and\nput a name\nto the feeling", subtitle: "" },
+      { layout: "top", title: "Watch patterns\nappear across\nyour weeks", subtitle: "" },
+      { layout: "top", title: "Find something\nthat helps,\nright now", subtitle: "" },
+    ],
+  },
+  {
+    id: "like-sunlitt", app: "sunlitt", appName: "Sunlitt",
+    name: "Name and note",
+    pattern: "Cream ground, a two-line headline where the feature's name is black and the note under it grey, the whole phone below.",
+    seen: "Utilities and pro tools", why: "The black line names the feature; the grey one explains it. A feature list you can scan.",
+    style: { background: "#f8f4e8", frame: "natural", font: "manrope", weight: 700, align: "center", ink: "dark", accent: "#8f8b7e", emphasis: "color", shadow: true },
+    shots: [
+      { layout: "full", eyebrow: "Apple Design Award", title: "*Plan with*\nLight and Shade", subtitle: "" },
+      { layout: "full", title: "Live View\n*in AR*", subtitle: "" },
+      { layout: "full", title: "Any Place\n*on the map*", subtitle: "" },
+      { layout: "full", title: "Golden Hour\n*Times & Alerts*", subtitle: "" },
+      { layout: "full", title: "Every Hour\n*Previewed*", subtitle: "" },
+    ],
+  },
+  {
+    id: "like-stoic", app: "stoic", appName: "Stoic",
+    name: "Monochrome",
+    pattern: "A light grey ground with no colour at all: a words-only opener, then a small bold headline, a fine line under it and a rising phone.",
+    seen: "Journaling and focus apps", why: "No colour is the brand. It stands out in a row of gradients.",
+    style: { background: "#f1f2f4,#e0e0e2", frame: "black", font: "system", weight: 700, align: "center", ink: "dark", shadow: false },
+    shots: [
+      { layout: "statement", eyebrow: "App of the Day · Editors' Choice", title: "A calmer mind,\none day\nat a time.", subtitle: "" },
+      { layout: "top", title: "Write & Reflect", subtitle: "Private and secure tools for a better mood" },
+      { layout: "top", title: "Daily Gratitude", subtitle: "New prompts daily" },
+      { layout: "top", title: "Track Mood & Habits", subtitle: "Get insights and grow every day" },
+      { layout: "top", title: "Slow Down", subtitle: "Reduce stress and anxiety" },
+    ],
+  },
+  {
+    id: "like-planta", app: "planta", appName: "Planta",
+    name: "Soft sage",
+    pattern: "A pale sage ground, a quiet medium-weight headline with a lighter line under it, the whole phone small in the middle.",
+    seen: "Plant care, home and lifestyle apps", why: "Small phones and lots of air read as premium and unhurried.",
+    style: { background: "#e7eddf", frame: "black", font: "system", weight: 500, align: "center", ink: "dark", color: "#3c5a43", shadow: true },
+    shots: [
+      { layout: "statement", eyebrow: "★★★★★", title: "Join millions\nof plant people", subtitle: "\u201cA review from someone who loves your app goes here.\u201d" },
+      { layout: "full", title: "Gentle reminders", subtitle: "made for each plant" },
+      { layout: "full", title: "Name any plant", subtitle: "from a single photo" },
+      { layout: "full", title: "Find the light", subtitle: "and the best spot for it" },
+      { layout: "full", title: "Community", subtitle: "Ask people who know" },
+    ],
+  },
+  {
+    id: "like-mela", app: "mela", appName: "Mela",
+    name: "Caption underneath",
+    pattern: "A flat warm red, the screen first with no device frame, and a small capitals caption at the foot like a photo credit.",
+    seen: "Recipe, notes and reading apps", why: "Screen first, words second: for apps whose interface is the selling point.",
+    style: { background: "#df6051", frame: "none", font: "system", weight: 800, align: "center", ink: "light", color: "#ffe2a8", shadow: true },
+    shots: [
+      { layout: "bottom", title: "EVERY RECIPE", subtitle: "Beautifully kept" },
+      { layout: "bottom", title: "ALL OF IT", subtitle: "Synced everywhere" },
+      { layout: "top", title: "FOCUS MODE", subtitle: "Only what you need" },
+      { layout: "bottom", title: "YOUR WEEK", subtitle: "Planned in one place" },
+      { layout: "top", title: "YOUR LIST", subtitle: "Ready when you shop" },
+    ],
+  },
+  {
+    id: "like-flighty", app: "flighty", appName: "Flighty",
+    name: "Dark, with a tag",
+    pattern: "Near-black fading to deep violet, a leading-aligned opener, then a small tag over a centred headline and a line of proof.",
+    seen: "Travel, tracking and pro tools", why: "The tag carries the proof, so the headline can stay two words.",
+    style: { background: "#1c1c1e,#2b2847", frame: "black", font: "system", weight: 600, align: "center", ink: "light", accent: "#b9a7ff", emphasis: "color", shadow: true },
+    shots: [
+      { layout: "statement", eyebrow: "Apple Design Award", title: "Know before\nyou go\n*Travel calmer.*", subtitle: "" },
+      { layout: "tilt", background: "#1c1c1e,#17181a", title: "\u201cYour best review.\u201d", subtitle: "Who said it" },
+      { layout: "top", background: "#49175e,#09022b", eyebrow: "Most asked for", title: "Live Delay Alerts", subtitle: "Tracking, alerts and what it means for you." },
+      { layout: "top", background: "#1e0614,#2b0416", eyebrow: "New", title: "Straight From the Source", subtitle: "The same data the professionals read." },
+      { layout: "top", background: "#0182bb,#015a7a", eyebrow: "Popular", title: "Share With Friends", subtitle: "They get every update automatically." },
+    ],
+  },
+  {
+    id: "like-pocket-casts", app: "pocket-casts", appName: "Pocket Casts",
+    name: "Black panorama",
+    pattern: "Black ground, one phone crossing the gap between the first two shots, then white bold headlines over a rising phone.",
+    seen: "Media, audio and video apps", why: "The crossing phone joins the first two shots into one wide picture in search.",
+    style: { background: "#010a11", frame: "black", font: "system", weight: 700, align: "center", ink: "light", shadow: true },
+    shots: [
+      { layout: "pan-right", eyebrow: "App of the Day", title: "Made for people\nwho love this", subtitle: "" },
+      { layout: "pan-left", title: "", subtitle: "" },
+      { layout: "top", title: "A place for\nevery kind", subtitle: "" },
+      { layout: "top", title: "More of it.\nLess filler", subtitle: "" },
+      { layout: "top", title: "Your next hours,\nalready sorted", subtitle: "" },
+    ],
+  },
+  {
+    id: "like-gentler-streak", app: "gentler-streak", appName: "Gentler Streak",
+    name: "A mood per shot",
+    pattern: "Every shot its own ground (warm orange, pale grey, deep violet, yellow), a bold two-line headline that turns white on the dark ones.",
+    seen: "Health and fitness apps", why: "The changing ground says each shot is a different part of the app.",
+    style: { background: "#e0dfe5,#f4f3f7", frame: "black", font: "rounded", weight: 700, align: "center", ink: "auto", shadow: true },
+    shots: [
+      { layout: "top", background: "#ff7537,#ffad97", title: "Know how\nyou\u2019re doing", subtitle: "" },
+      { layout: "top", background: "#e0dfe5,#f4f3f7", title: "All your\nvitals", subtitle: "" },
+      { layout: "top", background: "#301248,#1a0a2a", title: "Understand\nyour sleep", subtitle: "" },
+      { layout: "statement", background: "#e0dfe5,#f4f3f7", title: "Private\nby design", subtitle: "Processed on-device. No accounts. No servers." },
+      { layout: "top", background: "#f5c352,#f8d89f", title: "Steps, counted\nfor you", subtitle: "" },
+    ],
+  },
+];
+export const INSPIRED_APPS = [...new Set(INSPIRED.map((t) => t.app!))];
+export const ALL_TEMPLATES = [...INSPIRED, ...TEMPLATES];
+
 /** A template as a project of its own, on the sample screens: what the gallery draws. */
 export function templateProject(t: Template, base?: Project): Project {
   return applyTemplate(base ?? sampleProject(), t, true);
@@ -225,5 +439,5 @@ export function applyTemplate(p: Project, t: Template, preview = false): Project
 
 /** The template a project still matches (its style and its run of layouts), if any. */
 export function templateOf(p: Project): Template | undefined {
-  return TEMPLATES.find((t) => Object.entries(t.style).every(([k, v]) => p.style[k as keyof Style] === v) && t.shots.every((s, i) => p.shots[i]?.layout === s.layout && (p.shots[i]?.background ?? undefined) === s.background));
+  return ALL_TEMPLATES.find((t) => Object.entries(t.style).every(([k, v]) => p.style[k as keyof Style] === v) && t.shots.every((s, i) => p.shots[i]?.layout === s.layout && (p.shots[i]?.background ?? undefined) === s.background));
 }

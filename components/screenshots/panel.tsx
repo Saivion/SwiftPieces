@@ -8,7 +8,7 @@ import {
 } from "@/lib/screenshots/model";
 import { cn } from "@/lib/cn";
 import { Group, Icon, ProTag, Seg, SelectRow, TextArea, field, focus } from "./controls";
-import { TEMPLATES, templateOf } from "@/lib/screenshots/templates";
+import { ALL_TEMPLATES, templateOf } from "@/lib/screenshots/templates";
 import type { Studio } from "./use-studio";
 
 export type Tab = "shot" | "style" | "languages";
@@ -123,10 +123,10 @@ function StyleTab({ studio, pro, onTemplates }: { studio: Studio; pro: boolean; 
   const preset = PRESETS.find((p) => Object.entries(p.style).every(([k, v]) => style[k as keyof typeof style] === v));
   return (
     <>
-      <Group label="Template" aside={<span className="text-[12px] text-subtle">{template?.name ?? "Your own"}</span>}>
+      <Group label="Template" aside={<span className="text-[12px] text-subtle">{template ? (template.appName ? `Like ${template.appName}` : template.name) : "Your own"}</span>}>
         <button type="button" onClick={onTemplates} aria-pressed={studio.view === "templates"} className={cn("flex h-11 w-full items-center justify-between rounded-[15px] pr-3.5 pl-3.5 text-[13.5px] font-medium text-foreground", field, focus)}>
           {studio.view === "templates" ? "Back to the canvas" : "Browse templates"}
-          <span className="text-[12px] font-normal text-subtle">{TEMPLATES.length} App Store layouts</span>
+          <span className="text-[12px] font-normal text-subtle">{ALL_TEMPLATES.length} from the App Store</span>
         </button>
       </Group>
       <Group label="Looks" aside={<span className="text-[12px] text-subtle">{preset?.name ?? "Your own"}</span>}>

@@ -17,6 +17,7 @@ import { ExportSheet } from "./export-sheet";
 import { Panel, type Tab } from "./panel";
 import { StorePreview } from "./store-preview";
 import { Templates } from "./templates";
+import type { StoreRef } from "@/lib/screenshots/templates";
 import { useStudio, type View } from "./use-studio";
 
 /** The visitor's plan. In development, `?plan=pro` or `?plan=free` stands in for the Pro site's answer. */
@@ -31,7 +32,7 @@ function usePlan(): ProSession {
   return forced ?? real;
 }
 
-export default function ScreenshotStudio({ onReady }: { onReady?: () => void }) {
+export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => void; refs: Record<string, StoreRef> }) {
   const studio = useStudio();
   const session = usePlan();
   const pro = session === "pro";
@@ -123,7 +124,7 @@ export default function ScreenshotStudio({ onReady }: { onReady?: () => void }) 
         {studio.view === "canvas" ? (
           <Stage studio={studio} onSelect={openShot} />
         ) : studio.view === "templates" ? (
-          <Templates studio={studio} pro={pro} onUsed={(p) => { studio.setView("canvas"); openShot(p.shots[0].id); }} />
+          <Templates studio={studio} pro={pro} refs={refs} onUsed={(p) => { studio.setView("canvas"); openShot(p.shots[0].id); }} />
         ) : (
           <StorePreview studio={studio} />
         )}
