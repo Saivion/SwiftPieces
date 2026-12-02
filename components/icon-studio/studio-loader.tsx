@@ -1,0 +1,23 @@
+"use client";
+import dynamic from "next/dynamic";
+import { useCallback, useState, type ReactNode } from "react";
+
+/**
+ * The studio runs in the browser only (it draws with WebGL and reads this browser's saved icon), so
+ * it loads as its own chunk. Until it has drawn, the server-rendered shell (studio-shell.tsx) holds
+ * the same frame, so nothing jumps and crawlers read what the studio does.
+ */
+const IconStudio = dynamic(() => import("./studio"), { ssr: false });
+
+export function IconStudioLoader({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
+  return (
+    <>
+      {ready ? null : children}
+      <div hidden={!ready} className="h-full">
+        <IconStudio onReady={onReady} />
+      </div>
+    </>
+  );
+}

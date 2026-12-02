@@ -258,7 +258,7 @@ export function Compare() {
           <PlanCard tag="SwiftPieces Games" title="Complete games." body="Finished iOS games in SwiftUI and Metal, and the engine they run on." points={[`${proGames.list.length} games: ${proGamesPricingList}`, "Real levels, Game Center and a StoreKit shop", "Full Xcode projects you rename and ship", "Lifetime access, every new game included"]} cta="Get SwiftPieces Games" href={pro.gamesPricing} badge="Games" tone="games" />
           {/* The Create suite as Pro lib/product.ts sells it: Pro includes every tool; without Pro, the
               Creative Suite add-on is every tool, later ones too (comingTools). No price, as on the other cards. */}
-          <PlanCard tag="Creative Suite" title="Every creative tool." body="The tools around your app, from App Store screenshots to remixes, in the browser." points={["Screenshot Studio and the Playground today", "Shader Lab, App Icon Studio and Motion Lab as they land", "Screenshot Studio exports in every size and language", "Included with Pro, or an add-on of its own for life"]} cta="See the Creative Suite" href={pro.create} badge="Every Tool" tone="addon" />
+          <PlanCard tag="Creative Suite" title="Every creative tool." body="The tools around your app, from App Store screenshots to remixes, in the browser." points={["Screenshot Studio, App Icon Studio and the Playground today", "Shader Lab and Motion Lab as they land", "Screenshot Studio exports in every size and language", "Included with Pro, or an add-on of its own for life"]} cta="See the Creative Suite" href={pro.create} badge="Every Tool" tone="addon" />
         </Reveal>
       </Container>
     </section>

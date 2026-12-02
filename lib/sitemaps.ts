@@ -47,7 +47,7 @@ function componentImages(): Map<string, string[]> {
 export function sitemapGroups(): Record<string, SitemapEntry[]> {
   const images = componentImages();
   const groups: Record<string, SitemapEntry[]> = {
-    pages: ["/", "/create", "/create/screenshots", "/apps", "/styles", "/sponsors", "/about", "/license", "/patterns"].map((p) => entry(p)),
+    pages: ["/", "/create", "/create/screenshots", "/create/app-icons", "/apps", "/styles", "/sponsors", "/about", "/license", "/patterns"].map((p) => entry(p)),
     components: [
       entry("/components"),
       ...hubs.map((h) => entry(hubPath(h.slug))),

@@ -100,7 +100,7 @@ export async function proFetch(path: string, init: RequestInit = {}): Promise<Re
 export type ProSession = "checking" | "signed-out" | "free" | "pro";
 
 /** The creative tools (Create suite) the Pro site says this account has: every one with Pro or the Creative Suite. */
-export type ToolId = "studio" | "playground";
+export type ToolId = "studio" | "playground" | "iconstudio";
 type SessionBody = { signedIn?: boolean; pro?: boolean; tools?: Partial<Record<ToolId | "suite", boolean>> };
 
 let raw: Promise<SessionBody | null> | null = null;

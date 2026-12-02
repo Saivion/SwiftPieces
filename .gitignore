@@ -86,6 +86,7 @@ LIQUID_GLASS.md
 !lib/cache-timeout.test.ts
 !lib/screenshots/sizes.test.ts
 !lib/screenshots/direct.test.ts
+!lib/icon-studio/export.test.ts
 !scripts/aeo/track.test.ts
 
 # ─── Internal notes, briefs and scratch (not public docs) ────

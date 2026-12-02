@@ -14,6 +14,7 @@ const KINDS = {
   games: { icon: "game-controller", motion: "ai-lift" },
   ads: { icon: "megaphone-simple", motion: "ai-tilt" },
   appicon: { icon: "image-square", motion: "ai-pop" },
+  iconstudio: { icon: "pen-nib", motion: "ai-tilt" },
   agent: { icon: "sparkle", motion: "ai-twinkle" },
   free: { icon: "gift", motion: "ai-lift" },
   collections: { icon: "folders", motion: "ai-lift" },
