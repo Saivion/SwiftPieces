@@ -165,8 +165,8 @@ export type Style = {
   label?: "pill" | "outline";
 };
 /** The Pro badge's colours (app/globals.css .pro-badge): light pink, hot pink, red-orange, red, wine. The studio's accents come from these. */
-export const BRAND = { pink: "#ffc1d6", hot: "#ff005c", orange: "#ff4a3a", red: "#f2361c", wine: "#4a0a08" } as const;
-export const DEFAULT_ACCENT = BRAND.hot;
+export const BRAND = { /** The logo's red: the studio's main accent. */ logo: "#ff0000", pink: "#ffc1d6", hot: "#ff005c", orange: "#ff4a3a", red: "#f2361c", wine: "#4a0a08" } as const;
+export const DEFAULT_ACCENT = BRAND.logo;
 /** A background written out rather than picked: "#rrggbb", or two or three of them for a top-to-bottom gradient ("#a,#b"). */
 export const isHexBackground = (id: string | undefined): id is string => !!id && id.startsWith("#");
 
@@ -207,7 +207,7 @@ export const MAX_SHOTS = 10;
 let n = 0;
 export const newId = () => `${Date.now().toString(36)}${(n++).toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-export const DEFAULT_STYLE: Style = { background: "paper", custom: "#ff005c", frame: "black", font: "manrope", weight: 700, align: "center", ink: "auto", shadow: true };
+export const DEFAULT_STYLE: Style = { background: "paper", custom: "#ff0000", frame: "black", font: "manrope", weight: 700, align: "center", ink: "auto", shadow: true };
 
 /** The set a first visit opens on: three sample screens from the Playground's free remixes. */
 export function sampleProject(): Project {

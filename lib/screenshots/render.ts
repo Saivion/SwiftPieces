@@ -943,7 +943,7 @@ function spacing(ctx: Ctx, px: number) {
 /** Faces a row of press names cycles through, so a list reads as different mastheads. */
 const PRESS_FACES = ['700 1em ui-serif, Georgia, "Times New Roman", serif', '800 0.9em "Manrope", sans-serif', '700 0.92em ui-monospace, Menlo, Consolas, monospace', 'italic 600 1em ui-serif, Georgia, serif', '800 0.86em -apple-system, "Helvetica Neue", Arial, sans-serif'];
 /** Colours for the faces row: initials on soft, distinct grounds. */
-const FACES = [["#ffc1d6", "#4a0a08"], ["#ff005c", "#ffffff"], ["#ffd9cf", "#f2361c"], ["#ff4a3a", "#ffffff"], ["#4a0a08", "#ffc1d6"]] as const;
+const FACES = [["#ffc1d6", "#4a0a08"], ["#ff0000", "#ffffff"], ["#ffd9cf", "#f2361c"], ["#ff4a3a", "#ffffff"], ["#4a0a08", "#ffc1d6"]] as const;
 
 function drawOverlay(ctx: Ctx, o: Overlay, w: number, h: number, family: string, style: Style, bgDark: boolean, input: RenderInput) {
   const u = (h / 1000) * o.scale;
@@ -1137,7 +1137,7 @@ function drawOverlay(ctx: Ctx, o: Overlay, w: number, h: number, family: string,
       }
       const g = ctx.createLinearGradient(-R, -R, R, R);
       g.addColorStop(0, own ? shade(metal, 0.35) : "#ffc1d6");
-      g.addColorStop(0.45, own ? metal : "#ff005c");
+      g.addColorStop(0.45, own ? metal : "#ff0000");
       g.addColorStop(1, dark);
       ctx.fillStyle = g;
       ctx.beginPath();
@@ -1359,7 +1359,7 @@ function drawOverlay(ctx: Ctx, o: Overlay, w: number, h: number, family: string,
     // A row of stars (or hearts) with the line under it.
     const hearts = look === "hearts";
     const r = 11 * u;
-    ctx.fillStyle = own ?? (hearts ? "#ff005c" : onDark ? "#ffc1d6" : "#ff4a3a");
+    ctx.fillStyle = own ?? (hearts ? "#ff0000" : onDark ? "#ffc1d6" : "#ff4a3a");
     for (let i = 0; i < 5; i++) (hearts ? heart : star)(ctx, (i - 2) * r * 2.35, 0, r);
     box = { x: -r * 5.9, y: -r * 1.2, w: r * 11.8, h: r * (o.text ? 4.6 : 2.4) };
     if (o.text) {
@@ -1609,7 +1609,7 @@ function drawOverlay(ctx: Ctx, o: Overlay, w: number, h: number, family: string,
       fg = onDark ? "#ffffff" : "#141414";
     } else if (look === "spark") {
       const g = ctx.createLinearGradient(-pw / 2, 0, pw / 2, 0);
-      g.addColorStop(0, own ?? "#ff005c");
+      g.addColorStop(0, own ?? "#ff0000");
       g.addColorStop(1, own ? shade(own, 0.25) : "#ff4a3a");
       ctx.save();
       ctx.shadowColor = "rgba(0,0,0,0.22)";
