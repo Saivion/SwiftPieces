@@ -150,7 +150,7 @@ export function SaveButton({ studio, session }: { studio: Studio; session: ProSe
             <>
               <span className="block text-[13.5px] font-medium text-foreground">{pop.kind === "saved" ? "Saved to your account" : `Opened “${pop.text}”`}</span>
               <span className="mt-0.5 block text-[12.5px] leading-[18px] text-muted">
-                {pop.kind === "saved" ? `All ${project.shots.length} shots, their words and where you placed everything. Open it again from any device.` : "From your account's Saved. Save keeps your changes there; Undo brings back what was here before."}
+                {pop.kind === "saved" ? savedLine(project.shots.length) : "From your account's Saved. Save keeps your changes there; Undo brings back what was here before."}
               </span>
               <span className="mt-2.5 flex items-center justify-between text-[12.5px]">
                 {pop.kind === "saved" ? (
@@ -176,4 +176,12 @@ export function SaveButton({ studio, session }: { studio: Studio; session: ProSe
       ) : null}
     </span>
   );
+}
+
+const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+
+/** The saved note: "All eight shots, right where you left them. Open them on any device." */
+function savedLine(n: number): string {
+  if (n === 1) return "Your shot, right where you left it. Open it on any device.";
+  return `All ${WORDS[n] ?? n} shots, right where you left them. Open them on any device.`;
 }
