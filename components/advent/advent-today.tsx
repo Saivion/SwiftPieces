@@ -22,17 +22,17 @@ function hrefFor(door: Door, site: "free" | "pro") {
 }
 
 /** An open door's tile, coloured like the app's grid: the ramp's four colours in turn, door 25 on the ember. */
-const TILE = [
+export const TILE = [
   "bg-[#ffc1d6] text-[#4a0a08]",
   "bg-[#ff8a5c] text-[#2a0605]",
   "bg-[#f2361c] text-[#fff]",
   "bg-[#4a0a08] text-[#ffc1d6]",
 ];
 const RING = ["#ffc1d6", "#ff8a5c", "#f2361c", "#4a0a08"];
-const EMBER = "radial-gradient(circle at 50% 55%, #4a0a08 0 18%, #f2361c 46%, #ff8a5c 74%, #ffc1d6 100%)";
+export const EMBER = "radial-gradient(circle at 50% 55%, #4a0a08 0 18%, #f2361c 46%, #ff8a5c 74%, #ffc1d6 100%)";
 
 /** A door's hand-drawn logo (lib/advent-icons.ts), as on the Duo. */
-function DoorIcon({ day }: { day: number }) {
+export function DoorIcon({ day }: { day: number }) {
   return (
     <svg viewBox="0 0 100 100" aria-hidden className="absolute inset-[13%] size-[74%] overflow-visible" fill="none" stroke="currentColor" strokeWidth={4.6} strokeLinecap="round" strokeLinejoin="round">
       {strokes(day).map((p, i) => (
@@ -46,9 +46,9 @@ const at = (day: number) => unlockAt(`2026-12-${String(day).padStart(2, "0")}`)!
 const two = (n: number) => String(n).padStart(2, "0");
 
 /** The cover gift with a door's number on its tag (advent/duo/advent-gift.css in Pro). */
-function Gift({ day }: { day: number }) {
+export function Gift({ day, className = "w-[200px] sm:w-[240px] lg:w-[260px]" }: { day: number; className?: string }) {
   return (
-    <div className="relative w-[200px] sm:w-[240px] lg:w-[260px]">
+    <div className={cn("relative", className)}>
       <img src="/advent/gift.webp" alt="" width={305} height={300} className="block w-full" />
       <span
         aria-hidden

@@ -1043,8 +1043,8 @@ html.light .aura { --aura-o: 0.34; }
   .hero-tile-in { animation: none; }
 }
 
-/* The Blocks announcement (components/announce/blocks-announcement.tsx): the backdrop fades in, the card
-   rises and settles, and the three block stills deal out into their fan (--x, --y, --r per tile), the
+/* The announcement card (components/announce/advent-announcement.tsx): the backdrop fades in, the card
+   rises and settles, and the stage's tiles deal out into their fan (--x, --y, --r per tile), the
    middle one first. Leaving plays it back quickly. Reduce Motion shows it at rest. */
 .announce-backdrop { animation: announce-fade 0.3s ease-out both; }
 .announce-card { animation: announce-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
