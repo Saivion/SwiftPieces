@@ -9,6 +9,8 @@ export type RenderInput = {
   w: number;
   h: number;
   device: DeviceClass;
+  /** The device drawn, when it isn't the canvas's own: an iPhone on an iPad shot that has no iPad screenshot yet. */
+  frameDevice?: DeviceClass;
   layout: LayoutId;
   style: Style;
   /** The shot's own background id, if it has one. */
@@ -604,10 +606,45 @@ function deviceHeight(device: DeviceClass, frame: FrameId, width: number): numbe
   return sw * g.aspect + 2 * framePad(device, frame) * sw;
 }
 
+/** A device's outer height against its outer width (portrait). */
+const deviceRatio = (device: DeviceClass, frame: FrameId) => deviceHeight(device, frame, 1000) / 1000;
+
+const sizeOf = (d: Drawable) => ({ w: "naturalWidth" in d ? d.naturalWidth : d.width, h: "naturalHeight" in d ? d.naturalHeight : d.height });
+
+/** A landscape screenshot turned a quarter clockwise, to stand in a portrait device that is then laid on its side. */
+const TURNED = new WeakMap<object, HTMLCanvasElement>();
+function turnedImage(d: Drawable): Drawable {
+  const hit = TURNED.get(d);
+  if (hit) return hit;
+  const { w, h } = sizeOf(d);
+  const c = document.createElement("canvas");
+  c.width = h;
+  c.height = w;
+  const x = c.getContext("2d");
+  if (!x) return d;
+  x.translate(h, 0);
+  x.rotate(Math.PI / 2);
+  x.drawImage(d as CanvasImageSource, 0, 0, w, h);
+  TURNED.set(d, c);
+  return c;
+}
+
+/**
+ * A layout's unit for a shot: a thousandth of its height. A landscape shot's is scaled up toward a
+ * portrait shot's own, so words and pieces read the same size on the store either way round.
+ */
+export function unitOf(w: number, h: number, device: DeviceClass) {
+  if (w <= h) return h / 1000;
+  return (h / 1000) * Math.min(GEOMETRY[device].aspect, 2);
+}
+
 /* ---------- the shot ---------- */
 
 export function renderShot(ctx: Ctx, input: RenderInput) {
-  const { w, h, device, layout, style, copy, image } = input;
+  const { w, h, device, style, copy, image } = input;
+  const land = w > h;
+  // "Words beside" is a landscape layout; a portrait shot lays it out as "Headline on top".
+  const layout = !land && input.layout === "side" ? "top" : input.layout;
   const frame = input.frame ?? style.frame;
   const free = layout === "free";
   const tp = free ? { ...DEFAULT_TEXT, ...input.text } : null;
@@ -621,20 +658,22 @@ export function renderShot(ctx: Ctx, input: RenderInput) {
   ctx.direction = rtl ? "rtl" : "ltr";
 
   const ipad = device === "ipad";
-  // One unit: a thousandth of the height, so a layout holds across every size of a class.
-  const u = h / 1000;
+  // One unit: a thousandth of the height, so a layout holds across every size of a class (a landscape
+  // shot's is larger, so its words stand as tall on the store as a portrait shot's).
+  const u = unitOf(w, h, device);
+  const side = land && layout === "side";
   const margin = w * (ipad ? 0.07 : 0.075);
-  const textW = tp ? tp.w * w : w - 2 * margin;
+  const textW = tp ? tp.w * w : side ? w * 0.38 : w - 2 * margin;
   const statement = layout === "statement";
   const titleSize = (tp ? tp.size : statement ? 62 : ipad ? 44 : 41) * u;
   const subSize = (tp ? tp.sub : statement ? 21 : ipad ? 17.5 : 16) * u;
   const tracking = style.tracking ?? (style.font === "mono" ? -0.04 : -0.028);
   const align: CanvasTextAlign = tp ? tp.align : style.align === "left" && !statement ? (rtl ? "right" : "left") : "center";
-  const tx = tp ? tp.x * w : align === "center" ? w / 2 : align === "left" ? margin : w - margin;
+  const tx = tp ? tp.x * w : side ? (align === "center" ? margin + textW / 2 : align === "left" ? margin : margin + textW) : align === "center" ? w / 2 : align === "left" ? margin : w - margin;
   const subWeight = style.subWeight ?? 500;
 
   const headline = style.case === "upper" ? copy.title.trim().toLocaleUpperCase(input.locale) : copy.title.trim();
-  const title = headline ? fit(ctx, headline, family, style.weight, titleSize, textW, statement || free ? 6 : 3, style.leading ?? 1.06) : null;
+  const title = headline ? fit(ctx, headline, family, style.weight, titleSize, textW, statement || free ? 6 : side ? 4 : 3, style.leading ?? 1.06) : null;
   const sub = copy.subtitle.trim() ? fit(ctx, copy.subtitle.trim(), family, subWeight, subSize, textW * (free ? 1 : statement ? 0.86 : 0.94), free ? 6 : 3, 1.32) : null;
   const gap = (tp ? Math.max(8, tp.sub * 0.62) : 14) * u;
   const label = copy.eyebrow?.trim() ?? "";
@@ -681,68 +720,100 @@ export function renderShot(ctx: Ctx, input: RenderInput) {
 
   const place = input.place ?? NO_PLACE;
   const look: DeviceLook = { shadow: style.shadow ? style.shadowKind ?? "soft" : false, onDark: bg.dark, accent: style.accent ?? DEFAULT_ACCENT };
-  /** The device, with everything that belongs to it: the glow behind, a second device, the pop-out. */
-  const dev = (x: number, y: number, width: number, img: Drawable | null = image) => {
-    const height = deviceHeight(device, frame, width);
-    const cx = x + width / 2 + place.x * w;
+  /** The device's box on the shot for a box width: a portrait device, or one on its side in landscape. */
+  const boxH = (width: number) => (land ? width / deviceRatio(device, frame) : deviceHeight(device, frame, width));
+  /**
+   * The device, with everything that belongs to it: the glow behind, a second device, the pop-out.
+   * It fills a box `w0` wide at (x0, y): in landscape a device on its side when the screenshot is
+   * landscape, otherwise standing up in the box; on iPad without an iPad screenshot, an iPhone as
+   * tall as the box, rather than a phone screen squeezed into a tablet.
+   */
+  const dev = (x0: number, y: number, w0: number, img: Drawable | null = image, tall = false) => {
+    const drawn = input.frameDevice ?? device;
+    const turned = land && !!img && sizeOf(img).w > sizeOf(img).h;
+    // A portrait screenshot on a landscape shot stands up; where the layout centres it, it may stand
+    // taller than the box, as tall as the shot allows.
+    const height = land && !turned && tall ? h * 0.84 : boxH(w0);
+    if (height !== boxH(w0)) y -= (height - boxH(w0)) / 2;
+    const r = deviceRatio(drawn, frame);
+    // The drawn device's portrait width, fitted inside the box.
+    const pw = turned ? Math.min(height, w0 / r) : Math.min(height, w0 * r) / r;
+    const shown = turned && img ? turnedImage(img) : img;
+    const cx = x0 + w0 / 2 + place.x * w;
     const cy = y + height / 2 + place.y * h;
     const parent = input.hits ? ctx.getTransform() : undefined;
+    const one = (k: number, pic: Drawable | null) => {
+      if (turned) ctx.rotate(-Math.PI / 2);
+      const ww = pw * k;
+      const hh = deviceHeight(drawn, frame, ww);
+      return { ...drawDevice(ctx, drawn, frame, pic, -ww / 2, -hh / 2, ww, look), x: -ww / 2, y: -hh / 2, w: ww, h: hh };
+    };
     ctx.save();
     ctx.translate(cx, cy);
     if (style.glow && style.glow !== "none") {
-      const r = width * 0.95 * place.scale;
-      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+      const rr = Math.max(w0, height) * 0.95 * place.scale;
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rr);
       const a = style.glow === "strong" ? 0.55 : style.glow === "tint" ? 0.6 : 0.3;
       const tint = style.glow === "tint" ? hex(style.accent) ?? DEFAULT_ACCENT : "#ffffff";
       g.addColorStop(0, `${tint}${Math.round(a * 255).toString(16).padStart(2, "0")}`);
       g.addColorStop(1, `${tint}00`);
       ctx.fillStyle = g;
-      ctx.fillRect(-r, -r, 2 * r, 2 * r);
+      ctx.fillRect(-rr, -rr, 2 * rr, 2 * rr);
     }
     ctx.rotate((place.rotate * Math.PI) / 180);
     ctx.scale(place.scale, place.scale);
     if (input.back) {
       // The second device: smaller, behind, leaning away, a little dimmed so the first reads as nearer.
-      const side = input.back === "left" ? -1 : 1;
+      const sd = input.back === "left" ? -1 : 1;
       ctx.save();
-      ctx.translate(side * width * 0.4, height * 0.035);
-      ctx.rotate((side * 7 * Math.PI) / 180);
-      const bw = width * 0.84;
-      const bh = deviceHeight(device, frame, bw);
-      drawDevice(ctx, device, frame, input.backImage ?? null, -bw / 2, -bh / 2, bw, look);
+      ctx.translate(sd * w0 * 0.4, height * 0.035);
+      ctx.rotate((sd * 7 * Math.PI) / 180);
+      const back = input.backImage ?? null;
+      const bd = one(0.84, turned && back && sizeOf(back).w > sizeOf(back).h ? turnedImage(back) : turned ? null : back);
       ctx.fillStyle = bg.dark ? "rgba(0,0,0,0.3)" : "rgba(0,0,0,0.14)";
-      roundRect(ctx, -bw / 2, -bh / 2, bw, bh, GEOMETRY[device].radius * bw);
+      roundRect(ctx, bd.x, bd.y, bd.w, bd.h, GEOMETRY[drawn].radius * bd.w);
       ctx.fill();
       ctx.restore();
     }
-    const d = drawDevice(ctx, device, frame, img, -width / 2, -height / 2, width, look);
-    note(ctx, input.hits, "device", -width / 2, -height / 2, width, height, parent);
+    const bw = turned ? deviceHeight(drawn, frame, pw) : pw;
+    const bh = turned ? pw : deviceHeight(drawn, frame, pw);
+    note(ctx, input.hits, "device", -bw / 2, -bh / 2, bw, bh, parent);
+    const d = one(1, shown);
     // The screen inside it: where a template's real screens are cut to fit.
     note(ctx, input.hits, "screen", d.sx, d.sy, d.sw, d.sh, parent);
-    if (img) (input.pops ?? []).forEach((pop, i) => {
-      const r = drawPop(ctx, img, pop, d, bg.dark);
-      if (r) note(ctx, input.hits, `pop:${i}`, r.x, r.y, r.w, r.h, undefined, { screen: { w: d.sw, h: d.sh } });
+    if (shown) (input.pops ?? []).forEach((pop, i) => {
+      const rc = drawPop(ctx, shown, pop, d, bg.dark);
+      if (rc) note(ctx, input.hits, `pop:${i}`, rc.x, rc.y, rc.w, rc.h, undefined, { screen: { w: d.sw, h: d.sh } });
     });
     ctx.restore();
   };
 
+  // How wide the device's box is in the layouts that run it off an edge: narrower on its side, so
+  // a landscape shot keeps room for the words.
+  const wide = (portrait: number) => w * (land ? 0.6 : portrait);
   if (free) {
     // Placed by hand: the device on the shot's centre at four fifths of its width (its place moves it from there), the words where they are put.
     drawText(tp!.y * h);
     if (!input.bare) {
-      const dw = w * 0.8;
-      dev((w - dw) / 2, (h - deviceHeight(device, frame, dw)) / 2, dw);
+      const dw = w * (land ? 0.56 : 0.8);
+      dev((w - dw) / 2, (h - boxH(dw)) / 2, dw, image, true);
     }
   } else if (statement) {
     drawText((h - textH) / 2);
+  } else if (side) {
+    // Words beside: the words in a column on the left, the device in the rest, both centred down the shot.
+    drawText((h - textH) / 2);
+    const dw = Math.min(w * 0.56, h * 0.84 * deviceRatio(device, frame));
+    const left = margin + textW + w * 0.03;
+    dev(left + (w - margin * 0.7 - left - dw) / 2, (h - boxH(dw)) / 2, dw, image, true);
   } else if (layout === "top") {
     const top = (ipad ? 62 : 70) * u;
     drawText(top);
-    const dw = w * (ipad ? 0.8 : 0.81);
+    const dw = wide(ipad ? 0.8 : 0.81);
     dev((w - dw) / 2, Math.max(top + textH + 44 * u, h * 0.2), dw);
   } else if (layout === "bottom") {
-    const dw = w * (ipad ? 0.8 : 0.81);
-    const dh = deviceHeight(device, frame, dw);
+    const dw = wide(ipad ? 0.8 : 0.81);
+    const dh = boxH(dw);
     const bottom = h - (ipad ? 60 : 68) * u - textH - 46 * u;
     dev((w - dw) / 2, Math.min(bottom - dh, h * 0.8 - dh), dw);
     drawText(h - (ipad ? 60 : 68) * u - textH);
@@ -750,24 +821,25 @@ export function renderShot(ctx: Ctx, input: RenderInput) {
     const top = (ipad ? 56 : 62) * u;
     drawText(top);
     const room = h - (top + textH + 40 * u) - 48 * u;
-    const dwByH = room / (deviceHeight(device, frame, 1000) / 1000);
+    const dwByH = room / (boxH(1000) / 1000);
     const dw = Math.min(w * 0.84, dwByH);
     dev((w - dw) / 2, top + textH + 40 * u, dw);
   } else if (layout === "tilt") {
     const top = (ipad ? 62 : 70) * u;
     drawText(top);
-    const dw = w * (ipad ? 0.78 : 0.8);
+    const dw = wide(ipad ? 0.78 : 0.8);
+    const lift = land ? boxH(dw) : dw;
     const y = Math.max(top + textH + 70 * u, h * 0.24);
     ctx.save();
-    ctx.translate(w / 2, y + dw);
+    ctx.translate(w / 2, y + lift);
     ctx.rotate((-8 * Math.PI) / 180);
-    dev(-dw / 2 + w * 0.04, -dw, dw);
+    dev(-dw / 2 + w * 0.04, -lift, dw);
     ctx.restore();
   } else {
     // A panorama: one device shared by two neighbours, centred on the edge between them.
     const top = (ipad ? 62 : 70) * u;
     drawText(top);
-    const dw = w * (ipad ? 0.8 : 0.84);
+    const dw = wide(ipad ? 0.8 : 0.84);
     const y = Math.max(top + textH + 48 * u, h * 0.25);
     dev(layout === "pan-right" ? w - dw / 2 : -dw / 2, y, dw);
   }
@@ -788,6 +860,7 @@ export function shotInput(p: Project, i: number, device: DeviceClass, locale: st
     image: image(from, device), seed: p.shots[from].id, place: shot.place, pops: shot.pops, overlays: shot.overlays,
     text: shot.text, bare: shot.bare, color: shot.color, frame: shot.frame, picture,
     back: shot.back, backImage: shot.back && neighbour >= 0 ? image(neighbour, device) : null,
+    frameDevice: device === "ipad" && !p.shots[from].image.ipad && p.shots[from].image.iphone ? "iphone" : undefined,
   };
 }
 
@@ -943,7 +1016,7 @@ const PRESS_FACES = ['700 1em ui-serif, Georgia, "Times New Roman", serif', '800
 const FACES = [["#ffc1d6", "#4a0a08"], ["#ff0000", "#ffffff"], ["#ffd9cf", "#f2361c"], ["#ff4a3a", "#ffffff"], ["#4a0a08", "#ffc1d6"]] as const;
 
 function drawOverlay(ctx: Ctx, o: Overlay, w: number, h: number, family: string, style: Style, bgDark: boolean, input: RenderInput) {
-  const u = (h / 1000) * o.scale;
+  const u = unitOf(w, h, input.device ?? "iphone") * o.scale;
   const cx = o.x * w;
   const cy = o.y * h;
   const own = hex(o.color) ?? hex(style.color);
@@ -2094,9 +2167,9 @@ export function drawBadgePreview(canvas: HTMLCanvasElement, o: Overlay, opts: { 
   const hit = hits[0];
   if (!hit) return;
   // `note` recorded the box in canvas pixels of the probe pass (the identity transform).
-  // Wide pieces (cards, strips) may run off the tile's sides rather than shrink past reading.
+  // Wide pieces (cards, strips) may grow a little past the usual margin, but never off the tile.
   let k = Math.min((W * 0.86) / hit.w, (H * 0.78) / hit.h, 2.2);
-  if (hit.h * k < H * 0.42) k = Math.min((H * 0.5) / hit.h, (W * 1.3) / hit.w, 2.2);
+  if (hit.h * k < H * 0.42) k = Math.min((H * 0.5) / hit.h, (W * 0.94) / hit.w, 2.2);
   ctx.clearRect(0, 0, W, H);
   ctx.save();
   ctx.translate(W / 2 - (hit.cx - sw / 2) * k, H / 2 - (hit.cy - sh / 2) * k);

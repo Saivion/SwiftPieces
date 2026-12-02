@@ -54,12 +54,12 @@ function Painted({ draw, deps, className }: { draw: (c: HTMLCanvasElement) => vo
   return <canvas ref={ref} aria-hidden className={cn("block size-full", className)} />;
 }
 
-/** Filter chips over a library: "All" and each heading. They wrap rather than scroll. */
+/** Filter chips over a library: "All" and each heading, in one row that scrolls sideways (never ragged rows). */
 function Chips({ value, groups, onChange, label }: { value: string; groups: readonly string[]; onChange: (g: string) => void; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="mb-3 flex flex-wrap gap-1.5">
+    <div role="radiogroup" aria-label={label} className="-mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4 [mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%-16px),transparent)] [scrollbar-width:none]">
       {["All", ...groups].map((g) => (
-        <button key={g} type="button" role="radio" aria-checked={value === g} onClick={() => onChange(g)} className={cn("h-7 rounded-[11px] px-2.5 text-[12px] transition-colors", focus, value === g ? "bg-surface-2 font-medium text-foreground ring-1 ring-[var(--line-strong)]" : "bg-surface text-muted hover:text-foreground")}>
+        <button key={g} type="button" role="radio" aria-checked={value === g} onClick={() => onChange(g)} className={cn("h-7 flex-none rounded-[11px] px-2.5 text-[12px] transition-colors", focus, value === g ? "bg-surface-2 font-medium text-foreground ring-1 ring-[var(--line-strong)]" : "bg-surface text-muted hover:text-foreground")}>
           {g}
         </button>
       ))}
@@ -329,7 +329,7 @@ export function TextTab({ studio, pro }: { studio: Studio; pro: boolean }) {
           <SelectRow label="Spacing" value={style.tracking === undefined ? "own" : String(style.tracking)} options={[["own", "The face's own"], ["-0.045", "Tight"], ["-0.02", "Snug"], ["0", "Even"], ["0.03", "Open"]]} onChange={(v) => studio.setStyle({ tracking: v === "own" ? undefined : Number(v) })} />
           <SelectRow label="Words" value={style.ink} options={[["auto", "Follow the background"], ["dark", "Dark"], ["light", "Light"]]} onChange={(v) => studio.setStyle({ ink: v as "auto" | "light" | "dark" })} />
         </div>
-        <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">Put a word between *stars* in a headline to highlight it. Every face here is free to use (SIL Open Font License).</p>
+        <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">Every face is free to use (SIL Open Font License).</p>
       </Group>
     </>
   );
@@ -431,7 +431,6 @@ export function BackgroundTab({ studio, pro }: { studio: Studio; pro: boolean })
         ) : (
           <Grounds value={shot.background} allowInherit pro={pro} custom={style.custom} onCustom={(hex) => studio.setStyle({ custom: hex }, "custom")} onPick={(id) => studio.setShot(shot.id, { background: id })} />
         )}
-        <p className="mt-3 px-1 text-[12px] leading-[18px] text-subtle">Solids and gradients are free. Meshes, grain and patterns come with Pro or the Studio add-on.</p>
       </Group>
       <Group label="Set">
         <button type="button" onClick={() => window.confirm("Start over with the sample set? Your screenshots and words in this browser are replaced.") && studio.reset()} className={cn("flex h-9 w-full items-center justify-between rounded-[15px] px-3.5 text-[13px] text-muted hover:text-foreground", field, focus)}>

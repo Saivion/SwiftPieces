@@ -4,7 +4,8 @@
 // stop at the canvas; this is where the set is actually judged. The store follows the site's theme,
 // as the App Store follows the phone's.
 import type { ReactNode } from "react";
-import { canvasSize, copyOf, localeName } from "@/lib/screenshots/model";
+import { canvasSize, copyOf, localeName, orientationOf } from "@/lib/screenshots/model";
+import { unitOf } from "@/lib/screenshots/render";
 import { cn } from "@/lib/cn";
 import { ShotCanvas } from "./canvas";
 import type { Studio } from "./use-studio";
@@ -17,31 +18,32 @@ const sheet = "rounded-[26px] bg-[#fff] ring-1 ring-black/[0.06] dark:bg-[#0b0b0
 
 export function StorePreview({ studio }: { studio: Studio }) {
   const { project, device, locale, imageFor, pictureFor } = studio;
-  const size = canvasSize(device);
+  const size = canvasSize(device, orientationOf(project));
   const ipad = device === "ipad";
   const name = project.name.trim() || "Your app";
-  // In search, three portrait screenshots share the card's width.
+  // In search, three portrait screenshots share the card's width (two on iPad); a landscape one fills it alone.
+  const land = size.w > size.h;
   const cardW = 342;
-  const thumbW = ipad ? Math.floor((cardW - 8) / 2) : Math.floor((cardW - 2 * 8) / 3);
-  const first = project.shots.slice(0, ipad ? 2 : 3);
+  const thumbW = land ? cardW : ipad ? Math.floor((cardW - 8) / 2) : Math.floor((cardW - 2 * 8) / 3);
+  const first = project.shots.slice(0, land ? 1 : ipad ? 2 : 3);
   const longest = Math.max(...first.map((s) => Math.max(...copyOf(project, s.id, locale).title.split("\n").map((l) => l.length))));
   // The headline's size in points at this width (the renderer's 41 units of 1000, before any shrink).
-  const pt = Math.round(((thumbW * size.h) / size.w) * (ipad ? 0.044 : 0.041) * 10) / 10;
+  const pt = Math.round(((thumbW * size.h) / size.w) * (ipad ? 0.044 : 0.041) * (land ? unitOf(size.w, size.h, device) / (size.h / 1000) : 1) * 10) / 10;
   const n = project.shots.length;
   const checks = [
     { ok: pt >= 5.5, text: pt >= 5.5 ? `Headlines read at ${pt}pt in search` : `Headlines are only ${pt}pt in search: fewer, bigger words` },
     { ok: longest <= 16, text: longest <= 16 ? `Longest line, ${longest} characters` : `Longest line is ${longest} characters, aim for 16` },
-    { ok: n >= 3, text: n >= 3 ? `${n} screenshots, the first ${first.length} carry the pitch` : "Add at least three screenshots to fill the row" },
+    { ok: n >= 3, text: n >= 3 ? land ? `${n} screenshots, the first carries the pitch` : `${n} screenshots, the first ${first.length} carry the pitch` : "Add at least three screenshots to fill the row" },
   ];
 
   return (
-    <div className="size-full overflow-y-auto px-4 pt-[92px] pb-4 [scrollbar-width:thin]">
+    <div className="size-full overflow-y-auto px-4 pt-[144px] pb-4 md:pt-[92px] [scrollbar-width:thin]">
       {/* Edge to edge with the header bars above, so the page lines up with them. */}
       <div>
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 px-2 pt-2">
           <div>
             <h2 className="text-[20px] font-semibold tracking-[-0.025em]">App Store</h2>
-            <p className="mt-1 text-[13.5px] text-muted">Search shows the first {first.length}. Your page shows all {n}{project.locales.length > 1 ? `, in ${localeName(locale)}` : ""}.</p>
+            <p className="mt-1 text-[13.5px] text-muted">Search shows the first {first.length === 1 ? "one" : first.length}. Your page shows all {n}{project.locales.length > 1 ? `, in ${localeName(locale)}` : ""}.</p>
           </div>
           <ul className="flex flex-wrap gap-2" aria-label="Checks">
             {checks.map((c) => (
@@ -117,7 +119,7 @@ export function StorePreview({ studio }: { studio: Studio }) {
                 <div className="flex w-max gap-2.5 pr-5">
                   {project.shots.map((s, i) => (
                     <span key={s.id} className="overflow-hidden rounded-[16px] ring-1 ring-black/[0.06] dark:ring-white/[0.08]">
-                      <ShotCanvas project={project} index={i} device={device} locale={locale} width={ipad ? 300 : 214} imageFor={imageFor} pictureFor={pictureFor} />
+                      <ShotCanvas project={project} index={i} device={device} locale={locale} width={land ? 420 : ipad ? 300 : 214} imageFor={imageFor} pictureFor={pictureFor} />
                     </span>
                   ))}
                 </div>

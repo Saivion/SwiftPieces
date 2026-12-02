@@ -4,7 +4,7 @@
 // hash (/api/saved/images), and three small preview stills for the account's Saved grid. Editing
 // still happens here in the browser; only Save sends anything.
 import { proFetch } from "@/lib/pro-bridge";
-import { canvasSize, isSample, type DeviceClass, type Project } from "./model";
+import { canvasSize, isSample, orientationOf, type DeviceClass, type Project } from "./model";
 import { renderShot, shotInput, type Drawable } from "./render";
 import { getImage, putImage } from "./store";
 
@@ -67,7 +67,7 @@ async function upload(blob: Blob): Promise<string> {
 
 /** The first shots drawn small, as the account's Saved grid shows them. */
 async function stills(p: Project, device: DeviceClass, image: (i: number, d: DeviceClass) => Drawable | null, picture: (id: string) => Drawable | null): Promise<Blob[]> {
-  const size = canvasSize(device);
+  const size = canvasSize(device, orientationOf(p));
   const w = Math.round((size.w / size.h) * THUMB_H);
   const canvas = document.createElement("canvas");
   canvas.width = w;

@@ -2,7 +2,7 @@
 // The studio's state: the project with undo and redo, what is selected and shown, and the loaded
 // screenshots. Every edit saves to this browser (lib/screenshots/store.ts).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MAX_SHOTS, copyOf, isSample, newId, sampleProject, type Copy, type DeviceClass, type LayoutId, type Project, type Shot, type Style } from "@/lib/screenshots/model";
+import { MAX_SHOTS, copyOf, isSample, newId, orientationOf, sampleProject, type Copy, type DeviceClass, type LayoutId, type Orientation, type Project, type Shot, type Style } from "@/lib/screenshots/model";
 import { deleteImage, getImage, imageKeys, loadProject, putImage, saveProject } from "@/lib/screenshots/store";
 import { isStoreScreen, loadStoreScreen } from "@/lib/screenshots/screens";
 import type { Drawable } from "@/lib/screenshots/render";
@@ -125,13 +125,20 @@ export function useStudio() {
     const setCopy = (id: string, loc: string, patch: Partial<Copy>) =>
       edit((p) => ({ ...p, copy: { ...p.copy, [loc]: { ...p.copy[loc], [id]: { ...copyOf(p, id, loc), ...patch } } } }), `copy:${id}:${loc}:${Object.keys(patch)[0]}`);
     const rename = (name: string) => edit((p) => ({ ...p, name }), "name");
+    /** Turns the whole set. Going landscape moves words-over-device shots to words beside it, the layout landscape sets lead with; going back undoes that. */
+    const setOrientation = (o: Orientation) =>
+      edit((p) => {
+        if (orientationOf(p) === o) return p;
+        const shots = p.shots.map((s) => (o === "landscape" && (s.layout === "top" || s.layout === "bottom") ? { ...s, layout: "side" as const } : o === "portrait" && s.layout === "side" ? { ...s, layout: "top" as const } : s));
+        return { ...p, orientation: o === "portrait" ? undefined : o, shots };
+      });
     const addShot = (after?: string, image?: Partial<Record<DeviceClass, string>>, layout?: LayoutId) => {
       const id = newId();
       edit((p) => {
         if (p.shots.length >= MAX_SHOTS) return p;
         const at = after ? p.shots.findIndex((s) => s.id === after) + 1 : p.shots.length;
         const prev = p.shots[Math.max(0, at - 1)];
-        const next: Shot = { id, layout: layout ?? (prev?.layout === "top" ? "bottom" : "top"), image: image ?? {} };
+        const next: Shot = { id, layout: layout ?? (orientationOf(p) === "landscape" ? "side" : prev?.layout === "top" ? "bottom" : "top"), image: image ?? {} };
         const shots = [...p.shots.slice(0, at), next, ...p.shots.slice(at)];
         const src = p.locales[0];
         return { ...p, shots, copy: { ...p.copy, [src]: { ...p.copy[src], [id]: { title: "Say what\nthis screen does", subtitle: "One line that adds to it." } } } };
@@ -194,7 +201,7 @@ export function useStudio() {
       if (opts?.fresh) setFresh((n) => n + 1);
       edit(() => p);
     };
-    return { setStyle, setShot, setCopy, rename, addShot, duplicate, remove, move, setImage, setPicture, addLocale, removeLocale, reset, load };
+    return { setStyle, setShot, setCopy, rename, setOrientation, addShot, duplicate, remove, move, setImage, setPicture, addLocale, removeLocale, reset, load };
   }, [edit]);
 
   // Stored screenshots nothing names any more (and no undo step can bring back) are dropped on load.

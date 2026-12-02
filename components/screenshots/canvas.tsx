@@ -4,7 +4,7 @@
 // shot and the others slide aside to show where it lands, a dropped image becomes that shot's screenshot, and a
 // shot's pieces (device, words, overlays, pop-outs) are moved, sized and turned by hand on it.
 import { useEffect, useLayoutEffect, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { MAX_SHOTS, canvasSize, copyOf, layoutById, type DeviceClass, type Project } from "@/lib/screenshots/model";
+import { MAX_SHOTS, canvasSize, copyOf, layoutById, orientationOf, type DeviceClass, type Project } from "@/lib/screenshots/model";
 import { loadFonts, renderShot, shotInput, type Drawable, type Hit } from "@/lib/screenshots/render";
 import { cn } from "@/lib/cn";
 import { Icon } from "./controls";
@@ -17,7 +17,7 @@ export function ShotCanvas({ project, index, device, locale, width, imageFor, pi
   const ref = useRef<HTMLCanvasElement>(null);
   const tell = useRef(onHits);
   tell.current = onHits;
-  const size = canvasSize(device);
+  const size = canvasSize(device, orientationOf(project));
   const height = Math.round((width * size.h) / size.w);
   const shot = project.shots[index];
   const input = shotInput(project, index, device, locale, imageFor, pictureFor);
@@ -88,10 +88,10 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
   }, []);
 
   // Tall enough to read, and never so wide that fewer than two shots show.
-  const size = canvasSize(device);
+  const size = canvasSize(device, orientationOf(project));
   const aspect = size.w / size.h;
   const labelH = 34;
-  const shotH = Math.max(160, Math.min(box.h - 84 - 22 - labelH, ((box.w - 64) / 3.25 - 20) / aspect, 760));
+  const shotH = Math.max(aspect > 1 ? 120 : 160, Math.min(box.h - (box.w < 768 ? 136 : 84) - 22 - labelH, ((box.w - 64) / (aspect > 1 ? 1.7 : 3.25) - 20) / aspect, 760));
   const shotW = Math.round(shotH * aspect);
   const gap = 20;
   const step = shotW + gap;
@@ -212,7 +212,7 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => void dropImages(e, null)}
     >
-      <ol className="mx-auto flex h-full w-max items-center gap-5 px-8 pt-[84px] pb-5" aria-label="Screenshots">
+      <ol className="mx-auto flex h-full w-max items-center gap-5 px-8 pt-[136px] pb-5 md:pt-[84px]" aria-label="Screenshots">
         {project.shots.map((s, i) => {
           const on = s.id === selected;
           const lifted = drag?.id === s.id;
@@ -270,41 +270,33 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
                   <img src={larger(original.shots[i])} alt="" draggable={false} className="pointer-events-none absolute inset-0 size-full object-cover" style={{ opacity: compare }} />
                 ) : null}
               </button>
-              {/* The shot's own tools, on hover or when it is the selected one. */}
-              <div className={cn("absolute top-2 right-2 flex items-center gap-0.5 rounded-[13px] max-md:hidden bg-surface-3 p-[3px] opacity-0 shadow-[var(--shadow-float)] ring-1 ring-[var(--line-strong)] transition-opacity group-hover/shot:opacity-100 focus-within:opacity-100", on && "opacity-100", drag && "!opacity-0")}>
-                <span
-                  role="button"
-                  tabIndex={-1}
-                  aria-label="Drag to reorder"
-                  title="Drag to reorder"
-                  onPointerDown={(e) => startReorder(e, s.id, i)}
-                  className="grid size-7 cursor-grab touch-none place-items-center rounded-[10.5px] text-muted transition-colors hover:bg-surface hover:text-foreground active:cursor-grabbing"
-                >
-                  {Icon.grip}
-                </span>
-                <span aria-hidden className="mx-0.5 h-4 w-px bg-[var(--line)]" />
-                {[
-                  { label: "Move left", icon: Icon.left, run: () => studio.move(s.id, i - 1), off: i === 0 },
-                  { label: "Move right", icon: Icon.right, run: () => studio.move(s.id, i + 1), off: i === project.shots.length - 1 },
-                  { label: "Duplicate", icon: Icon.copy, run: () => studio.duplicate(s.id), off: project.shots.length >= MAX_SHOTS },
-                  { label: "Delete", icon: Icon.trash, run: () => studio.remove(s.id), off: project.shots.length <= 1 },
-                ].map((b) => (
-                  <button key={b.label} type="button" aria-label={b.label} title={b.label} disabled={b.off} onClick={b.run} className="grid size-7 place-items-center rounded-[10.5px] text-muted transition-colors hover:bg-surface hover:text-foreground disabled:pointer-events-none disabled:opacity-30">
-                    {b.icon}
-                  </button>
-                ))}
-              </div>
-              {/* The strip under a shot is its handle: the shot is picked up here (or by the grip in its
-                  tools) to reorder, never by its picture, where the pieces move. */}
+              {/* The strip under a shot: its number, and its tools on hover or when selected (never over
+                  the shot, where they would sit on the headline). The strip is also the shot's handle: it is
+                  picked up here to reorder, never by its picture, where the pieces move. */}
               <div
                 onPointerDown={(e) => startReorder(e, s.id, i)}
                 title="Drag to reorder"
-                className={cn("group/strip flex cursor-grab touch-none items-center gap-1.5 px-1 pt-2.5 text-[12.5px] select-none", lifted && "cursor-grabbing")}
+                className={cn("group/strip relative flex cursor-grab touch-none items-center gap-1.5 px-1 pt-2 text-[12.5px] select-none", lifted && "cursor-grabbing")}
                 style={{ height: labelH, width: shotW }}
               >
                 <span className={cn("-ml-1 grid w-4 place-items-center text-subtle opacity-0 transition-opacity group-hover/shot:opacity-100", lifted && "opacity-100")}>{Icon.grip}</span>
                 <span className={cn("tabular-nums", on ? "text-foreground" : "text-subtle")}>{String(i + 1).padStart(2, "0")}</span>
-                <span className="ml-auto truncate text-subtle">{layoutById(s.layout).name}</span>
+                <span className={cn("ml-auto truncate text-subtle transition-opacity group-hover/shot:opacity-0 group-focus-within/shot:opacity-0", on && "opacity-0", drag && "!opacity-100", shotW < 140 && "hidden")}>{layoutById(s.layout).name}</span>
+                <span
+                  onPointerDown={(e) => e.stopPropagation()}
+                  className={cn("absolute right-0 bottom-[-1px] flex items-center gap-0.5 opacity-0 transition-opacity group-hover/shot:opacity-100 focus-within:opacity-100 max-md:hidden", on && "opacity-100", drag && "!opacity-0")}
+                >
+                  {[
+                    { label: "Move left", icon: Icon.left, run: () => studio.move(s.id, i - 1), off: i === 0 },
+                    { label: "Move right", icon: Icon.right, run: () => studio.move(s.id, i + 1), off: i === project.shots.length - 1 },
+                    { label: "Duplicate", icon: Icon.copy, run: () => studio.duplicate(s.id), off: project.shots.length >= MAX_SHOTS },
+                    { label: "Delete", icon: Icon.trash, run: () => studio.remove(s.id), off: project.shots.length <= 1 },
+                  ].map((b) => (
+                    <button key={b.label} type="button" aria-label={b.label} title={b.label} disabled={b.off} onClick={b.run} className="grid size-7 cursor-pointer place-items-center rounded-[10.5px] text-muted transition-colors hover:bg-surface-2 hover:text-foreground disabled:pointer-events-none disabled:opacity-30">
+                      {b.icon}
+                    </button>
+                  ))}
+                </span>
               </div>
             </li>
           );

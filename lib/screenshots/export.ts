@@ -1,9 +1,10 @@
 "use client";
 // The export: every chosen language and size of a set, drawn by the same renderer as the canvas at
 // the exact pixels App Store Connect asks for, into one zip laid out the way fastlane deliver reads
-// (screenshots/<locale>/…). One file downloads as itself.
+// (screenshots/<locale>/…): fastlane tells the devices apart by their pixels, and keeps each one's
+// shots in filename order. A landscape set exports every size turned. One file downloads as itself.
 import { download, encodeJpeg, encodePng, zip } from "./files";
-import { sizeById, type Project } from "./model";
+import { orientationOf, sizeById, turned, type Project } from "./model";
 import { renderShot, shotInput, type Drawable } from "./render";
 
 export type ExportOptions = {
@@ -26,7 +27,7 @@ export async function exportProject(p: Project, o: ExportOptions) {
   let done = 0;
   for (const locale of o.locales) {
     for (const sizeId of o.sizes) {
-      const size = sizeById(sizeId);
+      const size = turned(sizeById(sizeId), orientationOf(p));
       canvas.width = size.w;
       canvas.height = size.h;
       const ctx = canvas.getContext("2d", { alpha: false, willReadFrequently: true });

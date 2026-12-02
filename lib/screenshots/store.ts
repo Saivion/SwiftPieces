@@ -43,7 +43,20 @@ async function tx<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRe
   });
 }
 
-export const putImage = (id: string, blob: Blob) => tx("readwrite", (s) => s.put(blob, id)).then(() => undefined).catch(() => undefined);
-export const getImage = (id: string) => tx<Blob | undefined>("readonly", (s) => s.get(id)).catch(() => undefined);
-export const deleteImage = (id: string) => tx("readwrite", (s) => s.delete(id)).then(() => undefined).catch(() => undefined);
-export const imageKeys = () => tx<IDBValidKey[]>("readonly", (s) => s.getAllKeys()).then((k) => k.map(String)).catch(() => [] as string[]);
+/**
+ * Pictures put this visit, kept in memory too: Safari's Private Browsing (and a full or blocked
+ * IndexedDB) refuses to store Blobs, and the studio must still show what was just dropped in. They
+ * last until the tab closes; with storage working, IndexedDB keeps them across visits.
+ */
+const memory = new Map<string, Blob>();
+
+export const putImage = (id: string, blob: Blob) => {
+  memory.set(id, blob);
+  return tx("readwrite", (s) => s.put(blob, id)).then(() => undefined).catch(() => undefined);
+};
+export const getImage = (id: string) => tx<Blob | undefined>("readonly", (s) => s.get(id)).catch(() => undefined).then((b) => b ?? memory.get(id));
+export const deleteImage = (id: string) => {
+  memory.delete(id);
+  return tx("readwrite", (s) => s.delete(id)).then(() => undefined).catch(() => undefined);
+};
+export const imageKeys = () => tx<IDBValidKey[]>("readonly", (s) => s.getAllKeys()).then((k) => k.map(String)).catch(() => [] as string[]).then((k) => [...new Set([...k, ...memory.keys()])]);

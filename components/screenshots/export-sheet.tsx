@@ -5,7 +5,7 @@
 import { proPlans } from "@/lib/pro-catalog";
 import { useEffect, useState } from "react";
 import { exportProject } from "@/lib/screenshots/export";
-import { SIZES, localeName } from "@/lib/screenshots/model";
+import { SIZES, localeName, orientationOf, turned } from "@/lib/screenshots/model";
 import { proSignInUrl, type ProSession } from "@/lib/pro-bridge";
 import { pro as proSite } from "@/lib/site";
 import { ProBadge } from "@/components/ui/pro-badge";
@@ -24,7 +24,9 @@ function Check({ on, locked }: { on: boolean; locked?: boolean }) {
 export function ExportSheet({ studio, session, onClose }: { studio: Studio; session: ProSession; onClose: () => void }) {
   const { project } = studio;
   const pro = session === "pro";
-  const [sizes, setSizes] = useState<string[]>(() => [SIZES.find((s) => s.device === studio.device)?.id ?? "iphone-69"]);
+  const orientation = orientationOf(project);
+  // Opens on the sets Apple asks for: 6.9″, and 13″ too when the set is made for iPad.
+  const [sizes, setSizes] = useState<string[]>(() => SIZES.filter((s) => s.required && (s.device === "iphone" || studio.device === "ipad" || project.shots.some((x) => x.image.ipad))).map((s) => s.id));
   const [locales, setLocales] = useState<string[]>(() => project.locales);
   const [format, setFormat] = useState<"png" | "jpeg">("png");
   const [busy, setBusy] = useState<{ done: number; total: number } | null>(null);
@@ -65,7 +67,7 @@ export function ExportSheet({ studio, session, onClose }: { studio: Studio; sess
           <button type="button" aria-label="Close" onClick={() => !busy && onClose()} className={cn("grid size-[34px] place-items-center rounded-[14.3px] text-muted hover:bg-surface hover:text-foreground", focus)}>{Icon.close}</button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-5 [scrollbar-width:thin]">
-          <p className="text-[13.5px] leading-[21px] text-muted">Drawn in your browser at the exact pixels App Store Connect asks for. Nothing is uploaded.</p>
+          <p className="text-[13.5px] leading-[21px] text-muted">Exact App Store Connect sizes, drawn in your browser.</p>
           {!pro && session !== "checking" ? (
             <div className="mt-4 rounded-[18px] bg-surface p-4">
               <p className="flex items-center gap-2 text-[13.5px] font-medium"><ProBadge size="sm" tone="addon" label="Add-On" className="!rotate-0" />Exporting comes with the Studio add-on</p>
@@ -76,9 +78,10 @@ export function ExportSheet({ studio, session, onClose }: { studio: Studio; sess
             </div>
           ) : null}
 
-          <h3 className="mt-5 mb-2 text-[13px] font-medium">Sizes</h3>
+          <h3 className="mt-5 mb-2 flex items-center justify-between text-[13px] font-medium">Sizes<span className="font-normal text-subtle">{orientation === "landscape" ? "Landscape" : "Portrait"}</span></h3>
           <ul className="flex flex-col gap-1.5">
-            {SIZES.map((s) => {
+            {SIZES.map((size) => {
+              const s = turned(size, orientation);
               const locked = false;
               const on = sizes.includes(s.id);
               return (
@@ -94,7 +97,7 @@ export function ExportSheet({ studio, session, onClose }: { studio: Studio; sess
               );
             })}
           </ul>
-          {noIpad ? <p className="mt-2 text-[12px] leading-[18px] text-subtle">Shots without an iPad screenshot use their iPhone one. Switch the canvas to iPad to add them.</p> : null}
+          {noIpad ? <p className="mt-2 text-[12px] leading-[18px] text-subtle">Shots without an iPad screenshot show an iPhone.</p> : null}
 
           {project.locales.length > 1 ? (
             <>
@@ -114,12 +117,11 @@ export function ExportSheet({ studio, session, onClose }: { studio: Studio; sess
 
           <h3 className="mt-5 mb-2 text-[13px] font-medium">Format</h3>
           <Seg label="Format" value={format} onChange={setFormat} options={[{ id: "png", label: "PNG, no alpha" }, { id: "jpeg", label: "JPEG, smaller" }]} />
-          <p className="mt-2 text-[12px] leading-[18px] text-subtle">PNGs are written without an alpha channel, which App Store Connect requires.</p>
 
         </div>
         <div className="flex flex-none items-center gap-3 border-t border-[var(--line)] px-6 py-4">
           <p className="min-w-0 flex-1 text-[12.5px] leading-[18px] text-muted" aria-live="polite">
-            {error ? <span className="text-accent">{error}</span> : busy ? `Drawing ${busy.done} of ${busy.total}…` : done ? `${done} ${done === 1 ? "file" : "files"} saved to your downloads.` : pro ? `${count} ${count === 1 ? "file" : "files"}, in one zip.` : <>{count} {count === 1 ? "file" : "files"}, ready once export is unlocked.</>}
+            {error ? <span className="text-accent">{error}</span> : busy ? `Drawing ${busy.done} of ${busy.total}…` : done ? `${done} ${done === 1 ? "file" : "files"} saved to your downloads.` : pro ? `${count} ${count === 1 ? "file" : "files"}${count > 1 ? ", one zip for fastlane" : ""}` : <>{count} {count === 1 ? "file" : "files"}, ready once export is unlocked.</>}
           </p>
           {pro || session === "checking" ? (
           <button type="button" disabled={!!busy || !pro} onClick={() => void run()} className={cn("relative inline-flex h-10 flex-none items-center gap-2 overflow-hidden rounded-[17px] bg-foreground px-4 text-[13.5px] font-semibold text-background transition-opacity disabled:opacity-40", focus)}>

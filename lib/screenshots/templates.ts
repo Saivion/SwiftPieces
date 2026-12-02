@@ -54,7 +54,7 @@ export const TEMPLATES: Template[] = [
     pattern: "One short claim per shot in heavy type, the screen rising under it.",
     seen: "Productivity, utilities and most apps on the Today tab",
     why: "Reads at search-result size, where the first three shots are an inch tall.",
-    style: { background: "paper", frame: "black", font: "manrope", weight: 800, align: "center", ink: "auto", shadow: true },
+    style: { background: "paper", frame: "black", font: "manrope", weight: 800, align: "center", ink: "auto", shadow: false },
     shots: [
       { layout: "top", title: "Plan your\nwhole week", subtitle: "Everything due, in one calm list." },
       { layout: "bottom", title: "Done in\ntwo taps", subtitle: "Add, check off, move on." },
@@ -68,7 +68,7 @@ export const TEMPLATES: Template[] = [
     pattern: "Every shot on its own flat brand colour, white words, one idea each.",
     seen: "Banking, food delivery and language-learning apps",
     why: "The row reads as a colour bar in search, so the set is recognised before a word is read.",
-    style: { background: "paper", frame: "black", font: "manrope", weight: 800, align: "center", ink: "auto", shadow: true },
+    style: { background: "paper", frame: "black", font: "manrope", weight: 800, align: "center", ink: "auto", shadow: false },
     shots: [
       { layout: "top", background: "#2f5bff", title: "Money,\nmade simple", subtitle: "One app for every account." },
       { layout: "top", background: "#ff5a36", title: "Send it\nin seconds", subtitle: "To anyone, with no fees." },
@@ -83,7 +83,7 @@ export const TEMPLATES: Template[] = [
     pattern: "Dark ground, a small label naming the feature, then the claim.",
     seen: "Trading, music and pro tools",
     why: "The label lets a visitor scan features like a contents page; dark makes the screens glow.",
-    style: { background: "night", frame: "black", font: "system", weight: 700, align: "left", ink: "auto", shadow: true },
+    style: { background: "night", frame: "black", font: "system", weight: 700, align: "left", ink: "auto", shadow: false },
     shots: [
       { layout: "top", eyebrow: "Markets", title: "Every price,\nlive", subtitle: "Stocks, funds and crypto in one feed." },
       { layout: "top", eyebrow: "Charts", title: "See the move\nbefore it's news", subtitle: "Pro charts, no desktop needed." },
@@ -97,7 +97,7 @@ export const TEMPLATES: Template[] = [
     pattern: "The whole phone in view, each shot one numbered step of the first use.",
     seen: "Habit trackers, onboarding-led and how-it-works apps",
     why: "Shows the product is easy: three steps and you're in.",
-    style: { background: "sky", frame: "black", font: "manrope", weight: 700, align: "center", ink: "auto", shadow: true },
+    style: { background: "sky", frame: "black", font: "manrope", weight: 700, align: "center", ink: "auto", shadow: false },
     shots: [
       { layout: "full", eyebrow: "Step 1", title: "Pick a habit", subtitle: "Start with one. Small is fine." },
       { layout: "full", eyebrow: "Step 2", title: "Check in daily", subtitle: "One tap, any time of day." },
@@ -110,7 +110,7 @@ export const TEMPLATES: Template[] = [
     pattern: "Plain white, leading-aligned type, one word in each headline under a marker stroke.",
     seen: "Notes, study and education apps",
     why: "The marked word is the benefit, and it is all a fast scroller reads.",
-    style: { background: "white", frame: "black", font: "manrope", weight: 800, align: "left", ink: "auto", shadow: true, accent: "#ffd84a", emphasis: "marker" },
+    style: { background: "white", frame: "black", font: "manrope", weight: 800, align: "left", ink: "auto", shadow: false, accent: "#ffd84a", emphasis: "marker" },
     shots: [
       { layout: "top", title: "Notes that\n*organise* themselves", subtitle: "Write first. Sorting is automatic." },
       { layout: "top", title: "Find anything\nin *seconds*", subtitle: "Search every word, even in photos." },
@@ -124,7 +124,7 @@ export const TEMPLATES: Template[] = [
     pattern: "Soft gradient, dark type, a single word per headline in the brand colour.",
     seen: "Wellness, budgeting and subscription apps",
     why: "Brand colour without a loud background, so the screen stays the hero.",
-    style: { background: "dawn", frame: "black", font: "system", weight: 700, align: "center", ink: "dark", shadow: true, accent: "#e8421f", emphasis: "color" },
+    style: { background: "dawn", frame: "black", font: "system", weight: 700, align: "center", ink: "dark", shadow: false, accent: "#e8421f", emphasis: "color" },
     shots: [
       { layout: "top", title: "Sleep *better*,\nstarting tonight", subtitle: "A wind-down made for you." },
       { layout: "bottom", title: "Wake up\n*rested*", subtitle: "Smart alarms in your lightest sleep." },
@@ -137,7 +137,7 @@ export const TEMPLATES: Template[] = [
     pattern: "The first shot is words only: the rating, the award or the number. Features follow.",
     seen: "Health and fitness, and most top-grossing subscription apps",
     why: "The first shot is the one everyone sees. Proof there lifts the rest.",
-    style: { background: "peach", frame: "black", font: "manrope", weight: 800, align: "center", ink: "auto", shadow: true },
+    style: { background: "peach", frame: "black", font: "manrope", weight: 800, align: "center", ink: "auto", shadow: false },
     shots: [
       { layout: "statement", title: "The workout\napp people\nstick with", subtitle: "", overlays: [{ kind: "stars", text: "4.9 · 120K ratings", x: 0.5, y: 0.29, scale: 1.5 }, { kind: "laurel", text: "App of\nthe Day", sub: "in 40 countries", x: 0.5, y: 0.76, scale: 1.4 }] },
       { layout: "top", title: "A plan built\naround you", subtitle: "Adapts every week to how you did." },
@@ -151,7 +151,7 @@ export const TEMPLATES: Template[] = [
     pattern: "Depth in every shot: a second phone behind the first, a band of the screen popped out, a review card floating over the foot.",
     seen: "Top-charting health, finance and productivity apps",
     why: "Layers pull the eye to one detail per shot, and make a flat screen feel like a product.",
-    style: { background: "iris", frame: "black", font: "manrope", weight: 800, align: "center", ink: "auto", shadow: true, glow: "soft" },
+    style: { background: "iris", frame: "black", font: "manrope", weight: 800, align: "center", ink: "auto", shadow: false, glow: "soft" },
     shots: [
       { layout: "top", title: "Everything,\nin one place", subtitle: "", back: "right", place: { x: -0.1, scale: 0.94 } },
       { layout: "top", title: "The detail\nthat matters", subtitle: "", pops: [{ at: 0.4, size: 0.22, scale: 1.2 }] },
@@ -165,7 +165,7 @@ export const TEMPLATES: Template[] = [
     pattern: "One device shared across the first two shots, so the row reads as a single picture.",
     seen: "Travel, photo and maps apps",
     why: "Search shows shots side by side. A device crossing the gap pulls the eye across the row.",
-    style: { background: "tide", frame: "natural", font: "system", weight: 700, align: "left", ink: "auto", shadow: true },
+    style: { background: "tide", frame: "natural", font: "system", weight: 700, align: "left", ink: "auto", shadow: false },
     shots: [
       { layout: "pan-right", title: "Go further", subtitle: "Trips planned in minutes." },
       { layout: "pan-left", title: "See more", subtitle: "Every stop on one map." },
@@ -179,7 +179,7 @@ export const TEMPLATES: Template[] = [
     pattern: "Serif headlines on white, the screen with no device frame, like a magazine page.",
     seen: "Reading, journaling and news apps",
     why: "Signals calm and craft, and lets a content-heavy screen fill the shot.",
-    style: { background: "white", frame: "none", font: "serif", weight: 600, align: "center", ink: "auto", shadow: true },
+    style: { background: "white", frame: "none", font: "serif", weight: 600, align: "center", ink: "auto", shadow: false },
     shots: [
       { layout: "top", title: "A quiet place\nto write", subtitle: "No feeds. No noise. Just the page." },
       { layout: "bottom", title: "Every day,\nkept", subtitle: "Entries, photos and places together." },
@@ -192,7 +192,7 @@ export const TEMPLATES: Template[] = [
     pattern: "A leaning device opens the set on a rich gradient, then the shots straighten up.",
     seen: "Games, social and creator tools",
     why: "The tilt breaks the grid of upright phones around it in search.",
-    style: { background: "aurora", frame: "black", font: "manrope", weight: 800, align: "center", ink: "auto", shadow: true },
+    style: { background: "aurora", frame: "black", font: "manrope", weight: 800, align: "center", ink: "auto", shadow: false },
     shots: [
       { layout: "tilt", eyebrow: "New", title: "Make it\nyours", subtitle: "Edit, remix and post in one place." },
       { layout: "top", title: "Effects that\nfeel alive", subtitle: "Hundreds, and new ones weekly." },
@@ -205,7 +205,7 @@ export const TEMPLATES: Template[] = [
     pattern: "A different soft pastel behind every shot, rounded type, a white device.",
     seen: "Kids, mood and self-care apps",
     why: "Friendly at a glance, and the changing colour says there is more than one thing inside.",
-    style: { background: "paper", frame: "white", font: "rounded", weight: 700, align: "center", ink: "dark", shadow: true },
+    style: { background: "paper", frame: "white", font: "rounded", weight: 700, align: "center", ink: "dark", shadow: false },
     shots: [
       { layout: "top", background: "#ffe1ea", title: "How are you\nfeeling?", subtitle: "Check in with one tap." },
       { layout: "top", background: "#dff0ff", title: "Find your\npatterns", subtitle: "See what lifts your days." },
@@ -219,7 +219,7 @@ export const TEMPLATES: Template[] = [
     pattern: "The SwiftPieces Signature grain behind every shot, one bold line per screen.",
     seen: "SwiftPieces' own look, for launches that should stand apart",
     why: "A textured ground no template site has, seeded so every shot differs.",
-    style: { background: "signature", frame: "black", font: "manrope", weight: 700, align: "center", ink: "auto", shadow: true },
+    style: { background: "signature", frame: "black", font: "manrope", weight: 700, align: "center", ink: "auto", shadow: false },
     shots: [
       { layout: "top", title: "The interface\nis already built", subtitle: "Start from screens that ship." },
       { layout: "bottom", title: "Change one\nstyle", subtitle: "Every screen follows." },
