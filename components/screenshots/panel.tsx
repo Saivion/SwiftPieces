@@ -35,27 +35,12 @@ function LayoutGlyph({ id }: { id: LayoutId }) {
   );
 }
 
-export const swatchOf = (b: Background) => (b.kind === "solid" ? b.color : b.kind === "linear" ? `linear-gradient(180deg, ${b.stops.join(", ")})` : b.kind === "mesh" ? `radial-gradient(90% 70% at 10% 0%, ${b.blobs[0][3]}, transparent), radial-gradient(90% 70% at 100% 40%, ${b.blobs[1][3]}, transparent), radial-gradient(100% 80% at 40% 100%, ${b.blobs[2][3]}, transparent), ${b.base}` : b.swatch);
-
-export function Swatches({ value, onPick, pro, custom, onCustom, allowInherit }: { value: string | undefined; onPick: (id: string | undefined) => void; pro: boolean; custom: string; onCustom: (hex: string) => void; allowInherit?: boolean }) {
-  return (
-    <div className="grid grid-cols-8 gap-1.5">
-      {allowInherit ? (
-        <button type="button" title="Same as the set" aria-label="Same as the set" aria-pressed={value === undefined} onClick={() => onPick(undefined)} className={cn("relative grid aspect-square place-items-center rounded-[11px] border border-dashed border-[var(--line-strong)] text-[10px] text-subtle", focus, value === undefined && "outline-2 outline-offset-1 outline-foreground")}>
-          Set
-        </button>
-      ) : null}
-      {BACKGROUNDS.map((b) => (
-        <button key={b.id} type="button" title={b.pro && !pro ? `${b.name} · Pro` : b.name} aria-label={b.name} aria-pressed={value === b.id} onClick={() => onPick(b.id)} className={cn("relative aspect-square rounded-[11px] ring-1 ring-[var(--line-strong)] ring-inset", focus, value === b.id && "outline-2 outline-offset-1 outline-foreground")} style={{ background: swatchOf(b) }}>
-          {b.pro && !pro ? <span className="absolute -top-1 -right-1"><ProTag show /></span> : null}
-        </button>
-      ))}
-      <label title="Your own colour" className={cn("relative grid aspect-square cursor-pointer place-items-center rounded-[11px] ring-1 ring-[var(--line-strong)] ring-inset focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent", value === CUSTOM_BG && "outline-2 outline-offset-1 outline-foreground")} style={{ background: value === CUSTOM_BG ? custom : "conic-gradient(from 0deg, #ff3b30, #ff9500, #ffcc00, #34c759, #32ade6, #5856d6, #ff2d55, #ff3b30)" }}>
-        <input type="color" aria-label="Your own background colour" value={custom} onChange={(e) => { onCustom(e.target.value); onPick(CUSTOM_BG); }} onClick={() => onPick(CUSTOM_BG)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
-      </label>
-    </div>
-  );
-}
+export const swatchOf = (b: Background): string =>
+  b.kind === "solid" || b.kind === "pattern" ? (b.kind === "solid" ? b.color : b.base)
+  : b.kind === "linear" ? `linear-gradient(${b.angle ?? 180}deg, ${b.stops.join(", ")})`
+  : b.kind === "radial" ? `radial-gradient(circle at ${b.at[0] * 100}% ${b.at[1] * 100}%, ${b.stops.join(", ")})`
+  : b.kind === "mesh" ? [...b.blobs.map(([x, y, , c]) => `radial-gradient(80% 65% at ${x * 100}% ${y * 100}%, ${c}, transparent)`), b.base].join(", ")
+  : b.swatch;
 
 function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
   const { project, shot, index, locale, device } = studio;
