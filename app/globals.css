@@ -222,6 +222,13 @@ a.pro-badge:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1.5
 .prose a:not([class]):hover { text-decoration-color: currentColor; }
 [data-radix-popper-content-wrapper] a > div:first-child { margin-bottom: 0; }
 
+/* Accent link underline (the /components "now in sound." link): drawn as a rounded bar instead of
+   text-decoration, which can't round its ends. A touch slimmer than the font's own underline
+   (about 0.075em against 0.094em), shown on hover or focus. */
+.link-underline { position: relative; display: inline-block; }
+.link-underline::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0.03em; height: 0.075em; border-radius: 999px; background: currentColor; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.link-underline:is(:hover, :focus-visible)::after { opacity: 1; }
+
 /* Docs sidebar panel sits on the page ground, not the lighter card surface, so rows and the content share one background. */
 #nd-docs-layout aside.bg-fd-card { background: var(--color-fd-background); }
 
