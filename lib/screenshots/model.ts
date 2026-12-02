@@ -6,28 +6,36 @@ import type { GrainKind } from "@/lib/grain";
 export type DeviceClass = "iphone" | "ipad";
 
 /** One export size, exactly as App Store Connect lists it (portrait). */
-export type Size = { id: string; device: DeviceClass; label: string; note: string; w: number; h: number; pro: boolean; folder: string };
+export type Size = { id: string; device: DeviceClass; label: string; note: string; w: number; h: number; pro: boolean; folder: string; /** One of the sets App Store Connect asks for (the rest it scales from these). */ required?: boolean };
 
 /**
- * Screenshot sizes App Store Connect accepts (portrait). The 6.9-inch iPhone set is the one Apple
- * asks for and scales down from, so it is the free export; the rest come with Pro.
+ * Screenshot sizes App Store Connect accepts (portrait), one per display slot, checked against
+ * Apple's screenshot specifications and fastlane deliver's size table (2026-12). Each size must sit
+ * in its own slot: fastlane files 1179×2556 and 1206×2622 under the same 6.3″ slot, so 6.1″ is
+ * 1170×2532. Apple asks only for 6.9″ (and 13″ on iPad) and scales the rest down from them.
  */
 export const SIZES: Size[] = [
-  { id: "iphone-69", device: "iphone", label: "iPhone 6.9″", note: "Required. App Store Connect scales it down for smaller iPhones.", w: 1320, h: 2868, pro: false, folder: "iPhone-6.9" },
-  { id: "iphone-65", device: "iphone", label: "iPhone 6.5″", note: "For apps that still list the 6.5-inch set.", w: 1284, h: 2778, pro: true, folder: "iPhone-6.5" },
-  { id: "iphone-63", device: "iphone", label: "iPhone 6.3″", note: "iPhone 16 Pro and 17 Pro.", w: 1206, h: 2622, pro: true, folder: "iPhone-6.3" },
-  { id: "iphone-61", device: "iphone", label: "iPhone 6.1″", note: "iPhone 14, 15 and 16.", w: 1179, h: 2556, pro: true, folder: "iPhone-6.1" },
-  { id: "ipad-13", device: "ipad", label: "iPad 13″", note: "Required when the app runs on iPad.", w: 2064, h: 2752, pro: true, folder: "iPad-13" },
-  { id: "ipad-11", device: "ipad", label: "iPad 11″", note: "iPad Pro 11-inch and iPad Air.", w: 1668, h: 2420, pro: true, folder: "iPad-11" },
+  { id: "iphone-69", device: "iphone", label: "iPhone 6.9″", note: "Required. Scaled down for smaller iPhones.", w: 1320, h: 2868, pro: false, folder: "iPhone-6.9", required: true },
+  { id: "iphone-65", device: "iphone", label: "iPhone 6.5″", note: "iPhone 14 Plus, 13 Pro Max, 11, XR", w: 1284, h: 2778, pro: true, folder: "iPhone-6.5" },
+  { id: "iphone-63", device: "iphone", label: "iPhone 6.3″", note: "iPhone 17, 17 Pro, 16 Pro, 16, 15", w: 1206, h: 2622, pro: true, folder: "iPhone-6.3" },
+  { id: "iphone-61", device: "iphone", label: "iPhone 6.1″", note: "iPhone 17e, 16e, 14, 13, 12", w: 1170, h: 2532, pro: true, folder: "iPhone-6.1" },
+  { id: "ipad-13", device: "ipad", label: "iPad 13″", note: "Required for iPad apps. Scaled down for smaller iPads.", w: 2064, h: 2752, pro: true, folder: "iPad-13", required: true },
+  { id: "ipad-11", device: "ipad", label: "iPad 11″", note: "iPad Pro 11″, iPad Air, iPad, iPad mini", w: 1668, h: 2420, pro: true, folder: "iPad-11" },
 ];
 export const sizeById = (id: string) => SIZES.find((s) => s.id === id) ?? SIZES[0];
-/** The size the canvas draws for a device class: its largest. */
-export const canvasSize = (device: DeviceClass) => (device === "ipad" ? SIZES[4] : SIZES[0]);
+
+/** Which way up the set stands. App Store Connect takes every size either way round. */
+export type Orientation = "portrait" | "landscape";
+/** A size turned to an orientation: landscape swaps its width and height. */
+export const turned = (s: Size, o: Orientation = "portrait"): Size => (o === "landscape" ? { ...s, w: s.h, h: s.w } : s);
+/** The size the canvas draws for a device class: its largest, turned the set's way. */
+export const canvasSize = (device: DeviceClass, o: Orientation = "portrait") => turned(device === "ipad" ? SIZES[4] : SIZES[0], o);
 
 /* ---------- layouts ---------- */
 
-export type LayoutId = "top" | "bottom" | "full" | "tilt" | "statement" | "pan-right" | "pan-left" | "free";
-export type Layout = { id: LayoutId; name: string; hint: string; pro: boolean };
+export type LayoutId = "top" | "bottom" | "full" | "tilt" | "statement" | "pan-right" | "pan-left" | "free" | "side";
+/** `landscape`: only offered for a landscape set (a portrait shot lays it out as "Headline on top"). */
+export type Layout = { id: LayoutId; name: string; hint: string; pro: boolean; landscape?: boolean };
 export const LAYOUTS: Layout[] = [
   { id: "top", name: "Headline on top", hint: "Words first, the screen rising from the bottom edge.", pro: false },
   { id: "bottom", name: "Headline below", hint: "The screen hangs from the top, words under it.", pro: false },
@@ -36,6 +44,7 @@ export const LAYOUTS: Layout[] = [
   { id: "statement", name: "Statement", hint: "Words only: a claim, an award, a number.", pro: true },
   { id: "pan-right", name: "Panorama, first half", hint: "The device runs off the right edge into the next shot.", pro: true },
   { id: "pan-left", name: "Panorama, second half", hint: "Picks up the previous shot's device from the left edge.", pro: true },
+  { id: "side", name: "Words beside", hint: "The words on the left, the device beside them.", pro: false, landscape: true },
   { id: "free", name: "Placed by hand", hint: "The words and the device sit exactly where you put them. App Store templates are built this way.", pro: false },
 ];
 export const layoutById = (id: string) => LAYOUTS.find((l) => l.id === id) ?? LAYOUTS[0];
@@ -181,7 +190,10 @@ export type Project = {
   copy: Record<string, Record<string, Copy>>;
   /** The App Store app this set was started from (a template's `app`), for the compare overlay. */
   ref?: string;
+  /** Which way up every shot stands. Unset: portrait. */
+  orientation?: Orientation;
 };
+export const orientationOf = (p: Pick<Project, "orientation">): Orientation => p.orientation ?? "portrait";
 
 /** Looks that set the whole style at once: a ground, a frame, a face and a highlight chosen together. */
 export type Preset = { id: string; name: string; group: string; pro: boolean; style: Partial<Style> };
@@ -206,7 +218,7 @@ export const MAX_SHOTS = 10;
 let n = 0;
 export const newId = () => `${Date.now().toString(36)}${(n++).toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-export const DEFAULT_STYLE: Style = { background: "paper", custom: "#ff0000", frame: "black", font: "manrope", weight: 700, align: "center", ink: "auto", shadow: true };
+export const DEFAULT_STYLE: Style = { background: "paper", custom: "#ff0000", frame: "black", font: "manrope", weight: 700, align: "center", ink: "auto", shadow: false };
 
 /** The set a first visit opens on: three sample screens from the Playground's free remixes. */
 export function sampleProject(): Project {

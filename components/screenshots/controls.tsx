@@ -128,4 +128,6 @@ export const Icon = {
   lock: <svg aria-hidden viewBox="0 0 16 16" className="size-3.5" {...s}><rect x="3.5" y="7" width="9" height="6.5" rx="2" /><path d="M5.5 7V5.5a2.5 2.5 0 0 1 5 0V7" /></svg>,
   phone: <svg aria-hidden viewBox="0 0 16 16" className="size-3.5" {...s}><rect x="4.5" y="1.5" width="7" height="13" rx="2" /></svg>,
   tablet: <svg aria-hidden viewBox="0 0 16 16" className="size-3.5" {...s}><rect x="2.5" y="2" width="11" height="12" rx="2" /></svg>,
+  portrait: <svg aria-hidden viewBox="0 0 16 16" className="size-3.5" {...s}><rect x="5" y="2" width="6" height="12" rx="1.6" /><path d="M2 5.5v5" opacity=".45" /></svg>,
+  landscape: <svg aria-hidden viewBox="0 0 16 16" className="size-3.5" {...s}><rect x="2" y="5" width="12" height="6" rx="1.6" /><path d="M5.5 14h5" opacity=".45" /></svg>,
 };

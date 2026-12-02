@@ -15,7 +15,7 @@ const refs: Record<string, StoreRef> = Object.fromEntries(
 );
 
 const PATH = "/create/screenshots";
-const description = "SwiftPieces Screenshot Studio makes App Store screenshots in your browser: drop in your screens, write a headline, pick a layout, and export at the exact sizes App Store Connect asks for. Free to try; exporting comes with Pro or the Studio add-on. Nothing leaves your browser until you choose to save it to your account.";
+const description = "SwiftPieces Screenshot Studio makes App Store screenshots in your browser: drop in your screens, write a headline, pick a layout, and export portrait or landscape at the exact sizes App Store Connect asks for. Free to try; exporting comes with Pro or the Studio add-on. Nothing leaves your browser until you choose to save it to your account.";
 
 export const metadata: Metadata = pageMetadata({
   title: "Screenshot Studio: App Store Screenshot Maker",
@@ -34,7 +34,7 @@ export default function ScreenshotStudioPage() {
         data={{
           "@context": "https://schema.org",
           "@graph": [
-            { "@type": "WebApplication", "@id": `${site.url}${PATH}#app`, url: `${site.url}${PATH}`, name: "SwiftPieces Screenshot Studio", description, applicationCategory: "DesignApplication", operatingSystem: "Any (web browser)", browserRequirements: "Requires JavaScript", offers: [{ "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" }, { "@type": "Offer", name: "Screenshot Studio add-on (clean exports, every size and language; included with SwiftPieces Pro)", price: proPlans.tool.toFixed(2), priceCurrency: "USD", url: pro.create }], isPartOf: { "@id": WEBSITE_ID } },
+            { "@type": "WebApplication", "@id": `${site.url}${PATH}#app`, url: `${site.url}${PATH}`, name: "SwiftPieces Screenshot Studio", description, applicationCategory: "DesignApplication", operatingSystem: "Any (web browser)", browserRequirements: "Requires JavaScript", offers: [{ "@type": "Offer", name: "Free to try (every layout, piece and look)", price: "0", priceCurrency: "USD" }, { "@type": "Offer", name: "Screenshot Studio add-on (export every size, orientation and language; included with SwiftPieces Pro)", price: proPlans.tool.toFixed(2), priceCurrency: "USD", url: pro.create }], isPartOf: { "@id": WEBSITE_ID } },
             breadcrumbJsonLd([["SwiftPieces", "/"], ["Create", "/create"], ["Screenshot Studio", PATH]]),
           ],
         }}

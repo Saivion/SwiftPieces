@@ -3,7 +3,7 @@
 // its languages. Pro's options are all here to try; the export says what they need.
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  BACKGROUNDS, CUSTOM_BG, DEFAULT_ACCENT, DEFAULT_POP, DEFAULT_TEXT, FONTS, NO_PLACE, OVERLAYS, newId, FRAMES, LAYOUTS, LOCALES, PRESETS, RTL, WEIGHTS, copyOf, isSample, localeName,
+  orientationOf, BACKGROUNDS, CUSTOM_BG, DEFAULT_ACCENT, DEFAULT_POP, DEFAULT_TEXT, FONTS, NO_PLACE, OVERLAYS, newId, FRAMES, LAYOUTS, LOCALES, PRESETS, RTL, WEIGHTS, copyOf, isSample, localeName,
   type Background, type FontId, type FrameId, type LayoutId, type Overlay, type Place, type Pop, type TextPlace,
 } from "@/lib/screenshots/model";
 import { DuoIcon, type DuoName } from "@/components/icons/duo";
@@ -29,6 +29,7 @@ function LayoutGlyph({ id }: { id: LayoutId }) {
         {id === "statement" && <>{line(15, 18)}{line(19.5, 14)}{line(24, 9)}</>}
         {id === "pan-right" && <>{line(5, 12, 3)}{dev(15, 13, 16, 32)}</>}
         {id === "pan-left" && <>{line(5, 12, 9)}{dev(-7, 13, 16, 32)}</>}
+        {id === "side" && <>{line(15, 8, 2)}{line(19, 6, 2)}{dev(12, 11, 10, 18)}</>}
         {id === "free" && <>{line(6, 10, 3)}{dev(9, 14, 13, 24, 8)}<circle cx="6" cy="30" r="2.6" fill="currentColor" opacity=".85" /></>}
       </g>
     </svg>
@@ -59,6 +60,7 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
   const setPops = (next: Pop[], key?: string) => studio.setShot(shot.id, { pops: next.length ? next : undefined }, key);
   const free = shot.layout === "free";
   const text = { ...DEFAULT_TEXT, ...shot.text };
+  const land = orientationOf(project) === "landscape";
   const setText = (t: Partial<TextPlace>) => studio.setShot(shot.id, { text: { ...text, ...t } }, `text:${shot.id}:${Object.keys(t)[0]}`);
   return (
     <>
@@ -77,7 +79,7 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
           <span className="min-w-0 flex-1">
             <span className="block text-[13.5px] font-medium text-foreground">{imageId && !isSample(imageId) ? "Replace screenshot" : "Add your screenshot"}</span>
             <span className="mt-0.5 block text-[12.5px] leading-[18px] text-muted">
-              {isSample(imageId) ? "This is a sample. Drop, paste (⌘V) or click to add yours." : fallback ? `Using the ${device === "ipad" ? "iPhone" : "iPad"} one. Add an ${device === "ipad" ? "iPad" : "iPhone"} screenshot.` : "PNG or JPEG. Drop, paste (⌘V) or click."}
+              {isSample(imageId) ? "A sample. Drop, paste or click." : fallback ? `Showing the ${device === "ipad" ? "iPhone" : "iPad"} one for now.` : "PNG or JPEG. Drop, paste or click."}
             </span>
           </span>
         </button>
@@ -90,18 +92,18 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
           <TextArea label="Headline" value={copy.title} dir={rtl} placeholder={locale !== source ? copyOf(project, shot.id, source).title : "What this screen does"} onChange={(v) => studio.setCopy(shot.id, locale, { title: v })} />
           <TextArea label="Subtitle" value={copy.subtitle} dir={rtl} placeholder="Optional" onChange={(v) => studio.setCopy(shot.id, locale, { subtitle: v })} />
         </div>
-        <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">Press Return for a line break. Put a word between *stars* to highlight it. Long lines shrink to fit, in every language.</p>
+        <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">Wrap a word in *stars* to highlight it.</p>
       </Group>
 
       <Group label="Layout">
-        <div className="grid grid-cols-4 gap-1.5">
-          {LAYOUTS.map((l) => (
+        <div className={cn("grid gap-1.5", land ? "grid-cols-3" : "grid-cols-4")}>
+          {LAYOUTS.filter((l) => land || !l.landscape).map((l) => (
             <button key={l.id} type="button" title={`${l.name}. ${l.hint}`} aria-label={l.name} aria-pressed={shot.layout === l.id} onClick={() => studio.setShot(shot.id, { layout: l.id })} className={cn("relative grid h-[66px] place-items-center rounded-[15px] text-muted", field, focus, shot.layout === l.id && "bg-surface-2 text-foreground outline-2 outline-foreground hover:bg-surface-2")}>
               <LayoutGlyph id={l.id} />
             </button>
           ))}
         </div>
-        <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">{LAYOUTS.find((l) => l.id === shot.layout)?.hint}</p>
+        <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">{LAYOUTS.find((l) => l.id === shot.layout)?.name}</p>
       </Group>
 
       {free ? (
@@ -136,7 +138,7 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
           {free ? <SelectRow label="Show" value={shot.bare ? "off" : "on"} options={[["on", "The device"], ["off", "Words and overlays only"]]} onChange={(v) => studio.setShot(shot.id, { bare: v === "off" ? true : undefined })} /> : null}
           <SelectRow label="Behind it" value={shot.back ?? ""} options={[["", "Nothing"], ["left", "A second phone, left"], ["right", "A second phone, right"]]} onChange={(v) => studio.setShot(shot.id, { back: (v || undefined) as "left" | "right" | undefined })} />
         </div>
-        {shot.back ? <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">The second phone shows the next shot&rsquo;s screen.</p> : null}
+        {shot.back ? <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">Shows the next shot&rsquo;s screen.</p> : null}
       </Group>
 
       <Group label="Pop-outs" aside={<button type="button" onClick={() => setPops([...pops, { ...DEFAULT_POP, at: Math.min(0.9, DEFAULT_POP.at + pops.length * 0.2) }])} className="flex items-center gap-1.5 text-[12px] text-subtle hover:text-foreground">Add</button>}>
@@ -155,7 +157,7 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
             </div>
           );
         }) : (
-          <p className="px-1 text-[12px] leading-[18px] text-subtle">Lifts a band of your screen off the phone, larger and shadowed, so the detail that matters reads at a glance.</p>
+          <p className="px-1 text-[12px] leading-[18px] text-subtle">Lift a detail off the screen, larger.</p>
         )}
       </Group>
 
@@ -188,9 +190,6 @@ export function LanguagesTab({ studio, pro }: { studio: Studio; pro: boolean }) 
         <div className="mt-1.5">
           <SelectRow label="Add a language" value={adding} options={[["", "Choose"], ...left]} onChange={(v) => { if (v) { studio.addLocale(v); studio.setLocale(v); } setAdding(""); }} />
         </div>
-        <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">
-          Every language exports to its own folder, named the way App Store Connect and fastlane read them.
-        </p>
       </Group>
       {locale !== source ? (
         <Group label={localeName(locale)} aside={<span className="text-[12px] text-subtle">from {localeName(source)}</span>}>
@@ -263,7 +262,7 @@ export function Panel({ studio, pro, tab, onTab, foot }: { studio: Studio; pro: 
       const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top;
       // Already in view near the top: leave it, so a second click on the same piece doesn't jolt the panel.
       if (top < 8 || top > box.clientHeight * 0.35) el.scrollIntoView({ behavior: "smooth", block: "start" });
-      el.animate([{ boxShadow: "0 0 0 2px #2f7bff" }, { boxShadow: "0 0 0 2px #2f7bff00" }], { duration: 1100, easing: "ease-out" });
+      el.animate([{ boxShadow: "0 0 0 2px var(--foreground)" }, { boxShadow: "0 0 0 2px transparent" }], { duration: 1100, easing: "ease-out" });
     };
     raf = requestAnimationFrame(find);
     return () => cancelAnimationFrame(raf);

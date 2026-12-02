@@ -8,11 +8,11 @@ import { useEffect, useState } from "react";
 import { LogoMark } from "@/components/ui/logo";
 import { ThemeButton } from "@/components/layout/theme-toggle";
 import { ProBadge } from "@/components/ui/pro-badge";
-import { useProSession, useToolSession, type ProSession } from "@/lib/pro-bridge";
 import { proPlans } from "@/lib/pro-catalog";
-import { localeName, type DeviceClass } from "@/lib/screenshots/model";
+import { localeName, orientationOf, type DeviceClass, type Orientation } from "@/lib/screenshots/model";
 import { pro as proSite } from "@/lib/site";
 import { cn } from "@/lib/cn";
+import { ToolFrame, bar, innerSeg, segBar, useToolPlan } from "@/components/create/tool-frame";
 import { Stage } from "./canvas";
 import { Icon, IconButton, Seg, focus } from "./controls";
 import { ExportSheet } from "./export-sheet";
@@ -23,39 +23,9 @@ import { Templates } from "./templates";
 import type { StoreRef } from "@/lib/screenshots/templates";
 import { useStudio, type View } from "./use-studio";
 
-/**
- * The visitor's tier here: "pro" with Pro, the Creative Suite or the Studio add-on, and whether that is
- * Pro itself (the header's badge says which). `known` turns true once the Pro site has answered (or
- * stopped answering): until then nothing tier-specific is drawn, so no badge shows in one place and
- * then jumps to another. In development, `?plan=pro`, `?plan=addon` or `?plan=free` stands in for
- * the Pro site's answer.
- */
-function usePlan(): { session: ProSession; ownsPro: boolean; known: boolean } {
-  const tool = useToolSession("studio");
-  const plan = useProSession();
-  const [forced, setForced] = useState<"pro" | "addon" | "free" | null>(null);
-  const [gaveUp, setGaveUp] = useState(false);
-  useEffect(() => {
-    if (process.env.NODE_ENV === "development") {
-      const v = new URLSearchParams(location.search).get("plan");
-      if (v === "pro" || v === "addon" || v === "free") setForced(v);
-    }
-    // A slow Pro site never holds the studio back for long: past this, it opens as Free.
-    const t = window.setTimeout(() => setGaveUp(true), 2500);
-    return () => window.clearTimeout(t);
-  }, []);
-  if (forced) return { session: forced === "free" ? "free" : "pro", ownsPro: forced === "pro", known: true };
-  const known = gaveUp || (tool !== "checking" && plan !== "checking");
-  return { session: tool, ownsPro: plan === "pro", known };
-}
-
-// The header's floating bars: corners about 42% of their height, as everywhere on the site.
-const bar = "flex h-12 items-center rounded-[20px] bg-surface-2 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_12px_28px_-18px_rgb(0_0_0/0.3)] ring-1 ring-[var(--line)]";
-const segBar = "h-12 gap-1 rounded-[20px] bg-surface-2 p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_12px_28px_-18px_rgb(0_0_0/0.3)] ring-1 ring-[var(--line)] [&>button]:rounded-[15px] [&>button]:px-3.5 [&>button]:text-[13.5px] [&>button[aria-checked=true]]:bg-surface [&>button[aria-checked=true]]:shadow-none [&>button[aria-checked=true]]:ring-0";
-
 export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => void; refs: Record<string, StoreRef> }) {
   const studio = useStudio();
-  const plan = usePlan();
+  const plan = useToolPlan("studio");
   const { session, ownsPro } = plan;
   const pro = session === "pro";
   const [tab, setTab] = useState<Tab>("shot");
@@ -111,9 +81,11 @@ export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => vo
   };
 
   return (
-    <div className="grid size-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,56fr)_minmax(0,44fr)] bg-surface lg:grid-cols-[340px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-3 lg:p-3 xl:grid-cols-[372px_minmax(0,1fr)]">
-      {/* The canvas, its bar floating over its top edge. */}
-      <div className="relative min-h-0 min-w-0 overflow-hidden bg-background lg:order-2 lg:rounded-[22px] lg:ring-1 lg:ring-[var(--line)]">
+    <ToolFrame
+      panelLabel="Screenshot settings"
+      stage={
+        <>
+        {/* The canvas, its bar floating over its top edge. */}
         <header className="@container absolute inset-x-4 top-4 z-10 flex items-center gap-3">
           {/* Where you are, and the set's name: sized to the name, so it never cuts off. */}
           <div className={cn(bar, "min-w-0 gap-1 pr-2 pl-1.5")}>
@@ -135,9 +107,14 @@ export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => vo
               />
             </label>
           </div>
-          <div className="mx-auto flex flex-none items-center gap-3 max-md:hidden">
-            <Seg<DeviceClass> label="Device" value={studio.device} onChange={studio.setDevice} className={segBar} options={[{ id: "iphone", label: <>{Icon.phone}<span className="@max-[1180px]:sr-only">iPhone</span></>, title: "iPhone" }, { id: "ipad", label: <>{Icon.tablet}<span className="@max-[1180px]:sr-only">iPad</span></>, title: "iPad" }]} />
-            <Seg<View> label="View" value={studio.view} onChange={studio.setView} className={segBar} options={[{ id: "canvas", label: "Canvas" }, { id: "templates", label: "Templates", title: "Start from a layout App Store apps use" }, { id: "store", label: "App Store", title: "See the set as search results and the product page show it" }]} />
+          <div className="mx-auto flex flex-none items-center gap-3 max-md:absolute max-md:-inset-x-4 max-md:top-[60px] max-md:gap-2 max-md:overflow-x-auto max-md:px-4 max-md:[scrollbar-width:none] max-md:[&>*]:flex-none">
+            {/* What the set is drawn for: the device, and which way up. One bar, two choices. */}
+            <div className={cn(bar, "gap-1 p-1.5 max-md:h-11")}>
+              <Seg<DeviceClass> label="Device" value={studio.device} onChange={studio.setDevice} className={innerSeg} options={[{ id: "iphone", label: <>{Icon.phone}<span className="@max-[1180px]:sr-only">iPhone</span></>, title: "iPhone" }, { id: "ipad", label: <>{Icon.tablet}<span className="@max-[1180px]:sr-only">iPad</span></>, title: "iPad" }]} />
+              <span aria-hidden className="mx-0.5 h-5 w-px bg-[var(--line)]" />
+              <Seg<Orientation> label="Orientation" value={orientationOf(studio.project)} onChange={studio.setOrientation} className={innerSeg} options={[{ id: "portrait", label: <>{Icon.portrait}<span className="sr-only">Portrait</span></>, title: "Portrait" }, { id: "landscape", label: <>{Icon.landscape}<span className="sr-only">Landscape</span></>, title: "Landscape" }]} />
+            </div>
+            <Seg<View> label="View" value={studio.view} onChange={studio.setView} className={segBar} options={[{ id: "canvas", label: "Canvas" }, { id: "templates", label: "Templates", title: "Start from a layout App Store apps use" }, { id: "store", label: <><span className="max-md:hidden">App </span>Store</>, title: "See the set as search results and the product page show it" }]} />
           </div>
           <div className={cn(bar, "ml-auto flex-none gap-1 px-1.5")}>
             {studio.project.locales.length > 1 ? (
@@ -153,7 +130,7 @@ export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => vo
               </>
             ) : null}
             <IconButton label="Undo (⌘Z)" onClick={studio.undo} disabled={!studio.canUndo} className="size-9 rounded-[15px]">{Icon.undo}</IconButton>
-            <IconButton label="Redo (⇧⌘Z)" onClick={studio.redo} disabled={!studio.canRedo} className="size-9 rounded-[15px]">{Icon.redo}</IconButton>
+            <IconButton label="Redo (⇧⌘Z)" onClick={studio.redo} disabled={!studio.canRedo} className="size-9 rounded-[15px] @max-[900px]:hidden">{Icon.redo}</IconButton>
             <ThemeButton className="size-9 rounded-[15px] hover:bg-surface max-sm:hidden @max-[1180px]:hidden" />
             <span aria-hidden className="mx-1 h-5 w-px bg-[var(--line)]" />
             <SaveButton studio={studio} session={session} />
@@ -169,9 +146,11 @@ export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => vo
         ) : (
           <StorePreview studio={studio} />
         )}
-      </div>
+        </>
+      }
+      panel={
+        <>
 
-      <aside aria-label="Screenshot settings" className="flex min-h-0 flex-col bg-surface-2 ring-1 ring-[var(--line)] max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:rounded-t-[22px] lg:order-1 lg:overflow-hidden lg:rounded-[22px]">
         <div className="flex h-[58px] flex-none items-center gap-2.5 pr-3 pl-5">
           <Link href="/" aria-label="SwiftPieces home" className="flex-none [&_img]:size-[22px]"><LogoMark /></Link>
           <span className="min-w-0 flex-1 truncate text-[15.5px] font-semibold tracking-[-0.03em]">Screenshot Studio</span>
@@ -184,22 +163,20 @@ export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => vo
             tab={tab}
             onTab={setTab}
             foot={
-              <div className="flex-none border-t border-[var(--line)] px-4 py-3.5">
-                {pro ? (
-                  <p className="px-1 text-[12.5px] leading-[19px] text-muted">Unlocked: every export, size and language. Kept in this browser as you go; Save keeps it in your account.</p>
-                ) : (
-                  <div className="flex items-center gap-3 px-1">
-                    <p className="min-w-0 flex-1 text-[12.5px] leading-[19px] text-muted">Try everything free. Exporting comes with the ${proPlans.tool} Studio add-on, the Creative Suite or Pro.</p>
-                    <a href={proSite.create} className="inline-flex h-8 flex-none items-center rounded-[13.5px] bg-surface px-3 text-[12.5px] font-semibold text-foreground hover:bg-[color-mix(in_srgb,var(--foreground)_9%,var(--surface))]">Unlock</a>
-                  </div>
-                )}
-              </div>
+              pro ? null : (
+                <div className="flex flex-none items-center gap-3 border-t border-[var(--line)] py-3 pr-3 pl-5">
+                  <p className="min-w-0 flex-1 text-[12.5px] leading-[18px] text-muted">Free to try. Export with Pro or the ${proPlans.tool} add-on.</p>
+                  <a href={proSite.create} className={cn("inline-flex h-8 flex-none items-center rounded-[13.5px] bg-surface px-3 text-[12.5px] font-semibold text-foreground hover:bg-[color-mix(in_srgb,var(--foreground)_9%,var(--surface))]", focus)}>Unlock</a>
+                </div>
+              )
             }
           />
         </div>
-      </aside>
+        </>
+      }
+    >
 
       {exporting ? <ExportSheet studio={studio} session={session} onClose={() => setExporting(false)} /> : null}
-    </div>
+    </ToolFrame>
   );
 }
