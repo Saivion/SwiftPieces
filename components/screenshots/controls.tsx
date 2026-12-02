@@ -7,9 +7,9 @@ import { cn } from "@/lib/cn";
 export const field = "bg-surface transition-colors duration-200 hover:bg-[color-mix(in_srgb,var(--foreground)_7%,var(--surface))]";
 export const focus = "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent";
 
-export function Group({ label, aside, children, className }: { label: string; aside?: ReactNode; children: ReactNode; className?: string }) {
+export function Group({ label, aside, children, className, anchor }: { label: string; aside?: ReactNode; children: ReactNode; className?: string; /** Where the panel scrolls to when this part is picked on the canvas. */ anchor?: string }) {
   return (
-    <section className={cn("mt-6 first:mt-0", className)}>
+    <section data-anchor={anchor} className={cn("mt-6 scroll-mt-3 first:mt-0", className)}>
       <div className="mb-2.5 flex h-5 items-center justify-between gap-3 px-1">
         <h2 className="text-[13px] font-medium text-foreground">{label}</h2>
         {aside}

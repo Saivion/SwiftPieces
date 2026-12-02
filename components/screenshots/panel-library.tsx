@@ -144,7 +144,17 @@ export function ElementsTab({ studio, pro }: { studio: Studio; pro: boolean }) {
   const picture = useRef<HTMLInputElement>(null);
   const pictureFor = useRef<string | null>(null);
   const pct = (v: number) => `${v}%`;
-  const add = (k: Badge) => setOverlays([...overlays, { id: newId(), kind: k.kind, ...(k.look ? { look: k.look } : {}), text: k.text, sub: k.sub, ...(k.color ? { color: k.color } : {}), x: 0.5, y: k.kind === "review" || k.kind === "notice" ? 0.62 : 0.5, scale: 1, rotate: 0 }]);
+  // The badge picked on the canvas opens here; picking one here picks it on the canvas too.
+  const held = studio.piece?.shot === shot.id && studio.piece.key.startsWith("overlay:") ? studio.piece.key.slice(8) : null;
+  const pick = (id: string | null) => studio.setPiece(id ? { shot: shot.id, key: `overlay:${id}` } : null);
+  useEffect(() => {
+    if (held) setView("badges");
+  }, [held]);
+  const add = (k: Badge) => {
+    const id = newId();
+    setOverlays([...overlays, { id, kind: k.kind, ...(k.look ? { look: k.look } : {}), text: k.text, sub: k.sub, ...(k.color ? { color: k.color } : {}), x: 0.5, y: k.kind === "review" || k.kind === "notice" ? 0.62 : 0.5, scale: 1, rotate: 0 }]);
+    pick(id);
+  };
   const frame = shot.frame ?? style.frame;
   const pose = POSES.find((p) => samePlace(p.place, shot.place))?.id;
   return (
@@ -185,30 +195,25 @@ export function ElementsTab({ studio, pro }: { studio: Studio; pro: boolean }) {
         </>
       ) : (
         <>
-          <Group label="Add to this shot" className="mt-5" aside={<span className="text-[12px] text-subtle">{BADGES.length} pieces</span>}>
-            <Chips label="Badge groups" value={only} groups={BADGE_GROUPS} onChange={setOnly} />
-            {grouped(BADGES, BADGE_GROUPS, (k) => k.group, only).map(([g, list]) => (
-              <div key={g} className="mt-4 first:mt-0">
-                {only === "All" ? <Sub>{g}</Sub> : null}
-                <div className="grid grid-cols-2 gap-x-2.5 gap-y-3">
-                  {list.map((k) => <BadgeTile key={k.id} badge={k} pro={pro} dark={dark} onAdd={() => add(k)} />)}
-                </div>
-              </div>
-            ))}
-          </Group>
-          <Group label="On this shot" aside={<span className="text-[12px] text-subtle">{overlays.length ? `${overlays.length} on this shot` : "None yet"}</span>}>
+          {overlays.length ? (
+          <Group label="On this shot" className="mt-5" aside={<span className="text-[12px] text-subtle">{overlays.length === 1 ? "1 piece" : `${overlays.length} pieces`} · tap one to edit</span>}>
             <input ref={picture} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f && pictureFor.current) void studio.setPicture(shot.id, pictureFor.current, f); e.target.value = ""; }} />
-            {overlays.length ? null : <p className="px-1 text-[12px] leading-[18px] text-subtle">Pick one above. It lands in the middle of the shot; drag it there, or fine-tune it here.</p>}
             {overlays.map((o) => {
               const patch = (p: Partial<Overlay>) => setOverlays(overlays.map((x) => (x.id === o.id ? { ...x, ...p } : x)), `overlay:${o.id}:${Object.keys(p)[0]}`);
               const def = badgeOf(o);
               const textLabel = def?.textLabel === undefined ? "Words" : def.textLabel;
               const subLabel = def?.subLabel;
+              const open = held === o.id;
+              const summary = o.kind === "picture" ? (o.image ? "Your picture" : "No picture yet") : [o.text, o.sub].filter(Boolean).join(" · ").replace(/\n/g, " ");
               return (
-                <div key={o.id} className="mt-2 flex flex-col gap-1.5 rounded-[19px] p-1.5 ring-1 ring-[var(--line)]">
-                  <div className="flex h-6 items-center justify-between gap-2 pr-0.5 pl-2 text-[12px] text-subtle">
-                    <span className="truncate">{def?.name ?? "Piece"}</span>
-                    <span className="flex items-center gap-1">
+                <div key={o.id} data-anchor={`overlay:${o.id}`} className={cn("mt-2 flex scroll-mt-3 flex-col gap-1.5 rounded-[19px] p-1.5 ring-1 transition-[box-shadow,background-color] first:mt-0", open ? "bg-surface ring-[#2f7bff]/60" : "ring-[var(--line)]")}>
+                  <div className={cn("flex items-center justify-between gap-2 pr-0.5 text-[12px] text-subtle", open ? "h-6 pl-2" : "h-8")}>
+                    <button type="button" aria-expanded={open} onClick={() => pick(open ? null : o.id)} className={cn("flex min-w-0 flex-1 items-center gap-2 self-stretch rounded-[11px] text-left", !open && "px-2 hover:bg-surface", focus)}>
+                      <span className={cn("flex-none", open ? "font-medium text-foreground" : "text-foreground")}>{def?.name ?? "Piece"}</span>
+                      {!open && summary ? <span className="min-w-0 truncate text-subtle">{summary}</span> : null}
+                      <svg aria-hidden viewBox="0 0 16 16" className={cn("ml-auto size-3 flex-none text-subtle transition-transform", open && "rotate-180")} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="m4.5 6.5 3.5 3.5 3.5-3.5" /></svg>
+                    </button>
+                    <span className="flex flex-none items-center gap-1">
                       {o.kind !== "picture" ? (
                         <label title="Its own colour" className="relative grid size-6 cursor-pointer place-items-center rounded-[9px] hover:bg-surface">
                           <span className="size-3.5 rounded-full ring-1 ring-[var(--line-strong)] ring-inset" style={{ background: o.color ?? "conic-gradient(from 0deg, #ff3b30, #ffcc00, #34c759, #32ade6, #5856d6, #ff3b30)" }} />
@@ -216,9 +221,10 @@ export function ElementsTab({ studio, pro }: { studio: Studio; pro: boolean }) {
                         </label>
                       ) : null}
                       {o.color ? <button type="button" onClick={() => patch({ color: undefined })} className="rounded-[8px] px-1.5 hover:bg-surface hover:text-foreground">Reset</button> : null}
-                      <button type="button" aria-label="Remove overlay" onClick={() => setOverlays(overlays.filter((x) => x.id !== o.id))} className="grid size-6 place-items-center rounded-[9px] hover:bg-surface hover:text-foreground">{Icon.close}</button>
+                      <button type="button" aria-label="Remove overlay" onClick={() => { if (open) pick(null); setOverlays(overlays.filter((x) => x.id !== o.id)); }} className="grid size-6 place-items-center rounded-[9px] hover:bg-surface hover:text-foreground">{Icon.close}</button>
                     </span>
                   </div>
+                  {open ? (<>
                   {o.kind === "picture" ? (
                     <button type="button" onClick={() => { pictureFor.current = o.id; picture.current?.click(); }} className={cn("flex h-9 items-center justify-between rounded-[15px] px-3.5 text-[13px] text-foreground", field, focus)}>
                       {o.image ? "Replace the picture" : "Choose a picture"}<span className="text-[12px] text-subtle">PNG, JPEG or SVG</span>
@@ -230,9 +236,22 @@ export function ElementsTab({ studio, pro }: { studio: Studio; pro: boolean }) {
                   <Range label="Down" min={-10} max={110} value={Math.round(o.y * 100)} onChange={(v) => patch({ y: v / 100 })} />
                   <Range label="Size" min={30} max={400} value={Math.round(o.scale * 100)} reset={100} format={pct} onChange={(v) => patch({ scale: v / 100 })} />
                   <Range label="Tilt" min={-180} max={180} value={o.rotate} reset={0} format={(v) => `${v}°`} onChange={(v) => patch({ rotate: v })} />
+                  </>) : null}
                 </div>
               );
             })}
+          </Group>
+          ) : null}
+          <Group label="Add to this shot" className={overlays.length ? undefined : "mt-5"} aside={<span className="text-[12px] text-subtle">{BADGES.length} pieces</span>}>
+            <Chips label="Badge groups" value={only} groups={BADGE_GROUPS} onChange={setOnly} />
+            {grouped(BADGES, BADGE_GROUPS, (k) => k.group, only).map(([g, list]) => (
+              <div key={g} className="mt-4 first:mt-0">
+                {only === "All" ? <Sub>{g}</Sub> : null}
+                <div className="grid grid-cols-2 gap-x-2.5 gap-y-3">
+                  {list.map((k) => <BadgeTile key={k.id} badge={k} pro={pro} dark={dark} onAdd={() => add(k)} />)}
+                </div>
+              </div>
+            ))}
           </Group>
         </>
       )}

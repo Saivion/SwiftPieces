@@ -4,7 +4,7 @@
 // above it. The numbers that change are the shot's own, so the side panel's sliders follow.
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { canRotate, dragged, nudged, sides, without, type Drag, type Gesture } from "@/lib/screenshots/direct";
-import type { Shot } from "@/lib/screenshots/model";
+import { badgeOf, type Shot } from "@/lib/screenshots/model";
 import type { Hit } from "@/lib/screenshots/render";
 import { cn } from "@/lib/cn";
 
@@ -30,7 +30,12 @@ function pieceAt(hits: Hit[], x: number, y: number, slack: number, picked: strin
 }
 
 const NAMES: Record<string, string> = { device: "Device", text: "Words" };
-const nameOf = (key: string, shot: Shot) => NAMES[key] ?? (key.startsWith("pop:") ? "Pop-out" : (shot.overlays?.find((o) => `overlay:${o.id}` === key)?.kind ?? "Piece").replace(/^./, (c) => c.toUpperCase()));
+const nameOf = (key: string, shot: Shot) => {
+  if (NAMES[key]) return NAMES[key];
+  if (key.startsWith("pop:")) return "Pop-out";
+  const o = shot.overlays?.find((x) => `overlay:${x.id}` === key);
+  return (o && badgeOf(o)?.name) ?? (o?.kind ?? "Piece").replace(/^./, (c) => c.toUpperCase());
+};
 
 const CURSOR: Record<Gesture, string> = { move: "move", scale: "nwse-resize", rotate: "grab", west: "ew-resize", east: "ew-resize", north: "ns-resize", south: "ns-resize" };
 const BLUE = "#2f7bff";
