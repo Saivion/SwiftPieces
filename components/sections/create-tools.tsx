@@ -69,7 +69,7 @@ export function CreateTools({ className }: { className?: string }) {
           <p className="text-[12.5px] text-subtle">Create suite</p>
           <p className="mt-2.5 flex items-center gap-2.5 text-[22px] leading-tight font-medium tracking-[-0.02em]">Creative Suite<ProBadge tone="addon" size="sm" label="Every Tool" /></p>
           <p className="mt-1.5 max-w-[560px] text-[14px] leading-[22px] text-muted">
-            Every creative tool, now and later. Pro, Pro and Games, and Team include them all. On its own, a tool is ${proPlans.tool}, once, for life. Every tool is free to try here; free exports carry a small SwiftPieces mark.
+            Every creative tool, now and later. Pro, Pro and Games, and Team include them all. On its own, a tool is ${proPlans.tool}, once, for life. Every tool is free to try here. Exporting from Screenshot Studio comes with its add-on, the suite or Pro.
           </p>
           <div className="mt-7"><Shelf /></div>
         </div>

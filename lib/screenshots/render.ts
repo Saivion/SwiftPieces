@@ -34,8 +34,6 @@ export type RenderInput = {
   picture?: (id: string) => Drawable | null;
   /** Draw what is only a guide (an empty picture's outline): the canvas does, an export never. */
   guides?: boolean;
-  /** The small SwiftPieces mark on free exports. */
-  mark?: Drawable | null;
   /** Varies the grain from shot to shot. */
   seed: string;
   /** Filled as the shot is drawn with where each piece landed: what the canvas picks pieces up by. An export leaves it out. */
@@ -775,7 +773,6 @@ export function renderShot(ctx: Ctx, input: RenderInput) {
   }
 
   for (const o of input.overlays ?? []) drawOverlay(ctx, o, w, h, family, { ...style, color: input.color ?? style.color }, bg.dark, input);
-  if (input.mark) drawMark(ctx, w, h, input.mark, bg.dark);
   ctx.restore();
 }
 
@@ -2127,41 +2124,6 @@ function patchIsDark(ctx: Ctx, w: number, h: number, top: number, height: number
   } catch {
     return fallback;
   }
-}
-
-/** The free export's mark: a small pill at the foot, the logo and the name. */
-function drawMark(ctx: Ctx, w: number, h: number, mark: Drawable, onDark: boolean) {
-  const ph = Math.round(h * 0.0215);
-  const fs = ph * 0.46;
-  ctx.font = `600 ${fs}px "Manrope", sans-serif`;
-  try {
-    (ctx as Ctx & { letterSpacing: string }).letterSpacing = "0px";
-  } catch {}
-  const label = "Made with SwiftPieces";
-  const tw = ctx.measureText(label).width;
-  const icon = ph * 0.56;
-  const padX = ph * 0.34;
-  const pw = padX + icon + ph * 0.22 + tw + padX * 1.25;
-  const x = (w - pw) / 2;
-  const y = h - ph - h * 0.012;
-  ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.22)";
-  ctx.shadowBlur = ph * 0.5;
-  ctx.shadowOffsetY = ph * 0.12;
-  ctx.fillStyle = onDark ? "rgba(255,255,255,0.96)" : "rgba(255,255,255,0.98)";
-  roundRect(ctx, x, y, pw, ph, ph * 0.42);
-  ctx.fill();
-  ctx.restore();
-  ctx.save();
-  roundRect(ctx, x + padX, y + (ph - icon) / 2, icon, icon, icon * 0.3);
-  ctx.clip();
-  ctx.drawImage(mark, x + padX, y + (ph - icon) / 2, icon, icon);
-  ctx.restore();
-  ctx.fillStyle = "#141414";
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  ctx.direction = "ltr";
-  ctx.fillText(label, x + padX + icon + ph * 0.22, y + ph / 2 + fs * 0.04);
 }
 
 const loadedFaces = new Map<string, Promise<void>>();

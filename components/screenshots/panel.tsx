@@ -3,12 +3,12 @@
 // its languages. Pro's options are all here to try; the export says what they need.
 import { useRef, useState, type ReactNode } from "react";
 import {
-  BACKGROUNDS, CUSTOM_BG, DEFAULT_ACCENT, DEFAULT_POP, DEFAULT_TEXT, FONTS, NO_PLACE, OVERLAYS, newId, FRAMES, FREE_SHOTS, LAYOUTS, LOCALES, PRESETS, RTL, WEIGHTS, copyOf, isSample, localeName,
+  BACKGROUNDS, CUSTOM_BG, DEFAULT_ACCENT, DEFAULT_POP, DEFAULT_TEXT, FONTS, NO_PLACE, OVERLAYS, newId, FRAMES, LAYOUTS, LOCALES, PRESETS, RTL, WEIGHTS, copyOf, isSample, localeName,
   type Background, type FontId, type FrameId, type LayoutId, type Overlay, type Place, type Pop, type TextPlace,
 } from "@/lib/screenshots/model";
 import { DuoIcon, type DuoName } from "@/components/icons/duo";
 import { cn } from "@/lib/cn";
-import { Group, Icon, ProTag, Range, Seg, SelectRow, TextArea, field, focus } from "./controls";
+import { Group, Icon, Range, Seg, SelectRow, TextArea, field, focus } from "./controls";
 import { BackgroundTab, ElementsTab, TextTab } from "./panel-library";
 import type { Studio } from "./use-studio";
 
@@ -54,7 +54,6 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
   const pick = (f: File | undefined) => f && f.type.startsWith("image/") && void studio.setImage(shot.id, f, device);
   const place = shot.place ?? NO_PLACE;
   const pct = (v: number) => `${v}%`;
-  const gate = (name: string) => (pro ? name : `${name} · Pro`);
   const setPlace = (p: Partial<Place>) => studio.setShot(shot.id, { place: { ...place, ...p } }, `place:${shot.id}:${Object.keys(p)[0]}`);
   const pops = shot.pops ?? [];
   const setPops = (next: Pop[], key?: string) => studio.setShot(shot.id, { pops: next.length ? next : undefined }, key);
@@ -99,7 +98,6 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
           {LAYOUTS.map((l) => (
             <button key={l.id} type="button" title={`${l.name}. ${l.hint}`} aria-label={l.name} aria-pressed={shot.layout === l.id} onClick={() => studio.setShot(shot.id, { layout: l.id })} className={cn("relative grid h-[66px] place-items-center rounded-[15px] text-muted", field, focus, shot.layout === l.id && "bg-surface-2 text-foreground outline-2 outline-foreground hover:bg-surface-2")}>
               <LayoutGlyph id={l.id} />
-              {l.pro && !pro ? <span className="absolute top-1.5 right-1.5"><ProTag show /></span> : null}
             </button>
           ))}
         </div>
@@ -134,14 +132,14 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
           <Range label="Across" min={-120} max={120} value={Math.round(place.x * 100)} reset={0} onChange={(v) => setPlace({ x: v / 100 })} />
           <Range label="Down" min={-120} max={120} value={Math.round(place.y * 100)} reset={0} onChange={(v) => setPlace({ y: v / 100 })} />
           <Range label="Tilt" min={-180} max={180} value={place.rotate} reset={0} format={(v) => `${v}°`} onChange={(v) => setPlace({ rotate: v })} />
-          <SelectRow label="Frame" value={shot.frame ?? ""} options={[["", "Same as the set"], ...FRAMES.map((f) => [f.id, f.pro && !pro ? `${f.name} · Pro` : f.name] as const)]} onChange={(v) => studio.setShot(shot.id, { frame: (v || undefined) as FrameId | undefined })} />
+          <SelectRow label="Frame" value={shot.frame ?? ""} options={[["", "Same as the set"], ...FRAMES.map((f) => [f.id, f.name] as const)]} onChange={(v) => studio.setShot(shot.id, { frame: (v || undefined) as FrameId | undefined })} />
           {free ? <SelectRow label="Show" value={shot.bare ? "off" : "on"} options={[["on", "The device"], ["off", "Words and overlays only"]]} onChange={(v) => studio.setShot(shot.id, { bare: v === "off" ? true : undefined })} /> : null}
-          <SelectRow label="Behind it" value={shot.back ?? ""} options={[["", "Nothing"], ["left", gate("A second phone, left")], ["right", gate("A second phone, right")]]} onChange={(v) => studio.setShot(shot.id, { back: (v || undefined) as "left" | "right" | undefined })} />
+          <SelectRow label="Behind it" value={shot.back ?? ""} options={[["", "Nothing"], ["left", "A second phone, left"], ["right", "A second phone, right"]]} onChange={(v) => studio.setShot(shot.id, { back: (v || undefined) as "left" | "right" | undefined })} />
         </div>
         {shot.back ? <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">The second phone shows the next shot&rsquo;s screen.</p> : null}
       </Group>
 
-      <Group label="Pop-outs" aside={<button type="button" onClick={() => setPops([...pops, { ...DEFAULT_POP, at: Math.min(0.9, DEFAULT_POP.at + pops.length * 0.2) }])} className="flex items-center gap-1.5 text-[12px] text-subtle hover:text-foreground">Add{!pro ? <ProTag show /> : null}</button>}>
+      <Group label="Pop-outs" aside={<button type="button" onClick={() => setPops([...pops, { ...DEFAULT_POP, at: Math.min(0.9, DEFAULT_POP.at + pops.length * 0.2) }])} className="flex items-center gap-1.5 text-[12px] text-subtle hover:text-foreground">Add</button>}>
         {pops.length ? pops.map((pop, n) => {
           const patch = (p: Partial<Pop>) => setPops(pops.map((x, i) => (i === n ? { ...x, ...p } : x)), `pop:${shot.id}:${n}:${Object.keys(p)[0]}`);
           return (
@@ -191,7 +189,7 @@ export function LanguagesTab({ studio, pro }: { studio: Studio; pro: boolean }) 
           <SelectRow label="Add a language" value={adding} options={[["", "Choose"], ...left]} onChange={(v) => { if (v) { studio.addLocale(v); studio.setLocale(v); } setAdding(""); }} />
         </div>
         <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">
-          {pro ? "Every language exports to its own folder, named the way App Store Connect and fastlane read them." : "Add languages and preview them free. Exporting more than one comes with Pro or the Studio add-on."}
+          Every language exports to its own folder, named the way App Store Connect and fastlane read them.
         </p>
       </Group>
       {locale !== source ? (
@@ -243,7 +241,6 @@ export function Panel({ studio, pro, tab, onTab, foot }: { studio: Studio; pro: 
         </nav>
         <div className="min-h-0 min-w-0 flex-1 px-4 pb-5 lg:overflow-y-auto lg:overscroll-contain lg:pt-1 lg:[scrollbar-width:thin]">
           {tab === "shot" ? <ShotTab studio={studio} pro={pro} /> : tab === "elements" ? <ElementsTab studio={studio} pro={pro} /> : tab === "text" ? <TextTab studio={studio} pro={pro} /> : tab === "background" ? <BackgroundTab studio={studio} pro={pro} /> : <LanguagesTab studio={studio} pro={pro} />}
-          {tab === "shot" && studio.project.shots.length > FREE_SHOTS && !pro ? <p className="mt-5 rounded-[15px] bg-surface px-3.5 py-2.5 text-[12.5px] leading-[19px] text-muted">Free sets hold {FREE_SHOTS} screenshots. Sets up to 10 export with Pro or the Studio add-on.</p> : null}
         </div>
       </div>
       {foot}

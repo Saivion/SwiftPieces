@@ -3,9 +3,8 @@
 // is drawn by the export's own renderer with the screenshots already in the set, so the gallery
 // shows your app in each one. Using a template rewrites the set; every piece stays editable.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ProBadge } from "@/components/ui/pro-badge";
 import { BACKGROUNDS, type DeviceClass, type Project } from "@/lib/screenshots/model";
-import { ALL_TEMPLATES, INSPIRED, SAMPLE_SCREENS, TEMPLATES, applyTemplate, standIns, templateIsPro, templateOf, templateProject, type StoreRef, type Template } from "@/lib/screenshots/templates";
+import { ALL_TEMPLATES, INSPIRED, SAMPLE_SCREENS, TEMPLATES, applyTemplate, standIns, templateOf, templateProject, type StoreRef, type Template } from "@/lib/screenshots/templates";
 import { cn } from "@/lib/cn";
 import { ShotCanvas } from "./canvas";
 import { focus } from "./controls";
@@ -13,14 +12,13 @@ import type { Studio } from "./use-studio";
 import type { Drawable } from "@/lib/screenshots/render";
 import { isStoreScreen, loadStoreScreen } from "@/lib/screenshots/screens";
 
-const PRO = new Map(ALL_TEMPLATES.map((t) => [t.id, templateIsPro(t)]));
 const SHOT_W = 104;
 const SHOWN = 5;
 
 /** What a set looks like at a glance, for the filter chips: its grounds, its devices, its type. */
-type Tag = "free" | "pro" | "light" | "dark" | "colourful" | "tilted";
+type Tag = "light" | "dark" | "colourful" | "tilted";
 const FILTERS: Array<{ id: "all" | Tag; label: string }> = [
-  { id: "all", label: "All" }, { id: "free", label: "Free" }, { id: "pro", label: "Pro" }, { id: "light", label: "Light" }, { id: "dark", label: "Dark" },
+  { id: "all", label: "All" }, { id: "light", label: "Light" }, { id: "dark", label: "Dark" },
   { id: "colourful", label: "Colourful" }, { id: "tilted", label: "Tilted devices" },
 ];
 const groundOf = (t: Template, i: number) => BACKGROUNDS.find((b) => b.id === (t.shots[i]?.background ?? t.style.background));
@@ -33,7 +31,7 @@ const isDark = (t: Template, i: number) => {
   return id?.startsWith("#") ? hexDark(id) : !!groundOf(t, i)?.dark;
 };
 function tagsOf(t: Template): Set<Tag> {
-  const tags = new Set<Tag>([PRO.get(t.id) ? "pro" : "free"]);
+  const tags = new Set<Tag>();
   const dark = t.shots.filter((_, i) => isDark(t, i)).length;
   tags.add(dark > t.shots.length / 2 ? "dark" : "light");
   const grounds = new Set(t.shots.map((s) => s.background ?? t.style.background));
@@ -87,7 +85,6 @@ function Card({ t, studio, pro, inUse, onUse, store, samples }: { t: Template; s
         {/* eslint-disable-next-line @next/next/no-img-element -- the app's own icon, from Apple */}
         {store ? <img src={store.icon} alt="" loading="lazy" className="size-[22px] flex-none rounded-[6.5px] ring-1 ring-black/[0.08]" /> : null}
         <span className="min-w-0 truncate text-[14px] font-medium tracking-[-0.01em] text-foreground">{t.appName ? `Inspired by ${t.appName}` : t.name}</span>
-        {PRO.get(t.id) && !pro ? <ProBadge size="sm" className="!rotate-0" /> : null}
         <span className="ml-auto flex flex-none items-center gap-3 text-[12px] text-subtle">
           {inUse ? <span className="text-foreground">In use</span> : `${t.shots.length} shots`}
           {store ? <a href={store.url} target="_blank" rel="noreferrer" title={`${store.name}'s set in the App Store today`} className="rounded-[8px] hover:text-foreground">Live set ↗</a> : null}

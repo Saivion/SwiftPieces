@@ -2,7 +2,7 @@
 // The studio's state: the project with undo and redo, what is selected and shown, and the loaded
 // screenshots. Every edit saves to this browser (lib/screenshots/store.ts).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FREE_SHOTS, MAX_SHOTS, copyOf, isSample, newId, sampleProject, type Copy, type DeviceClass, type LayoutId, type Project, type Shot, type Style } from "@/lib/screenshots/model";
+import { MAX_SHOTS, copyOf, isSample, newId, sampleProject, type Copy, type DeviceClass, type LayoutId, type Project, type Shot, type Style } from "@/lib/screenshots/model";
 import { deleteImage, getImage, imageKeys, loadProject, putImage, saveProject } from "@/lib/screenshots/store";
 import { isStoreScreen, loadStoreScreen } from "@/lib/screenshots/screens";
 import type { Drawable } from "@/lib/screenshots/render";
@@ -222,7 +222,6 @@ export function useStudio() {
   return {
     project, loaded, fresh, shot, index, selected, setSelected, device, setDevice, locale, setLocale, view, setView, images, imageFor, pictureFor,
     canUndo: past.current.length > 0, canRedo: future.current.length > 0, undo, redo, ...actions,
-    overFree: project.shots.length > FREE_SHOTS,
   };
 }
 

@@ -200,8 +200,7 @@ export const LOCALES: Array<[code: string, name: string]> = [
 export const localeName = (code: string) => LOCALES.find((l) => l[0] === code)?.[1] ?? code;
 export const RTL = new Set(["ar-SA", "he"]);
 
-/** What Free opens: a set this long, one language. */
-export const FREE_SHOTS = 5;
+/** The longest set the App Store shows. */
 export const MAX_SHOTS = 10;
 
 let n = 0;
@@ -243,18 +242,3 @@ export function copyOf(p: Project, shotId: string, locale: string): Copy {
   return own ? { ...own, eyebrow: own.eyebrow ?? source?.eyebrow } : source ?? { title: "", subtitle: "" };
 }
 
-/** What in a project needs Pro, in the words the export sheet shows. Empty: the project is all Free. */
-export function proUses(p: Project): string[] {
-  const out: string[] = [];
-  const bgs = new Set([p.style.background, ...p.shots.map((s) => s.background).filter(Boolean)]);
-  if ([...bgs].some((id) => !isHexBackground(id) && ALL_BGS.find((b) => b.id === id)?.pro)) out.push("a Pro background");
-  if ([p.style.frame, ...p.shots.map((s) => s.frame)].some((id) => id && ALL_FRAMES.find((f) => f.id === id)?.pro)) out.push("a Pro frame");
-  if (fontById(p.style.font).pro) out.push("a Pro font");
-  if (p.shots.some((s) => layoutById(s.layout).pro)) out.push("a Pro layout");
-  if (p.shots.some((s) => s.pops?.length)) out.push("a pop-out");
-  if (p.shots.some((s) => s.back)) out.push("a second device");
-  if (p.shots.some((s) => s.overlays?.some((o) => badgeOf(o)?.pro))) out.push("a Pro badge");
-  if (p.shots.length > FREE_SHOTS) out.push(`more than ${FREE_SHOTS} screenshots`);
-  if (p.locales.length > 1) out.push("more than one language");
-  return out;
-}

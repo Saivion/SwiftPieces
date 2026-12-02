@@ -4,7 +4,7 @@
 // screenshots and rewrites the set around them; every piece stays editable afterwards.
 import { screenId, type Cut } from "./screens";
 import realScreens from "./real-screens.json";
-import { DEFAULT_POP, DEFAULT_STYLE, DEFAULT_TEXT, isSample, newId, proUses, sampleProject, type Copy, type FrameId, type TextPlace, type LayoutId, type Overlay, type Place, type Pop, type Project, type Shot, type Style } from "./model";
+import { DEFAULT_POP, DEFAULT_STYLE, DEFAULT_TEXT, isSample, newId, sampleProject, type Copy, type FrameId, type TextPlace, type LayoutId, type Overlay, type Place, type Pop, type Project, type Shot, type Style } from "./model";
 
 export type TemplateShot = {
   layout: LayoutId; background?: string; eyebrow?: string; title: string; subtitle: string;
@@ -509,8 +509,6 @@ export function standIns(t: Template, store?: StoreRef): string[] | undefined {
 }
 
 /** Whether a template uses anything that exports with Pro only. */
-export const templateIsPro = (t: Template) => proUses({ ...templateProject(t), locales: ["en-US"] }).length > 0;
-
 /**
  * A project rewritten as a template. Your screenshots stay, in order; the set takes the template's
  * style, layouts, backgrounds and labels. A shot holding your own screenshot keeps its words; a
