@@ -8,8 +8,9 @@ import {
 } from "@/lib/screenshots/model";
 import { DuoIcon, type DuoName } from "@/components/icons/duo";
 import { cn } from "@/lib/cn";
-import { Group, Icon, Range, Seg, SelectRow, TextArea, field, focus } from "./controls";
+import { Group, Icon, Range, SelectRow, TextArea, field, focus } from "./controls";
 import { BackgroundTab, ElementsTab, TextTab } from "./panel-library";
+import { PieceAlign } from "./align";
 import type { Studio } from "./use-studio";
 
 export type Tab = "shot" | "elements" | "text" | "background" | "languages";
@@ -93,6 +94,7 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
           <TextArea label="Subtitle" value={copy.subtitle} dir={rtl} placeholder="Optional" onChange={(v) => studio.setCopy(shot.id, locale, { subtitle: v })} />
         </div>
         <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">Wrap a word in *stars* to highlight it.</p>
+        {!free ? <PieceAlign studio={studio} shotId={shot.id} piece="text" className="mt-2.5" /> : null}
       </Group>
 
       <Group label="Layout">
@@ -109,7 +111,7 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
       {free ? (
         <Group anchor="text-place" label="Words placement" aside={shot.text ? <button type="button" onClick={() => studio.setShot(shot.id, { text: undefined })} className="text-[12px] text-subtle hover:text-foreground">Reset</button> : null}>
           <div className="flex flex-col gap-1.5">
-            <Seg fill label="Line up" value={text.align} onChange={(v) => setText({ align: v })} options={[{ id: "left", label: "Left" }, { id: "center", label: "Centre" }, { id: "right", label: "Right" }]} />
+            <PieceAlign studio={studio} shotId={shot.id} piece="text" />
             <Range label="Across" min={0} max={100} value={Math.round(text.x * 100)} reset={50} onChange={(v) => setText({ x: v / 100 })} />
             <Range label="Down" min={0} max={95} value={Math.round(text.y * 100)} onChange={(v) => setText({ y: v / 100 })} />
             <Range label="Width" min={30} max={100} value={Math.round(text.w * 100)} format={pct} onChange={(v) => setText({ w: v / 100 })} />
@@ -130,6 +132,7 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
 
       <Group anchor="device" label="Device" aside={shot.place || shot.back ? <button type="button" onClick={() => studio.setShot(shot.id, { place: undefined, back: undefined })} className="text-[12px] text-subtle hover:text-foreground">Reset</button> : <span className="text-[12px] text-subtle">As the layout</span>}>
         <div className="flex flex-col gap-1.5">
+          {!shot.bare ? <PieceAlign studio={studio} shotId={shot.id} piece="device" /> : null}
           <Range label="Size" min={30} max={260} value={Math.round(place.scale * 100)} reset={100} format={pct} onChange={(v) => setPlace({ scale: v / 100 })} />
           <Range label="Across" min={-120} max={120} value={Math.round(place.x * 100)} reset={0} onChange={(v) => setPlace({ x: v / 100 })} />
           <Range label="Down" min={-120} max={120} value={Math.round(place.y * 100)} reset={0} onChange={(v) => setPlace({ y: v / 100 })} />

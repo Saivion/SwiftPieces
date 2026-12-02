@@ -3,7 +3,7 @@
 // pop-out can be dragged where it should sit, pulled by a corner to size it and turned by the handle
 // above it. The numbers that change are the shot's own, so the side panel's sliders follow.
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
-import { canRotate, dragged, nudged, sides, without, type Drag, type Gesture } from "@/lib/screenshots/direct";
+import { canRotate, dragged, nudged, sides, without, type Drag, type Gesture, type Guides } from "@/lib/screenshots/direct";
 import { badgeOf, type Shot } from "@/lib/screenshots/model";
 import type { Hit } from "@/lib/screenshots/render";
 import { cn } from "@/lib/cn";
@@ -56,7 +56,7 @@ export function Pieces({ shot, hits, k, width, height, picked, onPick, onChange,
   const root = useRef<HTMLDivElement>(null);
   const drag = useRef<(Drag & { id: string; moved: boolean }) | null>(null);
   const [hover, setHover] = useState<string | null>(null);
-  const [guide, setGuide] = useState<number | null>(null);
+  const [guides, setGuides] = useState<Guides | null>(null);
   const [busy, setBusy] = useState<Gesture | null>(null);
   const w = width * k;
   const h = height * k;
@@ -118,7 +118,7 @@ export function Pieces({ shot, hits, k, width, height, picked, onPick, onChange,
     if (!g.moved && Math.hypot(p.x - g.x, p.y - g.y) < 3 * k) return;
     g.moved = true;
     const out = dragged(g, p.x, p.y, e.shiftKey, !e.altKey);
-    setGuide(out.guide ?? null);
+    setGuides(out.guides ?? null);
     onChange(out.shot, g.id);
   };
   const end = (e: ReactPointerEvent) => {
@@ -126,7 +126,7 @@ export function Pieces({ shot, hits, k, width, height, picked, onPick, onChange,
     drag.current = null;
     held.current = false;
     setBusy(null);
-    setGuide(null);
+    setGuides(null);
     if (root.current?.hasPointerCapture(e.pointerId)) root.current.releasePointerCapture(e.pointerId);
   };
 
@@ -145,7 +145,8 @@ export function Pieces({ shot, hits, k, width, height, picked, onPick, onChange,
       onPointerCancel={end}
       onPointerLeave={() => !drag.current && setHover(null)}
     >
-      {guide !== null ? <span aria-hidden className="pointer-events-none absolute inset-y-0 w-px bg-[#ff3ea5]" style={{ left: guide * width }} /> : null}
+      {guides?.x !== undefined ? <span aria-hidden data-guide="x" className="pointer-events-none absolute inset-y-0 w-px bg-[#ff3ea5]" style={{ left: guides.x * width }} /> : null}
+      {guides?.y !== undefined ? <span aria-hidden data-guide="y" className="pointer-events-none absolute inset-x-0 h-px bg-[#ff3ea5]" style={{ top: guides.y * height }} /> : null}
       {over ? <span aria-hidden className="pointer-events-none absolute rounded-[3px] outline outline-1 outline-[var(--pc)]/70" style={box(over)} /> : null}
       {live ? (
         <span className="pointer-events-none absolute rounded-[3px] outline outline-[1.5px] outline-[var(--pc)]" style={box(live)} data-piece={live.key}>

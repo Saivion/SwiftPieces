@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MAX_SHOTS, copyOf, hasHighlight, markLastWord, isSample, newId, orientationOf, sampleProject, type Copy, type DeviceClass, type LayoutId, type Orientation, type Project, type Shot, type Style } from "@/lib/screenshots/model";
 import { deleteImage, getImage, imageKeys, loadProject, putImage, saveProject } from "@/lib/screenshots/store";
 import { isStoreScreen, loadStoreScreen } from "@/lib/screenshots/screens";
-import type { Drawable } from "@/lib/screenshots/render";
+import type { Drawable, Hit } from "@/lib/screenshots/render";
 
 export type View = "canvas" | "templates" | "store";
 
@@ -15,6 +15,12 @@ export function useStudio() {
   const [selected, setSelected] = useState<string>("s1");
   /** The piece in hand on the canvas (a badge, the words, the device, a pop-out), so the panel can open on it. */
   const [piece, setPiece] = useState<{ shot: string; key: string } | null>(null);
+  /** Where each shot's pieces were last drawn on the canvas (canvas pixels, the canvas's size, and how many make a CSS pixel), so the panel can line them up. */
+  const [hits, setHits] = useState<Record<string, ShotHits>>({});
+  const noteHits = useCallback((id: string, list: Hit[], k: number, w: number, h: number) => {
+    const sig = JSON.stringify(list.map((x) => [x.key, Math.round(x.cx), Math.round(x.cy), Math.round(x.w), Math.round(x.h), Math.round(x.rotate * 10), x.text?.align])) + k + w + h;
+    setHits((m) => (m[id]?.sig === sig ? m : { ...m, [id]: { list, k, w, h, sig } }));
+  }, []);
   const [device, setDevice] = useState<DeviceClass>("iphone");
   const [locale, setLocale] = useState("en-US");
   const [view, setView] = useState<View>("canvas");
@@ -244,9 +250,10 @@ export function useStudio() {
   const pictureFor = useCallback((id: string): Drawable | null => images.get(id) ?? null, [images]);
 
   return {
-    project, loaded, fresh, shot, index, selected, setSelected, piece, setPiece, device, setDevice, locale, setLocale, view, setView, images, imageFor, pictureFor,
+    project, loaded, fresh, shot, index, selected, setSelected, piece, setPiece, hits, noteHits, device, setDevice, locale, setLocale, view, setView, images, imageFor, pictureFor,
     canUndo: past.current.length > 0, canRedo: future.current.length > 0, undo, redo, ...actions,
   };
 }
 
 export type Studio = ReturnType<typeof useStudio>;
+export type ShotHits = { list: Hit[]; k: number; w: number; h: number; sig: string };

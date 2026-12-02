@@ -11,6 +11,7 @@ import { drawBackgroundPreview, drawBadgePreview, drawFramePreview, loadFace } f
 import { cn } from "@/lib/cn";
 import { Group, Icon, Range, Seg, SelectRow, TextArea, field, focus } from "./controls";
 import type { Studio } from "./use-studio";
+import { PieceAlign } from "./align";
 
 /** Whether the site is in its dark theme (the `dark` class on <html>), kept current. */
 function useDark() {
@@ -262,6 +263,7 @@ export function ElementsTab({ studio, pro }: { studio: Studio; pro: boolean }) {
                   ) : textLabel ? <TextArea label={textLabel} rows={1} value={o.text} onChange={(v) => patch({ text: v })} /> : null}
                   {o.kind === "text" ? <Seg fill label="Line up" value={o.align ?? "center"} onChange={(v) => patch({ align: v })} options={[{ id: "left", label: "Left" }, { id: "center", label: "Centre" }, { id: "right", label: "Right" }]} /> : null}
                   {subLabel ? <TextArea label={subLabel} rows={1} value={o.sub ?? ""} placeholder="Optional" onChange={(v) => patch({ sub: v.replace(/\n/g, " ") })} /> : null}
+                  <PieceAlign studio={studio} shotId={shot.id} piece={`overlay:${o.id}`} />
                   <Range label="Across" min={-10} max={110} value={Math.round(o.x * 100)} reset={50} onChange={(v) => patch({ x: v / 100 })} />
                   <Range label="Down" min={-10} max={110} value={Math.round(o.y * 100)} onChange={(v) => patch({ y: v / 100 })} />
                   <Range label="Size" min={30} max={400} value={Math.round(o.scale * 100)} reset={100} format={pct} onChange={(v) => patch({ scale: v / 100 })} />
@@ -348,7 +350,7 @@ export function TextTab({ studio, pro }: { studio: Studio; pro: boolean }) {
         <div className="flex flex-col gap-1.5">
           <SelectRow label="Font" value={style.font} options={fonts.map((f) => [f.id, f.name] as const)} onChange={(v) => { void loadFace(v); studio.setStyle({ font: v }); }} />
           <SelectRow label="Weight" value={String(style.weight)} options={WEIGHTS.map((w) => [String(w), { 500: "Medium", 600: "Semibold", 700: "Bold", 800: "Heavy" }[w]] as const)} onChange={(v) => studio.setStyle({ weight: Number(v) as (typeof WEIGHTS)[number] })} />
-          <SelectRow label="Align" value={style.align} options={[["center", "Centred"], ["left", "Leading"]]} onChange={(v) => studio.setStyle({ align: v as "center" | "left" })} />
+          <SelectRow label="Align" value={style.align} options={[["center", "Centred"], ["left", "Leading"], ["right", "Trailing"]]} onChange={(v) => studio.setStyle({ align: v as "center" | "left" | "right" })} />
           <div className="flex gap-1.5">
             <SelectRow className="flex-1" label="Highlight" value={style.emphasis ?? "color"} options={[["color", "Colour the word"], ["marker", "Marker behind it"], ["underline", "Swoosh under it"], ["italic", "Italic, in colour"]]} onChange={(v) => studio.setStyle({ emphasis: v as Style["emphasis"] })} />
             <label title="Highlight colour" className={cn("relative grid size-9 flex-none cursor-pointer place-items-center rounded-[15px] focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent", field)}>
