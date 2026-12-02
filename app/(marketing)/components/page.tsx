@@ -56,7 +56,7 @@ export default function ComponentsPage() {
               quiet={
                 <>
                   Buttons, inputs, sheets, charts, AI chat and Liquid Glass, one Swift file each,{" "}
-                  <Link href="/docs/sounds" className="text-accent underline-offset-4 hover:underline">
+                  <Link href="/docs/sounds" className="link-underline text-accent">
                     now in sound.
                   </Link>
                 </>
