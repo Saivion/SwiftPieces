@@ -2,7 +2,7 @@
 // The studio's state: the project with undo and redo, what is selected and shown, and the loaded
 // screenshots. Every edit saves to this browser (lib/screenshots/store.ts).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MAX_SHOTS, copyOf, isSample, newId, orientationOf, sampleProject, type Copy, type DeviceClass, type LayoutId, type Orientation, type Project, type Shot, type Style } from "@/lib/screenshots/model";
+import { MAX_SHOTS, copyOf, hasHighlight, markLastWord, isSample, newId, orientationOf, sampleProject, type Copy, type DeviceClass, type LayoutId, type Orientation, type Project, type Shot, type Style } from "@/lib/screenshots/model";
 import { deleteImage, getImage, imageKeys, loadProject, putImage, saveProject } from "@/lib/screenshots/store";
 import { isStoreScreen, loadStoreScreen } from "@/lib/screenshots/screens";
 import type { Drawable } from "@/lib/screenshots/render";
@@ -120,7 +120,15 @@ export function useStudio() {
   const index = project.shots.indexOf(shot);
 
   const actions = useMemo(() => {
-    const setStyle = (patch: Partial<Style>, key?: string) => edit((p) => ({ ...p, style: { ...p.style, ...patch } }), key);
+    /** Picking a highlight on a set with no *starred* words marks each headline's last word, so the pick shows. */
+    const setStyle = (patch: Partial<Style>, key?: string) =>
+      edit((p) => {
+        const next = { ...p, style: { ...p.style, ...patch } };
+        const titles = Object.values(p.copy).flatMap((c) => Object.values(c).map((x) => x.title ?? ""));
+        if (!patch.emphasis || titles.some(hasHighlight)) return next;
+        const copy = Object.fromEntries(Object.entries(p.copy).map(([loc, c]) => [loc, Object.fromEntries(Object.entries(c).map(([id, x]) => [id, { ...x, title: markLastWord(x.title ?? "") }]))]));
+        return { ...next, copy };
+      }, key);
     const setShot = (id: string, patch: Partial<Shot>, key?: string) => edit((p) => ({ ...p, shots: p.shots.map((s) => (s.id === id ? { ...s, ...patch } : s)) }), key);
     const setCopy = (id: string, loc: string, patch: Partial<Copy>) =>
       edit((p) => ({ ...p, copy: { ...p.copy, [loc]: { ...p.copy[loc], [id]: { ...copyOf(p, id, loc), ...patch } } } }), `copy:${id}:${loc}:${Object.keys(patch)[0]}`);
