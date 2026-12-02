@@ -38,8 +38,10 @@ function Shelf() {
       {spines.map((t, i) => {
         const body = (
           <>
-            <svg aria-hidden viewBox="0 0 24 24" className="size-[22px]" {...stroke}>{GLYPH[t.id]}</svg>
-            <span className="rotate-180 text-[13.5px] whitespace-nowrap [writing-mode:vertical-rl]">{t.name}</span>
+            {/* Not out yet: glyph and name are blurred like the /create tiles; "Soon" stays sharp. */}
+            <svg aria-hidden viewBox="0 0 24 24" className={cn("size-[22px]", !t.live && "blur-[4px]")} {...stroke}>{GLYPH[t.id]}</svg>
+            <span aria-hidden={!t.live || undefined} className={cn("rotate-180 text-[13.5px] whitespace-nowrap [writing-mode:vertical-rl]", !t.live && "blur-[5px] select-none")}>{t.name}</span>
+            {!t.live && <span className="sr-only">Unreleased tool</span>}
             <span className="text-[11px] font-semibold">{t.live ? `$${proPlans.tool}` : "Soon"}</span>
           </>
         );
