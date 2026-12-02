@@ -120,6 +120,7 @@ export const Icon = {
   copy: <svg aria-hidden viewBox="0 0 16 16" className="size-3.5" {...s}><rect x="5.5" y="5.5" width="8" height="8" rx="2" /><path d="M10.5 5.5v-1a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1" /></svg>,
   trash: <svg aria-hidden viewBox="0 0 16 16" className="size-3.5" {...s}><path d="M3 4.5h10M6.5 4.5v-1a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1M4.5 4.5l.5 8a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1l.5-8" /></svg>,
   grip: <svg aria-hidden viewBox="0 0 16 16" className="size-3.5" fill="currentColor"><circle cx="6" cy="4" r="1.15" /><circle cx="10" cy="4" r="1.15" /><circle cx="6" cy="8" r="1.15" /><circle cx="10" cy="8" r="1.15" /><circle cx="6" cy="12" r="1.15" /><circle cx="10" cy="12" r="1.15" /></svg>,
+  plusSm: <svg aria-hidden viewBox="0 0 16 16" className="size-3.5" {...s}><path d="M8 3.5v9M3.5 8h9" /></svg>,
   plus: <svg aria-hidden viewBox="0 0 16 16" className="size-4" {...s}><path d="M8 3v10M3 8h10" /></svg>,
   image: <svg aria-hidden viewBox="0 0 16 16" className="size-4" {...s}><rect x="2" y="2.5" width="12" height="11" rx="2.5" /><circle cx="6" cy="6.5" r="1.1" /><path d="m3 12 3.5-3.5 2.5 2.5 2-2 2 2" /></svg>,
   download: <svg aria-hidden viewBox="0 0 16 16" className="size-4" {...s}><path d="M8 2.5v8M4.5 7.5 8 11l3.5-3.5M3 13.5h10" /></svg>,

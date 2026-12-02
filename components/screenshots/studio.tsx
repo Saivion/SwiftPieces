@@ -16,6 +16,7 @@ import { ToolFrame, bar, innerSeg, segBar, useToolPlan } from "@/components/crea
 import { Stage } from "./canvas";
 import { Icon, IconButton, Seg, focus } from "./controls";
 import { ExportSheet } from "./export-sheet";
+import { NewSet } from "./new-set";
 import { SaveButton } from "./save-button";
 import { Panel, type Tab } from "./panel";
 import { StorePreview } from "./store-preview";
@@ -88,7 +89,7 @@ export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => vo
         {/* The canvas, its bar floating over its top edge. */}
         <header className="@container absolute inset-x-4 top-4 z-10 flex items-center gap-3">
           {/* Where you are, and the set's name: sized to the name, so it never cuts off. */}
-          <div className={cn(bar, "min-w-0 gap-1 pr-2 pl-1.5")}>
+          <div className={cn(bar, "min-w-0 gap-1 px-1.5")}>
             <Link href="/create" aria-label="Back to Create" title="Back to Create" className={cn("grid size-9 flex-none place-items-center rounded-[15px] text-muted transition-colors hover:bg-surface hover:text-foreground", focus)}>{Icon.left}</Link>
             <nav aria-label="Breadcrumb" className="flex flex-none items-center gap-2 pr-0.5 pl-0.5 text-[13.5px] text-muted @max-[980px]:hidden">
               <Link href="/create" className="transition-colors hover:text-foreground">Create</Link>
@@ -106,6 +107,8 @@ export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => vo
                 className="col-start-1 row-start-1 h-9 w-full min-w-[6ch] rounded-[15px] bg-transparent px-2.5 text-[13.5px] font-medium text-ellipsis text-foreground outline-none transition-colors placeholder:text-subtle hover:bg-surface focus:bg-surface"
               />
             </label>
+            <span aria-hidden className="mx-0.5 h-5 w-px flex-none bg-[var(--line)]" />
+            <NewSet studio={studio} />
           </div>
           <div className="mx-auto flex flex-none items-center gap-3 max-md:absolute max-md:-inset-x-4 max-md:top-[60px] max-md:gap-2 max-md:overflow-x-auto max-md:px-4 max-md:[scrollbar-width:none] max-md:[&>*]:flex-none">
             {/* What the set is drawn for: the device, and which way up. One bar, two choices. */}

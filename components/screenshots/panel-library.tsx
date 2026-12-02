@@ -465,11 +465,6 @@ export function BackgroundTab({ studio, pro }: { studio: Studio; pro: boolean })
           <Grounds value={shot.background} allowInherit pro={pro} custom={style.custom} onCustom={(hex) => studio.setStyle({ custom: hex }, "custom")} onPick={(id) => studio.setShot(shot.id, { background: id })} />
         )}
       </Group>
-      <Group label="Set">
-        <button type="button" onClick={() => window.confirm("Start over with the sample set? Your screenshots and words in this browser are replaced.") && studio.reset()} className={cn("flex h-9 w-full items-center justify-between rounded-[15px] px-3.5 text-[13px] text-muted hover:text-foreground", field, focus)}>
-          Start over<span className="text-[12px] text-subtle">Back to the sample</span>
-        </button>
-      </Group>
     </>
   );
 }

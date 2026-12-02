@@ -2,7 +2,7 @@
 // The studio's state: the project with undo and redo, what is selected and shown, and the loaded
 // screenshots. Every edit saves to this browser (lib/screenshots/store.ts).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MAX_SHOTS, copyOf, hasHighlight, markLastWord, isSample, newId, orientationOf, sampleProject, type Copy, type DeviceClass, type LayoutId, type Orientation, type Project, type Shot, type Style } from "@/lib/screenshots/model";
+import { MAX_SHOTS, copyOf, hasHighlight, markLastWord, isSample, newId, orientationOf, sampleProject, blankProject, type Copy, type DeviceClass, type LayoutId, type Orientation, type Project, type Shot, type Style } from "@/lib/screenshots/model";
 import { deleteImage, getImage, imageKeys, loadProject, putImage, saveProject } from "@/lib/screenshots/store";
 import { isStoreScreen, loadStoreScreen } from "@/lib/screenshots/screens";
 import type { Drawable, Hit } from "@/lib/screenshots/render";
@@ -162,7 +162,7 @@ export function useStudio() {
         const next: Shot = { id, layout: layout ?? (orientationOf(p) === "landscape" ? "side" : prev?.layout === "top" ? "bottom" : "top"), image: image ?? {} };
         const shots = [...p.shots.slice(0, at), next, ...p.shots.slice(at)];
         const src = p.locales[0];
-        return { ...p, shots, copy: { ...p.copy, [src]: { ...p.copy[src], [id]: { title: "Say what\nthis screen does", subtitle: "One line that adds to it." } } } };
+        return { ...p, shots, copy: { ...p.copy, [src]: { ...p.copy[src], [id]: { title: "Say what\nthis screen *does*", subtitle: "One line that adds to it." } } } };
       });
       setSelected(id);
       return id;
@@ -213,9 +213,15 @@ export function useStudio() {
         const { [code]: _gone, ...copy } = p.copy;
         return { ...p, locales: p.locales.filter((l) => l !== code), copy };
       });
-    const reset = () => {
+    /** Starts a new set: blank, or the sample. The one on screen stays one Undo away. */
+    const reset = (kind: "blank" | "sample" = "sample") => {
+      const p = kind === "blank" ? blankProject() : sampleProject();
       setFresh((n) => n + 1);
-      edit(() => sampleProject());
+      edit(() => p);
+      setSelected(p.shots[0].id);
+      setLocale(p.locales[0]);
+      setPiece(null);
+      setView("canvas");
     };
     /** Replaces the set. `fresh`: a new set, not the same one changed, so Save makes a new item. */
     const load = (p: Project, opts?: { fresh?: boolean }) => {
