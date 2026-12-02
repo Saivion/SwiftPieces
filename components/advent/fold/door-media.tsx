@@ -1,13 +1,11 @@
 // The real thing for each door, shown big on the open calendar's left page, always moving: the component's
-// preview running its flow, or the screen, pattern, template or game's own preview loop. Both sites' CSP only allows
-// their own origin and the media origin, so component and game loops are copied into public/advent/doors/ on both
-// sites, and Pro screens play from media.swiftpieces.com. Doors with nothing to show yet (deals, styles, watch, widgets) keep
-// their drawn sketch (showcase.tsx).
+// preview running its flow, or the screen, pattern, template or game's own preview loop. Every loop is a file in
+// public/advent/doors/ on both sites (the same files on each), so a door never depends on another host. Doors with
+// no screen of their own (the deals, Apple Watch, widgets, Live Activities) keep their animated sketch (showcase.tsx).
 
 import { Showcase } from "./showcase";
 
 const DOORS = "/advent/doors";
-const MEDIA = "https://media.swiftpieces.com/pro";
 
 type Media =
   /** A component's preview walking its flow (4:3 on paper), its edges faded into the page's paper. */
@@ -21,9 +19,11 @@ const free = (path: string): Media => {
   const id = path.split("/")[1];
   return { card: [`${DOORS}/${id}.webm`, `${DOORS}/${id}.mp4`], poster: `${DOORS}/${id}.webp` };
 };
+/** A Pro screen, pattern or template: its live preview on Pro (components/previews/items/<id>.tsx, light tone),
+ *  recorded full screen as one seamless pass of its loop. The poster is the first frame. */
 const pro = (id: string): Media => ({
-  video: [`${MEDIA}/${id}.webm`],
-  poster: `${MEDIA}/${id}.png`,
+  video: [`${DOORS}/${id}.webm`, `${DOORS}/${id}.mp4`],
+  poster: `${DOORS}/${id}.webp`,
 });
 const game = (id: string): Media => ({
   // Pro's public/game-loops/<id>/play.*.
@@ -42,9 +42,12 @@ const MEDIA_FOR: Partial<Record<number, Media>> = {
   9: pro("video-editor"),
   10: free("inputs/mention-field"),
   11: pro("gift-card"),
+  // A style shows as a screen it was made for: Order Tracking in Airmail; Focus Timer in Rime, then in Polar.
+  13: pro("style-airmail"),
   14: pro("app-icon-picker"),
   15: free("lists/reschedule-drag"),
   16: game("dye"),
+  17: pro("style-rime-polar"),
   18: free("controls/face-id-button"),
   20: free("lists/undo-pill"),
   21: pro("wishlist"),
