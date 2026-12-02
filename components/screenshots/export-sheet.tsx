@@ -129,7 +129,7 @@ export function ExportSheet({ studio, session, onClose }: { studio: Studio; sess
             <span className="relative flex items-center gap-2">{Icon.download}{busy ? "Exporting" : "Export"}</span>
           </button>
           ) : (
-            <a href={proSite.create} className={cn("inline-flex h-10 flex-none items-center gap-2 rounded-[17px] bg-foreground px-4 text-[13.5px] font-semibold text-background transition-opacity hover:opacity-90", focus)}>{Icon.download}Unlock export</a>
+            <a href={proSite.create} className={cn("inline-flex h-10 flex-none items-center gap-2 rounded-[17px] bg-foreground px-4 text-[13.5px] font-semibold text-background transition-opacity hover:opacity-90", focus)}>{Icon.download}Unlock Export</a>
           )}
         </div>
       </div>
