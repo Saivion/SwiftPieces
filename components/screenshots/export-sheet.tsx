@@ -69,7 +69,7 @@ export function ExportSheet({ studio, session, onClose }: { studio: Studio; sess
           {!pro && session !== "checking" ? (
             <div className="mt-4 rounded-[18px] bg-surface p-4">
               <p className="flex items-center gap-2 text-[13.5px] font-medium"><ProBadge size="sm" tone="addon" label="Add-On" className="!rotate-0" />Exporting comes with the Studio add-on</p>
-              <p className="mt-1.5 text-[13px] leading-[20px] text-muted">Everything in the studio is yours to try. To export, add Screenshot Studio for ${proPlans.tool} once, for life, or get every creative tool with the Creative Suite or Pro. Then it is all unlocked: clean files, every size, every language, every shot. Your set stays here while you do.</p>
+              <p className="mt-1.5 text-[13px] leading-[20px] text-muted">${proPlans.tool} once, for life, unlocks every size, language and shot. Also in the Creative Suite and Pro.</p>
               <div className="mt-2 flex flex-wrap items-center gap-2 empty:hidden">
                 {session === "signed-out" ? <a href={proSignInUrl(typeof location === "undefined" ? "" : location.href)} className={cn("-ml-1 inline-flex h-8 items-center rounded-[13px] px-2 text-[13px] font-medium text-foreground underline-offset-4 hover:underline", focus)}>Have it already? Sign in</a> : null}
               </div>
