@@ -270,16 +270,22 @@ export function Panel({ studio, pro, tab, onTab, foot }: { studio: Studio; pro: 
   return (
     <div className="flex min-h-0 flex-col lg:h-full lg:overflow-hidden">
       <div className="flex min-h-0 flex-1 max-lg:flex-col">
-        {/* The rail: what the panel is showing, one word and a glyph each. */}
-        <nav aria-label="Panel" className="flex flex-none gap-1 px-3 pb-3 max-lg:overflow-x-auto lg:w-[76px] lg:flex-col lg:border-r lg:border-[var(--line)] lg:px-2 lg:pt-1">
-          {RAIL.map((t) => (
-            <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => onTab(t.id)} className={cn("relative flex flex-none flex-col items-center gap-1.5 rounded-[16px] px-1 py-2.5 text-[11px] leading-none transition-colors max-lg:min-w-[64px]", focus, tab === t.id ? "bg-surface font-medium text-foreground" : "text-muted hover:bg-surface/60 hover:text-foreground")}>
-              <span className={cn("grid size-8 place-items-center rounded-[13px]", tab === t.id ? "duo-on bg-surface-2 ring-1 ring-[var(--line)]" : "")}><DuoIcon name={t.icon} className="size-[19px]" /></span>
-              {t.label}
-              {t.id === "languages" && langs > 1 ? <span className="absolute top-1.5 right-2 text-[10px] text-subtle tabular-nums">{langs}</span> : null}
-              {t.id === "elements" && pieces ? <span aria-label={`${pieces} on this shot`} className="absolute top-1.5 right-2 text-[10px] text-subtle tabular-nums">{pieces}</span> : null}
-            </button>
-          ))}
+        {/* The rail: one glyph and word per tab, no fills; the open tab is drawn darker with a short ink marker on the panel's edge. */}
+        <nav aria-label="Panel" className="flex flex-none gap-1 px-3 pb-3 max-lg:overflow-x-auto lg:w-[76px] lg:flex-col lg:border-r lg:border-[var(--line)] lg:px-0 lg:pt-1">
+          {RAIL.map((t) => {
+            const on = tab === t.id;
+            const n = t.id === "languages" ? (langs > 1 ? langs : 0) : t.id === "elements" ? pieces : 0;
+            return (
+              <button key={t.id} type="button" aria-pressed={on} onClick={() => onTab(t.id)} className={cn("relative flex flex-none flex-col items-center gap-2 py-3 text-[11px] leading-none transition-colors max-lg:min-w-[64px]", focus, on ? "duo-on font-medium text-foreground" : "text-subtle hover:text-foreground")}>
+                <span aria-hidden className={cn("absolute rounded-full bg-foreground transition-opacity max-lg:bottom-0 max-lg:left-1/2 max-lg:h-[3px] max-lg:w-6 max-lg:-translate-x-1/2 lg:top-1/2 lg:-right-px lg:h-7 lg:w-[3px] lg:-translate-y-1/2 lg:rounded-r-none", on ? "opacity-100" : "opacity-0")} />
+                <span className="relative">
+                  <DuoIcon name={t.icon} className="size-[22px]" />
+                  {n ? <span aria-label={t.id === "elements" ? `${n} on this shot` : `${n} languages`} className="absolute -top-1.5 -right-2.5 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-foreground px-1 text-[9px] font-semibold text-background tabular-nums">{n}</span> : null}
+                </span>
+                {t.label}
+              </button>
+            );
+          })}
         </nav>
         <div ref={scroller} className="min-h-0 min-w-0 flex-1 px-4 pb-5 lg:overflow-y-auto lg:overscroll-contain lg:pt-1 lg:[scrollbar-width:thin]">
           {tab === "shot" ? <ShotTab studio={studio} pro={pro} /> : tab === "elements" ? <ElementsTab studio={studio} pro={pro} /> : tab === "text" ? <TextTab studio={studio} pro={pro} /> : tab === "background" ? <BackgroundTab studio={studio} pro={pro} /> : <LanguagesTab studio={studio} pro={pro} />}
@@ -289,3 +295,4 @@ export function Panel({ studio, pro, tab, onTab, foot }: { studio: Studio; pro: 
     </div>
   );
 }
+
