@@ -26,3 +26,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
     </>
   );
 }
+
+// Prerendered pages refresh at most hourly, so build-time counts, New badges and titles follow each
+// advent door (lib/advent.ts) within the hour it opens, with no redeploy.
+export const revalidate = 3600;
