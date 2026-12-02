@@ -668,7 +668,7 @@ export function renderShot(ctx: Ctx, input: RenderInput) {
   const titleSize = (tp ? tp.size : statement ? 62 : ipad ? 44 : 41) * u;
   const subSize = (tp ? tp.sub : statement ? 21 : ipad ? 17.5 : 16) * u;
   const tracking = style.tracking ?? (style.font === "mono" ? -0.04 : -0.028);
-  const align: CanvasTextAlign = tp ? tp.align : style.align === "left" && !statement ? (rtl ? "right" : "left") : "center";
+  const align: CanvasTextAlign = tp ? tp.align : style.align !== "center" && !statement ? ((style.align === "left") !== rtl ? "left" : "right") : "center";
   const tx = tp ? tp.x * w : side ? (align === "center" ? margin + textW / 2 : align === "left" ? margin : margin + textW) : align === "center" ? w / 2 : align === "left" ? margin : w - margin;
   const subWeight = style.subWeight ?? 500;
 

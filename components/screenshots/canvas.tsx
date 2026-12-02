@@ -13,7 +13,7 @@ import type { StoreRef } from "@/lib/screenshots/templates";
 import type { Studio } from "./use-studio";
 
 /** One shot, drawn at `width` CSS px (times the display's density). */
-export function ShotCanvas({ project, index, device, locale, width, imageFor, pictureFor, className, guides, onHits }: { project: Project; index: number; device: DeviceClass; locale: string; width: number; imageFor: (i: number, d: DeviceClass) => Drawable | null; pictureFor?: (id: string) => Drawable | null; className?: string; guides?: boolean; /** Where each piece landed, in canvas pixels, and how many of those make a CSS pixel. */ onHits?: (hits: Hit[], k: number) => void }) {
+export function ShotCanvas({ project, index, device, locale, width, imageFor, pictureFor, className, guides, onHits }: { project: Project; index: number; device: DeviceClass; locale: string; width: number; imageFor: (i: number, d: DeviceClass) => Drawable | null; pictureFor?: (id: string) => Drawable | null; className?: string; guides?: boolean; /** Where each piece landed, in canvas pixels, and how many of those make a CSS pixel. */ onHits?: (hits: Hit[], k: number, w: number, h: number) => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const tell = useRef(onHits);
   tell.current = onHits;
@@ -42,7 +42,7 @@ export function ShotCanvas({ project, index, device, locale, width, imageFor, pi
     if (!ctx) return;
     const hits: Hit[] | undefined = tell.current ? [] : undefined;
     renderShot(ctx, { ...input, w, h, guides, hits });
-    if (hits) tell.current?.(hits, w / width);
+    if (hits) tell.current?.(hits, w / width, w, h);
   }, [width, height, device, shot, project.style, input.copy.title, input.copy.subtitle, input.copy.eyebrow, locale, input.image, input.backImage, input.seed, fonts, pictureFor, guides]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <canvas ref={ref} draggable={false} className={cn("block select-none [-webkit-user-drag:none]", className)} style={{ width, height }} aria-hidden />;
@@ -69,13 +69,8 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
   const [settle, setSettle] = useState<{ id: string; dx: number } | null>(null);
   const [frozen, setFrozen] = useState(false);
   // The pieces of each shot as last drawn, the one in hand, and whether a gesture is under way.
-  const [hits, setHits] = useState<Record<string, { list: Hit[]; k: number; sig: string }>>({});
-  const { piece: picked, setPiece: setPicked } = studio;
+  const { piece: picked, setPiece: setPicked, hits, noteHits } = studio;
   const held = useRef(false);
-  const noteHits = (id: string, list: Hit[], k: number) => {
-    const sig = JSON.stringify(list.map((x) => [x.key, Math.round(x.cx), Math.round(x.cy), Math.round(x.w), Math.round(x.h), Math.round(x.rotate * 10)])) + k;
-    setHits((m) => (m[id]?.sig === sig ? m : { ...m, [id]: { list, k, sig } }));
-  };
 
   useLayoutEffect(() => {
     const el = host.current;
@@ -251,7 +246,7 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
                   over === s.id && "outline-accent",
                 )}
               >
-                <ShotCanvas project={project} index={i} device={device} locale={locale} width={shotW} imageFor={imageFor} pictureFor={pictureFor} guides onHits={(list, k) => noteHits(s.id, list, k)} />
+                <ShotCanvas project={project} index={i} device={device} locale={locale} width={shotW} imageFor={imageFor} pictureFor={pictureFor} guides onHits={(list, k, cw, ch) => noteHits(s.id, list, k, cw, ch)} />
                 {hits[s.id] ? (
                   <Pieces
                     shot={s}

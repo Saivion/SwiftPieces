@@ -147,7 +147,8 @@ export type Style = {
   frame: FrameId;
   font: FontId;
   weight: (typeof WEIGHTS)[number];
-  align: "center" | "left";
+  /** How the words line up in a layout. Leading and trailing follow the language: right to left swaps them. */
+  align: "center" | "left" | "right";
   /** Words colour: "auto" reads the background. */
   ink: "auto" | "light" | "dark";
   /** A shadow under the device. */

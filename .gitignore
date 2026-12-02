@@ -84,6 +84,7 @@ LIQUID_GLASS.md
 !lib/content-date.test.ts
 !lib/advent.test.ts
 !lib/screenshots/sizes.test.ts
+!lib/screenshots/direct.test.ts
 !scripts/aeo/track.test.ts
 
 # ─── Internal notes, briefs and scratch (not public docs) ────

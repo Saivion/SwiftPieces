@@ -1,7 +1,7 @@
 // Moving a shot's pieces by hand on the canvas: what a drag, a corner pull or a turn of the handle
 // does to the shot's own numbers. Pure, so the canvas, the side panel's sliders and an export all
 // read one placement. Everything here works in the canvas's own pixels (render.ts' `Hit`s).
-import { DEFAULT_POP, DEFAULT_TEXT, NO_PLACE, type Shot } from "./model";
+import { DEFAULT_POP, DEFAULT_TEXT, NO_PLACE, type Shot, type TextPlace } from "./model";
 import type { Hit } from "./render";
 
 export type Gesture =
@@ -55,15 +55,19 @@ export type Drag = {
   w: number; h: number; x: number; y: number;
 };
 
-/** Lines a centre snaps to, as fractions across the shot. */
-const SNAP_X = [0.5];
+/** Where a dragged piece snapped: a line down the shot (`x`) and one across it (`y`), as fractions. */
+export type Guides = { x?: number; y?: number };
+
+/** How close a centre must come to a line, as a share of the shot's width, before it is held there. */
+const REACH = 0.012;
 
 /**
  * The shot after a gesture has travelled to (x, y). `fine` (Shift) holds a turn to steps of 15°;
- * `snap` holds a centre to the shot's middle when it comes close.
- * `guide`: the line the piece snapped to, for the canvas to show.
+ * `snap` holds a piece's centre to the shot's middle, down and across, and to the centre of any
+ * other piece on the shot, when it comes close.
+ * `guides`: the lines the piece snapped to, for the canvas to show.
  */
-export function dragged(g: Drag, x: number, y: number, fine = false, snap = true): { shot: Shot; guide?: number } {
+export function dragged(g: Drag, x: number, y: number, fine = false, snap = true): { shot: Shot; guides?: Guides } {
   const { hit, w, h } = g;
   const key = hit.key;
   const dx = x - g.x;
@@ -78,23 +82,25 @@ export function dragged(g: Drag, x: number, y: number, fine = false, snap = true
     const near = Math.round(v / 45) * 45;
     return Math.abs(v - near) < 3 ? near : Math.round(v);
   };
-  let guide: number | undefined;
-  /** A centre's place across the shot, held to the middle when it comes close. */
-  const snapX = (fx: number) => {
-    const to = snap ? SNAP_X.find((s) => Math.abs(s - fx) < 0.012) : undefined;
-    if (to !== undefined) guide = to;
-    return to ?? fx;
+  // A move, held to the nearest line when the piece's centre comes close to one.
+  const others = g.hits.filter((o) => o.key !== key && o.key !== "screen" && !o.key.startsWith("pop:"));
+  const nearest = (v: number, lines: number[]) => {
+    let best: number | undefined;
+    for (const l of lines) if (Math.abs(l - v) < REACH * w && (best === undefined || Math.abs(l - v) < Math.abs(best - v))) best = l;
+    return best;
   };
+  const sx = snap ? nearest(hit.cx + dx, [w / 2, ...others.map((o) => o.cx)]) : undefined;
+  const sy = snap ? nearest(hit.cy + dy, [h / 2, ...others.map((o) => o.cy)]) : undefined;
+  const mx = sx !== undefined ? sx - hit.cx : dx;
+  const my = sy !== undefined ? sy - hit.cy : dy;
+  const guides: Guides | undefined = sx !== undefined || sy !== undefined ? { x: sx !== undefined ? sx / w : undefined, y: sy !== undefined ? sy / h : undefined } : undefined;
 
   if (key === "device") {
     const place = { ...NO_PLACE, ...g.shot.place };
     if (g.gesture === "scale") return { shot: { ...g.shot, place: { ...place, scale: round(clamp(place.scale * grow, 0.3, 2.6), 3) } } };
     if (g.gesture === "rotate") return { shot: { ...g.shot, place: { ...place, rotate: turned(place.rotate) } } };
-    const [lx, ly] = local(hit, dx, dy);
-    // The device's centre is its layout's own place plus this offset: snap the centre, keep the rest.
-    const centre = snapX((hit.cx + dx) / w);
-    const nx = guide !== undefined ? place.x + lx / w + (centre - (hit.cx + dx) / w) : place.x + lx / w;
-    return { shot: { ...g.shot, place: { ...place, x: round(clamp(nx, -1.2, 1.2)), y: round(clamp(place.y + ly / h, -1.2, 1.2)) } }, guide };
+    const [lx, ly] = local(hit, mx, my);
+    return { shot: { ...g.shot, place: { ...place, x: round(clamp(place.x + lx / w, -1.2, 1.2)), y: round(clamp(place.y + ly / h, -1.2, 1.2)) } }, guides };
   }
 
   if (key === "text") {
@@ -112,10 +118,7 @@ export function dragged(g: Drag, x: number, y: number, fine = false, snap = true
       const shift = anchored ? (g.gesture === "west" ? -(nw - text.w) : nw - text.w) : 0;
       return { shot: { ...base, text: { ...text, w: round(nw), x: round(clamp(text.x + shift, 0, 1)) } } };
     }
-    // The words line up on `x`: their centre is half their width off it unless they are centred.
-    const off = text.align === "center" ? 0 : text.align === "left" ? text.w / 2 : -text.w / 2;
-    const centre = snapX(text.x + dx / w + off);
-    return { shot: { ...base, text: { ...text, x: round(clamp(centre - off, 0, 1)), y: round(clamp(text.y + dy / h, 0, 0.95)) } }, guide };
+    return { shot: { ...base, text: { ...text, x: round(clamp(text.x + mx / w, 0, 1)), y: round(clamp(text.y + my / h, 0, 0.95)) } }, guides };
   }
 
   if (key.startsWith("overlay:")) {
@@ -123,7 +126,7 @@ export function dragged(g: Drag, x: number, y: number, fine = false, snap = true
     const patch = (fn: (o: NonNullable<Shot["overlays"]>[number]) => NonNullable<Shot["overlays"]>[number]) => ({ ...g.shot, overlays: g.shot.overlays?.map((o) => (o.id === id ? fn(o) : o)) });
     if (g.gesture === "scale") return { shot: patch((o) => ({ ...o, scale: round(clamp(o.scale * grow, 0.3, 4), 3) })) };
     if (g.gesture === "rotate") return { shot: patch((o) => ({ ...o, rotate: turned(o.rotate) })) };
-    return { shot: patch((o) => ({ ...o, x: round(clamp(snapX(o.x + dx / w), -0.1, 1.1)), y: round(clamp(o.y + dy / h, -0.1, 1.1)) })), guide };
+    return { shot: patch((o) => ({ ...o, x: round(clamp(o.x + mx / w, -0.1, 1.1)), y: round(clamp(o.y + my / h, -0.1, 1.1)) })), guides };
   }
 
   if (key.startsWith("pop:")) {
@@ -145,6 +148,60 @@ export function dragged(g: Drag, x: number, y: number, fine = false, snap = true
 export function nudged(shot: Shot, hit: Hit, hits: Hit[], w: number, h: number, dx: number, dy: number): Shot {
   const step = 0.002;
   return dragged({ shot, hit, hits, gesture: "move", w, h, x: 0, y: 0 }, dx * step * w, dy * step * h, false, false).shot;
+}
+
+export type Edge = "left" | "center" | "right" | "top" | "middle" | "bottom";
+const ACROSS: Edge[] = ["left", "center", "right"];
+
+/** How far in from the shot's sides a piece lines up: the words' own margin. */
+const inset = (w: number) => w * 0.075;
+
+/** A piece's upright box, rotation and all: half its width and half its height. */
+function half(hit: Hit): [number, number] {
+  const r = (hit.rotate * Math.PI) / 180;
+  const c = Math.abs(Math.cos(r));
+  const s = Math.abs(Math.sin(r));
+  return [(c * hit.w + s * hit.h) / 2, (s * hit.w + c * hit.h) / 2];
+}
+
+/** Where a piece's centre goes to line up on an edge (or the middle) of the shot, in canvas pixels. */
+function target(hit: Hit, w: number, h: number, edge: Edge): { x?: number; y?: number } {
+  const [hw, hh] = half(hit);
+  const m = inset(w);
+  if (edge === "left") return { x: m + hw };
+  if (edge === "center") return { x: w / 2 };
+  if (edge === "right") return { x: w - m - hw };
+  if (edge === "top") return { y: m + hh };
+  if (edge === "middle") return { y: h / 2 };
+  return { y: h - m - hh };
+}
+
+/** Which edges a piece already lines up on, across and down, so the panel can show them pressed. */
+export function alignedOn(hit: Hit, w: number, h: number): Edge[] {
+  return (["left", "center", "right", "top", "middle", "bottom"] as Edge[]).filter((e) => {
+    const t = target(hit, w, h, e);
+    return t.x !== undefined ? Math.abs(t.x - hit.cx) < w * 0.004 : Math.abs(t.y! - hit.cy) < w * 0.004;
+  });
+}
+
+/**
+ * The shot with a piece lined up on the shot: to its left, centre or right, or its top, middle or
+ * foot, in from the edge by the words' own margin. The words also line up their lines that way.
+ */
+export function aligned(shot: Shot, hit: Hit, hits: Hit[], w: number, h: number, edge: Edge): Shot {
+  const t = target(hit, w, h, edge);
+  const dx = t.x !== undefined ? t.x - hit.cx : 0;
+  const dy = t.y !== undefined ? t.y - hit.cy : 0;
+  if (hit.key === "text" && ACROSS.includes(edge)) {
+    const base = freeShot(shot, hits, w, h);
+    const text = { ...DEFAULT_TEXT, ...base.text };
+    const m = inset(w) / w;
+    const x = edge === "left" ? m : edge === "right" ? 1 - m : 0.5;
+    // Words wider than the room left keep to the margin on the side they line up on.
+    const tw = Math.min(text.w, 1 - 2 * m);
+    return { ...base, text: { ...text, w: round(tw), x: round(x), align: edge as TextPlace["align"] } };
+  }
+  return dragged({ shot, hit, hits, gesture: "move", w, h, x: 0, y: 0 }, dx, dy, false, false).shot;
 }
 
 /** The shot without a piece: an overlay or a pop-out can be deleted, the device hidden. */
