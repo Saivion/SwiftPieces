@@ -8,8 +8,8 @@ import type { Studio } from "./use-studio";
 
 const NewSetIcon = (
   <svg aria-hidden viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M9 2.5H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V6.5" />
-    <path d="M12 1.5v4M10 3.5h4" />
+    <rect x="2.5" y="2.5" width="11" height="11" rx="3.2" />
+    <path d="M8 5.5v5M5.5 8h5" />
   </svg>
 );
 
