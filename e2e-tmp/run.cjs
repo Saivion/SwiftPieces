@@ -128,33 +128,43 @@ const ALL_SIZES = ['iPhone 6.9', 'iPhone 6.5', 'iPhone 6.3', 'iPhone 6.1', 'iPad
   const fuzz = async (t, limit) => {
     await tab(p, t); await p.waitForTimeout(500);
     const scope = 'aside[aria-label="Screenshot settings"] nav[aria-label=Panel] + div';
-    const q = `${scope} button:visible:not([aria-label^="Remove"]):not([aria-label="Close"]), ${scope} select:visible`;
-    let n = await p.locator(q).count(); n = Math.min(n, limit);
+    const q = `${scope} button:visible:not([aria-label^="Remove"]):not([aria-label="Close"]):not([role=radiogroup][aria-label$=" groups"] > button), ${scope} select:visible`;
+    const groupSel = `${scope} [role=radiogroup][aria-label$=" groups"] > button`;
+    const nGroups = Math.max(1, await p.locator(groupSel).count());
     let changed = 0, undone = 0, undoBad = [], noRender = [], clicked = 0, inert = 0;
-    for (let i = 0; i < n; i++) {
-      const el = p.locator(q).nth(i);
-      if (!(await el.count())) break;
-      const tag = await el.evaluate((e) => e.tagName).catch(() => null); if (!tag) continue;
-      if (await el.isDisabled().catch(() => true)) continue;
-      const label = (await el.evaluate((e) => e.getAttribute('aria-label') || e.getAttribute('title') || e.textContent || '').catch(() => '')).trim().slice(0, 40);
-      const before = await projStr(p); const sBefore = await sig(p);
-      if (tag === 'SELECT') {
-        const opts = await el.evaluate((s) => [...s.options].map((o) => o.value));
-        const cur = await el.inputValue();
-        const pick = opts.find((o) => o !== cur && o !== ''); if (pick === undefined) continue;
-        await el.selectOption(pick).catch(() => {});
-      } else await el.click({ timeout: 3000 }).catch(() => {});
-      clicked++;
-      await p.waitForTimeout(160);
-      const after = await projStr(p);
-      if (after === before) { inert++; continue; }
-      changed++;
-      await p.waitForTimeout(140);
-      if ((await sig(p)) === sBefore) noRender.push(label);
-      if (await undoBtn(p).isEnabled()) { await undoBtn(p).click(); await p.waitForTimeout(160); }
-      if ((await projStr(p)) === before) undone++; else undoBad.push(label);
+    const seen = new Set();
+    for (let g = 0; g < nGroups; g++) {
+      if (await p.locator(groupSel).count()) { await p.locator(groupSel).nth(g).click(); await p.waitForTimeout(300); }
+      const n = Math.min(await p.locator(q).count(), limit);
+      for (let i = 0; i < n; i++) {
+        const el = p.locator(q).nth(i);
+        if (!(await el.count())) continue;
+        const tag = await el.evaluate((e) => e.tagName).catch(() => null); if (!tag) continue;
+        if (await el.isDisabled().catch(() => true)) continue;
+        const label = (await el.evaluate((e) => e.getAttribute('aria-label') || e.getAttribute('title') || e.textContent || '').catch(() => '')).trim().slice(0, 40);
+        if (g > 0 && seen.has(label)) continue; // shared controls outside the group's tiles
+        seen.add(label);
+        const before = await projStr(p); const sBefore = await sig(p);
+        if (tag === 'SELECT') {
+          const opts = await el.evaluate((s) => [...s.options].map((o) => o.value));
+          const cur = await el.inputValue();
+          const pick = opts.find((o) => o !== cur && o !== ''); if (pick === undefined) continue;
+          await el.selectOption(pick).catch(() => {});
+        } else await el.click({ timeout: 3000 }).catch(() => {});
+        clicked++;
+        await p.waitForTimeout(160);
+        const after = await projStr(p);
+        if (after === before) { inert++; continue; }
+        changed++;
+        await p.waitForTimeout(140);
+        if ((await sig(p)) === sBefore) noRender.push(label);
+        if (await undoBtn(p).isEnabled()) { await undoBtn(p).click(); await p.waitForTimeout(160); }
+        if ((await projStr(p)) === before) undone++; else undoBad.push(label);
+        if (clicked >= limit) break;
+      }
+      if (clicked >= limit) break;
     }
-    ok(`${t} tab: ${clicked} controls tried, ${changed} changed the set, Undo restored ${undone}`, undoBad.length === 0, undoBad.length ? `undo didn't restore: ${undoBad.slice(0, 8).join(' | ')}` : `${inert} view-only/inert`);
+    ok(`${t} tab: ${clicked} controls tried across ${nGroups} group(s), ${changed} changed the set, Undo restored ${undone}`, undoBad.length === 0, undoBad.length ? `undo didn't restore: ${undoBad.slice(0, 8).join(' | ')}` : `${inert} view-only/inert`);
     if (noRender.length) ok(`${t} tab: canvas redraws on every change`, noRender.length <= Math.max(2, changed * 0.1), `no visible change: ${noRender.slice(0, 10).join(' | ')}`);
     await p.screenshot({ path: `${dir}/11-tab-${t}.png` });
   };
