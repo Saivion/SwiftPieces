@@ -10,7 +10,7 @@ import { DOORS, kindLabel } from "@/lib/advent-doors";
 import { cn } from "@/lib/cn";
 
 /** Bump the key when a new announcement replaces this one, so everyone sees the next one once. */
-const SEEN_KEY = "sp-announce-advent-2026-12";
+const SEEN_FLAG = "sp-announce-advent-2026-12";
 /** How long after a page settles before the card comes up, so it never fights the first paint. */
 const DELAY_MS = 1400;
 /** The card stops once door 25 has had its day: Dec 26, midnight Pacific. */
@@ -39,7 +39,7 @@ export function AdventAnnouncement() {
     if (d === 0 || now >= UNTIL) return;
     let seen = false;
     try {
-      seen = localStorage.getItem(SEEN_KEY) === "1";
+      seen = localStorage.getItem(SEEN_FLAG) === "1";
     } catch {}
     if (seen) return;
     const t = setTimeout(() => setDay(d), DELAY_MS);
@@ -48,7 +48,7 @@ export function AdventAnnouncement() {
 
   const close = () => {
     try {
-      localStorage.setItem(SEEN_KEY, "1");
+      localStorage.setItem(SEEN_FLAG, "1");
     } catch {}
     setLeaving(true);
     setTimeout(() => {
