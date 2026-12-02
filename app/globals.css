@@ -260,6 +260,25 @@ a.pro-badge:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1.5
 @keyframes pro-shimmer { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .pro-shimmer { animation: none; } }
 
+/* Loading skeletons (the Create tools' server-drawn shells): one soft band of light sweeps across the
+   whole window, so every placeholder catches it in step. Fixed attachment ties the band to the
+   viewport, not to each block. Not held by the motion gate: a skeleton is gone before anyone interacts. */
+.sk {
+  background-color: var(--surface);
+  background-image: linear-gradient(100deg, transparent 42%, var(--sk-glow) 50%, transparent 58%);
+  background-size: 240vw 100vh;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  animation: sk-sweep 1.9s cubic-bezier(.4, 0, .2, 1) infinite;
+  --sk-glow: rgb(255 255 255 / 0.7);
+}
+.dark .sk { --sk-glow: rgb(255 255 255 / 0.045); }
+/* On the stage (the page's background), a placeholder is a faint ink wash rather than the tray colour. */
+.sk-ink { background-color: color-mix(in srgb, var(--foreground) 5%, transparent); --sk-glow: rgb(255 255 255 / 0.5); }
+.dark .sk-ink { --sk-glow: rgb(255 255 255 / 0.035); }
+@keyframes sk-sweep { from { background-position: -170vw 0; } to { background-position: 10vw 0; } }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; background-image: none; } }
+
 /* Landing hero wall (components/landing/tiles.tsx Wall): each column drifts up by half its height, then loops. */
 @keyframes wall-drift { to { transform: translateY(-50%); } }
 .wall-col { animation: wall-drift var(--d, 70s) linear infinite; }
