@@ -37,7 +37,7 @@ export function StorePreview({ studio }: { studio: Studio }) {
   ];
 
   return (
-    <div className="size-full overflow-y-auto px-4 pt-[144px] pb-4 md:pt-[92px] [scrollbar-width:thin]">
+    <div className="size-full overflow-y-auto px-4 pt-[144px] pb-4 @min-[992px]/stage:pt-[92px] [scrollbar-width:thin]">
       {/* Edge to edge with the header bars above, so the page lines up with them. */}
       <div>
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 px-2 pt-2">
