@@ -34,9 +34,12 @@ export function registerRenderers(group: RendererGroup) {
 function loadGroup(group: RendererGroup): Promise<void> {
   let p = pending.get(group);
   if (!p) {
-    p = group.load().then((map) => {
+    const t = group.load().then((map) => {
       for (const [id, r] of Object.entries(map)) loaded.set(id, r);
+      // Tagged as React's use() reads a thenable: once loaded, use() returns without suspending.
+      (t as Promise<void> & { status?: string }).status = "fulfilled";
     });
+    p = t;
     pending.set(group, p);
     p.catch(() => pending.delete(group));
   }
@@ -47,11 +50,15 @@ function groupFor(id: string, chunk: string | undefined): RendererGroup {
   return hostGroups.find((g) => g.ids.includes(id)) ?? chunks[chunk ?? "pieces"] ?? chunks.pieces;
 }
 
-/** The renderer for a component, suspending while its chunk loads. */
+/**
+ * The renderer for a component, suspending while its chunk loads. use() runs on every render, never
+ * behind an early return: a render that suspended must call use() again when it resumes, or React
+ * reports a conditional use(). A renderer already in hand (preloaded, or from another group's
+ * chunk) passes a settled thenable, so nothing suspends.
+ */
+const ready: Promise<void> & { status?: string } = Object.assign(Promise.resolve(), { status: "fulfilled" });
 function useRenderer(id: string, chunk: string | undefined): Renderer | null {
-  const hit = loaded.get(id);
-  if (hit) return hit;
-  use(loadGroup(groupFor(id, chunk)));
+  use(loaded.has(id) ? ready : loadGroup(groupFor(id, chunk)));
   return loaded.get(id) ?? null;
 }
 
