@@ -4,7 +4,7 @@
 // every tile is drawn by the studio's own renderer, so a tile looks exactly like what it adds.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
-  BACKGROUNDS, BADGES, BADGE_GROUPS, BG_GROUPS, CUSTOM_BG, DEFAULT_ACCENT, FONTS, FRAMES, FRAME_GROUPS, LOOK_GROUPS, NO_PLACE, PRESETS, TYPE_GROUPS, TYPE_STYLES, WEIGHTS,
+  BACKGROUNDS, BADGES, BADGE_GROUPS, BG_GROUPS, BRAND, BRAND_ACCENT, CUSTOM_BG, DEFAULT_ACCENT, FONTS, FRAMES, FRAME_GROUPS, LOOK_GROUPS, NO_PLACE, PRESETS, TYPE_GROUPS, TYPE_STYLES, WEIGHTS,
   badgeOf, bgGroup, fontById, frameById, newId, type Background, type Badge, type Overlay, type Place, type Style,
 } from "@/lib/screenshots/model";
 import { drawBackgroundPreview, drawBadgePreview, drawFramePreview, loadFace } from "@/lib/screenshots/render";
@@ -96,11 +96,11 @@ function Tile({ label, on, onClick, children, title, ratio = "aspect-[4/3]" }: {
 
 /* ---------- Pieces: badges and devices ---------- */
 
-function BadgeTile({ badge, pro, dark, onAdd }: { badge: Badge; pro: boolean; dark: boolean; onAdd: () => void }) {
-  const probe: Overlay = { id: badge.id, kind: badge.kind, look: badge.look, text: badge.text || (badge.kind === "picture" ? "Your picture" : ""), sub: badge.sub, color: badge.color ?? (badge.id === "mark-spot" && !dark ? "#8a8a8a" : undefined), x: 0.5, y: 0.5, scale: 1, rotate: 0 };
+function BadgeTile({ badge, pro, dark, accent, onAdd }: { badge: Badge; pro: boolean; dark: boolean; accent?: string; onAdd: () => void }) {
+  const probe: Overlay = { id: badge.id, kind: badge.kind, look: badge.look, text: badge.text || (badge.kind === "picture" ? "Your picture" : ""), sub: badge.sub, color: badge.color ?? (badge.id === "mark-spot" && !dark ? "#8a8a8a" : undefined), accent, x: 0.5, y: 0.5, scale: 1, rotate: 0 };
   return (
     <Tile label={badge.name} onClick={onAdd}>
-      <Painted deps={[badge.id, dark]} draw={(c) => drawBadgePreview(c, probe, { dark, family: '"Manrope", sans-serif' })} />
+      <Painted deps={[badge.id, dark, accent]} draw={(c) => drawBadgePreview(c, probe, { dark, family: '"Manrope", sans-serif' })} />
     </Tile>
   );
 }
@@ -128,6 +128,36 @@ function PoseGlyph({ place }: { place?: Place }) {
     </svg>
   );
 }
+
+/** Accents a piece can wear: the brand ramp first, then a few clear hues. */
+const ACCENTS = [BRAND_ACCENT, "#ff9f0a", "#30d158", "#0a84ff", "#5e5ce6", "#ff375f", "#141414"];
+const BRAND_SWATCH = `linear-gradient(135deg, ${BRAND.pink}, ${BRAND.logo} 55%, ${BRAND.wine})`;
+const RAINBOW = "conic-gradient(from 0deg, #ff3b30, #ffcc00, #34c759, #32ade6, #5856d6, #ff3b30)";
+
+/** A piece's accent: a row of swatches and a picker, and a way to give every piece the same one. */
+function AccentRow({ value, set, onChange, onAll }: { value?: string; set?: string; onChange: (c: string | undefined) => void; onAll: () => void }) {
+  const now = value ?? set ?? BRAND_ACCENT;
+  const custom = now !== BRAND_ACCENT && !ACCENTS.includes(now);
+  const ring = "ring-2 ring-foreground ring-offset-2 ring-offset-[var(--surface)]";
+  const dot = "size-5 flex-none rounded-full ring-1 ring-[var(--line-strong)] ring-inset";
+  return (
+    <div role="radiogroup" aria-label="Accent" className={cn("flex h-9 items-center gap-[5px] rounded-[15px] pr-1 pl-2.5", field)}>
+      {ACCENTS.map((c) => (
+        <button key={c} type="button" role="radio" aria-checked={now === c} title={c === BRAND_ACCENT ? "Brand" : c} onClick={() => onChange(c === (set ?? BRAND_ACCENT) ? undefined : c)} className={cn(dot, focus, now === c && ring)} style={{ background: c === BRAND_ACCENT ? BRAND_SWATCH : c }} />
+      ))}
+      <label title="Any colour" className={cn(dot, "relative cursor-pointer focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent", custom && ring)} style={{ background: custom ? now : RAINBOW }}>
+        <input type="color" aria-label="Any accent colour" value={custom ? now : "#0a84ff"} onChange={(e) => onChange(e.target.value)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
+      </label>
+      {value !== undefined ? (
+        <button type="button" title="Use this accent on every piece" onClick={onAll} className={cn("ml-auto h-7 rounded-[11px] px-2 text-[12px] text-muted hover:bg-surface-2 hover:text-foreground", focus)}>All</button>
+      ) : null}
+    </div>
+  );
+}
+
+/** Pieces drawn in one colour (laurels, mastheads, plain chips, words, pictures): they take the row's own colour swatch, not an accent. */
+const NO_ACCENT = new Set(["laurel", "laurel-stars", "laurel-wreath", "laurel-side", "award-trophy", "award-plaque", "stars-card", "stat-number", "stat-trio", "press", "press-quote", "press-strip", "chip", "chip-outline", "chip-glass", "platform-devices", "platform-download", "mark-spot", "text", "picture"]);
+const hasAccent = (o: Overlay) => !NO_ACCENT.has(badgeOf(o)?.id ?? o.kind);
 
 type ElementsView = "devices" | "badges";
 
@@ -213,7 +243,7 @@ export function ElementsTab({ studio, pro }: { studio: Studio; pro: boolean }) {
                       <svg aria-hidden viewBox="0 0 16 16" className={cn("ml-auto size-3 flex-none text-subtle transition-transform", open && "rotate-180")} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="m4.5 6.5 3.5 3.5 3.5-3.5" /></svg>
                     </button>
                     <span className="flex flex-none items-center gap-1">
-                      {o.kind !== "picture" ? (
+                      {o.kind !== "picture" && !hasAccent(o) ? (
                         <label title="Its own colour" className="relative grid size-6 cursor-pointer place-items-center rounded-[9px] hover:bg-surface">
                           <span className="size-3.5 rounded-full ring-1 ring-[var(--line-strong)] ring-inset" style={{ background: o.color ?? "conic-gradient(from 0deg, #ff3b30, #ffcc00, #34c759, #32ade6, #5856d6, #ff3b30)" }} />
                           <input type="color" aria-label="Its own colour" value={o.color ?? style.accent ?? DEFAULT_ACCENT} onChange={(e) => patch({ color: e.target.value })} className="absolute inset-0 size-full cursor-pointer opacity-0" />
@@ -224,6 +254,7 @@ export function ElementsTab({ studio, pro }: { studio: Studio; pro: boolean }) {
                     </span>
                   </div>
                   {open ? (<>
+                  {hasAccent(o) ? <AccentRow value={o.accent} set={style.pieces} onChange={(c) => patch({ accent: c })} onAll={() => studio.setPiecesAccent(o.accent === BRAND_ACCENT ? undefined : o.accent)} /> : null}
                   {o.kind === "picture" ? (
                     <button type="button" onClick={() => { pictureFor.current = o.id; picture.current?.click(); }} className={cn("flex h-9 items-center justify-between rounded-[15px] px-3.5 text-[13px] text-foreground", field, focus)}>
                       {o.image ? "Replace the picture" : "Choose a picture"}<span className="text-[12px] text-subtle">PNG, JPEG or SVG</span>
@@ -247,7 +278,7 @@ export function ElementsTab({ studio, pro }: { studio: Studio; pro: boolean }) {
               <div key={g} className="mt-4 first:mt-0">
                 {only === "All" ? <Sub>{g}</Sub> : null}
                 <div className="grid grid-cols-2 gap-x-2.5 gap-y-3">
-                  {list.map((k) => <BadgeTile key={k.id} badge={k} pro={pro} dark={dark} onAdd={() => add(k)} />)}
+                  {list.map((k) => <BadgeTile key={k.id} badge={k} pro={pro} dark={dark} accent={style.pieces} onAdd={() => add(k)} />)}
                 </div>
               </div>
             ))}

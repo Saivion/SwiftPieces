@@ -100,6 +100,7 @@ export type Overlay = {
   /** Which of its kind's looks it wears (library.ts BADGES); unset, the kind's first. */ look?: string;
   /** Its centre, as fractions of the shot. */ x: number; y: number; scale: number; rotate: number;
   /** A colour of its own (words, laurels, a chip's fill). */ color?: string;
+  /** Its accent (stars, hearts, faces, fills): a colour, or BRAND_ACCENT for the brand ramp. Unset: the set's `pieces`. */ accent?: string;
   /** Free words: how they line up on `x`, and how heavy. */ align?: "left" | "center" | "right"; weight?: number;
   /** A picture: the stored image (store.ts) it shows. */ image?: string;
 };
@@ -159,6 +160,8 @@ export type Style = {
   color?: string;
   /** The highlight colour for *starred* headline words. Unset: the default. */
   accent?: string;
+  /** The accent every piece wears unless it has its own. Unset: the brand ramp. */
+  pieces?: string;
   /** How a highlight is drawn: the word in colour, or a marker stroke behind it. */
   emphasis?: "color" | "marker" | "underline" | "italic";
   /** Headlines in capitals. */
@@ -176,6 +179,8 @@ export type Style = {
 /** The Pro badge's colours (app/globals.css .pro-badge): light pink, hot pink, red-orange, red, wine. The studio's accents come from these. */
 export const BRAND = { /** The logo's red: the studio's main accent. */ logo: "#ff0000", pink: "#ffc1d6", hot: "#ff005c", orange: "#ff4a3a", red: "#f2361c", wine: "#4a0a08" } as const;
 export const DEFAULT_ACCENT = BRAND.logo;
+/** A piece's accent set back to the brand ramp, over a set-wide one. */
+export const BRAND_ACCENT = "brand";
 /** A background written out rather than picked: "#rrggbb", or two or three of them for a top-to-bottom gradient ("#a,#b"). */
 export const isHexBackground = (id: string | undefined): id is string => !!id && id.startsWith("#");
 
