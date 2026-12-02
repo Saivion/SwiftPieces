@@ -284,6 +284,7 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
                   {[
                     { label: "Move left", icon: Icon.left, run: () => studio.move(s.id, i - 1), off: i === 0 },
                     { label: "Move right", icon: Icon.right, run: () => studio.move(s.id, i + 1), off: i === project.shots.length - 1 },
+                    { label: "New shot after this one", icon: Icon.plusSm, run: () => studio.addShot(s.id), off: project.shots.length >= MAX_SHOTS },
                     { label: "Duplicate", icon: Icon.copy, run: () => studio.duplicate(s.id), off: project.shots.length >= MAX_SHOTS },
                     { label: "Delete", icon: Icon.trash, run: () => studio.remove(s.id), off: project.shots.length <= 1 },
                   ].map((b) => (
@@ -301,12 +302,14 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
             <button
               type="button"
               onClick={() => studio.addShot()}
+              title="New shot (or drop screenshots here)"
               className="group grid place-items-center rounded-[14px] border border-dashed border-[var(--line-strong)] text-muted transition-colors hover:border-foreground/40 hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent"
-              style={{ width: Math.round(shotW * 0.5), height: Math.round(shotW / aspect) }}
+              style={{ width: Math.max(112, Math.round(shotW * 0.5)), height: Math.round(shotW / aspect) }}
             >
               <span className="flex flex-col items-center gap-2 text-[13px]">
-                <span className="grid size-10 place-items-center rounded-[17px] bg-surface-2 ring-1 ring-[var(--line)]">{Icon.plus}</span>
-                Add
+                <span className="grid size-10 place-items-center rounded-[17px] bg-surface-2 ring-1 ring-[var(--line)] transition-colors group-hover:text-foreground">{Icon.plus}</span>
+                New shot
+                <span className="text-[12px] tabular-nums text-subtle">{project.shots.length} of {MAX_SHOTS}</span>
               </span>
             </button>
             <div style={{ height: labelH }} />

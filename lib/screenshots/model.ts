@@ -249,6 +249,19 @@ export function sampleProject(): Project {
   };
 }
 
+/** A new set with nothing in it yet: one empty shot to drop a screenshot on. */
+export function blankProject(): Project {
+  const id = newId();
+  return {
+    v: 1,
+    name: "My app",
+    style: { ...DEFAULT_STYLE },
+    shots: [{ id, layout: "top", image: {} }],
+    locales: ["en-US"],
+    copy: { "en-US": { [id]: { title: "Say what\nthis screen *does*", subtitle: "One line that adds to it." } } },
+  };
+}
+
 /** Whether a headline marks any words with *stars* for the highlight. */
 export const hasHighlight = (title: string) => /\*[^*\n]+\*/.test(title);
 /** Marks a headline's last word for the highlight, leaving its punctuation outside the stars. */
