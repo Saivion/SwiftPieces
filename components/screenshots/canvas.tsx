@@ -70,7 +70,7 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
   const [frozen, setFrozen] = useState(false);
   // The pieces of each shot as last drawn, the one in hand, and whether a gesture is under way.
   const [hits, setHits] = useState<Record<string, { list: Hit[]; k: number; sig: string }>>({});
-  const [picked, setPicked] = useState<{ shot: string; key: string } | null>(null);
+  const { piece: picked, setPiece: setPicked } = studio;
   const held = useRef(false);
   const noteHits = (id: string, list: Hit[], k: number) => {
     const sig = JSON.stringify(list.map((x) => [x.key, Math.round(x.cx), Math.round(x.cy), Math.round(x.w), Math.round(x.h), Math.round(x.rotate * 10)])) + k;
@@ -236,7 +236,8 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
             >
               <button
                 type="button"
-                onClick={() => setSelected(s.id)}
+                // A press on one of the shot's pieces (or a drag of it) selects the shot but leaves the panel on that piece.
+                onClick={() => (picked?.shot === s.id ? studio.setSelected(s.id) : setSelected(s.id))}
                 aria-pressed={on}
                 draggable={false}
                 // A shot's pieces move on the shot: the browser never lifts the picture itself.

@@ -1,7 +1,7 @@
 "use client";
 // The studio's sidebar: the selected shot (its screenshot, words and layout), the set's style, and
 // its languages. Pro's options are all here to try; the export says what they need.
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   BACKGROUNDS, CUSTOM_BG, DEFAULT_ACCENT, DEFAULT_POP, DEFAULT_TEXT, FONTS, NO_PLACE, OVERLAYS, newId, FRAMES, FREE_SHOTS, LAYOUTS, LOCALES, PRESETS, RTL, WEIGHTS, copyOf, isSample, localeName,
   type Background, type FontId, type FrameId, type LayoutId, type Overlay, type Place, type Pop, type TextPlace,
@@ -85,7 +85,7 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
         <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
       </Group>
 
-      <Group label="Words" aside={project.locales.length > 1 ? <span className="text-[12px] text-subtle">{localeName(locale)}</span> : null}>
+      <Group anchor="text" label="Words" aside={project.locales.length > 1 ? <span className="text-[12px] text-subtle">{localeName(locale)}</span> : null}>
         <div className="flex flex-col gap-2.5">
           <TextArea label="Label" rows={1} value={copy.eyebrow ?? ""} dir={rtl} placeholder="Optional: ★ 4.9, Step 1, New" onChange={(v) => studio.setCopy(shot.id, locale, { eyebrow: v.replace(/\n/g, " ") })} />
           <TextArea label="Headline" value={copy.title} dir={rtl} placeholder={locale !== source ? copyOf(project, shot.id, source).title : "What this screen does"} onChange={(v) => studio.setCopy(shot.id, locale, { title: v })} />
@@ -107,7 +107,7 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
       </Group>
 
       {free ? (
-        <Group label="Words placement" aside={shot.text ? <button type="button" onClick={() => studio.setShot(shot.id, { text: undefined })} className="text-[12px] text-subtle hover:text-foreground">Reset</button> : null}>
+        <Group anchor="text-place" label="Words placement" aside={shot.text ? <button type="button" onClick={() => studio.setShot(shot.id, { text: undefined })} className="text-[12px] text-subtle hover:text-foreground">Reset</button> : null}>
           <div className="flex flex-col gap-1.5">
             <Seg fill label="Line up" value={text.align} onChange={(v) => setText({ align: v })} options={[{ id: "left", label: "Left" }, { id: "center", label: "Centre" }, { id: "right", label: "Right" }]} />
             <Range label="Across" min={0} max={100} value={Math.round(text.x * 100)} reset={50} onChange={(v) => setText({ x: v / 100 })} />
@@ -128,7 +128,7 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
         </Group>
       ) : null}
 
-      <Group label="Device" aside={shot.place || shot.back ? <button type="button" onClick={() => studio.setShot(shot.id, { place: undefined, back: undefined })} className="text-[12px] text-subtle hover:text-foreground">Reset</button> : <span className="text-[12px] text-subtle">As the layout</span>}>
+      <Group anchor="device" label="Device" aside={shot.place || shot.back ? <button type="button" onClick={() => studio.setShot(shot.id, { place: undefined, back: undefined })} className="text-[12px] text-subtle hover:text-foreground">Reset</button> : <span className="text-[12px] text-subtle">As the layout</span>}>
         <div className="flex flex-col gap-1.5">
           <Range label="Size" min={30} max={260} value={Math.round(place.scale * 100)} reset={100} format={pct} onChange={(v) => setPlace({ scale: v / 100 })} />
           <Range label="Across" min={-120} max={120} value={Math.round(place.x * 100)} reset={0} onChange={(v) => setPlace({ x: v / 100 })} />
@@ -145,7 +145,7 @@ function ShotTab({ studio, pro }: { studio: Studio; pro: boolean }) {
         {pops.length ? pops.map((pop, n) => {
           const patch = (p: Partial<Pop>) => setPops(pops.map((x, i) => (i === n ? { ...x, ...p } : x)), `pop:${shot.id}:${n}:${Object.keys(p)[0]}`);
           return (
-            <div key={n} className={cn("flex flex-col gap-1.5 rounded-[19px] p-1.5 ring-1 ring-[var(--line)]", n > 0 && "mt-3")}>
+            <div key={n} data-anchor={`pop:${n}`} className={cn("flex scroll-mt-3 flex-col gap-1.5 rounded-[19px] p-1.5 ring-1 ring-[var(--line)] transition-shadow", n > 0 && "mt-3")}>
               <div className="flex h-6 items-center justify-between pr-0.5 pl-2 text-[12px] text-subtle">
                 Pop-out {n + 1}
                 <button type="button" aria-label="Remove pop-out" onClick={() => setPops(pops.filter((_, i) => i !== n))} className="grid size-6 place-items-center rounded-[9px] hover:bg-surface hover:text-foreground">{Icon.close}</button>
@@ -226,8 +226,50 @@ const RAIL: Array<{ id: Tab; label: string; icon: DuoName }> = [
   { id: "languages", label: "Languages", icon: "globe" },
 ];
 
+/** The tab and the part of it that edit a piece picked on the canvas. */
+function placeOf(key: string, free: boolean): { tab: Tab; anchor: string } {
+  if (key.startsWith("overlay:")) return { tab: "elements", anchor: key };
+  if (key === "text") return { tab: "shot", anchor: free ? "text-place" : "text" };
+  return { tab: "shot", anchor: key };
+}
+
 export function Panel({ studio, pro, tab, onTab, foot }: { studio: Studio; pro: boolean; tab: Tab; onTab: (t: Tab) => void; foot: ReactNode }) {
   const langs = studio.project.locales.length;
+  const pieces = studio.shot.overlays?.length ?? 0;
+  const scroller = useRef<HTMLDivElement>(null);
+  const [goto, setGoto] = useState<{ anchor: string; n: number } | null>(null);
+  const { piece } = studio;
+  const free = studio.shot.layout === "free";
+
+  // Picking a piece on the canvas opens the tab that edits it, with its controls brought into view.
+  useEffect(() => {
+    if (!piece) return;
+    const at = placeOf(piece.key, free);
+    onTab(at.tab);
+    setGoto((g) => ({ anchor: at.anchor, n: (g?.n ?? 0) + 1 }));
+    // Only a new pick moves the panel; editing what is picked must not.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [piece?.shot, piece?.key]);
+
+  useEffect(() => {
+    if (!goto) return;
+    let tries = 0;
+    let raf = 0;
+    const find = () => {
+      const el = scroller.current?.querySelector<HTMLElement>(`[data-anchor="${CSS.escape(goto.anchor)}"]`);
+      if (!el) {
+        if (++tries < 20) raf = requestAnimationFrame(find);
+        return;
+      }
+      const box = scroller.current!;
+      const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top;
+      // Already in view near the top: leave it, so a second click on the same piece doesn't jolt the panel.
+      if (top < 8 || top > box.clientHeight * 0.35) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      el.animate([{ boxShadow: "0 0 0 2px #2f7bff" }, { boxShadow: "0 0 0 2px #2f7bff00" }], { duration: 1100, easing: "ease-out" });
+    };
+    raf = requestAnimationFrame(find);
+    return () => cancelAnimationFrame(raf);
+  }, [goto]);
   return (
     <div className="flex min-h-0 flex-col lg:h-full lg:overflow-hidden">
       <div className="flex min-h-0 flex-1 max-lg:flex-col">
@@ -238,10 +280,11 @@ export function Panel({ studio, pro, tab, onTab, foot }: { studio: Studio; pro: 
               <span className={cn("grid size-8 place-items-center rounded-[13px]", tab === t.id ? "duo-on bg-surface-2 ring-1 ring-[var(--line)]" : "")}><DuoIcon name={t.icon} className="size-[19px]" /></span>
               {t.label}
               {t.id === "languages" && langs > 1 ? <span className="absolute top-1.5 right-2 text-[10px] text-subtle tabular-nums">{langs}</span> : null}
+              {t.id === "elements" && pieces ? <span aria-label={`${pieces} on this shot`} className="absolute top-1.5 right-2 text-[10px] text-subtle tabular-nums">{pieces}</span> : null}
             </button>
           ))}
         </nav>
-        <div className="min-h-0 min-w-0 flex-1 px-4 pb-5 lg:overflow-y-auto lg:overscroll-contain lg:pt-1 lg:[scrollbar-width:thin]">
+        <div ref={scroller} className="min-h-0 min-w-0 flex-1 px-4 pb-5 lg:overflow-y-auto lg:overscroll-contain lg:pt-1 lg:[scrollbar-width:thin]">
           {tab === "shot" ? <ShotTab studio={studio} pro={pro} /> : tab === "elements" ? <ElementsTab studio={studio} pro={pro} /> : tab === "text" ? <TextTab studio={studio} pro={pro} /> : tab === "background" ? <BackgroundTab studio={studio} pro={pro} /> : <LanguagesTab studio={studio} pro={pro} />}
           {tab === "shot" && studio.project.shots.length > FREE_SHOTS && !pro ? <p className="mt-5 rounded-[15px] bg-surface px-3.5 py-2.5 text-[12.5px] leading-[19px] text-muted">Free sets hold {FREE_SHOTS} screenshots. Sets up to 10 export with Pro or the Studio add-on.</p> : null}
         </div>

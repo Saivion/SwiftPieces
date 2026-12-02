@@ -13,6 +13,8 @@ export function useStudio() {
   const [project, setProject] = useState<Project>(() => sampleProject());
   const [loaded, setLoaded] = useState(false);
   const [selected, setSelected] = useState<string>("s1");
+  /** The piece in hand on the canvas (a badge, the words, the device, a pop-out), so the panel can open on it. */
+  const [piece, setPiece] = useState<{ shot: string; key: string } | null>(null);
   const [device, setDevice] = useState<DeviceClass>("iphone");
   const [locale, setLocale] = useState("en-US");
   const [view, setView] = useState<View>("canvas");
@@ -220,7 +222,7 @@ export function useStudio() {
   const pictureFor = useCallback((id: string): Drawable | null => images.get(id) ?? null, [images]);
 
   return {
-    project, loaded, fresh, shot, index, selected, setSelected, device, setDevice, locale, setLocale, view, setView, images, imageFor, pictureFor,
+    project, loaded, fresh, shot, index, selected, setSelected, piece, setPiece, device, setDevice, locale, setLocale, view, setView, images, imageFor, pictureFor,
     canUndo: past.current.length > 0, canRedo: future.current.length > 0, undo, redo, ...actions,
     overFree: project.shots.length > FREE_SHOTS,
   };
