@@ -1,7 +1,7 @@
 // The real thing for each door, shown big on the open calendar's left page, always moving: the component's
 // preview running its flow, or the screen, pattern, template or game's own preview loop. Every loop is a file in
-// public/advent/doors/ on both sites (the same files on each), so a door never depends on another host. Doors with
-// no screen of their own (the deals, Apple Watch, widgets, Live Activities) keep their animated sketch (showcase.tsx).
+// public/advent/doors/ on both sites (the same files on each), so a door never depends on another host. The deals,
+// which have no screen of their own, keep their animated sketch (showcase.tsx).
 
 import { Showcase } from "./showcase";
 
@@ -25,6 +25,9 @@ const pro = (id: string): Media => ({
   video: [`${DOORS}/${id}.webm`, `${DOORS}/${id}.mp4`],
   poster: `${DOORS}/${id}.webp`,
 });
+/** A wall of the real thing across the Pro templates (Apple Watch screens, widgets, Live Activities), a seamless
+ *  loop on paper like the component cards. */
+const wall = (id: string): Media => ({ card: [`${DOORS}/${id}.webm`, `${DOORS}/${id}.mp4`], poster: `${DOORS}/${id}.webp` });
 const game = (id: string): Media => ({
   // Pro's public/game-loops/<id>/play.*.
   video: [`${DOORS}/${id}.webm`, `${DOORS}/${id}.mp4`],
@@ -36,6 +39,7 @@ const MEDIA_FOR: Partial<Record<number, Media>> = {
   2: pro("camera"),
   3: free("text/flip-countdown"),
   4: game("tangle"),
+  5: wall("watch-faces"),
   6: free("controls/split-button"),
   7: pro("photo-editor"),
   8: free("lists/pull-to-search"),
@@ -49,9 +53,11 @@ const MEDIA_FOR: Partial<Record<number, Media>> = {
   16: game("dye"),
   17: pro("style-rime-polar"),
   18: free("controls/face-id-button"),
+  19: wall("widgets"),
   20: free("lists/undo-pill"),
   21: pro("wishlist"),
   22: pro("gift-app"),
+  23: wall("live-activities"),
   25: pro("doors-app"),
 };
 
