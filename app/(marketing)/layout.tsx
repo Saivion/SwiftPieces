@@ -3,13 +3,9 @@ import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { GitHubStarLive } from "@/components/layout/github-star-live";
 import { freshCount } from "@/lib/registry";
-import { BlocksAnnouncement } from "@/components/announce/blocks-announcement";
-import { proBlocks } from "@/lib/blocks";
+import { AdventAnnouncement } from "@/components/announce/advent-announcement";
 import { promo } from "@/lib/promo";
 import { AdventCorner } from "@/components/advent/advent-corner";
-
-/** The three blocks the announcement fans out, left to right, the middle one in front. */
-const ANNOUNCED = ["chat-thread", "search-tab-bar", "sign-in"];
 
 /**
  * The star pill paints the count from the page's build, so it never shows the bare "Star" while
@@ -26,10 +22,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
       </main>
       <Footer />
       <AdventCorner site="free" />
-      <BlocksAnnouncement
-        count={proBlocks.length}
-        blocks={ANNOUNCED.flatMap((id) => proBlocks.filter((b) => b.id === id)).map((b) => ({ id: b.id, title: b.title, still: `/pro-blocks/${b.id}.webp` }))}
-      />
+      <AdventAnnouncement />
     </>
   );
 }
