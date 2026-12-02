@@ -22,6 +22,7 @@ const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeL
 const Ico = ({ name }: { name: DuoName }) => <DuoIcon name={name} className="size-5" />;
 
 export const SCREENSHOTS_PATH = "/create/screenshots";
+export const ICON_STUDIO_PATH = "/create/app-icons";
 
 export const tools: Tool[] = [
   { id: "screenshots", name: "Screenshot Studio", status: "new", href: SCREENSHOTS_PATH, line: "Frame your screens into App Store sets and export every size Apple asks for.", icon: <Ico name="images" /> },
@@ -29,7 +30,7 @@ export const tools: Tool[] = [
   { id: "styles", name: "Styles", status: "live", href: "/styles", line: "Pick fonts, colours and corners once and every screen follows.", icon: <SectionIcon kind="style" tone="text-current" /> },
   { id: "icons", name: "App Icons", status: "soon", line: "A one-off app icon made by hand, by TinyPersonas.", icon: <SectionIcon kind="appicon" tone="text-current" /> },
   { id: "shaders", name: "Shader Lab", status: "soon", line: "Tune SwiftUI Metal shaders on a live phone and copy the function.", icon: <Ico name="circle-half" /> },
-  { id: "iconstudio", name: "App Icon Studio", status: "soon", line: "Design your app icon in the browser and export every size Xcode asks for.", icon: <Ico name="pen-nib" /> },
+  { id: "iconstudio", name: "App Icon Studio", status: "new", href: ICON_STUDIO_PATH, line: "Design your app icon in the browser and export every size Xcode asks for.", icon: <Ico name="pen-nib" /> },
   { id: "springs", name: "Motion Lab", status: "soon", line: "Shape springs and transitions by feel, then copy one line of Swift.", icon: <Ico name="wave-sine" /> },
 ];
 const by = (id: string) => tools.find((t) => t.id === id)!;
@@ -89,7 +90,7 @@ function Motif({ id }: { id: string }) {
 
 /** A tool's name as a pill, corners about 42% of its height. Each open tool wears its own soft tint
     (2026-12-01, Saivion picked D "Soft tint" with the L2 light treatment): mint Screenshot Studio, aqua
-    Playground, sage Styles, kept clear of the badge colours. Colours live in globals.css (.tool-pill). */
+    Playground, sage Styles, amber App Icon Studio, kept clear of the badge colours. Colours live in globals.css (.tool-pill). */
 function Pill({ t, big }: { t: Tool; big?: boolean }) {
   const h = big ? "h-[56px] text-[18px]" : "h-[48px] text-[16px]";
   const tile = big ? "size-10 rounded-[17px]" : "size-9 rounded-[15px]";
@@ -192,7 +193,7 @@ export function CreateTools() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <Tile t={by("screenshots")} big panel={row} className="sm:col-span-2" />
-            {["playground", "styles", "icons", "shaders", "iconstudio", "springs"].map((id) => <Tile key={id} t={by(id)} panel={row} />)}
+            {["playground", "iconstudio", "styles", "icons", "shaders", "springs"].map((id) => <Tile key={id} t={by(id)} panel={row} />)}
             <Suggest panel={row} />
           </div>
         </div>

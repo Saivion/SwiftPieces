@@ -1178,6 +1178,10 @@ html.light .aura { --aura-o: 0.34; }
 .tool-pill > span { background: rgb(var(--tp) / 0.16); }
 .tool-pill[data-tool="playground"] { --tp: 20 179 194; --tp-ink: #076670; --tpd: 34 195 208; --tpd-ink: #7fe0e8; }
 .tool-pill[data-tool="styles"] { --tp: 132 170 30; --tp-ink: #4a6210; --tpd: 168 193 62; --tpd-ink: #cbe06e; }
+.tool-pill[data-tool="iconstudio"] { --tp: 242 153 28; --tp-ink: #8a4a05; --tpd: 255 178 64; --tpd-ink: #ffd08a; }
+/* App Icon Studio: the chip on an effect that goes past Apple's format (baked into a layer, or flat images only). */
+.studio-chip { background: rgb(242 153 28 / 0.14); color: #8a4a05; }
+.dark .studio-chip { background: rgb(255 178 64 / 0.16); color: #ffd08a; }
 .dark .tool-pill { background: linear-gradient(rgb(var(--tpd) / 0.16), rgb(var(--tpd) / 0.16)), var(--surface-2); color: var(--tpd-ink); border-color: rgb(var(--tpd) / 0.4); }
 .dark .tool-pill > span { background: rgb(255 255 255 / 0.08); }
 

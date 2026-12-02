@@ -8,10 +8,10 @@ import { cn } from "@/lib/cn";
 const LIVE = [
   { id: "studio", name: "Screenshot Studio", href: "/create/screenshots" },
   { id: "playground", name: "Playground", href: "/playground" },
+  { id: "iconstudio", name: "App Icon Studio", href: "/create/app-icons" },
 ];
 const COMING = [
   { id: "shaders", name: "Shader Lab" },
-  { id: "icons", name: "App Icon Studio" },
   { id: "motion", name: "Motion Lab" },
 ];
 
@@ -22,12 +22,12 @@ const GLYPH: Record<string, React.ReactNode> = {
   playground: <><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M10 9l5 3-5 3z" /></>,
   shaders: <><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none" opacity=".35" /></>,
   motion: <path d="M3 18c3 0 4-12 7-12s3 9 5 9 2-4 3-4 2 2 3 2" />,
-  icons: <><rect x="4" y="4" width="16" height="16" rx="5" /><path d="M12 8.5v7M8.5 12h7" /></>,
+  iconstudio: <><rect x="4" y="4" width="16" height="16" rx="5" /><path d="M12 8.5v7M8.5 12h7" /></>,
 };
 
 /** Spine heights, a little uneven like books on a shelf, and the live spines' marigold paper. */
 const HEIGHTS = [210, 190, 200, 180, 196];
-const PAPER = ["#fff3b8", "#ffd8a0"];
+const PAPER = ["#fff3b8", "#ffd8a0", "#ffe6ac"];
 const COUNT = ["", "one", "two", "three", "four", "five", "six", "seven", "eight"];
 
 /** The shelf: live tools in marigold paper with their price, the tools on the way as empty dashed slots. */
@@ -71,7 +71,7 @@ export function CreateTools({ className }: { className?: string }) {
           <p className="text-[12.5px] text-subtle">Create suite</p>
           <p className="mt-2.5 flex items-center gap-2.5 text-[22px] leading-tight font-medium tracking-[-0.02em]">Creative Suite<ProBadge tone="addon" size="sm" label="Every Tool" /></p>
           <p className="mt-1.5 max-w-[560px] text-[14px] leading-[22px] text-muted">
-            Every creative tool, now and later. Pro, Pro and Games, and Team include them all. On its own, a tool is ${proPlans.tool}, once, for life. Every tool is free to try here. Exporting from Screenshot Studio comes with its add-on, the suite or Pro.
+            Every creative tool, now and later. Pro, Pro and Games, and Team include them all. On its own, a tool is ${proPlans.tool}, once, for life. Every tool is free to try here. Exporting from Screenshot Studio and the Xcode files from App Icon Studio come with their add-on, the suite or Pro.
           </p>
           <div className="mt-7"><Shelf /></div>
         </div>

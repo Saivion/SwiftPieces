@@ -22,7 +22,7 @@ export * from "./core/shuffle.js";
 export * from "./core/style-options.js";
 export { styleSwiftSource, rewriteFonts, rewriteCorners } from "./core/theme-swift.js";
 export * from "./core/prompt.js";
-export { str, num, call, modifiers, indent, list, identifier, INDENT, type Arg } from "./core/swift.js";
+export { str, num, call, modifiers, indent, list, identifier, importLine, INDENT, type Arg } from "./core/swift.js";
 export { primitives } from "./definitions/primitives.js";
 export { freePieces, parseSlices, dockSymbol } from "./definitions/pieces.js";
 export { nd, app as catalogApp, group as catalogGroup, type Links, type ScreenSpec } from "./definitions/catalog/kit.js";
