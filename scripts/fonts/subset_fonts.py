@@ -488,8 +488,13 @@ def main() -> None:
                 axes = {a.axisTag: (a.minValue, a.maxValue) for a in f["fvar"].axes} if "fvar" in f else {}
                 feats = sorted({fr.FeatureTag for t in ("GSUB", "GPOS") if t in f and f[t].table.FeatureList for fr in f[t].table.FeatureList.FeatureRecord})
                 report.append(f"  {name:44} {len(data):>7,} B  {f['maxp'].numGlyphs:>4} glyphs  axes {axes or '-'}  features {','.join(feats) or '-'}  gasp {'yes' if 'gasp' in f else 'no'}")
-                for w in face["weights"]:
-                    face_rules.append((w, part, face["style"], name, format_ranges(got)))
+                # A variable file is one face across its weights ("400 800"): declared once per weight with a
+                # single weight each, WebKit draws every weight from the file's default instance (all thin).
+                if axes.get("wght"):
+                    face_rules.append((f'{min(face["weights"])} {max(face["weights"])}', part, face["style"], name, format_ranges(got)))
+                else:
+                    for w in face["weights"]:
+                        face_rules.append((w, part, face["style"], name, format_ranges(got)))
                 if part == "core" and fam.get("preload"):
                     preloads.append(cfg["urlPrefix"] + name)
             # Checks against the source at every weight the CSS declares.
@@ -511,7 +516,7 @@ def main() -> None:
                 if crossing:
                     problems.append(f"{slug} @{w}: words still lose a kern or ligature across core/extended: {crossing[:8]}")
         # Same order next/font used: per weight, the extended face before the core face.
-        for w, part, style, name, ur in sorted(face_rules, key=lambda r: (r[2], r[0], r[1] != "ext")):
+        for w, part, style, name, ur in sorted(face_rules, key=lambda r: (r[2], str(r[0]), r[1] != "ext")):
             rules.append(f'@font-face {{ font-family: "{family}"; font-style: {style}; font-weight: {w}; font-display: swap; '
                          f'src: url("{cfg["urlPrefix"]}{name}") format("woff2"); unicode-range: {ur}; }}')
         rules.append(fb_rule)

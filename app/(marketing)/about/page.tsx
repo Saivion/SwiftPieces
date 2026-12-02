@@ -6,7 +6,7 @@ import { pro, site } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "About",
-  description: "Why SwiftPieces exists, what earns a place in the free SwiftUI component library, how every piece is built and verified, and how it is funded.",
+  description: "Why SwiftPieces exists, what goes into every piece of the free SwiftUI component library, how every piece is built and verified, and how it is funded.",
   path: "/about",
 });
 
@@ -22,8 +22,8 @@ export default function AboutPage() {
       <p>SwiftPieces is a free SwiftUI component library for iOS: designed, animated components such as a swipeable card stack, Liquid Glass menus, a floating tab bar and interactive charts, each one a single Swift file. Browse them <Link href="/components">all at once</Link> or by collection, from <Link href="/components/animations">animations</Link> to <Link href="/components/controls">buttons</Link> and <Link href="/components/inputs">form inputs</Link>.</p>
       <p>The library is built around three ideas: native, not a port; Liquid Glass first; and agent-native delivery. Every piece is idiomatic SwiftUI you own, verified against the SDK, and installable by you or by your coding agent.</p>
 
-      <h2>What earns a place</h2>
-      <p>A piece is here because it saves an afternoon: the design, the motion, the gesture physics, the haptics and the states are already done. If a coding agent could produce it from a one-sentence prompt, it is not in the library. Every piece passes four tests: it is hard to recreate, it looks designed before it moves, a good developer would ship it, and its interaction is iPhone-first.</p>
+      <h2>What&apos;s in every piece</h2>
+      <p>Every piece arrives finished, with the design, motion, gestures, haptics and states already done. You spend the afternoon on your app instead.</p>
 
       <h2>What you get</h2>
       <ul>

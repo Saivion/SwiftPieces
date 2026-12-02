@@ -3,7 +3,7 @@ import { Container } from "@/components/ui/container";
 // import { Eyebrow } from "@/components/ui/badge";
 import { Button, Arrow } from "@/components/ui/button";
 import { ProBadge } from "@/components/ui/pro-badge";
-import { RowLink, SectionHead, Tags, Glyph, band, cardTitle, heroTitle, sectionTitle, sectionBody } from "@/components/sections/feature-row";
+import { SectionHead, Tags, Glyph, band, cardTitle, heroTitle, sectionTitle, sectionBody } from "@/components/sections/feature-row";
 import { CountUp } from "@/components/ui/stat";
 import { GrainStage } from "@/components/visual/grain-stage";
 import { Reveal, RevealGroup, RevealItem } from "@/components/effects/reveal";
@@ -218,19 +218,19 @@ function Check({ strong }: { strong?: boolean }) {
 }
 
 /**
- * Quiet comparison card: tag, statement title, short body, points, one action. All three sit in one
- * tray: Free on the tray itself, Pro and Games each lifted onto a panel with its badge, so the step up
+ * Quiet comparison card: tag, statement title, short body, points, one action. All four sit in one
+ * tray: Free on the tray itself, Pro, Games and the Creative Suite each lifted onto a panel with its badge, so the step up
  * reads at a glance. On wide screens the cards share one set of rows (CSS subgrid), so tag, title,
  * body, points and action line up across the row whatever each holds; the header row is a fixed
  * height so the badge cannot push its card down.
  */
-function PlanCard({ tag, title, body, points, cta, href = buy, badge }: { tag: string; title: string; body: string; points: string[]; cta: string; href?: string; badge?: string }) {
+function PlanCard({ tag, title, body, points, cta, href = buy, badge, tone = "pro" }: { tag: string; title: string; body: string; points: string[]; cta: string; href?: string; badge?: string; tone?: "pro" | "games" | "addon" }) {
   const paid = Boolean(badge);
   return (
     <div className={cn("relative flex flex-col rounded-[23px] p-7 md:p-9 lg:row-span-5 lg:grid lg:grid-rows-subgrid lg:gap-y-0", paid && "bg-surface-2")}>
       <div className="flex h-[26px] items-center justify-between">
         <span className={cn("text-[13px] font-medium", paid ? "text-foreground" : "text-subtle")}>{tag}</span>
-        {badge ? <ProBadge label={badge} tone={badge === "Games" ? "games" : "pro"} /> : null}
+        {badge ? <ProBadge label={badge} tone={tone} /> : null}
       </div>
       <h3 className={cn("mt-6", cardTitle)}>{title}</h3>
       <p className="mt-3 max-w-md text-[15px] leading-[25px] text-pretty text-muted">{body}</p>
@@ -247,14 +247,18 @@ export function Compare() {
     <section className={band}>
       <Container>
         <SectionHead
-          tags={[{ label: "Free", icon: <Glyph.gift /> }, { label: "Pro", icon: <Glyph.split /> }, { label: "Games", icon: <Glyph.gamepad /> }]}
+          tags={[{ label: "Free", icon: <Glyph.gift /> }, { label: "Pro", icon: <Glyph.split /> }, { label: "Games", icon: <Glyph.gamepad /> }, { label: "Creative Suite", icon: <Glyph.palette /> }]}
           title="Free to start, Pro to finish"
-          body="All three are plain SwiftUI in your project, so you can mix them freely."
+          body="The libraries are plain SwiftUI in your project, and the creative tools run in your browser, so you can mix them freely."
         />
-        <Reveal className="tray grid gap-2 lg:grid-cols-3 lg:gap-y-0">
+        {/* Four cards: two by two on laptops, one row from xl, each row sharing its subgrid rows. */}
+        <Reveal className="tray grid gap-2 lg:grid-cols-2 lg:gap-y-2 xl:grid-cols-4 xl:gap-y-0">
           <PlanCard tag="Free library" title="A curated taste." body={`${freeCount} animated pieces, free to ship.`} points={["MIT + Commons Clause, forever", "Single-file pieces, and blocks built from them", "Install by CLI, MCP or copy-paste"]} cta="See what Pro adds" />
           <PlanCard tag="SwiftPieces Pro" title="The complete library." body="Screens, flows and full app templates, plus a Build Kit for your agent." points={[proCountsLabel, remixingPoint, "Full SwiftUI source that lives in your project", "Lifetime access, everything added later included"]} cta="Get SwiftPieces Pro" badge="Pro" />
-          <PlanCard tag="SwiftPieces Games" title="Complete games." body="Finished iOS games in SwiftUI and Metal, and the engine they run on." points={[`${proGames.list.length} games: ${proGamesPricingList}`, "Real levels, Game Center and a StoreKit shop", "Full Xcode projects you rename and ship", "Lifetime access, every new game included"]} cta="Get SwiftPieces Games" href={pro.gamesPricing} badge="Games" />
+          <PlanCard tag="SwiftPieces Games" title="Complete games." body="Finished iOS games in SwiftUI and Metal, and the engine they run on." points={[`${proGames.list.length} games: ${proGamesPricingList}`, "Real levels, Game Center and a StoreKit shop", "Full Xcode projects you rename and ship", "Lifetime access, every new game included"]} cta="Get SwiftPieces Games" href={pro.gamesPricing} badge="Games" tone="games" />
+          {/* The Create suite as Pro lib/product.ts sells it: Pro includes every tool; without Pro, the
+              Creative Suite add-on is every tool, later ones too (comingTools). No price, as on the other cards. */}
+          <PlanCard tag="Creative Suite" title="Every creative tool." body="The tools around your app, from App Store screenshots to remixes, in the browser." points={["Screenshot Studio and the Playground today", "Shader Lab, App Icon Studio and Motion Lab as they land", "Screenshot Studio exports in every size and language", "Included with Pro, or an add-on of its own for life"]} cta="See the Creative Suite" href={pro.create} badge="Every Tool" tone="addon" />
         </Reveal>
       </Container>
     </section>
@@ -264,17 +268,28 @@ export function Compare() {
 /* ---------- Preview the quality ---------- */
 
 export function TryFirst() {
+  // The library by kind, not three hand-picked items (2026-12-02, Saivion: "more generic since we have a
+  // variety of screens, flows, templates etc."). Counts come from lib/pro-catalog.ts.
+  const { flows } = proCatalog;
   const cards = [
-    { eyebrow: "Pro screen", cat: "Finance", title: "Wallet", body: "Cards and passes you tap forward, fan out and reorder.", kind: "screen" as Kind, more: "More screens", href: pro.screens, seed: "try-wallet" },
-    { eyebrow: "Pro flow", cat: "Travel", title: "Book A Stay", body: "Wayfare's booking journey, from a trip pick to a swipe to pay.", kind: "flow" as Kind, more: "More flows", href: `${pro.flows}/wayfare-book-a-stay`, seed: "try-book-a-stay" },
-    { eyebrow: "Pro template", cat: "AI", title: "AI Assistant", body: "Nimbus, a complete Xcode app with chat, voice mode and widgets.", kind: "template" as Kind, more: "More templates", href: pro.templates, seed: "try-assistant" },
+    { eyebrow: `${screens} screens`, cat: "Single screens", title: "Screens", body: `${namesWithMore(proCatalog.screenExamples, 4)}, finished and live on their own pages.`, kind: "screen" as Kind, more: "Browse screens", href: pro.screens, seed: "try-wallet" },
+    { eyebrow: `${flows.total} flows`, cat: "Step-by-step journeys", title: "Flows", body: `From first run to settings: ${flows.onboarding} onboarding, ${flows.core} core and ${flows.account} settings flows.`, kind: "flow" as Kind, more: "Browse flows", href: pro.flows, seed: "try-book-a-stay" },
+    { eyebrow: `${templates} app templates`, cat: "Complete Xcode apps", title: "App templates", body: "Whole apps you rename and ship: finance, AI assistant, travel, journal and more.", kind: "template" as Kind, more: "Browse templates", href: pro.templates, seed: "try-assistant" },
+  ];
+  // The rest of the library, each with its own public pages too.
+  const more = [
+    { label: "Patterns", n: proCatalog.blocks, href: pro.patterns },
+    { label: "Build Kit", n: buildKit.total, href: pro.kit },
+    { label: "Brand presets", n: proCatalog.presets.total, href: pro.templates },
+    { label: "Games", n: proGames.list.length, href: pro.games },
   ];
   return (
     <section className={band}>
       <Container>
         <SectionHead
           tags={[{ label: "Look before you buy", icon: <Glyph.eye /> }]}
-          title="Every piece has a public page"
+          title="See the whole library first"
+          body="Every screen, flow, template, pattern and game has its own public page with a live preview."
         />
         <RevealGroup className="grid gap-3 lg:grid-cols-3" stagger={0.1}>
           {cards.map((c, i) => (
@@ -323,14 +338,21 @@ export function TryFirst() {
                   <p className="mt-2.5 max-w-md text-[15px] leading-[25px] text-pretty text-muted">{c.body}</p>
                   {/* Pinned to the bottom so the cards' actions line up whatever the copy length. */}
                   <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-3 pt-7">
-                    <Button href={c.href} variant="secondary" size="sm">View in Pro <Arrow /></Button>
-                    <RowLink href={c.href}>{c.more}</RowLink>
+                    <Button href={c.href} variant="secondary" size="sm">{c.more} <Arrow /></Button>
                   </div>
                 </div>
               </div>
             </RevealItem>
           ))}
         </RevealGroup>
+        <Reveal className="mt-8 flex flex-wrap items-center gap-2">
+          <span className="mr-1 text-[13.5px] text-subtle">Also in the library</span>
+          {more.map((m) => (
+            <a key={m.label} href={m.href} className={cn(chip, "gap-2.5 transition-colors duration-200 hover:bg-surface-3 hover:text-foreground")}>
+              <span className="font-medium text-foreground">{m.label}</span><span className="tabular-nums">{m.n}</span>
+            </a>
+          ))}
+        </Reveal>
       </Container>
     </section>
   );
@@ -343,6 +365,7 @@ export const proFaqs = [
   { q: "How does installation work?", a: "Screens install the same way as the free pieces: the CLI or the MCP server writes Swift files into your project, or you copy them by hand. Templates are complete Xcode projects you download from their page, with a guide from download to a running, renamed app. Nothing is linked at runtime." },
   { q: "Can I ship Pro pieces in client and App Store apps?", a: "Yes. A per-developer license covers unlimited personal and commercial apps, including client work. Reselling or redistributing the pieces as a competing library, or sharing your key, is what it excludes." },
   { q: "Is there a subscription or are there tiers?", a: `No subscription. There are two products, each one payment with lifetime access to everything added later: SwiftPieces Pro for apps ($${proPlans.pro}) and SwiftPieces Games for games ($${proPlans.games}). Both together are $${proPlans.everything}, and an owner of one adds the other for $${proPlans.upgrade}. Files already in your projects are yours regardless.` },
+  { q: "Do the Create tools come with Pro?", a: `Yes. Pro includes every creative tool on swiftpieces.com, Screenshot Studio and the Playground today and every tool added later, and so do Pro and Games and Team. Without Pro, each tool is a $${proPlans.tool} add-on, or $${proPlans.suite} for the Creative Suite, one payment, for life. Every tool stays free to try; exporting from Screenshot Studio comes with Pro or its add-on.` },
   { q: "Does it work with my coding agent?", a: "Yes. Connect Claude Code, Cursor or Xcode to the Pro MCP server with your license key, and your agent searches the library and installs the real screen instead of inventing a lookalike." },
   { q: "What are the requirements?", a: "An iOS 17 deployment target as the floor, with Xcode 16 for pieces and screens and Xcode 26 to open the app templates. Liquid Glass pieces use the real material on iOS 26 and fall back gracefully below it. Apple frameworks only, nothing third-party." },
 ];

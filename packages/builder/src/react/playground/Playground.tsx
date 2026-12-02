@@ -331,6 +331,7 @@ function Shell({ onBuild }: { onBuild: () => void }) {
       {docked ? (
         // One panel: the host's sidebar and the inspector as tabs, beside the stage.
         <aside className="spp-panel spp-left" aria-label={host.sidebar?.label ?? "Inspect"}>
+          <PanelHead />
           <Inspector onBuild={onBuild} panels={panels} tools={DOCKED_TOOLS} />
         </aside>
       ) : (
@@ -349,6 +350,24 @@ function Shell({ onBuild }: { onBuild: () => void }) {
       <MobileBar />
       <button type="button" className="spp-scrim" aria-label="Close" tabIndex={-1} onClick={() => store.setDrawer(null)} />
       <Notice />
+    </div>
+  );
+}
+
+/**
+ * The docked panel's head, as the host's studios (Styles, Screenshot Studio): the site mark linking
+ * home and the tool's name.
+ */
+function PanelHead() {
+  const { host } = usePlayground();
+  return (
+    <div className="spp-panel-brand">
+      {host.brand ? (
+        <a className="spp-panel-mark" href={host.brand.href} aria-label={`${host.brand.name} home`}>
+          {host.brand.mark ?? <UI name="back" />}
+        </a>
+      ) : null}
+      <span className="spp-panel-title">Playground</span>
     </div>
   );
 }

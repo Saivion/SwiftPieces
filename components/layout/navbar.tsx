@@ -34,7 +34,7 @@ type Menu = {
  */
 const library: MenuItem[] = [
   { label: "Components", href: "/components", desc: "Single-file SwiftUI pieces with live previews", icon: "components" },
-  { label: "Screens", href: pro.screens, desc: "Finished screens, themed by one design system", icon: "screens", badge: "Pro" },
+  { label: "Screens", href: pro.screens, desc: "Finished screens in one design system", icon: "screens", badge: "Pro" },
   { label: "Patterns", href: "/patterns", desc: "Whole sections of a screen, ready to drop in", icon: "blocks", badge: "Pro" },
   { label: "Flows", href: pro.flows, desc: "Whole journeys, from first run to settings", icon: "flows", badge: "Pro" },
   { label: "Templates", href: pro.templates, desc: "Complete apps as Xcode projects", icon: "templates", badge: "Pro" },
@@ -42,6 +42,7 @@ const library: MenuItem[] = [
   { label: "Games", href: pro.games, desc: "Complete iOS games, ready to reskin and ship", icon: "games", badge: "New" },
 ];
 const create: MenuItem[] = [
+  { label: "Screenshot Studio", href: "/create/screenshots", desc: "App Store screenshots in every size", icon: "screens", badge: "New" },
   { label: "Apps", href: "/apps", desc: "Remix real app screens in the Playground", icon: "playground", badge: "Beta" },
   { label: "Styles", href: "/styles", desc: "Make one theme for every screen and app", icon: "style" },
   // Saivion's own store: a one-off logo for the app you build here. Opens tinypersonas.com.
@@ -65,7 +66,8 @@ const menus: Menu[] = [
   },
 ];
 
-const links: NavLink[] = [{ label: "Pro", href: "/pro" }];
+/** Create is its own page (every tool on one screen); Pro stays a direct link. */
+const links: NavLink[] = [{ label: "Create", href: "/create", badge: "New" }, { label: "Pro", href: "/pro" }];
 
 /** A menu item's badge: Pro items wear the Pro tag (the Playground's, beside a Pro app), the rest New or Beta. */
 function Badge({ label }: { label?: string }) {
@@ -77,7 +79,7 @@ function Badge({ label }: { label?: string }) {
 function MenuRow({ item: l, active, onPick }: { item: MenuItem; active: boolean; onPick: () => void }) {
   return (
     <Link href={l.href} onClick={onPick} className={cn("group/item flex items-center gap-3 rounded-[16px] p-2.5 transition-colors hover:bg-surface", active && "bg-surface")}>
-      <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[10px] bg-surface text-muted transition-colors group-hover/item:bg-surface-2 group-hover/item:text-foreground"><SectionIcon kind={l.icon} tone={l.tone} /></span>
+      <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[10px] bg-surface text-muted transition-colors group-hover/item:bg-surface-2 group-hover/item:text-foreground"><SectionIcon kind={l.icon} tone={l.tone} on={active} /></span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center justify-between gap-3 text-[14px] font-medium text-foreground">
           <span className="flex items-center gap-2">{l.label}<Badge label={l.badge} /></span>
@@ -133,6 +135,15 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
   // Components carries a New badge while a wave of pieces is fresh (the docs sidebar shows the count).
   const withFresh = (l: MenuItem) => (l.href === "/components" && fresh > 0 ? { ...l, badge: "New" } : l);
   const sections = menus.map((m) => ({ ...m, items: m.items.map(withFresh), groups: m.groups?.map((g) => ({ ...g, items: g.items.map(withFresh) })) }));
+  /** One plain link in the desktop pill group. */
+  const navLink = (l: (typeof links)[number]) => (
+    <li key={l.href}>
+      <Link href={l.href} className={cn("relative flex h-[34px] items-center gap-2 rounded-full px-3.5 text-[14px] transition-colors duration-200", isActive(l.href) ? "bg-surface-2 text-foreground" : "text-muted hover:bg-surface-2 hover:text-foreground")}>
+        {l.label}
+        <Badge label={l.badge} />
+      </Link>
+    </li>
+  );
   const menuActive = (m: Menu) => m.items.some((l) => isActive(l.href)) || (m.also ?? []).some((p) => pathname.startsWith(p));
   const pick = (label: string) => {
     setHeld(label);
@@ -163,10 +174,12 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
           <Logo className="flex shrink-0 items-center" />
             {/* The links sit in one pill group on the tray colour; scrolled, the capsule around the bar takes over and the group's own fill goes. */}
             <ul className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 rounded-[18px] border border-line bg-surface p-1 transition-colors duration-500 group-data-[condensed=true]/nav:border-transparent group-data-[condensed=true]/nav:bg-transparent lg:flex">
-              {sections.map((m) => {
+              {sections.map((m, mi) => {
                 const active = menuActive(m);
                 const isHeld = held === m.label;
-                return (
+                return [
+                  // Create sits between the first menu (Explore) and Resources.
+                  mi === 1 ? links.filter((l) => l.label === "Create").map(navLink) : null,
                   <li key={m.label} className="group relative" onMouseEnter={() => setHeld(null)} onFocus={() => setHeld(null)}>
                     <Link href={m.href} aria-haspopup="true" className={cn("relative flex h-[34px] items-center gap-1 rounded-full px-3.5 text-[14px] transition-colors duration-200", active ? "bg-surface-2 text-foreground" : "text-muted hover:bg-surface-2 hover:text-foreground group-focus-within:bg-surface-2 group-focus-within:text-foreground")}>
                       {m.label}
@@ -190,16 +203,9 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
                       )}
                     </div>
                   </li>
-                );
+                ];
               })}
-              {links.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className={cn("relative flex h-[34px] items-center gap-2 rounded-full px-3.5 text-[14px] transition-colors duration-200", isActive(l.href) ? "bg-surface-2 text-foreground" : "text-muted hover:bg-surface-2 hover:text-foreground")}>
-                    {l.label}
-                    <Badge label={l.badge} />
-                  </Link>
-                </li>
-              ))}
+              {links.filter((l) => l.label !== "Create").map(navLink)}
           </ul>
 
           <div className="flex items-center gap-2">

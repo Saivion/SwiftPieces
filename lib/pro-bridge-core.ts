@@ -3,7 +3,7 @@
 // short-lived session token from a hidden page on the Pro site and sends it as a Bearer token.
 
 /** The only Pro API paths this site calls. Anything else is refused before a request is made. */
-const ALLOWED_PATHS = /^\/api\/(session|builder\/(projects(\/bp_[a-z0-9]{8,32})?|apps|generate))$/;
+const ALLOWED_PATHS = /^\/api\/(session|builder\/(projects(\/bp_[a-z0-9]{8,32})?|apps|generate)|saved(\/sv_[a-z0-9]{8,32}|\/images(\/[0-9a-f]{64})?)?)$/;
 export const isAllowedProPath = (path: string) => ALLOWED_PATHS.test(path);
 
 const JWT = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;

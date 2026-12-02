@@ -39,7 +39,7 @@ export default function TermsPage() {
 
       <h2 id="removal">Removal requests</h2>
       <p>
-        If you develop an app shown in the Playground, or hold rights in anything shown, you can ask us to remove it. Email <a href={`mailto:${CONTACT}`}>{CONTACT}</a> with the app, the pages concerned, and a statement that you own the material or act for its owner. We reply promptly, and where a request is valid we remove the material; an app can be taken out of the library entirely the same day.
+        If you develop an app shown in the Playground or in a Screenshot Studio template, or hold rights in anything shown, you can ask us to remove it. Email <a href={`mailto:${CONTACT}`}>{CONTACT}</a> with the app, the pages concerned, and a statement that you own the material or act for its owner. We reply promptly, and where a request is valid we remove the material; an app can be taken out of the library entirely the same day.
       </p>
 
       <h2>No warranty</h2>

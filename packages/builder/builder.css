@@ -1381,3 +1381,121 @@ html.light .spp-shuffle-go:hover .spp-shuffle-wash, html.light .spp-shuffle-go:f
 .spp-frame::before { content: none; }
 .spp-frame-tick { display: none; }
 .spp-frame:hover, .spp-frame:focus-visible { background: var(--spp-fill-2); color: var(--foreground); }
+
+/* ---------------------------------------------------------------- Studio (2026-12-01)
+   The docked layout in the sites' studio look (Free's Styles studio and Screenshot Studio): the
+   window on the page's tray colour, one rounded settings panel docked on the left (mark, name, plan,
+   then filled tabs), and the stage as a rounded canvas beside it. The top bar's three groups float
+   over the canvas's top edge as raised pills, and the screen strip floats over its bottom edge. */
+.spp[data-layout="docked"] {
+  --spp-left: 340px;
+  --spp-pill-h: 46px;
+  --spp-pill-r: 19px;
+  --spp-pill-in: 14.3px;
+  --spp-raise: 0 1px 2px rgb(0 0 0 / .05), 0 12px 28px -18px rgb(0 0 0 / .3);
+  --spp-panel: var(--surface-2, var(--background));
+  grid-template-rows: minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+  background: var(--surface, var(--background));
+}
+@media (min-width: 1280px) { .spp[data-layout="docked"] { --spp-left: 372px; } }
+.spp[data-layout="docked"] .spp-left { grid-row: 1; margin: 0; background: var(--surface-2, var(--background)); box-shadow: 0 0 0 1px var(--spp-line); }
+.spp[data-layout="docked"] .spp-center { grid-row: 1; position: relative; overflow: hidden; border-radius: 22px; background: var(--background); box-shadow: 0 0 0 1px var(--spp-line); }
+
+/* The panel's head: mark and name. */
+.spp-panel-brand { display: none; }
+.spp[data-layout="docked"] .spp-panel-brand { flex: none; display: flex; align-items: center; gap: 10px; height: 58px; padding: 0 14px 0 20px; }
+.spp-panel-mark { flex: none; display: grid; place-items: center; }
+.spp-panel-mark img, .spp-panel-mark svg { width: 22px; height: 22px; }
+.spp-panel-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15.5px; font-weight: 600; letter-spacing: -.03em; }
+
+/* Filled tabs, as the studios' segmented control: a tray with the open tab raised on it. */
+.spp[data-layout="docked"] .spp-left .spp-panel-head { padding: 0 14px 6px; border-bottom: 0; }
+.spp[data-layout="docked"] .spp-left .spp-panel-head > .spp-seg { gap: 2px; height: 36px; padding: 3px; border-radius: 15px; background: var(--surface, var(--spp-fill)); }
+.spp[data-layout="docked"] .spp-left .spp-panel-head > .spp-seg > button { min-height: 0; height: 100%; padding: 0 8px; border-radius: 12.5px; font-size: 13px; color: var(--text-muted); }
+.spp[data-layout="docked"] .spp-left .spp-panel-head > .spp-seg > button:hover { color: var(--foreground); }
+.spp[data-layout="docked"] .spp-left .spp-panel-head > .spp-seg > button[aria-selected="true"] { background: var(--surface-2, var(--background)); color: var(--foreground); font-weight: 500; box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--spp-line); }
+.spp[data-layout="docked"] .spp-left .spp-panel-head > .spp-seg > button[aria-selected="true"]::after { content: none; }
+.spp[data-layout="docked"] .spp-left .spp-panel-head > .spp-seg > button[data-hidden] { padding-inline: 0; }
+
+/* The top bar: no tray of its own; its groups float over the canvas as raised pills. */
+.spp[data-layout="docked"] .spp-dockbar { grid-column: 2; grid-row: 1; align-self: start; z-index: 6; height: auto; margin: 12px 12px 0; padding: 0; gap: 8px; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; pointer-events: none; }
+.spp[data-layout="docked"] .spp-dockbar > * { pointer-events: auto; }
+.spp[data-layout="docked"] :is(.spp-top-lead, .spp-dock-mode, .spp-top-actions) { height: var(--spp-pill-h); display: flex; align-items: center; gap: 2px; padding: 6px; border-radius: var(--spp-pill-r); background: var(--surface-2, var(--background)); box-shadow: var(--spp-raise), 0 0 0 1px var(--spp-line); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.spp[data-layout="docked"] .spp-top-lead { min-width: 0; gap: 4px; padding-right: 8px; }
+.spp[data-layout="docked"] .spp-back { width: 34px; height: 34px; border-radius: var(--spp-pill-in); }
+.spp[data-layout="docked"] .spp-back:hover { background: var(--surface, var(--spp-fill)); }
+/* The mark lives in the panel's head; the bar keeps it only while the panel is a drawer. */
+.spp[data-layout="docked"] .spp-dockbar .spp-exit { display: none; }
+.spp[data-layout="docked"] .spp-crumbs { gap: 6px; padding: 0 4px; font-size: 13px; }
+.spp[data-layout="docked"] .spp-crumbs strong { font-weight: 500; }
+.spp[data-layout="docked"] .spp-save-group { height: 34px; margin-left: 2px; border: 0; border-radius: var(--spp-pill-in); background: var(--surface, var(--spp-fill)); }
+.spp[data-layout="docked"] .spp-save-group .spp-remix-tag { height: 34px; box-shadow: none; border-radius: 0; }
+.spp[data-layout="docked"] .spp-save-group .spp-remix-tag + .spp-save-btn { border-left-color: var(--spp-line-strong); }
+.spp[data-layout="docked"] .spp-save-group .spp-save-btn { height: 34px; }
+.spp[data-layout="docked"] .spp-dock-mode > button { height: 34px; min-height: 0; padding: 0 14px; border-radius: var(--spp-pill-in); font-size: 13px; }
+.spp[data-layout="docked"] .spp-dock-mode > button[aria-checked="true"] { background: var(--surface, var(--spp-fill-2)); color: var(--foreground); box-shadow: none; }
+.spp[data-layout="docked"] .spp-top-actions .spp-icon-btn { width: 34px; height: 34px; border-radius: var(--spp-pill-in); }
+.spp[data-layout="docked"] .spp-top-actions .spp-icon-btn:hover:not(:disabled) { background: var(--surface, var(--spp-fill)); }
+.spp[data-layout="docked"] .spp-top-actions .spp-top-sep { height: 18px; margin: 0 4px; }
+.spp[data-layout="docked"] .spp-top-actions .spp-btn-primary { height: 34px; margin-left: 2px; padding: 0 14px 0 12px; border-radius: var(--spp-pill-in); font-size: 13px; }
+
+/* The canvas: room for the bar above, the strip floating over its foot. */
+.spp[data-layout="docked"] .spp-stage-body { padding-top: calc(var(--spp-pill-h) + 30px); }
+.spp[data-layout="docked"] .spp-canvas-switch { top: calc(var(--spp-pill-h) + 24px); left: 12px; }
+.spp[data-layout="docked"] .spp-ref { top: calc(var(--spp-pill-h) + 24px); right: 12px; border-radius: 19px; }
+.spp[data-layout="docked"] .spp-stage-foot { padding: 0 12px 12px; min-height: calc(var(--spp-pill-h) + 12px); }
+.spp[data-layout="docked"] :is(.spp-canvas-switch, .spa-badge) { background: var(--surface-2, var(--background)); box-shadow: var(--spp-raise), 0 0 0 1px var(--spp-line); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.spp[data-layout="docked"] .spp-canvas-switch { height: 40px; padding: 4px; border-radius: 16px; }
+.spp[data-layout="docked"] .spp-canvas-switch > button { min-height: 0; height: 32px; border-radius: 12.5px; }
+.spp[data-layout="docked"] .spp-canvas-switch > button[aria-checked="true"] { background: var(--surface, var(--spp-fill-2)); box-shadow: none; }
+.spp[data-layout="docked"] .spp-rail { height: var(--spp-pill-h); padding: 0 6px; border-radius: var(--spp-pill-r) !important; background: var(--surface-2, var(--background)) !important; box-shadow: var(--spp-raise), 0 0 0 1px var(--spp-line) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+@media (max-width: 1100px) {
+  .spp[data-layout="docked"] { grid-template-rows: minmax(0, 1fr); }
+  .spp[data-layout="docked"] .spp-dockbar { grid-column: 1; }
+  .spp[data-layout="docked"] .spp-dockbar .spp-exit { display: inline-grid; width: 34px; height: 34px; }
+  .spp[data-layout="docked"] .spp-dockbar .spp-exit img { width: 22px; height: 22px; }
+  .spp[data-layout="docked"] .spp-left { top: 12px; left: 12px; bottom: 12px; }
+  .spp[data-layout="docked"] .spp-scrim { inset: 0; }
+  .spp[data-layout="docked"] .spp-mobilebar { grid-row: 1; top: calc(var(--spp-pill-h) + 24px); left: 24px; }
+  .spp[data-layout="docked"] .spp-mobilebar button { height: 40px; padding: 0 14px; border-radius: 16px; background: var(--surface-2, var(--background)); box-shadow: var(--spp-raise), 0 0 0 1px var(--spp-line); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .spp[data-layout="docked"] .spp-stage-body { padding-top: calc(var(--spp-pill-h) + 78px); }
+  .spp[data-layout="docked"] .spp-canvas-switch { top: calc(var(--spp-pill-h) + 72px); }
+}
+@media (max-width: 760px) {
+  .spp[data-layout="docked"] { --spp-pill-h: 44px; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; padding: 8px; }
+  .spp[data-layout="docked"] .spp-center { grid-row: 1; border-radius: 20px; }
+  .spp[data-layout="docked"] .spp-dockbar { margin: 8px 8px 0; gap: 6px; }
+  .spp[data-layout="docked"] :is(.spp-top-lead, .spp-dock-mode, .spp-top-actions) { padding: 5px; border-radius: 17px; }
+  .spp[data-layout="docked"] .spp-top-lead { padding-right: 5px; }
+  .spp[data-layout="docked"] .spp-dock-mode > button { padding: 0 10px; }
+  .spp[data-layout="docked"] .spp-top-actions .spp-btn-primary { padding: 0 12px 0 10px; }
+  .spp[data-layout="docked"] .spp-mobilebar { grid-row: 2; top: auto; left: auto; padding: 0 0 env(safe-area-inset-bottom); border: 0; background: none; gap: 8px; }
+  .spp[data-layout="docked"] .spp-mobilebar button { height: 46px; border-radius: 18px; }
+  .spp[data-layout="docked"] .spp-mobilebar button[aria-pressed="true"] { background: var(--foreground); color: var(--background); box-shadow: none; }
+  .spp[data-layout="docked"] .spp-stage-body { padding-top: calc(var(--spp-pill-h) + 18px); }
+  .spp[data-layout="docked"] .spp-canvas-switch { top: calc(var(--spp-pill-h) + 16px); }
+  .spp[data-layout="docked"] .spp-stage-foot { padding: 0 8px 8px; }
+  .spp[data-layout="docked"] .spp-left { top: auto; left: 0; right: 0; bottom: 0; border-radius: 22px 22px 0 0; }
+}
+/* What's open, the canvas switch and the inspiration card share one row under the floating bar. */
+.spp[data-layout="docked"] .spp-stage-badge { top: calc(var(--spp-pill-h) + 24px); }
+.spp[data-layout="docked"] .spp-stage-body[data-badge]:not([data-canvas="all"]) { padding-top: calc(var(--spp-pill-h) + 76px); }
+.spp[data-layout="docked"] .spa-badge { height: 40px; border-radius: 16px; padding-left: 9px; }
+@container (max-width: 600px) {
+  .spp[data-layout="docked"] .spp-stage-badge { top: calc(var(--spp-pill-h) + 16px); }
+  .spp[data-layout="docked"] .spp-stage-body[data-badge] .spp-canvas-switch { top: calc(var(--spp-pill-h) + 64px); left: 50%; transform: translateX(-50%); }
+  .spp[data-layout="docked"] .spp-stage-body[data-badge]:not([data-canvas="all"]) { padding-top: calc(var(--spp-pill-h) + 120px); }
+}
+@media (max-width: 760px) {
+  .spp[data-layout="docked"] .spp-dockbar .spp-exit { display: none; }
+  .spp[data-layout="docked"] .spp-top-lead { gap: 2px; }
+}
+/* A narrower canvas: the breadcrumb keeps only the page's own name (each crumb is display: contents
+   inline, so this needs the !important), and a closed drawer leaves no edge showing. */
+@media (max-width: 1240px) { .spp[data-layout="docked"] .spp-crumbs > span:not(:last-child) { display: none !important; } }
+@media (max-width: 1100px) { .spp[data-layout="docked"]:not([data-drawer]) .spp-left { box-shadow: none !important; } }
+@media (max-width: 1240px) { .spp[data-layout="docked"] .spp-crumbs > span:last-child > span[aria-hidden] { display: none; } }
+@media (min-width: 761px) and (max-width: 1100px) { .spp[data-layout="docked"]:not([data-drawer="explore"]) .spp-left { transform: translateX(calc(-100% - 24px)); } }
