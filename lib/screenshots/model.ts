@@ -42,55 +42,32 @@ export const layoutById = (id: string) => LAYOUTS.find((l) => l.id === id) ?? LA
 
 /* ---------- backgrounds ---------- */
 
+/** `noise`: film grain laid over the field, 0 to 1. `angle`: a gradient's direction in CSS degrees (180 runs top to bottom). */
 export type Background =
   | { id: string; name: string; kind: "solid"; color: string; dark: boolean; pro: boolean }
-  | { id: string; name: string; kind: "linear"; stops: string[]; dark: boolean; pro: boolean }
-  | { id: string; name: string; kind: "mesh"; base: string; blobs: Array<[x: number, y: number, r: number, color: string]>; dark: boolean; pro: boolean }
-  | { id: string; name: string; kind: "grain"; grain: GrainKind; swatch: string; dark: boolean; pro: boolean };
+  | { id: string; name: string; kind: "linear"; stops: string[]; angle?: number; noise?: number; dark: boolean; pro: boolean }
+  | { id: string; name: string; kind: "radial"; stops: string[]; /** The centre, as fractions of the shot. */ at: [number, number]; noise?: number; dark: boolean; pro: boolean }
+  | { id: string; name: string; kind: "mesh"; base: string; blobs: Array<[x: number, y: number, r: number, color: string]>; noise?: number; dark: boolean; pro: boolean }
+  | { id: string; name: string; kind: "grain"; grain: GrainKind; swatch: string; dark: boolean; pro: boolean }
+  | { id: string; name: string; kind: "pattern"; base: string; ink: string; pattern: PatternId; /** Its cell, in thousandths of the shot's height. */ size: number; dark: boolean; pro: boolean };
+export type PatternId = "dots" | "grid" | "lines" | "diagonal" | "checks" | "halftone" | "waves" | "plus";
 
-export const BACKGROUNDS: Background[] = [
-  { id: "paper", name: "Paper", kind: "solid", color: "#f5f5f3", dark: false, pro: false },
-  { id: "white", name: "White", kind: "solid", color: "#ffffff", dark: false, pro: false },
-  { id: "ink", name: "Ink", kind: "solid", color: "#111111", dark: true, pro: false },
-  { id: "dawn", name: "Dawn", kind: "linear", stops: ["#ffe9dc", "#ffb48f"], dark: false, pro: false },
-  { id: "sky", name: "Sky", kind: "linear", stops: ["#e6efff", "#9dbfff"], dark: false, pro: false },
-  { id: "night", name: "Night", kind: "linear", stops: ["#22223a", "#0a0a12"], dark: true, pro: false },
-  { id: "peach", name: "Peach", kind: "mesh", base: "#ffe7dc", blobs: [[0.1, 0.1, 0.7, "#ffc1d6"], [0.95, 0.3, 0.6, "#ffb07a"], [0.4, 1, 0.8, "#ff8a5c"]], dark: false, pro: true },
-  { id: "aurora", name: "Aurora", kind: "mesh", base: "#0d1030", blobs: [[0.1, 0.05, 0.7, "#6b33c9"], [1, 0.4, 0.7, "#2f6bff"], [0.3, 1, 0.8, "#12b8a6"]], dark: true, pro: true },
-  { id: "iris", name: "Iris", kind: "mesh", base: "#efe9ff", blobs: [[0.05, 0.1, 0.7, "#e0d4ff"], [1, 0.35, 0.6, "#ffc1d6"], [0.5, 1.05, 0.8, "#9d7bff"]], dark: false, pro: true },
-  { id: "signature", name: "Signature", kind: "grain", grain: "brand", swatch: "radial-gradient(90% 90% at 50% 100%, #4a0a08, #f2361c 45%, #ff8a5c 70%, #ffc1d6)", dark: true, pro: true },
-  { id: "dusk", name: "Dusk", kind: "grain", grain: "template", swatch: "linear-gradient(180deg, #ffc2da, #e07ad0 45%, #6b33c9 75%, #170a36)", dark: true, pro: true },
-  { id: "tide", name: "Tide", kind: "grain", grain: "flow", swatch: "linear-gradient(180deg, #b9cdff, #4d8dff 50%, #1f3fa8 78%, #070d2b)", dark: true, pro: true },
-  { id: "flare", name: "Flare", kind: "grain", grain: "kit", swatch: "linear-gradient(180deg, #ffd9b0, #ff9a4a 50%, #e0561c 78%, #3a1205)", dark: true, pro: true },
-  { id: "lagoon", name: "Lagoon", kind: "grain", grain: "block", swatch: "linear-gradient(180deg, #b6ecda, #2fc4a0 50%, #0b7a74 78%, #03222a)", dark: true, pro: true },
-];
+export { BACKGROUNDS, BG_GROUPS, bgGroup } from "./library";
 export const CUSTOM_BG = "custom";
 
 /* ---------- frames and type ---------- */
 
-export type FrameId = "black" | "natural" | "white" | "none" | "band" | "line";
-export const FRAMES: Array<{ id: FrameId; name: string; pro: boolean; swatch: string }> = [
-  { id: "black", name: "Black", pro: false, swatch: "#1b1b1d" },
-  { id: "none", name: "No frame", pro: false, swatch: "transparent" },
-  { id: "natural", name: "Natural", pro: true, swatch: "#b9b0a4" },
-  { id: "white", name: "White", pro: true, swatch: "#ecebe7" },
-  { id: "band", name: "White band", pro: true, swatch: "#ffffff" },
-  { id: "line", name: "Outline", pro: true, swatch: "#111111" },
-];
+/** A device finish. `metal`: a lit band with a black rim; `clay`: a matte shell; `flat`: a plain border; `glass`: a frosted edge. */
+export type FrameId = string;
+export type Frame = { id: FrameId; name: string; group: string; pro: boolean; kind: "metal" | "clay" | "flat" | "glass" | "none"; edge: [string, string]; button: string; /** A flat frame's width, as a fraction of the screen's. */ pad?: number; /** Clay in the set's highlight colour. */ accent?: boolean; swatch: string };
+export { FRAMES, FRAME_GROUPS, frameById } from "./library";
 
-export type FontId = "manrope" | "system" | "rounded" | "serif" | "mono" | "poppins" | "fredoka" | "sourceserif";
-/** `files`: faces the studio loads itself (public/fonts/studio, OFL), by weight. */
-export const FONTS: Array<{ id: FontId; name: string; css: string; pro: boolean; face?: string; files?: Record<string, string> }> = [
-  { id: "manrope", name: "Manrope", css: '"Manrope", "Manrope Fallback", sans-serif', pro: false },
-  { id: "system", name: "SF Pro", css: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif', pro: false },
-  { id: "rounded", name: "SF Rounded", css: 'ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif', pro: true },
-  { id: "serif", name: "New York", css: 'ui-serif, "New York", Georgia, "Times New Roman", serif', pro: true },
-  { id: "mono", name: "SF Mono", css: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace', pro: true },
-  { id: "poppins", name: "Poppins", css: '"SP Poppins", "Manrope", sans-serif', pro: false, face: "SP Poppins", files: { 500: "poppins-latin-500-normal", 600: "poppins-latin-600-normal", 700: "poppins-latin-700-normal", 800: "poppins-latin-800-normal" } },
-  { id: "fredoka", name: "Fredoka", css: '"SP Fredoka", ui-rounded, "Manrope", sans-serif', pro: true, face: "SP Fredoka", files: { 500: "fredoka-latin-500-normal", 600: "fredoka-latin-600-normal", 700: "fredoka-latin-700-normal" } },
-  { id: "sourceserif", name: "Source Serif", css: '"SP Source Serif", ui-serif, Georgia, serif', pro: true, face: "SP Source Serif", files: { 500: "source-serif-4-latin-500-normal", 600: "source-serif-4-latin-600-normal", 700: "source-serif-4-latin-700-normal" } },
-];
-export const fontById = (id: string) => FONTS.find((f) => f.id === id) ?? FONTS[0];
+export type FontId = string;
+/** `files`: faces the studio loads itself (public/fonts/studio, OFL), by weight; `italic` the same for its italics. `range`: one file covers every weight (a single-weight display face). */
+export type Font = { id: FontId; name: string; group: string; css: string; pro: boolean; face?: string; files?: Record<string, string>; italic?: Record<string, string>; range?: boolean };
+export { FONTS, FONT_GROUPS } from "./library";
+import { FONTS as ALL_FONTS, BADGES as ALL_BADGES, BACKGROUNDS as ALL_BGS, FRAMES as ALL_FRAMES } from "./library";
+export const fontById = (id: string) => ALL_FONTS.find((f) => f.id === id) ?? ALL_FONTS[0];
 export const WEIGHTS = [500, 600, 700, 800] as const;
 
 /* ---------- the project ---------- */
@@ -107,24 +84,23 @@ export const DEFAULT_POP: Pop = { at: 0.42, size: 0.2, side: 0, scale: 1.16 };
 export type TextPlace = { x: number; y: number; w: number; size: number; sub: number; align: "left" | "center" | "right" };
 export const DEFAULT_TEXT: TextPlace = { x: 0.5, y: 0.07, w: 0.88, size: 41, sub: 16, align: "center" };
 
-/** Something laid over the shot: an award's laurels, a star rating, a review card, a sticker chip. */
-export type OverlayKind = "laurel" | "stars" | "review" | "chip" | "text" | "press" | "picture";
+/** Something laid over the shot: an award, a rating, a review, a stat, a label, a mark, words or a picture. */
+export type OverlayKind = "laurel" | "award" | "stars" | "review" | "stat" | "chip" | "notice" | "list" | "platform" | "press" | "mark" | "text" | "picture";
 export type Overlay = {
   id: string; kind: OverlayKind; text: string; sub?: string;
+  /** Which of its kind's looks it wears (library.ts BADGES); unset, the kind's first. */ look?: string;
   /** Its centre, as fractions of the shot. */ x: number; y: number; scale: number; rotate: number;
   /** A colour of its own (words, laurels, a chip's fill). */ color?: string;
   /** Free words: how they line up on `x`, and how heavy. */ align?: "left" | "center" | "right"; weight?: number;
   /** A picture: the stored image (store.ts) it shows. */ image?: string;
 };
-export const OVERLAYS: Array<{ kind: OverlayKind; name: string; pro: boolean; text: string; sub?: string }> = [
-  { kind: "chip", name: "Chip", pro: false, text: "New" },
-  { kind: "stars", name: "Stars", pro: false, text: "4.9 · 120K ratings" },
-  { kind: "laurel", name: "Laurels", pro: true, text: "App of\nthe Day" },
-  { kind: "review", name: "Review", pro: true, text: "The one app I open every single morning.", sub: "A happy customer" },
-  { kind: "text", name: "Words", pro: false, text: "No limits.\nNo ads." },
-  { kind: "press", name: "Press", pro: true, text: "The Paper\nDAILY TECH\nMorning Post", sub: "As seen in" },
-  { kind: "picture", name: "Picture", pro: false, text: "" },
-];
+/** One badge in the library: a kind in one look, with the words it starts with and what its fields are called. */
+export type Badge = { id: string; kind: OverlayKind; look?: string; name: string; group: string; pro: boolean; text: string; sub?: string; color?: string; textLabel?: string | null; subLabel?: string | null };
+export { BADGES, BADGE_GROUPS } from "./library";
+/** The library entry an overlay was made from. */
+export const badgeOf = (o: Pick<Overlay, "kind" | "look">) => ALL_BADGES.find((b) => b.kind === o.kind && (b.look ?? "") === (o.look ?? "")) ?? ALL_BADGES.find((b) => b.kind === o.kind);
+/** Kept for older callers: one entry per kind. */
+export const OVERLAYS = ALL_BADGES.filter((b, i, a) => a.findIndex((x) => x.kind === b.kind) === i);
 
 export type Shot = {
   id: string;
@@ -164,16 +140,20 @@ export type Style = {
   align: "center" | "left";
   /** Words colour: "auto" reads the background. */
   ink: "auto" | "light" | "dark";
-  /** A soft shadow under the device. */
+  /** A shadow under the device. */
   shadow: boolean;
-  /** Light behind the device, lifting it off the ground. */
-  glow?: "none" | "soft" | "strong";
+  /** How the shadow falls, when on. Unset: soft. */
+  shadowKind?: "soft" | "lifted" | "long" | "hard";
+  /** Light behind the device, lifting it off the ground: white, or tinted with the highlight colour. */
+  glow?: "none" | "soft" | "strong" | "tint";
   /** A colour of its own for the words, over `ink`. Unset: `ink` decides. */
   color?: string;
   /** The highlight colour for *starred* headline words. Unset: the default. */
   accent?: string;
   /** How a highlight is drawn: the word in colour, or a marker stroke behind it. */
-  emphasis?: "color" | "marker";
+  emphasis?: "color" | "marker" | "underline" | "italic";
+  /** Headlines in capitals. */
+  case?: "upper";
   /** The subtitle's own colour and weight. Unset: a softer cut of the headline's, at Medium. */
   subColor?: string;
   subWeight?: number;
@@ -201,18 +181,9 @@ export type Project = {
   ref?: string;
 };
 
-/** Looks that set the whole style at once. The Pro ones follow the Pro styles and templates. */
-export type Preset = { id: string; name: string; pro: boolean; style: Partial<Style> };
-export const PRESETS: Preset[] = [
-  { id: "paper", name: "Paper", pro: false, style: { background: "paper", frame: "black", font: "manrope", weight: 700, ink: "auto" } },
-  { id: "ink", name: "Ink", pro: false, style: { background: "ink", frame: "black", font: "manrope", weight: 700, ink: "auto" } },
-  { id: "dawn", name: "Dawn", pro: false, style: { background: "dawn", frame: "black", font: "system", weight: 700, ink: "auto" } },
-  { id: "signature", name: "Signature", pro: true, style: { background: "signature", frame: "black", font: "manrope", weight: 700, ink: "auto" } },
-  { id: "dusk", name: "Dusk", pro: true, style: { background: "dusk", frame: "white", font: "rounded", weight: 700, ink: "auto" } },
-  { id: "tide", name: "Tide", pro: true, style: { background: "tide", frame: "natural", font: "system", weight: 600, ink: "auto" } },
-  { id: "editorial", name: "Editorial", pro: true, style: { background: "white", frame: "none", font: "serif", weight: 600, ink: "auto" } },
-  { id: "aurora", name: "Aurora", pro: true, style: { background: "aurora", frame: "black", font: "manrope", weight: 800, ink: "auto" } },
-];
+/** Looks that set the whole style at once: a ground, a frame, a face and a highlight chosen together. */
+export type Preset = { id: string; name: string; group: string; pro: boolean; style: Partial<Style> };
+export { PRESETS, LOOK_GROUPS, TYPE_STYLES, TYPE_GROUPS } from "./library";
 
 /** App Store Connect locales, by the folder names fastlane deliver reads. */
 export const LOCALES: Array<[code: string, name: string]> = [
@@ -274,13 +245,13 @@ export function copyOf(p: Project, shotId: string, locale: string): Copy {
 export function proUses(p: Project): string[] {
   const out: string[] = [];
   const bgs = new Set([p.style.background, ...p.shots.map((s) => s.background).filter(Boolean)]);
-  if ([...bgs].some((id) => !isHexBackground(id) && BACKGROUNDS.find((b) => b.id === id)?.pro)) out.push("a Pro background");
-  if ([p.style.frame, ...p.shots.map((s) => s.frame)].some((id) => id && FRAMES.find((f) => f.id === id)?.pro)) out.push("a Pro frame");
+  if ([...bgs].some((id) => !isHexBackground(id) && ALL_BGS.find((b) => b.id === id)?.pro)) out.push("a Pro background");
+  if ([p.style.frame, ...p.shots.map((s) => s.frame)].some((id) => id && ALL_FRAMES.find((f) => f.id === id)?.pro)) out.push("a Pro frame");
   if (fontById(p.style.font).pro) out.push("a Pro font");
   if (p.shots.some((s) => layoutById(s.layout).pro)) out.push("a Pro layout");
   if (p.shots.some((s) => s.pops?.length)) out.push("a pop-out");
   if (p.shots.some((s) => s.back)) out.push("a second device");
-  if (p.shots.some((s) => s.overlays?.some((o) => OVERLAYS.find((k) => k.kind === o.kind)?.pro))) out.push("laurels, press or a review card");
+  if (p.shots.some((s) => s.overlays?.some((o) => badgeOf(o)?.pro))) out.push("a Pro badge");
   if (p.shots.length > FREE_SHOTS) out.push(`more than ${FREE_SHOTS} screenshots`);
   if (p.locales.length > 1) out.push("more than one language");
   return out;

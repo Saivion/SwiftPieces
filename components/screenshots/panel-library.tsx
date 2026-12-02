@@ -1,76 +1,142 @@
 "use client";
-// The panel's libraries: devices and badges as tiles (Pieces), type as ready styles (Type), and the
-// set's grounds (Background). Tiles stay quiet: grey trays, white or ink glyphs, colour only where
-// the choice is a colour.
-import { useRef, useState, type ReactNode } from "react";
-import { BACKGROUNDS, CUSTOM_BG, DEFAULT_ACCENT, FONTS, FRAMES, OVERLAYS, PRESETS, WEIGHTS, fontById, newId, type FontId, type FrameId, type Overlay, type OverlayKind, type Style } from "@/lib/screenshots/model";
+// The panel's libraries: badges and devices (Pieces), type styles (Type), and looks and grounds
+// (Background). Every list is filed under a few headings with a row of filter chips over it, and
+// every tile is drawn by the studio's own renderer, so a tile looks exactly like what it adds.
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  BACKGROUNDS, BADGES, BADGE_GROUPS, BG_GROUPS, CUSTOM_BG, DEFAULT_ACCENT, FONTS, FRAMES, FRAME_GROUPS, LOOK_GROUPS, NO_PLACE, PRESETS, TYPE_GROUPS, TYPE_STYLES, WEIGHTS,
+  badgeOf, bgGroup, fontById, frameById, newId, type Background, type Badge, type Overlay, type Place, type Style,
+} from "@/lib/screenshots/model";
+import { drawBackgroundPreview, drawBadgePreview, drawFramePreview, loadFace } from "@/lib/screenshots/render";
 import { cn } from "@/lib/cn";
 import { Group, Icon, ProTag, Range, Seg, SelectRow, TextArea, field, focus } from "./controls";
-import { Swatches, swatchOf } from "./panel";
 import type { Studio } from "./use-studio";
 
-/** A library tile: a grey tray holding a small drawing, its name under it. */
-function Tile({ label, on, pro, onClick, children, title }: { label: string; on?: boolean; pro?: boolean; onClick: () => void; children: ReactNode; title?: string }) {
+/** Whether the site is in its dark theme (the `dark` class on <html>), kept current. */
+function useDark() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const el = document.documentElement;
+    const read = () => setDark(el.classList.contains("dark"));
+    read();
+    const m = new MutationObserver(read);
+    m.observe(el, { attributes: true, attributeFilter: ["class"] });
+    return () => m.disconnect();
+  }, []);
+  return dark;
+}
+
+/** A canvas that fills its box at the screen's pixel density and is drawn by `draw` whenever `deps` change. */
+function Painted({ draw, deps, className }: { draw: (c: HTMLCanvasElement) => void; deps: unknown[]; className?: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const drawRef = useRef(draw);
+  drawRef.current = draw;
+  useLayoutEffect(() => {
+    const c = ref.current;
+    if (!c) return;
+    const paint = () => {
+      const r = c.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const W = Math.max(1, Math.round(r.width * dpr));
+      const H = Math.max(1, Math.round(r.height * dpr));
+      if (c.width !== W || c.height !== H) {
+        c.width = W;
+        c.height = H;
+      }
+      drawRef.current(c);
+    };
+    paint();
+    const ro = new ResizeObserver(paint);
+    ro.observe(c);
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- redrawn on the caller's own deps
+  }, deps);
+  return <canvas ref={ref} aria-hidden className={cn("block size-full", className)} />;
+}
+
+/** Filter chips over a library: "All" and each heading. They wrap rather than scroll. */
+function Chips({ value, groups, onChange, label }: { value: string; groups: readonly string[]; onChange: (g: string) => void; label: string }) {
   return (
-    <button type="button" onClick={onClick} aria-pressed={on} title={title ?? label} className={cn("group flex flex-col items-center gap-2 rounded-[18px] text-[12.5px] text-muted", focus)}>
-      <span className={cn("relative grid aspect-[4/3] w-full place-items-center overflow-hidden rounded-[16px] bg-surface text-foreground ring-1 ring-[var(--line)] transition-colors group-hover:bg-[color-mix(in_srgb,var(--foreground)_7%,var(--surface))]", on && "outline-2 outline-offset-2 outline-foreground")}>
+    <div role="radiogroup" aria-label={label} className="mb-3 flex flex-wrap gap-1.5">
+      {["All", ...groups].map((g) => (
+        <button key={g} type="button" role="radio" aria-checked={value === g} onClick={() => onChange(g)} className={cn("h-7 rounded-[11px] px-2.5 text-[12px] transition-colors", focus, value === g ? "bg-surface-2 font-medium text-foreground ring-1 ring-[var(--line-strong)]" : "bg-surface text-muted hover:text-foreground")}>
+          {g}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** A heading inside a library, between its groups. */
+function Sub({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
+  return (
+    <div className="mb-2 flex items-center justify-between px-1 text-[12px]">
+      <span className="font-medium text-muted">{children}</span>
+      {aside ? <span className="text-subtle">{aside}</span> : null}
+    </div>
+  );
+}
+
+/** Groups in order, filtered to one when a chip is on. */
+function grouped<T>(items: T[], groups: readonly string[], group: (t: T) => string, only: string) {
+  return groups.filter((g) => only === "All" || only === g).map((g) => [g, items.filter((t) => group(t) === g)] as const).filter(([, list]) => list.length);
+}
+
+/** A library tile: a grey tray holding a drawing, its name under it. */
+function Tile({ label, on, pro, onClick, children, title, ratio = "aspect-[4/3]" }: { label: string; on?: boolean; pro?: boolean; onClick: () => void; children: ReactNode; title?: string; ratio?: string }) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={on} title={title ?? label} className={cn("group flex min-w-0 flex-col items-center gap-1.5 rounded-[18px] text-[12px] text-muted", focus)}>
+      <span className={cn("relative grid w-full place-items-center overflow-hidden rounded-[16px] bg-surface text-foreground ring-1 ring-[var(--line)] transition-colors group-hover:bg-[color-mix(in_srgb,var(--foreground)_7%,var(--surface))]", ratio, on && "outline-2 outline-offset-2 outline-foreground")}>
         {children}
-        {pro ? <span className="absolute top-2 right-2"><ProTag show /></span> : null}
+        {pro ? <span className="absolute top-1.5 right-1.5"><ProTag show /></span> : null}
       </span>
-      <span className={cn("truncate", on && "font-medium text-foreground")}>{label}</span>
+      <span className={cn("w-full truncate text-center", on && "font-medium text-foreground")}>{label}</span>
     </button>
   );
 }
 
-/** Two phones in a frame's finish, as the device tiles show them. */
-function Phones({ frame }: { frame: FrameId }) {
-  const edge = frame === "natural" ? "#b9b0a4" : frame === "white" || frame === "band" ? "#ecebe7" : frame === "line" ? "currentColor" : frame === "none" ? "transparent" : "#2a2a2d";
-  const screen = "color-mix(in srgb, var(--foreground) 14%, var(--surface))";
-  const one = (x: number, r: number) => (
-    <g transform={`rotate(${r} ${x + 13} 30)`}>
-      <rect x={x} y="4" width="26" height="52" rx="6" fill={frame === "line" ? "none" : edge} stroke={frame === "line" ? "currentColor" : "none"} strokeWidth="1.2" />
-      <rect x={x + (frame === "none" ? 0 : frame === "band" ? 3 : 1.8)} y={frame === "none" ? 4 : frame === "band" ? 7 : 5.8} width={frame === "none" ? 26 : frame === "band" ? 20 : 22.4} height={frame === "none" ? 52 : frame === "band" ? 46 : 48.4} rx={frame === "none" ? 4 : 4.6} fill={screen} />
-      {frame === "none" ? null : <rect x={x + 9.5} y="8" width="7" height="2.2" rx="1.1" fill="#0b0b0c" opacity=".85" />}
-    </g>
+/* ---------- Pieces: badges and devices ---------- */
+
+function BadgeTile({ badge, pro, dark, onAdd }: { badge: Badge; pro: boolean; dark: boolean; onAdd: () => void }) {
+  const probe: Overlay = { id: badge.id, kind: badge.kind, look: badge.look, text: badge.text || (badge.kind === "picture" ? "Your picture" : ""), sub: badge.sub, color: badge.color ?? (badge.id === "mark-spot" && !dark ? "#8a8a8a" : undefined), x: 0.5, y: 0.5, scale: 1, rotate: 0 };
+  return (
+    <Tile label={badge.name} pro={badge.pro && !pro} onClick={onAdd}>
+      <Painted deps={[badge.id, dark]} draw={(c) => drawBadgePreview(c, probe, { dark, family: '"Manrope", sans-serif' })} />
+    </Tile>
   );
-  return <svg aria-hidden viewBox="0 0 80 60" className="h-[62%] w-auto">{one(10, -6)}{one(44, 6)}</svg>;
 }
 
-/** A badge, drawn small and in one ink, as its tile shows it. */
-function BadgeGlyph({ kind }: { kind: OverlayKind }) {
-  const s = { fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round", strokeLinejoin: "round" } as const;
-  const star = (x: number, y: number, r: number) => {
-    const pts = Array.from({ length: 10 }, (_, i) => { const a = (Math.PI / 5) * i - Math.PI / 2; const d = i % 2 ? r * 0.45 : r; return `${x + d * Math.cos(a)},${y + d * Math.sin(a)}`; }).join(" ");
-    return <polygon key={`${x}`} points={pts} fill="currentColor" />;
-  };
-  // A laurel branch: leaves along an arc that opens toward the middle.
-  const leaf = (side: 1 | -1) => (
-    <g transform={side === -1 ? "translate(80 0) scale(-1 1)" : undefined}>
-      {Array.from({ length: 6 }, (_, i) => {
-        const a = (Math.PI * (0.62 + i * 0.13));
-        const x = 40 + 22 * Math.cos(a);
-        const y = 27 + 19 * Math.sin(a) * -1;
-        const turn = (a * 180) / Math.PI + 90;
-        return <ellipse key={i} cx={x} cy={56 - y} rx="2" ry="4.4" fill="currentColor" transform={`rotate(${-turn + 180 + 30} ${x} ${56 - y})`} />;
-      })}
-    </g>
+/** Where a pose puts the device on this shot, over its layout. */
+const POSES: Array<{ id: string; name: string; place?: Place }> = [
+  { id: "layout", name: "As the layout" },
+  { id: "big", name: "Bigger", place: { x: 0, y: 0.06, scale: 1.18, rotate: 0 } },
+  { id: "left", name: "Lean left", place: { x: -0.02, y: 0.02, scale: 1, rotate: -8 } },
+  { id: "right", name: "Lean right", place: { x: 0.02, y: 0.02, scale: 1, rotate: 8 } },
+  { id: "crop", name: "Low and large", place: { x: 0, y: 0.16, scale: 1.4, rotate: 0 } },
+  { id: "small", name: "Small", place: { x: 0, y: 0.04, scale: 0.82, rotate: 0 } },
+];
+const samePlace = (a: Place | undefined, b: Place | undefined) => (!a && !b) || (!!a && !!b && a.x === b.x && a.y === b.y && a.scale === b.scale && a.rotate === b.rotate);
+
+function PoseGlyph({ place }: { place?: Place }) {
+  const p = place ?? NO_PLACE;
+  return (
+    <svg aria-hidden viewBox="0 0 40 52" className="h-[78%] w-auto">
+      <rect x="0.5" y="0.5" width="39" height="51" rx="6" fill="none" stroke="currentColor" strokeOpacity=".25" />
+      <rect x="15" y="6" width="10" height="2" rx="1" fill="currentColor" opacity=".5" />
+      <g transform={`translate(${20 + p.x * 40} ${33 + p.y * 52}) rotate(${p.rotate}) scale(${p.scale})`}>
+        <rect x="-8" y="-17" width="16" height="34" rx="3.5" fill="currentColor" opacity=".3" stroke="currentColor" strokeWidth="1" />
+      </g>
+    </svg>
   );
-  const body: Record<OverlayKind, ReactNode> = {
-    chip: <><rect x="22" y="20" width="36" height="16" rx="8" fill="currentColor" opacity=".9" /><text x="40" y="31.5" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--surface)">New</text></>,
-    stars: <>{[20, 30, 40, 50, 60].map((x) => star(x, 22, 4.6))}<rect x="24" y="33" width="32" height="2.6" rx="1.3" fill="currentColor" opacity=".45" /></>,
-    laurel: <>{leaf(1)}{leaf(-1)}<rect x="31" y="19" width="18" height="2.6" rx="1.3" fill="currentColor" /><rect x="33" y="25" width="14" height="2.6" rx="1.3" fill="currentColor" opacity=".6" /></>,
-    review: <><rect x="14" y="12" width="52" height="32" rx="7" {...s} /><path d="M20 20h3.5v4H21q0 2 2.5 3" {...s} />{[30, 35, 40, 45, 50].map((x) => star(x, 21, 2.6))}<rect x="20" y="30" width="40" height="2.4" rx="1.2" fill="currentColor" opacity=".55" /><rect x="20" y="35" width="28" height="2.4" rx="1.2" fill="currentColor" opacity=".55" /></>,
-    text: <text x="40" y="36" textAnchor="middle" fontSize="22" fontWeight="700" fill="currentColor" letterSpacing="-0.5">Aa</text>,
-    press: <><rect x="30" y="12" width="20" height="2" rx="1" fill="currentColor" opacity=".45" /><text x="40" y="26" textAnchor="middle" fontSize="8.5" fontFamily="Georgia, serif" fontWeight="700" fill="currentColor">The Paper</text><text x="40" y="35" textAnchor="middle" fontSize="6.5" fontWeight="800" letterSpacing="1" fill="currentColor">DAILY TECH</text><text x="40" y="44" textAnchor="middle" fontSize="7.5" fontFamily="Georgia, serif" fontStyle="italic" fill="currentColor">Morning Post</text></>,
-    picture: <><rect x="24" y="14" width="32" height="26" rx="6" {...s} /><circle cx="33" cy="22.5" r="2.6" fill="currentColor" /><path d="m26 37 9-8 6 5 5-4 8 7" {...s} /></>,
-  };
-  return <svg aria-hidden viewBox="0 0 80 56" className="h-[64%] w-auto">{body[kind]}</svg>;
 }
 
 type ElementsView = "devices" | "badges";
 
 export function ElementsTab({ studio, pro }: { studio: Studio; pro: boolean }) {
   const [view, setView] = useState<ElementsView>("badges");
+  const [only, setOnly] = useState("All");
+  const [frameOnly, setFrameOnly] = useState("All");
+  const dark = useDark();
   const { project, shot } = studio;
   const { style } = project;
   const overlays = shot.overlays ?? [];
@@ -78,56 +144,88 @@ export function ElementsTab({ studio, pro }: { studio: Studio; pro: boolean }) {
   const picture = useRef<HTMLInputElement>(null);
   const pictureFor = useRef<string | null>(null);
   const pct = (v: number) => `${v}%`;
+  const add = (k: Badge) => setOverlays([...overlays, { id: newId(), kind: k.kind, ...(k.look ? { look: k.look } : {}), text: k.text, sub: k.sub, ...(k.color ? { color: k.color } : {}), x: 0.5, y: k.kind === "review" || k.kind === "notice" ? 0.62 : 0.5, scale: 1, rotate: 0 }]);
+  const frame = shot.frame ?? style.frame;
+  const pose = POSES.find((p) => samePlace(p.place, shot.place))?.id;
   return (
     <>
       <Seg fill label="Pieces" value={view} onChange={setView} options={[{ id: "badges", label: "Badges" }, { id: "devices", label: "Devices" }]} />
       {view === "devices" ? (
         <>
-          <Group label="Frame" className="mt-5" aside={<span className="text-[12px] text-subtle">{shot.frame ? "This shot has its own" : "Every shot"}</span>}>
-            <div className="grid grid-cols-2 gap-x-2.5 gap-y-3.5">
-              {FRAMES.map((f) => (
-                <Tile key={f.id} label={f.name} on={(shot.frame ?? style.frame) === f.id} pro={f.pro && !pro} onClick={() => (shot.frame ? studio.setShot(shot.id, { frame: f.id }) : studio.setStyle({ frame: f.id }))}>
-                  <span className="grid size-full place-items-center text-foreground/70"><Phones frame={f.id} /></span>
-                </Tile>
-              ))}
-            </div>
+          <Group label="Frame" className="mt-5" aside={<span className="text-[12px] text-subtle">{shot.frame ? "This shot has its own" : frameById(frame).name}</span>}>
+            <Chips label="Frame groups" value={frameOnly} groups={FRAME_GROUPS} onChange={setFrameOnly} />
+            {grouped(FRAMES, FRAME_GROUPS, (f) => f.group, frameOnly).map(([g, list]) => (
+              <div key={g} className="mt-4 first:mt-0">
+                {frameOnly === "All" ? <Sub aside={g === "Clay" ? "Matte shells" : g === "Flat" ? "Borders" : undefined}>{g}</Sub> : null}
+                <div className="grid grid-cols-3 gap-x-2 gap-y-3">
+                  {list.map((f) => (
+                    <Tile key={f.id} label={f.name} on={frame === f.id} pro={f.pro && !pro} onClick={() => (shot.frame ? studio.setShot(shot.id, { frame: f.id }) : studio.setStyle({ frame: f.id }))}>
+                      <Painted deps={[f.id, dark, style.accent]} draw={(c) => drawFramePreview(c, f.id, { dark, accent: style.accent })} />
+                    </Tile>
+                  ))}
+                </div>
+              </div>
+            ))}
           </Group>
           <Group label="Around it">
             <div className="flex flex-col gap-1.5">
-              <SelectRow label="Glow" value={style.glow ?? "none"} options={[["none", "None"], ["soft", "Soft light behind"], ["strong", "Strong light behind"]]} onChange={(v) => studio.setStyle({ glow: v as "none" | "soft" | "strong" })} />
-              <SelectRow label="Shadow" value={style.shadow ? "on" : "off"} options={[["on", "Soft"], ["off", "None"]]} onChange={(v) => studio.setStyle({ shadow: v === "on" })} />
+              <SelectRow label="Glow" value={style.glow ?? "none"} options={[["none", "None"], ["soft", "Soft light behind"], ["strong", "Strong light behind"], ["tint", "Light in the highlight colour"]]} onChange={(v) => studio.setStyle({ glow: v as Style["glow"] })} />
+              <SelectRow label="Shadow" value={style.shadow ? style.shadowKind ?? "soft" : "off"} options={[["soft", "Soft"], ["lifted", "Lifted"], ["long", "Long"], ["hard", "Hard, printed"], ["off", "None"]]} onChange={(v) => studio.setStyle(v === "off" ? { shadow: false } : { shadow: true, shadowKind: v === "soft" ? undefined : (v as Style["shadowKind"]) })} />
+            </div>
+          </Group>
+          <Group label={`Pose · shot ${studio.index + 1}`} aside={<span className="text-[12px] text-subtle">{POSES.find((p) => p.id === pose)?.name ?? "Placed by hand"}</span>}>
+            <div className="grid grid-cols-3 gap-x-2 gap-y-3">
+              {POSES.map((p) => (
+                <Tile key={p.id} label={p.name} on={pose === p.id} onClick={() => studio.setShot(shot.id, { place: p.place })} ratio="aspect-[5/4]">
+                  <span className="grid size-full place-items-center text-foreground/75"><PoseGlyph place={p.place} /></span>
+                </Tile>
+              ))}
             </div>
           </Group>
         </>
       ) : (
         <>
-          <Group label="Add to this shot" className="mt-5">
-            <div className="grid grid-cols-2 gap-x-2.5 gap-y-3.5">
-              {OVERLAYS.map((k) => (
-                <Tile key={k.kind} label={k.name} pro={k.pro && !pro} onClick={() => setOverlays([...overlays, { id: newId(), kind: k.kind, text: k.text, sub: k.sub, x: 0.5, y: k.kind === "review" ? 0.62 : 0.5, scale: 1, rotate: 0 }])}>
-                  <span className="grid size-full place-items-center text-foreground/80"><BadgeGlyph kind={k.kind} /></span>
-                </Tile>
-              ))}
-            </div>
+          <Group label="Add to this shot" className="mt-5" aside={<span className="text-[12px] text-subtle">{BADGES.length} pieces</span>}>
+            <Chips label="Badge groups" value={only} groups={BADGE_GROUPS} onChange={setOnly} />
+            {grouped(BADGES, BADGE_GROUPS, (k) => k.group, only).map(([g, list]) => (
+              <div key={g} className="mt-4 first:mt-0">
+                {only === "All" ? <Sub>{g}</Sub> : null}
+                <div className="grid grid-cols-2 gap-x-2.5 gap-y-3">
+                  {list.map((k) => <BadgeTile key={k.id} badge={k} pro={pro} dark={dark} onAdd={() => add(k)} />)}
+                </div>
+              </div>
+            ))}
           </Group>
           <Group label="On this shot" aside={<span className="text-[12px] text-subtle">{overlays.length ? `${overlays.length} on this shot` : "None yet"}</span>}>
             <input ref={picture} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f && pictureFor.current) void studio.setPicture(shot.id, pictureFor.current, f); e.target.value = ""; }} />
             {overlays.length ? null : <p className="px-1 text-[12px] leading-[18px] text-subtle">Pick one above. It lands in the middle of the shot; drag it there, or fine-tune it here.</p>}
             {overlays.map((o) => {
               const patch = (p: Partial<Overlay>) => setOverlays(overlays.map((x) => (x.id === o.id ? { ...x, ...p } : x)), `overlay:${o.id}:${Object.keys(p)[0]}`);
+              const def = badgeOf(o);
+              const textLabel = def?.textLabel === undefined ? "Words" : def.textLabel;
+              const subLabel = def?.subLabel;
               return (
                 <div key={o.id} className="mt-2 flex flex-col gap-1.5 rounded-[19px] p-1.5 ring-1 ring-[var(--line)]">
-                  <div className="flex h-6 items-center justify-between pr-0.5 pl-2 text-[12px] text-subtle">
-                    {OVERLAYS.find((k) => k.kind === o.kind)?.name}
-                    <button type="button" aria-label="Remove overlay" onClick={() => setOverlays(overlays.filter((x) => x.id !== o.id))} className="grid size-6 place-items-center rounded-[9px] hover:bg-surface hover:text-foreground">{Icon.close}</button>
+                  <div className="flex h-6 items-center justify-between gap-2 pr-0.5 pl-2 text-[12px] text-subtle">
+                    <span className="truncate">{def?.name ?? "Piece"}</span>
+                    <span className="flex items-center gap-1">
+                      {o.kind !== "picture" ? (
+                        <label title="Its own colour" className="relative grid size-6 cursor-pointer place-items-center rounded-[9px] hover:bg-surface">
+                          <span className="size-3.5 rounded-full ring-1 ring-[var(--line-strong)] ring-inset" style={{ background: o.color ?? "conic-gradient(from 0deg, #ff3b30, #ffcc00, #34c759, #32ade6, #5856d6, #ff3b30)" }} />
+                          <input type="color" aria-label="Its own colour" value={o.color ?? style.accent ?? DEFAULT_ACCENT} onChange={(e) => patch({ color: e.target.value })} className="absolute inset-0 size-full cursor-pointer opacity-0" />
+                        </label>
+                      ) : null}
+                      {o.color ? <button type="button" onClick={() => patch({ color: undefined })} className="rounded-[8px] px-1.5 hover:bg-surface hover:text-foreground">Reset</button> : null}
+                      <button type="button" aria-label="Remove overlay" onClick={() => setOverlays(overlays.filter((x) => x.id !== o.id))} className="grid size-6 place-items-center rounded-[9px] hover:bg-surface hover:text-foreground">{Icon.close}</button>
+                    </span>
                   </div>
                   {o.kind === "picture" ? (
                     <button type="button" onClick={() => { pictureFor.current = o.id; picture.current?.click(); }} className={cn("flex h-9 items-center justify-between rounded-[15px] px-3.5 text-[13px] text-foreground", field, focus)}>
                       {o.image ? "Replace the picture" : "Choose a picture"}<span className="text-[12px] text-subtle">PNG, JPEG or SVG</span>
                     </button>
-                  ) : <TextArea label={o.kind === "press" ? "Names, one row a line" : "Words"} rows={1} value={o.text} onChange={(v) => patch({ text: v })} />}
+                  ) : textLabel ? <TextArea label={textLabel} rows={1} value={o.text} onChange={(v) => patch({ text: v })} /> : null}
                   {o.kind === "text" ? <Seg fill label="Line up" value={o.align ?? "center"} onChange={(v) => patch({ align: v })} options={[{ id: "left", label: "Left" }, { id: "center", label: "Centre" }, { id: "right", label: "Right" }]} /> : null}
-                  {o.kind === "review" || o.kind === "laurel" || o.kind === "press" || o.kind === "text" ? <TextArea label={o.kind === "review" ? "Who said it" : o.kind === "press" ? "Line over them" : "Line under it"} rows={1} value={o.sub ?? ""} placeholder="Optional" onChange={(v) => patch({ sub: v.replace(/\n/g, " ") })} /> : null}
+                  {subLabel ? <TextArea label={subLabel} rows={1} value={o.sub ?? ""} placeholder="Optional" onChange={(v) => patch({ sub: v.replace(/\n/g, " ") })} /> : null}
                   <Range label="Across" min={-10} max={110} value={Math.round(o.x * 100)} reset={50} onChange={(v) => patch({ x: v / 100 })} />
                   <Range label="Down" min={-10} max={110} value={Math.round(o.y * 100)} onChange={(v) => patch({ y: v / 100 })} />
                   <Range label="Size" min={30} max={400} value={Math.round(o.scale * 100)} reset={100} format={pct} onChange={(v) => patch({ scale: v / 100 })} />
@@ -142,89 +240,181 @@ export function ElementsTab({ studio, pro }: { studio: Studio; pro: boolean }) {
   );
 }
 
-/** Ready type: a face, a weight and a way to highlight, tried in one tap. */
-const TEXT_STYLES: Array<{ id: string; name: string; style: Partial<Style> }> = [
-  { id: "clean", name: "Clean", style: { font: "manrope", weight: 700, emphasis: "color", align: "center" } },
-  { id: "heavy", name: "Heavy marker", style: { font: "manrope", weight: 800, emphasis: "marker", align: "center" } },
-  { id: "native", name: "Native", style: { font: "system", weight: 600, emphasis: "color", align: "center" } },
-  { id: "geometric", name: "Geometric", style: { font: "poppins", weight: 600, emphasis: "color", align: "left" } },
-  { id: "editorial", name: "Editorial", style: { font: "sourceserif", weight: 600, emphasis: "color", align: "center" } },
-  { id: "classic", name: "Classic serif", style: { font: "serif", weight: 700, emphasis: "marker", align: "left" } },
-  { id: "friendly", name: "Friendly", style: { font: "fredoka", weight: 600, emphasis: "color", align: "center" } },
-  { id: "technical", name: "Technical", style: { font: "mono", weight: 600, emphasis: "color", align: "left" } },
-];
+/* ---------- Type ---------- */
+
+/** "Made for you", set the way a type style sets a headline. */
+function TypeSample({ t, accent }: { t: (typeof TYPE_STYLES)[number]; accent: string }) {
+  const f = fontById(t.style.font as string);
+  const up = t.style.case === "upper";
+  const em = t.style.emphasis ?? "color";
+  const word = up ? "YOU" : "you";
+  return (
+    <span className={cn("flex w-full flex-col px-3 text-[19px]", t.style.align === "left" ? "items-start text-left" : "items-center text-center")} style={{ fontFamily: f.css, fontWeight: t.style.weight, letterSpacing: `${t.style.tracking ?? (f.group === "Mono" ? -0.04 : -0.028)}em`, lineHeight: t.style.leading ?? 1.06 }}>
+      <span className="whitespace-nowrap" style={f.id === "unbounded" || f.id === "syne" ? { fontSize: 15 } : undefined}>{up ? "MADE FOR" : "Made for"}</span>
+      <span className="relative">
+        {em === "marker" ? <span aria-hidden className="absolute inset-x-[-3px] top-[48%] bottom-[2%] rounded-[3px] opacity-40" style={{ background: accent }} /> : null}
+        {em === "underline" ? <span aria-hidden className="absolute inset-x-[-2px] bottom-[-3px] h-[4px] -rotate-2 rounded-full" style={{ background: accent }} /> : null}
+        <span className="relative" style={{ ...(f.id === "unbounded" || f.id === "syne" ? { fontSize: 15 } : {}), ...(em === "color" || em === "italic" ? { color: accent, fontStyle: em === "italic" ? "italic" : undefined } : {}) }}>{word}</span>
+      </span>
+    </span>
+  );
+}
 
 export function TextTab({ studio, pro }: { studio: Studio; pro: boolean }) {
   const { style } = studio.project;
   const accent = style.accent ?? DEFAULT_ACCENT;
-  const current = TEXT_STYLES.find((t) => Object.entries(t.style).every(([k, v]) => (style as Record<string, unknown>)[k] === v || (k === "emphasis" && v === "color" && !style.emphasis)));
+  const [only, setOnly] = useState("All");
+  const [, setLoaded] = useState(0);
+  // The tiles set each style in its own face: fetch them, then draw again.
+  useEffect(() => {
+    let live = true;
+    void Promise.all(TYPE_STYLES.flatMap((t) => [loadFace(t.style.font as string), t.style.emphasis === "italic" ? loadFace(t.style.font as string, true) : null])).then(() => live && setLoaded((n) => n + 1));
+    return () => {
+      live = false;
+    };
+  }, []);
+  const keys = ["font", "weight", "emphasis", "align", "case", "tracking", "leading"] as const;
+  const current = TYPE_STYLES.find((t) => keys.every((k) => (t.style[k] ?? (k === "emphasis" ? "color" : undefined)) === (style[k] ?? (k === "emphasis" ? "color" : undefined)) || (k === "align" && t.style.align === undefined)));
+  // A style sets every part of the type it is about, so one tap gives the same headline from any start.
+  const apply = (s: Partial<Style>) => studio.setStyle({ emphasis: undefined, case: undefined, tracking: undefined, leading: undefined, ...s });
+  const fonts = [...FONTS].sort((a, b) => TYPE_GROUPS.indexOf(a.group as (typeof TYPE_GROUPS)[number]) - TYPE_GROUPS.indexOf(b.group as (typeof TYPE_GROUPS)[number]));
   return (
     <>
       <Group label="Type styles" aside={<span className="text-[12px] text-subtle">{current?.name ?? "Your own"}</span>}>
-        <div className="grid grid-cols-2 gap-x-2.5 gap-y-3.5">
-          {TEXT_STYLES.map((t) => {
-            const f = fontById(t.style.font as FontId);
-            const marker = t.style.emphasis === "marker";
-            return (
-              <Tile key={t.id} label={t.name} on={current?.id === t.id} pro={f.pro && !pro} onClick={() => studio.setStyle(t.style)}>
-                <span className={cn("flex w-full flex-col px-3.5 text-[19px] leading-[1.06] tracking-[-0.02em]", t.style.align === "left" ? "items-start text-left" : "items-center text-center")} style={{ fontFamily: f.css, fontWeight: t.style.weight }}>
-                  <span>Made for</span>
-                  <span className="relative">
-                    {marker ? <span aria-hidden className="absolute inset-x-[-3px] top-[52%] bottom-[2%] rounded-[3px] opacity-35" style={{ background: accent }} /> : null}
-                    <span className="relative" style={marker ? undefined : { color: accent }}>you</span>
-                  </span>
-                </span>
-              </Tile>
-            );
-          })}
-        </div>
+        <Chips label="Type groups" value={only} groups={TYPE_GROUPS} onChange={setOnly} />
+        {grouped(TYPE_STYLES, TYPE_GROUPS, (t) => t.group, only).map(([g, list]) => (
+          <div key={g} className="mt-4 first:mt-0">
+            {only === "All" ? <Sub>{g}</Sub> : null}
+            <div className="grid grid-cols-2 gap-x-2.5 gap-y-3">
+              {list.map((t) => (
+                <Tile key={t.id} label={t.name} on={current?.id === t.id} pro={fontById(t.style.font as string).pro && !pro} onClick={() => apply(t.style)} title={`${t.name} · ${fontById(t.style.font as string).name}`}>
+                  <TypeSample t={t} accent={accent} />
+                </Tile>
+              ))}
+            </div>
+          </div>
+        ))}
       </Group>
       <Group label="Fine-tune">
         <div className="flex flex-col gap-1.5">
-          <SelectRow label="Font" value={style.font} options={FONTS.map((f) => [f.id, f.pro && !pro ? `${f.name} · Pro` : f.name] as const)} onChange={(v) => studio.setStyle({ font: v as FontId })} />
+          <SelectRow label="Font" value={style.font} options={fonts.map((f) => [f.id, `${f.name}${f.pro && !pro ? " · Pro" : ""}`] as const)} onChange={(v) => { void loadFace(v); studio.setStyle({ font: v }); }} />
           <SelectRow label="Weight" value={String(style.weight)} options={WEIGHTS.map((w) => [String(w), { 500: "Medium", 600: "Semibold", 700: "Bold", 800: "Heavy" }[w]] as const)} onChange={(v) => studio.setStyle({ weight: Number(v) as (typeof WEIGHTS)[number] })} />
           <SelectRow label="Align" value={style.align} options={[["center", "Centred"], ["left", "Leading"]]} onChange={(v) => studio.setStyle({ align: v as "center" | "left" })} />
           <div className="flex gap-1.5">
-            <SelectRow className="flex-1" label="Highlight" value={style.emphasis ?? "color"} options={[["color", "Colour the word"], ["marker", "Marker behind it"]]} onChange={(v) => studio.setStyle({ emphasis: v as "color" | "marker" })} />
+            <SelectRow className="flex-1" label="Highlight" value={style.emphasis ?? "color"} options={[["color", "Colour the word"], ["marker", "Marker behind it"], ["underline", "Swoosh under it"], ["italic", "Italic, in colour"]]} onChange={(v) => studio.setStyle({ emphasis: v as Style["emphasis"] })} />
             <label title="Highlight colour" className={cn("relative grid size-9 flex-none cursor-pointer place-items-center rounded-[15px] focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent", field)}>
               <span className="size-4 rounded-full ring-1 ring-[var(--line-strong)] ring-inset" style={{ background: accent }} />
               <input type="color" aria-label="Highlight colour" value={accent} onChange={(e) => studio.setStyle({ accent: e.target.value }, "accent")} className="absolute inset-0 size-full cursor-pointer opacity-0" />
             </label>
           </div>
+          <SelectRow label="Case" value={style.case ?? "as"} options={[["as", "As typed"], ["upper", "Capitals"]]} onChange={(v) => studio.setStyle({ case: v === "upper" ? "upper" : undefined })} />
+          <SelectRow label="Spacing" value={style.tracking === undefined ? "own" : String(style.tracking)} options={[["own", "The face's own"], ["-0.045", "Tight"], ["-0.02", "Snug"], ["0", "Even"], ["0.03", "Open"]]} onChange={(v) => studio.setStyle({ tracking: v === "own" ? undefined : Number(v) })} />
           <SelectRow label="Words" value={style.ink} options={[["auto", "Follow the background"], ["dark", "Dark"], ["light", "Light"]]} onChange={(v) => studio.setStyle({ ink: v as "auto" | "light" | "dark" })} />
         </div>
-        <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">Put a word between *stars* in a headline to highlight it.</p>
+        <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">Put a word between *stars* in a headline to highlight it. Every face here is free to use (SIL Open Font License).</p>
       </Group>
     </>
+  );
+}
+
+/* ---------- Background ---------- */
+
+function Swatch({ bg, on, pro, onPick }: { bg: Background; on: boolean; pro: boolean; onPick: () => void }) {
+  return (
+    <button type="button" title={bg.pro && !pro ? `${bg.name} · Pro` : bg.name} aria-label={bg.name} aria-pressed={on} onClick={onPick} className={cn("relative aspect-square overflow-hidden rounded-[11px] ring-1 ring-[var(--line-strong)] ring-inset", focus, on && "outline-2 outline-offset-1 outline-foreground")}>
+      <Painted deps={[bg.id]} draw={(c) => drawBackgroundPreview(c, bg)} className="rounded-[11px]" />
+      {bg.pro && !pro ? <span className="absolute top-0.5 right-0.5"><ProTag show /></span> : null}
+    </button>
+  );
+}
+
+/** Every ground, filed by kind, with your own colour at the end of the solids. */
+function Grounds({ value, onPick, pro, custom, onCustom, allowInherit }: { value: string | undefined; onPick: (id: string | undefined) => void; pro: boolean; custom: string; onCustom: (hex: string) => void; allowInherit?: boolean }) {
+  return (
+    <>
+      {BG_GROUPS.map((g) => {
+        const list = BACKGROUNDS.filter((b) => bgGroup(b) === g);
+        return (
+          <div key={g} className="mt-4">
+            <Sub aside={g === "Solids" || g === "Gradients" ? "Free" : pro ? undefined : <span className="flex items-center gap-1">Pro <ProTag show /></span>}>{g}</Sub>
+            <div className="grid grid-cols-8 gap-1.5">
+              {allowInherit && g === "Solids" ? (
+                <button type="button" title="Same as the set" aria-label="Same as the set" aria-pressed={value === undefined} onClick={() => onPick(undefined)} className={cn("relative grid aspect-square place-items-center rounded-[11px] border border-dashed border-[var(--line-strong)] text-[10px] text-subtle", focus, value === undefined && "outline-2 outline-offset-1 outline-foreground")}>
+                  Set
+                </button>
+              ) : null}
+              {list.map((b) => <Swatch key={b.id} bg={b} pro={pro || (g !== "Solids" && g !== "Gradients")} on={value === b.id} onPick={() => onPick(b.id)} />)}
+              {g === "Solids" ? (
+                <label title="Your own colour" className={cn("relative grid aspect-square cursor-pointer place-items-center rounded-[11px] ring-1 ring-[var(--line-strong)] ring-inset focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent", value === CUSTOM_BG && "outline-2 outline-offset-1 outline-foreground")} style={{ background: value === CUSTOM_BG ? custom : "conic-gradient(from 0deg, #ff3b30, #ff9500, #ffcc00, #34c759, #32ade6, #5856d6, #ff2d55, #ff3b30)" }}>
+                  <input type="color" aria-label="Your own background colour" value={custom} onChange={(e) => { onCustom(e.target.value); onPick(CUSTOM_BG); }} onClick={() => onPick(CUSTOM_BG)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
+                </label>
+              ) : null}
+            </div>
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+function LookTile({ p, on, pro, onClick }: { p: (typeof PRESETS)[number]; on: boolean; pro: boolean; onClick: () => void }) {
+  const bg = BACKGROUNDS.find((b) => b.id === p.style.background) ?? BACKGROUNDS[0];
+  const f = frameById(p.style.frame);
+  const font = fontById(p.style.font as string);
+  const accent = p.style.accent ?? DEFAULT_ACCENT;
+  const edge = f.kind === "none" ? "transparent" : f.accent ? accent : f.kind === "glass" ? "rgba(255,255,255,0.55)" : f.edge[0];
+  const up = p.style.case === "upper";
+  return (
+    <Tile label={p.name} on={on} pro={p.pro && !pro} onClick={onClick} ratio="aspect-[3/4]">
+      <span className="absolute inset-0">
+        <Painted deps={[bg.id]} draw={(c) => drawBackgroundPreview(c, bg, p.id)} />
+      </span>
+      <span className={cn("absolute inset-x-0 top-[9%] text-center text-[19px] leading-none", bg.dark ? "text-[#fff]" : "text-[#141414]")} style={{ fontFamily: font.css, fontWeight: p.style.weight, letterSpacing: "-0.02em" }}>
+        A<span style={{ color: accent, fontStyle: p.style.emphasis === "italic" ? "italic" : undefined }}>a</span>
+      </span>
+      <span className="absolute bottom-[-12%] left-1/2 h-[66%] w-[46%] -translate-x-1/2 rounded-[9px] border-[2.5px]" style={{ background: "#0c0c0d", borderColor: edge, boxShadow: p.style.shadowKind === "hard" ? "3px 3px 0 #141414" : undefined }} />
+    </Tile>
   );
 }
 
 export function BackgroundTab({ studio, pro }: { studio: Studio; pro: boolean }) {
   const { project, shot } = studio;
   const { style } = project;
+  const [only, setOnly] = useState("All");
+  const [scope, setScope] = useState<"set" | "shot">("set");
   const preset = PRESETS.find((p) => Object.entries(p.style).every(([k, v]) => style[k as keyof typeof style] === v));
+  // The looks' own faces, so each tile shows its headline in it.
+  const [, setLoaded] = useState(0);
+  useEffect(() => {
+    let live = true;
+    void Promise.all(PRESETS.map((p) => loadFace(p.style.font as string))).then(() => live && setLoaded((n) => n + 1));
+    return () => {
+      live = false;
+    };
+  }, []);
+  const nameOf = (id: string | undefined) => (id === undefined ? "Same as the set" : id === CUSTOM_BG ? style.custom.toUpperCase() : BACKGROUNDS.find((b) => b.id === id)?.name ?? id);
   return (
     <>
       <Group label="Looks" aside={<span className="text-[12px] text-subtle">{preset?.name ?? "Your own"}</span>}>
-        <div className="grid grid-cols-2 gap-x-2.5 gap-y-3.5">
-          {PRESETS.map((p) => {
-            const bg = BACKGROUNDS.find((b) => b.id === p.style.background) ?? BACKGROUNDS[0];
-            return (
-              <Tile key={p.id} label={p.name} on={preset?.id === p.id} pro={p.pro && !pro} onClick={() => studio.setStyle(p.style)}>
-                <span className="absolute inset-0 flex items-end justify-center" style={{ background: swatchOf(bg) }}>
-                  <span className="mb-[-14px] h-[72%] w-[36%] rounded-[10px] border-[2.5px]" style={{ background: "#0c0c0d", borderColor: p.style.frame === "white" ? "#ecebe7" : p.style.frame === "natural" ? "#b9b0a4" : p.style.frame === "none" ? "transparent" : "#2a2a2c" }} />
-                </span>
-              </Tile>
-            );
-          })}
-        </div>
+        <Chips label="Look groups" value={only} groups={LOOK_GROUPS} onChange={setOnly} />
+        {grouped(PRESETS, LOOK_GROUPS, (p) => p.group, only).map(([g, list]) => (
+          <div key={g} className="mt-4 first:mt-0">
+            {only === "All" ? <Sub>{g}</Sub> : null}
+            <div className="grid grid-cols-3 gap-x-2 gap-y-3">
+              {list.map((p) => <LookTile key={p.id} p={p} on={preset?.id === p.id} pro={pro} onClick={() => { void loadFace(p.style.font as string); studio.setStyle(p.style); }} />)}
+            </div>
+          </div>
+        ))}
+        <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">A look sets the ground, frame, type and highlight together.</p>
       </Group>
-      <Group label="Every shot" aside={<span className="text-[12px] text-subtle">{style.background === CUSTOM_BG ? style.custom.toUpperCase() : BACKGROUNDS.find((b) => b.id === style.background)?.name}</span>}>
-        <Swatches value={style.background} pro={pro} custom={style.custom} onCustom={(hex) => studio.setStyle({ custom: hex }, "custom")} onPick={(id) => id && studio.setStyle({ background: id })} />
-        <p className="mt-2 px-1 text-[12px] leading-[18px] text-subtle">Solids and gradients are free. Grains and meshes come with Pro or the Studio add-on.</p>
-      </Group>
-      <Group label={`Shot ${studio.index + 1} only`} aside={<span className="text-[12px] text-subtle">{shot.background ? "Its own" : "Same as the set"}</span>}>
-        <Swatches value={shot.background} allowInherit pro={pro} custom={style.custom} onCustom={(hex) => studio.setStyle({ custom: hex }, "custom")} onPick={(id) => studio.setShot(shot.id, { background: id })} />
+      <Group label="Ground" aside={<span className="text-[12px] text-subtle">{nameOf(scope === "set" ? style.background : shot.background)}</span>}>
+        <Seg fill label="Apply to" className="mb-1" value={scope} onChange={setScope} options={[{ id: "set", label: "Every shot" }, { id: "shot", label: `Shot ${studio.index + 1} only` }]} />
+        {scope === "set" ? (
+          <Grounds value={style.background} pro={pro} custom={style.custom} onCustom={(hex) => studio.setStyle({ custom: hex }, "custom")} onPick={(id) => id && studio.setStyle({ background: id })} />
+        ) : (
+          <Grounds value={shot.background} allowInherit pro={pro} custom={style.custom} onCustom={(hex) => studio.setStyle({ custom: hex }, "custom")} onPick={(id) => studio.setShot(shot.id, { background: id })} />
+        )}
+        <p className="mt-3 px-1 text-[12px] leading-[18px] text-subtle">Solids and gradients are free. Meshes, grain and patterns come with Pro or the Studio add-on.</p>
       </Group>
       <Group label="Set">
         <button type="button" onClick={() => window.confirm("Start over with the sample set? Your screenshots and words in this browser are replaced.") && studio.reset()} className={cn("flex h-9 w-full items-center justify-between rounded-[15px] px-3.5 text-[13px] text-muted hover:text-foreground", field, focus)}>
