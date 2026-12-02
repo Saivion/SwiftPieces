@@ -207,7 +207,7 @@ export function Stage({ studio, onSelect, original }: { studio: Studio; onSelect
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => void dropImages(e, null)}
     >
-      <ol className="mx-auto flex h-full w-max items-center gap-5 px-8 pt-[136px] pb-5 md:pt-[84px]" aria-label="Screenshots">
+      <ol className="mx-auto flex h-full w-max items-center gap-5 px-8 pt-[136px] pb-5 @min-[992px]/stage:pt-[84px]" aria-label="Screenshots">
         {project.shots.map((s, i) => {
           const on = s.id === selected;
           const lifted = drag?.id === s.id;

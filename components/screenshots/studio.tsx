@@ -91,7 +91,7 @@ export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => vo
           {/* Where you are, and the set's name: sized to the name, so it never cuts off. */}
           <div className={cn(bar, "min-w-0 gap-1 px-1.5")}>
             <Link href="/create" aria-label="Back to Create" title="Back to Create" className={cn("grid size-9 flex-none place-items-center rounded-[15px] text-muted transition-colors hover:bg-surface hover:text-foreground", focus)}>{Icon.left}</Link>
-            <nav aria-label="Breadcrumb" className="flex flex-none items-center gap-2 pr-0.5 pl-0.5 text-[13.5px] text-muted @max-[980px]:hidden">
+            <nav aria-label="Breadcrumb" className="flex flex-none items-center gap-2 pr-0.5 pl-0.5 text-[13.5px] text-muted @max-[1100px]:hidden">
               <Link href="/create" className="transition-colors hover:text-foreground">Create</Link>
               <span aria-hidden className="text-subtle">/</span>
             </nav>
@@ -110,7 +110,8 @@ export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => vo
             <span aria-hidden className="mx-0.5 h-5 w-px flex-none bg-[var(--line)]" />
             <NewSet studio={studio} />
           </div>
-          <div className="mx-auto flex flex-none items-center gap-3 max-md:absolute max-md:-inset-x-4 max-md:top-[60px] max-md:gap-2 max-md:overflow-x-auto max-md:px-4 max-md:[scrollbar-width:none] max-md:[&>*]:flex-none">
+          {/* Below 960px of header the device and view bars move to a second row, so the set's name, Save and Export always fit (the canvas, templates and store views make room at the same width: 992px of stage). */}
+          <div className="mx-auto flex flex-none items-center gap-3 @max-[960px]:absolute @max-[960px]:-inset-x-4 @max-[960px]:top-[60px] @max-[960px]:gap-2 @max-[960px]:overflow-x-auto @max-[960px]:px-4 @max-[960px]:[scrollbar-width:none] @max-[960px]:[&>*]:flex-none">
             {/* What the set is drawn for: the device, and which way up. One bar, two choices. */}
             <div className={cn(bar, "gap-1 p-1.5 max-md:h-11")}>
               <Seg<DeviceClass> label="Device" value={studio.device} onChange={studio.setDevice} className={innerSeg} options={[{ id: "iphone", label: <>{Icon.phone}<span className="@max-[1180px]:sr-only">iPhone</span></>, title: "iPhone" }, { id: "ipad", label: <>{Icon.tablet}<span className="@max-[1180px]:sr-only">iPad</span></>, title: "iPad" }]} />

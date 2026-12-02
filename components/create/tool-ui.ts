@@ -3,8 +3,8 @@
 
 /** The frame's grid: the panel under the work on phones, beside it from lg. */
 export const toolGrid = "grid size-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,56fr)_minmax(0,44fr)] bg-surface lg:grid-cols-[340px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-3 lg:p-3 xl:grid-cols-[372px_minmax(0,1fr)]";
-/** The work's pane. */
-export const toolStage = "relative min-h-0 min-w-0 overflow-hidden bg-background lg:order-2 lg:rounded-[22px] lg:ring-1 lg:ring-[var(--line)]";
+/** The work's pane: a container (`/stage`), so the room left for the bars over it follows its own width, not the window's. */
+export const toolStage = "@container/stage relative min-h-0 min-w-0 overflow-hidden bg-background lg:order-2 lg:rounded-[22px] lg:ring-1 lg:ring-[var(--line)]";
 /** The panel's pane. */
 export const toolPanel = "flex min-h-0 flex-col bg-surface-2 ring-1 ring-[var(--line)] max-lg:rounded-t-[22px] lg:order-1 lg:rounded-[22px]";
 

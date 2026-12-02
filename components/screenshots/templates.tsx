@@ -124,7 +124,7 @@ export function Templates({ studio, pro, onUsed, refs }: { studio: Studio; pro: 
   const inspired = INSPIRED.filter(keep);
   const layouts = TEMPLATES.filter(keep);
   return (
-    <div className="size-full overflow-y-auto px-4 pt-[144px] md:pt-[92px] pb-6 [scrollbar-width:thin]">
+    <div className="size-full overflow-y-auto px-4 pt-[144px] @min-[992px]/stage:pt-[92px] pb-6 [scrollbar-width:thin]">
       <div className="px-2 pt-2">
         <h2 className="text-[20px] font-semibold tracking-[-0.025em]">Templates</h2>
         <p className="mt-1 text-[13.5px] text-muted">{ALL_TEMPLATES.length} sets. App sets show that app's own screens; using one keeps your screenshots and changes layout, colours and type, all of it editable.</p>
