@@ -130,6 +130,13 @@ export function useStudio() {
         return { ...next, copy };
       }, key);
     const setShot = (id: string, patch: Partial<Shot>, key?: string) => edit((p) => ({ ...p, shots: p.shots.map((s) => (s.id === id ? { ...s, ...patch } : s)) }), key);
+    /** One accent for every piece in the set: the set's default, each piece's own dropped. Unset: the brand ramp. */
+    const setPiecesAccent = (color: string | undefined) =>
+      edit((p) => ({
+        ...p,
+        style: { ...p.style, pieces: color },
+        shots: p.shots.map((s) => (s.overlays?.some((o) => o.accent) ? { ...s, overlays: s.overlays.map(({ accent: _, ...o }) => o) } : s)),
+      }));
     const setCopy = (id: string, loc: string, patch: Partial<Copy>) =>
       edit((p) => ({ ...p, copy: { ...p.copy, [loc]: { ...p.copy[loc], [id]: { ...copyOf(p, id, loc), ...patch } } } }), `copy:${id}:${loc}:${Object.keys(patch)[0]}`);
     const rename = (name: string) => edit((p) => ({ ...p, name }), "name");
@@ -209,7 +216,7 @@ export function useStudio() {
       if (opts?.fresh) setFresh((n) => n + 1);
       edit(() => p);
     };
-    return { setStyle, setShot, setCopy, rename, setOrientation, addShot, duplicate, remove, move, setImage, setPicture, addLocale, removeLocale, reset, load };
+    return { setStyle, setShot, setPiecesAccent, setCopy, rename, setOrientation, addShot, duplicate, remove, move, setImage, setPicture, addLocale, removeLocale, reset, load };
   }, [edit]);
 
   // Stored screenshots nothing names any more (and no undo step can bring back) are dropped on load.
