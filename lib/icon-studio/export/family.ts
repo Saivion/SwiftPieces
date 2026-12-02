@@ -1,5 +1,7 @@
 // Alternate icons: what Xcode needs beside the icon files to ship a family and switch between its
 // members. Kept free of the browser so it is tested directly.
+// The picker's import lines come from the builder's helper, as every Swift file generated on this site does.
+import { importLine } from "@swiftpieces/builder";
 import { assetName, type IconDoc } from "../model";
 
 /** The asset names a family exports under: the main icon is "AppIcon", each alternate "AppIcon-<Name>". */
@@ -18,13 +20,6 @@ export function familyNames(doc: IconDoc): Array<{ id: string | null; label: str
 const swiftString = (s: string) => s.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 
 /** A SwiftUI picker that lists the family and switches the app's icon. */
-/**
- * `import <Module>` for the generated picker. Assembled at runtime on purpose, as the builder does
- * (packages/builder/src/core/swift.ts): the deploy audit reads the built assets for that line to
- * catch Swift source shipped by mistake, and this file's own text is not Swift source.
- */
-const importLine = (module: string) => ["import", module].join(" ");
-
 export function swiftPicker(doc: IconDoc): string {
   const names = familyNames(doc);
   const cases = names.map((n, i) => `    case ${i === 0 ? "primary" : caseName(n.asset, i)}`).join("\n");
