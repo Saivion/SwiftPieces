@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
 import { createRequire } from "node:module";
-import { CACHE_TIMEOUT_MS, withCacheTimeout, type TimedCache } from "./cache-timeout";
+import { CACHE_PAUSE_MS, CACHE_TIMEOUT_MS, withCacheTimeout, type TimedCache } from "./cache-timeout";
 
 const { Batcher } = createRequire(import.meta.url)("next/dist/lib/batcher") as {
   Batcher: { create(): { batch(key: string, fn: () => Promise<unknown>): Promise<unknown>; pending: Map<string, unknown> } };
@@ -23,7 +23,7 @@ function fake(over: Partial<TimedCache> = {}): TimedCache {
 
 describe("withCacheTimeout", () => {
   beforeEach(() => {
-    mock.timers.enable({ apis: ["setTimeout"] });
+    mock.timers.enable({ apis: ["setTimeout", "Date"] });
     mock.method(console, "error", () => {});
   });
   afterEach(() => {
@@ -53,6 +53,32 @@ describe("withCacheTimeout", () => {
     mock.timers.tick(CACHE_TIMEOUT_MS);
     assert.equal(await write, undefined);
     assert.equal(await del, undefined);
+  });
+
+  it("leaves the cache alone for a while after a timeout, then tries it again", async () => {
+    let hanging = true;
+    let reads = 0;
+    let writes = 0;
+    const cache = withCacheTimeout(
+      fake({
+        get: () => (reads++, hanging ? never<unknown>() : Promise.resolve({ value: "page", lastModified: 1 })),
+        set: async () => void writes++,
+      }),
+    );
+    const first = cache.get("/");
+    mock.timers.tick(CACHE_TIMEOUT_MS);
+    assert.equal(await first, null);
+
+    // Paused: answers at once, without touching storage.
+    assert.equal(await cache.get("/"), null);
+    await cache.set("/", "v" as never);
+    assert.equal(reads, 1);
+    assert.equal(writes, 0);
+
+    hanging = false;
+    mock.timers.tick(CACHE_PAUSE_MS);
+    assert.deepEqual(await cache.get("/"), { value: "page", lastModified: 1 });
+    assert.equal(reads, 2);
   });
 
   it("still rejects when the cache itself fails in time", async () => {
