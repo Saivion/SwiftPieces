@@ -22,7 +22,7 @@ const KINDS = {
   mcp: { icon: "terminal-window", motion: "ai-pop" },
   playground: { icon: "pencil-ruler", motion: "ai-tilt" },
   style: { icon: "palette", motion: "ai-lift" },
-  library: { icon: "stack", motion: "ai-lift" },
+  library: { icon: "circles-four", motion: "ai-pop" },
   compare: { icon: "scales", motion: "ai-tilt" },
   guides: { icon: "compass", motion: "ai-spin" },
   sponsors: { icon: "heart", motion: "ai-beat" },
