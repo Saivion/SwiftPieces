@@ -235,12 +235,22 @@ export function sampleProject(): Project {
     locales: ["en-US"],
     copy: {
       "en-US": {
-        s1: { title: "Every show,\nin one place", subtitle: "Pick up right where you left off." },
-        s2: { title: "Your week\nat a glance", subtitle: "Plans, busy days and what's next." },
-        s3: { title: "Drink, and\nwatch it fill", subtitle: "A goal you can see." },
+        s1: { title: "Every show,\nin *one place*", subtitle: "Pick up right where you left off." },
+        s2: { title: "Your week\nat a *glance*", subtitle: "Plans, busy days and what's next." },
+        s3: { title: "Drink, and\nwatch it *fill*", subtitle: "A goal you can see." },
       },
     },
   };
+}
+
+/** Whether a headline marks any words with *stars* for the highlight. */
+export const hasHighlight = (title: string) => /\*[^*\n]+\*/.test(title);
+/** Marks a headline's last word for the highlight, leaving its punctuation outside the stars. */
+export function markLastWord(title: string) {
+  if (hasHighlight(title)) return title;
+  const m = title.match(/([^\s*]+?)([.,!?;:…]*)(\s*)$/u);
+  if (!m || !m[1]) return title;
+  return title.slice(0, m.index) + `*${m[1]}*${m[2]}${m[3]}`;
 }
 
 /** A screen the site provides (ours under /, or a template's real screen on Apple's CDN), not one stored in this browser. */
