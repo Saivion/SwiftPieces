@@ -26,7 +26,7 @@ export function StorePreview({ studio }: { studio: Studio }) {
   const cardW = 342;
   const thumbW = land ? cardW : ipad ? Math.floor((cardW - 8) / 2) : Math.floor((cardW - 2 * 8) / 3);
   const first = project.shots.slice(0, land ? 1 : ipad ? 2 : 3);
-  const longest = Math.max(...first.map((s) => Math.max(...copyOf(project, s.id, locale).title.split("\n").map((l) => l.length))));
+  const longest = Math.max(...first.map((s) => Math.max(...copyOf(project, s.id, locale).title.replace(/\*/g, "").split("\n").map((l) => l.length))));
   // The headline's size in points at this width (the renderer's 41 units of 1000, before any shrink).
   const pt = Math.round(((thumbW * size.h) / size.w) * (ipad ? 0.044 : 0.041) * (land ? unitOf(size.w, size.h, device) / (size.h / 1000) : 1) * 10) / 10;
   const n = project.shots.length;
