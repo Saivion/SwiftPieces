@@ -60,18 +60,11 @@ export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => vo
   const pro = session === "pro";
   const [tab, setTab] = useState<Tab>("shot");
   const [exporting, setExporting] = useState(false);
-  const [mark, setMark] = useState<HTMLImageElement | null>(null);
 
   useEffect(() => {
     // The shell stays up until the set and the visitor's tier are both known, so the studio opens drawn as it will stay.
     if (studio.loaded && plan.known) onReady?.();
   }, [studio.loaded, plan.known, onReady]);
-
-  useEffect(() => {
-    const img = new Image();
-    img.onload = () => setMark(img);
-    img.src = "/logo-mark.png";
-  }, []);
 
   // Undo, redo, and moving through the set from the keyboard.
   const { undo, redo, project, selected, setSelected, remove } = studio;
@@ -143,7 +136,7 @@ export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => vo
             </label>
           </div>
           <div className="mx-auto flex flex-none items-center gap-3 max-md:hidden">
-            <Seg<DeviceClass> label="Device" value={studio.device} onChange={studio.setDevice} className={segBar} options={[{ id: "iphone", label: <>{Icon.phone}<span className="@max-[1180px]:sr-only">iPhone</span></>, title: "iPhone" }, { id: "ipad", label: <>{Icon.tablet}<span className="@max-[1180px]:sr-only">iPad</span>{plan.known && !pro ? <ProBadge size="sm" className="!rotate-0 scale-90" /> : null}</>, title: pro ? "iPad" : "iPad sizes export with Pro" }]} />
+            <Seg<DeviceClass> label="Device" value={studio.device} onChange={studio.setDevice} className={segBar} options={[{ id: "iphone", label: <>{Icon.phone}<span className="@max-[1180px]:sr-only">iPhone</span></>, title: "iPhone" }, { id: "ipad", label: <>{Icon.tablet}<span className="@max-[1180px]:sr-only">iPad</span></>, title: "iPad" }]} />
             <Seg<View> label="View" value={studio.view} onChange={studio.setView} className={segBar} options={[{ id: "canvas", label: "Canvas" }, { id: "templates", label: "Templates", title: "Start from a layout App Store apps use" }, { id: "store", label: "App Store", title: "See the set as search results and the product page show it" }]} />
           </div>
           <div className={cn(bar, "ml-auto flex-none gap-1 px-1.5")}>
@@ -193,10 +186,10 @@ export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => vo
             foot={
               <div className="flex-none border-t border-[var(--line)] px-4 py-3.5">
                 {pro ? (
-                  <p className="px-1 text-[12.5px] leading-[19px] text-muted">Unlocked: clean exports, every size and every language. Kept in this browser as you go; Save keeps it in your account.</p>
+                  <p className="px-1 text-[12.5px] leading-[19px] text-muted">Unlocked: every export, size and language. Kept in this browser as you go; Save keeps it in your account.</p>
                 ) : (
                   <div className="flex items-center gap-3 px-1">
-                    <p className="min-w-0 flex-1 text-[12.5px] leading-[19px] text-muted">Free exports carry a small SwiftPieces mark. Pro, or the ${proPlans.tool} Studio add-on, exports clean, in every size and language.</p>
+                    <p className="min-w-0 flex-1 text-[12.5px] leading-[19px] text-muted">Try everything free. Exporting comes with the ${proPlans.tool} Studio add-on, the Creative Suite or Pro.</p>
                     <a href={proSite.create} className="inline-flex h-8 flex-none items-center rounded-[13.5px] bg-surface px-3 text-[12.5px] font-semibold text-foreground hover:bg-[color-mix(in_srgb,var(--foreground)_9%,var(--surface))]">Unlock</a>
                   </div>
                 )}
@@ -206,7 +199,7 @@ export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => vo
         </div>
       </aside>
 
-      {exporting ? <ExportSheet studio={studio} session={session} mark={mark} onClose={() => setExporting(false)} /> : null}
+      {exporting ? <ExportSheet studio={studio} session={session} onClose={() => setExporting(false)} /> : null}
     </div>
   );
 }

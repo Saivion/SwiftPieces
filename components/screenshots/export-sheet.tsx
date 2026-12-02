@@ -1,11 +1,11 @@
 "use client";
-// The export sheet: which languages, which sizes, which format, and what the visitor's plan gives.
-// Free: the required iPhone size, one language, with a small SwiftPieces mark. Pro: clean, every
-// size, every language, every style. Pro's pieces can be tried free; the sheet says what needs Pro.
+// The export sheet: which languages, which sizes, which format. Everything in the studio is free to
+// try; exporting is what Pro, the Studio add-on or the Creative Suite unlocks, and once unlocked it
+// is all of it: clean files, every size, every language, every shot.
 import { proPlans } from "@/lib/pro-catalog";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { exportProject } from "@/lib/screenshots/export";
-import { BACKGROUNDS, badgeOf, FONTS, FRAMES, FREE_SHOTS, LAYOUTS, SIZES, localeName, proUses, type Project } from "@/lib/screenshots/model";
+import { SIZES, localeName } from "@/lib/screenshots/model";
 import { proSignInUrl, type ProSession } from "@/lib/pro-bridge";
 import { pro as proSite } from "@/lib/site";
 import { ProBadge } from "@/components/ui/pro-badge";
@@ -21,29 +21,15 @@ function Check({ on, locked }: { on: boolean; locked?: boolean }) {
   );
 }
 
-/** A project with its Pro pieces swapped for the nearest free ones. */
-function toFree(p: Project): Project {
-  const freeBg = (id: string | undefined) => (id && BACKGROUNDS.find((b) => b.id === id)?.pro ? (BACKGROUNDS.find((b) => b.id === id)?.dark ? "ink" : "paper") : id);
-  const freeFrame = (id: Project["style"]["frame"] | undefined) => (id && FRAMES.find((f) => f.id === id)?.pro ? "black" : id);
-  return {
-    ...p,
-    style: { ...p.style, background: freeBg(p.style.background) ?? "paper", frame: freeFrame(p.style.frame) ?? "black", font: FONTS.find((f) => f.id === p.style.font)?.pro ? "manrope" : p.style.font },
-    shots: p.shots.slice(0, FREE_SHOTS).map((s) => ({ ...s, pops: undefined, back: undefined, frame: freeFrame(s.frame), overlays: s.overlays?.filter((o) => !badgeOf(o)?.pro), background: freeBg(s.background), layout: LAYOUTS.find((l) => l.id === s.layout)?.pro ? "top" : s.layout })),
-    locales: [p.locales[0]],
-    copy: { [p.locales[0]]: p.copy[p.locales[0]] },
-  };
-}
-
-export function ExportSheet({ studio, session, mark, onClose }: { studio: Studio; session: ProSession; mark: HTMLImageElement | null; onClose: () => void }) {
+export function ExportSheet({ studio, session, onClose }: { studio: Studio; session: ProSession; onClose: () => void }) {
   const { project } = studio;
   const pro = session === "pro";
-  const [sizes, setSizes] = useState<string[]>(() => [SIZES.find((s) => s.device === studio.device && (pro || !s.pro))?.id ?? "iphone-69"]);
-  const [locales, setLocales] = useState<string[]>(() => (pro ? project.locales : [studio.locale]));
+  const [sizes, setSizes] = useState<string[]>(() => [SIZES.find((s) => s.device === studio.device)?.id ?? "iphone-69"]);
+  const [locales, setLocales] = useState<string[]>(() => project.locales);
   const [format, setFormat] = useState<"png" | "jpeg">("png");
   const [busy, setBusy] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<number | null>(null);
-  const needs = useMemo(() => (pro ? [] : proUses({ ...project, locales: locales.length > 1 ? project.locales : [project.locales[0]] })), [pro, project, locales.length]);
   const count = sizes.length * locales.length * project.shots.length;
   const noIpad = sizes.some((id) => id.startsWith("ipad")) && project.shots.some((s) => !s.image.ipad);
 
@@ -56,11 +42,12 @@ export function ExportSheet({ studio, session, mark, onClose }: { studio: Studio
   const toggle = (list: string[], id: string, set: (v: string[]) => void) => set(list.includes(id) ? (list.length > 1 ? list.filter((x) => x !== id) : list) : [...list, id]);
 
   const run = async () => {
+    if (!pro) return;
     setError(null);
     setDone(null);
     setBusy({ done: 0, total: count });
     try {
-      const n = await exportProject(project, { sizes, locales, format, mark: pro ? null : mark, image: studio.imageFor, picture: studio.pictureFor, onProgress: (d, t) => setBusy({ done: d, total: t }) });
+      const n = await exportProject(project, { sizes, locales, format, image: studio.imageFor, picture: studio.pictureFor, onProgress: (d, t) => setBusy({ done: d, total: t }) });
       setDone(n);
     } catch (e) {
       setError(e instanceof Error ? e.message : "The export didn't finish. Try again.");
@@ -69,7 +56,6 @@ export function ExportSheet({ studio, session, mark, onClose }: { studio: Studio
     }
   };
 
-  const blocked = needs.length > 0;
   return (
     <div className="fixed inset-0 z-50 grid place-items-center p-4" role="dialog" aria-modal="true" aria-label="Export screenshots">
       <button type="button" aria-label="Close" className="absolute inset-0 cursor-default bg-black/45 backdrop-blur-[2px]" onClick={() => !busy && onClose()} />
@@ -80,11 +66,20 @@ export function ExportSheet({ studio, session, mark, onClose }: { studio: Studio
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-5 [scrollbar-width:thin]">
           <p className="text-[13.5px] leading-[21px] text-muted">Drawn in your browser at the exact pixels App Store Connect asks for. Nothing is uploaded.</p>
+          {!pro && session !== "checking" ? (
+            <div className="mt-4 rounded-[18px] bg-surface p-4">
+              <p className="flex items-center gap-2 text-[13.5px] font-medium"><ProBadge size="sm" tone="addon" label="Add-On" className="!rotate-0" />Exporting comes with the Studio add-on</p>
+              <p className="mt-1.5 text-[13px] leading-[20px] text-muted">${proPlans.tool} once, for life, unlocks every size, language and shot. Also in the Creative Suite and Pro.</p>
+              <div className="mt-2 flex flex-wrap items-center gap-2 empty:hidden">
+                {session === "signed-out" ? <a href={proSignInUrl(typeof location === "undefined" ? "" : location.href)} className={cn("-ml-1 inline-flex h-8 items-center rounded-[13px] px-2 text-[13px] font-medium text-foreground underline-offset-4 hover:underline", focus)}>Have it already? Sign in</a> : null}
+              </div>
+            </div>
+          ) : null}
 
           <h3 className="mt-5 mb-2 text-[13px] font-medium">Sizes</h3>
           <ul className="flex flex-col gap-1.5">
             {SIZES.map((s) => {
-              const locked = s.pro && !pro;
+              const locked = false;
               const on = sizes.includes(s.id);
               return (
                 <li key={s.id}>
@@ -94,7 +89,6 @@ export function ExportSheet({ studio, session, mark, onClose }: { studio: Studio
                       <span className={cn("flex items-center gap-2 text-[13.5px]", locked ? "text-muted" : "text-foreground")}>{s.label}<span className="text-[12px] text-subtle tabular-nums">{s.w} × {s.h}</span></span>
                       <span className="block truncate text-[12px] text-subtle">{s.note}</span>
                     </span>
-                    {locked ? <ProBadge size="sm" className="!rotate-0" /> : null}
                   </button>
                 </li>
               );
@@ -104,12 +98,12 @@ export function ExportSheet({ studio, session, mark, onClose }: { studio: Studio
 
           {project.locales.length > 1 ? (
             <>
-              <h3 className="mt-5 mb-2 flex items-center gap-2 text-[13px] font-medium">Languages{!pro ? <span className="text-[12px] font-normal text-subtle">one at a time on Free</span> : null}</h3>
+              <h3 className="mt-5 mb-2 flex items-center gap-2 text-[13px] font-medium">Languages</h3>
               <div className="flex flex-wrap gap-1.5">
                 {project.locales.map((code) => {
                   const on = locales.includes(code);
                   return (
-                    <button key={code} type="button" aria-pressed={on} onClick={() => (pro ? toggle(locales, code, setLocales) : setLocales([code]))} className={cn("inline-flex h-8 items-center gap-1.5 rounded-[13.5px] px-3 text-[13px]", focus, on ? "bg-foreground text-background" : "bg-surface text-muted hover:text-foreground")}>
+                    <button key={code} type="button" aria-pressed={on} onClick={() => toggle(locales, code, setLocales)} className={cn("inline-flex h-8 items-center gap-1.5 rounded-[13.5px] px-3 text-[13px]", focus, on ? "bg-foreground text-background" : "bg-surface text-muted hover:text-foreground")}>
                       {localeName(code)}
                     </button>
                   );
@@ -122,26 +116,19 @@ export function ExportSheet({ studio, session, mark, onClose }: { studio: Studio
           <Seg label="Format" value={format} onChange={setFormat} options={[{ id: "png", label: "PNG, no alpha" }, { id: "jpeg", label: "JPEG, smaller" }]} />
           <p className="mt-2 text-[12px] leading-[18px] text-subtle">PNGs are written without an alpha channel, which App Store Connect requires.</p>
 
-          {blocked ? (
-            <div className="mt-5 rounded-[18px] bg-surface p-4">
-              <p className="flex items-center gap-2 text-[13.5px] font-medium"><ProBadge size="sm" className="!rotate-0" />This set uses Pro pieces</p>
-              <p className="mt-1.5 text-[13px] leading-[20px] text-muted">It has {needs.join(", ").replace(/, ([^,]*)$/, " and $1")}. Export it clean with Pro or the ${proPlans.tool} Studio add-on, or switch to the nearest free pieces and export now.</p>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <a href={proSite.create} className="inline-flex h-9 items-center rounded-[15px] bg-foreground px-4 text-[13px] font-semibold text-background">Unlock</a>
-                <button type="button" onClick={() => { studio.load(toFree(project)); setLocales([project.locales[0]]); }} className={cn("inline-flex h-9 items-center rounded-[15px] px-3 text-[13px] font-medium text-foreground hover:bg-surface-2", focus)}>Use free pieces</button>
-                {session === "signed-out" ? <a href={proSignInUrl(typeof location === "undefined" ? "" : location.href)} className="ml-auto text-[13px] text-muted underline-offset-4 hover:text-foreground hover:underline">Have Pro or the add-on? Sign in</a> : null}
-              </div>
-            </div>
-          ) : null}
         </div>
         <div className="flex flex-none items-center gap-3 border-t border-[var(--line)] px-6 py-4">
           <p className="min-w-0 flex-1 text-[12.5px] leading-[18px] text-muted" aria-live="polite">
-            {error ? <span className="text-accent">{error}</span> : busy ? `Drawing ${busy.done} of ${busy.total}…` : done ? `${done} ${done === 1 ? "file" : "files"} saved to your downloads.` : pro ? `${count} ${count === 1 ? "file" : "files"}, clean, in one zip.` : <>{count} {count === 1 ? "file" : "files"} with a small SwiftPieces mark. <a href={proSite.create} className="text-foreground underline underline-offset-4">Pro or the ${proPlans.tool} add-on removes it</a>.</>}
+            {error ? <span className="text-accent">{error}</span> : busy ? `Drawing ${busy.done} of ${busy.total}…` : done ? `${done} ${done === 1 ? "file" : "files"} saved to your downloads.` : pro ? `${count} ${count === 1 ? "file" : "files"}, in one zip.` : <>{count} {count === 1 ? "file" : "files"}, ready once export is unlocked.</>}
           </p>
-          <button type="button" disabled={!!busy || blocked} onClick={() => void run()} className={cn("relative inline-flex h-10 flex-none items-center gap-2 overflow-hidden rounded-[17px] bg-foreground px-4 text-[13.5px] font-semibold text-background transition-opacity disabled:opacity-40", focus)}>
+          {pro || session === "checking" ? (
+          <button type="button" disabled={!!busy || !pro} onClick={() => void run()} className={cn("relative inline-flex h-10 flex-none items-center gap-2 overflow-hidden rounded-[17px] bg-foreground px-4 text-[13.5px] font-semibold text-background transition-opacity disabled:opacity-40", focus)}>
             {busy ? <span aria-hidden className="absolute inset-y-0 left-0 bg-background/20 transition-[width]" style={{ width: `${(busy.done / Math.max(1, busy.total)) * 100}%` }} /> : null}
             <span className="relative flex items-center gap-2">{Icon.download}{busy ? "Exporting" : "Export"}</span>
           </button>
+          ) : (
+            <a href={proSite.create} className={cn("inline-flex h-10 flex-none items-center gap-2 rounded-[17px] bg-foreground px-4 text-[13.5px] font-semibold text-background transition-opacity hover:opacity-90", focus)}>{Icon.download}Unlock export</a>
+          )}
         </div>
       </div>
     </div>

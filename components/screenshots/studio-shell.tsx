@@ -23,7 +23,7 @@ export function StudioShell() {
           {[36, 72, 20, 60, 60, 20, 66, 66].map((h, i) => <div key={i} className="animate-pulse rounded-[15px] bg-surface" style={{ height: h }} />)}
         </div>
         <section className="sr-only">
-          <p>Make App Store screenshots in your browser: drop in your screens, write a headline, pick a layout and a background, and export at the exact sizes App Store Connect asks for. Free to use; nothing is uploaded.</p>
+          <p>Make App Store screenshots in your browser: drop in your screens, write a headline, pick a layout and a background, and export at the exact sizes App Store Connect asks for. Free to try; export with Pro or the Studio add-on. Nothing is uploaded.</p>
           <h2>Layouts</h2>
           <ul>{LAYOUTS.map((l) => <li key={l.id}>{l.name}: {l.hint}</li>)}</ul>
           <h2>Export sizes</h2>

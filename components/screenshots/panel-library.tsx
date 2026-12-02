@@ -9,7 +9,7 @@ import {
 } from "@/lib/screenshots/model";
 import { drawBackgroundPreview, drawBadgePreview, drawFramePreview, loadFace } from "@/lib/screenshots/render";
 import { cn } from "@/lib/cn";
-import { Group, Icon, ProTag, Range, Seg, SelectRow, TextArea, field, focus } from "./controls";
+import { Group, Icon, Range, Seg, SelectRow, TextArea, field, focus } from "./controls";
 import type { Studio } from "./use-studio";
 
 /** Whether the site is in its dark theme (the `dark` class on <html>), kept current. */
@@ -83,12 +83,11 @@ function grouped<T>(items: T[], groups: readonly string[], group: (t: T) => stri
 }
 
 /** A library tile: a grey tray holding a drawing, its name under it. */
-function Tile({ label, on, pro, onClick, children, title, ratio = "aspect-[4/3]" }: { label: string; on?: boolean; pro?: boolean; onClick: () => void; children: ReactNode; title?: string; ratio?: string }) {
+function Tile({ label, on, onClick, children, title, ratio = "aspect-[4/3]" }: { label: string; on?: boolean; onClick: () => void; children: ReactNode; title?: string; ratio?: string }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={on} title={title ?? label} className={cn("group flex min-w-0 flex-col items-center gap-1.5 rounded-[18px] text-[12px] text-muted", focus)}>
       <span className={cn("relative grid w-full place-items-center overflow-hidden rounded-[16px] bg-surface text-foreground ring-1 ring-[var(--line)] transition-colors group-hover:bg-[color-mix(in_srgb,var(--foreground)_7%,var(--surface))]", ratio, on && "outline-2 outline-offset-2 outline-foreground")}>
         {children}
-        {pro ? <span className="absolute top-1.5 right-1.5"><ProTag show /></span> : null}
       </span>
       <span className={cn("w-full truncate text-center", on && "font-medium text-foreground")}>{label}</span>
     </button>
@@ -100,7 +99,7 @@ function Tile({ label, on, pro, onClick, children, title, ratio = "aspect-[4/3]"
 function BadgeTile({ badge, pro, dark, onAdd }: { badge: Badge; pro: boolean; dark: boolean; onAdd: () => void }) {
   const probe: Overlay = { id: badge.id, kind: badge.kind, look: badge.look, text: badge.text || (badge.kind === "picture" ? "Your picture" : ""), sub: badge.sub, color: badge.color ?? (badge.id === "mark-spot" && !dark ? "#8a8a8a" : undefined), x: 0.5, y: 0.5, scale: 1, rotate: 0 };
   return (
-    <Tile label={badge.name} pro={badge.pro && !pro} onClick={onAdd}>
+    <Tile label={badge.name} onClick={onAdd}>
       <Painted deps={[badge.id, dark]} draw={(c) => drawBadgePreview(c, probe, { dark, family: '"Manrope", sans-serif' })} />
     </Tile>
   );
@@ -169,7 +168,7 @@ export function ElementsTab({ studio, pro }: { studio: Studio; pro: boolean }) {
                 {frameOnly === "All" ? <Sub aside={g === "Clay" ? "Matte shells" : g === "Flat" ? "Borders" : undefined}>{g}</Sub> : null}
                 <div className="grid grid-cols-3 gap-x-2 gap-y-3">
                   {list.map((f) => (
-                    <Tile key={f.id} label={f.name} on={frame === f.id} pro={f.pro && !pro} onClick={() => (shot.frame ? studio.setShot(shot.id, { frame: f.id }) : studio.setStyle({ frame: f.id }))}>
+                    <Tile key={f.id} label={f.name} on={frame === f.id} onClick={() => (shot.frame ? studio.setShot(shot.id, { frame: f.id }) : studio.setStyle({ frame: f.id }))}>
                       <Painted deps={[f.id, dark, style.accent]} draw={(c) => drawFramePreview(c, f.id, { dark, accent: style.accent })} />
                     </Tile>
                   ))}
@@ -306,7 +305,7 @@ export function TextTab({ studio, pro }: { studio: Studio; pro: boolean }) {
             {only === "All" ? <Sub>{g}</Sub> : null}
             <div className="grid grid-cols-2 gap-x-2.5 gap-y-3">
               {list.map((t) => (
-                <Tile key={t.id} label={t.name} on={current?.id === t.id} pro={fontById(t.style.font as string).pro && !pro} onClick={() => apply(t.style)} title={`${t.name} · ${fontById(t.style.font as string).name}`}>
+                <Tile key={t.id} label={t.name} on={current?.id === t.id} onClick={() => apply(t.style)} title={`${t.name} · ${fontById(t.style.font as string).name}`}>
                   <TypeSample t={t} accent={accent} />
                 </Tile>
               ))}
@@ -316,7 +315,7 @@ export function TextTab({ studio, pro }: { studio: Studio; pro: boolean }) {
       </Group>
       <Group label="Fine-tune">
         <div className="flex flex-col gap-1.5">
-          <SelectRow label="Font" value={style.font} options={fonts.map((f) => [f.id, `${f.name}${f.pro && !pro ? " · Pro" : ""}`] as const)} onChange={(v) => { void loadFace(v); studio.setStyle({ font: v }); }} />
+          <SelectRow label="Font" value={style.font} options={fonts.map((f) => [f.id, f.name] as const)} onChange={(v) => { void loadFace(v); studio.setStyle({ font: v }); }} />
           <SelectRow label="Weight" value={String(style.weight)} options={WEIGHTS.map((w) => [String(w), { 500: "Medium", 600: "Semibold", 700: "Bold", 800: "Heavy" }[w]] as const)} onChange={(v) => studio.setStyle({ weight: Number(v) as (typeof WEIGHTS)[number] })} />
           <SelectRow label="Align" value={style.align} options={[["center", "Centred"], ["left", "Leading"]]} onChange={(v) => studio.setStyle({ align: v as "center" | "left" })} />
           <div className="flex gap-1.5">
@@ -338,11 +337,10 @@ export function TextTab({ studio, pro }: { studio: Studio; pro: boolean }) {
 
 /* ---------- Background ---------- */
 
-function Swatch({ bg, on, pro, onPick }: { bg: Background; on: boolean; pro: boolean; onPick: () => void }) {
+function Swatch({ bg, on, onPick }: { bg: Background; on: boolean; onPick: () => void }) {
   return (
-    <button type="button" title={bg.pro && !pro ? `${bg.name} · Pro` : bg.name} aria-label={bg.name} aria-pressed={on} onClick={onPick} className={cn("relative aspect-square overflow-hidden rounded-[11px] ring-1 ring-[var(--line-strong)] ring-inset", focus, on && "outline-2 outline-offset-1 outline-foreground")}>
+    <button type="button" title={bg.name} aria-label={bg.name} aria-pressed={on} onClick={onPick} className={cn("relative aspect-square overflow-hidden rounded-[11px] ring-1 ring-[var(--line-strong)] ring-inset", focus, on && "outline-2 outline-offset-1 outline-foreground")}>
       <Painted deps={[bg.id]} draw={(c) => drawBackgroundPreview(c, bg)} className="rounded-[11px]" />
-      {bg.pro && !pro ? <span className="absolute top-0.5 right-0.5"><ProTag show /></span> : null}
     </button>
   );
 }
@@ -355,14 +353,14 @@ function Grounds({ value, onPick, pro, custom, onCustom, allowInherit }: { value
         const list = BACKGROUNDS.filter((b) => bgGroup(b) === g);
         return (
           <div key={g} className="mt-4">
-            <Sub aside={g === "Solids" || g === "Gradients" ? "Free" : pro ? undefined : <span className="flex items-center gap-1">Pro <ProTag show /></span>}>{g}</Sub>
+            <Sub>{g}</Sub>
             <div className="grid grid-cols-8 gap-1.5">
               {allowInherit && g === "Solids" ? (
                 <button type="button" title="Same as the set" aria-label="Same as the set" aria-pressed={value === undefined} onClick={() => onPick(undefined)} className={cn("relative grid aspect-square place-items-center rounded-[11px] border border-dashed border-[var(--line-strong)] text-[10px] text-subtle", focus, value === undefined && "outline-2 outline-offset-1 outline-foreground")}>
                   Set
                 </button>
               ) : null}
-              {list.map((b) => <Swatch key={b.id} bg={b} pro={pro || (g !== "Solids" && g !== "Gradients")} on={value === b.id} onPick={() => onPick(b.id)} />)}
+              {list.map((b) => <Swatch key={b.id} bg={b} on={value === b.id} onPick={() => onPick(b.id)} />)}
               {g === "Solids" ? (
                 <label title="Your own colour" className={cn("relative grid aspect-square cursor-pointer place-items-center rounded-[11px] ring-1 ring-[var(--line-strong)] ring-inset focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent", value === CUSTOM_BG && "outline-2 outline-offset-1 outline-foreground")} style={{ background: value === CUSTOM_BG ? custom : "conic-gradient(from 0deg, #ff3b30, #ff9500, #ffcc00, #34c759, #32ade6, #5856d6, #ff2d55, #ff3b30)" }}>
                   <input type="color" aria-label="Your own background colour" value={custom} onChange={(e) => { onCustom(e.target.value); onPick(CUSTOM_BG); }} onClick={() => onPick(CUSTOM_BG)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
@@ -384,7 +382,7 @@ function LookTile({ p, on, pro, onClick }: { p: (typeof PRESETS)[number]; on: bo
   const edge = f.kind === "none" ? "transparent" : f.accent ? accent : f.kind === "glass" ? "rgba(255,255,255,0.55)" : f.edge[0];
   const up = p.style.case === "upper";
   return (
-    <Tile label={p.name} on={on} pro={p.pro && !pro} onClick={onClick} ratio="aspect-[3/4]">
+    <Tile label={p.name} on={on} onClick={onClick} ratio="aspect-[3/4]">
       <span className="absolute inset-0">
         <Painted deps={[bg.id]} draw={(c) => drawBackgroundPreview(c, bg, p.id)} />
       </span>

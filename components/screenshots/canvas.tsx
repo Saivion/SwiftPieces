@@ -13,7 +13,7 @@ import type { StoreRef } from "@/lib/screenshots/templates";
 import type { Studio } from "./use-studio";
 
 /** One shot, drawn at `width` CSS px (times the display's density). */
-export function ShotCanvas({ project, index, device, locale, width, imageFor, pictureFor, mark, className, guides, onHits }: { project: Project; index: number; device: DeviceClass; locale: string; width: number; imageFor: (i: number, d: DeviceClass) => Drawable | null; pictureFor?: (id: string) => Drawable | null; mark?: Drawable | null; className?: string; guides?: boolean; /** Where each piece landed, in canvas pixels, and how many of those make a CSS pixel. */ onHits?: (hits: Hit[], k: number) => void }) {
+export function ShotCanvas({ project, index, device, locale, width, imageFor, pictureFor, className, guides, onHits }: { project: Project; index: number; device: DeviceClass; locale: string; width: number; imageFor: (i: number, d: DeviceClass) => Drawable | null; pictureFor?: (id: string) => Drawable | null; className?: string; guides?: boolean; /** Where each piece landed, in canvas pixels, and how many of those make a CSS pixel. */ onHits?: (hits: Hit[], k: number) => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const tell = useRef(onHits);
   tell.current = onHits;
@@ -41,9 +41,9 @@ export function ShotCanvas({ project, index, device, locale, width, imageFor, pi
     const ctx = c.getContext("2d", { alpha: false });
     if (!ctx) return;
     const hits: Hit[] | undefined = tell.current ? [] : undefined;
-    renderShot(ctx, { ...input, w, h, mark, guides, hits });
+    renderShot(ctx, { ...input, w, h, guides, hits });
     if (hits) tell.current?.(hits, w / width);
-  }, [width, height, device, shot, project.style, input.copy.title, input.copy.subtitle, input.copy.eyebrow, locale, input.image, input.backImage, input.seed, mark, fonts, pictureFor, guides]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [width, height, device, shot, project.style, input.copy.title, input.copy.subtitle, input.copy.eyebrow, locale, input.image, input.backImage, input.seed, fonts, pictureFor, guides]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <canvas ref={ref} draggable={false} className={cn("block select-none [-webkit-user-drag:none]", className)} style={{ width, height }} aria-hidden />;
 }

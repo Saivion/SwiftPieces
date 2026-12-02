@@ -77,7 +77,7 @@ async function stills(p: Project, device: DeviceClass, image: (i: number, d: Dev
   const out: Blob[] = [];
   for (let i = 0; i < Math.min(3, p.shots.length); i++) {
     // The renderer lays out in thousandths of the height, so a small shot is the same shot.
-    renderShot(ctx, { ...shotInput(p, i, device, p.locales[0], image, picture), w, h: THUMB_H, mark: null });
+    renderShot(ctx, { ...shotInput(p, i, device, p.locales[0], image, picture), w, h: THUMB_H });
     const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/webp", 0.86));
     if (blob) out.push(blob);
   }
