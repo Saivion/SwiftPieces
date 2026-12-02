@@ -138,14 +138,14 @@ const RAINBOW = "conic-gradient(from 0deg, #ff3b30, #ffcc00, #34c759, #32ade6, #
 function AccentRow({ value, set, onChange, onAll }: { value?: string; set?: string; onChange: (c: string | undefined) => void; onAll: () => void }) {
   const now = value ?? set ?? BRAND_ACCENT;
   const custom = now !== BRAND_ACCENT && !ACCENTS.includes(now);
-  const ring = "ring-2 ring-foreground ring-offset-2 ring-offset-[var(--surface)]";
+  const ring = "outline-2 outline-offset-2 outline-foreground";
   const dot = "size-5 flex-none rounded-full ring-1 ring-[var(--line-strong)] ring-inset";
   return (
     <div role="radiogroup" aria-label="Accent" className={cn("flex h-9 items-center gap-[5px] rounded-[15px] pr-1 pl-2.5", field)}>
       {ACCENTS.map((c) => (
         <button key={c} type="button" role="radio" aria-checked={now === c} title={c === BRAND_ACCENT ? "Brand" : c} onClick={() => onChange(c === (set ?? BRAND_ACCENT) ? undefined : c)} className={cn(dot, focus, now === c && ring)} style={{ background: c === BRAND_ACCENT ? BRAND_SWATCH : c }} />
       ))}
-      <label title="Any colour" className={cn(dot, "relative cursor-pointer focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent", custom && ring)} style={{ background: custom ? now : RAINBOW }}>
+      <label title="Any colour" className={cn(dot, "relative cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent", custom && ring)} style={{ background: custom ? now : RAINBOW }}>
         <input type="color" aria-label="Any accent colour" value={custom ? now : "#0a84ff"} onChange={(e) => onChange(e.target.value)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
       </label>
       {value !== undefined ? (
