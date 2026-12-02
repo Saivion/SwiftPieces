@@ -67,7 +67,7 @@ const menus: Menu[] = [
 ];
 
 /** Create is its own page (every tool on one screen); Pro stays a direct link. */
-const links: NavLink[] = [{ label: "Create", href: "/create" }, { label: "Pro", href: "/pro" }];
+const links: NavLink[] = [{ label: "Create", href: "/create", badge: "New" }, { label: "Pro", href: "/pro" }];
 
 /** A menu item's badge: Pro items wear the Pro tag (the Playground's, beside a Pro app), the rest New or Beta. */
 function Badge({ label }: { label?: string }) {
