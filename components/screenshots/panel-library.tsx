@@ -55,12 +55,40 @@ function Painted({ draw, deps, className }: { draw: (c: HTMLCanvasElement) => vo
   return <canvas ref={ref} aria-hidden className={cn("block size-full", className)} />;
 }
 
-/** Filter chips over a library: "All" and each heading, in one row that scrolls sideways (never ragged rows). */
+/** Filter chips over a library: "All" and each heading, in one row that scrolls sideways (never ragged rows).
+ *  The row keeps 4px of room above and below so the picked chip's ring and the focus outline are never clipped by
+ *  the scroller, and each edge fades only while chips are actually hidden past it. */
 function Chips({ value, groups, onChange, label }: { value: string; groups: readonly string[]; onChange: (g: string) => void; label: string }) {
+  const row = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: false, end: false });
+  useEffect(() => {
+    const el = row.current;
+    if (!el) return;
+    const read = () => {
+      const start = el.scrollLeft > 1;
+      const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+      setEdges((e) => (e.start === start && e.end === end ? e : { start, end }));
+    };
+    read();
+    el.addEventListener("scroll", read, { passive: true });
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", read);
+      ro.disconnect();
+    };
+  }, [groups]);
+  const fade = `linear-gradient(90deg,${edges.start ? "transparent,#000 24px" : "#000,#000"},${edges.end ? "#000 calc(100% - 24px),transparent" : "#000"})`;
   return (
-    <div role="radiogroup" aria-label={label} className="-mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4 [mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%-16px),transparent)] [scrollbar-width:none]">
+    <div
+      ref={row}
+      role="radiogroup"
+      aria-label={label}
+      style={{ maskImage: fade, WebkitMaskImage: fade }}
+      className="-mx-4 -mt-1 mb-2 flex gap-1.5 overflow-x-auto scroll-px-4 px-4 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
       {["All", ...groups].map((g) => (
-        <button key={g} type="button" role="radio" aria-checked={value === g} onClick={() => onChange(g)} className={cn("h-7 flex-none rounded-[11px] px-2.5 text-[12px] transition-colors", focus, value === g ? "bg-surface-2 font-medium text-foreground ring-1 ring-[var(--line-strong)]" : "bg-surface text-muted hover:text-foreground")}>
+        <button key={g} type="button" role="radio" aria-checked={value === g} onClick={() => onChange(g)} className={cn("h-7 flex-none rounded-[11px] px-2.5 text-[12px] transition-colors", focus, value === g ? "bg-surface-2 font-medium text-foreground ring-1 ring-inset ring-[var(--line-strong)]" : "bg-surface text-muted hover:text-foreground")}>
           {g}
         </button>
       ))}
