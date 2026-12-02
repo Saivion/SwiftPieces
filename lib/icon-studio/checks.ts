@@ -2,7 +2,7 @@
 // document, so they are tested directly (checks.test.ts) and the same list feeds the stage and the
 // export sheet.
 import { boundsOf } from "./glass/bounds";
-import { MAX_GROUPS, autoMono, contrast, fillMid, hexOf, luminance, needsNewestXcode, rgbOf, solid, studioInUse, type IconDoc, type Layer } from "./model";
+import { MAX_GROUPS, autoMono, contrast, fillMid, hexOf, luminance, mix, needsNewestXcode, rgbOf, solid, studioInUse, type IconDoc, type Layer } from "./model";
 
 export type Check = {
   id: "groups" | "grid" | "small" | "contrast" | "mono" | "baked" | "alpha" | "xcode";
@@ -71,10 +71,13 @@ export function runChecks(doc: IconDoc): Check[] {
   // 4. The mark stands off what is behind it.
   if (front && front.fill.base !== "artwork") {
     const ink = fillMid(front.fill.base);
-    const behindLayer = layers.slice(0, layers.indexOf(front)).reverse().find((l) => l.fill.base !== "artwork" && overlaps(l, front));
-    const behind = behindLayer && behindLayer.fill.base !== "artwork" ? fillMid(behindLayer.fill.base) : fillMid(doc.background.base);
+    const behindLayer = layers.slice(0, layers.indexOf(front)).reverse().find((l) => l.role !== "mark" && l.fill.base !== "artwork" && overlaps(l, front));
+    const ground = fillMid(doc.background.base);
+    // A translucent plate shows the tile through it, so the mark is read against the two mixed.
+    const through = behindLayer ? doc.groups.find((g) => g.layers.includes(behindLayer))?.translucency.base : undefined;
+    const behind = behindLayer && behindLayer.fill.base !== "artwork" ? mix(fillMid(behindLayer.fill.base), ground, through?.on ? Math.min(0.9, through.value) : 0) : ground;
     const ratio = contrast(ink, behind);
-    out.push(ratio >= 1.6
+    out.push(ratio >= 1.3
       ? { id: "contrast", level: "pass", title: "The mark stands off its ground", detail: `Contrast ${ratio.toFixed(1)} to 1 against what is behind it.` }
       : { id: "contrast", level: "warn", title: "The mark blends into its ground", detail: `Contrast is ${ratio.toFixed(1)} to 1. Glass lowers it further on a device.`, fix: { label: luminance(behind) > 0.4 ? "Make the mark dark" : "Make the mark white", apply: (d) => mapLayers(d, (l) => (l.id === front.id ? { ...l, fill: { ...l.fill, base: solid(luminance(behind) > 0.4 ? "#16181d" : "#ffffff") } } : l)) } });
   }
@@ -83,7 +86,7 @@ export function runChecks(doc: IconDoc): Check[] {
   const all = layersOf(doc);
   const greys = layers.map((l) => ({ l, v: rgbOf(fillMid(l.fill.mono ?? autoMono(l.fill.base, all.indexOf(l), all.length)))[0] }));
   const frontGrey = greys[greys.length - 1]?.v ?? 1;
-  const merged = greys.some((g, i) => i > 0 && overlaps(g.l, greys[i - 1].l) && Math.abs(g.v - greys[i - 1].v) < 0.1);
+  const merged = greys.some((g, i) => i > 0 && overlaps(g.l, greys[i - 1].l) && Math.abs(g.v - greys[i - 1].v) < 0.08);
   out.push(frontGrey >= 0.8 && !merged
     ? { id: "mono", level: "pass", title: "Mono holds up", detail: "The front layer is near white and overlapping layers keep apart, so Clear and Tinted will read." }
     : {

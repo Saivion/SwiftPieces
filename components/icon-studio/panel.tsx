@@ -5,8 +5,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FONTS } from "@/lib/screenshots/model";
 import { ARRANGEMENTS, BOX, FAMILY_PALETTES, GLYPH_GROUPS, LOOKS, SCENES, SHAPES, applyLook, arrange, loadGlyphs, markOf, pathOf, type Glyph } from "@/lib/icon-studio/library";
 import {
-  MAX_GROUPS, STUDIO_ROUTE, applyVariant, autoDark, autoMono, fillMid, linear, pick, solid,
-  type Appearance, type Fill, type IconDoc, type Layer, type MarkSource, type Rendition, type ShapeId, type Specular, type StudioKey,
+  MAX_GROUPS, applyVariant, autoDark, autoMono, fillMid, linear, pick, solid,
+  type Appearance, type Fill, type IconDoc, type Layer, type MarkSource, type Rendition, type ShapeId, type Specular,
 } from "@/lib/icon-studio/model";
 import { swiftPicker } from "@/lib/icon-studio/export/family";
 import { DuoIcon, type DuoName } from "@/components/icons/duo";
@@ -147,7 +147,7 @@ function MarkTab({ studio }: { studio: IconStudioState }) {
           </span>
         </button>
         <input ref={input} type="file" accept="image/svg+xml,image/png,image/jpeg,image/webp" hidden onChange={(e) => { void pickFile(e.target.files?.[0]); e.target.value = ""; }} />
-        <Note>You place and dress the mark here; you never redraw it. Filled shapes take glass best; thin lines get lost.</Note>
+        <Note>Filled shapes take glass best. Thin lines get lost.</Note>
       </Group>
 
       <Group label="Monogram">
@@ -192,10 +192,12 @@ function LayerRow({ studio, layer, first, last }: { studio: IconStudioState; lay
         </span>
         <span className={cn("truncate text-[13px]", on ? "font-medium text-foreground" : "text-muted", hidden && "line-through opacity-60")}>{layer.name}</span>
       </button>
+      {on ? <>
       <IconButton label="Bring forward" disabled={first} onClick={() => studio.moveLayer(layer.id, 1)} className="size-7 rounded-[11px]"><svg aria-hidden viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4.5 9.5 8 6l3.5 3.5" /></svg></IconButton>
       <IconButton label="Send back" disabled={last} onClick={() => studio.moveLayer(layer.id, -1)} className="size-7 rounded-[11px]"><svg aria-hidden viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="m4.5 6.5 3.5 3.5 3.5-3.5" /></svg></IconButton>
-      <IconButton label={hidden ? "Show" : "Hide"} onClick={() => studio.setLayerHidden(layer.id, "base", !hidden)} className="size-7 rounded-[11px]"><svg aria-hidden viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M1.8 8S4.2 3.8 8 3.8 14.2 8 14.2 8 11.800 12.2 8 12.2 1.8 8 1.8 8Z" /><circle cx="8" cy="8" r="1.8" />{hidden ? <path d="m3 13 10-10" /> : null}</svg></IconButton>
       <IconButton label="Remove" onClick={() => studio.removeLayer(layer.id)} className="size-7 rounded-[11px]">{Icon.trash}</IconButton>
+      </> : null}
+      <IconButton label={hidden ? "Show" : "Hide"} onClick={() => studio.setLayerHidden(layer.id, "base", !hidden)} className="size-7 rounded-[11px]"><svg aria-hidden viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M1.8 8S4.2 3.8 8 3.8 14.2 8 14.2 8 11.800 12.2 8 12.2 1.8 8 1.8 8Z" /><circle cx="8" cy="8" r="1.8" />{hidden ? <path d="m3 13 10-10" /> : null}</svg></IconButton>
     </li>
   );
 }
@@ -244,7 +246,7 @@ function ArrangeTab({ studio }: { studio: IconStudioState }) {
             <Range label="Size" min={15} max={300} value={Math.round(layer.position.scale * 100)} reset={100} format={pct} onChange={(v) => place({ scale: v / 100 })} />
             <Range label="Turn" min={-180} max={180} value={layer.position.rotate ?? 0} reset={0} format={(v) => `${v}°`} onChange={(v) => place({ rotate: v || undefined })} />
           </div>
-          <Note>Or drag it on the canvas; arrow keys nudge. You place, size and order layers; paths are never edited.</Note>
+          <Note>Or drag it on the canvas. Arrow keys nudge.</Note>
         </Group>
       ) : null}
 
@@ -259,45 +261,53 @@ function ArrangeTab({ studio }: { studio: IconStudioState }) {
 
 /* ---------- Glass ---------- */
 
-const ROUTE_NAME: Record<StudioKey, string> = { dispersion: "Dispersion", glow: "Glow", highlight: "Highlight", grain: "Grain" };
 
 function GlassTab({ studio }: { studio: IconStudioState }) {
   const { doc, group, layer } = studio;
   if (!group || !layer) return <Note>Add a mark first, then shape its glass here.</Note>;
   const set = (patch: Parameters<typeof studio.setGroup>[1], key: string) => studio.setGroup(group.id, patch, `glass:${group.id}:${key}`);
   const r = group.refraction.base, t = group.translucency.base, sh = group.shadow.base, s = doc.studio;
-  const row = (label: string, route: "native" | "bake" | "flat", control: ReactNode) => (
-    <div className="flex items-center gap-1.5">
-      <div className="min-w-0 flex-1">{control}</div>
-      <span className="w-[86px] flex-none text-right" title={label}><EffectChip route={route} /></span>
-    </div>
-  );
   const fill = layer.fill.base;
   return (
     <>
       <Group label="Group" aside={<span className="text-[12px] text-subtle">{group.layers.length} {group.layers.length === 1 ? "layer" : "layers"}</span>}>
-        <SelectRow label="Editing" value={group.id} options={[...doc.groups].reverse().map((g) => [g.id, g.name] as const)} onChange={(id) => studio.selectLayer(doc.groups.find((g) => g.id === id)?.layers.at(-1)?.id ?? null)} />
-        {group.layers.length > 1 ? <div className="mt-1.5"><Seg label="Lighting" fill value={group.lighting} onChange={(v) => set({ lighting: v }, "lighting")} options={[{ id: "individual", label: "Each layer lit" }, { id: "combined", label: "Lit as one" }]} /></div> : null}
+        <div className="flex flex-col gap-1.5">
+          <SelectRow label="Editing" value={group.id} options={[...doc.groups].reverse().map((g) => [g.id, g.name] as const)} onChange={(id) => studio.selectLayer(doc.groups.find((g) => g.id === id)?.layers.at(-1)?.id ?? null)} />
+          {group.layers.length > 1 ? <Seg label="Lighting" fill value={group.lighting} onChange={(v) => set({ lighting: v }, "lighting")} options={[{ id: "individual", label: "Each layer lit" }, { id: "combined", label: "Lit as one" }]} /> : null}
+          <Range label="Opacity" min={0} max={100} value={Math.round(group.opacity.base * 100)} format={pct} onChange={(v) => set({ opacity: { ...group.opacity, base: v / 100 } }, "op")} />
+        </div>
       </Group>
 
-      <Group anchor="glass" label="Liquid Glass" aside={<EffectChip route="native" />}>
+      <Group anchor="glass" label="Material">
         <div className="flex flex-col gap-1.5">
-          <Seg<Specular> label="Highlight" fill value={group.specular.base} onChange={(v) => set({ specular: { ...group.specular, base: v } }, "specular")} options={[{ id: "off", label: "Off" }, { id: "automatic", label: "Auto" }, { id: "inside", label: "Inside", title: "The light sits inside the edge. Drawn from iOS 27." }, { id: "outside", label: "Outside", title: "The light sits just outside the edge. Drawn from iOS 27." }]} />
-          <Toggle label="Translucency" on={t.on} onChange={(v) => set({ translucency: { ...group.translucency, base: { ...t, on: v } } }, "tr-on")} />
+          <Toggle label="See-through" on={t.on} onChange={(v) => set({ translucency: { ...group.translucency, base: { ...t, on: v } } }, "tr-on")} />
           {t.on ? <Range label="Amount" min={0} max={100} value={Math.round(t.value * 100)} format={pct} onChange={(v) => set({ translucency: { ...group.translucency, base: { on: true, value: v / 100 } } }, "tr")} /> : null}
-          <Range label="Blur" min={0} max={100} value={Math.round(group.blur.base * 100)} format={pct} onChange={(v) => set({ blur: { ...group.blur, base: v / 100 } }, "blur")} />
-          <Toggle label="Refraction" on={r.on} onChange={(v) => set({ refraction: { ...group.refraction, base: { ...r, on: v } } }, "rf-on")} aside={<span className="text-[11px] text-subtle">iOS 27</span>} />
+          <Range label="Frost" min={0} max={100} value={Math.round(group.blur.base * 100)} format={pct} onChange={(v) => set({ blur: { ...group.blur, base: v / 100 } }, "blur")} />
+        </div>
+      </Group>
+
+      <Group label="Highlight">
+        <Seg<Specular> label="Highlight" fill value={group.specular.base} onChange={(v) => set({ specular: { ...group.specular, base: v } }, "specular")} options={[{ id: "off", label: "Off" }, { id: "automatic", label: "Auto" }, { id: "inside", label: "Inside", title: "The light sits inside the edge. Drawn from iOS 27." }, { id: "outside", label: "Outside", title: "The light sits just outside the edge. Drawn from iOS 27." }]} />
+      </Group>
+
+      <Group label="Shadow">
+        <div className="flex flex-col gap-1.5">
+          <Seg label="Shadow" fill value={sh.kind} onChange={(v) => set({ shadow: { ...group.shadow, base: { kind: v, opacity: sh.opacity || 0.5 } } }, "sh-k")} options={[{ id: "none", label: "None" }, { id: "neutral", label: "Neutral" }, { id: "chromatic", label: "Colour", title: "The shadow takes the layer's colour." }]} />
+          {sh.kind !== "none" ? <Range label="Amount" min={0} max={100} value={Math.round(sh.opacity * 100)} format={pct} onChange={(v) => set({ shadow: { ...group.shadow, base: { ...sh, opacity: v / 100 } } }, "sh")} /> : null}
+        </div>
+      </Group>
+
+      <Group label="Refraction" aside={<span className="text-[12px] text-subtle">iOS 27</span>}>
+        <div className="flex flex-col gap-1.5">
+          <Toggle label="Bend what is behind" on={r.on} onChange={(v) => set({ refraction: { ...group.refraction, base: { ...r, on: v } } }, "rf-on")} />
           {r.on ? (
             <>
               <Range label="Strength" min={-100} max={100} value={Math.round(r.strength * 100)} reset={50} onChange={(v) => set({ refraction: { ...group.refraction, base: { ...r, strength: v / 100 } } }, "rf-s")} />
               <Range label="Height" min={0} max={100} value={Math.round(r.height * 100)} reset={50} onChange={(v) => set({ refraction: { ...group.refraction, base: { ...r, height: v / 100 } } }, "rf-h")} />
             </>
           ) : null}
-          <Seg label="Shadow" fill value={sh.kind} onChange={(v) => set({ shadow: { ...group.shadow, base: { kind: v, opacity: sh.opacity || 0.5 } } }, "sh-k")} options={[{ id: "none", label: "None" }, { id: "neutral", label: "Neutral" }, { id: "chromatic", label: "Chromatic", title: "The shadow takes the layer's colour." }]} />
-          {sh.kind !== "none" ? <Range label="Shadow" min={0} max={100} value={Math.round(sh.opacity * 100)} format={pct} onChange={(v) => set({ shadow: { ...group.shadow, base: { ...sh, opacity: v / 100 } } }, "sh")} /> : null}
-          <Range label="Opacity" min={0} max={100} value={Math.round(group.opacity.base * 100)} format={pct} onChange={(v) => set({ opacity: { ...group.opacity, base: v / 100 } }, "op")} />
         </div>
-        {doc.preview.os === 26 && (r.on || group.specular.base === "inside" || group.specular.base === "outside") ? <Note>Refraction and highlight placement are drawn from iOS 27. Switch the preview to iOS 27 under the canvas to see them.</Note> : null}
+        {doc.preview.os === 26 && (r.on || group.specular.base === "inside" || group.specular.base === "outside") ? <Note>Drawn from iOS 27. Switch the preview to 27 under the canvas to see it.</Note> : null}
       </Group>
 
       <Group anchor="layer" label={`Layer: ${layer.name}`}>
@@ -316,15 +326,15 @@ function GlassTab({ studio }: { studio: IconStudioState }) {
         </div>
       </Group>
 
-      <Group anchor="studio" label="Studio effects" aside={<span className="text-[12px] text-subtle">Past Apple's format</span>}>
+      <Group anchor="studio" label="Studio effects" aside={<EffectChip route="bake" />}>
         <div className="flex flex-col gap-1.5">
-          {row(ROUTE_NAME.dispersion, STUDIO_ROUTE.dispersion, <Range label="Dispersion" min={0} max={100} value={Math.round(s.dispersion.base * 100)} reset={0} format={pct} onChange={(v) => studio.setStudio({ dispersion: { ...s.dispersion, base: v / 100 } }, "fx:disp")} />)}
-          {row(ROUTE_NAME.glow, STUDIO_ROUTE.glow, <Range label="Glow" min={0} max={100} value={Math.round(s.glow.base.amount * 100)} reset={0} format={pct} onChange={(v) => studio.setStudio({ glow: { ...s.glow, base: { ...s.glow.base, amount: v / 100 } } }, "fx:glow")} />)}
-          {row("Highlight width", STUDIO_ROUTE.highlight, <Range label="Width" min={30} max={300} value={Math.round(s.highlight.base.width * 100)} reset={100} format={pct} onChange={(v) => studio.setStudio({ highlight: { ...s.highlight, base: { ...s.highlight.base, width: v / 100 } } }, "fx:hw")} />)}
-          {row("Highlight strength", STUDIO_ROUTE.highlight, <Range label="Strength" min={0} max={200} value={Math.round(s.highlight.base.strength * 100)} reset={100} format={pct} onChange={(v) => studio.setStudio({ highlight: { ...s.highlight, base: { ...s.highlight.base, strength: v / 100 } } }, "fx:hs")} />)}
-          {row(ROUTE_NAME.grain, STUDIO_ROUTE.grain, <Range label="Grain" min={0} max={100} value={Math.round(s.grain.base * 100)} reset={0} format={pct} onChange={(v) => studio.setStudio({ grain: { ...s.grain, base: v / 100 } }, "fx:grain")} />)}
+          <Range label="Dispersion" min={0} max={100} value={Math.round(s.dispersion.base * 100)} reset={0} format={pct} onChange={(v) => studio.setStudio({ dispersion: { ...s.dispersion, base: v / 100 } }, "fx:disp")} />
+          <Range label="Glow" min={0} max={100} value={Math.round(s.glow.base.amount * 100)} reset={0} format={pct} onChange={(v) => studio.setStudio({ glow: { ...s.glow, base: { ...s.glow.base, amount: v / 100 } } }, "fx:glow")} />
+          <Range label="Rim" min={30} max={300} value={Math.round(s.highlight.base.width * 100)} reset={100} format={pct} onChange={(v) => studio.setStudio({ highlight: { ...s.highlight, base: { ...s.highlight.base, width: v / 100 } } }, "fx:hw")} />
+          <Range label="Rim light" min={0} max={200} value={Math.round(s.highlight.base.strength * 100)} reset={100} format={pct} onChange={(v) => studio.setStudio({ highlight: { ...s.highlight, base: { ...s.highlight.base, strength: v / 100 } } }, "fx:hs")} />
+          <Range label="Grain" min={0} max={100} value={Math.round(s.grain.base * 100)} reset={0} format={pct} onChange={(v) => studio.setStudio({ grain: { ...s.grain, base: v / 100 } }, "fx:grain")} />
         </div>
-        <Note>Apple's format has no word for these, so each leaves its own way: baked into an image layer inside the .icon, or drawn into the flat PNGs. Switch to “.icon view” under the canvas to see the icon without them.</Note>
+        <Note>Past Apple's format: kept in the .icon as baked image layers. Grain is drawn in the flat PNGs only.</Note>
       </Group>
     </>
   );
@@ -351,7 +361,7 @@ function LooksTab({ studio }: { studio: IconStudioState }) {
       </Group>
       <Group anchor="background" label="Background">
         <FillEditor label="Background" fill={doc.background.base} onChange={(f) => studio.setBackground("base", f)} />
-        <Note>Apple's format takes a solid or a gradient here. Anything richer belongs in a layer.</Note>
+        
       </Group>
     </>
   );
@@ -445,7 +455,7 @@ function FamilyTab({ studio }: { studio: IconStudioState }) {
           {entry(null, "Main", doc)}
           {doc.variants.map((v) => entry(v.id, v.name, applyVariant(doc, v)))}
         </div>
-        <Note>Each alternate is the same layers with its colours, or its mark, changed. It exports as its own .icon, with the SwiftUI to switch between them.</Note>
+        <Note>The same layers in other colours, or with another mark.</Note>
       </Group>
 
       <Group label="Add one">
@@ -477,9 +487,12 @@ function FamilyTab({ studio }: { studio: IconStudioState }) {
       ) : null}
 
       {doc.variants.length ? (
-        <Group label="Switching in SwiftUI" aside={<button type="button" onClick={() => { void navigator.clipboard?.writeText(snippet).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1600); }); }} className="inline-flex items-center gap-1 text-[12px] text-subtle hover:text-foreground">{copied ? Icon.check : Icon.copy}{copied ? "Copied" : "Copy"}</button>}>
-          <pre className="max-h-[220px] overflow-auto rounded-[15px] bg-surface p-3 font-mono text-[11px] leading-[16px] text-muted [scrollbar-width:thin]">{snippet}</pre>
-          <Note>The export adds this file, and the build setting that ships the alternates.</Note>
+        <Group label="Switching in SwiftUI">
+          <button type="button" onClick={() => { void navigator.clipboard?.writeText(snippet).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1600); }); }} className={cn("flex h-9 w-full items-center justify-between gap-3 rounded-[15px] px-3.5 text-[13px]", field, focus)}>
+            <span className="text-muted">AppIconPicker.swift</span>
+            <span className="inline-flex items-center gap-1.5 font-medium text-foreground">{copied ? Icon.check : Icon.copy}{copied ? "Copied" : "Copy"}</span>
+          </button>
+          <Note>A ready-made picker. The export includes it.</Note>
         </Group>
       ) : null}
     </>

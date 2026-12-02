@@ -59,7 +59,7 @@ export const ARRANGEMENTS: Array<{ id: ArrangementId; name: string; hint: string
     id: "stack", name: "Stack of three", hint: "Three plates fanned out, the mark on the front one.",
     build: (m) => [
       newGroup("Plates", [part("Back plate", "plate", -0.04, -0.2, 1.12), part("Middle plate", "plate", 0, -0.065, 1.3), part("Front plate", "plate", 0, 0.085, 1.5)], { translucency: vary({ on: true, value: 0.55 }) }),
-      newGroup("Mark", [markAt(m, 0, 0.085, 0.62)]),
+      newGroup("Mark", [markAt(m, 0, 0.085, 0.7)]),
     ],
   },
   {
@@ -186,7 +186,7 @@ export const LOOKS: Look[] = [
     background: vary(linear("#1b1c20", "#000000")),
     inks: [solid("#ffffff"), solid("#9a9ca4"), solid("#56585f"), solid("#33353a")],
     glass: [glass("inside", 0.3, 0.12, "neutral", 0.7), glass("inside", 0.4, 0.3, "neutral", 0.6)],
-    studio: studio({ strength: 1.5, width: 0.8 }),
+    studio: studio({ strength: 1.25, width: 0.8 }),
   },
   {
     id: "chromatic", name: "Chromatic", hint: "Split light and a soft glow, past Apple's own controls.",
@@ -198,7 +198,7 @@ export const LOOKS: Look[] = [
   {
     id: "solid", name: "Solid classic", hint: "A flat mark on a bold tile, glass kept quiet.",
     background: vary(linear("#3ad36b", "#0a9a41")),
-    inks: [solid("#ffffff"), solid("#d9f8e3"), solid("#a8eebe"), solid("#7fe29f")],
+    inks: [solid("#ffffff"), solid("#a9ebc0"), solid("#84dfa3"), solid("#62d189")],
     glass: [glass("automatic", 0, 0, "neutral", 0.3)],
     studio: studio(),
   },
@@ -213,17 +213,22 @@ export const LOOKS: Look[] = [
 ];
 export const lookById = (id: string | undefined) => LOOKS.find((l) => l.id === id) ?? LOOKS[0];
 
-/** Dresses the document in a look: background, every layer's fill by depth, glass and studio effects. Positions and marks stay. */
+/** Dresses the document in a look: background, every layer's fill (the mark first, then by depth), glass and studio effects. Positions and marks stay. */
 export function applyLook(doc: IconDoc, look: Look): IconDoc {
   const total = doc.groups.reduce((n, g) => n + g.layers.length, 0);
   let seen = 0;
+  // The mark takes the look's first ink wherever it sits (under a lens, behind a badge); the rest follow front to back.
+  const frontFirst = doc.groups.flatMap((g) => g.layers).reverse();
+  const lead = frontFirst.find((l) => l.role === "mark") ?? frontFirst[0];
+  const rest = frontFirst.filter((l) => l !== lead);
   const last = <T,>(list: T[], i: number) => list[Math.min(i, list.length - 1)];
   const groups = doc.groups.map((g, gi) => {
     const depth = doc.groups.length - 1 - gi; // 0 is the front group
     const patch = last(look.glass, depth);
     const layers = g.layers.map((l) => {
-      const front = total - 1 - seen++; // 0 is the front layer
-      const ink = look.inks.length > 4 ? look.inks[(total - 1 - front) % look.inks.length] : last(look.inks, front);
+      const order = total - 1 - seen++; // 0 is the front layer
+      const front = l === lead ? 0 : rest.indexOf(l) + 1;
+      const ink = look.inks.length > 4 ? look.inks[(total - 1 - order) % look.inks.length] : last(look.inks, front);
       const dark = look.darkInks ? last(look.darkInks, front) : undefined;
       return l.fill.base === "artwork" ? l : { ...l, fill: { base: ink, ...(dark ? { dark } : {}) } };
     });

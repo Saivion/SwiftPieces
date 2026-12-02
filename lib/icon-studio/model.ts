@@ -219,12 +219,11 @@ export function applyVariant(doc: IconDoc, variant: Variant | null | undefined):
   };
 }
 
-/** The grey a layer is in Mono when it has no Mono fill of its own: brighter fills stay brighter. */
+/** The grey a layer is in Mono when it has no Mono fill of its own: the front layer white, each one behind it a clear step darker. */
 export function autoMono(fill: Fill | "artwork", depth: number, count: number): Fill {
-  // Front layers read brightest; a layer's own lightness nudges it. Never below a visible grey.
-  const lum = fill === "artwork" ? 0.6 : luminance(fillMid(fill));
-  const rank = count <= 1 ? 1 : depth / (count - 1);
-  const v = Math.max(0.42, Math.min(1, 0.5 + 0.38 * rank + 0.2 * (lum - 0.4)));
+  // Evenly spaced, so overlapping layers never share a grey; never below a visible one.
+  const back = count - 1 - depth;
+  const v = count <= 1 ? 1 : Math.max(0.42, 1 - back * Math.min(0.22, 0.58 / (count - 1)));
   return solid(hexOf(v, v, v));
 }
 

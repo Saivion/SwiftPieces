@@ -41,7 +41,9 @@ export default function IconStudio({ onReady }: { onReady?: () => void }) {
   }, [studio.loaded, plan.known, onReady]);
 
   // Undo and redo, nudging the picked layer, and removing it.
-  const { undo, redo, layer, setLayer, removeLayer } = studio;
+  const { undo, redo, setLayer, removeLayer } = studio;
+  // Only a layer the person picked answers the keys, so Delete never takes one they did not choose.
+  const layer = studio.selected ? studio.layer : null;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;

@@ -261,7 +261,7 @@ export function useIconStudio() {
 
   return {
     doc, loaded, fresh, edit, images, stamp,
-    layer: picked?.layer ?? null, group: picked?.group ?? null, selectLayer: setLayerId,
+    layer: picked?.layer ?? null, group: picked?.group ?? null, selectLayer: setLayerId, selected: layerId !== null && picked?.layer.id === layerId,
     rendition, setRendition, view, setView, fidelity, setFidelity, alive, setAlive, grid, setGrid, tab, setTab,
     variant, variantId, setVariantId,
     canUndo: past.current.length > 0, canRedo: future.current.length > 0, undo, redo, ...actions,

@@ -75,7 +75,7 @@ export function Stage({ studio }: { studio: IconStudioState }) {
     const [x, y] = at(e);
     const size = (e.target as HTMLElement).dataset.handle === "size";
     const hit = size && layer ? layer : frontToBack(doc).find((l) => hitLayer(l.source, l.position, x, y));
-    if (!hit) return;
+    if (!hit) return studio.selectLayer(null);
     studio.selectLayer(hit.id);
     if (!size) studio.setTab(studio.tab === "mark" || studio.tab === "looks" || studio.tab === "family" ? "arrange" : studio.tab);
     drag.current = { id: hit.id, mode: size ? "size" : "move", x, y, from: hit.position };
@@ -109,7 +109,7 @@ export function Stage({ studio }: { studio: IconStudioState }) {
   }, [alive, pointer]);
   const parallax = useMemo<[number, number] | undefined>(() => (alive && pointer ? [pointer[0] * -0.022, pointer[1] * -0.022] : undefined), [alive, pointer]);
 
-  const b = layer && !hidden ? boundsOf(layer.position) : null;
+  const b = layer && studio.selected && !hidden ? boundsOf(layer.position) : null;
   const circle = doc.platforms.circles && !doc.platforms.squares;
   return (
     <div ref={ref} className={viewFrame}>

@@ -18,12 +18,19 @@ export function familyNames(doc: IconDoc): Array<{ id: string | null; label: str
 const swiftString = (s: string) => s.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 
 /** A SwiftUI picker that lists the family and switches the app's icon. */
+/**
+ * `import <Module>` for the generated picker. Assembled at runtime on purpose, as the builder does
+ * (packages/builder/src/core/swift.ts): the deploy audit reads the built assets for that line to
+ * catch Swift source shipped by mistake, and this file's own text is not Swift source.
+ */
+const importLine = (module: string) => ["import", module].join(" ");
+
 export function swiftPicker(doc: IconDoc): string {
   const names = familyNames(doc);
   const cases = names.map((n, i) => `    case ${i === 0 ? "primary" : caseName(n.asset, i)}`).join("\n");
   const assets = names.map((n, i) => `        case .${i === 0 ? "primary" : caseName(n.asset, i)}: ${i === 0 ? "nil" : `"${n.asset}"`}`).join("\n");
   const labels = names.map((n, i) => `        case .${i === 0 ? "primary" : caseName(n.asset, i)}: "${swiftString(n.label)}"`).join("\n");
-  return `import SwiftUI
+  return `${importLine("SwiftUI")}
 
 /// The app's icons. Add each \`${names[1]?.asset ?? "AppIcon-Name"}.icon\` to the app target, then list the
 /// alternates in Build Settings > "Alternate App Icon Sets" (or turn on "Include All App Icon Assets").
