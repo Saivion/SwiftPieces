@@ -1,12 +1,12 @@
 "use client";
 // Home Screen: the icon where it will live, among neighbours, over a wallpaper (one of ours or your
 // own). The neighbours are plain stand-ins drawn here, never another app's icon.
-import { useMemo, useRef } from "react";
+import { useRef } from "react";
 import { WALLPAPERS, wallpaperById } from "@/lib/icon-studio/library";
-import { appearanceOf, applyVariant } from "@/lib/icon-studio/model";
+import { appearanceOf } from "@/lib/icon-studio/model";
 import { focus } from "@/components/create/controls";
 import { cn } from "@/lib/cn";
-import { useBox, viewFrame } from "./canvas";
+import { useBox, viewFrame } from "./stage";
 import { IconView } from "./icon-view";
 import type { IconStudioState } from "./use-studio";
 
@@ -42,10 +42,9 @@ function Neighbour({ n, px, mode, tint }: { n: (typeof NEIGHBOURS)[number]; px: 
 }
 
 export function HomePreview({ studio, wallpaper, onWallpaper }: { studio: IconStudioState; /** Your own wallpaper, kept for this visit only. */ wallpaper: string | null; onWallpaper: (url: string | null) => void }) {
-  const { doc, images, stamp, rendition, fidelity, variant } = studio;
+  const { doc, images, stamp, rendition } = studio;
   const [ref, box] = useBox<HTMLDivElement>();
   const input = useRef<HTMLInputElement>(null);
-  const shown = useMemo(() => applyVariant(doc, variant), [doc, variant]);
   const wall = wallpaperById(doc.preview.wallpaper);
   // A phone's worth of Home Screen: four across, as tall as the stage allows.
   const h = Math.max(220, Math.min(660, box.h - 64));
@@ -64,7 +63,7 @@ export function HomePreview({ studio, wallpaper, onWallpaper }: { studio: IconSt
         <div className="grid grid-cols-4" style={{ padding: `${gap * 1.1}px ${gap / 2}px 0`, rowGap: gap * 0.7 }}>
           {cells.map((n, i) => (
             <div key={i} className="flex flex-col items-center" style={{ fontSize: Math.max(8, icon * 0.19) }}>
-              {n ? <Neighbour n={n} px={icon} mode={rendition} tint={doc.preview.tint} /> : <IconView doc={shown} images={images} stamp={stamp} rendition={rendition} fidelity={fidelity} px={icon} mask="squircle" />}
+              {n ? <Neighbour n={n} px={icon} mode={rendition} tint={doc.preview.tint} /> : <IconView doc={doc} images={images} stamp={stamp} rendition={rendition} px={icon} mask="squircle" />}
               <span className={label} style={{ maxWidth: icon * 1.35 }}>{n ? n.name : doc.name || "Your app"}</span>
             </div>
           ))}
@@ -86,7 +85,6 @@ export function HomePreview({ studio, wallpaper, onWallpaper }: { studio: IconSt
           </label>
         ) : null}
       </div>
-      <p className="mt-2.5 text-[11.5px] text-subtle">Your wallpaper stays in this browser and is never saved. The neighbours are stand-ins.</p>
     </div>
   );
 }

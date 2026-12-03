@@ -2,8 +2,8 @@
 // Where an icon lives while you work: in this browser only. The document is a small JSON in
 // localStorage; uploaded art is blobs in IndexedDB, kept in memory too for browsers that refuse to
 // store them (Safari's Private Browsing). Nothing is uploaded until Save (cloud.ts).
-import { sampleDoc } from "./library";
 import type { IconDoc } from "./model";
+import { DEFAULT_RECIPE, buildIcon } from "./styles";
 
 const KEY = "sp:iconstudio:v1";
 const DB = "sp-iconstudio";
@@ -22,7 +22,7 @@ export function loadDoc(): IconDoc {
       if (isDoc(p)) return p;
     }
   } catch {}
-  return sampleDoc();
+  return buildIcon("My App", DEFAULT_RECIPE);
 }
 
 export function saveDoc(doc: IconDoc) {

@@ -66,15 +66,16 @@ void main(){
   vec4 shape = texture(uShape, suv);
   float a = shape.a;
   vec3 fill = a > .001 ? shape.rgb / a : vec3(0.);
-  float e = uSdfPx * 1.5;
+  float e = uSdfPx * 3.;
   vec2 g = vec2(sdf(suv + vec2(e,0.)) - sdf(suv - vec2(e,0.)), sdf(suv + vec2(0.,e)) - sdf(suv - vec2(0.,e)));
   vec2 n = length(g) > 1e-6 ? normalize(g) : vec2(0.);
 
   vec4 base = under(uv);
 
   // Shadow: the shape nudged down and softened.
-  float sd = sdf(suv - vec2(0., .014));
-  float sh = (1. - smoothstep(-.03, .034, sd)) * uShadow * .55;
+  float sd = sdf(suv - vec2(0., .013));
+  float sh = 1. - smoothstep(-.014, .03, sd);
+  sh = sh * sh * uShadow * .5;
   base = base * (1. - sh) + vec4(uShadowCol * sh, sh);
 
   // Glow (studio): the layer's colour falling off beyond its edge.
@@ -110,7 +111,9 @@ void main(){
     la *= dot(fill, vec3(.2126, .7152, .0722));
     ink = uInk;
   }
-  vec4 body = mix(vec4(ink, 1.), seen, uTransl * .9 * uGlass);
+  // Glass is lit from above: a touch brighter at the top of the tile than at the bottom.
+  ink *= mix(1., mix(1.05, .93, uv.y), uGlass);
+  vec4 body = mix(vec4(min(ink, 1.), 1.), seen, uTransl * .9 * uGlass);
   // The glass's own thickness: a faint lift toward the edge.
   body.rgb += slope * slope * .05 * uGlass;
   body.rgb += (hash(floor(uv * 900.)) - .5) * uGrain * .16;
@@ -143,11 +146,11 @@ void main(){
   float d = uMask < 1.5 ? squircle(p) : length(p) - 1.;
   float cov = clamp(.5 - d / (uPx * 2.), 0., 1.);
   // The tile's own rim, lit from above.
-  float band = smoothstep(.03, 0., -d);
+  float band = smoothstep(.016, 0., -d);
   float up = clamp(.5 - p.y * .9, 0., 1.), down = clamp(.5 + p.y * .9, 0., 1.);
   float rim = band * (up * up * .9 + down * down * .35) * uRim;
-  c.rgb += rim * .32;
-  c.a = c.a + rim * .32 * (1. - c.a);
+  c.rgb += rim * .2;
+  c.a = c.a + rim * .2 * (1. - c.a);
   o = clamp(c, 0., 1.) * cov;
 }`;
 
@@ -269,7 +272,8 @@ class GlassRenderer {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
       this.params();
-      colour = { tex, used: 0 };
+      // Marked as just used before the cache is trimmed, or a full cache would drop the texture it was handed.
+      colour = { tex, used: ++this.tick };
       this.colours.set(ck, colour);
       this.trim(this.colours, 96);
     }
@@ -284,7 +288,7 @@ class GlassRenderer {
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, fieldSize, fieldSize, 0, gl.RED, gl.FLOAT, data);
       this.params();
-      field = { tex, used: 0 };
+      field = { tex, used: ++this.tick };
       this.fields.set(fk, field);
       this.trim(this.fields, 64);
     }

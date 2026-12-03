@@ -1,60 +1,74 @@
 "use client";
-// The studio's state: the icon with undo and redo, what is selected and shown, and the uploaded art.
-// Every edit saves to this browser (lib/icon-studio/store.ts).
+// The studio's state: a recipe (the mark, one style, one colour and three small adjustments) with undo
+// and redo, and the step and appearance on screen. The icon itself is always built from the recipe
+// (lib/icon-studio/styles.ts), never edited by hand. Every change saves to this browser.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadFace } from "@/lib/screenshots/render";
 import { imagesChanged } from "@/lib/icon-studio/glass/renderer";
 import type { Drawable } from "@/lib/icon-studio/glass/raster";
-import { applyLook, arrange, blankDoc, buildScene, lookById, markOf, sampleDoc, SPARKLE, type Look, type Scene } from "@/lib/icon-studio/library";
-import {
-  MAX_GROUPS, assetsOf, newGroup, newId, newLayer, solid,
-  type Appearance, type ArrangementId, type Fidelity, type Fill, type Group, type IconDoc, type Layer, type MarkSource, type Rendition, type ShapeId, type Studio as StudioFx, type Variant, type Vary,
-} from "@/lib/icon-studio/model";
+import { markOf } from "@/lib/icon-studio/library";
+import { assetsOf, newId, type IconDoc, type MarkSource, type Rendition } from "@/lib/icon-studio/model";
 import { artKeys, deleteArt, getArt, loadDoc, putArt, saveDoc } from "@/lib/icon-studio/store";
+import { DEFAULT_RECIPE, buildIcon, cleanRecipe, type Recipe, type StyleId, type Tune } from "@/lib/icon-studio/styles";
 
-export type View = "canvas" | "compare" | "home" | "sizes";
-export type Tab = "mark" | "arrange" | "glass" | "looks" | "appearances" | "family";
+export type Step = "mark" | "style" | "export";
+export type View = "icon" | "home";
 
-const mapLayers = (doc: IconDoc, fn: (l: Layer, g: Group) => Layer): IconDoc => ({ ...doc, groups: doc.groups.map((g) => ({ ...g, layers: g.layers.map((l) => fn(l, g)) })) });
-const setVary = <T,>(v: Vary<T>, a: Appearance, value: T | undefined): Vary<T> => {
-  if (a === "base") return value === undefined ? v : { ...v, base: value };
-  const next = { ...v };
-  if (value === undefined) delete next[a];
-  else next[a] = value;
-  return next;
-};
+type Work = { name: string; recipe: Recipe; preview: IconDoc["preview"] };
+const START: Work = { name: "My App", recipe: DEFAULT_RECIPE, preview: { tint: "#3d8bff", wallpaper: "dusk", os: 26 } };
+
+/** The working state behind a stored icon. One made before recipes keeps its mark and takes the first style. */
+const workOf = (doc: IconDoc): Work => ({ name: doc.name, recipe: cleanRecipe(doc.recipe, doc.groups.length ? markOf(doc) : undefined), preview: { ...doc.preview, os: 26 } });
+
+/** Whether a picture has see-through corners: one that doesn't is a full square, so it keeps its own colours. */
+async function hasClearEdges(file: Blob): Promise<boolean> {
+  if (file.type === "image/jpeg") return false;
+  try {
+    const bmp = await createImageBitmap(file);
+    const c = document.createElement("canvas");
+    c.width = c.height = 32;
+    const ctx = c.getContext("2d", { willReadFrequently: true })!;
+    ctx.drawImage(bmp, 0, 0, 32, 32);
+    const d = ctx.getImageData(0, 0, 32, 32).data;
+    return [0, 31, 32 * 31, 32 * 32 - 1].some((i) => d[i * 4 + 3] < 24);
+  } catch {
+    // An SVG a browser won't rasterise this way is nearly always a shape on nothing.
+    return file.type === "image/svg+xml";
+  }
+}
 
 export function useIconStudio() {
-  const [doc, setDoc] = useState<IconDoc>(() => sampleDoc());
+  const [work, setWorkState] = useState<Work>(START);
+  // The state is also held in a ref, so undo's history is never touched from inside a state updater (React may run those twice).
+  const now = useRef<Work>(START);
+  const setWork = useCallback((w: Work) => {
+    now.current = w;
+    setWorkState(w);
+  }, []);
   const [loaded, setLoaded] = useState(false);
-  const [layerId, setLayerId] = useState<string | null>(null);
+  const [step, setStep] = useState<Step>("mark");
+  const [view, setView] = useState<View>("icon");
   const [rendition, setRendition] = useState<Rendition>("default");
-  const [view, setView] = useState<View>("canvas");
-  const [fidelity, setFidelity] = useState<Fidelity>("studio");
-  const [alive, setAlive] = useState(false);
-  const [grid, setGrid] = useState(false);
-  const [tab, setTab] = useState<Tab>("mark");
-  /** The alternate icon on screen; null is the main icon. */
-  const [variantId, setVariantId] = useState<string | null>(null);
   const [images, setImages] = useState<Map<string, Drawable>>(() => new Map());
   /** Counts anything that makes cached drawings stale (a face or a picture arriving). */
   const [stamp, setStamp] = useState(0);
-  const past = useRef<IconDoc[]>([]);
-  const future = useRef<IconDoc[]>([]);
-  const [, bump] = useState(0);
+  const past = useRef<Work[]>([]);
+  const future = useRef<Work[]>([]);
   const [fresh, setFresh] = useState(0);
   const lastKey = useRef<string | null>(null);
   const lastAt = useRef(0);
 
+  const doc = useMemo(() => buildIcon(work.name, work.recipe, work.preview), [work]);
+
   useEffect(() => {
-    setDoc(loadDoc());
+    setWork(workOf(loadDoc()));
     setLoaded(true);
-  }, []);
+  }, [setWork]);
   useEffect(() => {
     if (loaded) saveDoc(doc);
   }, [doc, loaded]);
 
-  // Load every upload the icon names, and every face its monograms are set in.
+  // Load the upload the icon names, and the face its letters are set in.
   useEffect(() => {
     if (!loaded) return;
     let live = true;
@@ -77,174 +91,88 @@ export function useIconStudio() {
     };
   }, [doc, loaded, images]);
 
-  const fonts = useMemo(() => {
-    const ids = new Set<string>();
-    const note = (s: MarkSource | undefined) => s?.kind === "monogram" && ids.add(`${s.font}|${s.weight}`);
-    for (const g of doc.groups) for (const l of g.layers) note(l.source);
-    for (const v of doc.variants) note(v.mark);
-    return [...ids].sort().join(",");
-  }, [doc.groups, doc.variants]);
+  const mark = work.recipe.mark;
+  const face = mark.kind === "monogram" ? `${mark.font}|${mark.weight}` : "";
   useEffect(() => {
-    if (!fonts || typeof document === "undefined" || !document.fonts) return;
+    if (!face || typeof document === "undefined" || !document.fonts) return;
     let live = true;
-    void Promise.all(fonts.split(",").map(async (f) => {
-      const [id, weight] = f.split("|");
-      await loadFace(id);
-      await document.fonts.load(`${weight} 40px "Manrope"`).catch(() => undefined);
-    })).then(() => document.fonts.ready).then(() => {
-      if (!live) return;
-      imagesChanged();
-      setStamp((n) => n + 1);
-    });
+    const [id, weight] = face.split("|");
+    void loadFace(id)
+      .then(() => document.fonts.load(`${weight} 40px "Manrope"`).catch(() => undefined))
+      .then(() => document.fonts.ready)
+      .then(() => {
+        if (!live) return;
+        imagesChanged();
+        setStamp((n) => n + 1);
+      });
     return () => {
       live = false;
     };
-  }, [fonts]);
+  }, [face]);
 
-  /** An edit. Edits sharing a `key` within a moment (one slider, one drag) fold into one undo step. */
-  const edit = useCallback((fn: (d: IconDoc) => IconDoc, key?: string) => {
-    setDoc((d) => {
-      const next = fn(d);
-      if (next === d) return d;
-      const now = Date.now();
-      if (!key || key !== lastKey.current || (now - lastAt.current > 1200 && !key.startsWith("drag:"))) {
-        past.current.push(d);
-        if (past.current.length > 80) past.current.shift();
-      }
-      lastKey.current = key ?? null;
-      lastAt.current = now;
-      future.current = [];
-      return next;
-    });
-    bump((n) => n + 1);
-  }, []);
+  /** A change. Changes sharing a `key` within a moment (one slider, typing a name) fold into one undo step. */
+  const edit = useCallback((fn: (w: Work) => Work, key?: string) => {
+    const w = now.current;
+    const next = fn(w);
+    if (next === w) return;
+    const at = Date.now();
+    if (!key || key !== lastKey.current || at - lastAt.current > 1200) {
+      past.current.push(w);
+      if (past.current.length > 80) past.current.shift();
+    }
+    lastKey.current = key ?? null;
+    lastAt.current = at;
+    future.current = [];
+    setWork(next);
+  }, [setWork]);
   const undo = useCallback(() => {
-    setDoc((d) => {
-      const prev = past.current.pop();
-      if (!prev) return d;
-      future.current.push(d);
-      return prev;
-    });
+    const prev = past.current.pop();
+    if (!prev) return;
+    future.current.push(now.current);
     lastKey.current = null;
-    bump((n) => n + 1);
-  }, []);
+    setWork(prev);
+  }, [setWork]);
   const redo = useCallback(() => {
-    setDoc((d) => {
-      const next = future.current.pop();
-      if (!next) return d;
-      past.current.push(d);
-      return next;
-    });
+    const next = future.current.pop();
+    if (!next) return;
+    past.current.push(now.current);
     lastKey.current = null;
-    bump((n) => n + 1);
-  }, []);
-
-  // Keep the selection on something that exists.
-  const all = useMemo(() => doc.groups.flatMap((g) => g.layers.map((l) => ({ layer: l, group: g }))), [doc.groups]);
-  const picked = all.find((x) => x.layer.id === layerId) ?? all[all.length - 1] ?? null;
-  useEffect(() => {
-    if (variantId && !doc.variants.some((v) => v.id === variantId)) setVariantId(null);
-  }, [doc.variants, variantId]);
+    setWork(next);
+  }, [setWork]);
 
   const actions = useMemo(() => {
-    const rename = (name: string) => edit((d) => ({ ...d, name }), "name");
-    const setBackground = (a: Appearance, fill: Fill | undefined, key?: string) => edit((d) => ({ ...d, background: setVary(d.background, a, fill) }), key ?? `bg:${a}`);
-    const setGroup = (id: string, patch: Partial<Group>, key?: string) => edit((d) => ({ ...d, look: undefined, groups: d.groups.map((g) => (g.id === id ? { ...g, ...patch } : g)) }), key);
-    const setLayer = (id: string, patch: Partial<Layer>, key?: string) => edit((d) => mapLayers(d, (l) => (l.id === id ? { ...l, ...patch } : l)), key);
-    const setLayerFill = (id: string, a: Appearance, fill: Fill | "artwork" | undefined, key?: string) => edit((d) => mapLayers(d, (l) => (l.id === id ? { ...l, fill: setVary(l.fill, a, fill) } : l)), key ?? `fill:${id}:${a}`);
-    const setLayerHidden = (id: string, a: Appearance, hidden: boolean) => edit((d) => mapLayers(d, (l) => (l.id === id ? { ...l, hidden: setVary(l.hidden ?? { base: false }, a, hidden) } : l)));
-    const setStudio = (patch: Partial<StudioFx>, key?: string) => edit((d) => ({ ...d, studio: { ...d.studio, ...patch } }), key);
-    const setPreview = (patch: Partial<IconDoc["preview"]>, key?: string) => edit((d) => ({ ...d, preview: { ...d.preview, ...patch } }), key);
-    const setPlatforms = (patch: Partial<IconDoc["platforms"]>) => edit((d) => ({ ...d, platforms: { ...d.platforms, ...patch } }));
-
-    /** A new mark: every mark layer takes it. An icon with no mark layer is arranged around it. */
-    const setMark = (source: MarkSource, key?: string) =>
-      edit((d) => {
-        const has = d.groups.some((g) => g.layers.some((l) => l.role === "mark"));
-        if (!has) return arrange(d, "centered", source);
-        return mapLayers(d, (l) => {
-          if (l.role !== "mark") return l;
-          // An upload keeps its own colours until a fill is chosen; anything else takes the layer's fill.
-          const fill = source.kind === "upload" ? { base: "artwork" as const } : l.fill.base === "artwork" ? { base: solid("#ffffff") } : l.fill;
-          return { ...l, source, fill };
-        });
-      }, key);
+    const recipe = (patch: Partial<Recipe>, key?: string) => edit((w) => ({ ...w, recipe: { ...w.recipe, ...patch } }), key);
+    const rename = (name: string) => edit((w) => ({ ...w, name }), "name");
+    const setMark = (source: MarkSource, key?: string) => recipe({ mark: source, keepColours: false }, key);
+    /** Your own art becomes the mark. Art with no clear background keeps its own colours. */
     const uploadMark = async (file: Blob) => {
       const mime = (["image/svg+xml", "image/png", "image/jpeg", "image/webp"] as const).find((m) => m === file.type);
       if (!mime) return false;
       const asset = newId();
+      const clear = await hasClearEdges(file);
       await putArt(asset, file);
-      setMark({ kind: "upload", asset, mime });
+      recipe({ mark: { kind: "upload", asset, mime }, keepColours: !clear });
       return true;
     };
-    const setArrangement = (id: ArrangementId) => edit((d) => arrange(d, id, markOf(d)));
-    const setLook = (look: Look) => edit((d) => applyLook(d, look));
-    const setScene = (scene: Scene) => edit((d) => applyLook({ ...d, arrangement: undefined, groups: buildScene(scene) }, lookById(d.look)));
-
-    const addPart = (shape: ShapeId) => {
-      const layer = newLayer(shape[0].toUpperCase() + shape.slice(1), { kind: "shape", id: shape }, solid("#ffffff"), { role: "part" });
-      edit((d) => {
-        // A fifth group has nowhere to go in Apple's format, so the part joins the front group.
-        if (d.groups.length >= MAX_GROUPS) return { ...d, groups: d.groups.map((g, i) => (i === d.groups.length - 1 ? { ...g, layers: [...g.layers, layer] } : g)) };
-        return { ...d, groups: [...d.groups, newGroup(layer.name, [layer])] };
-      });
-      setLayerId(layer.id);
-    };
-    const removeLayer = (id: string) => edit((d) => ({ ...d, groups: d.groups.map((g) => ({ ...g, layers: g.layers.filter((l) => l.id !== id) })).filter((g) => g.layers.length) }));
-    /** Moves a layer one step forward or back, through its group and into the next. */
-    const moveLayer = (id: string, dir: 1 | -1) =>
-      edit((d) => {
-        const gi = d.groups.findIndex((g) => g.layers.some((l) => l.id === id));
-        if (gi < 0) return d;
-        const g = d.groups[gi];
-        const li = g.layers.findIndex((l) => l.id === id);
-        const groups = d.groups.map((x) => ({ ...x, layers: [...x.layers] }));
-        if (li + dir >= 0 && li + dir < g.layers.length) {
-          const [l] = groups[gi].layers.splice(li, 1);
-          groups[gi].layers.splice(li + dir, 0, l);
-        } else if (gi + dir >= 0 && gi + dir < groups.length) {
-          const [l] = groups[gi].layers.splice(li, 1);
-          if (dir > 0) groups[gi + dir].layers.unshift(l);
-          else groups[gi + dir].layers.push(l);
-        } else return d;
-        return { ...d, groups: groups.filter((x) => x.layers.length) };
-      });
-    /** Joins a group into the one behind it: the fix when there are more groups than Apple's format holds. */
-    const mergeGroup = (id: string) =>
-      edit((d) => {
-        const gi = d.groups.findIndex((g) => g.id === id);
-        if (gi < 1) return d;
-        const groups = [...d.groups];
-        groups[gi - 1] = { ...groups[gi - 1], layers: [...groups[gi - 1].layers, ...groups[gi].layers] };
-        groups.splice(gi, 1);
-        return { ...d, groups };
-      });
-
-    const addVariant = (v: Omit<Variant, "id">) => {
-      const id = newId();
-      edit((d) => (d.variants.length >= 12 ? d : { ...d, variants: [...d.variants, { ...v, id }] }));
-      setVariantId(id);
-    };
-    const setVariant = (id: string, patch: Partial<Variant>, key?: string) => edit((d) => ({ ...d, variants: d.variants.map((v) => (v.id === id ? { ...v, ...patch } : v)) }), key);
-    const removeVariant = (id: string) => edit((d) => ({ ...d, variants: d.variants.filter((v) => v.id !== id) }));
-
-    /** Starts a new icon: blank (the spark alone), or the sample. The one on screen stays one Undo away. */
-    const reset = (kind: "blank" | "sample" = "sample") => {
-      const next = kind === "blank" ? arrange(blankDoc(), "centered", SPARKLE) : sampleDoc();
+    const setKeepColours = (keepColours: boolean) => recipe({ keepColours });
+    const setStyle = (style: StyleId) => recipe({ style });
+    const setColour = (colour: string, key?: string) => recipe({ colour }, key);
+    const setTune = (patch: Partial<Tune>, key?: string) => edit((w) => ({ ...w, recipe: { ...w.recipe, tune: { ...w.recipe.tune, ...patch } } }), key);
+    const setPreview = (patch: Partial<IconDoc["preview"]>, key?: string) => edit((w) => ({ ...w, preview: { ...w.preview, ...patch } }), key);
+    /** Starts over. The icon on screen stays one Undo away. */
+    const reset = () => {
       setFresh((n) => n + 1);
-      edit(() => next);
-      setLayerId(null);
-      setVariantId(null);
+      edit((w) => ({ ...START, preview: w.preview }));
+      setStep("mark");
+      setView("icon");
       setRendition("default");
-      setView("canvas");
     };
+    /** Opens an icon from the account. */
     const load = (d: IconDoc, opts?: { fresh?: boolean }) => {
       if (opts?.fresh) setFresh((n) => n + 1);
-      edit(() => d);
-      setLayerId(null);
-      setVariantId(null);
+      edit(() => workOf(d));
     };
-    return { rename, setBackground, setGroup, setLayer, setLayerFill, setLayerHidden, setStudio, setPreview, setPlatforms, setMark, uploadMark, setArrangement, setLook, setScene, addPart, removeLayer, moveLayer, mergeGroup, addVariant, setVariant, removeVariant, reset, load };
+    return { rename, setMark, uploadMark, setKeepColours, setStyle, setColour, setTune, setPreview, reset, load };
   }, [edit]);
 
   // Uploads nothing names any more (and no undo step can bring back) are dropped on load.
@@ -254,16 +182,11 @@ export function useIconStudio() {
       const used = new Set(assetsOf(loadDoc()));
       for (const k of keys) if (!used.has(k)) void deleteArt(k);
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded]);
 
-  const variant = doc.variants.find((v) => v.id === variantId) ?? null;
-
   return {
-    doc, loaded, fresh, edit, images, stamp,
-    layer: picked?.layer ?? null, group: picked?.group ?? null, selectLayer: setLayerId, selected: layerId !== null && picked?.layer.id === layerId,
-    rendition, setRendition, view, setView, fidelity, setFidelity, alive, setAlive, grid, setGrid, tab, setTab,
-    variant, variantId, setVariantId,
+    doc, recipe: work.recipe, loaded, fresh, images, stamp,
+    step, setStep, view, setView, rendition, setRendition,
     canUndo: past.current.length > 0, canRedo: future.current.length > 0, undo, redo, ...actions,
   };
 }
