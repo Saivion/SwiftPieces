@@ -1,12 +1,12 @@
 "use client";
 // Home Screen: the icon where it will live, among neighbours, over a wallpaper (one of ours or your
 // own). The neighbours are plain stand-ins drawn here, never another app's icon.
-import { useMemo, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { WALLPAPERS, wallpaperById } from "@/lib/icon-studio/library";
-import { appearanceOf, applyVariant } from "@/lib/icon-studio/model";
+import { appearanceOf } from "@/lib/icon-studio/model";
 import { focus } from "@/components/create/controls";
 import { cn } from "@/lib/cn";
-import { useBox, viewFrame } from "./canvas";
+import { useBox, viewFrame } from "./stage";
 import { IconView } from "./icon-view";
 import type { IconStudioState } from "./use-studio";
 
@@ -42,35 +42,63 @@ function Neighbour({ n, px, mode, tint }: { n: (typeof NEIGHBOURS)[number]; px: 
 }
 
 export function HomePreview({ studio, wallpaper, onWallpaper }: { studio: IconStudioState; /** Your own wallpaper, kept for this visit only. */ wallpaper: string | null; onWallpaper: (url: string | null) => void }) {
-  const { doc, images, stamp, rendition, fidelity, variant } = studio;
+  const { doc, images, stamp, rendition } = studio;
   const [ref, box] = useBox<HTMLDivElement>();
   const input = useRef<HTMLInputElement>(null);
-  const shown = useMemo(() => applyVariant(doc, variant), [doc, variant]);
   const wall = wallpaperById(doc.preview.wallpaper);
-  // A phone's worth of Home Screen: four across, as tall as the stage allows.
-  const h = Math.max(220, Math.min(660, box.h - 64));
-  const w = Math.min(box.w, h * 0.52);
-  const icon = Math.round(w * 0.152);
-  const gap = (w - icon * 4) / 5;
+  // The site's theme, for the phone's shadow: the Playground's device wears a lighter one on the light site.
+  const [dark, setDark] = useState(true);
+  useEffect(() => {
+    const root = document.documentElement;
+    const read = () => setDark(!root.classList.contains("light"));
+    read();
+    const mo = new MutationObserver(read);
+    mo.observe(root, { attributes: true, attributeFilter: ["class"] });
+    return () => mo.disconnect();
+  }, []);
+  // Only your icon keeps its colour: the neighbours are greyed back so the eye lands on yours.
+  // The Playground's phone (packages/builder builder.css, .spp-device): drawn at its own 414 × 868 and scaled to the stage.
+  const h = Math.max(200, Math.min(720, box.h - 60));
+  const k = h / 868;
+  const icon = 64;
   const light = wallpaper ? false : !wall.dark;
-  const label = cn("mt-1.5 max-w-full truncate text-center font-medium", light ? "text-[#1c1c1e]" : "text-[#fff] [text-shadow:0_1px_3px_rgb(0_0_0/0.35)]");
+  const ink = light ? "#1c1c1e" : "#fff";
+  const label = cn("mt-[6px] max-w-full truncate text-center text-[12px] font-medium", light ? "text-[#1c1c1e]" : "text-[#fff] [text-shadow:0_1px_3px_rgb(0_0_0/0.35)]");
   const slot = 5;
   const cells = [...NEIGHBOURS.slice(0, slot), null, ...NEIGHBOURS.slice(slot)];
   const mono = appearanceOf(rendition) === "mono";
   return (
     <div ref={ref} className={viewFrame}>
-      <div className="relative flex-none overflow-hidden rounded-[13%/6.6%] shadow-[0_30px_60px_-30px_rgb(0_0_0/0.45)] ring-1 ring-[var(--line-strong)]" style={{ width: w, height: h, background: wallpaper ? `center / cover no-repeat url(${wallpaper})` : wall.css }}>
-        <div className="flex justify-between px-[9%] pt-[5.5%] text-[11px] font-semibold" style={{ color: light ? "#1c1c1e" : "#fff", fontSize: Math.max(9, w * 0.042) }}><span>9:41</span><span aria-hidden className="h-[0.9em] w-[1.9em] rounded-[0.3em] border border-current opacity-80" /></div>
-        <div className="grid grid-cols-4" style={{ padding: `${gap * 1.1}px ${gap / 2}px 0`, rowGap: gap * 0.7 }}>
-          {cells.map((n, i) => (
-            <div key={i} className="flex flex-col items-center" style={{ fontSize: Math.max(8, icon * 0.19) }}>
-              {n ? <Neighbour n={n} px={icon} mode={rendition} tint={doc.preview.tint} /> : <IconView doc={shown} images={images} stamp={stamp} rendition={rendition} fidelity={fidelity} px={icon} mask="squircle" />}
-              <span className={label} style={{ maxWidth: icon * 1.35 }}>{n ? n.name : doc.name || "Your app"}</span>
+      <div className="relative flex-none" style={{ width: 414 * k, height: h }}>
+        <div
+          className={cn("absolute top-0 left-0 h-[868px] w-[414px] origin-top-left rounded-[67px] bg-[#0b0b0c] p-[12px]", dark ? "shadow-[inset_0_0_0_1.5px_#2b2b2e,inset_0_0_0_5px_#0b0b0c,inset_0_0_0_6px_#1d1d20,0_0_0_1px_rgb(0_0_0/.55),0_60px_120px_-48px_rgb(0_0_0/.8),0_24px_40px_-24px_rgb(0_0_0/.45)]" : "shadow-[inset_0_0_0_1.5px_#2b2b2e,inset_0_0_0_5px_#0b0b0c,inset_0_0_0_6px_#1d1d20,0_0_0_1px_rgb(0_0_0/.08),0_60px_110px_-50px_rgb(0_0_0/.45),0_20px_40px_-24px_rgb(0_0_0/.25)]")}
+          style={{ transform: `scale(${k})` }}
+        >
+          <div className="relative size-full overflow-hidden rounded-[55px]" style={{ background: wallpaper ? `center / cover no-repeat url(${wallpaper})` : wall.css }}>
+            <div aria-hidden className="absolute inset-x-0 top-0 z-10 flex h-[54px] items-center justify-between pt-[6px] pr-[34px] pl-[48px] text-[17px] font-semibold" style={{ color: ink }}>
+              <span className="tabular-nums">9:41</span>
+              <span className="flex items-center gap-[6px]">
+                <svg viewBox="0 0 18 12" className="h-[12px] w-[18px]" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1" /><rect x="5" y="5.5" width="3" height="6.5" rx="1" /><rect x="10" y="3" width="3" height="9" rx="1" /><rect x="15" y="0" width="3" height="12" rx="1" /></svg>
+                <svg viewBox="0 0 16 12" className="h-[12px] w-[16px]" fill="currentColor"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.3-1.4A10.5 10.5 0 0 0 8 .3 10.5 10.5 0 0 0 .7 3.2L2 4.6a8.6 8.6 0 0 1 6-2.4Zm0 3.7c1.3 0 2.5.5 3.4 1.3l1.3-1.4A6.8 6.8 0 0 0 8 4a6.8 6.8 0 0 0-4.7 1.8l1.3 1.4c.9-.8 2.1-1.3 3.4-1.3Zm0 3.6c.5 0 .9.2 1.2.5L8 11.7 6.8 10c.3-.3.7-.5 1.2-.5Z" /></svg>
+                <svg viewBox="0 0 27 12" className="h-[13px] w-[28px]" fill="none"><rect x="0.5" y="0.5" width="22" height="11" rx="3.5" stroke="currentColor" opacity="0.4" /><rect x="2" y="2" width="19" height="8" rx="2.2" fill="currentColor" /><path d="M24.5 4v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" fill="currentColor" opacity="0.45" /></svg>
+              </span>
             </div>
-          ))}
-        </div>
-        <div className="absolute inset-x-[4.5%] bottom-[3%] flex justify-around rounded-[26%/100%] bg-[rgb(255_255_255/0.22)] backdrop-blur-xl" style={{ padding: gap * 0.55, borderRadius: icon * 0.42 }}>
-          {NEIGHBOURS.slice(7, 11).map((n) => <Neighbour key={n.name} n={n} px={icon} mode={rendition} tint={doc.preview.tint} />)}
+            <span aria-hidden className="absolute top-[11px] left-1/2 z-10 -ml-[62px] h-[36px] w-[124px] rounded-[20px] bg-[#000]" />
+            <div className="grid grid-cols-4 gap-y-[22px] px-[25px] pt-[82px]">
+              {cells.map((n, i) => (
+                <div key={i} className={cn("flex flex-col items-center", n && "opacity-45 grayscale")}>
+                  {n ? <Neighbour n={n} px={icon} mode={rendition} tint={doc.preview.tint} /> : <IconView doc={doc} images={images} stamp={stamp} rendition={rendition} px={icon} mask="squircle" />}
+                  <span className={label} style={{ maxWidth: 84 }}>{n ? n.name : doc.name || "Your app"}</span>
+                </div>
+              ))}
+            </div>
+            <div className="absolute inset-x-[14px] bottom-[22px] flex justify-around rounded-[36px] bg-[rgb(255_255_255/0.22)] px-[10px] py-[16px] backdrop-blur-xl">
+              <div className="contents [&>*]:opacity-45 [&>*]:grayscale">
+              {NEIGHBOURS.slice(7, 11).map((n) => <Neighbour key={n.name} n={n} px={icon} mode={rendition} tint={doc.preview.tint} />)}
+              </div>
+            </div>
+            <span aria-hidden className="absolute bottom-[8px] left-1/2 z-10 -ml-[69px] h-[5px] w-[138px] rounded-[3px] opacity-90" style={{ background: ink }} />
+          </div>
         </div>
       </div>
       <div className="mt-5 flex flex-none items-center gap-2">
@@ -86,7 +114,6 @@ export function HomePreview({ studio, wallpaper, onWallpaper }: { studio: IconSt
           </label>
         ) : null}
       </div>
-      <p className="mt-2.5 text-[11.5px] text-subtle">Your wallpaper stays in this browser and is never saved. The neighbours are stand-ins.</p>
     </div>
   );
 }

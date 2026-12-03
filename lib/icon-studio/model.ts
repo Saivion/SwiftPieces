@@ -104,6 +104,8 @@ export type IconDoc = {
   variants: Variant[];
   arrangement?: ArrangementId;
   look?: string;
+  /** What the studio built this icon from (lib/icon-studio/styles.ts). Older icons have none. */
+  recipe?: import("./styles").Recipe;
   /** Square for iPhone, iPad and Mac; a circle for Apple Watch. */
   platforms: { squares: boolean; circles: boolean };
   /** Preview only: never written to an export. */

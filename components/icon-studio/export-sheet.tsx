@@ -1,18 +1,14 @@
 "use client";
-// The export sheet, as Screenshot Studio's: a short list of files and one button. The checks live in their own pill. Everything in the
-// studio is free to try, and so is one full-size PNG of the icon; the Xcode-ready files (.icon,
-// baked layers, the flat set, renditions, the family) are what Pro, the App Icon Studio add-on or
-// the Creative Suite unlock.
+// The export sheet, as Screenshot Studio's: a short list of files and one button. Everything in the
+// studio is free to try, and so is one full-size PNG of the icon; the Xcode-ready files are what Pro,
+// the App Icon Studio add-on or the Creative Suite unlock.
 import { useEffect, useState } from "react";
 import { proPlans } from "@/lib/pro-catalog";
 import { proSignInUrl, type ProSession } from "@/lib/pro-bridge";
 import { pro as proSite } from "@/lib/site";
-import type { Check } from "@/lib/icon-studio/checks";
 import { exportFreePng, runExport, type ExportChoice } from "@/lib/icon-studio/export";
-import { groupBudget } from "@/lib/icon-studio/export/icon-json";
-import { MAX_GROUPS, studioInUse } from "@/lib/icon-studio/model";
 import { ProBadge } from "@/components/ui/pro-badge";
-import { Icon, Seg, focus } from "@/components/create/controls";
+import { Icon, focus } from "@/components/create/controls";
 import { cn } from "@/lib/cn";
 import type { IconStudioState } from "./use-studio";
 
@@ -20,19 +16,14 @@ function Box({ on }: { on: boolean }) {
   return <span className={cn("grid size-[18px] flex-none place-items-center rounded-[6px] border transition-colors", on ? "border-transparent bg-foreground text-background" : "border-[var(--line-strong)] text-transparent")}>{Icon.check}</span>;
 }
 
-export function ExportSheet({ studio, session, checks, onClose }: { studio: IconStudioState; session: ProSession; checks: Check[]; onClose: () => void }) {
+export function ExportSheet({ studio, session, onClose }: { studio: IconStudioState; session: ProSession; onClose: () => void }) {
   const { doc, images } = studio;
   const paid = session === "pro";
-  const use = studioInUse(doc);
-  const bakeable = use.dispersion || use.glow || use.highlight;
-  const [choice, setChoice] = useState<ExportChoice>({ icon: bakeable && groupBudget(doc, true) <= MAX_GROUPS ? "baked" : "native", flat: true, renditions: false, family: doc.variants.length > 0 });
+  const [choice, setChoice] = useState<ExportChoice>({ icon: true, flat: true, renditions: false });
   const [busy, setBusy] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
-  const budget = groupBudget(doc, choice.icon === "baked" && bakeable);
-  const over = budget > MAX_GROUPS;
-  const failing = checks.some((c) => c.level === "fail");
-  const nothing = choice.icon === "none" && !choice.flat && !choice.renditions && !(choice.family && doc.variants.length);
+  const nothing = !choice.icon && !choice.flat && !choice.renditions;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && !busy && onClose();
@@ -40,14 +31,14 @@ export function ExportSheet({ studio, session, checks, onClose }: { studio: Icon
     return () => window.removeEventListener("keydown", onKey);
   }, [busy, onClose]);
 
-  const run = async (folder: boolean) => {
-    if (!paid || nothing || over) return;
+  const run = async () => {
+    if (!paid || nothing) return;
     setError(null);
     setDone(null);
     setBusy({ done: 0, total: 1 });
     try {
-      const n = await runExport(doc, images, choice, { folder, onProgress: (d, t) => setBusy({ done: d, total: t }) });
-      setDone(`${n} files ${folder ? "written to your folder" : "in one zip, in your downloads"}.`);
+      const n = await runExport(doc, images, choice, { onProgress: (d, t) => setBusy({ done: d, total: t }) });
+      setDone(`${n} files in one zip, in your downloads.`);
     } catch (e) {
       setError(e instanceof Error && e.message.length < 160 ? e.message : "The export didn't finish. Try again.");
     } finally {
@@ -64,12 +55,12 @@ export function ExportSheet({ studio, session, checks, onClose }: { studio: Icon
     }
   };
 
-  const option = (on: boolean, toggle: () => void, title: string, note: string, aside?: string, disabled?: boolean) => (
+  const option = (key: keyof ExportChoice, title: string, note: string, aside: string) => (
     <li>
-      <button type="button" aria-pressed={on} disabled={disabled} onClick={toggle} className={cn("flex w-full items-center gap-3 rounded-[15px] bg-surface px-3.5 py-2 text-left disabled:opacity-50", focus, !disabled && "hover:bg-[color-mix(in_srgb,var(--foreground)_7%,var(--surface))]")}>
-        <Box on={on} />
+      <button type="button" aria-pressed={choice[key]} onClick={() => setChoice((c) => ({ ...c, [key]: !c[key] }))} className={cn("flex w-full items-center gap-3 rounded-[15px] bg-surface px-3.5 py-2 text-left hover:bg-[color-mix(in_srgb,var(--foreground)_7%,var(--surface))]", focus)}>
+        <Box on={choice[key]} />
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-2 text-[13.5px] text-foreground">{title}{aside ? <span className="text-[12px] text-subtle tabular-nums">{aside}</span> : null}</span>
+          <span className="flex items-center gap-2 text-[13.5px] text-foreground">{title}<span className="text-[12px] text-subtle tabular-nums">{aside}</span></span>
           <span className="block truncate text-[12px] text-subtle">{note}</span>
         </span>
       </button>
@@ -97,26 +88,17 @@ export function ExportSheet({ studio, session, checks, onClose }: { studio: Icon
 
           <h3 className="mt-5 mb-2 text-[13px] font-medium">Files</h3>
           <ul className="flex flex-col gap-1.5">
-            {option(choice.icon !== "none", () => setChoice((c) => ({ ...c, icon: c.icon === "none" ? (bakeable && groupBudget(doc, true) <= MAX_GROUPS ? "baked" : "native") : "none" })), "Icon Composer file", "For Xcode 26 and later, with live system glass.", "AppIcon.icon")}
-            {option(choice.flat, () => setChoice((c) => ({ ...c, flat: !c.flat })), "Asset catalog", "Default, Dark and Tinted, for earlier Xcode.", "3 × 1024")}
-            {option(choice.renditions, () => setChoice((c) => ({ ...c, renditions: !c.renditions })), "Rendition PNGs", "All six looks, for docs and marketing.", "18 files")}
-            {doc.variants.length ? option(choice.family, () => setChoice((c) => ({ ...c, family: !c.family })), "Alternate icons", "A set for each, with the SwiftUI picker.", `${doc.variants.length + 1} icons`) : null}
+            {option("icon", "Icon Composer file", "For Xcode 26 and later, with live system glass.", "AppIcon.icon")}
+            {option("flat", "Asset catalog", "Light, Dark and Tinted, for earlier Xcode.", "3 × 1024")}
+            {option("renditions", "PNG set", "Every appearance, for your site and store page.", "18 files")}
           </ul>
-
-          {bakeable && choice.icon !== "none" ? (
-            <>
-              <h3 className="mt-5 mb-2 text-[13px] font-medium">Studio effects in the .icon</h3>
-              <Seg label="Studio effects in the .icon" fill value={choice.icon} onChange={(v) => setChoice((c) => ({ ...c, icon: v }))} options={[{ id: "baked", label: "Keep", title: "Glow, dispersion and highlights go in as image layers." }, { id: "native", label: "Leave out", title: "Apple's own glass only." }]} />
-              {over ? <p className="mt-2 px-1 text-[12px] leading-[18px] text-accent">Keeping them takes a fifth group, and Apple allows four. Leave them out, or join two groups in Arrange.</p> : null}
-            </>
-          ) : null}
         </div>
         <div className="flex flex-none items-center gap-3 border-t border-[var(--line)] px-6 py-4">
           <p className="min-w-0 flex-1 text-[12.5px] leading-[18px] text-muted" aria-live="polite">
-            {error ? <span className="text-accent">{error}</span> : busy ? `Drawing ${busy.done} of ${busy.total}…` : done ? done : failing ? "Fix the failing check first." : paid ? (nothing ? "Choose a file to export." : "One zip, ready for Xcode.") : "Ready once export is unlocked."}
+            {error ? <span className="text-accent">{error}</span> : busy ? `Drawing ${busy.done} of ${busy.total}…` : done ? done : paid ? (nothing ? "Choose a file to export." : "One zip, ready for Xcode.") : "Ready once export is unlocked."}
           </p>
           {paid || session === "checking" ? (
-            <button type="button" disabled={!!busy || !paid || nothing || over || failing} onClick={() => void run(false)} className={cn("relative inline-flex h-10 flex-none items-center gap-2 overflow-hidden rounded-[17px] bg-foreground px-4 text-[13.5px] font-semibold text-background transition-opacity disabled:opacity-40", focus)}>
+            <button type="button" disabled={!!busy || !paid || nothing} onClick={() => void run()} className={cn("relative inline-flex h-10 flex-none items-center gap-2 overflow-hidden rounded-[17px] bg-foreground px-4 text-[13.5px] font-semibold text-background transition-opacity disabled:opacity-40", focus)}>
               {busy ? <span aria-hidden className="absolute inset-y-0 left-0 bg-background/20 transition-[width]" style={{ width: `${(busy.done / Math.max(1, busy.total)) * 100}%` }} /> : null}
               <span className="relative flex items-center gap-2">{Icon.download}{busy ? "Exporting" : "Export"}</span>
             </button>

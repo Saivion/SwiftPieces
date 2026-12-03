@@ -7,7 +7,7 @@ import { proPlans } from "@/lib/pro-catalog";
 import { pro, site } from "@/lib/site";
 
 const PATH = "/create/app-icons";
-const description = "SwiftPieces App Icon Studio makes a Liquid Glass app icon in your browser: bring a logo, pick a glyph or type a monogram, place it on Apple's grid, dress it in glass, check Default, Dark, Clear and Tinted on a Home Screen, and export an Icon Composer .icon for Xcode. Free to try, with a free 1024 px PNG; Xcode files come with Pro or the App Icon Studio add-on.";
+const description = "SwiftPieces App Icon Studio turns your logo into a Liquid Glass app icon in your browser: add your logo, a letter or a symbol, pick one of twelve finished styles and a colour, then check Light, Dark, Clear and Tinted on a Home Screen and export an Icon Composer .icon for Xcode. Free to try, with a free 1024 px PNG; Xcode files come with Pro or the App Icon Studio add-on.";
 
 export const metadata: Metadata = pageMetadata({
   title: "App Icon Studio: Liquid Glass App Icon Maker",
@@ -26,7 +26,7 @@ export default function AppIconStudioPage() {
         data={{
           "@context": "https://schema.org",
           "@graph": [
-            { "@type": "WebApplication", "@id": `${site.url}${PATH}#app`, url: `${site.url}${PATH}`, name: "SwiftPieces App Icon Studio", description, applicationCategory: "DesignApplication", operatingSystem: "Any (web browser)", browserRequirements: "Requires JavaScript and WebGL2", offers: [{ "@type": "Offer", name: "Free to try (every arrangement, look and preview, and a 1024 px PNG)", price: "0", priceCurrency: "USD" }, { "@type": "Offer", name: "App Icon Studio add-on (Icon Composer .icon, flat PNG set, renditions and alternate icons; included with SwiftPieces Pro)", price: proPlans.tool.toFixed(2), priceCurrency: "USD", url: pro.create }], isPartOf: { "@id": WEBSITE_ID } },
+            { "@type": "WebApplication", "@id": `${site.url}${PATH}#app`, url: `${site.url}${PATH}`, name: "SwiftPieces App Icon Studio", description, applicationCategory: "DesignApplication", operatingSystem: "Any (web browser)", browserRequirements: "Requires JavaScript and WebGL2", offers: [{ "@type": "Offer", name: "Free to try (every style, colour and preview, and a 1024 px PNG)", price: "0", priceCurrency: "USD" }, { "@type": "Offer", name: "App Icon Studio add-on (Icon Composer .icon, asset catalog and every appearance as a PNG; included with SwiftPieces Pro)", price: proPlans.tool.toFixed(2), priceCurrency: "USD", url: pro.create }], isPartOf: { "@id": WEBSITE_ID } },
             breadcrumbJsonLd([["SwiftPieces", "/"], ["Create", "/create"], ["App Icon Studio", PATH]]),
           ],
         }}
