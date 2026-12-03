@@ -1,17 +1,20 @@
 "use client";
 // App Icon Studio: your logo as a Liquid Glass app icon, ready for Xcode. One window, as Screenshot
 // Studio and the Playground: a panel docked on the left and the icon on the stage. The panel is three
-// steps (Mark, Style, Export); the stage only shows: the icon large or on a Home Screen, in Light,
+// tabs (Mark, Style, Colour); the stage only shows: the icon large or on a Home Screen, in Light,
 // Dark, Clear or Tinted. The icon stays in this browser as you go; Save keeps it in the account.
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { LogoMark } from "@/components/ui/logo";
 import { ThemeButton } from "@/components/layout/theme-toggle";
 import { ProBadge } from "@/components/ui/pro-badge";
+import { proPlans } from "@/lib/pro-catalog";
+import { pro as proSite } from "@/lib/site";
 import type { Rendition } from "@/lib/icon-studio/model";
 import { cn } from "@/lib/cn";
 import { ToolFrame, bar, segBar, useToolPlan } from "@/components/create/tool-frame";
 import { Icon, IconButton, Seg, focus } from "@/components/create/controls";
+import { ExportSheet } from "./export-sheet";
 import { HomePreview } from "./home-preview";
 import { APPEARANCES, Panel } from "./panel";
 import { SaveButton } from "./save-button";
@@ -23,6 +26,7 @@ export default function IconStudio({ onReady }: { onReady?: () => void }) {
   const plan = useToolPlan("iconstudio");
   const { session, ownsPro } = plan;
   const paid = session === "pro";
+  const [exporting, setExporting] = useState(false);
   const [wallpaper, setWallpaper] = useState<string | null>(null);
 
   useEffect(() => {
@@ -62,7 +66,7 @@ export default function IconStudio({ onReady }: { onReady?: () => void }) {
 
   return (
     <ToolFrame
-      panelLabel="Icon steps"
+      panelLabel="Icon settings"
       stage={
         <>
           <header className="@container absolute inset-x-4 top-4 z-10 flex items-center gap-3">
@@ -87,6 +91,9 @@ export default function IconStudio({ onReady }: { onReady?: () => void }) {
               <ThemeButton className="size-9 rounded-[15px] hover:bg-surface @max-[900px]:hidden" />
               <span aria-hidden className="mx-1 h-5 w-px bg-[var(--line)]" />
               <SaveButton studio={studio} session={session} />
+              <button type="button" onClick={() => setExporting(true)} className={cn("ml-1 inline-flex h-9 items-center gap-1.5 rounded-[15px] bg-foreground pr-4 pl-3.5 text-[13.5px] font-semibold text-background transition-opacity hover:opacity-90", focus)}>
+                {Icon.download}Export
+              </button>
             </div>
           </header>
 
@@ -106,10 +113,22 @@ export default function IconStudio({ onReady }: { onReady?: () => void }) {
             {!plan.known ? null : paid ? <ProBadge size="sm" tone={ownsPro ? "pro" : "addon"} label={ownsPro ? "Pro" : "Add-On"} /> : <span className="inline-flex h-5 items-center rounded-[8.5px] bg-surface px-2 text-[11px] font-medium text-muted">Free</span>}
           </div>
           <div className="min-h-0 flex-1 max-lg:flex-none">
-            <Panel studio={studio} session={session} />
+            <Panel
+              studio={studio}
+              foot={
+                paid ? null : (
+                  <div className="flex flex-none items-center gap-3 border-t border-[var(--line)] py-3 pr-3 pl-5">
+                    <p className="min-w-0 flex-1 text-[12.5px] leading-[18px] text-muted">Free to try. Xcode files with Pro or the ${proPlans.tool} add-on.</p>
+                    <a href={proSite.create} className={cn("inline-flex h-8 flex-none items-center rounded-[13.5px] bg-surface px-3 text-[12.5px] font-semibold text-foreground hover:bg-[color-mix(in_srgb,var(--foreground)_9%,var(--surface))]", focus)}>Unlock</a>
+                  </div>
+                )
+              }
+            />
           </div>
         </>
       }
-    />
+    >
+      {exporting ? <ExportSheet studio={studio} session={session} onClose={() => setExporting(false)} /> : null}
+    </ToolFrame>
   );
 }

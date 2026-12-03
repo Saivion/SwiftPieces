@@ -1,6 +1,6 @@
 "use client";
 // The stage's Icon view: the icon, large, in the appearance picked along the bottom. Nothing on it is
-// dragged or selected; the panel's three steps are the whole of the editing.
+// dragged or selected; the panel's three tabs are the whole of the editing.
 import { useEffect, useRef, useState } from "react";
 import { glassSupport } from "@/lib/icon-studio/glass/renderer";
 import { wallpaperById } from "@/lib/icon-studio/library";

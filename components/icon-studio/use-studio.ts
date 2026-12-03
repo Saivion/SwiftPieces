@@ -1,6 +1,6 @@
 "use client";
 // The studio's state: a recipe (the mark, one style, one colour and three small adjustments) with undo
-// and redo, and the step and appearance on screen. The icon itself is always built from the recipe
+// and redo, and the tab and appearance on screen. The icon itself is always built from the recipe
 // (lib/icon-studio/styles.ts), never edited by hand. Every change saves to this browser.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadFace } from "@/lib/screenshots/render";
@@ -11,7 +11,7 @@ import { assetsOf, newId, type IconDoc, type MarkSource, type Rendition } from "
 import { artKeys, deleteArt, getArt, loadDoc, putArt, saveDoc } from "@/lib/icon-studio/store";
 import { DEFAULT_RECIPE, buildIcon, cleanRecipe, type Recipe, type StyleId, type Tune } from "@/lib/icon-studio/styles";
 
-export type Step = "mark" | "style" | "export";
+export type Tab = "mark" | "style" | "colour";
 export type View = "icon" | "home";
 
 type Work = { name: string; recipe: Recipe; preview: IconDoc["preview"] };
@@ -46,7 +46,7 @@ export function useIconStudio() {
     setWorkState(w);
   }, []);
   const [loaded, setLoaded] = useState(false);
-  const [step, setStep] = useState<Step>("mark");
+  const [tab, setTab] = useState<Tab>("mark");
   const [view, setView] = useState<View>("icon");
   const [rendition, setRendition] = useState<Rendition>("default");
   const [images, setImages] = useState<Map<string, Drawable>>(() => new Map());
@@ -163,7 +163,7 @@ export function useIconStudio() {
     const reset = () => {
       setFresh((n) => n + 1);
       edit((w) => ({ ...START, preview: w.preview }));
-      setStep("mark");
+      setTab("mark");
       setView("icon");
       setRendition("default");
     };
@@ -186,7 +186,7 @@ export function useIconStudio() {
 
   return {
     doc, recipe: work.recipe, loaded, fresh, images, stamp,
-    step, setStep, view, setView, rendition, setRendition,
+    tab, setTab, view, setView, rendition, setRendition,
     canUndo: past.current.length > 0, canRedo: future.current.length > 0, undo, redo, ...actions,
   };
 }

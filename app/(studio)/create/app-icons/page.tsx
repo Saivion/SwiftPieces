@@ -7,7 +7,7 @@ import { proPlans } from "@/lib/pro-catalog";
 import { pro, site } from "@/lib/site";
 
 const PATH = "/create/app-icons";
-const description = "SwiftPieces App Icon Studio turns your logo into a Liquid Glass app icon in your browser, in three steps: add your logo, a letter or a symbol, pick one of twelve finished styles and a colour, then check Light, Dark, Clear and Tinted on a Home Screen and export an Icon Composer .icon for Xcode. Free to try, with a free 1024 px PNG; Xcode files come with Pro or the App Icon Studio add-on.";
+const description = "SwiftPieces App Icon Studio turns your logo into a Liquid Glass app icon in your browser: add your logo, a letter or a symbol, pick one of twelve finished styles and a colour, then check Light, Dark, Clear and Tinted on a Home Screen and export an Icon Composer .icon for Xcode. Free to try, with a free 1024 px PNG; Xcode files come with Pro or the App Icon Studio add-on.";
 
 export const metadata: Metadata = pageMetadata({
   title: "App Icon Studio: Liquid Glass App Icon Maker",

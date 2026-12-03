@@ -1,9 +1,15 @@
 import type { CSSProperties, ReactNode } from "react";
 import { LogoMark } from "@/components/ui/logo";
+import { DuoIcon, type DuoName } from "@/components/icons/duo";
 import { bar, toolGrid, toolPanel, toolStage } from "@/components/create/tool-ui";
 import { cn } from "@/lib/cn";
 
-const STEPS = ["Mark", "Style", "Export"];
+/** The panel's rail, as panel.tsx draws it: the same glyphs and words, the Mark tab open. */
+const RAIL: Array<{ label: string; icon: DuoName }> = [
+  { label: "Mark", icon: "pen-nib" },
+  { label: "Style", icon: "swatches" },
+  { label: "Colour", icon: "palette" },
+];
 const STYLES = ["Bold", "Soft", "Night", "Plate", "Disc", "Echo", "Clear", "Duo", "Stack", "Pop", "Tilt", "Halo"];
 const APPEARANCES = ["Light", "Dark", "Clear", "Tinted"];
 
@@ -24,7 +30,7 @@ function Section({ label, children }: { label: ReactNode; children: ReactNode })
 
 /**
  * The studio as the server draws it, while the live one loads: the same frame, with the panel's
- * three steps and the Mark step's sections where they will be, and the stage's bars and icon. It
+ * rail and the Mark tab's sections where they will be, and the stage's bars and icon. It
  * also says what the studio does in words, for crawlers and readers without JavaScript. Nothing here
  * is interactive.
  */
@@ -48,6 +54,7 @@ export function IconStudioShell() {
             <Sk className="size-9 rounded-[15px] opacity-60 @max-[560px]:hidden" />
             <span className="mx-1 h-5 w-px bg-[var(--line)]" />
             <Sk className="size-9 rounded-[15px]" />
+            <div className="ml-1 h-9 w-[92px] rounded-[15px] bg-foreground/60" />
           </div>
         </div>
         <div aria-hidden className="absolute inset-0 grid place-items-center px-6 pt-[124px] pb-[84px] @min-[720px]/stage:pt-[84px]">
@@ -66,16 +73,17 @@ export function IconStudioShell() {
           <h1 className="min-w-0 flex-1 truncate text-[15.5px] font-semibold tracking-[-0.03em]">App Icon Studio</h1>
           <Sk className="h-5 w-10 rounded-[8.5px]" />
         </div>
-        <div aria-hidden className="flex min-h-0 flex-1 flex-col">
-          <div className="flex flex-none gap-1 px-4 pb-3">
-            {STEPS.map((t, i) => (
-              <div key={t} className={cn("flex h-10 flex-1 items-center justify-center gap-2 rounded-[15px] text-[13px]", i === 0 ? "bg-surface font-medium text-foreground" : "text-subtle opacity-70")}>
-                <span className={cn("grid size-[18px] place-items-center rounded-full text-[10.5px] font-semibold", i === 0 ? "bg-foreground text-background" : "bg-surface")}>{i + 1}</span>
-                {t}
+        <div aria-hidden className="flex min-h-0 flex-1 max-lg:flex-col">
+          <div className="flex flex-none gap-1 px-3 pb-3 max-lg:overflow-hidden lg:w-[76px] lg:flex-col lg:border-r lg:border-[var(--line)] lg:px-0 lg:pt-1">
+            {RAIL.map((t, i) => (
+              <div key={t.label} className={cn("relative flex flex-none flex-col items-center gap-2 py-3 text-[11px] leading-none max-lg:min-w-[64px]", i === 0 ? "duo-on font-medium text-foreground" : "text-subtle opacity-70")}>
+                {i === 0 ? <span className="absolute rounded-full bg-foreground max-lg:bottom-0 max-lg:left-1/2 max-lg:h-[3px] max-lg:w-6 max-lg:-translate-x-1/2 lg:top-1/2 lg:-right-px lg:h-7 lg:w-[3px] lg:-translate-y-1/2 lg:rounded-r-none" /> : null}
+                <DuoIcon name={t.icon} className="size-[22px]" />
+                {t.label}
               </div>
             ))}
           </div>
-          <div className="min-h-0 min-w-0 flex-1 overflow-hidden px-4 pb-5">
+          <div className="min-h-0 min-w-0 flex-1 overflow-hidden px-4 pb-5 lg:pt-1">
             <Section label={<><Sk className="h-3 w-[64px] rounded-full" /><Sk className="h-2.5 w-[72px] rounded-full opacity-70" /></>}>
               <div className="flex items-center gap-3 rounded-[18px] bg-surface p-2">
                 <Sk className="size-[58px] flex-none rounded-[14px] bg-surface-2 ring-1 ring-[var(--line)]" />
@@ -90,13 +98,12 @@ export function IconStudioShell() {
             </Section>
             <Section label="Or a symbol">
               <Sk className="h-9 rounded-[15px]" />
-              <div className="mt-2.5 grid grid-cols-6 gap-1">{Array.from({ length: 36 }, (_, i) => <Sk key={i} className="aspect-square rounded-[15px]" />)}</div>
+              <div className="mt-2.5 grid grid-cols-5 gap-1">{Array.from({ length: 30 }, (_, i) => <Sk key={i} className="aspect-square rounded-[15px]" />)}</div>
             </Section>
           </div>
-          <div className="flex-none border-t border-[var(--line)] px-4 pt-3 pb-4"><div className="h-10 rounded-[17px] bg-foreground/60" /></div>
         </div>
         <section className="sr-only">
-          <p>Turn your logo into a Liquid Glass app icon in your browser, in three steps: add your logo, a letter or a symbol; pick one of twelve finished styles and a colour; then check it in Light, Dark, Clear and Tinted on a Home Screen and export it for Xcode. Free to try, with a free 1024 px PNG; Xcode files come with Pro or the App Icon Studio add-on. Nothing is uploaded.</p>
+          <p>Turn your logo into a Liquid Glass app icon in your browser: add your logo, a letter or a symbol; pick one of twelve finished styles and a colour; then check it in Light, Dark, Clear and Tinted on a Home Screen and export it for Xcode. Free to try, with a free 1024 px PNG; Xcode files come with Pro or the App Icon Studio add-on. Nothing is uploaded.</p>
           <h2>Styles</h2>
           <ul>{STYLES.map((l) => <li key={l}>{l}</li>)}</ul>
           <h2>Appearances previewed</h2>
