@@ -56,6 +56,7 @@ export function HomePreview({ studio, wallpaper, onWallpaper }: { studio: IconSt
     mo.observe(root, { attributes: true, attributeFilter: ["class"] });
     return () => mo.disconnect();
   }, []);
+  // Only your icon keeps its colour: the neighbours are greyed back so the eye lands on yours.
   // The Playground's phone (packages/builder builder.css, .spp-device): drawn at its own 414 × 868 and scaled to the stage.
   const h = Math.max(200, Math.min(720, box.h - 60));
   const k = h / 868;
@@ -85,14 +86,16 @@ export function HomePreview({ studio, wallpaper, onWallpaper }: { studio: IconSt
             <span aria-hidden className="absolute top-[11px] left-1/2 z-10 -ml-[62px] h-[36px] w-[124px] rounded-[20px] bg-[#000]" />
             <div className="grid grid-cols-4 gap-y-[22px] px-[25px] pt-[82px]">
               {cells.map((n, i) => (
-                <div key={i} className="flex flex-col items-center">
+                <div key={i} className={cn("flex flex-col items-center", n && "opacity-45 grayscale")}>
                   {n ? <Neighbour n={n} px={icon} mode={rendition} tint={doc.preview.tint} /> : <IconView doc={doc} images={images} stamp={stamp} rendition={rendition} px={icon} mask="squircle" />}
                   <span className={label} style={{ maxWidth: 84 }}>{n ? n.name : doc.name || "Your app"}</span>
                 </div>
               ))}
             </div>
             <div className="absolute inset-x-[14px] bottom-[22px] flex justify-around rounded-[36px] bg-[rgb(255_255_255/0.22)] px-[10px] py-[16px] backdrop-blur-xl">
+              <div className="contents [&>*]:opacity-45 [&>*]:grayscale">
               {NEIGHBOURS.slice(7, 11).map((n) => <Neighbour key={n.name} n={n} px={icon} mode={rendition} tint={doc.preview.tint} />)}
+              </div>
             </div>
             <span aria-hidden className="absolute bottom-[8px] left-1/2 z-10 -ml-[69px] h-[5px] w-[138px] rounded-[3px] opacity-90" style={{ background: ink }} />
           </div>
