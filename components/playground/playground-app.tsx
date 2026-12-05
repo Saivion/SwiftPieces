@@ -3,8 +3,8 @@
 // registry, this site's analytics (PostHog), sources for downloads from /r, and "Open in Xcode" from
 // app/api/xcode. The Apps tab lists every app (the three free ones first) and opens one in place:
 // the address and the page title follow, the page doesn't reload. A Pro app shows its screens
-// blurred to anyone without Pro (locked-app.tsx), and for a Pro account its screens come from the
-// Pro API (lib/pro-apps.ts). Until the visitor's plan is known a Pro app shows the loading phone,
+// blurred to anyone without Pro, the Creative Suite or the Playground add-on (locked-app.tsx), and
+// for those accounts its screens come from the Pro API (lib/pro-apps.ts). Until the visitor's plan is known a Pro app shows the loading phone,
 // never its locked screens, so nothing flashes before a Pro owner's screens open. Pro owners also
 // get Pro limits, saves to their account and AI remix. All of that goes to the Pro site's API
 // through lib/pro-bridge (a Bearer token, no cookies), which decides on the server what anyone may do.
@@ -20,14 +20,11 @@ import { SCREEN_TAGS } from "@/lib/apps/screen-tags";
 import { capture, log } from "@/lib/analytics";
 import { appForEntry, playgroundPath, playgroundTitle } from "@/lib/playground";
 import { proAppsSource } from "@/lib/pro-apps";
-import { proFetch, proSignInUrl, proSignUpUrl, useProSession, useToolSession } from "@/lib/pro-bridge";
+import { proFetch, proSignInUrl, proSignUpUrl, useProSession, useToolSession, type ProSession } from "@/lib/pro-bridge";
 import { proCatalog, proPlans } from "@/lib/pro-catalog";
 import { pro as pro_, site } from "@/lib/site";
 import { AppBadge, AppSidebarFooter, AppsSidebar, sidebarItems } from "./app-sidebar";
 import { LockedApp } from "./locked-app";
-
-/** The Playground add-on (Create suite): the paid tier's room to build, with the free pieces only, since the Pro pieces are Pro's library. */
-const ADDON_LIMITS = { ...PRO_LIMITS, availability: FREE_LIMITS.availability };
 
 const registry = createRegistry(freeDefinitions);
 /**
@@ -92,10 +89,13 @@ type Props = { page: PlaygroundPage; project: Project | null; onReady?: () => vo
 export default function PlaygroundApp({ page, project, onReady }: Props) {
   const session = useProSession();
   const pro = session === "pro";
-  // The Playground's paid tier (2026-12-01, the Create suite): Pro, the Creative Suite or the $29
-  // Playground add-on keep more remixes, remix with AI and build bigger. The Pro apps' screens stay
-  // Pro's (`pro`): the add-on is the tool, not the library.
-  const plus = useToolSession("playground") === "pro" || pro;
+  // The Playground's paid tier (the Create suite): Pro, the Creative Suite or the $29 Playground
+  // add-on. Each opens the whole Playground (2026-12-05, Saivion): every Pro app, more remixes,
+  // remix with AI and bigger builds. `tier` is that tier's answer ("pro" for any of the three).
+  const tier = useToolSession("playground");
+  const plus = tier === "pro" || pro;
+  // Until both checks answer nothing is drawn locked, so an add-on owner's Pro apps never flash locked.
+  const gate: ProSession = session === "checking" || (!pro && tier === "checking") ? "checking" : plus ? "pro" : session;
   // Any account saves (the paid tier keeps more); the Pro server enforces who, which plan and how many.
   const signedIn = session === "free" || pro;
   // The app open now: the page's at first, then whichever the Apps tab (or Back) opens in place.
@@ -154,7 +154,7 @@ export default function PlaygroundApp({ page, project, onReady }: Props) {
     () => ({
       product: "SwiftPieces",
       // What the Playground offers follows the plan; what costs or keeps anything is the server's call.
-      limits: pro ? PRO_LIMITS : plus ? ADDON_LIMITS : FREE_LIMITS,
+      limits: plus ? PRO_LIMITS : FREE_LIMITS,
       session: session === "checking" ? null : { signedIn: session !== "signed-out", pro },
       registry,
       catalog,
@@ -185,7 +185,7 @@ export default function PlaygroundApp({ page, project, onReady }: Props) {
           return img ? cdn(img.url, width) : null;
         },
       },
-      sidebar: { label: "Apps", render: () => <AppsSidebar session={session} />, footer: () => <AppSidebarFooter app={current} /> },
+      sidebar: { label: "Apps", render: () => <AppsSidebar session={gate} />, footer: () => <AppSidebarFooter app={current} /> },
       onEntry,
       // The open app, centered above its screens.
       stageBadge: (e) => {
@@ -197,7 +197,7 @@ export default function PlaygroundApp({ page, project, onReady }: Props) {
       lockedStage: (e) => {
         const a = appForEntry(e);
         if (!a) return null;
-        if (session === "checking" || pro) return <StageLoading />;
+        if (gate === "checking" || gate === "pro") return <StageLoading />;
         return (
           <LockedApp
             app={a}
@@ -277,11 +277,11 @@ export default function PlaygroundApp({ page, project, onReady }: Props) {
         ...(pro
           ? {}
           : plus
-            ? { handoff: { label: "Every app comes with Pro", desc: `Your add-on unlocks the Playground. Pro opens all ${proCatalog.remixing.apps} apps and every future app, with every screen, flow, template and the Build Kit.`, url: () => `${site.proUrl}/pro`, icon: "crown" as const } }
-            : { handoff: { label: "Take it further", desc: `Pro unlocks all ${proCatalog.remixing.apps} apps and every future app, keeps up to ${proCatalog.remixing.saves} remixes and remixes with AI. Just the Playground? Its add-on is $${proPlans.tool}, lifetime.`, url: () => pro_.create, icon: "crown" as const } }),
+            ? { handoff: { label: "Build the whole app with Pro", desc: `Your add-on opens every app in the Playground. Pro adds every screen, flow and template as SwiftUI to drop in, and the Build Kit.`, url: () => `${site.proUrl}/pro`, icon: "crown" as const } }
+            : { handoff: { label: "Take it further", desc: `Pro unlocks all ${proCatalog.remixing.apps} apps and every future app, keeps up to ${proCatalog.remixing.saves} remixes and remixes with AI. Just the Playground? Its $${proPlans.tool} add-on opens the same, for life.`, url: () => pro_.create, icon: "crown" as const } }),
       },
     }),
-    [session, pro, plus, signedIn, current, onEntry, signInHere, remember, aiSessionId],
+    [session, gate, pro, plus, signedIn, current, onEntry, signInHere, remember, aiSessionId],
   );
   useEffect(() => {
     if (cloud !== undefined) onReady?.();

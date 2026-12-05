@@ -4547,7 +4547,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/sheets/step-tray",
     "added": "2026-12-01",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": false,
     "metal": false
   },
@@ -4673,7 +4673,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/text/flip-countdown",
     "added": "2026-12-03",
-    "isNew": false,
+    "isNew": true,
     "liquidGlass": false,
     "metal": false
   },
