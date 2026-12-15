@@ -41,7 +41,7 @@ export function FoundationLight({ seed, mode = "still", still, className }: { se
   }, [seed, mode, still]);
 
   return (
-    <div ref={ref} aria-hidden className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)} style={{ background: FALLBACK }}>
+    <div ref={ref} aria-hidden className={cn("foundation-light pointer-events-none absolute inset-0 overflow-hidden", className)} style={{ background: FALLBACK }}>
       {still ? (
         <img src={still.src} alt="" width={still.width} height={still.height} fetchPriority="high" className="absolute inset-0 size-full object-cover" style={{ backgroundImage: `url(${still.placeholder})`, backgroundSize: "cover" }} />
       ) : null}

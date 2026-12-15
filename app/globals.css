@@ -1208,3 +1208,11 @@ html.light .aura { --aura-o: 0.34; }
 .logo-ripple:is(:hover, :focus-visible) .lr-p { animation: lr-pop .5s cubic-bezier(.3,0,.3,1) both; animation-delay: calc(var(--d) * 260ms); }
 .logo-ripple:is(:hover, :focus-visible) .lr-ch { animation: lr-lift .42s cubic-bezier(.3,0,.3,1) both; animation-delay: calc(240ms + var(--c) * 22ms); }
 @media (prefers-reduced-motion: reduce) { .logo-ripple .lr-p, .logo-ripple .lr-ch { animation: none !important; } }
+
+/* Foundation Light (components/*/foundation-light.tsx) carries white type, and its pale pearl folds can
+   wash that type out. A thin wine veil, in the Pro badge's own wine, sits over the canvas and the still
+   (::after paints after the canvas the module appends). Keep in step across both sites. */
+.foundation-light::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgb(58 6 16 / 0.36), rgb(58 6 16 / 0.2));
+}
