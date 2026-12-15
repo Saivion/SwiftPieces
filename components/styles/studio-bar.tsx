@@ -9,7 +9,7 @@ import { ThemeButton } from "@/components/layout/theme-toggle";
 export function StudioBar() {
   return (
     <div className="flex h-14 flex-none items-center gap-1.5 pr-3 pl-5">
-      <Logo className="flex min-w-0 flex-1 items-center" />
+      <Logo ripple className="flex min-w-0 flex-1 items-center" />
       <ThemeButton className="size-[34px] rounded-[14.3px] hover:bg-surface" />
       <Link
         href="/components"

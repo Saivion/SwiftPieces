@@ -1196,3 +1196,13 @@ html.light .aura { --aura-o: 0.34; }
 .dark :is(.tool-pill, .duo-tint) .duo, .dark .duo.duo-tint { --duo-f: currentColor; --duo-b: color-mix(in srgb, currentColor 32%, transparent); }
 .duo-f { fill: var(--duo-f); }
 .duo-b { fill: var(--duo-b); }
+
+/* Navbar logo hover, "Ripple" (Saivion picked B, 2026-12-15): pointing at the logo runs a pop through the
+   mark's pieces from the top-left corner to the bottom-right, then a small lift through the letters of the
+   name. ripple-mark.tsx draws the pieces; Free and Pro keep this rule identical. */
+.logo-ripple-mark .lr-p { transform-box: fill-box; transform-origin: center; }
+@keyframes lr-pop { 0% { transform: scale(1); } 35% { transform: scale(.45); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes lr-lift { 0%, 100% { transform: none; } 45% { transform: translateY(-3px); } }
+.logo-ripple:is(:hover, :focus-visible) .lr-p { animation: lr-pop .5s cubic-bezier(.3,0,.3,1) both; animation-delay: calc(var(--d) * 260ms); }
+.logo-ripple:is(:hover, :focus-visible) .lr-ch { animation: lr-lift .42s cubic-bezier(.3,0,.3,1) both; animation-delay: calc(240ms + var(--c) * 22ms); }
+@media (prefers-reduced-motion: reduce) { .logo-ripple .lr-p, .logo-ripple .lr-ch { animation: none !important; } }
