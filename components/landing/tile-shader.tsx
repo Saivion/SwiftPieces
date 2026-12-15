@@ -11,13 +11,16 @@ import { cn } from "@/lib/cn";
  * - `dither`: a slow colour field printed through a 4x4 Bayer dither (the grid's hatched blocks).
  * - `contour`: the same kind of field drawn as hairline contours (the grid's lines).
  * - `halftone`: the field as a dot screen (the grid's dotted blocks).
+ * - `aura`: the field as a soft glow with film grain, the quietest of them.
+ * - `fluted`: the glow seen through fluted glass, vertical ribs that bend it.
+ * - `mesh`: a hairline grid warped by the field, its crossings lit where the colour is.
  *
  * One small WebGL2 canvas per tile, drawn at about 24 frames a second, only while on screen and in a
  * visible tab; Reduce Motion gets one still frame. Without WebGL2 the CSS stand-in stays.
  */
-export type TileShaderMode = "dither" | "contour" | "halftone";
+export type TileShaderMode = "dither" | "contour" | "halftone" | "aura" | "fluted" | "mesh";
 
-const MODES: Record<TileShaderMode, number> = { dither: 0, contour: 1, halftone: 2 };
+const MODES: Record<TileShaderMode, number> = { dither: 0, contour: 1, halftone: 2, aura: 3, fluted: 4, mesh: 5 };
 const FALLBACK = "radial-gradient(90% 80% at 30% 30%, #ff4a3a55, transparent 60%), radial-gradient(80% 70% at 75% 75%, #d4a0e655, transparent 60%), #120b0c";
 
 const VERT = `#version 300 es
@@ -65,6 +68,25 @@ void main() {
     float line = 1. - smoothstep(0., w * 1.2, min(fract(k), 1. - fract(k)));
     vec3 c = pal(.3 + f * .7);
     o = vec4(mix(pal(.03) + c * .05, c, clamp(line, 0., 1.) * .8 * smoothstep(.05, .3, f)), 1.);
+  } else if (mode == 3) {
+    float f = field(uv * .7);
+    float g = h(gl_FragCoord.xy + fract(t) * 91.) - .5;
+    o = vec4(pal(pow(f, 1.25) * .95) + g * .05, 1.);
+  } else if (mode == 4) {
+    float w = 34.;
+    float r = fract(px.x / w);
+    float bend = (r - .5) * .55 + sin(r * 3.14159) * .08;
+    vec2 q = vec2(px.x + bend * w * 3.2, px.y) / 260.;
+    float f = field(q * .8);
+    float shade = .78 + .3 * sin(r * 3.14159);
+    o = vec4(pal(pow(f, 1.3) * .95) * shade + .04 * smoothstep(.9, 1., r), 1.);
+  } else if (mode == 5) {
+    float f = field(uv * .8);
+    vec2 wp = px + vec2(fbm(uv + t * .02), fbm(uv + 4.1 - t * .02)) * 70.;
+    vec2 gg = abs(fract(wp / 28.) - .5) * 28.;
+    float line = 1. - smoothstep(0., 1.1, min(gg.x, gg.y));
+    vec3 c = pal(.25 + pow(f, 1.2) * .75);
+    o = vec4(pal(.03) + c * (line * (.15 + .85 * f)) + c * f * .06, 1.);
   } else {
     float s = 8.;
     vec2 cell = floor(px / s) * s + s * .5;
