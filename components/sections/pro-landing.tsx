@@ -150,7 +150,9 @@ export function ProGallery() {
   ];
   return (
     <section className="relative pb-12 sm:pb-[68px]">
-      <div className="marquee-pause space-y-3 overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+      {/* The wall stays inside the content edges, as every landing visual does (the frame's lines). */}
+      <Container>
+      <div className="marquee-pause space-y-3 overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
         <div className="marquee flex w-max gap-3" style={{ ["--marquee-duration" as string]: "70s" }}>
           {[...a, ...a].map((item, i) => <Tile key={`${item.name}-${i}`} item={item} i={i} />)}
         </div>
@@ -158,6 +160,7 @@ export function ProGallery() {
           {[...b, ...b].map((item, i) => <Tile key={`${item.name}-${i}`} item={item} i={i + 9} />)}
         </div>
       </div>
+      </Container>
       <Container>
         <Reveal className="mt-8 flex flex-wrap justify-center gap-2">
           {tabs.map((t) => (
@@ -185,6 +188,7 @@ export function WhatYouGet() {
     <section className={band}>
       <Container>
         <SectionHead
+          centered
           tags={[{ label: "Screens", icon: <Glyph.phone /> }, { label: "Flows", icon: <Glyph.flow /> }, { label: "App templates", icon: <Glyph.grid /> }, { label: "Build Kit", icon: <Glyph.wand /> }, { label: "Remixing", icon: <Glyph.split /> }]}
           title="What you get"
         />
@@ -247,6 +251,7 @@ export function Compare() {
     <section className={band}>
       <Container>
         <SectionHead
+          centered
           tags={[{ label: "Free", icon: <Glyph.gift /> }, { label: "Pro", icon: <Glyph.split /> }, { label: "Games", icon: <Glyph.gamepad /> }, { label: "Creative Suite", icon: <Glyph.palette /> }]}
           title="Free to start, Pro to finish"
           body="The libraries are plain SwiftUI in your project, and the creative tools run in your browser, so you can mix them freely."
@@ -287,6 +292,7 @@ export function TryFirst() {
     <section className={band}>
       <Container>
         <SectionHead
+          centered
           tags={[{ label: "Look before you buy", icon: <Glyph.eye /> }]}
           title="See the whole library first"
           body="Every screen, flow, template, pattern and game has its own public page with a live preview."
@@ -345,7 +351,7 @@ export function TryFirst() {
             </RevealItem>
           ))}
         </RevealGroup>
-        <Reveal className="mt-8 flex flex-wrap items-center gap-2">
+        <Reveal className="mt-8 flex flex-wrap items-center justify-center gap-2">
           <span className="mr-1 text-[13.5px] text-subtle">Also in the library</span>
           {more.map((m) => (
             <a key={m.label} href={m.href} className={cn(chip, "gap-2.5 transition-colors duration-200 hover:bg-surface-3 hover:text-foreground")}>

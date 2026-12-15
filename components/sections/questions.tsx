@@ -14,7 +14,7 @@ export function Questions({ items = faqs, title = "Questions", body, spacing = "
   return (
     <Container className={spacing}>
       <section className={stacked ? "grid gap-8" : "grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16"}>
-        <Reveal as="div" className={stacked ? undefined : stickyColumn}>
+        <Reveal as="div" className={stacked ? "mx-auto flex max-w-[640px] flex-col items-center text-center" : stickyColumn}>
           <h2 className={sectionTitle}>{title}</h2>
           <p className={cn("mt-4", stacked ? "max-w-xl" : "max-w-xs", sectionBody)}>{body ?? "The short ones are here. The rest are in the docs."}</p>
           {body ? null : <RowLink href="/docs/introduction" className="mt-6">Read the docs</RowLink>}
