@@ -35,19 +35,33 @@ const cardBody = "text-[14.5px] leading-[23px] text-pretty text-muted";
 /** An outlined fact pill: radius about 42% of its height, as on every small control. */
 const factPill = "inline-flex h-[26px] items-center rounded-[11px] border border-[var(--line-strong)] px-2.5 text-[12.5px] text-muted";
 
-/** A piece's whole still, the light one in light mode and the dark one in dark mode. */
-function Piece({ slug, alt, className, eager }: { slug: string; alt: string; className?: string; eager?: boolean }) {
+/**
+ * A piece's whole still, the light one in light mode and the dark one in dark mode. `sizes` (the
+ * still's drawn width) lets a small tile take the 480px copy (`-480.webp`, the same still halved)
+ * instead of the 960px one. Both copies are lazy on purpose: the theme's copy is in view and loads at
+ * once, and the other one is `display: none`, which a lazy image never fetches. Eager, the wall's 24
+ * pieces x 4 loop copies x 2 themes asked for 192 full-size stills on the first screen, and a phone
+ * decoded about a hundred of them (some 270MB of bitmaps) under the drifting columns.
+ */
+function Piece({ slug, alt, className, sizes }: { slug: string; alt: string; className?: string; sizes?: string }) {
   const src = (t: string) => `/landing/pieces/${slug}-${t}.webp`;
+  const srcSet = (t: string) => (sizes ? `/landing/pieces/${slug}-${t}-480.webp 480w, ${src(t)} 960w` : undefined);
   const cls = cn("size-full object-contain", className);
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element -- static stills */}
-      <img src={src("light")} alt={alt} width={960} height={720} loading={eager ? "eager" : "lazy"} decoding="async" className={cn("hidden [html.light_&]:block", cls)} />
+      <img src={src("light")} srcSet={srcSet("light")} sizes={sizes} alt={alt} width={960} height={720} loading="lazy" decoding="async" className={cn("hidden [html.light_&]:block", cls)} />
       {/* eslint-disable-next-line @next/next/no-img-element -- static stills */}
-      <img src={src("dark")} alt="" aria-hidden width={960} height={720} loading={eager ? "eager" : "lazy"} decoding="async" className={cn("[html.light_&]:hidden", cls)} />
+      <img src={src("dark")} srcSet={srcSet("dark")} sizes={sizes} alt="" aria-hidden width={960} height={720} loading="lazy" decoding="async" className={cn("[html.light_&]:hidden", cls)} />
     </>
   );
 }
+
+/**
+ * The wall's tiles are 230px wide, drawn at 0.55 on phones and 0.8 on small tablets (Wall below).
+ * From 1024px the stated width is doubled so a 2x desktop keeps the 960px still it always had.
+ */
+const WALL_SIZES = "(min-width: 1024px) 480px, (min-width: 640px) 184px, 127px";
 
 /** The round arrow at the end of a caption: a hairline circle that fills with ink when its tile is hovered. */
 function GoButton() {
@@ -126,7 +140,7 @@ function Wall() {
               {[0, 1, 2, 3].flatMap((run) =>
                 col.map((slug) => (
                   <div key={`${run}-${slug}`} className="aspect-[4/3] overflow-hidden rounded-[20px] bg-surface-2 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_18px_40px_-18px_rgb(0_0_0/0.22)] ring-1 ring-[var(--line)]">
-                    <Piece slug={slug} alt="" eager />
+                    <Piece slug={slug} alt="" sizes={WALL_SIZES} />
                   </div>
                 )),
               )}
@@ -266,7 +280,7 @@ function Shelves() {
             key={slug}
             href={`/components/${categories[item.category].slug}`}
             panelClass="h-[150px] sm:h-[190px]"
-            panel={<div className="size-full p-3 transition-transform duration-700 ease-[var(--ease-out)] group-hover:-translate-y-1 sm:p-4"><Piece slug={slug} alt="" /></div>}
+            panel={<div className="size-full p-3 transition-transform duration-700 ease-[var(--ease-out)] group-hover:-translate-y-1 sm:p-4"><Piece slug={slug} alt="" sizes="(min-width: 1024px) 300px, 45vw" /></div>}
           >
             <div className="flex items-center justify-between gap-3 px-3.5 pt-3.5 pb-2">
               <p className="min-w-0 truncate text-[14.5px]">{categoryTitle(item.category)} <span className="text-subtle">{n}</span></p>

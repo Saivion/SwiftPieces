@@ -1192,3 +1192,18 @@ html.light .aura { --aura-o: 0.34; }
 .dark :is(.tool-pill, .duo-tint) .duo, .dark .duo.duo-tint { --duo-f: currentColor; --duo-b: color-mix(in srgb, currentColor 32%, transparent); }
 .duo-f { fill: var(--duo-f); }
 .duo-b { fill: var(--duo-b); }
+
+/* Phones (2026-12-15): the Pro mark and badge hold still. Their turn animates a custom property, which
+   no browser can run off the main thread, so each one repainted every frame for as long as the page
+   was open. On a phone that work competes with the scroll; the still mark looks the same at rest. */
+@media (pointer: coarse) {
+  .pro-mark::before, .pro-badge { animation: none; }
+}
+/* A blur filter on a whole phone screen re-rasterises it every frame of the crossfade; on a phone the
+   screens just fade and rise. (Reduced motion keeps its own rule above: no animation at all.) */
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .piece-in { animation-name: piece-in-lite; }
+  .piece-out { animation-name: piece-out-lite; }
+}
+@keyframes piece-in-lite { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
+@keyframes piece-out-lite { to { opacity: 0; transform: scale(0.985); } }
