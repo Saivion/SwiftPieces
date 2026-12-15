@@ -1,4 +1,5 @@
 import { Hero } from "@/components/landing/hero";
+import { FullLanding } from "@/components/landing-lab/full";
 import { Light } from "@/components/landing-lab/light";
 import { HeroLine, HeroPhone, HeroShelf, HeroStage, HeroTouch } from "@/components/landing-lab/heroes";
 
@@ -15,14 +16,14 @@ const TOKENS: Record<string, string> = {
     .logo-ripple svg, .new-badge, [class*=pro-badge], .btn-pro svg, nav [class*=bg-pop], nav [class*=pink]{filter:grayscale(1) contrast(1.4) brightness(.55)}
     html:not(.light) .logo-ripple svg{filter:grayscale(1) brightness(2.4)}
     .lab-panel [class*=container-type]:not(.lab-color *):not(.lab-color), .tray:not(.lab-color) .lab-panel [class*=container-type]{filter:grayscale(1);transition:filter .6s ease}
-    .lab-color [class*=container-type], [class*=container-type].lab-color{filter:none!important}
+    .lab-color [class*=container-type], [class*=container-type].lab-color, .tray:hover [class*=container-type]{filter:none!important}
     header{filter:grayscale(1)} .lab-str{color:inherit!important;opacity:.6}`,
   glass: `html.light{--background:#eceef1;--surface:rgba(255,255,255,.45);--surface-2:rgba(255,255,255,.82);--surface-muted:#e4e6ea;--text-muted:#5c6068;--line:rgba(20,24,40,.08);--line-strong:rgba(20,24,40,.14)}
     html.light .lab-tray{background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 30px 60px -40px rgba(20,24,60,.35);backdrop-filter:blur(20px)}
     html.light .lab-panel{background:rgba(255,255,255,.88)}
     `,
 };
-const HEROES: Record<string, () => React.ReactNode> = { "0": () => <Hero />, "1": HeroTouch, "2": HeroShelf, "3": HeroLine, "4": HeroPhone, "5": HeroStage };
+const HEROES: Record<string, () => React.ReactNode> = { "0": () => <Hero />, "1": HeroTouch, "2": HeroShelf, "3": HeroLine, "4": HeroPhone, "5": HeroStage, full: FullLanding };
 
 export default async function Lab({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const q = await searchParams;

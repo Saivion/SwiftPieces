@@ -13,7 +13,7 @@ const lead = "text-[15px] leading-[24px] text-pretty text-muted sm:text-[16px] s
 const code = "font-mono text-[12.5px] leading-[20px]";
 
 /** Swift that reads in one glance: type in ink, strings in red, the rest muted. */
-function Swift({ src, className }: { src: string; className?: string }) {
+export function Swift({ src, className }: { src: string; className?: string }) {
   const parts = src.split(/("[^"]*")/g);
   return (
     <code className={cn(code, "whitespace-pre", className)}>
@@ -31,9 +31,17 @@ function Actions({ center }: { center?: boolean }) {
   );
 }
 
-function Live({ name, className, aspect = "aspect-square" }: { name: string; className?: string; aspect?: string }) {
+export function Live({ name, className, aspect = "aspect-square", still }: { name: string; className?: string; aspect?: string; still?: string }) {
+  const ph = still ? (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`${still}-light.webp`} alt="" className="hidden size-full object-contain [html.light_&]:block" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`${still}-dark.webp`} alt="" className="size-full object-contain [html.light_&]:hidden" />
+    </>
+  ) : undefined;
   return (
-    <PreviewFrame aspect={aspect} className={cn("rounded-none [--pv-bg:var(--surface-2)]", className)}>
+    <PreviewFrame aspect={aspect} placeholder={ph} className={cn("rounded-none [--pv-bg:var(--surface-2)]", className)}>
       <PiecePreview name={name} />
     </PreviewFrame>
   );
