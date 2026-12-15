@@ -5,11 +5,12 @@ import { Reveal } from "@/components/effects/reveal";
 import { MoreLink } from "@/components/landing/link";
 import { body as bodyType, heading } from "@/components/landing/type";
 import { cn } from "@/lib/cn";
+import { GridStars } from "@/components/landing/grid-stars";
 
 /**
  * The landing frame, the same system as pro.swiftpieces.com (Saivion's Grid pick, 2026-12-15): two
  * hairlines at the content edges run the whole page, a mirrored 100px grid fills the gutters only, and
- * a few lasers travel along the lines. Inside the content edges the page stays clear: only tiles, flush
+ * shooting stars run along the lines (grid-stars.tsx). Inside the content edges the page stays clear: only tiles, flush
  * from edge to edge. Desktop only; phones get the plain page. The lines live in app/globals.css
  * (.landing-frame).
  */
@@ -42,7 +43,8 @@ function glows(seed: number, count: number) {
     };
   });
 }
-const GLOWS = { l: glows(0x51f7, 16), r: glows(0x9e3b, 16) };
+// Few and faint (Saivion, 2026-12-15: "less of that"): the shooting stars (grid-stars.tsx) lead.
+const GLOWS = { l: glows(0x51f7, 5), r: glows(0x9e3b, 5) };
 
 function Glow({ side }: { side: "l" | "r" }) {
   return (
@@ -62,14 +64,13 @@ export function LandingFrame({ children, className }: { children: ReactNode; cla
   return (
     <div className={cn("landing-frame relative isolate", className)}>
       <div aria-hidden className="landing-gutters">
-        <i className="landing-gutter" data-side="l"><Glow side="l" /></i>
-        <i className="landing-gutter" data-side="r"><Glow side="r" /></i>
+        <i className="landing-gutter" data-side="l"><i className="landing-fill" /><Glow side="l" /></i>
+        <i className="landing-gutter" data-side="r"><i className="landing-fill" /><Glow side="r" /></i>
+        <GridStars />
       </div>
       <div aria-hidden className="landing-rails">
-        <i className="landing-laser" style={{ left: "var(--lf-l)", animationDuration: "9s" }} />
-        <i className="landing-laser" style={{ left: "var(--lf-r)", animationDuration: "11s", animationDelay: "-4s", ["--laser" as string]: "#ff005c" }} />
-        <i className="landing-laser" style={{ left: "var(--lf-ol)", animationDuration: "13s", animationDelay: "-7s", ["--laser" as string]: "#ffc1d6" }} />
-        <i className="landing-laser" style={{ left: "var(--lf-or)", animationDuration: "10s", animationDelay: "-2s", ["--laser" as string]: "#ff4a3a" }} />
+        {/* Where the content edges and the grid's first row sit, for GridStars to measure. */}
+        <i className="landing-probe" />
       </div>
       {children}
     </div>

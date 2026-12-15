@@ -5,11 +5,12 @@ import { Reveal } from "@/components/effects/reveal";
 import { Button, Arrow } from "@/components/ui/button";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { EmberStage } from "@/components/visual/ember-stage";
-import { AgentWindow } from "@/components/landing/agent-window";
+import { FoundationLight } from "@/components/visual/foundation-light";
+import { TileShader } from "@/components/landing/tile-shader";
 import { Band, Caption, LandingHead, Tile, Well } from "@/components/landing/frame";
 import { body as bodyType, heading } from "@/components/landing/type";
 import { getRegistryIndex, getRegistryItem, piecePath } from "@/lib/registry";
-import { categories, categoryTitle } from "@/lib/categories";
+import { categories } from "@/lib/categories";
 import { proCatalog, proGames } from "@/lib/pro-catalog";
 import { pro } from "@/lib/site";
 import { cn } from "@/lib/cn";
@@ -46,8 +47,67 @@ function Skeleton({ w, className }: { w: string; className?: string }) {
   return <i className={cn("block h-2 rounded-full bg-foreground/[0.08]", className)} style={{ width: w }} />;
 }
 
+/** One turn of the chat: the person's asks on the right in a bubble, the agent's answers as plain text. */
+function Turn({ me, children }: { me?: boolean; children: ReactNode }) {
+  return me ? (
+    <p className="ml-auto max-w-[78%] rounded-[16px_16px_4px_16px] bg-background px-3.5 py-2.5 text-[14px] leading-[21px]">{children}</p>
+  ) : (
+    <div className="flex max-w-[92%] gap-3">
+      <i className="mt-0.5 size-6 shrink-0 rounded-[8px] bg-foreground" />
+      <p className="text-[14px] leading-[22px] text-foreground/85">{children}</p>
+    </div>
+  );
+}
+
+/**
+ * The agent at work, as a conversation and nothing else (Saivion, 2026-12-15: "remove the MCP commands,
+ * just stick to the chat itself"): a chat window and the simulator's phone floating on Foundation Light.
+ * Decoration only; the words around it say what happens.
+ */
+function AgentScene() {
+  return (
+    <div aria-hidden className="landing-tile relative overflow-hidden rounded-[22px]">
+      <FoundationLight seed="landing-agent" mode="move" />
+      <div className="relative flex min-h-[560px] items-end justify-center gap-10 px-4 pt-10 sm:px-10 lg:justify-between lg:px-14">
+        {/* The chat */}
+        <div className="flex w-full max-w-[560px] flex-col self-stretch overflow-hidden rounded-t-[18px] bg-surface shadow-[0_0_0_1px_var(--line)]">
+          <div className="flex h-11 shrink-0 items-center gap-1.5 border-b border-[var(--line)] px-4">
+            {[0, 1, 2].map((i) => <i key={i} className="size-2.5 rounded-full bg-foreground/[0.12]" />)}
+            <span className="mx-auto truncate text-[12.5px] text-muted">checkout-app</span>
+            <span className="w-[42px]" />
+          </div>
+          <div className="flex flex-1 flex-col gap-5 px-5 py-6 sm:px-7">
+            <Turn me>Add a slide to pay button to the checkout screen.</Turn>
+            <Turn>Added Slide to Pay under the total on the checkout screen. It is one Swift file in your project now, bound to your paid state.</Turn>
+            <Turn me>Can it say Hold to pay and tick as it fills?</Turn>
+            <Turn>Done. The label reads Hold to pay, with a haptic tick at each third. Let go early and it springs back.</Turn>
+          </div>
+          <div className="mx-5 mb-5 flex h-[46px] shrink-0 items-center justify-between rounded-[14px] border border-[var(--line)] pr-2 pl-4 text-[13.5px] text-subtle">
+            Ask for anything…
+            <span className="size-[30px] rounded-[12px] bg-foreground" />
+          </div>
+        </div>
+        {/* The simulator's phone, rising out of the tile's bottom edge */}
+        <div className="hidden h-[500px] w-[250px] shrink-0 translate-y-10 flex-col overflow-hidden rounded-[44px] border-[8px] border-[#141414] bg-surface-2 px-3.5 pt-11 pb-14 md:flex lg:mr-10">
+          <p className="mb-3 text-center text-[13px] font-semibold">Checkout</p>
+          <div className="flex flex-col gap-2.5">
+            {["70%", "52%", "64%"].map((w) => (
+              <div key={w} className="flex items-center gap-2.5 rounded-[12px] bg-background p-2.5">
+                <i className="size-8 shrink-0 rounded-[10px] bg-foreground/[0.08]" />
+                <div className="flex flex-1 flex-col gap-1.5"><Skeleton w={w} /><Skeleton w="36%" /></div>
+              </div>
+            ))}
+          </div>
+          <div className={cn("mt-auto overflow-hidden rounded-[14px]", stillGround)}>
+            <Still light={slideToPay("light")} dark={slideToPay("dark")} alt="" className="block w-full" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function AgentSection() {
-  const lines = 514;
   return (
     <Band>
       <LandingHead
@@ -57,31 +117,7 @@ export function AgentSection() {
         action={{ label: "Set up the MCP server", href: "/docs/mcp" }}
       />
       <Reveal>
-        <AgentWindow
-          title="checkout-app · Claude Code"
-          prompt="Add a slide to pay button to the checkout screen."
-          calls={[
-            { name: 'search_pieces("pay")', result: "Slide to Pay · Controls · iOS 17+" },
-            { name: 'install_piece("SlideToPay")', result: `wrote SlideToPay.swift · ${lines} lines` },
-          ]}
-          diff={{ file: "CheckoutView.swift", before: "TotalRow(total)", added: 'SlideToPay("Slide to pay", isComplete: $paid) { pay() }' }}
-          screen={
-            <div className="flex h-full flex-col">
-              <p className="mb-3 text-center text-[13px] font-semibold">Checkout</p>
-              <div className="flex flex-col gap-2.5">
-                {["70%", "52%", "64%"].map((w) => (
-                  <div key={w} className="flex items-center gap-2.5 rounded-[12px] bg-background p-2.5">
-                    <i className="size-8 shrink-0 rounded-[10px] bg-foreground/[0.08]" />
-                    <div className="flex flex-1 flex-col gap-1.5"><Skeleton w={w} /><Skeleton w="36%" /></div>
-                  </div>
-                ))}
-              </div>
-              <div className={cn("mt-auto overflow-hidden rounded-[14px]", stillGround)}>
-                <Still light={slideToPay("light")} dark={slideToPay("dark")} alt="" className="block w-full" />
-              </div>
-            </div>
-          }
-        />
+        <AgentScene />
       </Reveal>
     </Band>
   );
@@ -89,55 +125,67 @@ export function AgentSection() {
 
 /* ---------- Source code, not a package ---------- */
 
+/*
+ * The source bento, in the MobileShaders way (Saivion, 2026-12-15): words at the top left of each tile,
+ * the visual under them and off the edge, some tiles on live shaders. Not Foundation Light again: the
+ * three companions in tile-shader.tsx (contour lines, a dither, a dot screen), each echoing a mark of
+ * the gutter grid. Shader tiles are ink in both themes, so their type is white.
+ */
+
+/** A tile's words at its top left. `onInk` for the shader tiles. */
+function TileText({ title, line, onInk }: { title: ReactNode; line: ReactNode; onInk?: boolean }) {
+  return (
+    <div className="relative z-10 max-w-[300px] px-6 pt-6">
+      <p className={cn("text-[15px] font-medium tracking-[-0.01em]", onInk && "text-[#fff]")}>{title}</p>
+      <p className={cn("mt-1 text-[14px] leading-[21px] text-pretty", onInk ? "text-[#fff]/65" : "text-muted")}>{line}</p>
+    </div>
+  );
+}
+
 const TREE: [string, boolean][] = [["▾ Checkout", false], ["   CheckoutView.swift", false], ["   SlideToPay.swift", true], ["   Assets", false], ["▸ Profile", false]];
+const kw = "text-[#c4b5fd]";
 
 function CodeTile() {
   return (
-    <Tile className="md:col-span-6">
-      <Well className="min-h-[300px]">
-        <div className="hidden w-[190px] shrink-0 border-r border-[var(--line)] px-2 py-3 sm:block">
-          {TREE.map(([n, on]) => (
-            <p key={n} className={cn("rounded-[8px] px-2.5 py-1 font-mono text-[11.5px] whitespace-pre", on ? "bg-background text-foreground" : "text-subtle")}>{n}</p>
-          ))}
+    <Tile className="min-h-[400px] bg-[#120b0c] md:col-span-8">
+      <TileShader mode="contour" seed={3} />
+      <div className="relative flex flex-1 flex-col lg:flex-row">
+        <TileText onInk title="One file, yours to edit." line="No package, no runtime. Read every line before you ship it." />
+        {/* An editor window, off the tile's bottom and right edges */}
+        <div className="relative mt-6 ml-6 flex flex-1 overflow-hidden rounded-tl-[14px] bg-[#0c0c0c]/90 text-[#fff] ring-1 ring-[#fff]/10 backdrop-blur-md lg:mt-16 lg:ml-0">
+          <div className="hidden w-[170px] shrink-0 border-r border-[#fff]/10 px-2 py-3 sm:block">
+            {TREE.map(([n, on]) => (
+              <p key={n} className={cn("rounded-[8px] px-2.5 py-1 font-mono text-[11.5px] whitespace-pre", on ? "bg-[#fff]/10 text-[#fff]" : "text-[#fff]/45")}>{n}</p>
+            ))}
+          </div>
+          <div className={cn("min-w-0 flex-1 overflow-hidden px-5 py-4", mono)}>
+            <p className="mb-1.5 text-[#fff]/45">SlideToPay.swift · 514 lines</p>
+            <p><span className={kw}>public struct</span> SlideToPay: View {"{"}</p>
+            <p className="pl-4"><span className={kw}>let</span> title: String</p>
+            <p className="pl-4">@Binding <span className={kw}>var</span> isComplete: Bool</p>
+            <p className="pl-4">@State <span className={kw}>private var</span> offset: CGFloat = 0</p>
+            <p className="pl-4 text-[#fff]/45">// a haptic tick at each third</p>
+            <p className="pl-4 text-[#fff]/45">// springs back if let go early</p>
+            <p className="pl-4"><span className={kw}>public var</span> body: <span className={kw}>some</span> View {"{"} … {"}"}</p>
+            <p>{"}"}</p>
+          </div>
         </div>
-        <div className={cn("min-w-0 flex-1 overflow-hidden px-5 py-4", mono)}>
-          <p className="mb-1.5 text-subtle">SlideToPay.swift · 514 lines</p>
-          <p><span className="text-[#7c3aed] [html:not(.light)_&]:text-[#c4b5fd]">public struct</span> SlideToPay: View {"{"}</p>
-          <p className="pl-4"><span className="text-[#7c3aed] [html:not(.light)_&]:text-[#c4b5fd]">let</span> title: String</p>
-          <p className="pl-4">@Binding <span className="text-[#7c3aed] [html:not(.light)_&]:text-[#c4b5fd]">var</span> isComplete: Bool</p>
-          <p className="pl-4">@State <span className="text-[#7c3aed] [html:not(.light)_&]:text-[#c4b5fd]">private var</span> offset: CGFloat = 0</p>
-          <p className="pl-4 text-subtle">// a haptic tick at each third</p>
-          <p className="pl-4 text-subtle">// springs back if let go early</p>
-          <p className="pl-4"><span className="text-[#7c3aed] [html:not(.light)_&]:text-[#c4b5fd]">public var</span> body: <span className="text-[#7c3aed] [html:not(.light)_&]:text-[#c4b5fd]">some</span> View {"{"} … {"}"}</p>
-          <p>{"}"}</p>
-        </div>
-      </Well>
-      <Caption title="One file, yours to edit." line="No package, no runtime. Read every line before you ship it." />
+      </div>
     </Tile>
   );
 }
 
 function CountTile() {
   const all = getRegistryIndex();
-  const byCat = Object.keys(categories)
-    .map((c) => ({ id: c, n: all.filter((e) => e.category === c).length }))
-    .filter((c) => c.n > 0)
-    .sort((a, b) => b.n - a.n);
+  const cats = Object.keys(categories).filter((c) => all.some((e) => e.category === c)).length;
   return (
-    <Tile href="/components" className="md:col-span-6">
-      <Well className="min-h-[300px] items-center justify-center p-6">
-        <div className="text-center">
-          <p className="text-[72px] leading-none font-normal tracking-[-0.05em] sm:text-[88px]">{all.length}</p>
-          <ul className="mx-auto mt-6 flex max-w-[480px] flex-wrap justify-center gap-2">
-            {byCat.map((c) => (
-              <li key={c.id} className="inline-flex h-[30px] items-center gap-2 rounded-[12px] border border-[var(--line-strong)] px-3 text-[13px]">
-                {categoryTitle(c.id)} <span className="text-subtle">{c.n}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Well>
-      <Caption title={`${all.length} pieces in ${byCat.length} categories.`} line="iOS 17 and up. Try each one live on its page." />
+    <Tile href="/components" className="min-h-[400px] bg-[#120b0c] md:col-span-4">
+      <TileShader mode="dither" seed={7} />
+      <TileText onInk title="The whole library, free." line="iOS 17 and up. Try each one live on its page." />
+      <div className="relative mt-auto flex items-baseline gap-3 px-6 pb-6 text-[#fff]">
+        <span className="text-[72px] leading-none tracking-[-0.05em]">{all.length}</span>
+        <span className="text-[14px] text-[#fff]/65">pieces in {cats} categories</span>
+      </div>
     </Tile>
   );
 }
@@ -149,35 +197,35 @@ function SourceBento() {
       <Reveal className="grid gap-3 md:grid-cols-12">
         <CodeTile />
         <CountTile />
-        <Tile className="md:col-span-4">
-          <Well className={cn("aspect-[4/3] flex-none flex-col items-center justify-center gap-1 px-5", stillGround)}>
-            <p className={cn("w-full rounded-[10px] bg-surface-2 px-3 py-2 text-foreground ring-1 ring-[var(--line)]", mono)}>
+        <Tile className="min-h-[340px] md:col-span-4">
+          <TileText title="One line to use it." line="It binds to your own state." />
+          <div className="mt-auto px-6 pt-5">
+            <p className={cn("rounded-[10px] bg-surface-2 px-3 py-2 text-foreground ring-1 ring-[var(--line)]", mono)}>
               SlideToPay(&quot;Slide to pay&quot;,<br />&nbsp;&nbsp;isComplete: $paid)
             </p>
-            <Still light={slideToPay("light")} dark={slideToPay("dark")} alt="Slide to Pay" className="block w-[78%]" />
-          </Well>
-          <Caption title="One line to use it." line="It binds to your own state." />
+          </div>
+          <div className={cn("mx-6 mt-3 flex justify-center overflow-hidden rounded-t-[14px]", stillGround)}>
+            <Still light={slideToPay("light")} dark={slideToPay("dark")} alt="Slide to Pay" className="block w-[86%]" />
+          </div>
         </Tile>
-        <Tile href={pageOf("RingBreakdown")} className="md:col-span-4">
-          <Well className="aspect-[4/3] flex-none">
+        <Tile href={pageOf("RingBreakdown")} className="min-h-[340px] md:col-span-4">
+          <TileText title="Light and dark, built in." line="Every piece ships both looks." />
+          <div className="relative mx-6 mt-auto aspect-[16/10] overflow-hidden rounded-t-[14px]">
             {/* The light still whole, the dark one over it cut on a diagonal: one piece, both looks. */}
             {/* eslint-disable-next-line @next/next/no-img-element -- static stills */}
             <img src={piece("ring-breakdown", "light")} alt="Ring Breakdown in light and dark mode" loading="lazy" className="absolute inset-0 size-full bg-[#fff] object-contain" />
             {/* eslint-disable-next-line @next/next/no-img-element -- static stills */}
             <img src={piece("ring-breakdown", "dark")} alt="" aria-hidden loading="lazy" className="absolute inset-0 size-full bg-[#1e1e1e] object-contain [clip-path:polygon(62%_0,100%_0,100%_100%,38%_100%)]" />
-          </Well>
-          <Caption title="Light and dark, built in." line="Every piece ships both looks." />
+          </div>
         </Tile>
-        <Tile href={pageOf("TimerDial")} className="md:col-span-4">
-          <Well className="aspect-[4/3] flex-none">
-            <Still light={piece("timer-dial", "light")} dark={piece("timer-dial", "dark")} alt="Timer Dial" className="size-full object-contain" />
-            <ul className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5">
-              {["Motion", "Haptics", "VoiceOver"].map((p) => (
-                <li key={p} className="inline-flex h-6 items-center rounded-[10px] bg-surface-2 px-2.5 text-[12px] ring-1 ring-[var(--line-strong)]">{p}</li>
-              ))}
-            </ul>
-          </Well>
-          <Caption title="Finished, not a demo." line="Every piece moves, taps back and reads aloud." />
+        <Tile href={pageOf("TimerDial")} className="min-h-[340px] bg-[#120b0c] md:col-span-4">
+          <TileShader mode="halftone" seed={11} />
+          <TileText onInk title="Finished, not a demo." line="Every piece moves, taps back and reads aloud." />
+          <ul className="relative mt-auto flex flex-wrap gap-1.5 px-6 pb-6">
+            {["Motion", "Haptics", "VoiceOver", "Dynamic Type"].map((p) => (
+              <li key={p} className="inline-flex h-7 items-center rounded-[12px] bg-[#000]/45 px-3 text-[12.5px] text-[#fff] ring-1 ring-[#fff]/15 backdrop-blur-md">{p}</li>
+            ))}
+          </ul>
         </Tile>
       </Reveal>
     </Band>
