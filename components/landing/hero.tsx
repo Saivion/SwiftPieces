@@ -3,10 +3,13 @@ import { Button, Arrow } from "@/components/ui/button";
 import { NewBadge } from "@/components/ui/new-badge";
 import { Reveal } from "@/components/effects/reveal";
 import { HeroTile } from "@/components/landing/tiles";
-import { display } from "@/components/landing/type";
+import { body, display } from "@/components/landing/type";
+import { getRegistryIndex } from "@/lib/registry";
 import { HeroLines } from "@/components/visual/hero-lines";
 import { pro } from "@/lib/site";
 import { cn } from "@/lib/cn";
+
+const count = getRegistryIndex().length;
 
 /** The Games launch, as a quiet line above the claim. */
 function Announcement({ className }: { className?: string }) {
@@ -28,28 +31,35 @@ function Actions({ className }: { className?: string }) {
   );
 }
 
-/** The top of the page: the claim set small on the left, then one tile whose panel holds a wall of whole pieces. */
+/**
+ * The top of the page, in the landing frame: the claim centred, the ribbon of hairlines behind it and
+ * the wall of pieces under it, all inside the content edges (Saivion, 2026-12-15: hero visuals never
+ * cross the frame's lines), as on pro.swiftpieces.com.
+ */
 export function Hero() {
   return (
-    <section className="relative overflow-x-clip">
-      <div className="relative pt-14 pb-24 sm:pt-20 sm:pb-28">
-        {/* The ribbon of hairlines, the same dense silk as Pro's hero, running behind the claim above the wall.
-            It starts at the top of the page, up behind the promo bar and the see-through navbar, so the ribbon
-            leaves through the top of the window instead of stopping at a hard edge under the bar, and it fades
-            out at its own foot (drawn into the canvas). */}
-        <HeroLines className="pointer-events-none absolute inset-x-0 -top-[calc(var(--nav-h)+var(--promo-h))] z-0 h-[calc(100%+var(--nav-h)+var(--promo-h)+160px)] w-full" />
-        <Container className="relative z-10">
-          <Reveal priority><Announcement /></Reveal>
-          <Reveal priority delay={0.1}>
-            <h1 className={cn(display, "mt-5 max-w-[640px]")}>
-              SwiftPieces is a free library of SwiftUI components <span className="text-muted">for apps worth an App Store feature.</span>
-            </h1>
-          </Reveal>
-          <Reveal priority delay={0.2}><Actions className="mt-6" /></Reveal>
-        </Container>
-      </div>
-      <div className="relative z-10 -mt-14 sm:-mt-14"><HeroTile /></div>
+    <section className="relative">
+      <Container>
+        <div className="relative overflow-x-clip">
+          {/* The ribbon of hairlines, the same dense silk as Pro's hero. It starts up behind the promo bar
+              and the see-through navbar so it leaves through the top of the window, and it is clipped at
+              the content edges so it never crosses the frame. */}
+          <HeroLines className="pointer-events-none absolute inset-x-0 -top-[calc(var(--nav-h)+var(--promo-h))] z-0 h-[calc(100%+var(--nav-h)+var(--promo-h))] w-full" />
+          <div className="relative z-10 flex flex-col items-center pt-14 pb-10 text-center sm:pt-20 sm:pb-12">
+            <Reveal priority><Announcement /></Reveal>
+            <Reveal priority delay={0.1}>
+              <h1 className={cn(display, "mx-auto mt-5 max-w-[640px]")}>
+                SwiftPieces is a free library of SwiftUI components <span className="text-muted">for apps worth an App Store feature.</span>
+              </h1>
+            </Reveal>
+            <Reveal priority delay={0.15}>
+              <p className={cn(body, "mx-auto mt-4 max-w-[560px]")}>{count} components with motion, haptics and VoiceOver. One Swift file each, added by copy, the CLI or your agent.</p>
+            </Reveal>
+            <Reveal priority delay={0.2}><Actions className="mt-7 justify-center" /></Reveal>
+          </div>
+          <div className="relative z-10"><HeroTile /></div>
+        </div>
+      </Container>
     </section>
   );
 }
-

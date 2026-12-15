@@ -152,16 +152,14 @@ function Wall() {
   );
 }
 
-/** The hero's visual alone: one tray, one panel, the wall inside it. */
+/** The hero's visual alone: one tile, flush to the content edges, the wall in its well. */
 export function HeroTile() {
   return (
-    <Container className="mt-10 sm:mt-12">
-      <Reveal priority delay={0.3} className="tray">
-        <div className="panel h-[380px] sm:h-[480px] lg:h-[560px]">
-          <Wall />
-        </div>
-      </Reveal>
-    </Container>
+    <Reveal priority delay={0.3} className="landing-tile rounded-[22px] bg-surface p-2">
+      <div className="panel h-[380px] rounded-[16px] sm:h-[480px] lg:h-[560px]">
+        <Wall />
+      </div>
+    </Reveal>
   );
 }
 

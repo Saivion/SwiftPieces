@@ -1217,3 +1217,50 @@ html.light .aura { --aura-o: 0.34; }
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, rgb(58 6 16 / 0.36), rgb(58 6 16 / 0.2));
 }
+
+/* ---------- The landing frame (components/landing/frame.tsx, Saivion's Grid pick, 2026-12-15, same as Pro) ----------
+   Hairlines at the content edges run the whole page; a mirrored 100px grid fills the gutters only;
+   lasers travel along four of the lines. Inside the content edges the page stays clear. lg and up only. */
+.landing-frame {
+  --lf-half: min(50% - 48px, calc(var(--container) / 2 - 48px));
+  --lf-l: calc(50% - var(--lf-half));
+  --lf-r: calc(50% + var(--lf-half));
+  /* The outer lasers ride the first gutter column out from each edge, so both sides mirror. */
+  --lf-ol: calc(var(--lf-l) - 100px);
+  --lf-or: calc(var(--lf-r) + 100px);
+}
+.landing-rails, .landing-gutters { display: none; }
+@media (min-width: 1024px) {
+  .landing-frame::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      linear-gradient(var(--line-strong), var(--line-strong)) var(--lf-l) 0 / 1px 100% no-repeat,
+      linear-gradient(var(--line-strong), var(--line-strong)) var(--lf-r) 0 / 1px 100% no-repeat;
+  }
+  /* The gutter grid: 100px squares measured outward from each content edge, so the left gutter is
+     the right one in a mirror at any width. Rows run from the top in both. */
+  .landing-gutters { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  .landing-gutter {
+    position: absolute; top: 0; bottom: 0;
+    background-image: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 100px);
+  }
+  .landing-gutter::before { content: ""; position: absolute; inset: 0; }
+  .landing-gutter[data-side="l"] { left: 0; width: var(--lf-l); }
+  .landing-gutter[data-side="l"]::before { background: repeating-linear-gradient(to left, transparent 0 99px, var(--line) 99px 100px); }
+  .landing-gutter[data-side="r"] { left: calc(var(--lf-r) + 1px); right: 0; }
+  .landing-gutter[data-side="r"]::before { background: repeating-linear-gradient(to right, transparent 0 99px, var(--line) 99px 100px); }
+  .landing-rails { display: block; position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .landing-laser {
+    --laser: #ff4a3a;
+    position: absolute; top: 0; width: 1px; height: 120px;
+    background: linear-gradient(transparent, var(--laser), transparent);
+    animation: landing-laser 9s linear infinite;
+  }
+}
+@keyframes landing-laser { from { transform: translateY(-140px); } to { transform: translateY(var(--lf-run, 6000px)); } }
+@media (prefers-reduced-motion: reduce) { .landing-laser { animation: none; opacity: 0; } }
+/* A tile's hairline ring, in both themes. */
+.landing-tile { box-shadow: 0 0 0 1px var(--line); }
+/* The added line in the landing's agent window diff (components/landing/agent-window.tsx). */
+.agent-add { background: #12301a; color: #9be3a8; }
+html.light .agent-add { background: #eef7ee; color: #1f5f2a; }
