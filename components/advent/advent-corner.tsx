@@ -100,7 +100,7 @@ export function AdventCorner({ site }: { site: "free" | "pro" }) {
       <DuoStage site={site} inline openSignal={taps} onUp={onUp} />
     ) : null}
     <div
-      className="group fixed right-4 bottom-4 z-40 h-[180px] w-[124px] sm:right-8 sm:bottom-8 sm:h-[300px] sm:w-[207px] print:hidden"
+      className="group fixed right-4 bottom-4 z-40 h-[180px] w-[124px] sm:right-8 sm:bottom-8 sm:h-[264px] sm:w-[182px] print:hidden"
       style={{
         // Only a tap target now: the live phone draws itself, and this steps aside once it is up.
         opacity: 0,
