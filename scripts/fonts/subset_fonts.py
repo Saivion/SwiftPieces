@@ -16,7 +16,12 @@ Everything it needs is in scripts/fonts/fonts.json. For every face it:
    source's full ranges on purpose: narrowing one (say Figtree's wght to the 400-800 the site declares)
    saves about 2% but rescales the variation deltas, which are stored as integers, so outlines and advances
    move by up to 2 font units and antialiasing changed on every page in the pixel diff. Pins go through
-   HarfBuzz's instancer, the tool Google Fonts uses, so a pinned file matches what Google served exactly;
+   HarfBuzz's instancer, the tool Google Fonts uses, so a pinned file matches what Google served exactly.
+   One exception: a weight axis must not start below the lightest weight the CSS declares. Manrope's
+   source runs 200-800 with its default at 200 (ExtraLight), and WebKit on iPhone could draw text from
+   that default instance, so the site read thinner on phones than on desktop (2026-12-15). Starting the
+   range at the lightest declared weight makes that the file's default: anything that ignores the
+   requested weight still gets Regular. The checks below fail a face that breaks this rule;
 3. keeps ASCII, Latin-1, Latin Extended-A and every other character found in the scanned source folders, but
    never a character the font did not already draw on the site (`coverage`, the codepoints the old
    next/font/google files held inside their unicode-range);
@@ -486,6 +491,11 @@ def main() -> None:
                     if left:
                         problems.append(f"{name}: Reserved Font Name still in names: {left}")
                 axes = {a.axisTag: (a.minValue, a.maxValue) for a in f["fvar"].axes} if "fvar" in f else {}
+                # The file's default weight is what an engine draws when it skips the variation (WebKit
+                # on iPhone did): keep it at the lightest declared weight, never below (docstring, step 2).
+                wght_default = next((a.defaultValue for a in f["fvar"].axes if a.axisTag == "wght"), None) if "fvar" in f else None
+                if wght_default is not None and wght_default < min(face["weights"]):
+                    problems.append(f"{name}: default weight {wght_default:g} is lighter than the lightest declared weight {min(face['weights'])}; start the wght range in fonts.json at {min(face['weights'])}")
                 feats = sorted({fr.FeatureTag for t in ("GSUB", "GPOS") if t in f and f[t].table.FeatureList for fr in f[t].table.FeatureList.FeatureRecord})
                 report.append(f"  {name:44} {len(data):>7,} B  {f['maxp'].numGlyphs:>4} glyphs  axes {axes or '-'}  features {','.join(feats) or '-'}  gasp {'yes' if 'gasp' in f else 'no'}")
                 # A variable file is one face across its weights ("400 800"): declared once per weight with a

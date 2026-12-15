@@ -42,6 +42,10 @@ const RUNS = 8;
  * display drawing every refresh doubled its cost for nothing anyone can see.
  */
 const FRAME_MS = 1000 / 60 - 2;
+/** A gap between frames longer than this, in ms, was a pause, not a slow frame. */
+const PAUSE_MS = 250;
+/** The same on phones (`lite`): 30 a second. */
+const LITE_FRAME_MS = 1000 / 30 - 2;
 /** Colours along the palette, looked up per run instead of built per frame. */
 const LUT = 256;
 
@@ -96,8 +100,12 @@ export type RibbonVeil = { x: number; y: number; rx: number; ry: number };
 /** The hero's: the headline and buttons, top left. */
 export const HERO_VEIL: RibbonVeil = { x: 0.2, y: 0.36, rx: 0.62, ry: 0.58 };
 
-/** How far the canvas runs past its box (`tail`, px) and where it clears for the copy (`veil`). */
-export type RibbonShape = { tail: number; veil: RibbonVeil };
+/**
+ * How far the canvas runs past its box (`tail`, px) and where it clears for the copy (`veil`).
+ * `lite` (phones, lib/scroll-idle.ts LITE_QUERY) draws at no more than 2x density and 30 frames a
+ * second: on a 3x iPhone the full-density canvas was about 4M pixels redrawn 60 times a second.
+ */
+export type RibbonShape = { tail: number; veil: RibbonVeil; lite?: boolean };
 
 /** What the page tells hero-lines.worker.ts. */
 export type RibbonMessage =
@@ -144,7 +152,7 @@ function surface(): { canvas: OffscreenCanvas | HTMLCanvasElement; ctx: Ctx } | 
  * thread, and a blurred aura in the ribbon's colours sits behind on `backdrop`, a canvas under the
  * threads that the browser scales up.
  */
-export function createRibbon(canvas: HTMLCanvasElement | OffscreenCanvas, ctx: Ctx, reduced: boolean, { tail, veil: clearing }: RibbonShape = { tail: TAIL, veil: HERO_VEIL }, initialDark = false, backdrop: HTMLCanvasElement | OffscreenCanvas | null = null, backdropCtx: Ctx | null = null): Ribbon {
+export function createRibbon(canvas: HTMLCanvasElement | OffscreenCanvas, ctx: Ctx, reduced: boolean, { tail, veil: clearing, lite = false }: RibbonShape = { tail: TAIL, veil: HERO_VEIL }, initialDark = false, backdrop: HTMLCanvasElement | OffscreenCanvas | null = null, backdropCtx: Ctx | null = null): Ribbon {
   let w = 0;
   // `h` is the whole canvas; `H` is the part laid over the hero, which the ribbon is shaped to. The
   // canvas runs `tail` px further down, where the ribbon only fades out.
@@ -197,12 +205,15 @@ export function createRibbon(canvas: HTMLCanvasElement | OffscreenCanvas, ctx: C
   let backFloor: CanvasGradient | string = "transparent";
   let last = 0;
   let drawn = 0;
+  // Slow ambient motion: 30 frames a second reads the same on a phone and halves the work.
+  const frameMs = lite ? LITE_FRAME_MS : FRAME_MS;
 
   const resize = (cssW: number, cssH: number, deviceRatio: number) => {
     // Full screen density, so hairlines stay razor-sharp on Retina and 4K displays, capped at about
     // one 4K frame of pixels (8.3M) so a very large window never costs more than a 4K screen does.
     const MAX_PIXELS = 3840 * 2160;
-    let dpr = Math.min(3, deviceRatio || 1);
+    // Phones: 2x keeps the 0.8px hairlines crisp at under half the pixels of 3x.
+    let dpr = Math.min(lite ? 2 : 3, deviceRatio || 1);
     const cssPixels = Math.max(1, cssW * cssH);
     if (cssPixels * dpr * dpr > MAX_PIXELS) dpr = Math.sqrt(MAX_PIXELS / cssPixels);
     w = cssW;
@@ -497,7 +508,15 @@ export function createRibbon(canvas: HTMLCanvasElement | OffscreenCanvas, ctx: C
         born = now;
         origin = now - 12000;
       }
-      if (now - last >= FRAME_MS) {
+      // Back from a pause (a phone's scroll, off screen, a hidden tab): carry on from the frame it
+      // stopped at instead of jumping ahead by the time it was paused.
+      if (last && now - last > PAUSE_MS) {
+        const gap = now - last - frameMs;
+        origin += gap;
+        born += gap;
+        last = now - frameMs;
+      }
+      if (now - last >= frameMs) {
         // Eased per drawn frame, so the cursor's pull feels the same at any refresh rate.
         aim.x += (aim.tx - aim.x) * 0.06;
         aim.y += (aim.ty - aim.y) * 0.06;
