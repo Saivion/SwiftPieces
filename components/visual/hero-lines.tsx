@@ -29,16 +29,17 @@ export type HeroLinesVeil = RibbonVeil;
  *
  * `tail`, `veil` and `className` let a framed panel use the same ribbon (the sign-in page's,
  * components/auth/auth-shell.tsx): no tail past its edge, the clearing where its copy sits, and the
- * panel's own box. Left out, they are the hero's.
+ * panel's own box. Left out, they are the hero's. `tide` lays the ribbon flat across the box (the
+ * Games hero, games-hero-tide.tsx).
  */
-export function HeroLines({ tail = TAIL, veil = HERO_VEIL, className }: { tail?: number; veil?: HeroLinesVeil; className?: string } = {}) {
+export function HeroLines({ tail = TAIL, veil = HERO_VEIL, tide, className }: { tail?: number; veil?: HeroLinesVeil; tide?: number; className?: string } = {}) {
   const ref = useRef<HTMLDivElement>(null);
   const { x: vx, y: vy, rx: vrx, ry: vry } = veil;
 
   useEffect(() => {
     // Phones draw at 2x and 30fps, and hold still while the page scrolls (lib/scroll-idle.ts).
     const lite = isLite();
-    const shape: RibbonShape = { tail, veil: { x: vx, y: vy, rx: vrx, ry: vry }, lite };
+    const shape: RibbonShape = { tail, veil: { x: vx, y: vy, rx: vrx, ry: vry }, lite, tide };
     const host = ref.current;
     if (!host) return;
     // The aura behind, a sixth of the hero's size and scaled up by the browser; the threads in front.
@@ -112,7 +113,7 @@ export function HeroLines({ tail = TAIL, veil = HERO_VEIL, className }: { tail?:
       backdrop.remove();
       canvas.remove();
     };
-  }, [tail, vx, vy, vrx, vry]);
+  }, [tail, vx, vy, vrx, vry, tide]);
 
   return (
     <div
