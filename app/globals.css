@@ -118,10 +118,10 @@ a.pro-badge:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1.5
 .btn-pro {
   background: #0b0b0b;
   color: #ffffff;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 0 0 2px #ffffff, 0 1px 2px 2px rgb(0 0 0 / 0.12), 0 4px 12px rgb(0 0 0 / 0.16);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(0 0 0 / 0.12), 0 4px 12px rgb(0 0 0 / 0.16);
   transition: box-shadow .3s ease, transform .3s ease;
 }
-.btn-pro:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 0 0 2px #ffffff, 0 2px 4px 2px rgb(0 0 0 / 0.14), 0 8px 18px rgb(0 0 0 / 0.2); }
+.btn-pro:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 2px 4px rgb(0 0 0 / 0.14), 0 8px 18px rgb(0 0 0 / 0.2); }
 
 /* In dark mode Get Pro flips to white with black type (Saivion), with no edge ring. */
 .dark .btn-pro, .dark .promo-cta { background: #ffffff; color: #0b0b0b; }
@@ -456,14 +456,14 @@ html.promo-off .promo-slot { display: none; }
 /* The pill, after the reference: white (or graphite) glass with a faint pastel glow inside, a hairline rim. */
 .promo-cta {
   flex: none; display: inline-flex; align-items: center; gap: 5px;
-  height: 28px; padding: 0 12px 0 8px; border-radius: calc(28px * var(--pill-k));
+  height: 34px; padding: 0 14px 0 10px; border-radius: calc(34px * var(--pill-k));
   /* Black with white type and the coloured Pro mark, the navbar's Get Pro (.btn-pro) at bar size. */
   color: #ffffff; font-size: 13px; font-weight: 500; text-shadow: none;
   background: #0b0b0b;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 0 0 1.5px #ffffff, 0 1px 3px 1px rgb(74 10 8 / 0.22);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 3px 1px rgb(74 10 8 / 0.22);
   transition: box-shadow .3s var(--ease-out);
 }
-.promo-line:hover .promo-cta { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 0 0 1.5px #ffffff, 0 2px 8px 1px rgb(74 10 8 / 0.3); }
+.promo-line:hover .promo-cta { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 2px 8px 1px rgb(74 10 8 / 0.3); }
 .promo-line:focus-visible { outline: none; }
 .promo-line:focus-visible .promo-cta { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--foreground); }
 .promo-close {
@@ -1255,22 +1255,20 @@ html.light .aura { --aura-o: 0.34; }
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1600'%3E%3Cpath d='M0 0.5H100M100 0.5H150M150 0.5H200M200 0.5H300M300 0.5H350M350 0.5H400M0 100.5H200M200 100.5H300M300 100.5H350M350 100.5H400M200 150.5H300M200 200.5H400M0 300.5H100M100 300.5H200M0 400.5H200M200 400.5H400M0 600.5H200M200 600.5H300M300 600.5H400M200 650.5H300M0 700.5H100M100 700.5H200M200 700.5H300M300 700.5H400M0 800.5H100M300 800.5H350M350 800.5H400M0 900.5H200M200 900.5H400M0 1100.5H100M100 1100.5H200M200 1100.5H400M0 1200.5H200M200 1200.5H300M300 1200.5H400M200 1250.5H300M300 1250.5H400M200 1300.5H400M0 1400.5H50M50 1400.5H100M100 1400.5H300M300 1400.5H400M0 1500.5H100M100 1500.5H200M200 1500.5H300M300 1500.5H400M100 1550.5H200M300 1550.5H400M0.5 0V100M0.5 100V300M0.5 300V400M0.5 400V600M0.5 600V700M0.5 700V800M0.5 800V900M0.5 900V1100M0.5 1100V1200M0.5 1200V1400M0.5 1400V1500M0.5 1500V1600M50.5 1400V1500M100.5 0V100M100.5 300V400M100.5 700V900M100.5 1100V1200M100.5 1400V1500M100.5 1500V1550M100.5 1550V1600M150.5 0V100M200.5 0V100M200.5 100V150M200.5 150V200M200.5 200V400M200.5 400V600M200.5 600V650M200.5 650V700M200.5 700V900M200.5 900V1100M200.5 1100V1200M200.5 1200V1250M200.5 1250V1300M200.5 1300V1400M200.5 1500V1600M300.5 0V100M300.5 100V200M300.5 600V700M300.5 700V800M300.5 800V900M300.5 1200V1250M300.5 1250V1300M300.5 1400V1500M300.5 1500V1550M300.5 1550V1600M350.5 0V100M350.5 100V200M350.5 800V900' stroke='black' stroke-width='1' fill='none' shape-rendering='crispEdges'/%3E%3C/svg%3E") right top / 400px 1600px repeat;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1600'%3E%3Cpath d='M0 0.5H100M100 0.5H150M150 0.5H200M200 0.5H300M300 0.5H350M350 0.5H400M0 100.5H200M200 100.5H300M300 100.5H350M350 100.5H400M200 150.5H300M200 200.5H400M0 300.5H100M100 300.5H200M0 400.5H200M200 400.5H400M0 600.5H200M200 600.5H300M300 600.5H400M200 650.5H300M0 700.5H100M100 700.5H200M200 700.5H300M300 700.5H400M0 800.5H100M300 800.5H350M350 800.5H400M0 900.5H200M200 900.5H400M0 1100.5H100M100 1100.5H200M200 1100.5H400M0 1200.5H200M200 1200.5H300M300 1200.5H400M200 1250.5H300M300 1250.5H400M200 1300.5H400M0 1400.5H50M50 1400.5H100M100 1400.5H300M300 1400.5H400M0 1500.5H100M100 1500.5H200M200 1500.5H300M300 1500.5H400M100 1550.5H200M300 1550.5H400M0.5 0V100M0.5 100V300M0.5 300V400M0.5 400V600M0.5 600V700M0.5 700V800M0.5 800V900M0.5 900V1100M0.5 1100V1200M0.5 1200V1400M0.5 1400V1500M0.5 1500V1600M50.5 1400V1500M100.5 0V100M100.5 300V400M100.5 700V900M100.5 1100V1200M100.5 1400V1500M100.5 1500V1550M100.5 1550V1600M150.5 0V100M200.5 0V100M200.5 100V150M200.5 150V200M200.5 200V400M200.5 400V600M200.5 600V650M200.5 650V700M200.5 700V900M200.5 900V1100M200.5 1100V1200M200.5 1200V1250M200.5 1250V1300M200.5 1300V1400M200.5 1500V1600M300.5 0V100M300.5 100V200M300.5 600V700M300.5 700V800M300.5 800V900M300.5 1200V1250M300.5 1250V1300M300.5 1400V1500M300.5 1500V1550M300.5 1550V1600M350.5 0V100M350.5 100V200M350.5 800V900' stroke='black' stroke-width='1' fill='none' shape-rendering='crispEdges'/%3E%3C/svg%3E") right top / 400px 1600px repeat;
   }
-  /* Colour travelling along the grid: bands in the hero ribbon's warm-to-iris colours slide down each gutter, seen
-     only through the mosaic's lines, so the lines light up in turn as a band passes. */
+  /* Colour travelling along the grid: small glows in the hero ribbon's warm-to-iris colours, scattered by
+     components/landing/frame.tsx (Glow), drift up or down each gutter, seen only through the mosaic's
+     lines, so blocks light up here and there as one passes. */
   .landing-glow {
     position: absolute; inset: var(--nav-h) 0 0; overflow: hidden; opacity: 0.75;
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1600'%3E%3Cpath d='M0 0.5H100M100 0.5H150M150 0.5H200M200 0.5H300M300 0.5H350M350 0.5H400M0 100.5H200M200 100.5H300M300 100.5H350M350 100.5H400M200 150.5H300M200 200.5H400M0 300.5H100M100 300.5H200M0 400.5H200M200 400.5H400M0 600.5H200M200 600.5H300M300 600.5H400M200 650.5H300M0 700.5H100M100 700.5H200M200 700.5H300M300 700.5H400M0 800.5H100M300 800.5H350M350 800.5H400M0 900.5H200M200 900.5H400M0 1100.5H100M100 1100.5H200M200 1100.5H400M0 1200.5H200M200 1200.5H300M300 1200.5H400M200 1250.5H300M300 1250.5H400M200 1300.5H400M0 1400.5H50M50 1400.5H100M100 1400.5H300M300 1400.5H400M0 1500.5H100M100 1500.5H200M200 1500.5H300M300 1500.5H400M100 1550.5H200M300 1550.5H400M0.5 0V100M0.5 100V300M0.5 300V400M0.5 400V600M0.5 600V700M0.5 700V800M0.5 800V900M0.5 900V1100M0.5 1100V1200M0.5 1200V1400M0.5 1400V1500M0.5 1500V1600M50.5 1400V1500M100.5 0V100M100.5 300V400M100.5 700V900M100.5 1100V1200M100.5 1400V1500M100.5 1500V1550M100.5 1550V1600M150.5 0V100M200.5 0V100M200.5 100V150M200.5 150V200M200.5 200V400M200.5 400V600M200.5 600V650M200.5 650V700M200.5 700V900M200.5 900V1100M200.5 1100V1200M200.5 1200V1250M200.5 1250V1300M200.5 1300V1400M200.5 1500V1600M300.5 0V100M300.5 100V200M300.5 600V700M300.5 700V800M300.5 800V900M300.5 1200V1250M300.5 1250V1300M300.5 1400V1500M300.5 1500V1550M300.5 1550V1600M350.5 0V100M350.5 100V200M350.5 800V900' stroke='black' stroke-width='1' fill='none' shape-rendering='crispEdges'/%3E%3C/svg%3E") right top / 400px 1600px repeat;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1600'%3E%3Cpath d='M0 0.5H100M100 0.5H150M150 0.5H200M200 0.5H300M300 0.5H350M350 0.5H400M0 100.5H200M200 100.5H300M300 100.5H350M350 100.5H400M200 150.5H300M200 200.5H400M0 300.5H100M100 300.5H200M0 400.5H200M200 400.5H400M0 600.5H200M200 600.5H300M300 600.5H400M200 650.5H300M0 700.5H100M100 700.5H200M200 700.5H300M300 700.5H400M0 800.5H100M300 800.5H350M350 800.5H400M0 900.5H200M200 900.5H400M0 1100.5H100M100 1100.5H200M200 1100.5H400M0 1200.5H200M200 1200.5H300M300 1200.5H400M200 1250.5H300M300 1250.5H400M200 1300.5H400M0 1400.5H50M50 1400.5H100M100 1400.5H300M300 1400.5H400M0 1500.5H100M100 1500.5H200M200 1500.5H300M300 1500.5H400M100 1550.5H200M300 1550.5H400M0.5 0V100M0.5 100V300M0.5 300V400M0.5 400V600M0.5 600V700M0.5 700V800M0.5 800V900M0.5 900V1100M0.5 1100V1200M0.5 1200V1400M0.5 1400V1500M0.5 1500V1600M50.5 1400V1500M100.5 0V100M100.5 300V400M100.5 700V900M100.5 1100V1200M100.5 1400V1500M100.5 1500V1550M100.5 1550V1600M150.5 0V100M200.5 0V100M200.5 100V150M200.5 150V200M200.5 200V400M200.5 400V600M200.5 600V650M200.5 650V700M200.5 700V900M200.5 900V1100M200.5 1100V1200M200.5 1200V1250M200.5 1250V1300M200.5 1300V1400M200.5 1500V1600M300.5 0V100M300.5 100V200M300.5 600V700M300.5 700V800M300.5 800V900M300.5 1200V1250M300.5 1250V1300M300.5 1400V1500M300.5 1500V1550M300.5 1550V1600M350.5 0V100M350.5 100V200M350.5 800V900' stroke='black' stroke-width='1' fill='none' shape-rendering='crispEdges'/%3E%3C/svg%3E") right top / 400px 1600px repeat;
   }
   .landing-glow b {
-    position: absolute; inset: 0 0 auto; height: 560px; will-change: transform;
-    background: linear-gradient(180deg, transparent, #c4f6ee 20%, #d4a0e6 40%, #ff4a3a 62%, #f2361c 80%, transparent);
-    animation: landing-glow 16s linear infinite;
+    position: absolute; top: 0; will-change: transform;
+    background: radial-gradient(closest-side, var(--glow) 40%, transparent);
+    animation: landing-glow 20s linear infinite;
   }
-  .landing-glow b + b {
-    height: 420px; animation-duration: 21s; animation-delay: -9s;
-    background: linear-gradient(180deg, transparent, #f2361c 25%, #ff4a3a 45%, #d4a0e6 68%, #c4f6ee 85%, transparent);
-  }
+  .landing-glow b[data-up] { animation-name: landing-glow-up; }
   .landing-rails { display: block; position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
   .landing-laser {
     --laser: #ff4a3a;
@@ -1279,7 +1277,8 @@ html.light .aura { --aura-o: 0.34; }
     animation: landing-laser 9s linear infinite;
   }
 }
-@keyframes landing-glow { from { transform: translateY(-560px); } to { transform: translateY(var(--lf-run, 6000px)); } }
+@keyframes landing-glow { from { transform: translateY(-540px); } to { transform: translateY(var(--lf-run, 6000px)); } }
+@keyframes landing-glow-up { from { transform: translateY(var(--lf-run, 6000px)); } to { transform: translateY(-540px); } }
 @keyframes landing-laser { from { transform: translateY(-140px); } to { transform: translateY(var(--lf-run, 6000px)); } }
 @media (prefers-reduced-motion: reduce) { .landing-laser, .landing-glow { animation: none; opacity: 0; } }
 /* A tile's hairline ring, in both themes. */

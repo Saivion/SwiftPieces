@@ -13,12 +13,57 @@ import { cn } from "@/lib/cn";
  * from edge to edge. Desktop only; phones get the plain page. The lines live in app/globals.css
  * (.landing-frame).
  */
+/**
+ * The colour travelling along the grid, scattered (Saivion, 2026-12-15: "ensure it's random"): small
+ * glows in the ribbon's colours drift up or down each gutter at their own column, size, speed and start,
+ * seen only through the mosaic's lines. Drawn from a fixed seed per side so server and client agree and
+ * the two gutters never mirror each other.
+ */
+const GLOW_COLOURS = ["#f2361c", "#ff4a3a", "#d4a0e6", "#c4f6ee", "#ff4a3a", "#d4a0e6"];
+function glows(seed: number, count: number) {
+  let a = seed >>> 0;
+  const rnd = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  return Array.from({ length: count }, (_, i) => {
+    const size = Math.round(240 + rnd() * 280);
+    const duration = Math.round(14 + rnd() * 22);
+    return {
+      left: `${Math.round(rnd() * 90)}%`,
+      size,
+      duration,
+      delay: -Math.round(rnd() * duration),
+      up: rnd() < 0.4,
+      colour: GLOW_COLOURS[i % GLOW_COLOURS.length],
+    };
+  });
+}
+const GLOWS = { l: glows(0x51f7, 16), r: glows(0x9e3b, 16) };
+
+function Glow({ side }: { side: "l" | "r" }) {
+  return (
+    <i className="landing-glow">
+      {GLOWS[side].map((g, i) => (
+        <b
+          key={i}
+          data-up={g.up ? "" : undefined}
+          style={{ left: g.left, width: g.size, height: g.size, animationDuration: `${g.duration}s`, animationDelay: `${g.delay}s`, ["--glow" as string]: g.colour }}
+        />
+      ))}
+    </i>
+  );
+}
+
 export function LandingFrame({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div className={cn("landing-frame relative isolate", className)}>
       <div aria-hidden className="landing-gutters">
-        <i className="landing-gutter" data-side="l"><i className="landing-glow"><b /><b /></i></i>
-        <i className="landing-gutter" data-side="r"><i className="landing-glow"><b /><b /></i></i>
+        <i className="landing-gutter" data-side="l"><Glow side="l" /></i>
+        <i className="landing-gutter" data-side="r"><Glow side="r" /></i>
       </div>
       <div aria-hidden className="landing-rails">
         <i className="landing-laser" style={{ left: "var(--lf-l)", animationDuration: "9s" }} />
