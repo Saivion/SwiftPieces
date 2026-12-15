@@ -5,7 +5,7 @@ import { Button, Arrow } from "@/components/ui/button";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { SectionHead, Tags, Glyph, band, cardTitle, heroTitle, sectionTitle, sectionBody } from "@/components/sections/feature-row";
 import { CountUp } from "@/components/ui/stat";
-import { GrainStage } from "@/components/visual/grain-stage";
+import { FoundationLight } from "@/components/visual/foundation-light";
 import { Reveal, RevealGroup, RevealItem } from "@/components/effects/reveal";
 import { cn } from "@/lib/cn";
 import { pro } from "@/lib/site";
@@ -192,10 +192,10 @@ export function WhatYouGet() {
           {items.map((s) => (
             <RevealItem key={s.label}>
               <a href={buy} className="group flex h-full flex-col rounded-[26px] bg-surface p-1.5 transition-colors duration-200 hover:bg-surface-3">
-                {/* Free shows Pro's work on the signature grain, seeded per card, on the inset panel, its wine core under the count.
+                {/* Free shows Pro's work on Foundation Light, seeded per card, on the inset panel, under the count.
                     The count is white on it in both themes, as on the covers, so it is a fixed colour. */}
                 <div className="relative isolate flex h-[168px] flex-col justify-end overflow-hidden rounded-[20px] p-5 text-[#fff]">
-                  <GrainStage seed={`pro-page-${s.label}`} core={[0.5, 0.95, 0.9, 0.85]} className="-z-10 transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+                  <FoundationLight seed={`pro-page-${s.label}`} className="-z-10 transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
                   <CountUp value={s.value} className="text-[56px] leading-[0.9] font-normal tracking-[-0.045em] tabular-nums" />
                 </div>
                 <div className="px-3.5 pt-5 pb-4">
@@ -294,11 +294,11 @@ export function TryFirst() {
         <RevealGroup className="grid gap-3 lg:grid-cols-3" stagger={0.1}>
           {cards.map((c, i) => (
             <RevealItem key={c.title} className="h-full">
-              {/* Graphite's library card: the signature grain ground as Pro's library cards on a panel inset in
+              {/* Graphite's library card: Foundation Light as the ground, as Pro's library cards on a panel inset in
                   a tray, the device rising out of its bottom edge, the words under it. */}
               <div className="group flex h-full flex-col rounded-[26px] bg-surface p-1.5">
                 <a href={c.href} className="relative isolate block h-[260px] overflow-hidden rounded-[20px]" aria-label={`${c.title} in SwiftPieces Pro`}>
-                  <GrainStage seed={c.seed} className="-z-10 transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+                  <FoundationLight seed={c.seed} className="-z-10 transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
                   {c.kind === "flow" ? (
                     <div className="absolute inset-x-0 top-10 origin-top scale-[1.35] transition-transform duration-500 ease-out group-hover:-translate-y-1">
                       <FlowMock i={i + 2} />
@@ -394,9 +394,8 @@ export function ProCTA({ className }: { className?: string }) {
       <Container>
         <Reveal className="tray grid gap-2 lg:grid-cols-[5fr_7fr]">
           <div className="panel grain-ink relative isolate flex flex-col p-7 md:p-10">
-            {/* The Signature grain, its wine core rising from low in the panel, as on Pro's closing card; white
-                type on top (.grain-ink, app/globals.css). */}
-            <GrainStage seed="pro-offer" core={[0.45, 0.72, 0.95, 0.8]} className="-z-10" />
+            {/* Foundation Light, as on Pro's closing card; white type on top (.grain-ink, app/globals.css). */}
+            <FoundationLight seed="pro-offer" className="-z-10" />
             <Tags tags={[{ label: "One purchase", icon: <Glyph.tag /> }]} className="mb-5" />
             <h2 className={cn("max-w-md", sectionTitle)}>One Payment. Lifetime Access.</h2>
             <p className={cn("mt-4 max-w-md", sectionBody)}>The complete library as Swift you keep, with Pro remixing in the Playground.</p>

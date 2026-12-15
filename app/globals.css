@@ -1011,7 +1011,7 @@ html.light .pv-glass-pass { filter: var(--pv-goo-light) var(--pv-goo-lift); }
   mask-image: radial-gradient(ellipse 46% 64% at 50% 50%, transparent 30%, #000 52%, transparent 100%);
 }
 
-/* White type on the Signature grain (the Pro offer's main card, components/sections/pro-landing.tsx), as on
+/* White type on Foundation Light (the Pro offer's main card, components/sections/pro-landing.tsx), as on
    Pro's closing card: the tokens are rebound, so text-muted, the hairlines and the ink button turn over
    to the colour field. Keep in step with Pro's globals.css. */
 .grain-ink {
@@ -1019,6 +1019,8 @@ html.light .pv-glass-pass { filter: var(--pv-goo-light) var(--pv-goo-lift); }
   --text-muted: rgb(255 255 255 / 0.8); --text-subtle: rgb(255 255 255 / 0.62);
   --line: rgb(255 255 255 / 0.22); --line-strong: rgb(255 255 255 / 0.32);
   color: var(--foreground); background: transparent; overflow: hidden;
+  /* Foundation Light (2026-12-15) is lighter than the old grain in places: a soft shadow keeps white type legible. */
+  text-shadow: 0 1px 18px rgb(30 0 20 / 0.3);
 }
 
 /* The brand aura (the landing's closing card, components/sections/get-started.tsx, and the Pro offer's

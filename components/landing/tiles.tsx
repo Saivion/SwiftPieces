@@ -409,7 +409,7 @@ export function CloseTile() {
     <Container className={cn(gap, "pb-20 sm:pb-24")}>
       <Reveal className="tray">
         <div className="panel isolate px-6 py-20 text-center text-[#fff] sm:py-24">
-          <EmberStage seed="landing-close" core="centre" />
+          <EmberStage seed="landing-close" move />
           <h2 className={cn(heading, "text-[#fff] [text-shadow:0_1px_12px_rgb(0_0_0/0.18)]")}>Start with a piece.</h2>
           <p className="mx-auto mt-2 max-w-[420px] text-[15px] leading-[24px] text-[#fff]/85">Free and open source. Copy it, change it, ship it.</p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
