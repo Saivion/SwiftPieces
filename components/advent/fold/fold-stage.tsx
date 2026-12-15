@@ -56,7 +56,7 @@ function geometry() {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const sm = vw >= 640;
-  const restH = sm ? 300 : 180;
+  const restH = sm ? 264 : 180;
   const restW = restH * (W / H);
   const margin = sm ? 32 : 16;
   const openS = Math.min(1.2, (vw - 40) / (2 * W), (vh - 190) / H);
