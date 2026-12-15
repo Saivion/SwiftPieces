@@ -2273,7 +2273,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/inputs/mention-field",
     "added": "2026-12-10",
-    "isNew": false,
+    "isNew": true,
     "liquidGlass": true,
     "metal": false
   },
@@ -4547,7 +4547,7 @@
     "preview": {},
     "docs": "https://swiftpieces.com/docs/components/sheets/step-tray",
     "added": "2026-12-01",
-    "isNew": true,
+    "isNew": false,
     "liquidGlass": false,
     "metal": false
   },
