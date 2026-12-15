@@ -302,7 +302,6 @@ export function FoldStage({
     ? `fold-float 6.5s ease-in-out ${floatDelay} infinite`
     : "none";
   const vars = {
-    "--gift": "url(/advent/gift.webp)",
     "--grain": "url(/brand/plan-cover.webp)",
   } as CSSProperties;
 
