@@ -101,8 +101,8 @@ function MenuRow({ item: l, active, onPick }: { item: MenuItem; active: boolean;
  * into the floating pill, because the docs sidebar sits directly beneath it.
  */
 /**
- * `fresh` is how many pieces carry the New badge right now (the registry's latest wave, 0 when it has
- * aged out). The layouts read it on the server, so the registry never reaches this client chunk.
+ * `fresh` is how many pieces carry the New badge right now (every piece added in the last 30 days, 0 when none
+ * is). The layouts read it on the server, so the registry never reaches this client chunk.
  */
 /** Pages that open with the Pro bar. */
 const PROMO_PATHS = new Set(["/", "/pro"]);
