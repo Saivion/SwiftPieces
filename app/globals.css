@@ -1209,3 +1209,11 @@ html.light .aura { --aura-o: 0.34; }
 }
 @keyframes piece-in-lite { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
 @keyframes piece-out-lite { to { opacity: 0; transform: scale(0.985); } }
+
+/* Foundation Light (components/*/foundation-light.tsx) carries white type, and its pale pearl folds can
+   wash that type out. A thin wine veil, in the Pro badge's own wine, sits over the canvas and the still
+   (::after paints after the canvas the module appends). Keep in step across both sites. */
+.foundation-light::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgb(58 6 16 / 0.36), rgb(58 6 16 / 0.2));
+}
