@@ -94,10 +94,6 @@ export function Plans({ className }: { className?: string }) {
             </div>
           ))}
         </Reveal>
-        {/* The founding offer, as on Pro (PlansNote). The $129 upgrade is already in the heading above. */}
-        <div className="mx-auto mt-6 flex max-w-[760px] flex-col items-center gap-2 text-center text-[14px] text-muted">
-          <p><strong className="font-semibold text-foreground">For Pro owners:</strong> if you had Pro before Games launched, Games is half the add-on price, ${proPlans.founding}. It is applied at checkout.</p>
-        </div>
         {/* The Create suite: included with Pro, or a $29 add-on each (Pro's CreateTools). */}
         <CreateTools className="mt-6" />
       </Container>

@@ -9,7 +9,7 @@ import { FoundationLight } from "@/components/visual/foundation-light";
 import { Reveal, RevealGroup, RevealItem } from "@/components/effects/reveal";
 import { cn } from "@/lib/cn";
 import { pro } from "@/lib/site";
-import { namesWithMore, proCatalog, proCountsLabel, proGames, proGamesPricingList, proPlans, remixingPoint } from "@/lib/pro-catalog";
+import { namesWithMore, proCatalog, proCountsLabel, proGames, proPlans, remixingPoint } from "@/lib/pro-catalog";
 import { getRegistryIndex } from "@/lib/registry";
 
 // Marketing copy only. Counts and names come from lib/pro-catalog.ts, the one hand-maintained copy of Pro's catalog.
@@ -231,7 +231,7 @@ function Check({ strong }: { strong?: boolean }) {
 function PlanCard({ tag, title, body, points, cta, href = buy, badge, tone = "pro" }: { tag: string; title: string; body: string; points: string[]; cta: string; href?: string; badge?: string; tone?: "pro" | "games" | "addon" }) {
   const paid = Boolean(badge);
   return (
-    <div className={cn("relative flex flex-col rounded-[23px] p-7 md:p-9 lg:row-span-5 lg:grid lg:grid-rows-subgrid lg:gap-y-0", paid && "bg-surface-2")}>
+    <div className={cn("relative flex flex-col rounded-[23px] p-7 md:p-9", paid && "bg-surface-2")}>
       <div className="flex h-[26px] items-center justify-between">
         <span className={cn("text-[13px] font-medium", paid ? "text-foreground" : "text-subtle")}>{tag}</span>
         {badge ? <ProBadge label={badge} tone={tone} /> : null}
@@ -246,6 +246,23 @@ function PlanCard({ tag, title, body, points, cta, href = buy, badge, tone = "pr
   );
 }
 
+/** The free library as one strip across the tray: what it is, what it promises, and the step up. */
+function FreeStrip() {
+  const points = ["MIT + Commons Clause, forever", "Single-file pieces", "CLI, MCP or copy-paste"];
+  return (
+    <div className="flex flex-col gap-5 px-7 py-6 md:px-9 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+      <div className="min-w-0">
+        <span className="text-[13px] font-medium text-subtle">Free library</span>
+        <p className="mt-1.5 text-[20px] leading-tight tracking-[-0.02em]">A curated taste. <span className="text-muted">{freeCount} animated pieces, free to ship.</span></p>
+      </div>
+      <ul className="flex flex-wrap items-center gap-2">
+        {points.map((pt) => <li key={pt} className="inline-flex h-[30px] items-center rounded-[12px] border border-[var(--line-strong)] px-3 text-[13px] text-muted">{pt}</li>)}
+        <li><a href={buy} className="group ml-1 inline-flex items-center gap-2 text-[14px] font-semibold text-muted transition-colors hover:text-foreground">See what Pro adds<Arrow /></a></li>
+      </ul>
+    </div>
+  );
+}
+
 export function Compare() {
   return (
     <section className={band}>
@@ -256,14 +273,17 @@ export function Compare() {
           title="Free to start, Pro to finish"
           body="The libraries are plain SwiftUI in your project, and the creative tools run in your browser, so you can mix them freely."
         />
-        {/* Four cards: two by two on laptops, one row from xl, each row sharing its subgrid rows. */}
-        <Reveal className="tray grid gap-2 lg:grid-cols-2 lg:gap-y-2 xl:grid-cols-4 xl:gap-y-0">
-          <PlanCard tag="Free library" title="A curated taste." body={`${freeCount} animated pieces, free to ship.`} points={["MIT + Commons Clause, forever", "Single-file pieces, and blocks built from them", "Install by CLI, MCP or copy-paste"]} cta="See what Pro adds" />
-          <PlanCard tag="SwiftPieces Pro" title="The complete library." body="Screens, flows and full app templates, plus a Build Kit for your agent." points={[proCountsLabel, remixingPoint, "Full SwiftUI source that lives in your project", "Lifetime access, everything added later included"]} cta="Get SwiftPieces Pro" badge="Pro" />
-          <PlanCard tag="SwiftPieces Games" title="Complete games." body="Finished iOS games in SwiftUI and Metal, and the engine they run on." points={[`${proGames.list.length} games: ${proGamesPricingList}`, "Real levels, Game Center and a StoreKit shop", "Full Xcode projects you rename and ship", "Lifetime access, every new game included"]} cta="Get SwiftPieces Games" href={pro.gamesPricing} badge="Games" tone="games" />
-          {/* The Create suite as Pro lib/product.ts sells it: Pro includes every tool; without Pro, the
-              Creative Suite add-on is every tool, later ones too (comingTools). No price, as on the other cards. */}
-          <PlanCard tag="Creative Suite" title="Every creative tool." body="The tools around your app, from App Store screenshots to remixes, in the browser." points={["Screenshot Studio and the Playground today", "Shader Lab, App Icon Studio and Motion Lab as they land", "Screenshot Studio exports in every size and language", "Included with Pro, or an add-on of its own for life"]} cta="See the Creative Suite" href={pro.create} badge="Every Tool" tone="addon" />
+        {/* Free as one strip across the tray, then the three paid products with room to breathe:
+            three across from lg, sharing subgrid rows (Saivion, 2026-12-15: four in a row felt squeezed). */}
+        <Reveal className="tray flex flex-col gap-2">
+          <FreeStrip />
+          <div className="grid gap-2 lg:grid-cols-3">
+            <PlanCard tag="SwiftPieces Pro" title="The complete library." body="Screens, flows and full app templates, plus a Build Kit for your agent." points={[proCountsLabel, remixingPoint, "Full SwiftUI source that lives in your project", "Lifetime access, everything added later included"]} cta="Get SwiftPieces Pro" badge="Pro" />
+            <PlanCard tag="SwiftPieces Games" title="Complete games." body="Finished iOS games in SwiftUI and Metal, and the engine they run on." points={[`${proGames.list.length} complete games, new ones included`, "Real levels, Game Center and a StoreKit shop", "Full Xcode projects you rename and ship", "Lifetime access, every new game included"]} cta="Get SwiftPieces Games" href={pro.gamesPricing} badge="Games" tone="games" />
+            {/* The Create suite as Pro lib/product.ts sells it: Pro includes every tool; without Pro, the
+                Creative Suite add-on is every tool, later ones too (comingTools). No price, as on the other cards. */}
+            <PlanCard tag="Creative Suite" title="Every creative tool." body="The tools around your app, from App Store screenshots to remixes, in the browser." points={["Screenshot Studio and the Playground today", "Shader Lab, App Icon Studio and Motion Lab as they land", "Exports in every size and language", "Included with Pro, or an add-on of its own"]} cta="See the Creative Suite" href={pro.create} badge="Every Tool" tone="addon" />
+          </div>
         </Reveal>
       </Container>
     </section>
