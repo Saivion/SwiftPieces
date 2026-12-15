@@ -227,18 +227,16 @@ export const CSS = `
 .spa .tt{font-size:34px;font-weight:700;letter-spacing:-.015em;line-height:1.1}
 .spa .dd{font-size:15px;opacity:.68;line-height:1.45}
 .spa .x{position:absolute;top:52px;left:28px;height:34px;padding:0 14px;border-radius:14px;border:0;background:#fff;box-shadow:inset 0 0 0 1px rgba(20,20,20,.1);font:700 13px Manrope,system-ui,sans-serif;color:#141414;cursor:pointer}
-.spa.cover .home{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:40px 28px 28px}
-.spa.cover .big{font-size:30px;margin:6px 0 26px}
-.spa.cover .track{width:100%;max-width:220px;margin-top:28px}
-.spa.cover .next{text-align:center;font-size:13px}
+.spa.cover{background:#fff}
+.spa .tear{position:absolute;inset:0;display:flex;flex-direction:column;width:100%;border:0;padding:0;background:#fff;font:inherit;color:#141414;cursor:pointer;text-align:center}
+.spa .tear .band{position:relative;flex:0 0 150px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:26px;background:#f2361c;color:#fff;font-size:44px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.spa .tear .band:before,.spa .tear .band:after{content:"";position:absolute;top:26px;width:22px;height:22px;border-radius:50%;background:#7a1208;box-shadow:inset 0 3px 0 rgba(0,0,0,.25)}
+.spa .tear .band:before{left:110px}.spa .tear .band:after{right:110px}
+.spa .tear .date{flex:1;display:grid;place-items:center;font-size:270px;font-weight:700;letter-spacing:-.07em;line-height:1}
+.spa .tear .foot{flex:0 0 120px;display:flex;align-items:center;justify-content:center;border-top:3px dashed rgba(20,20,20,.12);font-size:38px;font-weight:700;letter-spacing:-.02em;color:rgba(20,20,20,.5)}
 .spa.cover .app{flex-direction:column;justify-content:center;gap:8px;text-align:center}
 .spa.cover .app .txt{align-items:center}
-.spa .box{position:relative;display:block;width:153px;height:150px;margin:4px 0 6px;background:var(--gift) center/contain no-repeat;animation:spa-bob 4s ease-in-out infinite}
-.spa .box .tg{position:absolute;left:98px;top:126.5px;width:34px;height:30px;margin:-15px 0 0 -17px;display:grid;place-items:center;font-weight:700;font-size:16px;color:#fff;letter-spacing:-.03em;transform:rotate(-2deg)}
-.spa .box .tg.two{font-size:13.5px;letter-spacing:-.05em}
-@keyframes spa-bob{50%{transform:translateY(-5px) rotate(-1.5deg)}}
-@media (prefers-reduced-motion:reduce){.spa .ic path{transition:none}.spa .wig{animation:none}.spa .box{animation:none}}
-`;
+@media (prefers-reduced-motion:reduce){.spa .ic path{transition:none}.spa .wig{animation:none}`;
 
 type Look = "open" | "shut" | "gift";
 
@@ -289,15 +287,6 @@ function Icon({
   );
 }
 
-/** The cover's present: a 3D gift (advent-gift.css), today's door on its tag. */
-function Gift({ n }: { n: number }) {
-  return (
-    <span className="box" aria-hidden="true">
-      <span className={n > 9 ? "tg two" : "tg"}>{n}</span>
-    </span>
-  );
-}
-
 const at = (n: number): [Kind, string, string] =>
   D[Math.min(25, Math.max(1, n)) - 1] ?? ["gift", "", ""];
 
@@ -313,6 +302,28 @@ function Track({ day, drawn }: { day: number; drawn: number }) {
       })}
     </div>
   );
+}
+
+
+/**
+ * Manrope 700's digits in em (advance, ink left, ink right), so the cover's big date can be centred by
+ * its ink rather than its box: "1" carries a wide right side bearing and the tight tracking leaves
+ * room after the last digit, which pushed numbers like 15 off centre (Saivion, 2026-12-15).
+ */
+const DIGIT: Record<string, [number, number, number]> = {
+  "0": [0.658, 0.07, 0.588], "1": [0.438, 0.06, 0.318], "2": [0.5955, 0.05, 0.5455], "3": [0.5815, 0.04, 0.5215],
+  "4": [0.6085, 0.05, 0.5586], "5": [0.586, 0.05, 0.5361], "6": [0.6215, 0.07, 0.5684], "7": [0.5335, 0.04, 0.4835],
+  "8": [0.6125, 0.06, 0.5524], "9": [0.6215, 0.0534, 0.5516],
+};
+function inkShift(text: string, tracking = -0.07) {
+  let x = 0, left = 0, right = 0;
+  [...text].forEach((ch, i) => {
+    const [adv, l, r] = DIGIT[ch] ?? [0.6, 0.05, 0.55];
+    if (i === 0) left = x + l;
+    right = x + r;
+    x += adv + tracking;
+  });
+  return x / 2 - (left + right) / 2;
 }
 
 export function Advent({ os }: { os: Os }) {
@@ -484,39 +495,25 @@ export function Advent({ os }: { os: Os }) {
   );
 
   if (cover) {
-    // The cover: today's logo, where it sits in the 25 and how long until the next one.
+    // The cover: a desk-calendar page with today's date. It is shown small and turned away in the
+    // corner, so it holds only three big things: the month, the day and one short line.
+    const shownDay = Math.max(1, day);
     return (
       <div className={`spa cover${app !== null ? " in" : ""}`}>
-        <div className="home">
-          <span className="kick">Advent</span>
-          <div className="big">{headline}</div>
-          <button
-            type="button"
-            className={`cell${poked === day ? " wig" : ""}`}
-            onClick={() => (day > 0 ? setApp(day) : setPoked(1))}
-            aria-label={
-              day ? `Today: ${at(day)[1]}` : "Door 1 opens December 1"
-            }
-          >
-            <Gift n={Math.max(1, day)} />
-          </button>
-          <Track day={day} drawn={drawn} />
-          <div className="next" aria-live="polite">
-            {day === 25 ? (
-              "All 25 doors are open."
-            ) : still ? (
-              <>
-                {day + 1 === 25 ? "The gift" : `Door ${day + 1}`} opens{" "}
-                <b>{opensOn(day + 1)}</b>
-              </>
-            ) : (
-              <>
-                {day + 1 === 25 ? "The gift" : `Door ${day + 1}`} opens in{" "}
-                <b>{clock(next)}</b>
-              </>
-            )}
-          </div>
-        </div>
+        <button
+          type="button"
+          className={`tear${poked === 1 ? " wig" : ""}`}
+          onClick={() => (day > 0 ? setApp(day) : setPoked(1))}
+          aria-label={day ? `Advent day ${day} of 25: ${at(day)[1]}` : "Door 1 opens December 1"}
+        >
+          <span className="band" aria-hidden="true">
+            December
+          </span>
+          <span className="date"><span style={{ transform: `translateX(${inkShift(String(shownDay)).toFixed(3)}em)` }}>{shownDay}</span></span>
+          <span className="foot">
+            {day === 0 ? "Advent starts" : day === 25 ? "Merry Christmas" : `Advent · Day ${day}`}
+          </span>
+        </button>
         {view}
       </div>
     );

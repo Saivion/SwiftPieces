@@ -3,6 +3,7 @@ import { ProHero, ProGallery, WhatYouGet, Compare, TryFirst, proFaqs } from "@/c
 import { Plans } from "@/components/sections/plans";
 import { Questions } from "@/components/sections/questions";
 import { pro } from "@/lib/site";
+import { LandingFrame } from "@/components/landing/frame";
 import { proCountsLabel } from "@/lib/pro-catalog";
 
 // Pro overview on the free site, modeled on reactbits.dev/pro. It never shows a price: every CTA
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function ProPage() {
   return (
-    <div className="pro-page">
+    <LandingFrame className="pro-page">
       <ProHero />
       <ProGallery />
       <WhatYouGet />
@@ -23,6 +24,6 @@ export default function ProPage() {
       <TryFirst />
       <Plans />
       <Questions items={proFaqs} spacing="pb-24 sm:pb-32" stacked title="Questions before you buy" body="Licensing, updates and how Pro fits with Free." />
-    </div>
+    </LandingFrame>
   );
 }

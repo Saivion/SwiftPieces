@@ -8,20 +8,20 @@ type RGB = [number, number, number];
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
 /**
- * The palette across the ribbon, edge to edge: the pricing card's own ramp (Saivion, 2026-11-29, "denser"
- * round): wine core, ember red, orange, pink and the blush edge. Surges lift toward a warm pearl (PEARL)
- * rather than white.
+ * The palette across the ribbon, edge to edge: Foundation Light's warm side turning to its chrome iris
+ * (Saivion picked "D Warm to iris", 2026-12-15): wine core, red and coral from the Pro badge foil, then
+ * the iris film's lilac and mint at the pale edge. Surges lift toward a cool pearl (PEARL).
  */
 const STOPS: RGB[] = [
   [74, 10, 8], // wine #4a0a08
-  [242, 54, 28], // ember red #f2361c
-  [255, 138, 92], // orange #ff8a5c
-  [255, 193, 214], // pink #ffc1d6
-  [255, 234, 226], // blush #ffeae2
+  [242, 54, 28], // red #f2361c
+  [255, 74, 58], // coral #ff4a3a
+  [212, 160, 230], // iris lilac #d4a0e6
+  [196, 246, 238], // iris mint #c4f6ee
 ];
 
-/** What a surge's light lifts toward: a warm pearl, not white. */
-const PEARL: RGB = [255, 247, 236];
+/** What a surge's light lifts toward: a cool pearl, the iris film's highlight, not white. */
+const PEARL: RGB = [250, 250, 255];
 
 /**
  * The aura's strength, 0..1: a haze in the ribbon's own colours behind the threads, which glows on
@@ -104,8 +104,10 @@ export const HERO_VEIL: RibbonVeil = { x: 0.2, y: 0.36, rx: 0.62, ry: 0.58 };
  * How far the canvas runs past its box (`tail`, px) and where it clears for the copy (`veil`).
  * `lite` (phones, lib/scroll-idle.ts LITE_QUERY) draws at no more than 2x density and 30 frames a
  * second: on a 3x iPhone the full-density canvas was about 4M pixels redrawn 60 times a second.
+ * `tide` (the Games hero, Saivion's pick 2026-12-15) lays the ribbon flat across the box instead of
+ * rising: a low swell at that share of the height, wide at both ends and pinched in the middle.
  */
-export type RibbonShape = { tail: number; veil: RibbonVeil; lite?: boolean };
+export type RibbonShape = { tail: number; veil: RibbonVeil; lite?: boolean; tide?: number };
 
 /** What the page tells hero-lines.worker.ts. */
 export type RibbonMessage =
@@ -152,7 +154,7 @@ function surface(): { canvas: OffscreenCanvas | HTMLCanvasElement; ctx: Ctx } | 
  * thread, and a blurred aura in the ribbon's colours sits behind on `backdrop`, a canvas under the
  * threads that the browser scales up.
  */
-export function createRibbon(canvas: HTMLCanvasElement | OffscreenCanvas, ctx: Ctx, reduced: boolean, { tail, veil: clearing, lite = false }: RibbonShape = { tail: TAIL, veil: HERO_VEIL }, initialDark = false, backdrop: HTMLCanvasElement | OffscreenCanvas | null = null, backdropCtx: Ctx | null = null): Ribbon {
+export function createRibbon(canvas: HTMLCanvasElement | OffscreenCanvas, ctx: Ctx, reduced: boolean, { tail, veil: clearing, lite = false, tide }: RibbonShape = { tail: TAIL, veil: HERO_VEIL }, initialDark = false, backdrop: HTMLCanvasElement | OffscreenCanvas | null = null, backdropCtx: Ctx | null = null): Ribbon {
   let w = 0;
   // `h` is the whole canvas; `H` is the part laid over the hero, which the ribbon is shaped to. The
   // canvas runs `tail` px further down, where the ribbon only fades out.
@@ -266,6 +268,19 @@ export function createRibbon(canvas: HTMLCanvasElement | OffscreenCanvas, ctx: C
     const bend = aim.y * H * 0.05;
     for (let k = 0; k < STEPS; k++) {
       const s = k / (STEPS - 1);
+      if (tide !== undefined) {
+        const tx = -0.08 * w + s * 1.16 * w + depth * w * 0.04;
+        const ty = H * (tide + 0.03 - Math.sin(s * Math.PI) * 0.07 + depth * 0.04) + bend * Math.sin(s * Math.PI);
+        const tw = spread * (1 + depth * 0.35) * Math.min(H, w * 0.75) * (0.025 + 0.2 * (2 * s - 1) * (2 * s - 1));
+        const turn = s * Math.PI * 1.2 + t * 0.2 + u * 0.5 + aim.x * 0.9 + depth * 0.8;
+        const tc = Math.cos(turn);
+        const toff = u * tw * tc;
+        xs[k] = tx - toff * 0.35;
+        ys[k] = ty + toff;
+        cs[k] = tc;
+        zs[k] = u * Math.sin(turn) * 2;
+        continue;
+      }
       const cx = ox - 0.08 * dw + s * 1.16 * dw + depth * dw * 0.04;
       // The cursor lifts the rising half toward it; the flat entry stays put.
       const cy = H * (1.02 - (1.02 - top) * smooth(0.34, 1.0, s)) + Math.sin(s * Math.PI) * H * 0.04 + depth * H * 0.06 + bend * smooth(0.3, 1, s);
