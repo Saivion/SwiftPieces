@@ -8,16 +8,16 @@ type RGB = [number, number, number];
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
 /**
- * The palette across the ribbon, edge to edge: the pricing card's own ramp (Saivion, 2026-11-29, "denser"
- * round): wine core, ember red, orange, pink and the blush edge. Surges lift toward a warm pearl (PEARL)
- * rather than white.
+ * The palette across the ribbon, edge to edge: Foundation Light's colours, the Pro badge foil the site
+ * shader is painted in (Saivion, 2026-12-15: the hero takes the new shader's colour scheme): wine core,
+ * red, coral, hot pink and the pearl pink edge. Surges lift toward a warm pearl (PEARL) rather than white.
  */
 const STOPS: RGB[] = [
   [74, 10, 8], // wine #4a0a08
-  [242, 54, 28], // ember red #f2361c
-  [255, 138, 92], // orange #ff8a5c
-  [255, 193, 214], // pink #ffc1d6
-  [255, 234, 226], // blush #ffeae2
+  [242, 54, 28], // red #f2361c
+  [255, 74, 58], // coral #ff4a3a
+  [255, 0, 92], // hot pink #ff005c
+  [255, 193, 214], // pearl pink #ffc1d6
 ];
 
 /** What a surge's light lifts toward: a warm pearl, not white. */

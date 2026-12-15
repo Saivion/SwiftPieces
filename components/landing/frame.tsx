@@ -17,8 +17,8 @@ export function LandingFrame({ children, className }: { children: ReactNode; cla
   return (
     <div className={cn("landing-frame relative isolate", className)}>
       <div aria-hidden className="landing-gutters">
-        <i className="landing-gutter" data-side="l" />
-        <i className="landing-gutter" data-side="r" />
+        <i className="landing-gutter" data-side="l"><i className="landing-glow"><b /><b /></i></i>
+        <i className="landing-gutter" data-side="r"><i className="landing-glow"><b /><b /></i></i>
       </div>
       <div aria-hidden className="landing-rails">
         <i className="landing-laser" style={{ left: "var(--lf-l)", animationDuration: "9s" }} />
