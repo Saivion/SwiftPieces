@@ -8,20 +8,20 @@ type RGB = [number, number, number];
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
 /**
- * The palette across the ribbon, edge to edge: Foundation Light's colours, the Pro badge foil the site
- * shader is painted in (Saivion, 2026-12-15: the hero takes the new shader's colour scheme): wine core,
- * red, coral, hot pink and the pearl pink edge. Surges lift toward a warm pearl (PEARL) rather than white.
+ * The palette across the ribbon, edge to edge: Foundation Light's warm side turning to its chrome iris
+ * (Saivion picked "D Warm to iris", 2026-12-15): wine core, red and coral from the Pro badge foil, then
+ * the iris film's lilac and mint at the pale edge. Surges lift toward a cool pearl (PEARL).
  */
 const STOPS: RGB[] = [
   [74, 10, 8], // wine #4a0a08
   [242, 54, 28], // red #f2361c
   [255, 74, 58], // coral #ff4a3a
-  [255, 0, 92], // hot pink #ff005c
-  [255, 193, 214], // pearl pink #ffc1d6
+  [212, 160, 230], // iris lilac #d4a0e6
+  [196, 246, 238], // iris mint #c4f6ee
 ];
 
-/** What a surge's light lifts toward: a warm pearl, not white. */
-const PEARL: RGB = [255, 247, 236];
+/** What a surge's light lifts toward: a cool pearl, the iris film's highlight, not white. */
+const PEARL: RGB = [250, 250, 255];
 
 /**
  * The aura's strength, 0..1: a haze in the ribbon's own colours behind the threads, which glows on
