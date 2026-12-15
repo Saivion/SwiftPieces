@@ -277,11 +277,7 @@ function CloseBand() {
         <Reveal>
           <div className="landing-tile grain-ink relative isolate flex min-h-[420px] flex-col items-center justify-center overflow-hidden rounded-[22px] px-6 py-20 text-center text-[#fff] sm:min-h-[480px]">
             <EmberStage seed="landing-close" move />
-            <span aria-hidden className="grid size-[72px] place-items-center rounded-[22px] bg-[#fff]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo-mark.png" alt="" width={40} height={40} className="size-10 rounded-[30%]" />
-            </span>
-            <h2 className={cn(heading, "mx-auto mt-6 max-w-[640px] text-[#fff]")}>Start with one piece. <span className="text-[#fff]/70">It is free.</span></h2>
+            <h2 className={cn(heading, "mx-auto max-w-[640px] text-[#fff]")}>Start with one piece. <span className="text-[#fff]/70">It is free.</span></h2>
             <p className={cn("mx-auto mt-3 max-w-[520px]", bodyType, "text-[#fff]/85")}>Copy it, change it, ship it.</p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
               <Link href="/components" className="inline-flex h-[38px] items-center gap-2 rounded-[16px] bg-[#fff] px-4 text-[13.5px] font-medium text-[#141414] transition-colors hover:bg-[#fff]/90">Browse components <Arrow /></Link>
