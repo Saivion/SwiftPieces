@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { isLite, onScrollState } from "@/lib/scroll-idle";
 import { createRibbon, HERO_VEIL, TAIL, type RibbonMessage, type RibbonShape, type RibbonVeil } from "@/components/visual/hero-ribbon";
 
 /** Where the ribbon clears for the copy: an ellipse's centre and radii, as shares of the canvas. */
@@ -35,7 +36,9 @@ export function HeroLines({ tail = TAIL, veil = HERO_VEIL, className }: { tail?:
   const { x: vx, y: vy, rx: vrx, ry: vry } = veil;
 
   useEffect(() => {
-    const shape: RibbonShape = { tail, veil: { x: vx, y: vy, rx: vrx, ry: vry } };
+    // Phones draw at 2x and 30fps, and hold still while the page scrolls (lib/scroll-idle.ts).
+    const lite = isLite();
+    const shape: RibbonShape = { tail, veil: { x: vx, y: vy, rx: vrx, ry: vry }, lite };
     const host = ref.current;
     if (!host) return;
     // The aura behind, a sixth of the hero's size and scaled up by the browser; the threads in front.
@@ -72,12 +75,22 @@ export function HeroLines({ tail = TAIL, veil = HERO_VEIL, className }: { tail?:
     window.addEventListener("pointermove", onPointer, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
 
+    // On a phone a scroll in progress pauses the ribbon, so the scroll gets the GPU to itself (and the
+    // glass navbar has nothing moving to re-blur); it picks up where it was once the scroll settles.
+    let scrolling = false;
+    const show = () => engine?.post({ type: "visible", visible: onScreen && !document.hidden && !scrolling });
     const io = new IntersectionObserver(([e]) => {
       onScreen = e.isIntersecting;
-      engine?.post({ type: "visible", visible: onScreen && !document.hidden });
+      show();
     });
     io.observe(canvas);
-    const onVisibility = () => engine?.post({ type: "visible", visible: onScreen && !document.hidden });
+    const offScroll = lite
+      ? onScrollState((s) => {
+          scrolling = s;
+          show();
+        })
+      : null;
+    const onVisibility = show;
     document.addEventListener("visibilitychange", onVisibility);
     let dark = isDark();
     const theme = new MutationObserver(() => {
@@ -90,6 +103,7 @@ export function HeroLines({ tail = TAIL, veil = HERO_VEIL, className }: { tail?:
     return () => {
       io.disconnect();
       ro.disconnect();
+      offScroll?.();
       theme.disconnect();
       window.removeEventListener("pointermove", onPointer);
       document.documentElement.removeEventListener("pointerleave", onLeave);

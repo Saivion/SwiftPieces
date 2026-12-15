@@ -236,8 +236,10 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
     </header>
     <div aria-hidden className={cn("shrink-0", showPromo ? "h-[calc(var(--nav-h)+var(--promo-h))]" : "h-[var(--nav-h)]")} />
 
-      {/* Mobile sheet: sibling of the header, never a descendant of a backdrop-filter element. */}
-      <div className={cn("fixed inset-x-0 top-14 bottom-0 z-40 bg-background transition-opacity duration-300 lg:hidden", open ? "opacity-100" : "pointer-events-none opacity-0")} aria-hidden={!open} inert={!open}>
+      {/* Mobile sheet: sibling of the header, never a descendant of a backdrop-filter element. Closed, it
+          is also invisible (after its fade), so a phone stops painting a full-screen layer and the
+          turning Pro mark inside it under every page. */}
+      <div className={cn("fixed inset-x-0 top-14 bottom-0 z-40 bg-background transition-[opacity,visibility] duration-300 lg:hidden", open ? "visible opacity-100" : "pointer-events-none invisible opacity-0")} aria-hidden={!open} inert={!open}>
         <Container className="flex h-full flex-col gap-8 overflow-y-auto overscroll-contain py-6">
           {/* The phone sheet has no hover, so each menu is a headed group of its items. */}
           <div className="flex flex-col gap-6">
