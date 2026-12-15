@@ -15,7 +15,7 @@ const MOSAIC = "M0 0.5H100M100 0.5H150M150 0.5H200M200 0.5H300M300 0.5H350M350 0
 const TW = 400;
 const TH = 1600;
 const U = 50;
-const COLOURS = ["#f2361c", "#ff4a3a", "#d4a0e6", "#c4f6ee", "#ff005c", "#ffc1d6"];
+const COLOURS = ["#ff0000", "#ff4a3a", "#ff005c", "#ffc1d6", "#ff005c", "#ff4a3a"];
 
 /** Unit edges on the 50px lattice, keyed by their lower-left node. X runs outward from the content edge. */
 const edges = (() => {
