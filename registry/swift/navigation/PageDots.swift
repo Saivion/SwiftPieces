@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Page Dots
-// description: "A page control where the current page is an ink capsule that flows into the next dot: the new dot stretches open first and the old one gathers in a beat later, so the ink pours from one to the other. Tap a dot to jump, or scrub along the row with a tick for every page you cross. Autoplay fills the capsule as a timer and turns the page when it is full, pausing while a finger is down. Optionally on a liquid glass capsule, for dots over photos."
+// description: "A page control where the current page is a red capsule that flows into the next dot: the new dot stretches open first and the old one gathers in a beat later, so the red pours from one to the other. Tap a dot to jump, or scrub along the row with a tick for every page you cross. Autoplay fills the capsule as a timer and turns the page when it is full, pausing while a finger is down. Optionally on a liquid glass capsule, for dots over photos."
 // category: navigation
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -9,9 +9,9 @@
 
 import SwiftUI
 
-/// Colors and size for `PageDots`. `.standard` is the house palette: an ink current page among quiet dots.
+/// Colors and size for `PageDots`. `.standard` is the house palette: an accent red current page among quiet dots.
 public struct PageDotsStyle: Sendable {
-    /// The current page's capsule.
+    /// The current page's capsule, and its timer fill while autoplay runs: the accent red by default.
     public var current: Color
     /// The other dots.
     public var dot: Color
@@ -25,7 +25,7 @@ public struct PageDotsStyle: Sendable {
     public var spacing: CGFloat
 
     public init(
-        current: Color = PageDotsStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        current: Color = Color(red: 1, green: 0, blue: 0),
         dot: Color = PageDotsStyle.adaptive(light: 0xC6C6C6, dark: 0x494949),
         timerTrack: Color = PageDotsStyle.adaptive(light: 0xBCBCBA, dark: 0x5E5E60),
         dotSize: CGFloat = 8,

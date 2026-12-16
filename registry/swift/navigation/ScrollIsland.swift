@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Scroll Island
-// description: "A floating liquid glass island for long screens such as articles, recipes, docs, settings and product pages: it names the section in view and rings it in ink with how much of the page has been read, morphs the title letter by letter as the page scrolls, buds a joined back-to-top bubble once the reader leaves the first section, scrubs sections under a sideways drag with a tick for each, and on a tap or a swipe up grows the same glass into a contents panel where an ink puck stretches from row to row under the finger and the pick scrolls the page straight there."
+// description: "A floating liquid glass island for long screens such as articles, recipes, docs, settings and product pages: it names the section in view and rings it in red with how much of the page has been read, morphs the title letter by letter as the page scrolls, buds a joined back-to-top bubble once the reader leaves the first section, scrubs sections under a sideways drag with a tick for each, and on a tap or a swipe up grows the same glass into a contents panel where an ink puck stretches from row to row under the finger and the pick scrolls the page straight there."
 // category: navigation
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -122,7 +122,7 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
 
     /// Colors and the island's widest size. `.standard` is the house palette.
     public struct Style: Sendable {
-        /// The read arc of the ring and the puck under the current section in the contents. The house ink (`.primary`).
+        /// The read arc of the ring and the puck under the current section in the contents: the accent red by default.
         public var accent: Color
         /// Text on the puck.
         public var onAccent: Color
@@ -137,8 +137,8 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(accent: Color? = nil, onAccent: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, track: Color? = nil, maxWidth: CGFloat = 360) {
-            self.accent = accent ?? .primary
-            self.onAccent = onAccent ?? Color(uiColor: .systemBackground)
+            self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
+            self.onAccent = onAccent ?? .white
             self.label = label ?? scrollIslandAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? scrollIslandAdaptive(light: 0x404040, dark: 0xB8B8B8)
             self.track = track ?? scrollIslandAdaptive(light: 0xD7D7D7, dark: 0x484848)

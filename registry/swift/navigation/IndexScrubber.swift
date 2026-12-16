@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Index Scrubber
-// description: "An A to Z section index for long lists in any scroll view: the letters sit on a liquid glass rail on the trailing edge. Touch or drag it to jump to the section under your finger with a selection tick per new section, while an ink bead rides the rail under the active letter and a large letter bubble buds out of the rail beside it on a liquid neck, follows the finger, rolls its letter in the direction of travel and melts back in on release. Letters without a section are dimmed or hidden, a dotted collapse covers rails too short for every title, and there is one adjustable VoiceOver element and type-to-jump on a hardware keyboard."
+// description: "An A to Z section index for long lists in any scroll view: the letters sit on a liquid glass rail on the trailing edge. Touch or drag it to jump to the section under your finger with a selection tick per new section, while a red bead rides the rail under the active letter and a large letter bubble buds out of the rail beside it on a liquid neck, follows the finger, rolls its letter in the direction of travel and melts back in on release. Letters without a section are dimmed or hidden, a dotted collapse covers rails too short for every title, and there is one adjustable VoiceOver element and type-to-jump on a hardware keyboard."
 // category: navigation
 // minIOSVersion: "17.0"
 // version: "1.2.0"
@@ -51,7 +51,7 @@ public struct IndexScrubber: View {
         public var dimmed: Color
         /// Unused since the liquid glass refactor: the rail is a clear liquid glass capsule. Kept so existing code still compiles.
         public var track: Color
-        /// The glass tint of the letter bubble and of the bead under the active entry.
+        /// The glass tint of the letter bubble and of the bead under the active entry: the accent red by default.
         public var bubble: Color
         /// Text on the letter bubble and the active entry.
         public var ink: Color
@@ -61,8 +61,8 @@ public struct IndexScrubber: View {
             self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.dimmed = dimmed ?? adaptive(light: 0xB0B0B0, dark: 0x5A5A5A)
             self.track = track ?? adaptive(light: 0xECECEC, dark: 0x262626)
-            self.bubble = bubble ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
-            self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
+            self.bubble = bubble ?? Color(red: 1, green: 0, blue: 0)
+            self.ink = ink ?? .white
         }
 
         public static let standard = Style()

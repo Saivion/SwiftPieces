@@ -60,14 +60,14 @@ public struct FloatingDock: View {
             self.usesGlass = usesGlass
         }
 
-        /// Clear glass: the selected item is a brighter glass lens with ink on it, muted icons on clear glass, red
-        /// count badges (the one place red appears).
+        /// Clear glass: the selected item is a brighter glass lens with its icon in the accent red, muted icons on
+        /// clear glass, and accent red count badges with white counts.
         public static let standard = Style(
             surface: adaptive(0xFFFFFF, 0x1C1C1C),
             indicator: adaptive(0xFFFFFF, 0x3A3A3C),
-            selectedInk: adaptive(0x0A0A0A, 0xFAFAFA),
+            selectedInk: Color(red: 1, green: 0, blue: 0),
             inactive: adaptive(0x737373, 0x8C8C8C),
-            badge: adaptive(0xE5372B, 0xFF6A55)
+            badge: Color(red: 1, green: 0, blue: 0)
         )
 
         fileprivate static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
