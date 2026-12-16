@@ -209,16 +209,19 @@ public struct GlassModeBarStyle: Sendable {
     public var ink: Color
     /// The anchor's tint: the house ink (`.primary`), with `ink` (the background colour) on it.
     public var anchor: Color
-
-    /// Pass only what you want to change; `nil` keeps the house value.
+    /// The accent, `#FF0000`, for the one live or picked spot in your panels: a recording waveform, the chosen
+    /// duration. The bar itself never draws it.
+    public var accent: Color
     /// Plays the piece's Detent sounds beside its haptics. Every piece's sounds also stop while
     /// `UserDefaults` has `true` for "SwiftPiecesSoundsOff".
     public var sounds: Bool
 
-    public init(label: Color? = nil, ink: Color? = nil, anchor: Color? = nil, sounds: Bool = true) {
+    /// Pass only what you want to change; `nil` keeps the house value.
+    public init(label: Color? = nil, ink: Color? = nil, anchor: Color? = nil, sounds: Bool = true, accent: Color? = nil) {
         self.label = label ?? glassModeBarColor(light: 0x0A0A0A, dark: 0xFAFAFA)
         self.ink = ink ?? Color(uiColor: .systemBackground)
         self.anchor = anchor ?? .primary
+        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
         self.sounds = sounds
     }
 
@@ -272,6 +275,7 @@ private struct GlassModeBarExample: View {
     @ViewBuilder private func panel(_ id: String) -> some View {
         let ink = glassModeBarColor(light: 0x0A0A0A, dark: 0xFAFAFA)
         let soft = ink.opacity(0.08)
+        let accent = GlassModeBarStyle.standard.accent
         switch id {
         case "voice":
             HStack(spacing: 12) {
@@ -281,7 +285,7 @@ private struct GlassModeBarExample: View {
                     HStack(spacing: 0) {
                         ForEach(0..<28, id: \.self) { i in
                             PieceSquircle()
-                                .fill(ink)
+                                .fill(accent)
                                 .frame(width: 3, height: 6 + 18 * abs(sin(t * 3 + Double(i) * 0.6)))
                                 .frame(maxWidth: .infinity)
                         }
@@ -310,7 +314,7 @@ private struct GlassModeBarExample: View {
                 ForEach([5, 15, 25, 45], id: \.self) { value in
                     Button { minutes = value } label: {
                         Text("\(value)m")
-                            .foregroundStyle(ink)
+                            .foregroundStyle(minutes == value ? accent : ink)
                             .fontWeight(minutes == value ? .medium : .regular)
                             .frame(maxWidth: .infinity)
                             .frame(height: 34)
