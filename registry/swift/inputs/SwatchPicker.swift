@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Swatch Picker
-// description: "A row of color swatches for tags, lists, calendars and themes. The selection ring flows to the swatch you tap like liquid, its leading edge reaching the new swatch first and the trailing edge following, and a check pops into the picked swatch in ink or white, whichever reads on it. Each swatch is a named color, so VoiceOver reads its name; the defaults are a calm set of six tag colors. A row wider than the screen scrolls."
+// description: "A row of color swatches for tags, lists, calendars and themes. The selection ring flows to the swatch you tap like liquid, its leading edge reaching the new swatch first and the trailing edge following, and a check pops into the picked swatch in ink or white, whichever reads on it. Each swatch is a named color, so VoiceOver reads its name; the defaults are the SwiftPieces house blocks. A row wider than the screen scrolls."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -58,15 +58,15 @@ public struct SwatchPicker: View {
         }
     }
 
-    /// Six calm tag colors. The swatches are the content here, so they keep their hue; the chrome around them (the
-    /// ring, the check) stays ink.
+    /// The SwiftPieces house blocks: the brand red and five vivid blocks. The swatches are the content here, so they
+    /// keep their full hue; the selection ring around them is the accent red.
     public static let house: [Swatch] = [
-        Swatch("Red", Color(red: 0.851, green: 0.29, blue: 0.239)),
-        Swatch("Blue", Color(red: 0.231, green: 0.49, blue: 0.847)),
-        Swatch("Yellow", Color(red: 0.91, green: 0.718, blue: 0.188)),
-        Swatch("Teal", Color(red: 0.18, green: 0.62, blue: 0.561)),
-        Swatch("Pink", Color(red: 0.851, green: 0.341, blue: 0.498)),
-        Swatch("Orange", Color(red: 0.878, green: 0.478, blue: 0.18)),
+        Swatch("Red", Color(red: 1, green: 0, blue: 0)),
+        Swatch("Blue", Color(red: 0.18, green: 0.545, blue: 1)),
+        Swatch("Yellow", Color(red: 1, green: 0.761, blue: 0.102)),
+        Swatch("Teal", Color(red: 0, green: 0.769, blue: 0.655)),
+        Swatch("Pink", Color(red: 1, green: 0, blue: 0.361)),
+        Swatch("Orange", Color(red: 1, green: 0.541, blue: 0.122)),
     ]
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
