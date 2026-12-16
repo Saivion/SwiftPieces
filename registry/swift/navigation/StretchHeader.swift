@@ -315,9 +315,10 @@ private extension EnvironmentValues {
 
 private struct StretchHeaderExample: View {
     @State private var progress: CGFloat = 0
-    // A neutral hero: ink tints and a symbol, no colour art (Clear glass).
-    private let heroFill = StretchHeaderStyle.adaptive(0xE4E4E2, 0x262626)
-    private let heroDisc = StretchHeaderStyle.adaptive(0xD4D4D2, 0x3A3A3C)
+    // A subtle hero: a teal ground and a cream sun from the subtle palette (pastels in light, deep muted tones in dark),
+    // with a symbol and the scheme's ink title over it.
+    private let heroFill = StretchHeaderStyle.adaptive(0xD3EFE8, 0x213A35)
+    private let heroDisc = StretchHeaderStyle.adaptive(0xF4EAD2, 0x3D3625)
     private let placeholder = StretchHeaderStyle.adaptive(0xFFFFFF, 0x1C1C1C)
 
     var body: some View {
