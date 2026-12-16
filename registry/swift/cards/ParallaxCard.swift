@@ -53,9 +53,9 @@ public struct ParallaxCard: View {
             caption: Caption = .block,
             captionFill: Color = .clear,
             captionInk: Color = Color(uiColor: UIColor { @Sendable traits in
-                traits.userInterfaceStyle == .dark ? UIColor(red: 0.957, green: 0.953, blue: 0.937, alpha: 1) : UIColor(red: 0.078, green: 0.078, blue: 0.078, alpha: 1)
+                traits.userInterfaceStyle == .dark ? UIColor(red: 0.98, green: 0.98, blue: 0.98, alpha: 1) : UIColor(red: 0.039, green: 0.039, blue: 0.039, alpha: 1)
             }),
-            shadowOpacity: Double = 0.12
+            shadowOpacity: Double = 0.1
         ) {
             self.caption = caption
             self.captionFill = captionFill
@@ -155,7 +155,7 @@ public struct ParallaxCard: View {
             // Cast by the card's outline alone: the glass caption draws in its own layer and would take the card's
             // shadow as a dark halo over the picture.
             .background { CardShadow(cornerRadius: cornerRadius, strength: shadow) }
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
             .accessibilityElement(children: .combine)
     }
 
@@ -204,12 +204,12 @@ public struct ParallaxCard: View {
             VStack(alignment: .leading, spacing: 3) {
                 if let eyebrow {
                     Text(eyebrow.uppercased())
-                        .font(.caption2.weight(.semibold))
+                        .font(.caption2.weight(.medium))
                         .tracking(1)
                         .opacity(block ? 0.62 : 0.8)
                 }
                 Text(title)
-                    .font(.system(.title2, weight: .semibold))
+                    .font(.system(.title2, weight: .medium))
                     .tracking(-0.6)
                     .lineLimit(2)
                 if !metadata.isEmpty {
@@ -221,7 +221,7 @@ public struct ParallaxCard: View {
                             Text(item)
                         }
                     }
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .opacity(block ? 0.62 : 0.85)
                     .lineLimit(1)
                 }
@@ -234,7 +234,7 @@ public struct ParallaxCard: View {
             let motion = PieceMotion(reduceMotion: reduceMotion)
             let lean: CGFloat = pressed && !reduceMotion ? 2 : 0
             return Image(systemName: symbol)
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .frame(width: 44, height: 44)
                 .pieceLiquid(.circle, tint: tint, interactive: false)
                 .offset(x: lean, y: -lean)
@@ -268,7 +268,7 @@ public struct ParallaxCard: View {
             RoundedRectangle(cornerRadius: max(cornerRadius - 1, 0), style: .continuous)
                 .fill(.black)
                 .padding(1)
-                .shadow(color: .black.opacity(pressed ? min(strength * 1.8, 1) : strength), radius: pressed ? 26 : 16, y: pressed ? 16 : 10)
+                .shadow(color: .black.opacity(pressed ? min(strength * 1.6, 1) : strength), radius: pressed ? 22 : 14, y: pressed ? 12 : 8)
         }
     }
 
@@ -303,7 +303,8 @@ fileprivate extension EnvironmentValues {
 
 // MARK: - Example
 
-/// Walking routes: each picture is a flat color composition with a cropped giant word, under a neutral glass caption.
+/// Walking routes: each picture is a neutral placeholder in quiet greys with a cropped giant word (Clear glass: no
+/// colour poster art), under a neutral glass caption.
 private struct ParallaxCardExample: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var art: [Int: Image] = [:]
@@ -316,19 +317,18 @@ private struct ParallaxCardExample: View {
         let sun: Color
     }
 
-    private static let ink = Color(red: 0.078, green: 0.078, blue: 0.078)
-    private static let tangerine = Color(red: 1, green: 0, blue: 0)
-    private static let sky = Color(red: 0.18, green: 0.545, blue: 1)
-    private static let butter = Color(red: 1, green: 0.761, blue: 0.102)
-    private static let sage = Color(red: 0, green: 0.769, blue: 0.655)
-    private static let lilac = Color(red: 1, green: 0, blue: 0.361)
-    private static let sand = Color(red: 1, green: 0.541, blue: 0.122)
+    private static let ink = Color(red: 0.039, green: 0.039, blue: 0.039)
+    private static let mist = Color(red: 0.894, green: 0.894, blue: 0.886)
+    private static let fog = Color(red: 0.831, green: 0.831, blue: 0.824)
+    private static let stone = Color(red: 0.737, green: 0.737, blue: 0.729)
+    private static let paper = Color(red: 0.961, green: 0.961, blue: 0.961)
+    private static let white = Color.white
 
     private let walks = [
-        Walk(name: "Alfama at dusk", word: "ALFAMA", facts: ["3.2 km", "1 h 10 min"], sky: sky, sun: tangerine),
-        Walk(name: "River to Belém", word: "BELÉM", facts: ["6.8 km", "2 h"], sky: sage, sun: butter),
-        Walk(name: "Graça viewpoints", word: "GRAÇA", facts: ["2.1 km", "45 min"], sky: lilac, sun: sky),
-        Walk(name: "Chiado bookshops", word: "CHIADO", facts: ["1.6 km", "40 min"], sky: tangerine, sun: sand)
+        Walk(name: "Alfama at dusk", word: "ALFAMA", facts: ["3.2 km", "1 h 10 min"], sky: fog, sun: white),
+        Walk(name: "River to Belém", word: "BELÉM", facts: ["6.8 km", "2 h"], sky: mist, sun: paper),
+        Walk(name: "Graça viewpoints", word: "GRAÇA", facts: ["2.1 km", "45 min"], sky: stone, sun: mist),
+        Walk(name: "Chiado bookshops", word: "CHIADO", facts: ["1.6 km", "40 min"], sky: mist, sun: white)
     ]
 
     var body: some View {
@@ -347,7 +347,7 @@ private struct ParallaxCardExample: View {
             }
             .padding(20)
         }
-        .background(colorScheme == .dark ? Color(red: 0.071, green: 0.071, blue: 0.071) : Color(red: 0.953, green: 0.949, blue: 0.933))
+        .background(colorScheme == .dark ? Color(red: 0.071, green: 0.071, blue: 0.071) : Color(red: 0.961, green: 0.961, blue: 0.961))
         .task { render() }
     }
 
@@ -360,7 +360,7 @@ private struct ParallaxCardExample: View {
         }
     }
 
-    /// A flat composition: a solid ground, one large disc, and a giant word cropped by the bottom edge.
+    /// A quiet placeholder: a grey ground, one lighter disc, and a giant word cropped by the bottom edge.
     private struct Artwork: View {
         let word: String
         let sky: Color
@@ -375,9 +375,9 @@ private struct ParallaxCardExample: View {
                     .frame(width: 190, height: 190)
                     .offset(x: 196, y: 10)
                 Text(word)
-                    .font(.system(size: 128, weight: .semibold))
+                    .font(.system(size: 128, weight: .regular))
                     .tracking(-6)
-                    .foregroundStyle(ink)
+                    .foregroundStyle(ink.opacity(0.8))
                     .fixedSize()
                     .offset(x: -8, y: 24)
             }
@@ -493,7 +493,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -533,8 +533,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -551,8 +560,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -595,16 +604,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
