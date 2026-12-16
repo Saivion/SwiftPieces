@@ -240,7 +240,7 @@ export function WaveformScrubPreview() {
           <div className="flex items-center" style={{ height: u(H), gap: u(J) }}>
             {/* Play: red, the one signal on the control. It sinks under the finger, and its glyph blurs to pause. */}
             <span data-motion className="flex" style={{ transform: `scale(${s.press === "play" ? pressScale(H, H) : 1})`, transition: t("transform", s.press === "play" ? "press" : "release") }}>
-              <Liquid tint={signal.fill} className="relative grid place-items-center" style={{ width: u(H), height: u(H), color: ink }}>
+              <Liquid radius={H * 0.42} tint={signal.fill} className="relative grid place-items-center" style={{ width: u(H), height: u(H), color: signal.on }}>
                 {(["play", "pause"] as const).map((name) => (
                   <span
                     key={name}
@@ -259,9 +259,9 @@ export function WaveformScrubPreview() {
             {/* The capsule, and under it the time bubble that buds up out of it above the finger. */}
             <div className="relative" style={{ width: u(CAPSULE_W), height: u(H) }}>
               <span data-motion className="absolute left-0" style={{ top: u((H - BUBBLE_H) / 2), transform: `translateX(${u(bubbleX - BUBBLE_W / 2)})`, transition: s.move === "track" ? linear("transform", s.ms) : "none" }}>
-                <Liquid bud={{ out: down, rest: [0, -RISE], home: [0, 0] }} className="flex items-center justify-center" style={{ width: u(BUBBLE_W), height: u(BUBBLE_H) }}>
+                <Liquid radius={BUBBLE_H * 0.42} bud={{ out: down, rest: [0, -RISE], home: [0, 0] }} className="flex items-center justify-center" style={{ width: u(BUBBLE_W), height: u(BUBBLE_H) }}>
                   <BudContent out={down}>
-                    <span className="tabular-nums" style={{ fontSize: u(15), fontWeight: 600, lineHeight: 1, color: ground.text }}>{bubbleClock}</span>
+                    <span className="tabular-nums" style={{ fontSize: u(15), fontWeight: 500, lineHeight: 1, color: ground.text }}>{bubbleClock}</span>
                   </BudContent>
                 </Liquid>
               </span>
@@ -271,7 +271,7 @@ export function WaveformScrubPreview() {
                   {/* The same bars inked and cut at the playhead, so the split falls mid-bar. */}
                   <span data-motion className="absolute inset-0" style={{ clipPath: `inset(0 ${u(WAVE_W - split)} 0 0)`, transition: splitMotion }}>{bars(ground.text)}</span>
                 </span>
-                <span className="tabular-nums text-right" style={{ width: u(TIME_W), fontSize: u(13), fontWeight: 600, lineHeight: 1, color: ground.muted, whiteSpace: "nowrap" }}>
+                <span className="tabular-nums text-right" style={{ width: u(TIME_W), fontSize: u(13), fontWeight: 500, lineHeight: 1, color: ground.muted, whiteSpace: "nowrap" }}>
                   <Roll text={label} n={s.rest ? DURATION : s.clock} roll={!down} />
                 </span>
               </Liquid>
@@ -279,8 +279,8 @@ export function WaveformScrubPreview() {
 
             {/* The speed chip, joined to the capsule's end. It keeps the widest speed's width; its label morphs. */}
             <span data-motion className="flex" style={{ transform: `scale(${s.press === "rate" ? pressScale(CHIP_W, CHIP_H) : 1})`, transition: t("transform", s.press === "rate" ? "press" : "release") }}>
-              <Liquid className="flex items-center justify-center" style={{ width: u(CHIP_W), height: u(CHIP_H) }}>
-                <MorphText text={speed(s.rate)} style={{ fontSize: u(15), fontWeight: 600, lineHeight: 1, color: ground.text, fontVariantNumeric: "tabular-nums" }} />
+              <Liquid radius={CHIP_H * 0.42} className="flex items-center justify-center" style={{ width: u(CHIP_W), height: u(CHIP_H) }}>
+                <MorphText text={speed(s.rate)} style={{ fontSize: u(15), fontWeight: 500, lineHeight: 1, color: ground.text, fontVariantNumeric: "tabular-nums" }} />
               </Liquid>
             </span>
           </div>

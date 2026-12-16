@@ -23,6 +23,10 @@ import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
  */
 
 const u = (px: number) => `${(px / 5.6).toFixed(3)}cqw`;
+
+/** Status colours, as glyph or word only: mixed toward ink, so each lands on its light or dark value (skill §1). */
+const RED = "color-mix(in srgb, #e03a2c 88%, var(--pv-ink, #fafafa))";
+const GREEN = "color-mix(in srgb, #2cb057 82%, var(--pv-ink, #fafafa))";
 /** A finger or the clock moving over one scripted step: linear, so the surface keeps pace with it. */
 const linear = (props: string[], ms: number) => props.map((p) => `${p} ${Math.round(ms)}ms linear`).join(", ");
 
@@ -172,7 +176,7 @@ const glyphs = {
   trash: <path d="M4.4 6.4h15.2M9.4 6.4V4.9c0-.7.5-1.2 1.2-1.2h2.8c.7 0 1.2.5 1.2 1.2v1.5M6.4 6.4l.9 12.3c.1 1 .9 1.7 1.9 1.7h5.6c1 0 1.8-.7 1.9-1.7l.9-12.3M10 10.2v6.6M14 10.2v6.6" />,
 } as const;
 
-function Glyph({ name, size, stroke = 2.2, style }: { name: keyof typeof glyphs; size: number; stroke?: number; style?: CSSProperties }) {
+function Glyph({ name, size, stroke = 1.7, style }: { name: keyof typeof glyphs; size: number; stroke?: number; style?: CSSProperties }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" style={{ width: u(size), height: u(size), display: "block", flexShrink: 0, ...style }}>
       {glyphs[name]}
@@ -305,7 +309,7 @@ export function VoiceRecorderPreview() {
   const capsuleContentOut = s.capsule === "out";
 
   return (
-    <div className="absolute inset-0" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 600 }}>
+    <div className="absolute inset-0" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 400 }}>
       <style>{keyframes}</style>
       <div className="absolute" style={{ left: "50%", top: u(40), width: u(W), height: u(ABOVE + SIDE), marginLeft: u(-W / 2), transform: `scale(${SCALE})`, transformOrigin: "50% 0" }}>
         {/* The field: your content, a neutral capsule. It fades under the capsule and back as the capsule melts home. */}
@@ -313,7 +317,7 @@ export function VoiceRecorderPreview() {
           data-motion
           className="absolute flex items-center"
           style={{
-            left: 0, top: u(ABOVE), width: u(FIELD_W), height: u(SIDE), borderRadius: 9999, background: ground.field, paddingLeft: u(18),
+            left: 0, top: u(ABOVE), width: u(FIELD_W), height: u(SIDE), borderRadius: u(SIDE * 0.42), background: ground.field, paddingLeft: u(18),
             opacity: covered ? 0 : 1, transition: covered ? "opacity 160ms ease-out" : "opacity 260ms ease-out 120ms",
           }}
         >
@@ -323,7 +327,7 @@ export function VoiceRecorderPreview() {
         <LiquidGroup unit={u(1)} axis="both" style={{ position: "absolute", inset: 0 }}>
           {/* The lock lane, joined above the mic, riding with it. */}
           <span data-motion className="absolute" style={{ left: u(MIC_X - LANE_W / 2), top: 0, translate: `${u(-s.slide)} 0`, transition: travelMotion }}>
-            <Liquid
+            <Liquid radius={laneH * 0.42}
               className="absolute flex flex-col items-center overflow-hidden"
               style={{
                 left: 0, top: u(laneTop), width: u(LANE_W), height: u(laneH), paddingTop: u(13), gap: u(6),
@@ -336,7 +340,7 @@ export function VoiceRecorderPreview() {
                     <Swap shown={s.shut ? "lock" : "lockOpen"} names={["lockOpen", "lock"]} size={17} />
                   </span>
                   <span data-motion style={{ color: ground.muted, opacity: Math.max(0, 1 - s.stretch / (LOCK * 0.6)), transition: tracking ? linear(["opacity"], s.ms) : "opacity 200ms", ["--vr-drift" as string]: u(-3), animation: laneOut && !s.shut ? "vr-drift-y 1.4s ease-in-out infinite" : undefined }}>
-                    <Glyph name="chevronUp" size={13} stroke={2.4} />
+                    <Glyph name="chevronUp" size={13} stroke={1.7} />
                   </span>
                 </span>
               </BudContent>
@@ -355,7 +359,7 @@ export function VoiceRecorderPreview() {
           </span>
 
           {/* The capsule: the clock, the bars and "Slide to cancel". */}
-          <Liquid
+          <Liquid radius={SIDE * 0.42}
             className="absolute flex items-center overflow-hidden"
             style={{ left: u(cap.left), top: u(ABOVE), width: u(Math.max(cap.width, 1)), height: u(SIDE), transform: `scale(${cap.scale})`, transition: capMotion }}
           >
@@ -370,7 +374,7 @@ export function VoiceRecorderPreview() {
               <span className="absolute inset-0 flex items-center" style={{ paddingLeft: u(9), paddingRight: u(15), gap: u(10), minWidth: 0 }}>
                 {/* The time, after a red dot that breathes once a second. */}
                 <span className="flex flex-none items-center" style={{ gap: u(6), padding: `0 ${u(7)}` }}>
-                  <span data-motion style={{ width: u(8), height: u(8), borderRadius: 9999, background: signal.fill, animation: recording && !s.frozen ? "vr-breathe 1s ease-in-out infinite" : undefined }} />
+                  <span data-motion style={{ width: u(8), height: u(8), borderRadius: 9999, background: RED, animation: recording && !s.frozen ? "vr-breathe 1s ease-in-out infinite" : undefined }} />
                   <span className="tabular-nums" style={{ fontSize: u(13), lineHeight: 1, color: ground.text, minWidth: u(28) }}>
                     <Roll text={clockText(s.clock)} />
                   </span>
@@ -386,7 +390,7 @@ export function VoiceRecorderPreview() {
                 {/* "‹ Slide to cancel", eaten from its far end as the mic travels. */}
                 <span data-motion className="flex flex-none items-center overflow-hidden" style={{ width: u(hintWidth), opacity: hintOpacity, gap: u(4), color: ground.muted, whiteSpace: "nowrap", transition: hintMotion }}>
                   <span data-motion style={{ display: "flex", ["--vr-drift" as string]: u(-3), animation: hintShown ? "vr-drift-x 1.4s ease-in-out infinite" : undefined }}>
-                    <Glyph name="chevronLeft" size={13} stroke={2.4} />
+                    <Glyph name="chevronLeft" size={13} stroke={1.7} />
                   </span>
                   <span style={{ fontSize: u(13), lineHeight: 1 }}>Slide to cancel</span>
                 </span>
@@ -399,7 +403,7 @@ export function VoiceRecorderPreview() {
             <Liquid
               tint={recording ? signal.fill : undefined}
               className="grid h-full w-full place-items-center"
-              style={{ color: recording ? ink : ground.text, transition: `background-color ${recording ? 140 : 160}ms ease-out, color 160ms` }}
+              style={{ color: recording ? signal.on : ground.text, transition: `background-color ${recording ? 140 : 160}ms ease-out, color 160ms` }}
             >
               <Swap shown={locked ? "arrowUp" : "mic"} names={["mic", "arrowUp"]} size={22} stroke={locked ? 2.6 : 2} />
             </Liquid>

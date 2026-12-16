@@ -142,10 +142,10 @@ function Ring({ p, color }: { p?: number; color: string }) {
   const spinning = p === undefined;
   return (
     <svg aria-hidden viewBox="0 0 24 24" style={{ width: u(SIDE * 0.3), height: u(SIDE * 0.3), overflow: "visible" }}>
-      <circle cx="12" cy="12" r={r} fill="none" stroke={color} strokeOpacity={0.16} strokeWidth={2.6} />
+      <circle cx="12" cy="12" r={r} fill="none" stroke={color} strokeOpacity={0.16} strokeWidth={1.7} />
       <g data-motion style={{ transformOrigin: "12px 12px", animation: spinning ? "at-spin .9s linear infinite" : undefined, transform: spinning ? undefined : "rotate(-90deg)" }}>
         <circle
-          cx="12" cy="12" r={r} fill="none" stroke={color} strokeWidth={2.6} strokeLinecap="round"
+          cx="12" cy="12" r={r} fill="none" stroke={color} strokeWidth={1.7} strokeLinecap="round"
           strokeDasharray={`${(spinning ? 0.28 : Math.max(p, 0.02)) * c} ${c}`}
           // The last stretch closes fast, so the ring is full before the photo covers it.
           style={{ transition: spinning ? undefined : t("stroke-dasharray", p >= 1 ? tiers.tight : FOLLOW) }}
@@ -211,7 +211,7 @@ function PhotoTile({ tile, x, glide, press }: { tile: Tile; x: number; glide: bo
             <span
               data-motion
               aria-hidden={!failed || undefined}
-              style={{ position: "absolute", left: 0, right: 0, top: `calc(50% + ${u(BUBBLE / 2 + 5)})`, textAlign: "center", fontSize: u(12), fontWeight: 600, color: ground.text, ...swap(failed), transition: t(["opacity", "filter", "transform"], failed ? "error" : "snap") }}
+              style={{ position: "absolute", left: 0, right: 0, top: `calc(50% + ${u(BUBBLE / 2 + 5)})`, textAlign: "center", fontSize: u(12), fontWeight: 500, color: ground.text, ...swap(failed), transition: t(["opacity", "filter", "transform"], failed ? "error" : "snap") }}
             >
               Retry
             </span>
@@ -229,7 +229,7 @@ function PhotoTile({ tile, x, glide, press }: { tile: Tile; x: number; glide: bo
             <div style={{ position: "relative", width: u(SIDE), height: u(SIDE) }}>
               {/* The bud moves a wrapper, so the glass can flood red and drain on its own beat as the Swift tint does. */}
               <div data-motion style={{ position: "absolute", left: "50%", top: "50%", width: u(BUBBLE), height: u(BUBBLE), margin: `${u(-BUBBLE / 2)} 0 0 ${u(-BUBBLE / 2)}`, ...budStyle({ out: status, home: REMOVE_AT }, u(1)) }}>
-                <Liquid
+                <Liquid radius={BUBBLE * 0.42}
                   tint={status && failed ? signal.fill : undefined}
                   className="grid place-items-center"
                   style={{ width: u(BUBBLE), height: u(BUBBLE), transition: t("background-color", failed ? "error" : "snap") }}
@@ -257,7 +257,7 @@ function PhotoTile({ tile, x, glide, press }: { tile: Tile; x: number; glide: bo
                   transition: t("transform", press === `x-${tile.id}` ? "press" : "release"),
                 }}
               >
-                <Liquid bud={{ out: badge, home: [-REACH, REACH] }} className="grid place-items-center" style={{ width: u(BADGE), height: u(BADGE), color: ground.text }}>
+                <Liquid radius={BADGE * 0.42} bud={{ out: badge, home: [-REACH, REACH] }} className="grid place-items-center" style={{ width: u(BADGE), height: u(BADGE), color: ground.text }}>
                   <BudContent out={badge}>
                     <Glyph d="M7 7l10 10M17 7L7 17" size={10} width={3.2} />
                   </BudContent>
@@ -289,10 +289,10 @@ export function AttachmentTrayPreview() {
           <div data-motion style={{ position: "absolute", inset: 0, ...pressed(s.press === "add", TILE_PRESS) }}>
             <LiquidGroup unit={u(1)} axis="both" lift={false}>
               <Liquid radius={18} className="flex flex-col items-center justify-center" style={{ width: u(SIDE), height: u(SIDE), gap: u(5) }}>
-                <span className="grid place-items-center rounded-full" style={{ width: u(SIDE * 0.4), height: u(SIDE * 0.4), background: signal.fill, color: signal.on, opacity: full ? 0.25 : 1, transition: t("opacity", "snap") }}>
-                  <Glyph d="M12 6v12M6 12h12" size={SIDE * 0.2} width={3} />
+                <span className="grid place-items-center" style={{ width: u(SIDE * 0.4), height: u(SIDE * 0.4), borderRadius: u(SIDE * 0.4 * 0.42), background: signal.fill, color: signal.on, opacity: full ? 0.25 : 1, transition: t("opacity", "snap") }}>
+                  <Glyph d="M12 6v12M6 12h12" size={SIDE * 0.2} width={2} />
                 </span>
-                <span style={{ fontSize: u(12), fontWeight: 600, fontVariantNumeric: "tabular-nums", color: full ? ground.text : ground.muted, transition: t("color", "snap") }}>
+                <span style={{ fontSize: u(12), fontWeight: 500, fontVariantNumeric: "tabular-nums", color: full ? ground.text : ground.muted, transition: t("color", "snap") }}>
                   <Roll value={count} />/{LIMIT}
                 </span>
               </Liquid>

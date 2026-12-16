@@ -283,7 +283,7 @@ export function NowPlayingPreview() {
 
   return (
     // A little more room under the player than over it, for the card dragged down.
-    <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 600, paddingBottom: u(16) }}>
+    <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 400, paddingBottom: u(16) }}>
       <style>{KEYFRAMES}</style>
       <div style={{ position: "relative", width: u(W), height: u(ROOM), flexShrink: 0, transform: `scale(${K})` }}>
         {/* Dragged down, the whole player follows the finger; let go, it springs home as the card folds. */}
