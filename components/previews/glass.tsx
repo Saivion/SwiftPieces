@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { blocks, font, ground, ink, signal, surface } from "./palette";
+import { accent, blocks, font, ground, ink, signal, surface } from "./palette";
 import { pressScale, reduced, roles, rubberBand, t as tr, tiers, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, budStyle, liquid } from "./piece-liquid";
 import { usePieceSound, type Cue } from "./piece-sound";
@@ -442,7 +442,7 @@ export function GlassSegmentsPreview() {
         {/* The indicator's shadow, deeper while it is grabbed. A box shadow draws only outside its box, so it falls on the track around the indicator. */}
         <div aria-hidden data-motion style={{ ...indicatorBox, boxShadow: `0 ${pts("1 + 4 * var(--a)")} ${pts("3 + 7 * var(--a)")} rgba(0,0,0,calc(0.08 + 0.12 * var(--a)))` }} />
         <div aria-hidden style={rowBox}>{row(ground.muted, 400)}</div>
-        <div data-motion style={{ ...rowBox, clipPath: `inset(${pts("0 - var(--g)")} ${pts(`${ROW_W} - var(--u)`)} ${pts("0 - var(--g)")} ${pts("var(--l)")} round ${pts(`${ROW_H * 0.42}`)})` }}>{row(ground.text, 500)}</div>
+        <div data-motion style={{ ...rowBox, clipPath: `inset(${pts("0 - var(--g)")} ${pts(`${ROW_W} - var(--u)`)} ${pts("0 - var(--g)")} ${pts("var(--l)")} round ${pts(`${ROW_H * 0.42}`)})` }}>{row(accent.main, 500)}</div>
       </div>
     </Stage>
   );
@@ -478,7 +478,7 @@ function MbPanel({ mode }: { mode: MbMode }) {
     return (
       <span className="flex w-full items-center" style={{ gap: mb(12) }}>
         <span className="flex flex-1 items-center justify-between">
-          {Array.from({ length: 28 }, (_, i) => <span key={i} className="rounded-full" style={{ width: mb(3), height: mb(6 + 18 * Math.abs(Math.sin(i * 0.9))), background: ground.text, animation: `mb-wave 1.1s ${(i * 60) % 1100}ms ease-in-out infinite alternate` }} />)}
+          {Array.from({ length: 28 }, (_, i) => <span key={i} className="rounded-full" style={{ width: mb(3), height: mb(6 + 18 * Math.abs(Math.sin(i * 0.9))), background: accent.main, animation: `mb-wave 1.1s ${(i * 60) % 1100}ms ease-in-out infinite alternate` }} />)}
         </span>
         <span style={{ fontVariantNumeric: "tabular-nums" }}>0:07</span>
       </span>
@@ -493,7 +493,7 @@ function MbPanel({ mode }: { mode: MbMode }) {
   }
   return (
     <span className="flex w-full items-center" style={{ gap: mb(8) }}>
-      {["5m", "15m", "25m", "45m"].map((m) => <span key={m} className="grid flex-1 place-items-center" style={{ height: mb(34), borderRadius: mb(34 * 0.42), fontWeight: m === "15m" ? 500 : 400, background: `color-mix(in srgb, ${ground.text} ${m === "15m" ? 18 : 8}%, transparent)` }}>{m}</span>)}
+      {["5m", "15m", "25m", "45m"].map((m) => <span key={m} className="grid flex-1 place-items-center" style={{ height: mb(34), borderRadius: mb(34 * 0.42), fontWeight: m === "15m" ? 500 : 400, color: m === "15m" ? accent.main : undefined, background: `color-mix(in srgb, ${ground.text} ${m === "15m" ? 18 : 8}%, transparent)` }}>{m}</span>)}
     </span>
   );
 }
@@ -655,7 +655,7 @@ export function GlassQuickAddPreview() {
                 </span>
                 <span className="flex items-center" style={{ height: qa(28), fontSize: qa(20) }}>
                   {typed ? <span>{typed}</span> : null}
-                  <span aria-hidden style={{ width: qa(2), height: qa(22), marginInline: qa(1), background: ground.text, animation: "ab-caret 1s steps(1) infinite" }} />
+                  <span aria-hidden style={{ width: qa(2), height: qa(22), marginInline: qa(1), background: accent.main, animation: "ab-caret 1s steps(1) infinite" }} />
                   {typed ? null : <span style={{ color: ground.muted }}>What needs doing?</span>}
                 </span>
                 <span className="flex" style={{ gap: qa(8), fontSize: qa(14), color: ground.muted }}>

@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { font, ground, ink, signal, status, surface } from "./palette";
+import { accent, font, ground, ink, signal, status, surface } from "./palette";
 import { cascade, curve, ms, pop, pressScale, reduced, rubberBand, settleTime, t, type Role, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -218,7 +218,7 @@ export function ToastPreview() {
                           and once Undo has run, as Swift's TimelineView does. A clock, so it runs under Reduce Motion. */}
                       <svg aria-hidden viewBox="0 0 42 42" className="absolute" style={{ inset: u(5), width: `calc(100% - ${u(10)})`, height: `calc(100% - ${u(10)})`, transform: "rotate(-90deg)" }} fill="none">
                         <circle cx="21" cy="21" r="19.75" stroke={ink} strokeOpacity={0.1} strokeWidth={2} />
-                        <circle data-motion cx="21" cy="21" r="19.75" stroke={ink} strokeOpacity={0.5} strokeWidth={2.5} strokeLinecap="round" pathLength={100} strokeDasharray="100 100" style={{
+                        <circle data-motion cx="21" cy="21" r="19.75" stroke={accent.main} strokeWidth={2.5} strokeLinecap="round" pathLength={100} strokeDasharray="100 100" style={{
                           animationName: hidden ? "none" : "sh-drain", animationDuration: "4200ms", animationTimingFunction: "linear", animationFillMode: "both", animationPlayState: running ? "running" : "paused",
                         }} />
                       </svg>

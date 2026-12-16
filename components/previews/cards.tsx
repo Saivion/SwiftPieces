@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { blocks, font, ground, ink, shade, signal, status, surface } from "./palette";
+import { accent, blocks, font, ground, ink, shade, signal, status, surface } from "./palette";
 import { follow, reduced, roles, springValue, type Role, type Spring } from "./piece-motion";
 import { BudContent, glass, Liquid, LiquidGroup } from "./piece-liquid";
 
@@ -178,7 +178,7 @@ export function FlipCardPreview() {
                 {[-12, 12].map((x) => (
                   <span key={x} className="absolute rounded-full" style={{ left: "50%", top: "50%", width: u(6), height: u(6), background: ground.text, opacity: 0.22, transform: `translate(-50%, -50%) translateX(${u(x)})` }} />
                 ))}
-                <span data-hint-dot data-motion className="absolute rounded-full" style={{ left: "50%", top: "50%", width: u(10), height: u(10), background: ground.text, transform: `translate(-50%, -50%) translateX(${u(-12)})` }} />
+                <span data-hint-dot data-motion className="absolute rounded-full" style={{ left: "50%", top: "50%", width: u(10), height: u(10), background: accent.main, transform: `translate(-50%, -50%) translateX(${u(-12)})` }} />
               </Liquid>
             </LiquidGroup>
           </div>

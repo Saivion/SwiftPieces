@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { blocks, font, ground, ink, paper, signal, status, surface } from "./palette";
+import { accent, blocks, font, ground, ink, paper, signal, status, surface } from "./palette";
 import { curve, follow, ms, pop, pressScale, reduced, roles, rubberBand, springValue, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -286,7 +286,7 @@ export function TrackingTabsPreview() {
                     <span className="absolute inset-0 flex">
                       {TABS.map(([title, count], i) => (
                         <span key={title} className="relative flex-1" style={press(pressed === i && !sunk)}>
-                          {label(title, count, ground.text, ground.muted, 500)}
+                          {label(title, count, accent.main, ground.muted, 500)}
                         </span>
                       ))}
                     </span>
@@ -470,8 +470,8 @@ export function FloatingDockPreview() {
                         // Under the bubble, so it melts home behind the icon.
                         <span className="absolute left-1/2 top-1/2 block" style={{ width: 0, height: 0, transform: `translate(${pt(reach * 0.5)}, ${pt(-reach * 0.866)})` }}>
                           <span className="absolute block" style={{ left: pt(-BADGE_H / 2), top: pt(-BADGE_H / 2) }}>
-                            <Liquid tint={tinted ? status.badFill : undefined} bud={{ out: badgeOut, home: [-reach * 0.5, reach * 0.866] }} className="grid place-items-center overflow-hidden" style={{
-                              minWidth: pt(BADGE_H), height: pt(BADGE_H), paddingInline: pt(5), color: tinted ? "#fff" : ground.text, fontSize: pt(10.5), fontWeight: 500, fontVariantNumeric: "tabular-nums", lineHeight: 1,
+                            <Liquid tint={tinted ? accent.main : undefined} bud={{ out: badgeOut, home: [-reach * 0.5, reach * 0.866] }} className="grid place-items-center overflow-hidden" style={{
+                              minWidth: pt(BADGE_H), height: pt(BADGE_H), paddingInline: pt(5), color: tinted ? accent.on : ground.text, fontSize: pt(10.5), fontWeight: 500, fontVariantNumeric: "tabular-nums", lineHeight: 1,
                               // Its tint drains on the way home, on the bubble's own spring, so it never sits red over the icon.
                               transition: t(["background-color", "color"], badgeOut ? "snap" : liquid.home),
                             }}>
@@ -480,7 +480,7 @@ export function FloatingDockPreview() {
                           </span>
                         </span>
                       ) : null}
-                      <Liquid tint={on ? surface.pickSolid : undefined} className="absolute inset-0 grid place-items-center" style={{ color: on ? ground.text : ground.muted, transition: t(["background-color", "color"], "snap") }}>
+                      <Liquid tint={on ? surface.pickSolid : undefined} className="absolute inset-0 grid place-items-center" style={{ color: on ? accent.main : ground.muted, transition: t(["background-color", "color"], "snap") }}>
                         <span ref={(el) => { icons.current[i] = el; }} className="relative grid place-items-center" style={{ width: pt(ICON + 2), height: pt(ICON + 2) }}>
                           {/* The symbol swaps with a blur: outline away, filled in, as the tint lands. */}
                           {[false, true].map((filled) => (

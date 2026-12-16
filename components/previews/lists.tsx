@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { font, ground, ink, signal, status, surface } from "./palette";
+import { accent, font, ground, ink, status, surface } from "./palette";
 import { curve, follow, ms, pop, reduced, roles, rubberBand, t, type Role, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, glass, liquid } from "./piece-liquid";
 
@@ -501,7 +501,7 @@ export function DepthCarouselPreview() {
                     coordinates. */}
                 <span className="relative flex items-center" style={{ gap: pt(stride - dot, s), paddingInline: pt((pill - dot) / 2, s) }}>
                   {TRIPS.map((trip) => <span key={trip.city} data-motion className="rounded-full" style={{ width: pt(dot, s), height: pt(dot, s), background: soft, opacity: active ? 0.6 : 1, transition: t("opacity", active ? "press" : "snap") }} />)}
-                  <span ref={bar} data-motion className="absolute rounded-full" style={{ left: pt(-M, s), width: pt(track + 2 * M, s), height: pt(dot, s), background: ground.text, clipPath: clipAt(0, pill) }} />
+                  <span ref={bar} data-motion className="absolute rounded-full" style={{ left: pt(-M, s), width: pt(track + 2 * M, s), height: pt(dot, s), background: accent.main, clipPath: clipAt(0, pill) }} />
                 </span>
               </Liquid>
             </div>
@@ -605,15 +605,15 @@ function Task({ title, due, priority, state, flash, s, still, x = 0, homing = tr
           <span className="grid shrink-0 place-items-center" style={{ width: pt(44, s), height: pt(44, s) }}>
             {/* The check: a glass bubble. Clear with a faint ring while open and snoozed, ink once done (Clear glass). */}
             <LiquidGroup unit={pt(1, s)}>
-              <Liquid radius="circle" tint={done ? signal.fill : undefined} className="relative grid place-items-center" style={{ width: pt(check, s), height: pt(check, s), transition: [t(["width", "height"], sized), t("background-color", open ? "dismiss" : "success")].join(", ") }}>
+              <Liquid radius="circle" tint={done ? accent.main : undefined} className="relative grid place-items-center" style={{ width: pt(check, s), height: pt(check, s), transition: [t(["width", "height"], sized), t("background-color", open ? "dismiss" : "success")].join(", ") }}>
                 <span data-motion className="absolute inset-0 rounded-[inherit]" style={{ boxShadow: `inset 0 0 0 ${pt(1.5, s)} rgba(166,164,159,${open ? 0.55 : 0})`, transition: t("box-shadow", open ? "dismiss" : "success") }} />
                 {/* The stamp: solid ink over the glass for the beat the card flashes, fading as the row settles. */}
-                <span data-motion className="absolute inset-0 rounded-[inherit]" style={{ background: ink, opacity: flash ? 1 : 0, transition: flash ? "opacity 0ms" : t("opacity", "morph") }} />
+                <span data-motion className="absolute inset-0 rounded-[inherit]" style={{ background: accent.main, opacity: flash ? 1 : 0, transition: flash ? "opacity 0ms" : t("opacity", "morph") }} />
                 {state === "snoozed" ? (
                   <span className="relative" style={{ color: ground.muted }}><Glyph d={MOON} size={pt(13, s)} stroke={2} /></span>
                 ) : (
                   // Draws at a pen's steady pace; clearing, it fades so its round cap never lingers as a dot.
-                  <svg viewBox="0 0 24 24" className="relative" style={{ width: "80%", height: "80%", stroke: signal.on }} fill="none" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6.5 12.5l3.8 3.8L17.5 8.5" pathLength={1} strokeDasharray={1} style={{ strokeDashoffset: done ? 0 : 1, opacity: open ? 0 : 1, transition: done ? "stroke-dashoffset 300ms ease-out" : t(["stroke-dashoffset", "opacity"], "dismiss") }} /></svg>
+                  <svg viewBox="0 0 24 24" className="relative" style={{ width: "80%", height: "80%", stroke: accent.on }} fill="none" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6.5 12.5l3.8 3.8L17.5 8.5" pathLength={1} strokeDasharray={1} style={{ strokeDashoffset: done ? 0 : 1, opacity: open ? 0 : 1, transition: done ? "stroke-dashoffset 300ms ease-out" : t(["stroke-dashoffset", "opacity"], "dismiss") }} /></svg>
                 )}
               </Liquid>
             </LiquidGroup>
@@ -726,7 +726,7 @@ function Halo({ breath, still, s }: { breath: number; still: boolean; s: number 
     const a = ring.current.animate([{ opacity: 0.5 }, { opacity: 0.2 }], { duration: 1600, easing: "ease-in-out", direction: "alternate", iterations: Infinity });
     return () => a.cancel();
   }, [still]);
-  return <span ref={ring} data-motion className="absolute inset-0 rounded-full" style={{ boxShadow: `0 0 0 ${pt(2, s)} ${signal.fill}`, transform: `scale(${still ? 1.3 : 1 + 0.5 * breath})`, opacity: still ? 0.5 : 0.9 - 0.9 * breath, transition: still ? "none" : "transform 1.6s ease-in-out, opacity 1.6s ease-in-out" }} />;
+  return <span ref={ring} data-motion className="absolute inset-0 rounded-full" style={{ boxShadow: `0 0 0 ${pt(2, s)} ${accent.main}`, transform: `scale(${still ? 1.3 : 1 + 0.5 * breath})`, opacity: still ? 0.5 : 0.9 - 0.9 * breath, transition: still ? "none" : "transform 1.6s ease-in-out, opacity 1.6s ease-in-out" }} />;
 }
 
 export function StatusTimelinePreview() {
@@ -797,7 +797,7 @@ export function StatusTimelinePreview() {
                 <LiquidGroup unit={pt(1, s)} axis="both" style={{ position: "absolute", inset: 0 }}>
                   <Liquid radius={PANEL_R} style={{ position: "absolute", ...panel }} />
                   <div ref={(el) => { if (el) nodes.current[k].add(el); }} data-motion className="absolute" style={{ left: pt((COLUMN - NODE) / 2, s), top: pt(NODE_TOP, s), width: pt(NODE, s), height: pt(NODE, s) }}>
-                    <Liquid radius="circle" tint={current ? signal.fill : undefined} className="relative grid h-full w-full place-items-center" style={{ color: current ? signal.on : pending ? ground.muted : ground.text, fontFamily: font.stack, fontSize: pt(14, s), fontWeight: 500, transition: `${t("background-color", role)}, ${t("color", role)}` }}>
+                    <Liquid radius="circle" tint={current ? accent.main : undefined} className="relative grid h-full w-full place-items-center" style={{ color: current ? accent.on : pending ? ground.muted : ground.text, fontFamily: font.stack, fontSize: pt(14, s), fontWeight: 500, transition: `${t("background-color", role)}, ${t("color", role)}` }}>
                       {/* A slow breathing ring marks the live step. */}
                       {current && <Halo breath={breath} still={still} s={s} />}
                       <span data-motion className="absolute" style={{ opacity: complete ? 0 : 1, filter: complete ? `blur(${pt(3, s)})` : "blur(0)", transition: t(["opacity", "filter"], role) }}>{k + 1}</span>

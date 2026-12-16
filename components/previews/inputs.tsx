@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { font, ground, ink, signal, status, surface } from "./palette";
+import { accent, font, ground, ink, status, surface } from "./palette";
 import { curve, follow, ms, pop, pressScale, reduced, rubberBand, shake, t, tiers } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -204,14 +204,14 @@ function Track({ lo = 0, hi, fill, active, move, moveMs, over = 0, width, handle
             <Liquid radius={12} className="relative w-full overflow-hidden" style={{ height: u(FULL), clipPath: `inset(${u((FULL - h) / 2)} 0 round ${u(r)})`, transition: t("clip-path", band) }}>
               {dotRow(`color-mix(in srgb, ${ground.text} 22%, transparent)`)}
               <span data-motion className="absolute inset-0" style={{ background: fill, clipPath: span, transition: moveT("clip-path") }} />
-              <span data-motion className="absolute inset-0" style={{ clipPath: span, transition: moveT("clip-path") }}>{dotRow(`color-mix(in srgb, ${signal.on} 40%, transparent)`)}</span>
+              <span data-motion className="absolute inset-0" style={{ clipPath: span, transition: moveT("clip-path") }}>{dotRow(`color-mix(in srgb, ${accent.on} 45%, transparent)`)}</span>
               {handles ? (["lo", "hi"] as const).map((k) => {
                 const sunk = active && k === "lo";
                 const grow = (sunk ? 0.5 : 1) * (Math.max(h * 0.5, 4) / (FULL * 0.5));
                 return (
                   <span key={k} data-motion className="absolute inset-0" style={{ transform: `translateX(${(k === "lo" ? lo : hi) * 100}%)`, transition: moveT("transform") }}>
                     {/* Grows and sinks on the band's own beat, while its position tracks the fill edge. */}
-                    <span data-motion className="absolute top-1/2 rounded-full" style={{ left: u(k === "lo" ? 7 : -7), width: u(3), height: u(FULL * 0.5), background: signal.on, opacity: sunk ? 0.4 : 0.85, transform: `translate(-50%, -50%) scale(${sunk ? 0.5 : 1}, ${grow})`, transition: t(["transform", "opacity"], band) }} />
+                    <span data-motion className="absolute top-1/2 rounded-full" style={{ left: u(k === "lo" ? 7 : -7), width: u(3), height: u(FULL * 0.5), background: accent.on, opacity: sunk ? 0.4 : 0.85, transform: `translate(-50%, -50%) scale(${sunk ? 0.5 : 1}, ${grow})`, transition: t(["transform", "opacity"], band) }} />
                   </span>
                 );
               }) : null}
@@ -242,10 +242,10 @@ export function ExpandingTrackPreview() {
       <style>{rollKeyframes}</style>
       <div className="flex flex-col" style={{ gap: u(26) }}>
         {/* Untitled, as the Swift example's first track: its value buds out of the bar while it is held. */}
-        <Track hi={s.vol} fill={signal.fill} active={s.active === "vol"} move={s.move} moveMs={s.ms} over={s.active === "vol" ? s.over : 0} width={412} dots={10} symbol="speaker" readout={String(Math.round(s.vol * 100))} />
+        <Track hi={s.vol} fill={accent.main} active={s.active === "vol"} move={s.move} moveMs={s.ms} over={s.active === "vol" ? s.over : 0} width={412} dots={10} symbol="speaker" readout={String(Math.round(s.vol * 100))} />
         <div>
           <TrackHeader label="Warmth"><Numeral value="3400K" size={36} /></TrackHeader>
-          <Track hi={0.18} fill={signal.fill} active={false} moveMs={s.ms} width={412} dots={38} symbol="sun" />
+          <Track hi={0.18} fill={accent.main} active={false} moveMs={s.ms} width={412} dots={38} symbol="sun" />
         </div>
         <div>
           <TrackHeader label="Price per night">
@@ -253,7 +253,7 @@ export function ExpandingTrackPreview() {
               <Roll text={`$${lo}`} n={lo} roll={roll} /><span style={{ color: ground.muted }}> – </span>$160
             </span>
           </TrackHeader>
-          <Track lo={s.lo} hi={0.8} fill={signal.fill} active={s.active === "lo"} move={s.move} moveMs={s.ms} width={448} handles dots={40} />
+          <Track lo={s.lo} hi={0.8} fill={accent.main} active={s.active === "lo"} move={s.move} moveMs={s.ms} width={448} handles dots={40} />
         </div>
       </div>
     </Stage>
@@ -454,7 +454,7 @@ function Rail({ options, selected, from, multi, counts, pressed }: { options: st
                 <span data-motion className="block h-full w-full" style={{ transform: `scale(${down ? pressScale(p.w, H) : 1})`, transition: t("transform", down ? "press" : "release") }}>
                   <Liquid tint={picked ? surface.lensSolid : surface.trackSolid} className="flex h-full w-full items-center justify-center whitespace-nowrap" style={{ ...label, gap: u(6), color: ground.text, fontWeight: picked ? 500 : 400, transition: t(["background-color", "color"], "snap") }}>
                     {/* A glyph arriving inside the glass blurs in. */}
-                    {picked ? <span data-motion style={{ display: "flex", animation: `fr-swap ${curve("snap").ms}ms ${curve("snap").easing} both` }}><Glyph name="check" size={12} stroke={2.2} /></span> : null}
+                    {picked ? <span data-motion style={{ display: "flex", color: accent.main, animation: `fr-swap ${curve("snap").ms}ms ${curve("snap").easing} both` }}><Glyph name="check" size={12} stroke={2.2} /></span> : null}
                     {o}
                     {counts ? <span className="tabular-nums" style={{ fontSize: u(12), fontWeight: 500, color: ground.muted, transition: t("color", "snap") }}>{counts[o]}</span> : null}
                   </Liquid>
@@ -475,7 +475,7 @@ function Rail({ options, selected, from, multi, counts, pressed }: { options: st
               <span className="absolute inset-0" style={{ background: surface.lensSolid }} />
               <span className="absolute top-0" style={{ left: "calc(var(--fr-lo) * -1)", width: u(contentW), height: u(H) }}>
                 {pos.map((p) => (
-                  <span key={p.o} className="absolute flex items-center justify-center whitespace-nowrap" style={{ ...label, left: u(p.x), top: 0, width: u(p.w), height: u(H), color: ground.text, fontWeight: 500 }}>{p.o}</span>
+                  <span key={p.o} className="absolute flex items-center justify-center whitespace-nowrap" style={{ ...label, left: u(p.x), top: 0, width: u(p.w), height: u(H), color: accent.main, fontWeight: 500 }}>{p.o}</span>
                 ))}
               </span>
             </Liquid>
@@ -556,7 +556,7 @@ function FieldRow({ text, focused, tint, check, revealed, pressed }: { text: str
           {revealed
             ? <span style={{ fontSize: u(16), fontWeight: 500, lineHeight: 1 }}>{text}</span>
             : Array.from({ length: text.length }, (_, i) => <span key={i} className="rounded-full" style={{ width: u(7), height: u(7), background: "currentColor" }} />)}
-          {focused ? <span data-motion style={{ width: u(2), height: u(20), marginLeft: u(2), background: "currentColor", animation: "in-caret 1s steps(1) infinite" }} /> : null}
+          {focused ? <span data-motion style={{ width: u(2), height: u(20), marginLeft: u(2), background: accent.main, animation: "in-caret 1s steps(1) infinite" }} /> : null}
         </span>
         {/* The outcome blurs into the sage glass on the success beat, and out as it drains. */}
         <span data-motion className="flex" style={{ color: status.ok, opacity: check ? 1 : 0, filter: `blur(${check ? 0 : 4}px)`, transition: t(["opacity", "filter"], check ? "success" : "dismiss") }}><Glyph name="check" size={16} stroke={2.2} /></span>
