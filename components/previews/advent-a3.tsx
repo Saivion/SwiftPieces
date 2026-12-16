@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { font, ground, signal, shade } from "./palette";
+import { accent, font, ground, signal, shade } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText } from "./piece-liquid";
 
@@ -46,7 +46,7 @@ function useLoop(script: (wait: (ms: number) => Promise<void>) => Promise<void>)
 }
 
 function Caret() {
-  return <span className="inline-block align-middle" style={{ width: 2, height: u(20), background: signal.fill, borderRadius: 1, marginLeft: 1 }} />;
+  return <span className="inline-block align-middle" style={{ width: 2, height: u(20), background: accent.main, borderRadius: 1, marginLeft: 1 }} />;
 }
 
 // MARK: Mention Field
@@ -106,7 +106,7 @@ export function MentionFieldPreview() {
         {parts.length === 0 ? <><Caret /><span style={{ color: ground.muted }}>Add a comment</span></> : (
           <>
             {parts.map((p, i) => p.mention
-              ? <span key={i} style={{ color: ground.text, fontWeight: 500, background: FILL, borderRadius: u(5), animation: "pv-mention-in 360ms cubic-bezier(.2,.9,.3,1.2)" }}>{p.text}</span>
+              ? <span key={i} style={{ color: accent.main, fontWeight: 500, background: FILL, borderRadius: u(5), animation: "pv-mention-in 360ms cubic-bezier(.2,.9,.3,1.2)" }}>{p.text}</span>
               : <span key={i} style={{ whiteSpace: "pre-wrap" }}>{p.text}</span>)}
             <Caret />
           </>

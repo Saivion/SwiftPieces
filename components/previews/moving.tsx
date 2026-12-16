@@ -26,6 +26,9 @@ function readColors(el: HTMLElement) {
     // Clear glass: the action colour is ink, with the page colour on it.
     signal: text,
     on: dark ? "#0a0a0a" : "#ffffff",
+    // The one house red, for the live data point and the selected place (palette `accent`), with white on it.
+    accent: v("--pv-accent", "#ff0000"),
+    accentOn: "#ffffff",
   };
 }
 

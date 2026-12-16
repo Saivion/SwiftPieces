@@ -100,8 +100,8 @@ SK.Snapshot = [6.6, ({ x, S, u, lt, c, touch, mem }) => {
     mem.key = key; const [cc, cx] = mkc(w, h); cx.fillStyle = c.glass; rr(cx, 0, 0, w, h, R); cx.fill();
     txt(cx, "Morning run", 1.6 * u, 2.2 * u, 1.1 * u, c.muted, "left"); txt(cx, "5.20 km", 1.6 * u, 5 * u, 3.2 * u, c.text, "left");
     ["28:14", "5'26\"/km", "412 kcal"].forEach((s, i) => txt(cx, s, 1.6 * u + i * 5.6 * u, 9.4 * u, 1.1 * u, c.text, "left")); ["Time", "Pace", "Energy"].forEach((s, i) => txt(cx, s, 1.6 * u + i * 5.6 * u, 11 * u, .9 * u, c.muted, "left"));
-    cx.strokeStyle = c.signal; cx.lineWidth = .3 * u; cx.lineCap = cx.lineJoin = "round"; cx.beginPath(); [[13, 6.5], [14.2, 4.6], [15.6, 5.4], [16.4, 3.2], [17.6, 4], [18.4, 2.4]].forEach(([a, b], i) => i ? cx.lineTo(a * u, b * u) : cx.moveTo(a * u, b * u)); cx.stroke();
-    cx.fillStyle = c.signal; cx.beginPath(); cx.arc(18.4 * u, 2.4 * u, .4 * u, 0, 7); cx.fill(); mem.card = cc;
+    cx.strokeStyle = c.accent; cx.lineWidth = .3 * u; cx.lineCap = cx.lineJoin = "round"; cx.beginPath(); [[13, 6.5], [14.2, 4.6], [15.6, 5.4], [16.4, 3.2], [17.6, 4], [18.4, 2.4]].forEach(([a, b], i) => i ? cx.lineTo(a * u, b * u) : cx.moveTo(a * u, b * u)); cx.stroke();
+    cx.fillStyle = c.accent; cx.beginPath(); cx.arc(18.4 * u, 2.4 * u, .4 * u, 0, 7); cx.fill(); mem.card = cc;
   }
   x.save(); x.shadowColor = c.shadow; x.shadowBlur = 1.4 * u; x.shadowOffsetY = .5 * u; x.drawImage(mem.card, X, Y); x.restore();
   const bx = X + w * .62, by = Y + h * .55;
@@ -140,7 +140,7 @@ SK.MapExpand = [7.6, ({ x, S, u, lt, c, touch, mem }) => {
   x.save(); rr(x, mr[0], mr[1], mr[2], mr[3], lerp(1.2, 2.2, ec) * u); x.clip(); const sw = mr[2] * sc, shh = mr[3] * sc; x.drawImage(mem.map, MS / 2 - sw / 2, MS / 2 - shh / 2 + (MS * .04), sw, shh, mr[0], mr[1], mr[2], mr[3]); x.restore();
   const px = mr[0] + mr[2] / 2, py = mr[1] + mr[3] * lerp(.5, .4, ec) + 1 * u * (1 - ec), drop = lt > T1 && lt < T2 ? (1 - clamp(spr(lt - T1 - .25, 7, 12), 0, 1.2)) * 4 * u : 0, ps = lerp(.65, 1.05, ec);
   x.save(); x.globalAlpha = .25; x.fillStyle = "#000"; x.beginPath(); x.ellipse(px, py, ps * .9 * u * (1 - drop / (8 * u)), ps * .35 * u, 0, 0, 7); x.fill(); x.restore();
-  x.save(); x.translate(px, py - drop); x.scale(ps, ps); x.fillStyle = c.signal; x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(-.6 * u, -1.4 * u, -1.6 * u, -2 * u, -1.6 * u, -3.2 * u); x.arc(0, -3.2 * u, 1.6 * u, Math.PI, 0); x.bezierCurveTo(1.6 * u, -2 * u, .6 * u, -1.4 * u, 0, 0); x.fill(); x.strokeStyle = c.stage; x.lineWidth = .2 * u; x.stroke(); x.fillStyle = c.on; x.beginPath(); x.arc(0, -3.2 * u, .6 * u, 0, 7); x.fill(); x.restore();
+  x.save(); x.translate(px, py - drop); x.scale(ps, ps); x.fillStyle = c.accent; x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(-.6 * u, -1.4 * u, -1.6 * u, -2 * u, -1.6 * u, -3.2 * u); x.arc(0, -3.2 * u, 1.6 * u, Math.PI, 0); x.bezierCurveTo(1.6 * u, -2 * u, .6 * u, -1.4 * u, 0, 0); x.fill(); x.strokeStyle = c.stage; x.lineWidth = .2 * u; x.stroke(); x.fillStyle = c.accentOn; x.beginPath(); x.arc(0, -3.2 * u, .6 * u, 0, 7); x.fill(); x.restore();
   // The actions: Directions wide and red, Call and Website square, joined. Each buds out of the card's centre.
   const pw = cardO[2] - 2 * (bh + jn), rest = [[cardO[0], pw], [cardO[0] + pw + jn, bh], [cardO[0] + pw + jn * 2 + bh, bh]], by = cardO[1] + cardO[3] + gap;
   const tb = T1 + .5, acts = rest.map(([ax, aw], k) => { const b = lt < T2 ? spr(lt - tb - k * .08, 7.5, 7.5) : clamp(1 - seg(lt, T2, T2 + .28)), s = lerp(.72, 1, b), hx = card[0] + card[2] / 2, hy = card[1] + card[3] / 2, w = aw * s, h = bh * s, cx = lerp(hx, ax + aw / 2, b), cyy = lerp(hy, by + bh / 2, b); return [cx - w / 2, cyy - h / 2, w, h, b]; });

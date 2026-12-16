@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { blockList, font, ground, signal, surface } from "./palette";
+import { accent, font, ground, signal, surface } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 import { MorphText } from "./piece-liquid";
 
@@ -149,7 +149,8 @@ export function SlideToPayPreview() {
 
 const TOTAL = 186.4;
 /** One neutral disc per person, stepping through the grey tints. */
-const DOTS = blockList;
+/** The party, one accent dot a person: the live count under the share. */
+const DOTS = [accent.main];
 const STEP_W = 228, STEP_H = 56, BUTTON = 44;
 const share = (n: number) => `$${(Math.round((TOTAL / n) * 100) / 100).toFixed(2)}`;
 

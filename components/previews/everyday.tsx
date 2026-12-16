@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
-import { blocks, font, ground, ink, signal, status, surface } from "./palette";
+import { accent, blocks, font, ground, ink, signal, status, surface } from "./palette";
 import { shake, t, tiers, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 
@@ -121,7 +121,7 @@ export function SelectMenuPreview() {
               {SORTS.map((name, i) => (
                 <div key={name} className="relative flex items-center justify-between" style={{ height: u(SM_ROW), padding: `0 ${u(14)}`, fontSize: u(15), color: ground.text, fontWeight: i === step.sel ? 500 : 400 }}>
                   {name}
-                  <Icon d={CHECK} size={15} style={{ opacity: i === step.sel ? 1 : 0, transition: "opacity .2s" }} />
+                  <Icon d={CHECK} size={15} style={{ color: accent.main, opacity: i === step.sel ? 1 : 0, transition: "opacity .2s" }} />
                 </div>
               ))}
             </div>
@@ -176,7 +176,7 @@ export function ZoomDialPreview() {
           </div>
           <div className="absolute inset-0" style={{ opacity: step.dial ? 1 : 0, transition: "opacity .25s", maskImage: "linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent)", WebkitMaskImage: "linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent)" }}>
             <div className="absolute inset-y-0" style={{ left: "50%", transform: `translateX(${u(-(step.v - 0.5) * ZD_UNIT)})`, transition: "transform 1.1s cubic-bezier(.45,0,.55,1)" }}>{ticks}</div>
-            <span className="absolute" style={{ left: "50%", top: u(6), width: u(5), height: u(28), marginLeft: u(-2.5), borderRadius: u(2.5), background: signal.fill }} />
+            <span className="absolute" style={{ left: "50%", top: u(6), width: u(5), height: u(28), marginLeft: u(-2.5), borderRadius: u(2.5), background: accent.main }} />
           </div>
         </div>
       </div>
@@ -227,7 +227,7 @@ export function ReorderListPreview() {
               <span className="relative" style={{ width: u(12), height: u(12), borderRadius: 9999, background: color }} />
               <span className="relative">{name}</span>
               <span className="relative" style={{ marginLeft: "auto", color: SUBTLE, fontVariantNumeric: "tabular-nums" }}>{count}</span>
-              <span className="relative grid place-items-center" style={{ width: u(44), height: u(44), color: up ? signal.fill : SUBTLE, transition: "color .2s" }}>
+              <span className="relative grid place-items-center" style={{ width: u(44), height: u(44), color: up ? accent.main : SUBTLE, transition: "color .2s" }}>
                 <Icon d="M5 8h14M5 12h14M5 16h14" size={18} />
               </span>
             </div>
@@ -269,7 +269,7 @@ export function SizePickerPreview() {
           <span className="absolute" style={{ top: u(SZ_IN), height: u(SZ_CELL), borderRadius: u(SZ_CELL * 0.42), ...surface.lens, left: u(SZ_IN + step.sel * pitch), right: u(SZ_IN + (SIZES.length - 1 - step.sel) * pitch), transition: edges("left", "right", step.sel > was) }} />
           <div className="relative flex" style={{ gap: u(SZ_GAP) }}>
             {SIZES.map((s, i) => (
-              <span key={s} className="relative grid place-items-center" style={{ width: u(SZ_CELL), height: u(SZ_CELL), color: SOLD.has(s) ? SUBTLE : ground.text, fontWeight: i === step.sel ? 500 : 400 }}>
+              <span key={s} className="relative grid place-items-center" style={{ width: u(SZ_CELL), height: u(SZ_CELL), color: SOLD.has(s) ? SUBTLE : i === step.sel ? accent.main : ground.text, fontWeight: i === step.sel ? 500 : 400 }}>
                 {s}
                 {SOLD.has(s) ? <span className="absolute" style={{ width: u(SZ_CELL * 0.62), height: u(1.5), borderRadius: 9, background: SUBTLE, transform: "rotate(-35deg)" }} /> : null}
               </span>
@@ -297,7 +297,7 @@ function Units({ units, sel }: { units: readonly string[]; sel: number }) {
       <FillBack radius={(UT_CELL + UT_IN * 2) * 0.42} />
       <span className="absolute" style={{ top: u(UT_IN), height: u(UT_CELL), borderRadius: u(UT_CELL * 0.42), ...surface.lens, left: u(UT_IN + sel * pitch), right: u(UT_IN + (units.length - 1 - sel) * pitch), transition: edges("left", "right", sel > was) }} />
       <div className="relative flex" style={{ gap: u(UT_GAP), fontSize: u(14) }}>
-        {units.map((name, i) => <span key={name} className="grid place-items-center" style={{ width: u(UT_W), height: u(UT_CELL), color: ground.text, fontWeight: i === sel ? 500 : 400 }}>{name}</span>)}
+        {units.map((name, i) => <span key={name} className="grid place-items-center" style={{ width: u(UT_W), height: u(UT_CELL), color: i === sel ? accent.main : ground.text, fontWeight: i === sel ? 500 : 400, transition: "color .2s" }}>{name}</span>)}
       </div>
     </div>
   );
@@ -344,7 +344,7 @@ export function ViewTogglePreview() {
           <span className="absolute" style={{ top: u(4), height: u(40), borderRadius: u(40 * 0.42), ...surface.lens, left: u(4 + sel * pitch), right: u(4 + (1 - sel) * pitch), transition: edges("left", "right", sel > was) }} />
           <div className="relative flex" style={{ gap: u(2) }}>
             {["M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01", "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"].map((d, i) => (
-              <span key={d} className="grid place-items-center" style={{ width: u(50), height: u(40), color: i === sel ? ground.text : ground.muted, transition: "color .2s" }}><Icon d={d} size={18} /></span>
+              <span key={d} className="grid place-items-center" style={{ width: u(50), height: u(40), color: i === sel ? accent.main : ground.muted, transition: "color .2s" }}><Icon d={d} size={18} /></span>
             ))}
           </div>
         </div>
@@ -388,8 +388,8 @@ export function SmartTextPreview() {
             const on = found++ < step.lit;
             return (
               <span key={i} style={{
-                color: on && kind === "a" ? signal.fill : ground.text, textDecorationLine: "underline", textUnderlineOffset: u(3), textDecorationThickness: u(1.5),
-                textDecorationColor: on ? signal.fill : "transparent", transition: `color .4s ${found * 90}ms, text-decoration-color .4s ${found * 90}ms`,
+                color: on && kind === "a" ? accent.main : ground.text, textDecorationLine: "underline", textUnderlineOffset: u(3), textDecorationThickness: u(1.5),
+                textDecorationColor: on ? accent.main : "transparent", transition: `color .4s ${found * 90}ms, text-decoration-color .4s ${found * 90}ms`,
                 background: step.tap && text === "Friday at 7" ? "color-mix(in srgb, currentColor 14%, transparent)" : "transparent", borderRadius: u(4),
               }}>{text}</span>
             );
@@ -422,7 +422,7 @@ export function MatchHighlightPreview() {
           <GlassBack />
           <Icon d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20" size={16} style={{ position: "relative", color: ground.muted }} />
           <span className="relative" style={{ color: q ? ground.text : SUBTLE }}>{q || "Search recipes"}</span>
-          <span className="relative" style={{ width: u(2), height: u(18), marginLeft: u(-8), background: signal.fill, animation: "mh-blink 1s steps(1) infinite" }} />
+          <span className="relative" style={{ width: u(2), height: u(18), marginLeft: u(-8), background: accent.main, animation: "mh-blink 1s steps(1) infinite" }} />
           <style>{"@keyframes mh-blink{50%{opacity:0}}"}</style>
         </div>
         <div className="flex flex-col" style={{ padding: `0 ${u(8)}`, gap: u(2) }}>
@@ -591,7 +591,7 @@ export function ReadAlongTextPreview() {
             </svg>
           </span>
           <span className="relative flex-1 overflow-hidden" style={{ height: u(5), borderRadius: 9, background: ground.trough }}>
-            <span className="absolute inset-y-0 left-0" style={{ width: `${progress * 100}%`, background: ground.text, transition: "width .3s linear" }} />
+            <span className="absolute inset-y-0 left-0" style={{ width: `${progress * 100}%`, background: accent.main, transition: "width .3s linear" }} />
           </span>
           <span style={{ fontSize: u(12), color: ground.muted, fontVariantNumeric: "tabular-nums" }}>0:{String(Math.round(progress * 9)).padStart(2, "0")}</span>
         </div>

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import { font, ground, signal, shade } from "./palette";
+import { accent, font, ground, shade } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 
@@ -129,7 +129,7 @@ export function UndoPillPreview() {
                   <span className="absolute inset-0 flex items-center justify-center" style={{ gap: u(9), opacity: pill ? 1 : 0, transition: pill ? "opacity 220ms ease-out 240ms" : "opacity 120ms" }}>
                     <svg aria-hidden viewBox="0 0 24 24" style={{ width: u(20), height: u(20), transform: "rotate(-90deg)" }}>
                       <circle cx="12" cy="12" r="9" fill="none" stroke={STRONG} strokeWidth="2" />
-                      <circle cx="12" cy="12" r="9" fill="none" stroke={signal.fill} strokeWidth="2" strokeLinecap="round" strokeDasharray={RING} strokeDashoffset={drain ? RING * 0.62 : 0} style={{ transition: drain ? "stroke-dashoffset 2400ms linear" : "none" }} />
+                      <circle cx="12" cy="12" r="9" fill="none" stroke={accent.main} strokeWidth="2" strokeLinecap="round" strokeDasharray={RING} strokeDashoffset={drain ? RING * 0.62 : 0} style={{ transition: drain ? "stroke-dashoffset 2400ms linear" : "none" }} />
                     </svg>
                     <span style={{ fontSize: u(16), fontWeight: 500 }}>Undo</span>
                   </span>

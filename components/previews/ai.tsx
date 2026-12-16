@@ -1,7 +1,7 @@
 "use client";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Center } from "./frame";
-import { blocks, font, ground, ink, groundHex, signal, status, surface } from "./palette";
+import { accent, blocks, font, ground, ink, groundHex, signal, status, surface } from "./palette";
 import { curve, pop, pressScale, reduced, roles, settleTime, springValue, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, glass, liquid } from "./piece-liquid";
 import { SIRI, SiriWaveOrb, type OrbPalette } from "./siri-wave-orb";
@@ -131,7 +131,7 @@ function Stage({ children }: { children: ReactNode }) {
  */
 const Dots = ({ t, s, still = false }: { t: number; s: number; still?: boolean }) => (
   <span className="flex items-center" style={{ height: pt(22, s), gap: pt(6, s) }}>
-    {[ground.text, ground.text, ground.text].map((c, i) => {
+    {[accent.main, accent.main, accent.main].map((c, i) => {
       const ph = (((t * 0.9 - i * 0.16) % 1) + 1) % 1, wave = ph < 0.45 ? Math.sin((ph / 0.45) * Math.PI) : 0, lift = wave * wave;
       return <span key={i} data-motion className="rounded-full" style={{ width: pt(9, s), height: pt(9, s), background: c, opacity: still ? 0.5 + 0.5 * lift : 1, transform: still ? "scale(.8)" : `translateY(${pt(-5 * lift, s)}) scale(${0.8 + 0.2 * lift})` }} />;
     })}
@@ -298,7 +298,7 @@ export function StreamingReplyPreview() {
                       );
                     })}
                     {/* A small tinted bubble: solid while words land, like a caret while typing; it breathes 0.4s after the last one settles. */}
-                    {phase === "streaming" && <span key={n} data-motion className="inline-block rounded-full align-baseline" style={{ width: pt(7, s), height: "0.78em", marginLeft: n ? pt(4, s) : 0, background: ground.text, animation: `ai-breathe 1200ms ease-in-out ${n ? INK + 48 + 400 : 400}ms infinite` }} />}
+                    {phase === "streaming" && <span key={n} data-motion className="inline-block rounded-full align-baseline" style={{ width: pt(7, s), height: "0.78em", marginLeft: n ? pt(4, s) : 0, background: accent.main, animation: `ai-breathe 1200ms ease-in-out ${n ? INK + 48 + 400 : 400}ms infinite` }} />}
                   </p>
                 </div>
               </Plain>

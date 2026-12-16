@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties } from "react";
-import { blocks, font, ground, ink, signal } from "./palette";
+import { accent, blocks, font, ground, ink, signal } from "./palette";
 import { curve, follow, ms, reduced, roles, rubberBand, settleTime, springValue, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, budStyle } from "./piece-liquid";
 
@@ -276,7 +276,7 @@ export function StoryStripPreview() {
           <div data-motion className="relative flex self-stretch" style={{ zIndex: 1, gap: p(4), opacity: s.held ? 0.55 : 1, transition: t("opacity", s.held ? "press" : "release") }}>
             {s.bars.map((b, i) => (
               <span key={i} className="relative flex-1 overflow-hidden rounded-full" style={{ height: p(BAR), background: `color-mix(in srgb, ${ink} 22%, transparent)` }}>
-                <span data-motion className="absolute inset-0 rounded-[inherit]" style={{ background: ink, transform: `translateX(${((b - 1) * 100).toFixed(2)}%)` }} />
+                <span data-motion className="absolute inset-0 rounded-[inherit]" style={{ background: accent.main, transform: `translateX(${((b - 1) * 100).toFixed(2)}%)` }} />
               </span>
             ))}
           </div>

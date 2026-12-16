@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { font, ground, signal, shade } from "./palette";
+import { accent, font, ground, signal, shade } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -99,8 +99,8 @@ export function StepTrayPreview() {
     </div>,
     <div key="2" className="flex flex-col items-center" style={{ gap: u(8), paddingTop: u(4) }}>
       <svg aria-hidden viewBox="0 0 24 24" style={{ width: u(50), height: u(50) }}>
-        <circle cx="12" cy="12" r="11" fill="none" stroke={signal.fill} strokeWidth="1.6" />
-        <path d={ICON.check} fill="none" stroke={signal.fill} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1" strokeDashoffset={step === 2 ? 0 : 1} style={{ transition: step === 2 ? "stroke-dashoffset 420ms cubic-bezier(.3,.7,.3,1) 260ms" : "none" }} />
+        <circle cx="12" cy="12" r="11" fill="none" stroke={accent.main} strokeWidth="1.6" />
+        <path d={ICON.check} fill="none" stroke={accent.main} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1" strokeDashoffset={step === 2 ? 0 : 1} style={{ transition: step === 2 ? "stroke-dashoffset 420ms cubic-bezier(.3,.7,.3,1) 260ms" : "none" }} />
       </svg>
       <span style={{ fontSize: u(22) }}>Sent</span>
       <span style={{ fontSize: u(14), color: ground.muted }}>Maya gets it instantly</span>
@@ -236,7 +236,7 @@ export function PullToSearchPreview() {
             <span className="flex items-center" style={{ width: "100%", gap: u(8), paddingInline: u(16), fontSize: u(16), whiteSpace: "nowrap", opacity: searching ? 1 : 0, filter: `blur(${searching ? 0 : 6}px)`, transition: searching ? "opacity 300ms ease-out 150ms, filter 300ms ease-out 150ms" : "opacity 120ms, filter 120ms" }}>
               <Glyph d={ICON.search} size={17} color={ground.muted} />
               {query ? <span>{query}</span> : null}
-              <span style={{ width: 2, height: u(19), background: signal.fill, borderRadius: 1, flexShrink: 0 }} />
+              <span style={{ width: 2, height: u(19), background: accent.main, borderRadius: 1, flexShrink: 0 }} />
               {query ? null : <span style={{ color: ground.muted }}>Search lists</span>}
               <span style={{ marginLeft: "auto", color: signal.fill, fontSize: u(15) }}>Cancel</span>
             </span>

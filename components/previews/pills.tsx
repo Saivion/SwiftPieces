@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { font, ground, signal, surface } from "./palette";
+import { accent, font, ground, surface } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 import { usePieceSound } from "./piece-sound";
@@ -126,10 +126,10 @@ export function DatePillPreview() {
           {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => <span key={i} className="text-center" style={{ width: u(cell) }}>{d}</span>)}
         </div>
         <div className="relative" style={{ marginInline: u(12), height: u(rows * DATE_ROW) }}>
-          <span className="absolute" style={{ width: u(34), height: u(34), borderRadius: u(34 * 0.42), background: signal.fill, left: u((at % 7) * cell + (cell - 34) / 2), top: u(Math.floor(at / 7) * DATE_ROW + 2), transition: tr(["left", "top"], "snap") }} />
+          <span className="absolute" style={{ width: u(34), height: u(34), borderRadius: u(34 * 0.42), background: accent.main, left: u((at % 7) * cell + (cell - 34) / 2), top: u(Math.floor(at / 7) * DATE_ROW + 2), transition: tr(["left", "top"], "snap") }} />
           {Array.from({ length: MONTH.days }, (_, i) => {
             const n = MONTH.lead + i;
-            const color = i + 1 === day ? signal.on : i + 1 < MONTH.today ? ground.subtle : ground.text;
+            const color = i + 1 === day ? accent.on : i + 1 < MONTH.today ? ground.subtle : ground.text;
             return (
               <span key={i} className="absolute grid place-items-center" style={{ left: u((n % 7) * cell), top: u(Math.floor(n / 7) * DATE_ROW), width: u(cell), height: u(DATE_ROW), fontSize: u(16), color, fontWeight: i + 1 === MONTH.today || i + 1 === day ? 500 : 400, transition: "color 200ms ease-out" }}>
                 {i + 1}
@@ -245,7 +245,7 @@ export function ReminderPillPreview() {
             const on = picked === i;
             return (
               <div key={r.title} className="relative flex items-center" style={{ height: u(REMIND_ROW), paddingInline: u(16), gap: u(10), fontSize: u(17), color: ground.text, fontWeight: on ? 500 : 400 } as CSSProperties}>
-                <span className="grid place-items-center" style={{ width: u(22), color: on ? ground.text : ground.muted }}><Glyph d={r.icon} size={18} /></span>
+                <span className="grid place-items-center" style={{ width: u(22), color: on ? accent.main : ground.muted }}><Glyph d={r.icon} size={18} /></span>
                 {r.title}
                 <span className="ml-auto tabular-nums" style={{ fontSize: u(13), color: ground.muted }}>{r.detail}</span>
               </div>
