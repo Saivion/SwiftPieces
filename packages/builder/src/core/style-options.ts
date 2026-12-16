@@ -173,11 +173,13 @@ export const ACCENT_SPREAD = ["#FF3B30", "#FF9500", "#FFD60A", "#34C759", "#00C7
  */
 export function accentRow(t: Theme): { own: string; tiles: string[]; spread: string[]; custom: string | null } {
   const look = lookById(t.look);
+  // A look whose own accent is ink (white in dark, black in light) shows the ink of the appearance being made.
+  const own = t.appearance === "light" && isNeutralHex(look.dark.accent) ? look.light.accent : look.dark.accent;
   const tiles = look.dark.tiles.slice(0, 4);
   const spread = ACCENT_SPREAD.filter((c) => ![look.dark.accent, ...tiles].some((x) => near(x, c))).slice(0, ACCENT_SLOTS - 2 - tiles.length);
   const shown = new Set([...tiles, ...spread].map((c) => c.toUpperCase()));
   const custom = t.accentHex && !shown.has(t.accentHex.toUpperCase()) ? t.accentHex : null;
-  return { own: look.dark.accent, tiles, spread, custom };
+  return { own, tiles, spread, custom };
 }
 
 export type StylePreset = { id: string; label: string; colors: string[]; theme: () => Theme };

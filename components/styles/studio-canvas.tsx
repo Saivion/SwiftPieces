@@ -188,14 +188,14 @@ function Screen({ screen: s, index, wave, leaving, theme, ground, ink, scheme }:
         <span className="flex min-w-0 items-center gap-2.5">
           <img src={s.icon} alt="" width={30} height={30} className="size-[30px] flex-none rounded-[7px] shadow-[0_1px_2px_rgb(0_0_0/.12)]" />
           <span className="flex min-w-0 flex-col gap-0.5 leading-none">
-            <span className="truncate text-[13px] font-semibold">{s.app}</span>
+            <span className="truncate text-[13px] font-medium">{s.app}</span>
             <span className="truncate text-[11.5px] opacity-55">{s.title}</span>
           </span>
         </span>
         <a
           href={`${s.href}?style=${encodeURIComponent(code)}`}
           aria-label={`Open ${s.app} in the Playground with this style`}
-          className="ai-host flex h-7 flex-none items-center gap-1.5 rounded-full px-3 text-[11.5px] font-semibold transition-colors"
+          className="ai-host flex h-7 flex-none items-center gap-1.5 rounded-full px-3 text-[11.5px] font-medium transition-colors"
           style={{ background: `color-mix(in srgb, ${ink} 7%, transparent)` }}
           onMouseEnter={(e) => (e.currentTarget.style.background = `color-mix(in srgb, ${ink} 13%, transparent)`)}
           onMouseLeave={(e) => (e.currentTarget.style.background = `color-mix(in srgb, ${ink} 7%, transparent)`)}

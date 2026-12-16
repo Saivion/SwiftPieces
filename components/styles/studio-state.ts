@@ -53,13 +53,13 @@ function writeLast(code: string) {
 
 /**
  * The first style: the one in the address (`?style=`), else this browser's last, else the
- * SwiftPieces look. `refused` is set when the address held a code that doesn't decode.
+ * Clear glass look (neutral; the coloured presets stay one pick away). `refused` is set when the address held a code that doesn't decode.
  */
 export function initialStyle(): { theme: Theme; fromLink: boolean; refused: boolean } {
   const asked = new URLSearchParams(window.location.search).get("style");
   const linked = asked ? decodeStyle(asked) : null;
   if (linked) return { theme: linked, fromLink: true, refused: false };
-  return { theme: readLast() ?? themeFromLook("pieces"), fromLink: false, refused: Boolean(asked) };
+  return { theme: readLast() ?? themeFromLook("clear"), fromLink: false, refused: Boolean(asked) };
 }
 
 export function useStudio(first: Theme): Studio {

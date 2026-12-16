@@ -99,7 +99,7 @@ function OpenMenu({ apps, code }: { apps: StyleApp[]; code: string }) {
   if (!first) return null;
   return (
     <details className="group/open relative">
-      <summary className="btn-solid ai-host flex h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-full pr-3.5 pl-3 text-[13.5px] font-semibold whitespace-nowrap [&::-webkit-details-marker]:hidden">
+      <summary className="btn-solid ai-host flex h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-full pr-3.5 pl-3 text-[13.5px] font-medium whitespace-nowrap [&::-webkit-details-marker]:hidden">
         <span className="flex min-w-0 items-center gap-2.5">
           {/* The apps it opens, as a little stack of their icons. */}
           <span aria-hidden className="flex flex-none">
@@ -175,11 +175,11 @@ function SwiftDialog({ ref, theme, onNotice }: { ref: React.Ref<HTMLDialogElemen
           ))}
         </div>
         <span className="flex-1" />
-        <button type="button" onClick={async () => onNotice((await copy(text)) ? `${name} copied.` : "Couldn't copy.")} className={cn("ai-host inline-flex h-[34px] items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold", field)}>
+        <button type="button" onClick={async () => onNotice((await copy(text)) ? `${name} copied.` : "Couldn't copy.")} className={cn("ai-host inline-flex h-[34px] items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium", field)}>
           <UI name="copy" size={13} />
           Copy
         </button>
-        <button type="button" onClick={download} className="btn-solid ai-host inline-flex h-[34px] items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold">
+        <button type="button" onClick={download} className="btn-solid ai-host inline-flex h-[34px] items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium">
           <UI name="download" size={13} />
           Download
         </button>
