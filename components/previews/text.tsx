@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { blocks, font, ground, ink } from "./palette";
+import { blocks, font, ground, ink, surface } from "./palette";
 import { roles, springValue, t as tr, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 
@@ -119,11 +119,11 @@ function Reveal({ text, preset = "rise", delay = 0, duration = 0.8, on, highligh
               <span aria-hidden className="absolute" style={{ left: "-0.16em", right: "-0.16em", top: "0.02em", bottom: "-0.02em" }}>
                 {/* Tinted glass, no lift: as in Swift, a shadow here would fall under the text too. */}
                 <LiquidGroup unit={p(1)} axis="x" lift={false} style={{ position: "absolute", inset: 0 }}>
-                  <Liquid tint={blocks.butter} style={{ height: "100%", borderRadius: "0.24em", ...glass }} />
+                  <Liquid tint={surface.pickSolid} style={{ height: "100%", borderRadius: "0.24em", ...glass }} />
                 </LiquidGroup>
               </span>
               <span data-motion className="relative inline-block" style={{ ...clip, ...base }}>{row}</span>
-              <span aria-hidden data-motion className="absolute whitespace-pre" style={{ left: "-0.16em", right: "-0.16em", top: 0, bottom: 0, paddingInline: "0.16em", color: ink, ...inked }}>{c.words.join(" ")}</span>
+              <span aria-hidden data-motion className="absolute whitespace-pre" style={{ left: "-0.16em", right: "-0.16em", top: 0, bottom: 0, paddingInline: "0.16em", color: ground.text, ...inked }}>{c.words.join(" ")}</span>
             </span>{" "}
           </span>
         );
@@ -157,8 +157,8 @@ export function TextRevealPreview() {
   return (
     <Stage>
       <div className="flex flex-col" style={{ width: p(390), gap: p(16) }}>
-        <Replaying epoch={epoch} on={on} text="Plan the week in one calm glance." highlight="one calm glance" style={{ fontSize: p(40), fontWeight: 600, letterSpacing: "-0.033em", lineHeight: 1.12 }} />
-        <Replaying epoch={epoch} on={on} preset="blur" delay={0.45} text="Three priorities, two open loops and a clear Monday." style={{ fontSize: p(19), fontWeight: 600, lineHeight: 1.3, color: ground.muted }} />
+        <Replaying epoch={epoch} on={on} text="Plan the week in one calm glance." highlight="one calm glance" style={{ fontSize: p(40), fontWeight: 500, letterSpacing: "-0.033em", lineHeight: 1.12 }} />
+        <Replaying epoch={epoch} on={on} preset="blur" delay={0.45} text="Three priorities, two open loops and a clear Monday." style={{ fontSize: p(19), fontWeight: 500, lineHeight: 1.3, color: ground.muted }} />
       </div>
     </Stage>
   );
@@ -180,10 +180,10 @@ function AlarmBlocks({ t, lens = false }: { t: number; lens?: boolean }) {
   const drift = Math.sin(swayPhase(t) * 0.5);
   return (
     <g filter={lens ? "url(#sp-gt-lens)" : undefined}>
-      <rect width="400" height="300" fill={blocks.sky} />
-      <circle cx={200 - 70 + drift * 46} cy={158 + Math.cos(t * 0.35) * 14} r="95" fill={blocks.tangerine} />
-      <rect x={200 + 110 - drift * 60 - 120} y={88} width="240" height="64" rx="32" fill={blocks.butter} transform={`rotate(-12 ${200 + 110 - drift * 60} 120)`} />
-      <rect x={200 + 90 + drift * 30 - 100} y={225} width="200" height="110" rx="26" fill={blocks.lilac} />
+      <rect width="400" height="300" fill={ground.field} />
+      <circle cx={200 - 70 + drift * 46} cy={158 + Math.cos(t * 0.35) * 14} r="95" fill={blocks.sky} />
+      <rect x={200 + 110 - drift * 60 - 120} y={88} width="240" height="64" rx="32" fill={blocks.lilac} transform={`rotate(-12 ${200 + 110 - drift * 60} 120)`} />
+      <rect x={200 + 90 + drift * 30 - 100} y={225} width="200" height="110" rx="26" fill={blocks.butter} />
     </g>
   );
 }
@@ -210,7 +210,7 @@ export function GlassTextPreview() {
     media.addEventListener("change", run);
     return () => { cancelAnimationFrame(raf); media.removeEventListener("change", run); };
   }, []);
-  const type = { fontSize: 120, fontWeight: 600, letterSpacing: -2, fontFamily: font.stack } as const;
+  const type = { fontSize: 120, fontWeight: 500, letterSpacing: -2, fontFamily: font.stack } as const;
   return (
     <Stage>
       <svg viewBox="0 0 400 300" className="absolute inset-0 size-full" role="img" aria-label="07:30">
