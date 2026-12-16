@@ -23,12 +23,11 @@ export type Look = {
 type LookColors = { accent: string; bg: string; surface: string; text: string; tiles: string[] };
 
 export const looks: Look[] = [
-  // The library's own look. Every app library recreation uses it. Clear glass (2026-12-16): the house look
-  // carries no hue, so the old signal red and its sweep became ink and tints of ink, on the same near-black
-  // ground (the Playground's default; "Clear glass" below is the light, studio twin).
-  { id: "pieces", name: "SwiftPieces", description: "Near-black and ink, nothing tinted.", signature: "dark", font: "default", corners: "standard",
-    light: { accent: "#0A0A0A", bg: "#F5F5F5", surface: "#FFFFFF", text: "#0A0A0A", tiles: ["#0A0A0A", "#404040", "#737373", "#A3A3A3", "#D4D4D4"] },
-    dark: { accent: "#FAFAFA", bg: "#070708", surface: "#141416", text: "#FFFFFF", tiles: ["#FAFAFA", "#B8B8B8", "#8C8C8C", "#5C5C5C", "#3A3A3A"] } },
+  // The library's own look, from the Pro card: near-black ground, white ink, the signal red and the
+  // red → orange → pink → blue sweep of the site's halftone. Every app library recreation uses it.
+  { id: "pieces", name: "SwiftPieces", description: "Pro black with the signal sweep.", signature: "dark", font: "default", corners: "standard",
+    light: { accent: "#FF0000", bg: "#F3F2EE", surface: "#FFFFFF", text: "#141414", tiles: ["#FF0000", "#FF7A3C", "#FF8FB8", "#4D8DFF", "#2E8BFF", "#FFC21A"] },
+    dark: { accent: "#FF0000", bg: "#070708", surface: "#141416", text: "#FFFFFF", tiles: ["#FF0000", "#FF7A3C", "#FF8FB8", "#4D8DFF", "#2E8BFF", "#FFC21A"] } },
   { id: "studio", name: "Studio", description: "Charcoal and pastel blocks.", signature: "dark", font: "default", corners: "soft",
     light: { accent: "#161616", bg: "#efede7", surface: "#ffffff", text: "#161616", tiles: ["#ffab7e", "#92dca1", "#b9c9ff", "#ffd36e", "#d7b9ff", "#ff907c"] },
     dark: { accent: "#a8e6b4", bg: "#161616", surface: "#222222", text: "#f3f1ec", tiles: ["#ffb38a", "#a8e6b4", "#c8d5ff", "#ffdb8a", "#e0c8ff", "#ff9c8a"] } },
