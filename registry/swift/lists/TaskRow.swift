@@ -674,8 +674,8 @@ public extension TaskRow {
         public var snooze: Color = Style.adaptive(0x767674, 0x9A9A9C)
         /// Delete bubble.
         public var delete: Color = Style.adaptive(0xD12F22, 0xE5483A)
-        /// Priority chip tints: the accent red for high, then ink tints.
-        public var high: Color = Color(red: 1, green: 0, blue: 0)
+        /// Priority chip tints: ink, then lighter ink tints.
+        public var high: Color = Color.primary
         public var medium: Color = Style.adaptive(0x4A4A48, 0xC4C4C6)
         public var low: Color = Style.adaptive(0x767674, 0x9A9A9C)
         /// Corner radius of the card. The swipe bubbles are round.
@@ -683,7 +683,7 @@ public extension TaskRow {
 
         public init() {}
 
-        /// The house palette: white or charcoal cards, a green check, grey snooze, red delete, a red high priority, all on glass.
+        /// The house palette: white or charcoal cards, a green check, grey snooze, red delete, ink priorities, all on glass.
         public static let standard = Style()
 
         private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {

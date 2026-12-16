@@ -22,7 +22,7 @@ public struct PullToSearchStyle: Sendable {
     public var label: Color
     /// The placeholder and the magnifier.
     public var secondary: Color
-    /// Cancel: the accent red by default.
+    /// Cancel.
     public var accent: Color
     /// The text caret: the accent red by default.
     public var caret: Color
@@ -34,7 +34,7 @@ public struct PullToSearchStyle: Sendable {
         self.threshold = threshold
         self.label = label ?? pullToSearchColor(light: 0x0A0A0A, dark: 0xFAFAFA)
         self.secondary = secondary ?? pullToSearchColor(light: 0x404040, dark: 0xA6A49F)
-        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
+        self.accent = accent ?? Color.primary
         self.caret = caret ?? Color(red: 1, green: 0, blue: 0)
     }
 
@@ -189,14 +189,16 @@ private struct PullToSearchExample: View {
         var name: String
         var count: Int
         var color: UInt32
+        var dark: UInt32
         var id: String { name }
     }
 
     private let lists: [Row] = [
-        Row(name: "Groceries", count: 12, color: 0xFF8A5C), Row(name: "Side projects", count: 7, color: 0xFF0000),
-        Row(name: "Trip to Lisbon", count: 4, color: 0xFFC1D6), Row(name: "Reading list", count: 9, color: 0x8B8984),
-        Row(name: "Workouts", count: 3, color: 0xF2361C), Row(name: "Recipes", count: 21, color: 0xFF8A5C),
-        Row(name: "Errands", count: 5, color: 0xFFC1D6),
+        // Quiet grey list dots, with one red dot for the list that matters.
+        Row(name: "Groceries", count: 12, color: 0x737373, dark: 0x8C8C8C), Row(name: "Side projects", count: 7, color: 0xFF0000, dark: 0xFF0000),
+        Row(name: "Trip to Lisbon", count: 4, color: 0x737373, dark: 0x8C8C8C), Row(name: "Reading list", count: 9, color: 0x737373, dark: 0x8C8C8C),
+        Row(name: "Workouts", count: 3, color: 0x737373, dark: 0x8C8C8C), Row(name: "Recipes", count: 21, color: 0x737373, dark: 0x8C8C8C),
+        Row(name: "Errands", count: 5, color: 0x737373, dark: 0x8C8C8C),
     ]
 
     var body: some View {
@@ -209,7 +211,7 @@ private struct PullToSearchExample: View {
                 ForEach(shown) { list in
                     HStack(spacing: 12) {
                         Circle()
-                            .fill(pullToSearchColor(light: list.color, dark: list.color))
+                            .fill(pullToSearchColor(light: list.color, dark: list.dark))
                             .frame(width: 10, height: 10)
                         Text(list.name)
                         Spacer()

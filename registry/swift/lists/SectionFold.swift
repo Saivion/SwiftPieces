@@ -14,7 +14,7 @@ import UIKit
 public struct SectionFoldStyle: Sendable {
     /// The count badge on a folded section: the accent red by default.
     public var accent: Color
-    /// The text on the count badge.
+    /// The text on the count badge: white by default.
     public var ink: Color
     /// The section title and its chevron.
     public var label: Color

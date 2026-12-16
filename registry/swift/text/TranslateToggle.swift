@@ -15,7 +15,7 @@ import Translation
 
 /// Colors and type for `TranslateToggle`. `.standard` is the house palette.
 public struct TranslateToggleStyle: Sendable {
-    /// The button while showing the translation: the accent red by default.
+    /// The button while showing the translation.
     public var accent: Color
     /// The button's label on `accent`.
     public var onAccent: Color
@@ -29,8 +29,8 @@ public struct TranslateToggleStyle: Sendable {
     public var font: Font
 
     public init(
-        accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = .white,
+        accent: Color = .primary,
+        onAccent: Color = Color(uiColor: .systemBackground),
         button: Color = TranslateToggleStyle.adaptive(light: 0xE6E6E6, dark: 0x2A2A2A),
         label: Color = TranslateToggleStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondaryLabel: Color = TranslateToggleStyle.adaptive(light: 0x404040, dark: 0xB8B8B8),

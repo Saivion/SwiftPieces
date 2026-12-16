@@ -38,7 +38,8 @@ public struct RescheduleDragStyle: Sendable {
     public var grid: Color
     /// The fill of events at rest.
     public var event: Color
-    /// The fill of the event being moved: the accent red by default.
+    /// The event being moved, drawn quietly: a ground of this colour (9% in light, 18% in dark) over `event`, with a thin
+    /// leading edge of it at full strength, under the same ink text. The accent red by default.
     public var accent: Color
     /// Text on events at rest.
     public var label: Color
@@ -87,6 +88,7 @@ public struct RescheduleDrag: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.calendar) private var calendar
+    @Environment(\.colorScheme) private var colorScheme
     /// The event lifted off the grid, and where it would land now, in minutes from the top of the grid.
     @State private var lifted: String?
     @State private var landing: Int = 0
@@ -158,11 +160,11 @@ public struct RescheduleDrag: View {
         return VStack(alignment: .leading, spacing: 2) {
             Text(event.title)
                 .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(isLifted ? Color.white : style.label)
+                .foregroundStyle(style.label)
             Text(timeRange(start, start.addingTimeInterval(TimeInterval(length * 60))))
                 .font(.system(size: 12, weight: .medium))
                 .monospacedDigit()
-                .foregroundStyle(isLifted ? Color.white.opacity(0.75) : style.secondary)
+                .foregroundStyle(style.secondary)
                 .contentTransition(.numericText())
         }
         .lineLimit(1)
@@ -170,7 +172,18 @@ public struct RescheduleDrag: View {
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .frame(height: height(of: event), alignment: .topLeading)
-        .background(isLifted ? style.accent : style.event, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        // Lifted, the quiet accent: a soft ground of the accent over the event's own fill, so the grid never shows
+        // through, and a thin leading edge of the accent at full strength.
+        .background(isLifted ? style.accent.opacity(colorScheme == .dark ? 0.18 : 0.09) : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(style.event, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay {
+            if isLifted {
+                // The card's own outline, kept to its leading 3 points, so the edge follows the corners.
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(style.accent)
+                    .mask(alignment: .leading) { Rectangle().frame(width: 3) }
+            }
+        }
         .overlay {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(style.grid.opacity(isLifted ? 0 : 0.25), lineWidth: 0.5)

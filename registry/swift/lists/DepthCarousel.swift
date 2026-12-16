@@ -405,7 +405,8 @@ public struct DepthCarouselStyle: Sendable {
 
 // MARK: - Example
 
-/// The carousel alone: trip cards as solid blocks, a cropped ink disc drifting with the phase.
+/// The carousel alone: trip cards in the subtle palette (pastels in light, deep muted tones in dark), a cropped disc
+/// of quiet ink tint drifting with the phase.
 private struct DepthCarouselExample: View {
     private struct Trip: Identifiable {
         let id: String
@@ -416,19 +417,27 @@ private struct DepthCarouselExample: View {
     }
 
     private let trips = [
-        Trip(id: "Lisbon", country: "Portugal", dates: "Oct 12 – 16", nights: 4, block: Color(red: 1, green: 0, blue: 0)),
-        Trip(id: "Kyoto", country: "Japan", dates: "Nov 3 – 10", nights: 7, block: Color(red: 0.18, green: 0.545, blue: 1)),
-        Trip(id: "Oaxaca", country: "Mexico", dates: "Dec 1 – 6", nights: 5, block: Color(red: 1, green: 0.761, blue: 0.102)),
-        Trip(id: "Bergen", country: "Norway", dates: "Jan 18 – 21", nights: 3, block: Color(red: 1, green: 0, blue: 0.361)),
+        Trip(id: "Lisbon", country: "Portugal", dates: "Oct 12 – 16", nights: 4, block: DepthCarouselExample.tone(0xFFD9DC, 0x4A2326)),
+        Trip(id: "Kyoto", country: "Japan", dates: "Nov 3 – 10", nights: 7, block: DepthCarouselExample.tone(0xD8E4F3, 0x26303D)),
+        Trip(id: "Oaxaca", country: "Mexico", dates: "Dec 1 – 6", nights: 5, block: DepthCarouselExample.tone(0xF4EAD2, 0x3D3625)),
+        Trip(id: "Bergen", country: "Norway", dates: "Jan 18 – 21", nights: 3, block: DepthCarouselExample.tone(0xEAD8F4, 0x362A3E)),
     ]
-    private let ink = Color(red: 0.078, green: 0.078, blue: 0.078)
+
+    /// `light` in light mode, `dark` in dark mode, from two 0xRRGGBB values.
+    private static func tone(_ light: UInt32, _ dark: UInt32) -> Color {
+        Color(UIColor { @Sendable traits in
+            let hex = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+        })
+    }
+    private let ink = Color.primary
 
     var body: some View {
         DepthCarousel(trips, itemWidth: 270) { trip, phase in
             ZStack(alignment: .topLeading) {
                 trip.block
                 Circle()
-                    .fill(ink)
+                    .fill(ink.opacity(0.09))
                     .frame(width: 180, height: 180)
                     .offset(x: 150 + phase * 40, y: 64)
                 VStack(alignment: .leading, spacing: 0) {

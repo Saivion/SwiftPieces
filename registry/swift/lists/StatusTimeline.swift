@@ -239,10 +239,12 @@ public struct StatusTimeline: View {
         let status = drawn(step, key: key)
         let isLast = index == steps.count - 1
         let isExpanded = expanded == key && step.detail != nil
-        // Text reads in `ink` (white) while it sits on a tinted panel: the live step's, or a failed one's.
+        // Text on a panel: the title colour on the live step's plain glass panel (unless a `tint` replaces it), `ink`
+        // on a failed one's.
         let panelTint = self.panelTint(status)
         let onTint = panelTint != nil && buds.isOut(key)
-        let ink = onTint ? style.ink : status == .pending ? style.muted : style.text
+        let panelInk = status == .current && tint == nil ? style.text : style.ink
+        let ink = onTint ? panelInk : status == .pending ? style.muted : style.text
         let bottom: CGFloat = isLast ? 0 : 4
 
         return HStack(alignment: .top, spacing: textGap) {
@@ -267,19 +269,19 @@ public struct StatusTimeline: View {
                         Text(timestamp)
                             .font(.footnote.weight(.medium))
                             .monospacedDigit()
-                            .foregroundStyle(onTint ? style.ink.opacity(0.7) : style.muted)
+                            .foregroundStyle(onTint ? panelInk.opacity(0.7) : style.muted)
                     }
                     if step.detail != nil {
                         Image(systemName: "chevron.down")
                             .font(.caption.weight(.medium))
-                            .foregroundStyle(onTint ? style.ink : style.muted)
+                            .foregroundStyle(onTint ? panelInk : style.muted)
                             .rotationEffect(.degrees(isExpanded ? -180 : 0))
                     }
                 }
                 if isExpanded, let detail = step.detail {
                     Text(detail)
                         .font(.subheadline)
-                        .foregroundStyle(onTint ? style.ink.opacity(0.78) : style.muted)
+                        .foregroundStyle(onTint ? panelInk.opacity(0.78) : style.muted)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         // The panel's content: hidden while it is home in the node, arriving just after it leaves.
@@ -472,14 +474,15 @@ public extension StatusTimeline {
         public var current: Color = Color(red: 1, green: 0, blue: 0)
         /// The number on the live step's node.
         public var currentInk: Color = .white
-        /// Glass tint of the live step's open panel: the accent red by default, like its node.
-        public var currentPanel: Color = Color(red: 1, green: 0, blue: 0)
+        /// Glass tint of the live step's open panel: `.clear` by default, plain glass with the title colour (`text`) on
+        /// it, so only the node is red.
+        public var currentPanel: Color = .clear
         /// Glass tint of completed nodes.
         public var complete: Color = Style.adaptive(0x1F8F45, 0x3CCF6A)
         /// Glass tint of a failed step's node and its open panel.
         public var failed: Color = Style.adaptive(0xD12F22, 0xE5483A)
-        /// Ink used on every tint but the live node: white, so it reads on the red panels and green checks.
-        public var ink: Color = .white
+        /// Ink used on the completed and failed tints and a failed step's panel: the background colour.
+        public var ink: Color = Color(uiColor: .systemBackground)
         /// Titles and the filled connector.
         public var text: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
         /// Pending titles, timestamps, numbers and the empty connector.

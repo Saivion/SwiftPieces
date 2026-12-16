@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Photo Cropper
-// description: "A crop step for profile photos, posts and listings that keeps the picked photo covering a frame of the chosen aspect at every zoom and offset, pinches around the fingers while it pans, rubber-bands past its limits and springs back with a red flash on the frame and a rigid tick at a zoom limit, morphs between circle, square, 4:5, 16:9 and the photo's own shape without losing the subject as a red liquid glass puck stretches along the aspect chips' glass track, turns a quarter at a time, fades in a rule-of-thirds grid under the finger, floats its zoom level over the photo on glass, and renders the crop off the main thread at the original's full resolution together with its pixel rect and rotation for cropping again on a server."
+// description: "A crop step for profile photos, posts and listings that keeps the picked photo covering a frame of the chosen aspect at every zoom and offset, pinches around the fingers while it pans, rubber-bands past its limits and springs back with an ink flash on the frame and a rigid tick at a zoom limit, morphs between circle, square, 4:5, 16:9 and the photo's own shape without losing the subject as an ink liquid glass puck stretches along the aspect chips' glass track, turns a quarter at a time, fades in a rule-of-thirds grid under the finger, floats its zoom level over the photo on glass, and renders the crop off the main thread at the original's full resolution together with its pixel rect and rotation for cropping again on a server."
 // category: media
 // minIOSVersion: "17.0"
 // version: "1.2.0"
@@ -13,8 +13,8 @@ import UIKit
 /// A crop step for a picked photo: the photo under a frame of the chosen aspect, with pinch, pan, rotate and aspect chips.
 ///
 /// The photo is content; the controls around it are liquid glass. The aspect chips sit on one glass track, with a
-/// red puck under the selected one that stretches between picks. Rotate and Reset rest joined as one pair of tools,
-/// apart from Cancel and the red Choose capsule, and the zoom level floats over the photo on glass while you pinch.
+/// ink puck under the selected one that stretches between picks. Rotate and Reset rest joined as one pair of tools,
+/// apart from Cancel and the ink Choose capsule, and the zoom level floats over the photo on glass while you pinch.
 ///
 /// The photo always covers the frame. It can't be zoomed out or dragged so far that an empty edge stays in the
 /// frame: past a limit it resists and springs back on release. The framing is stored relative to the photo (zoom
@@ -39,7 +39,7 @@ import UIKit
 ///   - aspects: The aspect chips under the photo, in order. Defaults to circle, square, 4:5, 16:9 and the photo's own shape. One aspect, or none, hides the chips for a fixed frame. An aspect that isn't listed is added at the front.
 ///   - maxOutputDimension: The longest side of the rendered crop, in pixels. Defaults to 4096. Larger crops are scaled down to it; smaller ones keep the original's pixels and are never scaled up.
 ///   - messages: The cropper's copy. Defaults are localizable through your String Catalog; replace any line, for example `choose` with "Use photo".
-///   - style: Colors, the photo's well and the frame inset. Defaults to the SwiftPieces house palette, adapting to light and dark, with red for Choose, the selected aspect and the limit flash.
+///   - style: Colors, the photo's well and the frame inset. Defaults to the SwiftPieces house palette, adapting to light and dark, with ink for Choose, the selected aspect and the limit flash.
 ///   - onCancel: Shows a Cancel button (and Escape on a hardware keyboard) that calls this. `nil` hides it.
 ///   - onCrop: Called on the main actor with the rendered ``Crop`` when Choose is tapped (or Return is pressed). Choose keeps spinning until this returns, so you can await an upload here.
 public struct PhotoCropper: View {
@@ -219,7 +219,7 @@ public struct PhotoCropper: View {
         public var accent: Color
         /// Text, glyphs and the spinner on `accent`.
         public var accentInk: Color
-        /// The frame glyph of the selected aspect chip, on the `accent` puck: white by default.
+        /// The frame glyph of the selected aspect chip: the accent red by default.
         public var selectedGlyph: Color
         /// Unused since the liquid glass refactor: the chips, Rotate, Reset and Cancel are neutral liquid glass. Kept so
         /// existing code still compiles.
@@ -242,9 +242,9 @@ public struct PhotoCropper: View {
             self.canvas = canvas ?? Color(red: 0.071, green: 0.071, blue: 0.071)
             self.scrim = scrim ?? Color(red: 0.071, green: 0.071, blue: 0.071).opacity(0.62)
             self.edge = edge ?? Color(red: 0.98, green: 0.98, blue: 0.98)
-            self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
-            self.accentInk = accentInk ?? .white
-            self.selectedGlyph = selectedGlyph ?? .white
+            self.accent = accent ?? .primary
+            self.accentInk = accentInk ?? Color(uiColor: .systemBackground)
+            self.selectedGlyph = selectedGlyph ?? Color(red: 1, green: 0, blue: 0)
             self.control = control ?? adaptive(light: 0xECECEC, dark: 0x262626)
             self.selectedControl = selectedControl ?? adaptive(light: 0xFFFFFF, dark: 0x262626)
             self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
@@ -503,7 +503,7 @@ public struct PhotoCropper: View {
     /// morphs, so no corner of either frame is ever left without its photo.
     private var turnCopy: Int { reduceMotion ? shownTurns : 0 }
 
-    /// The frame's edge, corner marks and the thirds grid. The edge and marks flash red at a zoom limit.
+    /// The frame's edge, corner marks and the thirds grid. The edge and marks flash `accent` (ink) at a zoom limit.
     private func frameMarks(_ layout: CropLayout) -> some View {
         let edge = flashing ? style.accent : style.edge
         return ZStack {
@@ -518,6 +518,9 @@ public struct PhotoCropper: View {
                 .opacity(layout.radius > 0 ? 0 : 1)
         }
         .frame(width: layout.canvas.width, height: layout.canvas.height)
+        // The default accent is `.primary`: resolve it light here, so the flash is dark ink against the white edge
+        // in both appearances.
+        .environment(\.colorScheme, .light)
         .allowsHitTesting(false)
     }
 
@@ -579,7 +582,8 @@ public struct PhotoCropper: View {
         }
     }
 
-    /// A photo that can't be shown: a red disc and one line in the frame.
+    /// A photo that can't be shown: an `accent` disc and one line in the frame. The well is dark in both appearances,
+    /// so it resolves dark and the default ink accent reads as a light disc.
     private func failure(in layout: CropLayout) -> some View {
         VStack(spacing: 10) {
             Image(systemName: "exclamationmark")
@@ -593,6 +597,7 @@ public struct PhotoCropper: View {
                 .multilineTextAlignment(.center)
         }
         .padding(16)
+        .environment(\.colorScheme, .dark)
         .frame(width: layout.frame.width, height: layout.frame.height)
         .position(x: layout.frame.midX, y: layout.frame.midY)
     }
@@ -673,7 +678,7 @@ public struct PhotoCropper: View {
     }
 
     /// An aspect chip: a small picture of the frame over its name. Selected, the puck slides under it and the picture
-    /// turns solid in `selectedGlyph` on the red glass.
+    /// turns solid in `selectedGlyph` on the `accent` glass.
     private func chip(_ aspect: Aspect, in row: Namespace.ID) -> some View {
         let selected = aspect == framing.aspect
         let lit = selected && !failed
@@ -1997,7 +2002,7 @@ private struct PhotoCropperExample: View {
 }
 
 /// A 2400 by 1800 photo drawn in code, so the preview needs no assets: a sky, the sun, clouds, layered hills,
-/// cypresses and a red tram under its wire.
+/// cypresses and a blush tram under its wire, in the subtle palette's pastels.
 private enum PhotoCropperSample {
     static let photo: UIImage = draw(scale: 1.5)
 
@@ -2029,25 +2034,25 @@ private enum PhotoCropperSample {
                 path.close()
                 return path
             }
-            let ink: UInt32 = 0x141414, paper: UInt32 = 0xF4F3EF
-            fill(0x2E8BFF, UIBezierPath(rect: CGRect(x: 0, y: 0, width: 1600, height: 1200)))
-            fill(0xFFC21A, oval(1215, 285, 105, 105))
+            let ink: UInt32 = 0x0A0A0A, paper: UInt32 = 0xFAFAFA
+            fill(0xD8E4F3, UIBezierPath(rect: CGRect(x: 0, y: 0, width: 1600, height: 1200)))
+            fill(0xF4EAD2, oval(1215, 285, 105, 105))
             for cloud in [box(262, 300, 268, 56, 28), oval(352, 300, 50, 50), oval(436, 286, 62, 62), box(930, 212, 176, 38, 19), oval(990, 212, 32, 32), oval(1046, 204, 40, 40)] {
                 fill(paper, cloud)
             }
-            fill(0xFF005C, land(CGPoint(x: 0, y: 690), [
+            fill(0xEAD8F4, land(CGPoint(x: 0, y: 690), [
                 (CGPoint(x: 180, y: 560), CGPoint(x: 380, y: 560), CGPoint(x: 560, y: 650)),
                 (CGPoint(x: 720, y: 730), CGPoint(x: 860, y: 560), CGPoint(x: 1060, y: 590)),
                 (CGPoint(x: 1260, y: 620), CGPoint(x: 1380, y: 540), CGPoint(x: 1600, y: 600)),
             ]))
-            fill(0x00C4A7, land(CGPoint(x: 0, y: 840), [
+            fill(0xD3EFE8, land(CGPoint(x: 0, y: 840), [
                 (CGPoint(x: 260, y: 720), CGPoint(x: 520, y: 760), CGPoint(x: 760, y: 820)),
                 (CGPoint(x: 1000, y: 880), CGPoint(x: 1260, y: 760), CGPoint(x: 1600, y: 790)),
             ]))
             for tree in [oval(196, 770, 16, 48), oval(236, 784, 12, 36), oval(1372, 752, 15, 46), oval(1408, 766, 11, 32)] {
                 fill(ink, tree)
             }
-            fill(0xFF8A1F, land(CGPoint(x: 0, y: 980), [
+            fill(0xF9DFCF, land(CGPoint(x: 0, y: 980), [
                 (CGPoint(x: 400, y: 900), CGPoint(x: 1000, y: 930), CGPoint(x: 1600, y: 960)),
             ]))
             fill(ink, UIBezierPath(rect: CGRect(x: 0, y: 1048, width: 1600, height: 7)))
@@ -2065,14 +2070,14 @@ private enum PhotoCropperSample {
             pantograph.lineWidth = 5
             pantograph.lineJoinStyle = .round
             pantograph.stroke()
-            fill(0xFF0000, box(560, 858, 440, 170, 34))
+            fill(0xFFD9DC, box(560, 858, 440, 170, 34))
             fill(paper, box(588, 838, 384, 30, 15))
             for x in [592, 680, 768, 856] as [CGFloat] { fill(ink, box(x, 888, 70, 58, 12)) }
             fill(ink, box(944, 888, 40, 58, 12))
             fill(paper, UIBezierPath(rect: CGRect(x: 560, y: 964, width: 440, height: 12)))
             fill(ink, oval(640, 1030, 24, 24))
             fill(ink, oval(920, 1030, 24, 24))
-            fill(0xFFC21A, oval(986, 996, 9, 9))
+            fill(0xF4EAD2, oval(986, 996, 9, 9))
         }
     }
 }

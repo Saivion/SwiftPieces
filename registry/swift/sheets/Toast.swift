@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Toast
-// description: A single liquid glass toast. A glass card carries the message, an optional detail line; as it lands, a tile bubble tinted for its kind buds out of its leading end with a countdown ring that drains around its glyph and pauses while touched, and an action such as Undo buds out of its trailing end as a red bubble, both joined to the card by liquid necks. Placed inside the safe area so it clears the Dynamic Island and rides above the keyboard.
+// description: A single liquid glass toast. A glass card carries the message, an optional detail line; as it lands, a tile bubble tinted for its kind buds out of its leading end with a countdown ring that drains around its glyph and pauses while touched, and an action such as Undo buds out of its trailing end as a glass bubble, both joined to the card by liquid necks. Placed inside the safe area so it clears the Dynamic Island and rides above the keyboard.
 // category: sheets
 // pro: toast-stack
 // minIOSVersion: "17.0"
@@ -19,7 +19,7 @@ import SwiftUI
 ///   - style: The kind of toast, which picks the tile bubble's tint and default symbol: `.info`, `.success`, `.warning`, or `.error`.
 ///   - duration: Seconds before it dismisses on its own. The countdown pauses while the toast is touched.
 ///   - position: `.top` or `.bottom` edge to slide in from.
-///   - action: Optional trailing button (for example Undo), a red glass bubble joined to the card. Tapping it swaps its title for a check, runs the handler, then dismisses a beat later.
+///   - action: Optional trailing button (for example Undo), a glass bubble joined to the card. Tapping it swaps its title for a check, runs the handler, then dismisses a beat later.
 ///   - appearance: Colors and corner radius. Defaults to the SwiftPieces house palette, adapting to light and dark.
 public extension View {
     func toast(isPresented: Binding<Bool>, message: String, detail: String? = nil, systemImage: String? = nil, style: Toast.Style = .info, duration: Double = 3, position: Toast.Position = .top, action: Toast.Action? = nil, appearance: Toast.Appearance = .standard) -> some View {
@@ -56,8 +56,8 @@ public struct Toast: ViewModifier {
     }
 
     /// Colors and shape. `.standard` is the house palette (Clear glass): a neutral glass card, a tile bubble for its kind
-    /// (status green for success, status red for errors, clear glass for info and warnings) and an accent red action
-    /// bubble.
+    /// (status green for success, status red for errors, clear glass for info and warnings) and a clear glass action
+    /// bubble with the label colour on it.
     public struct Appearance: Sendable {
         /// The glass tint of the card. `.clear`, the default, leaves it neutral glass.
         public var surface: Color
@@ -77,8 +77,8 @@ public struct Toast: ViewModifier {
         public var error: Color
         /// The time-left ring on a clear tile bubble: the accent red by default. On a tinted bubble the ring takes `ink`.
         public var timer: Color
-        /// The action bubble's tint: the accent red by default, with `ink` on it. `.clear` leaves it neutral glass with
-        /// the label colour on it.
+        /// The action bubble's tint. `.clear`, the default, leaves it neutral glass with the label colour on it; pass
+        /// `.primary` for an ink action (then set `ink` to the background colour).
         public var action: Color
         /// Card corner radius.
         public var cornerRadius: CGFloat
@@ -93,7 +93,7 @@ public struct Toast: ViewModifier {
             self.success = success ?? adaptive(light: 0x1F8F45, dark: 0x3CCF6A)
             self.warning = warning ?? .clear
             self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)
-            self.action = action ?? Color(red: 1, green: 0, blue: 0)
+            self.action = action ?? .clear
             self.timer = timer ?? Color(red: 1, green: 0, blue: 0)
             self.cornerRadius = cornerRadius
         }
@@ -306,7 +306,7 @@ public struct Toast: ViewModifier {
             }
     }
 
-    /// A red action bubble. Home is just inside the card's trailing end. Tapped, its title blurs into a check and it pops.
+    /// A glass action bubble. Home is just inside the card's trailing end. Tapped, its title blurs into a check and it pops.
     private func actionButton(_ action: Action) -> some View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
         let out = buds.isOut("action")

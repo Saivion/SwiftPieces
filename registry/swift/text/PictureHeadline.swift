@@ -65,15 +65,15 @@ public struct PictureHeadline: View {
         case symbol(String, fill: Color, ink: Color)
     }
 
-    /// Built-in scenes, drawn in the house palette so a headline looks finished before you have artwork.
+    /// Built-in scenes, drawn in soft pastels so a headline looks finished before you have artwork.
     public enum Scene: CaseIterable, Sendable {
-        /// Our red mascot as a sun, settling into sand.
+        /// Our blush mascot as a sun, settling into sand.
         case sun
         /// Bands of sea sliding past each other.
         case waves
         /// A crescent with twinkling stars on a night sky.
         case moon
-        /// Layered green hills in slow parallax.
+        /// Layered hills in slow parallax.
         case hills
         /// A white bloom turning on lilac.
         case bloom
@@ -606,7 +606,7 @@ private struct SceneArt: View {
 
     private func sun(_ c: inout GraphicsContext, _ s: CGSize) {
         c.fill(Path(CGRect(origin: .zero, size: s)), with: .color(Art.butter))
-        // Our red mascot as the sun: it bobs, blinks now and then, and smiles over the sand.
+        // Our mascot as the sun: it bobs, blinks now and then, and smiles over the sand.
         let r = s.height * 0.3
         let center = CGPoint(x: s.width * 0.6, y: s.height * 0.5 + sin(time * 0.7) * s.height * 0.05)
         c.fill(Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2)), with: .color(Art.red))
@@ -698,20 +698,22 @@ private struct SceneArt: View {
     }
 }
 
-/// House palette for the scenes (mirrors the web previews' blocks).
+/// Subtle palette for the scenes: the subtle content pastels plus a few deeper muted tones, and a soft blush mascot
+/// sun with ink features. Pictures look the same in either appearance, like photos.
 private enum Art {
-    static let butter = Color(red: 1, green: 0.761, blue: 0.102)
-    static let sand = Color(red: 1, green: 0.541, blue: 0.122)
-    static let red = Color(red: 1, green: 0.231, blue: 0.188)
-    static let sky = Color(red: 0.18, green: 0.545, blue: 1)
-    static let deepSky = Color(red: 0.31, green: 0.52, blue: 0.95)
-    static let paleSage = Color(red: 0.86, green: 0.95, blue: 0.88)
-    static let sage = Color(red: 0, green: 0.769, blue: 0.655)
-    static let deepSage = Color(red: 0.36, green: 0.66, blue: 0.46)
-    static let lilac = Color(red: 1, green: 0, blue: 0.361)
-    /// The moon's sky: a deep blue, so the frame reads on dark grounds as well as light.
-    static let night = Color(red: 0.149, green: 0.184, blue: 0.369)
-    static let ink = Color(red: 0.078, green: 0.078, blue: 0.078)
+    // The names are kept from the house blocks.
+    static let butter = Color(red: 0.957, green: 0.918, blue: 0.824)
+    static let sand = Color(red: 0.976, green: 0.875, blue: 0.812)
+    static let red = Color(red: 1, green: 0.757, blue: 0.839)
+    static let sky = Color(red: 0.847, green: 0.894, blue: 0.953)
+    static let deepSky = Color(red: 0.663, green: 0.737, blue: 0.839)
+    static let paleSage = Color(red: 0.902, green: 0.957, blue: 0.937)
+    static let sage = Color(red: 0.827, green: 0.937, blue: 0.91)
+    static let deepSage = Color(red: 0.62, green: 0.78, blue: 0.733)
+    static let lilac = Color(red: 0.918, green: 0.847, blue: 0.957)
+    /// The moon's sky: a deep muted violet, so the frame reads on dark grounds as well as light.
+    static let night = Color(red: 0.231, green: 0.212, blue: 0.282)
+    static let ink = Color(red: 0.102, green: 0.102, blue: 0.102)
 }
 
 // MARK: - Layout

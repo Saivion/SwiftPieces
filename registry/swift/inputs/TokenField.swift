@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Token Field
-// description: A liquid glass tag and recipient field where each committed entry buds out of the glass input as a glass chip, born where it was typed while the input slides on, and chips wrap across lines resting apart while the input takes the rest of the last line. Return, comma or a paste of a whole list commits trimmed tokens with duplicate, limit and validation checks; backspace on an empty input highlights the last chip in red and a second press melts it back into the input; and a glass suggestion list buds out of the input and filters as you type.
+// description: A liquid glass tag and recipient field where each committed entry buds out of the glass input as a glass chip, born where it was typed while the input slides on, and chips wrap across lines resting apart while the input takes the rest of the last line. Return, comma or a paste of a whole list commits trimmed tokens with duplicate, limit and validation checks; backspace on an empty input highlights the last chip in ink and a second press melts it back into the input; and a glass suggestion list buds out of the input and filters as you type.
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.2.0"
@@ -50,7 +50,7 @@ public struct TokenField: View {
         public var field: Color
         /// Glass tints for chips. A token keeps the same tint wherever it appears (picked from its text). `[.clear]`, the default, leaves every chip neutral glass.
         public var chips: [Color]
-        /// Text and the remove glyph on tinted glass: white by default.
+        /// Text and the remove glyph on tinted glass.
         public var ink: Color
         /// Typed text, suggestions and chip text on neutral glass.
         public var label: Color
@@ -58,7 +58,7 @@ public struct TokenField: View {
         public var placeholder: Color
         /// The input's tint after a rejected entry.
         public var error: Color
-        /// The tint of a highlighted chip, armed for removal: the accent red by default.
+        /// The tint of a highlighted chip, armed for removal.
         public var selection: Color
         /// The text caret and the focus ring on neutral glass: the accent red by default. On tinted glass they take `ink`.
         public var focus: Color
@@ -71,11 +71,11 @@ public struct TokenField: View {
         public init(field: Color? = nil, chips: [Color]? = nil, ink: Color? = nil, label: Color? = nil, placeholder: Color? = nil, error: Color? = nil, selection: Color? = nil, focus: Color? = nil, cornerRadius: CGFloat = 18, minHeight: CGFloat = 56) {
             self.field = field ?? .clear
             self.chips = (chips?.isEmpty == false ? chips : nil) ?? [.clear]
-            self.ink = ink ?? .white
+            self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
             self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.placeholder = placeholder ?? adaptive(light: 0x404040, dark: 0xA6A49F)
             self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)
-            self.selection = selection ?? Color(red: 1, green: 0, blue: 0)
+            self.selection = selection ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.focus = focus ?? Color(red: 1, green: 0, blue: 0)
             self.cornerRadius = cornerRadius
             self.minHeight = max(minHeight, 44)

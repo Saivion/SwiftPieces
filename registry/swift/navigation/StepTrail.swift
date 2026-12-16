@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Step Trail
-// description: "A liquid glass progress trail for checkout, booking, account setup and verification flows: every step a glass stop joined to the next by a short neck, done steps carrying a check, the current step a red capsule with its number and title, steps people already reached in full text and the rest muted; moving on stretches the red from one stop to the next and gathers it there while the old title blurs into a check, a tap goes back to any step already reached, a tap ahead of that shakes the stop and nothing moves, a sideways drag carries the capsule stop by stop with a tick each and gives at the last step it may reach, and when the titles don't fit the capsule keeps its number, the caption names the step and the stops shrink rather than wrap or clip."
+// description: "A liquid glass progress trail for checkout, booking, account setup and verification flows: every step a glass stop joined to the next by a short neck, done steps carrying a check, the current step a brighter glass lens with its number and title in red, steps people already reached in full text and the rest muted; moving on stretches the red from one stop to the next and gathers it there while the old title blurs into a check, a tap goes back to any step already reached, a tap ahead of that shakes the stop and nothing moves, a sideways drag carries the capsule stop by stop with a tick each and gives at the last step it may reach, and when the titles don't fit the capsule keeps its number, the caption names the step and the stops shrink rather than wrap or clip."
 // category: navigation
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -15,9 +15,9 @@ import UIKit.UIGestureRecognizerSubclass
 /// without letting them jump ahead of what they have filled in.
 ///
 /// The stops are liquid glass resting joined, so the whole trail reads as one shape with short necks. Done steps
-/// carry a check, the current step is a red capsule with its number and title, steps people have already reached
+/// carry a check, the current step is a brighter glass lens with its number and title in red, steps people have already reached
 /// beyond the current one show their number in full text, and steps not reached yet show it muted. Moving to another
-/// step stretches the red from one stop to the other, its leading edge first, and gathers it there, while the titles
+/// step stretches the lens from one stop to the other, its leading edge first, and gathers it there, while the titles
 /// and checks blur over.
 ///
 /// Tap a done or reached step to go there. A tap on a step that hasn't been reached shakes that stop and nothing
@@ -34,13 +34,13 @@ import UIKit.UIGestureRecognizerSubclass
 ///   - reached: The furthest step people have filled in, so they can return forward to it after going back. Steps up to it stay tappable and show their number in full text. `nil` (the default) is the selection, so only earlier steps can be revisited. Keep it in your own state, for example `furthest = max(furthest, step)`.
 ///   - showsCaption: Shows a quiet caption under the trail, such as "Step 2 of 4". When the titles don't fit in the trail, the caption names the current step too.
 ///   - messages: The built-in copy: the VoiceOver label ("Progress"), the caption, the spoken value, the finished state and the VoiceOver actions. Defaults are localizable through your String Catalog.
-///   - style: Colors and size. Defaults to the SwiftPieces house palette (a red current step on neutral glass), adapting to light and dark.
+///   - style: Colors and size. Defaults to the SwiftPieces house palette (a brighter glass lens with a red number and title for the current step, on neutral glass), adapting to light and dark.
 public struct StepTrail: View {
     /// Colors and size. `.standard` is the house palette.
     public struct Style: Sendable {
-        /// The current step's capsule, painted inside its glass. The accent red, the trail's one filled shape.
+        /// The current step's capsule, painted inside its glass: a brighter glass lens by default.
         public var accent: Color
-        /// The number and title on the accent.
+        /// The number and title on the accent: the accent red by default.
         public var accentInk: Color
         /// Checks on done steps, numbers of reached steps and the caption's step title.
         public var label: Color
@@ -53,8 +53,8 @@ public struct StepTrail: View {
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(accent: Color? = nil, accentInk: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, height: CGFloat = 34, maximumTitleWidth: CGFloat = 160) {
-            self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
-            self.accentInk = accentInk ?? .white
+            self.accent = accent ?? stepTrailColor(light: 0xFFFFFF, dark: 0x3A3A3C)
+            self.accentInk = accentInk ?? Color(red: 1, green: 0, blue: 0)
             self.label = label ?? stepTrailColor(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? stepTrailColor(light: 0x404040, dark: 0xB8B8B8)
             self.height = max(height, 28)
@@ -120,7 +120,7 @@ public struct StepTrail: View {
     @State private var shown: Int
     /// How open each stop is, 0 a circle and 1 the capsule with its title. Animated on its own spring.
     @State private var open: StepTrailOpenness
-    /// The red puck's two edges as step positions, each sprung on its own so the puck stretches between stops.
+    /// The ink puck's two edges as step positions, each sprung on its own so the puck stretches between stops.
     @State private var lowerEdge: Double
     @State private var upperEdge: Double
     /// How far, in points, a dragging finger pulls the puck's facing edge. Set directly under the finger.
@@ -350,7 +350,7 @@ public struct StepTrail: View {
 
     /// Draws `target` as current. The capsule closes on one stop and opens on the other on the morph spring, while
     /// the puck's edge facing the target leads on the snap spring and the far edge follows a beat later on a looser
-    /// one, so the red stretches toward the target and gathers in on it. Under Reduce Motion the puck stays out of it:
+    /// one, so the ink stretches toward the target and gathers in on it. Under Reduce Motion the puck stays out of it:
     /// the stops carry the tint themselves and it crossfades.
     private func move(to target: Int) {
         let count = steps.count
@@ -369,7 +369,7 @@ public struct StepTrail: View {
             }
         } else {
             let forward = edge >= (lowerEdge + upperEdge) / 2
-            // The far edge waits a beat and follows on a looser spring, so the red reaches across the neck before it
+            // The far edge waits a beat and follows on a looser spring, so the ink reaches across the neck before it
             // lets go of the stop it leaves.
             let lead = motion.snap, trail = motion.follow(PieceMotion.responsive, rank: 4).delay(0.05)
             withAnimation(forward ? lead : trail) { upperEdge = edge }
@@ -632,7 +632,7 @@ private struct StepTrailGeometry {
 
 private enum StepTrailStatus { case done, current, ahead, unreached }
 
-/// The trail itself: glass stops joined by necks, and the red puck over them carrying every face in its ink, cut
+/// The trail itself: glass stops joined by necks, and the ink puck over them carrying every face in its ink, cut
 /// to its outline, while each stop's own face is cut away under it, so a face turns exactly under the puck's edge.
 /// Everything is laid out from three animated values (the openness and the puck's two edges), so the puck stays
 /// glued to the stops while they change width.
@@ -675,7 +675,7 @@ private struct StepTrailTrack: View {
         }
     }
 
-    /// Under Reduce Motion the stops carry the red themselves and it crossfades; the puck stays home.
+    /// Under Reduce Motion the stops carry the ink themselves and it crossfades; the puck stays home.
     private var usesPuck: Bool { !reduceMotion }
     private var complete: Bool { shown >= steps.count }
 
@@ -729,7 +729,7 @@ private struct StepTrailTrack: View {
             .offset(x: left)
     }
 
-    /// The red puck: every face in the accent's ink, laid out exactly as the stops lay theirs out, cut to its outline.
+    /// The ink puck: every face in the accent's ink, laid out exactly as the stops lay theirs out, cut to its outline.
     /// Once every step is done it is neutral glass over the last stop, drawing the same check the stop does.
     private func puckView(geometry: StepTrailGeometry, puck: ClosedRange<CGFloat>) -> some View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
@@ -1079,7 +1079,7 @@ private struct StepTrailExample: View {
                 .frame(maxWidth: 240, alignment: .leading)
             Button("Continue") { checkout = min(checkout + 1, 4) }
                 .fontWeight(.medium)
-                .tint(Color(red: 1, green: 0, blue: 0))
+                .tint(.primary)
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

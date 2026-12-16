@@ -151,7 +151,7 @@ public struct AttachmentTray: View {
         public var badge: Color
         /// Glyphs and text on the remove and duration badges.
         public var badgeInk: Color
-        /// The add tile's plus disc, and the glass tint of a failed tile's retry bubble: the accent red by default.
+        /// The add tile's plus disc, and the glass tint of a failed tile's retry bubble.
         public var signal: Color
         /// Glyphs on `signal` and on `uploaded`.
         public var signalInk: Color
@@ -173,8 +173,8 @@ public struct AttachmentTray: View {
             self.secondary = secondary ?? adaptive(light: 0x404040, dark: 0xB8B8B8)
             self.badge = badge ?? .clear
             self.badgeInk = badgeInk ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
-            self.signal = signal ?? Color(red: 1, green: 0, blue: 0)
-            self.signalInk = signalInk ?? .white
+            self.signal = signal ?? .primary
+            self.signalInk = signalInk ?? Color(uiColor: .systemBackground)
             self.uploaded = uploaded ?? adaptive(light: 0x1F8F45, dark: 0x3CCF6A)
             self.progress = progress ?? Color(red: 1, green: 0, blue: 0)
             self.cornerRadius = cornerRadius
@@ -1201,7 +1201,8 @@ private enum ExamplePhoto {
     }
 
     nonisolated static func data(_ index: Int) -> Data {
-        let palette: [(UInt32, UInt32, UInt32)] = [(0x2E8BFF, 0xFFC21A, 0x00C4A7), (0xFF8A1F, 0xFF0000, 0xFF005C), (0x00C4A7, 0xF4F3EF, 0x2E8BFF)]
+        // Photo stand-ins in the subtle palette's light pastels (a rendered photo looks the same in either appearance).
+        let palette: [(UInt32, UInt32, UInt32)] = [(0xD8E4F3, 0xF4EAD2, 0xD3EFE8), (0xF9DFCF, 0xFFD9DC, 0xEAD8F4), (0xD3EFE8, 0xF4F3EF, 0xD8E4F3)]
         let (sky, sun, land) = palette[index % palette.count]
         let size = CGSize(width: 1200, height: 900)
         let format = UIGraphicsImageRendererFormat()

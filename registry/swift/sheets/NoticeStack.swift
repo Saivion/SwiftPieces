@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Notice Stack
-// description: "In-app notices grouped the way notification stacks work: the newest on top as a glass card with its tinted symbol tile, title, relative time and message, two narrower peeks of the rest melted into it as one liquid shape, new notices dropping in from above with a soft tick, a tap that spreads the pile into a list while Show less and a clear button bud out of the top card, cards that follow a sideways swipe and fly off at your speed while the next one rises out of its peek, and a clear button that stretches into a red Clear all capsule so clearing takes a second, confirming tap."
+// description: "In-app notices grouped the way notification stacks work: the newest on top as a glass card with its tinted symbol tile, title, relative time and message, two narrower peeks of the rest melted into it as one liquid shape, new notices dropping in from above with a soft tick, a tap that spreads the pile into a list while Show less and a clear button bud out of the top card, cards that follow a sideways swipe and fly off at your speed while the next one rises out of its peek, and a clear button that stretches into an ink Clear all capsule so clearing takes a second, confirming tap."
 // category: sheets
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -16,7 +16,7 @@ import UIKit
 /// melted into one liquid shape. Tap the pile and it spreads into a list while Show less and a clear button bud out of
 /// the top card. Swipe a card sideways (the top one while collapsed, any of them in the list): it follows the finger,
 /// and past 40% of the width, or with a flick, it flies off and leaves `notices`, while the rest close up. The clear
-/// button stretches into a red Clear all capsule; a second tap sends every card off. Insert a notice at the front of
+/// button stretches into an ink Clear all capsule; a second tap sends every card off. Insert a notice at the front of
 /// `notices` and it drops in from above.
 ///
 /// ```swift
@@ -31,7 +31,7 @@ import UIKit
 /// - Parameters:
 ///   - notices: The notices, newest first, each with a unique `id`. Swipes and Clear all remove from it; insert at index 0 to show a new one, which drops in with a soft tick. Remove one yourself and it melts into the pile. Empty draws nothing, so your screen decides what to show instead.
 ///   - expanded: Whether the pile is spread into a list. Tapping the pile, Show less and Escape set it, and it returns to `false` when the last notice goes.
-///   - style: Colors, the cards' corner radius and the gap between cards in the list. Defaults to the SwiftPieces house palette, adapting to light and dark, with red for Clear all.
+///   - style: Colors, the cards' corner radius and the gap between cards in the list. Defaults to the SwiftPieces house palette, adapting to light and dark, with ink for Clear all.
 ///   - messages: The built-in copy, such as "Show less", "Clear all" and the VoiceOver announcements. Defaults are localizable through your String Catalog; replace any line.
 ///   - onSelect: Called with the notice tapped in the list, or the only notice when there is one. While the pile holds several, a tap spreads it instead. `nil`, the default, leaves cards to expand and collapse only.
 public struct NoticeStack: View {
@@ -98,7 +98,7 @@ public struct NoticeStack: View {
         public var label: Color
         /// Messages and times.
         public var secondaryLabel: Color
-        /// The Clear all capsule: the accent red by default. The one place the stack uses red.
+        /// The Clear all capsule: the house ink (`.primary`).
         public var accent: Color
         /// Clear all's text on `accent`.
         public var accentInk: Color
@@ -111,8 +111,8 @@ public struct NoticeStack: View {
         public init(label: Color? = nil, secondaryLabel: Color? = nil, accent: Color? = nil, accentInk: Color? = nil, cornerRadius: CGFloat = 22, spacing: CGFloat = 12) {
             self.label = label ?? noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? noticeStackAdaptive(light: 0x404040, dark: 0xB8B8B8)
-            self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
-            self.accentInk = accentInk ?? .white
+            self.accent = accent ?? .primary
+            self.accentInk = accentInk ?? Color(uiColor: .systemBackground)
             self.cornerRadius = max(cornerRadius, 0)
             self.spacing = max(spacing, 10)
         }
@@ -127,7 +127,7 @@ public struct NoticeStack: View {
     public struct Messages: Sendable {
         /// The capsule that gathers the list back into a pile.
         public var showLess: String
-        /// The red capsule the clear button stretches into, and the clear button's VoiceOver label.
+        /// The ink capsule the clear button stretches into, and the clear button's VoiceOver label.
         public var clearAll: String
         /// VoiceOver hint of the clear button before its first tap.
         public var armHint: String
@@ -420,7 +420,7 @@ public struct NoticeStack: View {
         .pieceBud(out: out, home: CGSize(width: 0, height: headerHome))
     }
 
-    /// A glass circle with an xmark that stretches toward the leading side into a red Clear all capsule, its words
+    /// A glass circle with an xmark that stretches toward the leading side into an ink Clear all capsule, its words
     /// arriving letter by letter, and folds back the same way.
     private var clearButton: some View {
         let motion = PieceMotion(reduceMotion: reduceMotion)

@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Read-Along Text
-// description: "Text that follows a recording word by word, like karaoke for audiobooks, podcasts and lessons. The word being spoken sits on an even red pill with the same room on both sides, sized to the word and centred on its line, so it never clips a letter or touches the next word. The pill glides to each new word, words already read turn solid and the rest stay quiet. Tap any word to seek there. Drive it with your player's time; it wraps like text and scales with Dynamic Type."
+// description: "Text that follows a recording word by word, like karaoke for audiobooks, podcasts and lessons. The word being spoken sits on an even soft red pill with the same room on both sides, sized to the word and centred on its line, so it never clips a letter or touches the next word. The pill glides to each new word, words already read turn solid and the rest stay quiet. Tap any word to seek there. Drive it with your player's time; it wraps like text and scales with Dynamic Type."
 // category: text
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -11,9 +11,9 @@ import SwiftUI
 
 /// Colors and type for `ReadAlongText`. `.standard` is the house palette.
 public struct ReadAlongTextStyle: Sendable {
-    /// The pill under the spoken word: the accent red by default.
+    /// The pill under the spoken word: the quiet accent by default, the accent red at 9% in light and 18% in dark.
     public var accent: Color
-    /// The spoken word.
+    /// The spoken word: ink by default.
     public var onAccent: Color
     /// Words already read.
     public var read: Color
@@ -26,8 +26,8 @@ public struct ReadAlongTextStyle: Sendable {
     public var size: CGFloat
 
     public init(
-        accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = .white,
+        accent: Color = Color(uiColor: UIColor { @Sendable traits in UIColor(red: 1, green: 0, blue: 0, alpha: traits.userInterfaceStyle == .dark ? 0.18 : 0.09) }),
+        onAccent: Color = ReadAlongTextStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         read: Color = ReadAlongTextStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         unread: Color = ReadAlongTextStyle.adaptive(light: 0x9D9D9D, dark: 0x8C8C8C),
         font: Font = .title3,

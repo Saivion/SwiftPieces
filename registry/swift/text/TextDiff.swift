@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Text Diff
-// description: "Shows what changed between two versions of a text, word by word. Removed words are struck through in status red and new words are underlined, and switching to Clean folds the removed words away so it reads as the final text. Original shows the text as it was. It counts the changes for a caption such as 3 changes, and VoiceOver reads each change as removed or added. For AI rewrites, edit history, suggestions and review screens."
+// description: "Shows what changed between two versions of a text, word by word. Removed words are struck through in grey and new words are underlined, and switching to Clean folds the removed words away so it reads as the final text. Original shows the text as it was. It counts the changes for a caption such as 3 changes, and VoiceOver reads each change as removed or added. For AI rewrites, edit history, suggestions and review screens."
 // category: text
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -13,7 +13,7 @@ import SwiftUI
 public struct TextDiffStyle: Sendable {
     /// Words that are in both versions, and the new words.
     public var text: Color
-    /// Removed words, struck through: the status red by default.
+    /// Removed words, struck through.
     public var removed: Color
     /// The underline under new words.
     public var added: Color
@@ -22,7 +22,7 @@ public struct TextDiffStyle: Sendable {
 
     public init(
         text: Color = TextDiffStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
-        removed: Color = TextDiffStyle.adaptive(light: 0xD12F22, dark: 0xE5483A),
+        removed: Color = TextDiffStyle.adaptive(light: 0x737373, dark: 0x8C8C8C),
         added: Color = TextDiffStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         font: Font = .body
     ) {

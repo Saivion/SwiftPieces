@@ -626,12 +626,20 @@ private struct PhotoViewerExample: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var shown = true
 
-    private static let ink = Color(red: 0.039, green: 0.039, blue: 0.039)
-    private let prints = [
-        Print(id: 0, title: "Noon", ground: Color(red: 1, green: 0, blue: 0), shape: Color(red: 1, green: 0.761, blue: 0.102)),
-        Print(id: 1, title: "Tide", ground: Color(red: 0.18, green: 0.545, blue: 1), shape: Color(red: 0, green: 0.769, blue: 0.655)),
-        Print(id: 2, title: "Dusk", ground: Color(red: 1, green: 0, blue: 0.361), shape: Color(red: 1, green: 0, blue: 0))
-    ]
+    // Prints in the subtle palette, with the scheme's ink on them: pastels in light, deep muted tones in dark. Picked
+    // from this view's own appearance, so a print reads the same in the grid and in the viewer.
+    private func tone(_ light: UInt32, _ dark: UInt32) -> Color {
+        let hex = colorScheme == .dark ? dark : light
+        return Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
+    }
+    private var ink: Color { tone(0x0A0A0A, 0xFAFAFA) }
+    private var prints: [Print] {
+        [
+            Print(id: 0, title: "Noon", ground: tone(0xFFD9DC, 0x4A2326), shape: tone(0xF4EAD2, 0x3D3625)),
+            Print(id: 1, title: "Tide", ground: tone(0xD8E4F3, 0x26303D), shape: tone(0xD3EFE8, 0x213A35)),
+            Print(id: 2, title: "Dusk", ground: tone(0xEAD8F4, 0x362A3E), shape: tone(0xFFD9DC, 0x4A2326)),
+        ]
+    }
 
     var body: some View {
         ZStack {
@@ -639,7 +647,7 @@ private struct PhotoViewerExample: View {
                 .ignoresSafeArea()
             if shown {
                 PhotoViewer(items: prints, onDismiss: { shown = false }) { print in
-                    PrintArt(print: print, ink: Self.ink)
+                    PrintArt(print: print, ink: ink)
                         .aspectRatio(3 / 4, contentMode: .fit)
                         .clipShape(.rect(cornerRadius: 12, style: .continuous))
                         .padding(.horizontal, 20)
@@ -655,7 +663,7 @@ private struct PhotoViewerExample: View {
         }
     }
 
-    /// A flat poster: a solid ground, one disc, a bar, and the title set large.
+    /// A flat pastel poster: a soft ground, one disc, a bar, and the title set large.
     struct PrintArt: View {
         let print: Print
         let ink: Color

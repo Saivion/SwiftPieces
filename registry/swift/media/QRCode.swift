@@ -15,21 +15,21 @@ import SwiftUI
 public struct QRCodeStyle: Sendable {
     /// The dots and the eyes' rings.
     public var dots: Color
-    /// The eyes' centres.
+    /// The eyes' centres: the accent red by default.
     public var accent: Color
     /// The card under the code.
     public var background: Color
     /// The tile under the logo.
     public var logoBackground: Color
-    /// The logo's tint, for template images and symbols.
+    /// The logo's tint, for template images and symbols: the accent red by default.
     public var logoTint: Color
 
     public init(
         dots: Color = Color(red: 0.039, green: 0.039, blue: 0.039),
         accent: Color = Color(red: 1, green: 0, blue: 0),
         background: Color = .white,
-        logoBackground: Color = Color(red: 1, green: 0, blue: 0),
-        logoTint: Color = .white
+        logoBackground: Color = Color(red: 0.039, green: 0.039, blue: 0.039),
+        logoTint: Color = Color(red: 1, green: 0, blue: 0)
     ) {
         self.dots = dots
         self.accent = accent
@@ -48,7 +48,7 @@ public struct QRCodeStyle: Sendable {
 /// - Parameters:
 ///   - content: What the code encodes: a URL, text, or a `WIFI:S:name;T:WPA;P:password;;` login.
 ///   - logo: An image for the middle. Symbols and template images take `style.logoTint`.
-///   - style: Colors. Defaults to ink dots, red eye centres and a white card.
+///   - style: Colors. Defaults to ink dots, red eye centres, a white card and a red logo on an ink tile.
 public struct QRCode: View {
     public typealias Style = QRCodeStyle
 

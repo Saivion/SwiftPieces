@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Size Picker
-// description: "A glass row of sizes with a red lens that flows to the one you tap, its leading edge reaching the new size first. Sold out sizes are struck through and shake when tapped, and a short note under the row says what is left: in stock, only two left, or that a size is sold out. For clothes, shoes, cup sizes and plan tiers. VoiceOver reads each size with its note, and sold out sizes as dimmed."
+// description: "A glass row of sizes with a brighter glass lens that flows to the one you tap, its leading edge reaching the new size first. Sold out sizes are struck through and shake when tapped, and a short note under the row says what is left: in stock, only two left, or that a size is sold out. For clothes, shoes, cup sizes and plan tiers. VoiceOver reads each size with its note, and sold out sizes as dimmed."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -11,9 +11,9 @@ import SwiftUI
 
 /// Colors for `SizePicker`. `.standard` is the house palette.
 public struct SizePickerStyle: Sendable {
-    /// The pill on the chosen size: the accent red by default.
+    /// The pill on the chosen size: a brighter glass lens by default.
     public var accent: Color
-    /// The chosen size's label on the accent: white by default.
+    /// The chosen size's label: the accent red by default.
     public var onAccent: Color
     /// Available sizes.
     public var label: Color
@@ -23,8 +23,8 @@ public struct SizePickerStyle: Sendable {
     public var note: Color
 
     public init(
-        accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = .white,
+        accent: Color = SizePickerStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3C),
+        onAccent: Color = Color(red: 1, green: 0, blue: 0),
         label: Color = SizePickerStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         unavailable: Color = SizePickerStyle.adaptive(light: 0xA8A8A8, dark: 0x5E5E5E),
         note: Color = SizePickerStyle.adaptive(light: 0x404040, dark: 0xA6A49F)

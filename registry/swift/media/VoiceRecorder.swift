@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Voice Recorder
-// description: "The hold-to-record voice message button for chat, notes, journaling and support composers: press and hold the glass mic beside your field and it swells red as a glass recording capsule buds out of it over the field, with a live clock and speech bars scrolling toward the edge and a lock lane budding up above it; slide toward the leading edge and a glass bin buds out to take the recording, which tips closed and melts away, slide up the lane to lock for hands-free recording with a red send button and a trash bubble, or simply let go to send an .m4a with its duration and waveform samples ready for Waveform Scrub, with the microphone permission flow, a teaching hint for taps that are too short, a red countdown over the last ten seconds, interruptions and a simulated source for previews all handled."
+// description: "The hold-to-record voice message button for chat, notes, journaling and support composers: press and hold the glass mic beside your field and it swells ink as a glass recording capsule buds out of it over the field, with a live clock and speech bars scrolling toward the edge and a lock lane budding up above it; slide toward the leading edge and a glass bin buds out to take the recording, which tips closed and melts away, slide up the lane to lock for hands-free recording with an ink send button and a trash bubble, or simply let go to send an .m4a with its duration and waveform samples ready for Waveform Scrub, with the microphone permission flow, a teaching hint for taps that are too short, an ink countdown over the last ten seconds, interruptions and a simulated source for previews all handled."
 // category: media
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -23,7 +23,7 @@ import AVFoundation
 ///   temporary directory, its duration, and loudness samples that drop straight into `WaveformScrub(samples:)`.
 /// - Slide toward the leading edge to discard. A glass bin buds out at the threshold; let go there (or keep going)
 ///   and the capsule gathers into it, it tips closed and melts away, the file is deleted and `onCancel` runs.
-/// - Slide up the lane to lock. The recorder goes hands-free: the mic turns into a red send button and a trash bubble
+/// - Slide up the lane to lock. The recorder goes hands-free: the mic turns into an ink send button and a trash bubble
 ///   buds out of the capsule. Tap send to finish or trash to discard.
 ///
 /// Holds shorter than `minimumDuration` and plain taps are discarded with a small hint that teaches the gesture. The
@@ -151,7 +151,7 @@ public struct VoiceRecorder: View {
 
     /// Colours and metrics. `.standard` is the house palette.
     public struct Style: Sendable {
-        /// The mic while recording, the send button and the countdown. The accent red by default, the one signal.
+        /// The mic while recording, the send button and the countdown. Ink (`.primary`) by default, the one signal.
         public var accent: Color
         /// Glyphs and digits drawn on `accent`.
         public var accentInk: Color
@@ -172,8 +172,8 @@ public struct VoiceRecorder: View {
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(accent: Color? = nil, accentInk: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, bars: Color? = nil, recording: Color? = nil, height: CGFloat = 52, barWidth: CGFloat = 3, barSpacing: CGFloat = 2) {
-            self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
-            self.accentInk = accentInk ?? .white
+            self.accent = accent ?? .primary
+            self.accentInk = accentInk ?? Color(uiColor: .systemBackground)
             self.label = label ?? voiceRecorderColor(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? voiceRecorderColor(light: 0x404040, dark: 0xB8B8B8)
             self.bars = bars ?? voiceRecorderColor(light: 0x0A0A0A, dark: 0xFAFAFA)
@@ -406,7 +406,7 @@ public struct VoiceRecorder: View {
         phase == .locked || phase == .stopped ? "arrow.up" : "mic.fill"
     }
 
-    /// The mic: neutral glass at rest, swollen and red while held, the red send button while locked. It follows the
+    /// The mic: neutral glass at rest, swollen and ink while held, the ink send button while locked. It follows the
     /// finger toward the leading edge while a discard is being dragged.
     private var mic: some View {
         let red = recording
@@ -1348,7 +1348,7 @@ private struct VoiceRecorderCapsuleContent: View {
         }
         .padding(.horizontal, 7 * grow)
         .padding(.vertical, 3 * grow)
-        // The last ten seconds: the time on a red block, with white digits.
+        // The last ten seconds: the time on an ink block, with page-colour digits, so it reads in both appearances.
         .background { PieceSquircle().fill(style.accent).opacity(counting ? 1 : 0) }
         .animation(PieceMotion(reduceMotion: reduceMotion).snap, value: counting)
         .lineLimit(1)

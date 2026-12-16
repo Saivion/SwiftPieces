@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Date Strip
-// description: "A week of dates in a row, built from the user's calendar, locale and first weekday. The red pill flows to the day you tap like liquid, its leading edge reaching the new day first and the trailing edge following, and when you pick a day in another week it buds in place instead of streaking across. Swipe to page by week with a soft edge at the bounds; today keeps a dot and days out of range dim. Sits well above Time Slot Picker."
+// description: "A week of dates in a row, built from the user's calendar, locale and first weekday. The soft red pill flows to the day you tap like liquid, its leading edge reaching the new day first and the trailing edge following, and when you pick a day in another week it buds in place instead of streaking across. Swipe to page by week with a soft edge at the bounds; today keeps a dot and days out of range dim. Sits well above Time Slot Picker."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -9,11 +9,12 @@
 
 import SwiftUI
 
-/// Colors and metrics for `DateStrip`. `.standard` is the house palette: the accent red with white on it.
+/// Colors and metrics for `DateStrip`. `.standard` is the house palette: a soft red pill with a thin red edge and ink on it, and a red dot for today.
 public struct DateStripStyle: Sendable {
-    /// The selected day's pill, and today's dot.
+    /// Today's dot, and the selected day's pill, which it fills quietly (at 9% in light and 18% in dark) inside a thin
+    /// edge at full strength.
     public var accent: Color
-    /// The day and dot on the pill.
+    /// The day on the pill: ink by default.
     public var onAccent: Color
     /// Day numbers and the month.
     public var label: Color
@@ -28,7 +29,7 @@ public struct DateStripStyle: Sendable {
 
     public init(
         accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = .white,
+        onAccent: Color = DateStripStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         label: Color = DateStripStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondary: Color = DateStripStyle.adaptive(light: 0x737373, dark: 0x9C9C9C),
         disabled: Color = DateStripStyle.adaptive(light: 0xB8B8B8, dark: 0x4F4F4F),
@@ -55,7 +56,7 @@ public struct DateStripStyle: Sendable {
     }
 }
 
-/// A week of days with a red pill that flows to the day you pick. Swipe to page by week.
+/// A week of days with a soft red pill that flows to the day you pick. Swipe to page by week.
 ///
 /// - Parameters:
 ///   - selection: The chosen day. Any time of day works; the strip compares whole days in the environment's calendar.
@@ -69,6 +70,7 @@ public struct DateStrip: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.calendar) private var calendar
     @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.colorScheme) private var colorScheme
     @ScaledMetric(relativeTo: .body) private var typeScale: CGFloat = 1
     @Binding private var selection: Date
     /// The week on screen, by its first day. `nil` until the user pages: then it follows the selection.
@@ -181,7 +183,7 @@ public struct DateStrip: View {
                     .monospacedDigit()
                     .foregroundStyle(chosen ? style.onAccent : open ? style.label : style.disabled)
                 Circle()
-                    .fill(chosen ? style.onAccent : style.accent)
+                    .fill(style.accent)
                     .frame(width: 5, height: 5)
                     .opacity(today ? 1 : 0)
             }
@@ -207,8 +209,11 @@ public struct DateStrip: View {
         let still = reduceMotion
         return DateStripEdge(value: lower) { lower in
             DateStripEdge(value: upper) { upper in
+                // The quiet accent: the accent at 9% in light and 18% in dark with a thin edge of it at full strength,
+                // under ink text.
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(style.accent)
+                    .fill(style.accent.opacity(colorScheme == .dark ? 0.18 : 0.09))
+                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(style.accent, lineWidth: 1.5))
                     .frame(width: max((upper - lower) * pitch - style.spacing, 0))
                     // A bud: from a small dot of ink to the full pill, with a little overshoot. Fades in under Reduce Motion.
                     .keyframeAnimator(initialValue: CGFloat(1), trigger: buds) { content, grown in

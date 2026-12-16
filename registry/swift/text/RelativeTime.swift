@@ -135,9 +135,9 @@ private struct RelativeTimeExample: View {
                 HStack(spacing: 12) {
                     Image(systemName: row.1)
                         .font(.footnote.weight(.medium))
-                        .foregroundStyle(Color(red: 0.078, green: 0.078, blue: 0.078))
+                        .foregroundStyle(.primary)
                         .frame(width: 32, height: 32)
-                        .background(Color(red: 0.18, green: 0.545, blue: 1), in: .circle)
+                        .background(RelativeTimeStyle.adaptive(light: 0xD8E4F3, dark: 0x26303D), in: .circle)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(row.0).fontWeight(.medium)
                         RelativeTime(row.2)

@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Match Highlight
-// description: "Search results that show why they matched. Give it a result and the query, and the matching part of each word sits on a red mark that grows as the person types. It ignores case and accents, so pate finds Pâté, and every word of the query is matched on its own, at the start of any word. A matching test filters your list with the same rules, so the marks and the results never disagree. VoiceOver reads the plain text. For search results, filters, pickers and command menus."
+// description: "Search results that show why they matched. Give it a result and the query, and the matching part of each word sits on a soft red mark that grows as the person types. It ignores case and accents, so pate finds Pâté, and every word of the query is matched on its own, at the start of any word. A matching test filters your list with the same rules, so the marks and the results never disagree. VoiceOver reads the plain text. For search results, filters, pickers and command menus."
 // category: text
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -13,17 +13,17 @@ import SwiftUI
 public struct MatchHighlightStyle: Sendable {
     /// The text that didn't match.
     public var text: Color
-    /// The mark behind each match: the accent red by default.
+    /// The mark behind each match: the quiet accent by default, the accent red at 9% in light and 18% in dark.
     public var mark: Color
-    /// The text on the mark.
+    /// The text on the mark: ink by default.
     public var onMark: Color
     /// The font.
     public var font: Font
 
     public init(
         text: Color = MatchHighlightStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
-        mark: Color = Color(red: 1, green: 0, blue: 0),
-        onMark: Color = .white,
+        mark: Color = Color(uiColor: UIColor { @Sendable traits in UIColor(red: 1, green: 0, blue: 0, alpha: traits.userInterfaceStyle == .dark ? 0.18 : 0.09) }),
+        onMark: Color = MatchHighlightStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         font: Font = .body
     ) {
         self.text = text
@@ -51,7 +51,7 @@ public enum MatchHighlightMode: Sendable {
     case anywhere
 }
 
-/// Text with the parts that match a search query on a red mark.
+/// Text with the parts that match a search query on a soft red mark.
 ///
 /// - Parameters:
 ///   - text: The result to show, such as a title.

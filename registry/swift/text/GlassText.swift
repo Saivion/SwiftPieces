@@ -214,7 +214,8 @@ private struct GlassTextExample: View {
     }
 }
 
-/// Plain shapes in the house blocks: a sky field, a tangerine sun, a butter bar and a lilac slab.
+/// Plain shapes in the subtle palette (pastels in light, deep muted tones in dark): a mist field, a blush disc, a
+/// cream bar and a lilac slab.
 /// At `t` zero they sit in their rest pose.
 private struct GlassTextBlocks: View {
     let t: TimeInterval
@@ -245,10 +246,18 @@ private struct GlassTextBlocks: View {
 }
 
 private enum GlassTextPalette {
-    static let sky = Color(red: 0.18, green: 0.545, blue: 1)
-    static let tangerine = Color(red: 1, green: 0, blue: 0)
-    static let butter = Color(red: 1, green: 0.761, blue: 0.102)
-    static let lilac = Color(red: 1, green: 0, blue: 0.361)
+    static let sky = glassTextColor(light: 0xD8E4F3, dark: 0x26303D)
+    static let tangerine = glassTextColor(light: 0xFFD9DC, dark: 0x4A2326)
+    static let butter = glassTextColor(light: 0xF4EAD2, dark: 0x3D3625)
+    static let lilac = glassTextColor(light: 0xEAD8F4, dark: 0x362A3E)
+}
+
+/// A colour that resolves to `light` or `dark` with the current appearance.
+private func glassTextColor(light: UInt32, dark: UInt32) -> Color {
+    Color(uiColor: UIColor { @Sendable traits in
+        let hex = traits.userInterfaceStyle == .dark ? dark : light
+        return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+    })
 }
 
 #Preview("Light") {

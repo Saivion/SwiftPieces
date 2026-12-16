@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Time Slot Picker
-// description: "Bookable times as a grid of liquid glass pills, formatted in the user's locale and clock. The red selection flows to the time you tap like liquid, along a row or across rows: the edges facing the new slot lead and the far edges follow, so it stretches toward the pick and gathers in, while the label under it turns to the background color. Taken times are outlined and struck through, and a tap on one shakes it with a firm tick instead of selecting it. For appointments, tables, classes and deliveries."
+// description: "Bookable times as a grid of liquid glass pills, formatted in the user's locale and clock. The soft red selection flows to the time you tap like liquid, along a row or across rows: the edges facing the new slot lead and the far edges follow, so it stretches toward the pick and gathers in, while the label under it stays ink. Taken times are outlined and struck through, and a tap on one shakes it with a firm tick instead of selecting it. For appointments, tables, classes and deliveries."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -9,11 +9,12 @@
 
 import SwiftUI
 
-/// Colors and metrics for `TimeSlotPicker`. `.standard` is the house palette: the accent red on neutral glass.
+/// Colors and metrics for `TimeSlotPicker`. `.standard` is the house palette: a soft red selection with a thin red edge and an ink time, on neutral glass.
 public struct TimeSlotPickerStyle: Sendable {
-    /// The selection.
+    /// The selection: drawn quietly, a ground of this colour at 9% in light and 18% in dark with a thin edge of it at
+    /// full strength. The accent red by default.
     public var accent: Color
-    /// The time on the selection.
+    /// The time on the selection: ink by default.
     public var onAccent: Color
     /// Open times.
     public var label: Color
@@ -26,7 +27,7 @@ public struct TimeSlotPickerStyle: Sendable {
 
     public init(
         accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = .white,
+        onAccent: Color = TimeSlotPickerStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         label: Color = TimeSlotPickerStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         unavailable: Color = TimeSlotPickerStyle.adaptive(light: 0x737373, dark: 0x6F6D69),
         slotHeight: CGFloat = 44,
@@ -76,6 +77,7 @@ public struct TimeSlotPicker: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.colorScheme) private var colorScheme
     @ScaledMetric(relativeTo: .body) private var typeScale: CGFloat = 1
     @Binding private var selection: Date?
     /// Every slot's frame in the grid, measured, so the selection flows between real frames at any text size.
@@ -181,8 +183,10 @@ public struct TimeSlotPicker: View {
             TimeSlotPickerEdge(value: maxX) { maxX in
                 TimeSlotPickerEdge(value: minY) { minY in
                     TimeSlotPickerEdge(value: maxY) { maxY in
+                        // The quiet accent: a soft ground of the accent with a thin edge of it at full strength.
                         PieceSquircle()
-                            .fill(style.accent)
+                            .fill(style.accent.opacity(colorScheme == .dark ? 0.18 : 0.09))
+                            .overlay(PieceSquircle().strokeBorder(style.accent, lineWidth: 1.5))
                             .frame(width: max(maxX - minX, 0), height: max(maxY - minY, 0))
                             .scaleEffect(shown ? 1 : 0.6)
                             .opacity(shown ? 1 : 0)
