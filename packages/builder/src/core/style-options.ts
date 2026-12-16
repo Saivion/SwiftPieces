@@ -189,7 +189,8 @@ export type StylePreset = { id: string; label: string; colors: string[]; theme: 
  * once (colour, type, weight, shape and feel), so one tap shows how far a style can go.
  */
 export const STYLE_PRESETS: StylePreset[] = [
-  { id: "pieces", label: "SwiftPieces", colors: [], theme: () => themeFromLook("pieces") },
+  // Clear glass: the house look is ink and greys, so its card shows the ink ramp rather than hues.
+  { id: "pieces", label: "SwiftPieces", colors: ["#FAFAFA", "#B8B8B8", "#5C5C5C"], theme: () => themeFromLook("pieces") },
   {
     id: "citrus", label: "Citrus Pop", colors: ["#FF9500", "#FFD60A", "#FF8FB8", "#8EE3B2", "#8CC4FF"],
     theme: () => ({ ...themeFromLook("candy"), name: "Citrus Pop", accentHex: "#FF9500", appearance: "light", font: "rounded", weight: "bold", corners: "round", density: "roomy", cards: "raised", symbols: "fill", motion: "bouncy", backdrop: "glow", neutrals: "warm", hierarchy: "dramatic", buttons: "solid", entrance: "rise" }),
