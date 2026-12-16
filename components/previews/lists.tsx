@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { blocks, font, ground, ink, signal } from "./palette";
+import { font, ground, ink, signal, status, surface } from "./palette";
 import { curve, follow, ms, pop, reduced, roles, rubberBand, t, type Role, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, glass, liquid } from "./piece-liquid";
 
@@ -10,7 +10,7 @@ import { BudContent, Liquid, LiquidGroup, glass, liquid } from "./piece-liquid";
 // Motion follows PieceMotion (piece-motion.ts): roles for every spring, a finger's drag at its own pace, and
 // releases that leave at the speed the finger had. Glass follows PieceLiquid (piece-liquid.tsx): every control
 // surface is a `Liquid` shape in a `LiquidGroup`, and swipe bubbles bud out of the card's edge frame by frame, laid
-// out from the card's place exactly as the Swift pieces lay them out. Text is 600 weight throughout.
+// out from the card's place exactly as the Swift pieces lay them out. Text is 400 or 500 weight (Clear glass).
 
 /** iOS points to container units. `s` is cqw per point for the vignette. */
 const pt = (n: number, s: number) => `${+(n * s).toFixed(3)}cqw`;
@@ -159,9 +159,9 @@ function Stage({ children, style }: { children: ReactNode; style?: CSSProperties
 // MARK: Swipe Action Row
 
 const MESSAGES = [
-  { initials: "MA", name: "Mara Lindqvist", subject: "Final cut of the launch film", time: "9:41", block: blocks.sand },
-  { initials: "JO", name: "Jonas Okafor", subject: "Studio booking for Thursday", time: "8:12", block: blocks.sage },
-  { initials: "PR", name: "Priya Raman", subject: "Notes from the pricing review", time: "Mon", block: blocks.lilac },
+  { initials: "ML", name: "Mara Lindqvist", subject: "Final cut of the launch film", time: "9:41", block: ground.field },
+  { initials: "JO", name: "Jonas Okafor", subject: "Studio booking for Thursday", time: "8:12", block: ground.field },
+  { initials: "PR", name: "Priya Raman", subject: "Notes from the pricing review", time: "Mon", block: ground.field },
 ];
 
 /**
@@ -200,10 +200,11 @@ function swipePlacement(rank: number, count: number, revealed: number, still: bo
   return { width, center, progress, color: clamp01(((revealed - center) / width - 0.05) / 0.3) };
 }
 
+/** `tint` is the action's glyph and label colour: Clear glass draws every action as clear glass, Delete in red. */
 type SwipeAction = { d: string; label: string; tint: string };
 /** The first action sits at the row's edge, as `.swipeActions` places it. */
-const TRAILING: SwipeAction[] = [{ d: TRASH, label: "Delete", tint: signal.fill }, { d: MOON, label: "Snooze", tint: blocks.butter }];
-const LEADING: SwipeAction[] = [{ d: ENVELOPE, label: "Read", tint: blocks.sky }];
+const TRAILING: SwipeAction[] = [{ d: TRASH, label: "Delete", tint: status.bad }, { d: MOON, label: "Snooze", tint: ground.text }];
+const LEADING: SwipeAction[] = [{ d: ENVELOPE, label: "Read", tint: ground.text }];
 
 /**
  * One side's bubbles for a card drawn at `x`. Each is laid out from the card's place on this very frame, so it buds and
@@ -232,13 +233,13 @@ function SwipeBubbles({ actions, edge, x, homing, swallowed, take, swells, still
     const scale = still ? 1 : liquid.homeScale + (1 - liquid.homeScale) * place.progress;
     return (
       <div key={a.label} data-motion className="absolute inset-y-0" style={{ [edge === "leading" ? "left" : "right"]: 0, width: pt(place.width, s), transform: `translateX(${pt(inward * (place.center - place.width / 2), s)}) scale(${scale.toFixed(4)})`, opacity: still ? Math.min(1, place.progress * 2) : 1 }}>
-        <Liquid radius={26} tint={melted ? undefined : tintAt(a.tint, place.color)} bud={isEdge ? undefined : { out: !melted, home: [(-inward * rank * (BUBBLE_W + GAP)) / 2, 0] }} className="flex h-full w-full items-center justify-center" style={{ color: ink }}>
+        <Liquid radius={22} bud={isEdge ? undefined : { out: !melted, home: [(-inward * rank * (BUBBLE_W + GAP)) / 2, 0] }} className="flex h-full w-full items-center justify-center" style={{ color: a.tint }}>
           <BudContent out={out}>
             <span className="flex flex-col items-center" style={{ gap: pt(6, s) }}>
               <span ref={isEdge ? icon : undefined} className="grid">
-                <Glyph d={a.d} size={pt(20, s)} stroke={2.4} style={{ transform: `scale(${isEdge && swells && !still ? 1.12 : 1})`, transition: t("transform", "snap") }} />
+                <Glyph d={a.d} size={pt(20, s)} stroke={2} style={{ transform: `scale(${isEdge && swells && !still ? 1.12 : 1})`, transition: t("transform", "snap") }} />
               </span>
-              <span style={{ fontSize: pt(12, s), fontWeight: 600, lineHeight: 1, whiteSpace: "nowrap" }}>{a.label}</span>
+              <span style={{ fontSize: pt(12, s), fontWeight: 500, lineHeight: 1, whiteSpace: "nowrap" }}>{a.label}</span>
             </span>
           </BudContent>
         </Liquid>
@@ -302,13 +303,13 @@ export function SwipeActionRowPreview() {
                     <SwipeBubbles actions={LEADING} edge="leading" x={x} homing={target <= 0} swallowed={false} take={0} swells={row.armed} still={still} s={s} icon={(el) => { if (x > 0) icons.current[i] = el; }} />
                     {/* The card: liquid glass under the row's content, sliding with the finger. */}
                     <div data-motion className="relative h-full" style={{ transform: `translateX(${pt(x, s)})` }}>
-                      <Liquid radius={26} className="flex h-full items-center" style={{ paddingInline: pt(16, s), gap: pt(14, s) }}>
-                        <span className="grid shrink-0 place-items-center rounded-full" style={{ width: pt(46, s), height: pt(46, s), background: m.block, color: ink, fontFamily: font.rounded, fontWeight: 600, fontSize: pt(15, s) }}>{m.initials}</span>
+                      <Liquid radius={22} className="flex h-full items-center" style={{ paddingInline: pt(16, s), gap: pt(14, s) }}>
+                        <span className="grid shrink-0 place-items-center rounded-full" style={{ width: pt(40, s), height: pt(40, s), background: m.block, color: ground.muted, fontFamily: font.stack, fontWeight: 500, fontSize: pt(13, s) }}>{m.initials}</span>
                         <span className="min-w-0 flex-1">
-                          <span className="block" style={{ fontSize: pt(17, s), fontWeight: 600, lineHeight: 1.25 }}>{m.name}</span>
-                          <span className="block truncate" style={{ fontSize: pt(15, s), fontWeight: 600, color: ground.muted, lineHeight: 1.3 }}>{m.subject}</span>
+                          <span className="block" style={{ fontSize: pt(17, s), fontWeight: 500, lineHeight: 1.25 }}>{m.name}</span>
+                          <span className="block truncate" style={{ fontSize: pt(15, s), fontWeight: 500, color: ground.muted, lineHeight: 1.3 }}>{m.subject}</span>
                         </span>
-                        <span style={{ fontSize: pt(13, s), fontWeight: 600, color: ground.muted, fontVariantNumeric: "tabular-nums" }}>{m.time}</span>
+                        <span style={{ fontSize: pt(13, s), fontWeight: 500, color: ground.muted, fontVariantNumeric: "tabular-nums" }}>{m.time}</span>
                       </Liquid>
                     </div>
                   </div>
@@ -325,10 +326,10 @@ export function SwipeActionRowPreview() {
 // MARK: Depth Carousel
 
 const TRIPS = [
-  { city: "Lisbon", country: "PORTUGAL", dates: "Oct 12 – 16", nights: 4, block: blocks.tangerine },
-  { city: "Kyoto", country: "JAPAN", dates: "Nov 3 – 10", nights: 7, block: blocks.sky },
-  { city: "Oaxaca", country: "MEXICO", dates: "Dec 1 – 6", nights: 5, block: blocks.butter },
-  { city: "Bergen", country: "NORWAY", dates: "Jan 18 – 21", nights: 3, block: blocks.lilac },
+  { city: "Lisbon", country: "PORTUGAL", dates: "Oct 12 – 16", nights: 4, block: ground.surface },
+  { city: "Kyoto", country: "JAPAN", dates: "Nov 3 – 10", nights: 7, block: ground.surface },
+  { city: "Oaxaca", country: "MEXICO", dates: "Dec 1 – 6", nights: 5, block: ground.surface },
+  { city: "Bergen", country: "NORWAY", dates: "Jan 18 – 21", nights: 3, block: ground.surface },
 ];
 
 /** A finger's slide along the track: it speeds up and slows down on its own, not on a spring. */
@@ -369,7 +370,7 @@ export function DepthCarouselPreview() {
       card: `scale(${(1 - 0.1 * depth).toFixed(4)})`,
       opacity: (1 - 0.3 * Math.abs(phase)).toFixed(4),
       // Neighbors sit lower in the stack: a lighter shadow that leans back toward the centered page.
-      shadow: `${pt(-lean * 10, s)} ${pt(16 - 8 * depth, s)} ${pt(22, s)} rgba(0,0,0,${(0.45 * (1 - 0.6 * depth)).toFixed(3)})`,
+      shadow: `${pt(-lean * 10, s)} ${pt(16 - 8 * depth, s)} ${pt(22, s)} rgba(0,0,0,calc(${(0.4 * (1 - 0.6 * depth)).toFixed(3)} * var(--pv-shadow, 1)))`,
       disc: `translateX(${pt(lean * 40, s)})`,
       label: `translateX(${pt(lean * 10, s)})`,
     };
@@ -471,12 +472,12 @@ export function DepthCarouselPreview() {
               return (
                 // Held, a neighbor starts forward on the press spring; the tap's snap carries it the rest of the way.
                 <div key={trip.city} ref={(el) => { slots.current[k] = el; }} data-motion className="relative h-full shrink-0" style={{ width: pt(W, s), zIndex: v.z, transform: `scale(${leans ? 1 + 0.1 / 3 : 1})`, transition: t("transform", leans ? "press" : "snap") }}>
-                  <div ref={(el) => { cards.current[k] = el; }} data-motion className="relative h-full overflow-hidden" style={{ borderRadius: pt(30, s), background: trip.block, color: ink, transform: v.card, opacity: v.opacity, boxShadow: v.shadow }}>
-                    <span ref={(el) => { discs.current[k] = el; }} data-motion className="absolute rounded-full" style={{ width: pt(150, s), height: pt(150, s), left: pt(118, s), top: pt(46, s), background: ink, transform: v.disc }} />
+                  <div ref={(el) => { cards.current[k] = el; }} data-motion className="relative h-full overflow-hidden" style={{ borderRadius: pt(30, s), background: trip.block, color: ground.text, outline: `0.5px solid ${ground.line}`, transform: v.card, opacity: v.opacity, boxShadow: v.shadow }}>
+                    <span ref={(el) => { discs.current[k] = el; }} data-motion className="absolute rounded-full" style={{ width: pt(150, s), height: pt(150, s), left: pt(118, s), top: pt(46, s), background: ground.field, transform: v.disc }} />
                     <div ref={(el) => { labels.current[k] = el; }} data-motion className="absolute inset-0 flex flex-col" style={{ padding: pt(18, s), transform: v.label }}>
-                      <div className="flex justify-between" style={{ fontSize: pt(11, s), fontWeight: 600, letterSpacing: "0.1em" }}><span>{trip.country}</span><span>{trip.nights} NIGHTS</span></div>
-                      <span className="mt-auto" style={{ fontSize: pt(36, s), fontWeight: 600, letterSpacing: "-0.04em", lineHeight: 1 }}>{trip.city}</span>
-                      <span style={{ fontSize: pt(14, s), fontWeight: 600, opacity: 0.7, marginTop: pt(4, s) }}>{trip.dates}</span>
+                      <div className="flex justify-between" style={{ fontSize: pt(11, s), fontWeight: 500, letterSpacing: "0.1em" }}><span>{trip.country}</span><span>{trip.nights} NIGHTS</span></div>
+                      <span className="mt-auto" style={{ fontSize: pt(36, s), fontWeight: 500, letterSpacing: "-0.04em", lineHeight: 1 }}>{trip.city}</span>
+                      <span style={{ fontSize: pt(14, s), fontWeight: 500, opacity: 0.7, marginTop: pt(4, s) }}>{trip.dates}</span>
                     </div>
                   </div>
                 </div>
@@ -489,10 +490,10 @@ export function DepthCarouselPreview() {
           <LiquidGroup unit={pt(1, s)}>
             <div className="flex items-center" style={{ gap: pt(liquid.joined, s) }}>
               <Liquid className="flex items-center" style={{ height: pt(BAR, s), paddingInline: pt(16, s) }}>
-                <span style={{ fontFamily: font.rounded, fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>
+                <span style={{ fontFamily: font.stack, fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>
                   {/* A short roll with no overshoot: the number is information. */}
-                  <span key={page} data-motion style={{ fontSize: pt(22, s), fontWeight: 600, display: "inline-block", animation: `${roll > 0 ? "lp-rise" : "lp-fall"} ${ms("value")}ms ${curve("value").easing}` }}>{String(page + 1).padStart(2, "0")}</span>
-                  <span style={{ fontSize: pt(15, s), fontWeight: 600, color: soft, marginLeft: pt(3, s) }}>/ 04</span>
+                  <span key={page} data-motion style={{ fontSize: pt(22, s), fontWeight: 500, display: "inline-block", animation: `${roll > 0 ? "lp-rise" : "lp-fall"} ${ms("value")}ms ${curve("value").easing}` }}>{String(page + 1).padStart(2, "0")}</span>
+                  <span style={{ fontSize: pt(15, s), fontWeight: 500, color: soft, marginLeft: pt(3, s) }}>/ 04</span>
                 </span>
               </Liquid>
               <Liquid className="flex items-center" style={{ height: pt(BAR, s), paddingInline: pt(INSET, s) }}>
@@ -535,7 +536,7 @@ function TaskBubbles({ x, homing, armed, reopens, s, still }: { x: number; homin
   const scaleAt = (p: number) => (still ? 1 : liquid.homeScale + (1 - liquid.homeScale) * p);
   const bubble = (key: string, side: "left" | "right", width: number, center: number, progress: number, tint: string, out: boolean, content: ReactNode) => (
     <div key={key} data-motion className="absolute top-0" style={{ [side]: 0, width: pt(width, s), height: pt(TASK_BUBBLE, s), transform: `translateX(${pt((side === "left" ? 1 : -1) * (center - width / 2), s)}) scale(${scaleAt(progress).toFixed(4)})`, opacity: still ? Math.min(1, progress * 2) : 1 }}>
-      <Liquid tint={drain(tint, progress)} className="flex h-full w-full items-center justify-center" style={{ color: ink }}>
+      <Liquid className="flex h-full w-full items-center justify-center" style={{ color: tint }}>
         <BudContent out={out}>{content}</BudContent>
       </Liquid>
     </div>
@@ -546,11 +547,11 @@ function TaskBubbles({ x, homing, armed, reopens, s, still }: { x: number; homin
     const home = right + (TASK_BUBBLE * liquid.homeScale) / 2;
     const center = still ? rest : lerp(home, rest, progress);
     // Stamps on with give as the swipe arms, and lets go firmly.
-    nodes.push(bubble("complete", "left", TASK_BUBBLE, center, progress, blocks.sage, right - center >= TASK_BUBBLE * 0.3 && !homing,
-      <span data-motion className="grid" style={{ transform: `scale(${armed && !still ? 1.2 : 1})`, transition: t("transform", armed ? "success" : "snap") }}><Glyph d={reopens ? UTURN : CHECK} size={pt(20, s)} stroke={2.6} /></span>));
+    nodes.push(bubble("complete", "left", TASK_BUBBLE, center, progress, status.ok, right - center >= TASK_BUBBLE * 0.3 && !homing,
+      <span data-motion className="grid" style={{ transform: `scale(${armed && !still ? 1.2 : 1})`, transition: t("transform", armed ? "success" : "snap") }}><Glyph d={reopens ? UTURN : CHECK} size={pt(20, s)} stroke={2.2} /></span>));
   }
   if (left > 0) {
-    const actions = [{ label: "Snooze", d: MOON, tint: blocks.lilac }, { label: "Delete", d: TRASH, tint: signal.fill }];
+    const actions = [{ label: "Snooze", d: MOON, tint: ground.text }, { label: "Delete", d: TRASH, tint: status.bad }];
     const n = actions.length, room = TILE * n, apart = liquid.apart;
     const margin = (room - TASK_BUBBLE * n - apart * (n - 1)) / 2;
     actions.forEach((a, index) => {
@@ -566,7 +567,7 @@ function TaskBubbles({ x, homing, armed, reopens, s, still }: { x: number; homin
         if (!still) { const home = left + (TASK_BUBBLE * liquid.homeScale) / 2; center = lerp(home, rest, progress); }
       }
       nodes.push(bubble(a.label, "right", width, center, progress, a.tint, left - center >= TASK_BUBBLE * 0.3 && !homing,
-        <span className="flex flex-col items-center" style={{ gap: pt(2, s) }}><Glyph d={a.d} size={pt(17, s)} stroke={2.4} /><span style={{ fontSize: pt(11, s), fontWeight: 600, lineHeight: 1 }}>{a.label}</span></span>));
+        <span className="flex flex-col items-center" style={{ gap: pt(2, s) }}><Glyph d={a.d} size={pt(17, s)} stroke={2.4} /><span style={{ fontSize: pt(11, s), fontWeight: 500, lineHeight: 1 }}>{a.label}</span></span>));
     });
   }
   return <>{nodes}</>;
@@ -600,51 +601,48 @@ function Task({ title, due, priority, state, flash, s, still, x = 0, homing = tr
         </LiquidGroup>
       </div>
       <div data-motion style={{ gridArea: "1 / 1", transform: `translateX(${pt(x, s)})` }}>
-        <div data-motion className="relative flex items-center overflow-hidden" style={{ background: flash ? blocks.sage : ground.surface, borderRadius: pt(22, s), paddingLeft: pt(12, s), paddingRight: pt(16, s), paddingBlock: pt(compact ? 8 : 14, s), gap: pt(14, s), transform: `scale(${scale})`, boxShadow: lift === "lifted" ? `0 ${pt(12, s)} ${pt(22, s)} rgba(0,0,0,.35)` : `0 ${pt(3, s)} ${pt(8, s)} rgba(0,0,0,0)`, transition: [flash ? "background-color 0ms" : t("background-color", "morph"), t("padding", sized), t("transform", lifting), t("box-shadow", follow("release", 1))].join(", ") }}>
+        <div data-motion className="relative flex items-center overflow-hidden" style={{ background: flash ? `color-mix(in srgb, ${ink} 6%, ${ground.surface})` : ground.surface, borderRadius: pt(22, s), paddingLeft: pt(12, s), paddingRight: pt(16, s), paddingBlock: pt(compact ? 8 : 14, s), gap: pt(14, s), transform: `scale(${scale})`, boxShadow: lift === "lifted" ? `0 ${pt(12, s)} ${pt(22, s)} rgba(0,0,0,calc(.35 * var(--pv-shadow, 1)))` : `0 ${pt(3, s)} ${pt(8, s)} rgba(0,0,0,0)`, transition: [flash ? "background-color 0ms" : t("background-color", "morph"), t("padding", sized), t("transform", lifting), t("box-shadow", follow("release", 1))].join(", ") }}>
           <span className="grid shrink-0 place-items-center" style={{ width: pt(44, s), height: pt(44, s) }}>
-            {/* The check: a glass bubble. Clear with a faint ring while open, sage once done, lilac snoozed. */}
+            {/* The check: a glass bubble. Clear with a faint ring while open and snoozed, ink once done (Clear glass). */}
             <LiquidGroup unit={pt(1, s)}>
-              <Liquid tint={state === "snoozed" ? blocks.lilac : done ? blocks.sage : undefined} className="relative grid place-items-center" style={{ width: pt(check, s), height: pt(check, s), transition: [t(["width", "height"], sized), t("background-color", open ? "dismiss" : "success")].join(", ") }}>
-                <span data-motion className="absolute inset-0 rounded-full" style={{ boxShadow: `inset 0 0 0 ${pt(1.5, s)} rgba(166,164,159,${open ? 0.55 : 0})`, transition: t("box-shadow", open ? "dismiss" : "success") }} />
+              <Liquid radius="circle" tint={done ? signal.fill : undefined} className="relative grid place-items-center" style={{ width: pt(check, s), height: pt(check, s), transition: [t(["width", "height"], sized), t("background-color", open ? "dismiss" : "success")].join(", ") }}>
+                <span data-motion className="absolute inset-0 rounded-[inherit]" style={{ boxShadow: `inset 0 0 0 ${pt(1.5, s)} rgba(166,164,159,${open ? 0.55 : 0})`, transition: t("box-shadow", open ? "dismiss" : "success") }} />
                 {/* The stamp: solid ink over the glass for the beat the card flashes, fading as the row settles. */}
-                <span data-motion className="absolute inset-0 rounded-full" style={{ background: ink, opacity: flash ? 1 : 0, transition: flash ? "opacity 0ms" : t("opacity", "morph") }} />
+                <span data-motion className="absolute inset-0 rounded-[inherit]" style={{ background: ink, opacity: flash ? 1 : 0, transition: flash ? "opacity 0ms" : t("opacity", "morph") }} />
                 {state === "snoozed" ? (
-                  <span className="relative" style={{ color: ink }}><Glyph d={MOON} size={pt(13, s)} stroke={2.6} /></span>
+                  <span className="relative" style={{ color: ground.muted }}><Glyph d={MOON} size={pt(13, s)} stroke={2} /></span>
                 ) : (
                   // Draws at a pen's steady pace; clearing, it fades so its round cap never lingers as a dot.
-                  <svg viewBox="0 0 24 24" className="relative" style={{ width: "80%", height: "80%", stroke: flash ? blocks.sage : ink, transition: flash ? "stroke 0ms" : t("stroke", "morph") }} fill="none" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6.5 12.5l3.8 3.8L17.5 8.5" pathLength={1} strokeDasharray={1} style={{ strokeDashoffset: done ? 0 : 1, opacity: open ? 0 : 1, transition: done ? "stroke-dashoffset 300ms ease-out" : t(["stroke-dashoffset", "opacity"], "dismiss") }} /></svg>
+                  <svg viewBox="0 0 24 24" className="relative" style={{ width: "80%", height: "80%", stroke: signal.on }} fill="none" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6.5 12.5l3.8 3.8L17.5 8.5" pathLength={1} strokeDasharray={1} style={{ strokeDashoffset: done ? 0 : 1, opacity: open ? 0 : 1, transition: done ? "stroke-dashoffset 300ms ease-out" : t(["stroke-dashoffset", "opacity"], "dismiss") }} /></svg>
                 )}
               </Liquid>
             </LiquidGroup>
           </span>
           <div className="min-w-0 flex-1">
-            <p className="relative w-fit" style={{ fontSize: pt(compact ? 15 : 17, s), fontWeight: 600, lineHeight: 1.25, color: flash ? ink : open ? ground.text : ground.muted, transition: `${t("font-size", sized)}, ${flash ? "color 0ms" : t("color", "morph")}` }}>
+            <p className="relative w-fit" style={{ fontSize: pt(compact ? 15 : 17, s), fontWeight: 400, lineHeight: 1.25, color: open || flash ? ground.text : ground.muted, transition: `${t("font-size", sized)}, ${flash ? "color 0ms" : t("color", "morph")}` }}>
               {title}
               {/* The strike draws over the title at a steady pace and never runs past it; reopening clears it quickly. */}
-              <span data-motion className="absolute left-0 top-1/2 w-full origin-left rounded-full" style={{ height: pt(2, s), background: flash ? ink : ground.muted, transform: `scaleX(${done ? 1 : 0})`, transition: done ? "transform 350ms ease-in-out 150ms" : t("transform", "dismiss") }} />
+              <span data-motion className="absolute left-0 top-1/2 w-full origin-left rounded-full" style={{ height: pt(1.5, s), background: ground.muted, transform: `scaleX(${done ? 1 : 0})`, transition: done ? "transform 350ms ease-in-out 150ms" : t("transform", "dismiss") }} />
             </p>
             {(due || state === "snoozed") && (
               <div data-motion className="grid" style={{ gridTemplateRows: compact ? "0fr" : "1fr", opacity: compact ? 0 : 1, transition: t(["grid-template-rows", "opacity"], sized) }}>
                 <div className="min-h-0 overflow-hidden" style={{ paddingBlock: pt(3, s), marginBlock: pt(-3, s) }}>
                   {state === "snoozed" ? (
                     <span className="inline-block" style={{ marginTop: pt(5, s) }}>
-                      <LiquidGroup unit={pt(1, s)}>
-                        <Liquid tint={blocks.lilac} className="inline-flex items-center" style={{ gap: pt(4, s), paddingInline: pt(9, s), paddingBlock: pt(4, s), color: ink, fontSize: pt(12, s), fontWeight: 600 }}><Glyph d={MOON} size={pt(11, s)} stroke={2.6} />Snoozed</Liquid>
-                      </LiquidGroup>
+                      <span className="inline-flex items-center" style={{ ...surface.badge, borderRadius: pt(8, s), gap: pt(4, s), paddingInline: pt(8, s), paddingBlock: pt(3, s), color: ground.muted, fontSize: pt(11, s), fontWeight: 500 }}><Glyph d={MOON} size={pt(11, s)} stroke={2} />Snoozed</span>
                     </span>
                   ) : (
-                    <span className="flex items-center" style={{ marginTop: pt(5, s), gap: pt(4, s), fontSize: pt(13, s), fontWeight: 600, color: flash ? "rgba(20,20,20,.7)" : ground.muted }}><Glyph d={CLOCK} size={pt(11, s)} />{due}</span>
+                    <span className="flex items-center" style={{ marginTop: pt(5, s), gap: pt(4, s), fontSize: pt(13, s), fontWeight: 400, color: ground.muted }}><Glyph d={CLOCK} size={pt(11, s)} />{due}</span>
                   )}
                 </div>
               </div>
             )}
           </div>
           {priority && (
-            // A tinted glass chip. Stays through the completion flash and folds away with the due label as the row compacts.
+            // The outline chip, its word in the priority's colour (high in red). Stays through the completion flash and
+            // folds away with the due label as the row compacts.
             <span data-motion className="shrink-0" style={{ opacity: state === "snoozed" || compact ? 0 : 1, transform: `scale(${state === "snoozed" || compact ? 0.6 : 1})`, transition: t(["transform", "opacity"], sized) }}>
-              <LiquidGroup unit={pt(1, s)}>
-                <Liquid tint={priority[1]} style={{ color: ink, fontSize: pt(11, s), fontWeight: 600, letterSpacing: "0.07em", paddingInline: pt(9, s), paddingBlock: pt(4, s), lineHeight: 1.3 }}>{priority[0]}</Liquid>
-              </LiquidGroup>
+              <span className="inline-block" style={{ ...surface.badge, borderRadius: pt(8, s), color: priority[1], fontSize: pt(11, s), fontWeight: 500, letterSpacing: "0.07em", paddingInline: pt(8, s), paddingBlock: pt(3, s), lineHeight: 1.3 }}>{priority[0]}</span>
             </span>
           )}
         </div>
@@ -686,10 +684,10 @@ export function TaskRowPreview() {
     <Stage>
       <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ width: pt(470, s) }}>
         <div className="flex flex-col" style={{ gap: pt(8, s) }}>
-          <Task title="Review the launch checklist" due="Today, 5 PM" priority={["HIGH", signal.fill]} state={first} flash={flash === 0} s={s} still={still} />
-          <Task title="Send Mara the final mockups" due="Today, 6 PM" priority={["MED", blocks.butter]} state={second} flash={flash === 1} s={s} still={still} x={v[0]} homing={drive.target(0) <= 0} armed={armed} />
+          <Task title="Review the launch checklist" due="Today, 5 PM" priority={["HIGH", status.bad]} state={first} flash={flash === 0} s={s} still={still} />
+          <Task title="Send Mara the final mockups" due="Today, 6 PM" priority={["MED", ground.muted]} state={second} flash={flash === 1} s={s} still={still} x={v[0]} homing={drive.target(0) <= 0} armed={armed} />
           <Task title="Book the studio for Thursday" due="Tomorrow" state="snoozed" flash={false} s={s} still={still} lift={lift} />
-          <Task title="Renew the domain" priority={["LOW", blocks.sky]} state="completed" flash={false} s={s} still={still} x={v[1]} homing={drive.target(1) >= 0} />
+          <Task title="Renew the domain" priority={["LOW", ground.subtle]} state="completed" flash={false} s={s} still={still} x={v[1]} homing={drive.target(1) >= 0} />
         </div>
       </div>
     </Stage>
@@ -783,8 +781,8 @@ export function StatusTimelinePreview() {
             const role: Role = current ? "reveal" : "morph";
             // The detail opens on the reveal and closes with the stamp's morph.
             const fold: Role = expanded ? "reveal" : "morph";
-            // Text reads in ink on the live step's open panel.
-            const onTint = current && expanded;
+            // Clear glass: the live step's panel is clear glass like the rest, so its text stays ink on glass.
+            const onTint = false;
             const bottom = last ? 0 : 4;
             // Out, the panel fills the text column and rests a neck's width from its node; home, it is a small round
             // blob inside the node, drawn under it.
@@ -797,14 +795,14 @@ export function StatusTimelinePreview() {
                 {/* The row's glass, a liquid group of its own under the text: the node bubble and the panel that buds
                     out of it. */}
                 <LiquidGroup unit={pt(1, s)} axis="both" style={{ position: "absolute", inset: 0 }}>
-                  <Liquid radius={PANEL_R} tint={onTint ? signal.fill : undefined} style={{ position: "absolute", ...panel }} />
+                  <Liquid radius={PANEL_R} style={{ position: "absolute", ...panel }} />
                   <div ref={(el) => { if (el) nodes.current[k].add(el); }} data-motion className="absolute" style={{ left: pt((COLUMN - NODE) / 2, s), top: pt(NODE_TOP, s), width: pt(NODE, s), height: pt(NODE, s) }}>
-                    <Liquid tint={pending ? undefined : current ? signal.fill : blocks.sage} className="relative grid h-full w-full place-items-center" style={{ color: pending ? ground.muted : ink, fontFamily: font.rounded, fontSize: pt(14, s), fontWeight: 600, transition: `${t("background-color", role)}, ${t("color", role)}` }}>
+                    <Liquid radius="circle" tint={current ? signal.fill : undefined} className="relative grid h-full w-full place-items-center" style={{ color: current ? signal.on : pending ? ground.muted : ground.text, fontFamily: font.stack, fontSize: pt(14, s), fontWeight: 500, transition: `${t("background-color", role)}, ${t("color", role)}` }}>
                       {/* A slow breathing ring marks the live step. */}
                       {current && <Halo breath={breath} still={still} s={s} />}
                       <span data-motion className="absolute" style={{ opacity: complete ? 0 : 1, filter: complete ? `blur(${pt(3, s)})` : "blur(0)", transition: t(["opacity", "filter"], role) }}>{k + 1}</span>
                       {/* The check draws a beat after the number leaves; clearing, it fades so its round cap never lingers. */}
-                      <svg viewBox="0 0 24 24" className="absolute" style={{ width: pt(17, s), height: pt(17, s) }} fill="none" stroke={ink} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={CHECK} pathLength={1} strokeDasharray={1} style={{ strokeDashoffset: complete ? 0 : 1, opacity: complete ? 1 : 0, transition: complete ? t("stroke-dashoffset", "morph", BEAT) : t(["stroke-dashoffset", "opacity"], "dismiss") }} /></svg>
+                      <svg viewBox="0 0 24 24" className="absolute" style={{ width: pt(17, s), height: pt(17, s) }} fill="none" stroke={ink} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={CHECK} pathLength={1} strokeDasharray={1} style={{ strokeDashoffset: complete ? 0 : 1, opacity: complete ? 1 : 0, transition: complete ? t("stroke-dashoffset", "morph", BEAT) : t(["stroke-dashoffset", "opacity"], "dismiss") }} /></svg>
                     </Liquid>
                   </div>
                 </LiquidGroup>
@@ -815,13 +813,13 @@ export function StatusTimelinePreview() {
                 </div>
                 <div data-motion className="relative min-w-0 flex-1 overflow-hidden" style={{ marginBottom: pt(bottom, s), paddingInline: pt(14, s), paddingBlock: pt(12, s), borderRadius: pt(PANEL_R, s), color: onTint ? ink : pending ? ground.muted : ground.text, transition: t("color", fold) }}>
                   <div className="relative flex items-baseline" style={{ gap: pt(8, s) }}>
-                    <span className="flex-1" style={{ fontSize: pt(16, s), fontWeight: 600 }}>{title}</span>
-                    {(k < 3 || complete) && <span style={{ fontSize: pt(12, s), fontWeight: 600, fontVariantNumeric: "tabular-nums", color: onTint ? "rgba(20,20,20,.7)" : ground.muted, transition: t("color", fold) }}>{time}</span>}
-                    <Glyph d={CHEVRON} size={pt(11, s)} stroke={2.8} style={{ alignSelf: "center", color: onTint ? ink : ground.muted, transform: `rotate(${expanded ? 180 : 0}deg)`, transition: `${t("transform", fold)}, ${t("color", fold)}` }} />
+                    <span className="flex-1" style={{ fontSize: pt(16, s), fontWeight: 500 }}>{title}</span>
+                    {(k < 3 || complete) && <span style={{ fontSize: pt(12, s), fontWeight: 400, fontVariantNumeric: "tabular-nums", color: onTint ? "rgba(20,20,20,.7)" : ground.muted, transition: t("color", fold) }}>{time}</span>}
+                    <Glyph d={CHEVRON} size={pt(11, s)} stroke={2.2} style={{ alignSelf: "center", color: onTint ? ink : ground.muted, transform: `rotate(${expanded ? 180 : 0}deg)`, transition: `${t("transform", fold)}, ${t("color", fold)}` }} />
                   </div>
                   {/* The row grows around the detail while the panel buds out under it and the text blurs in. */}
                   <div data-motion className="relative grid" style={{ gridTemplateRows: expanded ? "1fr" : "0fr", transition: t("grid-template-rows", fold) }}>
-                    <p className="min-h-0 overflow-hidden" style={{ fontSize: pt(13, s), fontWeight: 600, lineHeight: 1.35, color: onTint ? "rgba(20,20,20,.78)" : ground.muted }}>
+                    <p className="min-h-0 overflow-hidden" style={{ fontSize: pt(13, s), fontWeight: 400, lineHeight: 1.4, color: onTint ? "rgba(20,20,20,.78)" : ground.muted }}>
                       <span className="block" style={{ paddingTop: pt(6, s) }}><BudContent out={expanded}>{detail}</BudContent></span>
                     </p>
                   </div>
