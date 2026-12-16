@@ -61,6 +61,19 @@ export const ink = "var(--pv-ink, #fafafa)";
 /** Signal: the main action. Clear glass: ink fill with the page colour as its label, never red. */
 export const signal = { fill: "var(--pv-ink, #fafafa)", on: "var(--pv-ink-on, #0a0a0a)" } as const;
 
+/** Accent: the one SwiftPieces red, #FF0000, the same red as the Foundation Light shader and the Pro badge rim
+ *  (Saivion, 2026-12-16). Used SUBTLY on top of the Clear glass look: the selected value or state (a check, a dot, a
+ *  selected label, a selected day), the key number or live data point (a chart line end, the current bar, a ring),
+ *  a like or a count badge, a slider or progress fill, a focus caret. Never on the main action (that stays ink), never
+ *  as a big panel fill. `soft` is a quiet tinted ground behind an accent label; `on` is a label on a filled accent;
+ *  `ramp` is light-to-full tints for heatmaps and data ramps. */
+export const accent = {
+  main: "var(--pv-accent, #ff0000)",
+  soft: "var(--pv-accent-soft, rgba(255,0,0,0.16))",
+  on: "#ffffff",
+  ramp: ["var(--pv-accent-1, rgba(255,0,0,0.14))", "var(--pv-accent-2, rgba(255,0,0,0.32))", "var(--pv-accent-3, rgba(255,0,0,0.55))", "var(--pv-accent-4, rgba(255,0,0,0.78))", "var(--pv-accent, #ff0000)"],
+} as const;
+
 /** Blocks: neutral tints of ink for categories and data (Clear glass look: chrome and pieces carry no
  *  hue; the selected or current value uses `ink`). Names kept so existing pieces compile. */
 export const blocks = {

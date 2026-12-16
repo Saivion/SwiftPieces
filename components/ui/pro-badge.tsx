@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 
 /**
- * The Pro badge, Clear glass (2026-12-16): the same outline chip as New and Beta (`.pro-badge`, app/globals.css,
+ * The Pro badge (2026-12-16): the outline chip with a red rim (`.pro-badge`, app/globals.css; the accent #ff0000),
  * on brand `.chip-outline`), ink label in a strong hairline. `tone="games"` and `tone="addon"` keep their
  * labels and class names for anything that targets them, but share the one look; no foil, no colourway.
  * `size="md"` is a step taller (24px) for a badge that stands on its own.
