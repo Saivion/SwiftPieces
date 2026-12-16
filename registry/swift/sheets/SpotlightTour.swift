@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Spotlight Tour
-// description: "A first-run feature tour for any screen: mark controls with .spotlightAnchor and .spotlightTour dims everything else through a cutout that springs from stop to stop as an ink ring draws around it, and sets a liquid glass callout with step progress below or above the target inside the safe area, its glass nub pointing at it. Skip and an ink Next are a liquid glass pair that bud out of the callout on the far side from the target; on the last stop Skip melts into Next as Next morphs to Done. Taps reach the real control (which can also advance the tour), stops that aren't on screen are skipped, the cutout follows its target through scrolling, rotation and the keyboard, the tour can show itself only once, and VoiceOver, hardware keyboards and Reduce Motion stay in step."
+// description: "A first-run feature tour for any screen: mark controls with .spotlightAnchor and .spotlightTour dims everything else through a cutout that springs from stop to stop as a red ring draws around it, and sets a liquid glass callout with step progress below or above the target inside the safe area, its glass nub pointing at it. Skip and an ink Next are a liquid glass pair that bud out of the callout on the far side from the target; on the last stop Skip melts into Next as Next morphs to Done. Taps reach the real control (which can also advance the tour), stops that aren't on screen are skipped, the cutout follows its target through scrolling, rotation and the keyboard, the tour can show itself only once, and VoiceOver, hardware keyboards and Reduce Motion stay in step."
 // category: sheets
 // minIOSVersion: "17.0"
 // version: "1.2.0"
@@ -159,14 +159,16 @@ public struct SpotlightTour: ViewModifier {
     }
 
     /// Colors and metrics. `.standard` is the house palette: a dark scrim in both appearances, a neutral
-    /// liquid glass callout, and ink for the ring, the current step and the Next bubble.
+    /// liquid glass callout, the accent red for the ring and the current step, and ink for the Next bubble.
     public struct Style: Sendable {
         /// The dim over everything but the cutout.
         public var scrim: Color
-        /// The ring around the cutout, the current step's capsule and the Next bubble's glass tint.
+        /// The ring around the cutout and the current step's capsule: the accent red by default.
         public var accent: Color
         /// Text on the Next bubble.
         public var accentInk: Color
+        /// The Next bubble's glass tint, the main action. Ink by default.
+        public var action: Color
         /// The glass tint of the callout and its nub. `.clear`, the default, leaves them neutral glass.
         public var surface: Color
         /// The title.
@@ -183,9 +185,10 @@ public struct SpotlightTour: ViewModifier {
         public var maxWidth: CGFloat
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(scrim: Color? = nil, accent: Color? = nil, accentInk: Color? = nil, surface: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, track: Color? = nil, cornerRadius: CGFloat = 26, ringWidth: CGFloat = 2, maxWidth: CGFloat = 360) {
+        public init(scrim: Color? = nil, accent: Color? = nil, accentInk: Color? = nil, action: Color? = nil, surface: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, track: Color? = nil, cornerRadius: CGFloat = 26, ringWidth: CGFloat = 2, maxWidth: CGFloat = 360) {
             self.scrim = scrim ?? Color(uiColor: UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(white: 0, alpha: 0.58) : UIColor(white: 0.04, alpha: 0.46) })
-            self.accent = accent ?? .primary
+            self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
+            self.action = action ?? .primary
             self.accentInk = accentInk ?? Color(uiColor: .systemBackground)
             self.surface = surface ?? .clear
             self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
@@ -1358,7 +1361,7 @@ private struct SpotlightCallout: View {
                 .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 44)
                 .contentShape(PieceSquircle())
                 // Its tint drains as it melts or flows through the panel, so it never sits ink over the panel's words.
-                .pieceLiquid(PieceSquircle(), tint: out && !flowing ? style.accent : nil, interactive: false)
+                .pieceLiquid(PieceSquircle(), tint: out && !flowing ? style.action : nil, interactive: false)
         }
         // The liquid press, so the label sinks with its glass.
         .buttonStyle(PieceLiquidPressStyle())
