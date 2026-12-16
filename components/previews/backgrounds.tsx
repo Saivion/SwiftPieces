@@ -1,16 +1,29 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { colorful, ground, groundHex } from "./palette";
+import { ground, groundHex } from "./palette";
 
-/** Accent pass 2: both fields are colour content, so they are back on prod's red: Silk is the red fabric with a white
- *  sheen, and Touch Grid lifts its theme-ink dots into the accent red under the finger. */
-const SILK = colorful.tangerine;
+/** Subtle pass: both fields keep colour, softened to the Foundation Light shader. Silk is a pastel fabric (lilac, blush,
+ *  pearl, teal, with hot pink only in the deepest folds) under a white sheen; Touch Grid lifts its theme-ink dots into
+ *  blush, and only the dots right under the finger reach the #FF0000 red. */
+const SILK = "#ffc1d6";
+/** Silk's colour ramp over the fold height, deepest fold first: [stop, hex]. */
+const SILK_RAMP: [number, string][] = [[0, "#ff8fb4"], [0.08, "#d4a0e6"], [0.4, "#ffc1d6"], [0.64, "#fff1f5"], [0.86, "#c4f6ee"], [1, "#c4f6ee"]];
+const LIFT_LOW = "#ffc1d6", LIFT_HIGH = "#ff0000";
 import { reduced, roles, type Spring } from "./piece-motion";
 
 /* Backgrounds. Each preview is the field itself, full bleed, with nothing on top of it: these pieces are surfaces,
    so any card, headline or button in front of them would be previewing something that is not the component. */
 
 const hexRgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+/** A colour from a ramp of [stop, rgb] pairs at `x` (clamped 0–1), linearly between stops. */
+function sampleRamp(ramp: [number, number[]][], x: number) {
+  const v = Math.min(Math.max(x, 0), 1);
+  for (let i = 1; i < ramp.length; i++) if (v <= ramp[i][0]) {
+    const [a, ca] = ramp[i - 1], [b, cb] = ramp[i], k = (v - a) / Math.max(b - a, 1e-6);
+    return ca.map((c, j) => c + (cb[j] - c) * k);
+  }
+  return ramp[ramp.length - 1][1];
+}
 
 /** A low-resolution canvas shader: `shade(u, v, t)` returns linear RGB 0–1, upscaled with smoothing. `t` is Silk's
     clock: it starts on the rest pose when the stage appears and the drift eases up to speed, so the fabric never pops
@@ -58,7 +71,7 @@ function useShader(shade: (u: number, v: number, t: number, out: number[]) => vo
 // MARK: - Silk
 
 /** The Silk height field and Blinn-Phong shading, as in Silk.metal (radial term centred off-screen). */
-function silkShade(tint: number[], sheen: number[], depth: number, shine: number, scale: number, light: { x: number; y: number }) {
+function silkShade(tint: number[], sheen: number[], depth: number, shine: number, scale: number, light: { x: number; y: number }, ramp?: [number, number[]][]) {
   const e = 0.006, bump = 0.05 * scale;
   const height = (x: number, y: number, t: number) => {
     const a = 0.35 * t, p = Math.cos(a) * x - Math.sin(a) * y, q = Math.sin(a) * x + Math.cos(a) * y;
@@ -71,14 +84,15 @@ function silkShade(tint: number[], sheen: number[], depth: number, shine: number
     let lx = (light.x - 0.5) * 2, ly = -(light.y - 0.5) * 2, lz = 0.9; const ll = Math.hypot(lx, ly, lz); lx /= ll; ly /= ll; lz /= ll;
     let hx = lx, hy = ly, hz = lz + 1; const hl = Math.hypot(hx, hy, hz); hx /= hl; hy /= hl; hz /= hl;
     const diffuse = Math.max(nx * lx + ny * ly + nz * lz, 0), spec = Math.pow(Math.max(nx * hx + ny * hy + nz * hz, 0), shine) * (0.45 + 0.25 * h);
-    for (let k = 0; k < 3; k++) out[k] = tint[k] * (1 - depth + depth * diffuse) + sheen[k] * spec;
+    const c = ramp ? sampleRamp(ramp, 0.5 + 0.5 * h + 0.22 * (u - 0.5)) : tint;
+    for (let k = 0; k < 3; k++) out[k] = c[k] * (1 - depth + depth * diffuse) + sheen[k] * spec;
   };
 }
 
-/** Silk, `.tangerine`: the accent red fabric with a white sheen, filling the stage. The fabric is the piece, so the folds
+/** Silk, `.foundation`: a pastel fabric in the Foundation Light hues with a white sheen, filling the stage. The fabric is the piece, so the folds
     and the sheen are the whole preview. Like the piece, the folds ease up from rest each time the stage appears. */
 export function SilkPreview() {
-  const ref = useShader(silkShade(hexRgb(SILK), [1, 1, 1], 0.3, 22, 2.6, { x: 0.25, y: 0.15 }), 128, 96);
+  const ref = useShader(silkShade(hexRgb(SILK), [1, 1, 1], 0.3, 22, 2.6, { x: 0.25, y: 0.15 }, SILK_RAMP.map(([at, hex]) => [at, hexRgb(hex)])), 128, 96);
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ background: SILK }}>
       <canvas ref={ref} data-motion aria-hidden className="absolute inset-0 h-full w-full" />
@@ -97,7 +111,7 @@ function springAt(s: Spring, target: number, v0: number, t: number): [number, nu
   return [target + e * (a * c + b * sn), e * ((b * wd - z * w * a) * c - (a * wd + z * w * b) * sn)];
 }
 
-/** Touch Grid, `.standard` style: resting dots are the text color at 0.18 and lift into the accent red under the finger,
+/** Touch Grid, `.standard` style: resting dots are the text color at 0.18 and lift into blush (red at the very peak) under the finger,
     swelling 3.2x with a smoothstep falloff. As in the piece, the field swells in on the press spring, springs back on
     the release spring with a slight dip below rest, coasts on along a flick, and a tap sends one ripple out (under
     Reduce Motion it glows in place). A lifted field plays out where it was let go while a new touch swells. The grid
@@ -148,7 +162,8 @@ export function TouchGridPreview() {
       else lift();
     };
     // The dots follow the theme's text colour; a change of theme forces one redraw.
-    const tan = hexRgb(colorful.tangerine).map((c) => Math.round(c * 255)).join(",");
+    const low = hexRgb(LIFT_LOW).map((c) => c * 255), high = hexRgb(LIFT_HIGH).map((c) => c * 255);
+    const liftTint = (r: number) => { const k = r * r * r; return low.map((c, i) => Math.round(c + (high[i] - c) * k)).join(","); };
     let dot = "", frame = 0;
     const ink = () => {
       if ((frame++ & 31) && dot) return;
@@ -191,7 +206,7 @@ export function TouchGridPreview() {
         const rise = Math.min(Math.max(l, 0) + glow, 1), s = (size * (1 + l * 2.2)) / 2;
         ctx.beginPath(); ctx.arc(x, y, s, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(${dot},${base * (1 - rise)})`; ctx.fill();
-        if (rise > 0.01) { ctx.fillStyle = `rgba(${tan},${Math.min(1, 0.25 + rise * 0.9)})`; ctx.fill(); }
+        if (rise > 0.01) { ctx.fillStyle = `rgba(${liftTint(rise)},${Math.min(1, 0.25 + rise * 0.9)})`; ctx.fill(); }
       }
       raf = requestAnimationFrame(draw);
     };
