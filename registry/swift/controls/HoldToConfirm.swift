@@ -56,7 +56,7 @@ public struct HoldToConfirm: View {
         /// ink on the red, for destructive holds such as "Hold to delete".
         public static let standard = Style()
         /// The earlier ink sweep, with the background color as its ink, for important actions that aren't destructive.
-        public static let ink = Style(fill: .primary, ink: Color(uiColor: .systemBackground), committedFill: .primary)
+        public static let signal = Style(fill: .primary, ink: Color(uiColor: .systemBackground), committedFill: .primary)
         /// A calmer confirm for non-destructive actions: a mid grey sweeps instead of the red.
         public static let butter = Style(fill: House.adaptive(light: 0x767674, dark: 0x9A9A9C), ink: Color(uiColor: .systemBackground), committedFill: House.adaptive(light: 0x767674, dark: 0x9A9A9C))
 
