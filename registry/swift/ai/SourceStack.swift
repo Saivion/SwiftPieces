@@ -63,7 +63,7 @@ public struct SourceStack: View {
         public var secondary: Color
         /// The initial on each badge.
         public var ink: Color
-        /// Badge discs, cycled across sources: sky, butter, sage, lilac, sand and the accent red by default.
+        /// Badge discs, cycled across sources: the subtle palette, mist, cream, teal, lilac, peach and blush, by default.
         public var blocks: [Color]
         /// Card corner radius.
         public var cornerRadius: CGFloat
@@ -73,7 +73,7 @@ public struct SourceStack: View {
             self.surface = surface ?? adaptiveColor(light: 0xFFFFFF, dark: 0x1C1C1C)
             self.text = text ?? adaptiveColor(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondary = secondary ?? adaptiveColor(light: 0x404040, dark: 0xB8B8B8)
-            self.ink = ink ?? houseColor(0x0A0A0A)
+            self.ink = ink ?? adaptiveColor(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.blocks = blocks ?? houseBlocks()
             self.cornerRadius = max(cornerRadius, 0)
         }
@@ -252,9 +252,14 @@ private func houseColor(_ hex: UInt32) -> Color {
     Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
 }
 
-/// Badge discs, in house order, ending on the accent red. Split out of `Style.init` so that initializer type-checks.
+/// Badge discs: the subtle palette (mist, cream, teal, lilac, peach, blush), pastels in light and deep muted tones in
+/// dark, with the initial in the appearance's ink. Split out of `Style.init` so that initializer type-checks.
 private func houseBlocks() -> [Color] {
-    [0x2E8BFF, 0xFFC21A, 0x00C4A7, 0xFF005C, 0xFF8A1F, 0xFF0000].map { hex in houseColor(hex) }
+    let pairs: [(UInt32, UInt32)] = [
+        (0xD8E4F3, 0x26303D), (0xF4EAD2, 0x3D3625), (0xD3EFE8, 0x213A35),
+        (0xEAD8F4, 0x362A3E), (0xF9DFCF, 0x3F2D24), (0xFFD9DC, 0x4A2326),
+    ]
+    return pairs.map { pair in adaptiveColor(light: pair.0, dark: pair.1) }
 }
 
 /// A house-palette colour that follows the interface style.

@@ -13,14 +13,14 @@ import SwiftUI
 ///
 /// - Parameters:
 ///   - size: Diameter of the ball in points. 160 by default; the view is always a square of this side.
-///   - palette: The eight colours of the wave, ground, crest and rim. `.siri` by default, `.graphite` for a quiet pearl and graphite wave; build your own with `Palette(bands:ground:crest:rimCool:rimWarm:)` from hex or `Color`. A change crossfades on a calm spring.
+///   - palette: The eight colours of the wave, ground, crest and rim. `.foundation` by default (Foundation Light: blush, lilac, teal and pearl), `.graphite` for pearl and graphite, `.siri` for the loud Siri colours; build your own with `Palette(bands:ground:crest:rimCool:rimWarm:)` from hex or `Color`. A change crossfades on a calm spring.
 public struct AssistantOrb: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let size: CGFloat
     private let palette: Palette
 
-    public init(size: CGFloat = 160, palette: Palette = .siri) {
+    public init(size: CGFloat = 160, palette: Palette = .foundation) {
         self.size = size
         self.palette = palette
     }
@@ -56,9 +56,13 @@ public struct AssistantOrb: View {
             rgb = (four + [ground, crest, rimCool, rimWarm]).map(Self.components)
         }
 
+        /// Foundation Light, the house default: blush, lilac, teal and pearl bands over a deep plum, a teal rim with a
+        /// thin red edge. The site's own shader colours at gentle saturation.
+        public static let foundation = Palette(bands: [0xffc1d6, 0xd4a0e6, 0xc4f6ee, 0xfff1f5], ground: 0x24141d, rimCool: 0xc4f6ee, rimWarm: 0xff0000)
         /// Graphite, the quiet option: pearl, silver and graphite bands over near black, a chrome rim.
         public static let graphite = Palette(bands: [0xfafafa, 0xc4c4c6, 0x8c8c8c, 0x5e5e60], ground: 0x121212, rimCool: 0xfafafa, rimWarm: 0x9a9a9c)
-        /// The Siri Wave colours: electric blue, hot pink, orange and red over deep violet.
+        /// The Siri Wave colours: electric blue, hot pink, orange and red over deep violet. Loud: keep it for a brand that
+        /// wants it.
         public static let siri = Palette(bands: [0x2b5cff, 0xff4fa3, 0xff6a2b, 0xe3170a], ground: 0x12082e, rimCool: 0x4d8aff, rimWarm: 0xff4a1a)
 
         private static func components(_ hex: UInt32) -> SIMD3<Float> {
@@ -131,7 +135,7 @@ public struct AssistantOrb: View {
 
 #Preview {
     VStack(spacing: 20) {
-        AssistantOrb(size: 180, palette: .siri)
+        AssistantOrb(size: 180)
         Text("Thinking")
             .font(.subheadline)
             .foregroundStyle(.secondary)
