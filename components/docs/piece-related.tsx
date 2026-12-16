@@ -34,7 +34,7 @@ export function PieceRelated({ item }: { item: RegistryIndexEntry }) {
     <section className="not-prose mt-16" aria-labelledby="related-heading">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 id="related-heading" className="t-h3">More SwiftUI {name.toLowerCase()}</h2>
-        <Link href={categoryHubPath(item.category)} className="u-link text-[13px] font-semibold text-foreground">
+        <Link href={categoryHubPath(item.category)} className="u-link text-[13px] font-medium text-foreground">
           All {name.toLowerCase()} →
         </Link>
       </div>

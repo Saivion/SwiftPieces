@@ -179,7 +179,7 @@ export default async function Page(props: Props) {
                 </h2>
                 <a
                   href="/patterns"
-                  className="u-link text-[13px] font-semibold text-foreground"
+                  className="u-link text-[13px] font-medium text-foreground"
                 >
                   All patterns →
                 </a>

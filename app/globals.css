@@ -134,9 +134,7 @@ a.pro-badge:hover { background: var(--fill); }
 #nd-docs-layout aside button[aria-haspopup="dialog"].rounded-lg { border-radius: 16px; }
 [data-radix-popper-content-wrapper] .rounded-xl { border-radius: 22px; }
 [data-radix-popper-content-wrapper] a.rounded-lg { border-radius: 16px; }
-/* Docs page head (Graphite): a regular-weight title with tight tracking, the description in muted body size. */
-#nd-page > h1 { font-weight: 400; letter-spacing: -0.035em; line-height: 1.08; font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem); }
-#nd-page > h1 + p { font-size: 17px; line-height: 28px; }
+/* Docs page head: see "Docs, Clear glass" below. */
 .prose :where(h2, h3, h4):not(:where(.not-prose *)) { font-weight: 500; letter-spacing: -0.02em; }
 /* Links in the docs' running text: ink with a quiet underline that darkens on hover. */
 .prose a:not([class]) { text-decoration-color: var(--line-strong); text-underline-offset: 4px; transition: text-decoration-color .2s; }
@@ -669,11 +667,9 @@ div:has(+ #nd-sidebar-mobile) { z-index: 50 !important; background: var(--color-
    looked like they scrolled with the page. The docs are an app surface, like the Playground. */
 html:has(#nd-docs-layout), html:has(#nd-docs-layout) body { overscroll-behavior-y: none; }
 
-/* Changelog cards (components/changelog): pastel washes of the tint in both themes, with dark ink.
-   Dark mode mixes into a warm off-white rather than pure white, so the pastels sit softly on the
-   dark page instead of glaring. */
-.changelog-tint { background: linear-gradient(135deg, color-mix(in srgb, var(--tint) 30%, #efece6), color-mix(in srgb, var(--tint) 15%, #efece6)); }
-html.light .changelog-tint { background: linear-gradient(135deg, color-mix(in srgb, var(--tint) 24%, var(--surface)), color-mix(in srgb, var(--tint) 11%, var(--surface))); }
+/* Changelog cards (components/changelog), Clear glass (2026-12-16): the drawing sits in ink on the white
+   well of a tray card in both themes. The entries keep their tint in lib/changelog.ts; chrome carries no hue. */
+.changelog-tint { background: var(--surface-2); }
 
 /* ---------- Animated icons ----------
    Icons move when the control they sit in is pointed at or focused: they play once on the way in,
@@ -1070,8 +1066,65 @@ html.light .aura { --aura-o: 0.34; }
     -webkit-backdrop-filter: none; backdrop-filter: none;
   }
 }
-/* On the white panel the current page sits on the tray colour, like the studios' selected rows. */
-:root:has(.docs-studio) :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active="true"] { background: var(--surface); }
+/* On the white panel the current page is the glass lens (Clear glass selection), weight 500. */
+:root:has(.docs-studio) :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active="true"] { background: var(--glass-lens); box-shadow: var(--glass-shadow-sm); }
+
+/* ---------------------------------------------------------------- Docs, Clear glass (2026-12-16)
+   Type on the house scale (title 32/400, body 15/24 in Text 2, h2 22/400, h3 17/500), code as clear
+   glass cards, tables and callouts as flat hairline panels on the well, tabs with a lens, prev/next as
+   glass, and the search dialog as one glass panel whose current row is the lens. No hue anywhere. */
+.dark, .light {
+  --color-fd-info: var(--text-subtle);
+  --color-fd-idea: var(--text-subtle);
+  --color-fd-warning: var(--foreground);
+  --color-fd-success: var(--success);
+  --color-fd-error: var(--danger);
+}
+#nd-page > h1 { font-size: 32px; font-weight: 400; letter-spacing: -0.025em; line-height: 1.2; }
+#nd-page > h1 + p { font-size: 15px; line-height: 24px; color: var(--text-muted); }
+#nd-page .prose { --tw-prose-body: var(--text-muted); --tw-prose-bullets: var(--text-subtle); --tw-prose-counters: var(--text-subtle); line-height: 1.6; }
+#nd-page .prose :where(h2):not(:where(.not-prose *)) { font-size: 22px; font-weight: 400; letter-spacing: -0.02em; line-height: 1.25; }
+#nd-page .prose :where(h3):not(:where(.not-prose *)) { font-size: 17px; font-weight: 500; letter-spacing: -0.01em; }
+#nd-page .prose :where(h4):not(:where(.not-prose *)) { font-size: 15px; font-weight: 500; }
+#nd-page .prose :where(strong):not(:where(.not-prose *)) { font-weight: 500; }
+/* Inline code: a quiet fill chip, no outline. */
+.prose :where(code):not(:where(pre *, .not-prose *)) { border: 0; background: var(--fill); border-radius: 6px; padding: 2px 5px; font-weight: 400; }
+/* Code blocks: a clear glass card. */
+#nd-page figure.shiki { background: var(--glass); border: 0; border-radius: 18px; box-shadow: var(--glass-shadow-sm); }
+#nd-page figure.shiki > div:first-child { border-radius: 12px; backdrop-filter: none; }
+.showcase-code figure.shiki { box-shadow: none !important; background: transparent !important; }
+/* Tables: the well with hairline rows; a quiet Text 3 header, no zebra or column rules. */
+#nd-page .prose table { background: var(--surface-2); border: 0; border-radius: 18px; box-shadow: inset 0 0 0 1px var(--line); }
+#nd-page .prose th { background: transparent; border-inline-start: 0; color: var(--text-subtle); font-size: 12.5px; font-weight: 500; }
+#nd-page .prose td { border-inline-start: 0; }
+#nd-page .prose :is(th, td):not(tr:last-child *) { border-bottom-color: var(--line); }
+/* Callouts (components/mdx.tsx wraps them as .docs-callout): a flat tray panel, the rule in the type's tone. */
+.docs-callout { background: var(--surface) !important; border: 0 !important; border-radius: 18px !important; box-shadow: none !important; padding: 14px 16px 14px 6px !important; color: var(--text-muted) !important; }
+.docs-callout > div[role="none"] { background: var(--callout-color) !important; opacity: 0.5; }
+/* Fumadocs tabs: tray frame, the panel a well, the current tab ink with an ink rule. */
+#nd-page .prose div:has(> [role="tablist"]):not(.not-prose *) { background: var(--surface); border: 0; border-radius: 22px; padding: 0 4px 4px; }
+#nd-page .prose div:has(> [role="tablist"]):not(.not-prose *) > [role="tabpanel"] { background: var(--surface-2); border-radius: 18px; }
+#nd-page .prose [role="tablist"] button[role="tab"][data-state="active"] { color: var(--foreground); border-color: var(--foreground); }
+/* Steps: ink counters on a fill disc. */
+#nd-page .fd-step::before { background: var(--fill); color: var(--foreground); font-weight: 500; }
+/* Prev / next: glass cards. */
+#nd-page > div:last-child > a.rounded-lg { border: 0; border-radius: 22px; background: var(--glass); box-shadow: var(--glass-shadow-sm); padding: 16px 18px; transition: box-shadow .25s; }
+#nd-page > div:last-child > a.rounded-lg:hover { background: var(--glass); box-shadow: var(--glass-shadow); }
+#nd-page > div:last-child > a.rounded-lg > div { font-weight: 500; color: var(--foreground); }
+/* On this page: Text 3 rows, the current one ink at 500. */
+#nd-toc a[data-active] { color: var(--text-subtle); font-size: 13px; }
+#nd-toc a[data-active="true"] { color: var(--foreground); font-weight: 500; }
+#nd-toc #toc-title { font-size: 12px; color: var(--text-subtle); }
+/* Search dialog (Fumadocs, every page): one glass panel, the current row the lens, a soft scrim. */
+[role="dialog"].bg-fd-popover { background: var(--glass); border: 0; border-radius: 22px; box-shadow: var(--glass-shadow); }
+html.dark [role="dialog"].bg-fd-popover { background: linear-gradient(180deg, #232324, #1e1e1f); }
+[role="dialog"].bg-fd-popover input { font-size: 16px; }
+[role="dialog"].bg-fd-popover button.rounded-lg { border-radius: 14px; }
+[role="dialog"].bg-fd-popover button.rounded-lg.bg-fd-accent { background: var(--glass-lens); box-shadow: var(--glass-shadow-sm); }
+[role="dialog"].bg-fd-popover .border-b { border-color: var(--line); }
+[role="dialog"].bg-fd-popover :is(.rounded-md.border, kbd) { border-radius: 8px; border-color: var(--line-strong); background: transparent; }
+.bg-fd-overlay { background: rgb(10 10 10 / 0.18); }
+html.dark .bg-fd-overlay { background: rgb(0 0 0 / 0.5); }
 
 /* Create tool pills (Clear glass, 2026-12-16): no tool colours; each open tool is a fill chip in ink,
    its icon tile a step stronger. components/create/tools.tsx on both sites. */

@@ -24,7 +24,7 @@ export function PieceFacts({ name }: { name: string }) {
     <div className="not-prose mb-10 flex flex-col gap-3">
       {playground ? (
         <div className="flex flex-wrap items-center gap-2">
-          <a href={playground.href} className="btn-solid inline-flex h-[38px] items-center gap-2 rounded-full px-4 text-[13.5px] font-semibold">
+          <a href={playground.href} className="btn-solid inline-flex h-9 items-center gap-2 rounded-[15px] px-4 text-[13px] font-medium">
             {playground.pro ? "See it in a Pro app" : "Try it in the Playground"} <span aria-hidden>→</span>
           </a>
           <span className="text-[12.5px] text-muted">
@@ -35,7 +35,7 @@ export function PieceFacts({ name }: { name: string }) {
         </div>
       ) : null}
 
-      <div className="rounded-[22px] bg-surface p-5 sm:p-6">
+      <div className="rounded-[28px] bg-surface p-5 sm:p-6">
         <div className="flex flex-wrap gap-1.5">
           <Badge tone="accent">Free · MIT + Commons Clause</Badge>
           <Badge tone="outline">iOS {item.minIOSVersion}+</Badge>
@@ -58,13 +58,13 @@ export function PieceFacts({ name }: { name: string }) {
           </ul>
         ) : null}
         {item.pro && proScreens[item.pro] ? (
-          <a href={proScreenUrl(item.pro)} className="group mt-5 flex items-center justify-between gap-4 rounded-[16px] bg-surface-2 p-4 transition-colors hover:bg-surface-3">
+          <a href={proScreenUrl(item.pro)} className="group mt-5 flex items-center justify-between gap-4 rounded-[20px] bg-surface-2 p-4 transition-shadow hover:shadow-[var(--glass-shadow-sm)]">
             <span className="min-w-0">
               <span className="block text-[12px] font-medium text-subtle">In a full screen · SwiftPieces Pro</span>
-              <span className="mt-1.5 block text-[14px] font-medium text-foreground">{proScreens[item.pro].title}</span>
+              <span className="mt-1.5 block text-[15px] font-medium text-foreground">{proScreens[item.pro].title}</span>
               <span className="mt-1 block text-[12px] leading-snug text-muted">{proScreens[item.pro].summary}</span>
             </span>
-            <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full border border-[var(--line-strong)] text-foreground transition-transform duration-300 group-hover:translate-x-0.5">→</span>
+            <span aria-hidden className="btn-glass grid size-9 shrink-0 place-items-center rounded-full text-foreground transition-transform duration-300 group-hover:translate-x-0.5">→</span>
           </a>
         ) : null}
       </div>
