@@ -138,7 +138,7 @@ export function StudioCanvas({ theme, drawn, leaving, root, scheme, onScheme, on
           <span>
             <span className="text-foreground">{screensOnly}</span> shows on whole screens
           </span>
-          <button type="button" onClick={() => onView("screens")} className="h-7 rounded-full bg-foreground/10 px-3 font-medium text-foreground transition-colors hover:bg-foreground/15 focus-visible:outline-2 focus-visible:outline-accent">
+          <button type="button" onClick={() => onView("screens")} className="h-7 rounded-[12px] bg-foreground/10 px-3 font-medium text-foreground transition-colors hover:bg-foreground/15 focus-visible:outline-2 focus-visible:outline-accent">
             See it
           </button>
         </div>
@@ -195,7 +195,7 @@ function Screen({ screen: s, index, wave, leaving, theme, ground, ink, scheme }:
         <a
           href={`${s.href}?style=${encodeURIComponent(code)}`}
           aria-label={`Open ${s.app} in the Playground with this style`}
-          className="ai-host flex h-7 flex-none items-center gap-1.5 rounded-full px-3 text-[11.5px] font-medium transition-colors"
+          className="ai-host flex h-7 flex-none items-center gap-1.5 rounded-[12px] px-3 text-[11.5px] font-medium transition-colors"
           style={{ background: `color-mix(in srgb, ${ink} 7%, transparent)` }}
           onMouseEnter={(e) => (e.currentTarget.style.background = `color-mix(in srgb, ${ink} 13%, transparent)`)}
           onMouseLeave={(e) => (e.currentTarget.style.background = `color-mix(in srgb, ${ink} 7%, transparent)`)}
@@ -232,7 +232,7 @@ function FloatingBar({ view, onView, scheme, onScheme, pinned }: { view: CanvasV
             role="tab"
             aria-selected={view === v}
             onClick={() => onView(v)}
-            className="ai-host flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent aria-selected:bg-foreground/10 aria-selected:text-foreground"
+            className="ai-host flex h-8 items-center gap-1.5 rounded-[13px] px-3.5 text-[13px] font-medium text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent aria-selected:bg-foreground/10 aria-selected:text-foreground"
           >
             <UI name={icon} size={13} />
             {label}
