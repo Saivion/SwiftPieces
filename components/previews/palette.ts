@@ -84,6 +84,28 @@ export const blocks = {
   lilac: "var(--pv-tint-3, #5e5e60)",
   sand: "var(--pv-tint-1, #3a3a3c)",
 } as const;
+/** Subtle: the quiet content palette (Saivion, 2026-12-16: "we're keeping our components subtle"). Pastel tints of the
+ *  Foundation Light shader's hues, for pieces whose colour is content (swatches, card art, avatars, pile colours, scene
+ *  art). Follows the theme (--pv-c-*, app/globals.css): soft pastels on paper, deep muted tones in dark. Text and shapes on
+ *  them use `subtleInk` (the theme's ink). `subtleHex` is the light set as plain hex for canvas and colour maths;
+ *  `subtleHexDark` the dark set. Use these instead of `colorful`, which is prod's loud set and is kept only for reference. */
+export const subtle = {
+  tangerine: "var(--pv-c-blush, #ffd9dc)",
+  sky: "var(--pv-c-mist, #d8e4f3)",
+  butter: "var(--pv-c-cream, #f4ead2)",
+  sage: "var(--pv-c-teal, #d3efe8)",
+  lilac: "var(--pv-c-lilac, #ead8f4)",
+  sand: "var(--pv-c-peach, #f9dfcf)",
+} as const;
+export const subtleList: string[] = Object.values(subtle);
+export const subtleHex = { tangerine: "#ffd9dc", sky: "#d8e4f3", butter: "#f4ead2", sage: "#d3efe8", lilac: "#ead8f4", sand: "#f9dfcf" } as const;
+export const subtleHexDark = { tangerine: "#4a2326", sky: "#26303d", butter: "#3d3625", sage: "#213a35", lilac: "#362a3e", sand: "#3f2d24" } as const;
+/** Ink on a `subtle` fill: the theme's ink (dark on paper, light in dark). */
+export const subtleInk = "var(--pv-ink, #0a0a0a)";
+/** A big accent area made quiet: the soft red ground with ink text and a red glyph, mark or progress on it. Use this
+ *  instead of a solid #ff0000 fill for anything larger than a switch, a dot, a check or a count badge. */
+export const accentQuiet = { bg: "var(--pv-accent-soft, rgba(255,0,0,0.09))", ink: "var(--pv-ink, #0a0a0a)", mark: "var(--pv-accent, #ff0000)" } as const;
+
 /** Colorful: the colourful block palette prod shipped before the Clear glass pass (origin/main `blocks`), for pieces whose
  *  colour IS the content (swatches, card art, pile colours, orb and shader palettes). Plain hex so canvas and colour
  *  maths can use it. `tangerine` is the accent red. Do not use these for chrome; neutral `blocks` stay as they are. */
