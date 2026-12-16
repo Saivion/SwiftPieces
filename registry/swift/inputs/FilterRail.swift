@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Filter Rail
-// description: A scrolling rail of liquid glass filter chips with optional counts, resting apart as their own bubbles. Single-select marks the pick with an ink glass puck that stretches between chips, its leading edge first, melting into each chip it crosses while every label turns to the background color exactly under its edge; multi-select picks take the ink tint with a check, file to the leading edge, and a counting Clear chip buds out of the first pick and melts back into the rail when cleared; the chosen chip scrolls into view, and edges fade only when content overflows.
+// description: A scrolling rail of liquid glass filter chips with optional counts, resting apart as their own bubbles. Single-select marks the pick with a red glass puck that stretches between chips, its leading edge first, melting into each chip it crosses while every label turns white exactly under its edge; multi-select picks take the ink tint with a red check, file to the leading edge, and a counting Clear chip buds out of the first pick and melts back into the rail when cleared; the chosen chip scrolls into view, and edges fade only when content overflows.
 // category: inputs
 // pro: command-palette
 // minIOSVersion: "17.0"
@@ -30,7 +30,7 @@ public struct FilterRail: View {
         public var label: Color
         /// Counts on unselected chips.
         public var secondaryLabel: Color
-        /// The glass tint of the single-select puck that travels between chips.
+        /// The glass tint of the single-select puck that travels between chips: the accent red by default.
         public var indicator: Color
         /// Text on the single-select puck.
         public var onIndicator: Color
@@ -38,18 +38,21 @@ public struct FilterRail: View {
         public var blocks: [Color]
         /// Text on multi-select picks.
         public var ink: Color
+        /// The check on multi-select picks: the accent red by default.
+        public var check: Color
         /// Visible chip height. The tap target stays at least 44pt.
         public var chipHeight: CGFloat
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(chip: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, indicator: Color? = nil, onIndicator: Color? = nil, blocks: [Color]? = nil, ink: Color? = nil, chipHeight: CGFloat = 40) {
+        public init(chip: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, indicator: Color? = nil, onIndicator: Color? = nil, blocks: [Color]? = nil, ink: Color? = nil, check: Color? = nil, chipHeight: CGFloat = 40) {
             self.chip = chip ?? .clear
             self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xA6A49F)
-            self.indicator = indicator ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
-            self.onIndicator = onIndicator ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
+            self.indicator = indicator ?? Color(red: 1, green: 0, blue: 0)
+            self.onIndicator = onIndicator ?? .white
             self.blocks = (blocks?.isEmpty == false ? blocks : nil) ?? [adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)]
             self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
+            self.check = check ?? Color(red: 1, green: 0, blue: 0)
             self.chipHeight = chipHeight
         }
 
@@ -311,7 +314,7 @@ public struct FilterRail: View {
     private func labelRow(color: Color, countColor: Color) -> some View {
         HStack(spacing: spacing) {
             ForEach(options, id: \.self) { option in
-                ChipFace(title: option, count: counts[option], check: false, color: color, countColor: countColor, height: style.chipHeight)
+                ChipFace(title: option, count: counts[option], check: false, checkColor: style.check, color: color, countColor: countColor, height: style.chipHeight)
             }
         }
         .fixedSize()
@@ -414,7 +417,7 @@ public struct FilterRail: View {
             // Glass tinted only with meaning: the puck's ink where it rests, a pick's tint, neutral otherwise.
             let tint: Color? = holdsPuck ? style.indicator : picked ? fill : style.chip == .clear ? nil : style.chip
             Button(action: action) {
-                ChipFace(title: title, count: count, check: picked, color: ink ?? style.label, countColor: ink?.opacity(0.62) ?? style.secondaryLabel, height: style.chipHeight)
+                ChipFace(title: title, count: count, check: picked, checkColor: style.check, color: ink ?? style.label, countColor: ink?.opacity(0.62) ?? style.secondaryLabel, height: style.chipHeight)
                     .mask {
                         if let cut {
                             PuckShape(lower: cut.lowerBound, upper: cut.upperBound, height: style.chipHeight, inverted: true).fill(style: FillStyle(eoFill: true))
@@ -441,6 +444,7 @@ public struct FilterRail: View {
         let title: String
         let count: Int?
         let check: Bool
+        let checkColor: Color
         let color: Color
         let countColor: Color
         let height: CGFloat
@@ -450,6 +454,7 @@ public struct FilterRail: View {
                 if check {
                     Image(systemName: "checkmark")
                         .font(.caption.weight(.medium))
+                        .foregroundStyle(checkColor)
                         // A glyph arriving inside the glass blurs in, and blurs out as the pick lets go.
                         .transition(PieceMotion(reduceMotion: reduceMotion).swap)
                 }

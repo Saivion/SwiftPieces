@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Date Range Picker
-// description: A start-to-end date range picker on a paged month grid built from the environment calendar and locale, with the selection in liquid glass over the grid. A touch presses a small glass bubble into the day and the tap swells it into an ink glass start bubble; the second tap lands the end the same way and the band pours out of the start along each week and into the end like liquid, joined to both bubbles by necks. Sold-out days are struck through, a refused end day swells into a red bubble that shakes and melts away, a maximum length dims unreachable days, months page by swipe or a joined pair of glass chevrons that melt into each other at the ends, the month and summary morph letter by letter, and a glass chip reads out the dates and nights.
+// description: A start-to-end date range picker on a paged month grid built from the environment calendar and locale, with the selection in liquid glass over the grid. A touch presses a small glass bubble into the day and the tap swells it into a red glass start bubble; the second tap lands the end the same way and the band pours out of the start along each week and into the end like liquid, joined to both bubbles by necks. Sold-out days are struck through, a refused end day swells into a red bubble that shakes and melts away, a maximum length dims unreachable days, months page by swipe or a joined pair of glass chevrons that melt into each other at the ends, the month and summary morph letter by letter, and a glass chip reads out the dates and nights.
 // category: inputs
 // pro: slot-picker
 // minIOSVersion: "17.0"
@@ -70,9 +70,9 @@ public struct DateRangePicker: View {
             self.dayText = dayText ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.mutedText = mutedText ?? adaptive(light: 0x404040, dark: 0xA6A49F)
             self.band = band ?? .clear
-            self.endpoint = endpoint ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
-            self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
-            self.today = today ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.endpoint = endpoint ?? Color(red: 1, green: 0, blue: 0)
+            self.ink = ink ?? .white
+            self.today = today ?? Color(red: 1, green: 0, blue: 0)
             self.disabled = disabled ?? adaptive(light: 0xB3B3B3, dark: 0x5E5E5E)
             self.control = control ?? .clear
             self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)

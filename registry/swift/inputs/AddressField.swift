@@ -171,7 +171,7 @@ public struct AddressField: View {
         public var label: Color
         /// Placeholder, icons, the locality line and suggestion subtitles.
         public var secondaryLabel: Color
-        /// The 2pt ring while focused.
+        /// The 2pt ring while focused, and the caret: the accent red by default.
         public var focusRing: Color
         /// The highlighted and pressed suggestion row, a quiet wash inside the glass list.
         public var highlight: Color
@@ -181,7 +181,7 @@ public struct AddressField: View {
         public var error: Color
         /// Glyphs on solid blocks and tinted glass.
         public var ink: Color
-        /// The pin at the front of the field: the one accent at rest.
+        /// The pin at the front of the field: the one accent at rest, the accent red by default.
         public var pin: Color
         /// Suggestion tiles: solid blocks behind each suggestion's pin, which is then drawn in ink. Each suggestion keeps
         /// the same block (picked from its text), so one color gives uniform tiles. Empty, the default, draws the pin
@@ -198,12 +198,12 @@ public struct AddressField: View {
             self.field = field ?? .clear
             self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xA6A49F)
-            self.focusRing = focusRing ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.focusRing = focusRing ?? Color(red: 1, green: 0, blue: 0)
             self.highlight = highlight ?? Color.primary.opacity(0.08)
             self.success = success ?? adaptive(light: 0x1F8F45, dark: 0x3CCF6A)
             self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)
             self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
-            self.pin = pin ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.pin = pin ?? Color(red: 1, green: 0, blue: 0)
             self.tiles = tiles ?? []
             self.height = max(height, 44)
             self.cornerRadius = cornerRadius
@@ -449,7 +449,7 @@ public struct AddressField: View {
                     .font(.body)
                     .lineLimit(1...3)
                     .foregroundStyle(style.label)
-                    .tint(style.label)
+                    .tint(style.focusRing)
                     .focused($isFocused)
                     .textContentType(.fullStreetAddress)
                     .textInputAutocapitalization(.words)

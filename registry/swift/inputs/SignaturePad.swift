@@ -149,7 +149,7 @@ public struct SignaturePad: View {
         public var label: Color
         /// The baseline and the hint.
         public var secondary: Color
-        /// The sign-here cross. Ink by default.
+        /// The sign-here cross and the typed name's caret. The accent red by default.
         public var mark: Color
         /// The check and word of the clear glass Signed chip that appears once the signature counts: the status green.
         public var signed: Color
@@ -168,7 +168,7 @@ public struct SignaturePad: View {
             self.ink = ink ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondary = secondary ?? adaptive(light: 0x404040, dark: 0xA6A49F)
-            self.mark = mark ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.mark = mark ?? Color(red: 1, green: 0, blue: 0)
             self.signed = signed ?? adaptive(light: 0x1F8F45, dark: 0x3CCF6A)
             self.control = control ?? .clear
             self.lineWidth = max(lineWidth, 0.5)
@@ -445,7 +445,7 @@ public struct SignaturePad: View {
         return TextField("", text: typedName, prompt: Text(placeholder).foregroundStyle(style.secondary.opacity(0.7)))
             .font(.custom(scriptFontName, fixedSize: nameFontSize(for: name.isEmpty ? placeholder : name)))
             .foregroundStyle(style.ink)
-            .tint(style.ink)
+            .tint(style.mark)
             .lineLimit(1)
             .textContentType(.name)
             .textInputAutocapitalization(.words)

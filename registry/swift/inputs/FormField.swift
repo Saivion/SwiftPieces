@@ -54,7 +54,7 @@ public struct FormField: View {
         public var label: Color
         /// The label, prompt, icon, help text and counter.
         public var secondaryLabel: Color
-        /// The 2pt ring while focused, drawn just inside the field's edge.
+        /// The 2pt ring while focused, drawn just inside the field's edge, and the caret. The accent red by default.
         public var focusRing: Color
         /// The error ring, the warning bubble and the counter's tint at the limit. The status red by default, as error text.
         public var error: Color
@@ -72,7 +72,7 @@ public struct FormField: View {
             self.field = field ?? .clear
             self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xA6A49F)
-            self.focusRing = focusRing ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.focusRing = focusRing ?? Color(red: 1, green: 0, blue: 0)
             self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)
             self.success = success ?? adaptive(light: 0x1F8F45, dark: 0x3CCF6A)
             self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
@@ -435,7 +435,7 @@ public struct FormField: View {
         TextField(label, text: $text, prompt: Text(isFocused ? prompt ?? "" : "").foregroundStyle(style.secondaryLabel), axis: axis)
             .font(.body)
             .foregroundStyle(style.label)
-            .tint(style.label)
+            .tint(style.focusRing)
             .lineLimit(axis == .vertical ? 8 : 1)
             .focused($isFocused)
             .textContentType(textContentType)

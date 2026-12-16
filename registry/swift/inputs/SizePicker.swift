@@ -13,7 +13,7 @@ import SwiftUI
 public struct SizePickerStyle: Sendable {
     /// The pill on the chosen size: a brighter glass lens by default.
     public var accent: Color
-    /// The chosen size's label.
+    /// The chosen size's label: the accent red by default.
     public var onAccent: Color
     /// Available sizes.
     public var label: Color
@@ -24,7 +24,7 @@ public struct SizePickerStyle: Sendable {
 
     public init(
         accent: Color = SizePickerStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3C),
-        onAccent: Color = SizePickerStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        onAccent: Color = Color(red: 1, green: 0, blue: 0),
         label: Color = SizePickerStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         unavailable: Color = SizePickerStyle.adaptive(light: 0xA8A8A8, dark: 0x5E5E5E),
         note: Color = SizePickerStyle.adaptive(light: 0x404040, dark: 0xA6A49F)

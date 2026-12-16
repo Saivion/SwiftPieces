@@ -46,7 +46,7 @@ public struct AmountField: View {
         public var amount: Color
         /// Currency symbol, caption and the empty "0".
         public var secondaryLabel: Color
-        /// The blinking caret: ink by default.
+        /// The blinking caret: the accent red by default.
         public var caret: Color
         /// The limit pill's tint and the compact ring over the limit. The status red by default, as an error badge.
         public var error: Color
@@ -62,7 +62,7 @@ public struct AmountField: View {
             self.field = field ?? .clear
             self.amount = amount ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xA6A49F)
-            self.caret = caret ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.caret = caret ?? Color(red: 1, green: 0, blue: 0)
             self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)
             self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
             self.height = max(height, 44)

@@ -27,20 +27,22 @@ import SwiftUI
 ///   - readout: Where the values print: `.thumbs` (glass chips joined above each thumb that melt into one when they would touch), `.header` (a "lower – upper" line above the track), or `.hidden`.
 ///   - lowerLabel: VoiceOver label of the lower thumb. Defaults to "Minimum".
 ///   - upperLabel: VoiceOver label of the upper thumb. Defaults to "Maximum".
-///   - style: Colors and metrics. Defaults to the SwiftPieces house palette (an ink span joining neutral glass thumbs over a quiet line), adapting to light and dark.
+///   - style: Colors and metrics. Defaults to the SwiftPieces house palette (a red span joining neutral glass thumbs over a quiet line), adapting to light and dark.
 ///   - format: Turns a value into the text shown in the readouts and spoken by VoiceOver. A `FormatStyle` (such as `.currency(code:)` or `.percent`) or a closure. Defaults to a plain number with as many decimals as `step` has (up to two without a step).
 public struct RangeSlider<V: BinaryFloatingPoint>: View where V.Stride: BinaryFloatingPoint {
     /// Colors and metrics. `.standard` is the house palette.
     public struct Style: Sendable {
         /// The quiet line the thumbs ride, outside the span.
         public var track: Color
-        /// The glass tint of the selected span between the thumbs. Also tints the readout chip of a grabbed thumb.
+        /// The glass tint of the selected span between the thumbs: the accent red by default.
         public var fill: Color
+        /// The glass tint of the readout chip of a grabbed thumb.
+        public var heldChip: Color
         /// The glass tint of the thumbs. `.clear`, the default, leaves them neutral glass.
         public var thumb: Color
         /// Unused since the liquid glass refactor: the thumbs are glass bubbles with no ring. Kept so existing code still compiles.
         public var thumbBorder: Color
-        /// Text on `fill`, used by the readout chip of a grabbed thumb.
+        /// Text on `heldChip`, the readout chip of a grabbed thumb.
         public var ink: Color
         /// Readout text at rest and the header values.
         public var label: Color
@@ -54,9 +56,10 @@ public struct RangeSlider<V: BinaryFloatingPoint>: View where V.Stride: BinaryFl
         public var thumbSize: CGFloat
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(track: Color? = nil, fill: Color? = nil, thumb: Color? = nil, thumbBorder: Color? = nil, ink: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, chip: Color? = nil, trackHeight: CGFloat = 8, thumbSize: CGFloat = 28) {
+        public init(track: Color? = nil, fill: Color? = nil, thumb: Color? = nil, thumbBorder: Color? = nil, ink: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, chip: Color? = nil, heldChip: Color? = nil, trackHeight: CGFloat = 8, thumbSize: CGFloat = 28) {
             self.track = track ?? adaptive(light: 0xE6E6E6, dark: 0x2A2A2A)
-            self.fill = fill ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.fill = fill ?? Color(red: 1, green: 0, blue: 0)
+            self.heldChip = heldChip ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.thumb = thumb ?? .clear
             self.thumbBorder = thumbBorder ?? adaptive(light: 0x0A0A0A, dark: 0x0A0A0A)
             self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
@@ -323,7 +326,7 @@ public struct RangeSlider<V: BinaryFloatingPoint>: View where V.Stride: BinaryFl
         return min(max(x, chip / 2), width - chip / 2)
     }
 
-    /// A chip's text, padded to its capsule. `lit` sets the ink a grabbed thumb's chip uses on the span's tint.
+    /// A chip's text, padded to its capsule. `lit` sets the ink a grabbed thumb's chip uses on `heldChip`.
     private func chip(_ text: Text, lit: Bool) -> some View {
         text
             .font(.footnote.weight(.medium).monospacedDigit())
@@ -336,11 +339,11 @@ public struct RangeSlider<V: BinaryFloatingPoint>: View where V.Stride: BinaryFl
             .fixedSize()
     }
 
-    /// Puts a chip on its glass capsule, tinted with the span's colour while its thumb is held. The tint comes on a
+    /// Puts a chip on its glass capsule, tinted with `heldChip` while its thumb is held. The tint comes on a
     /// beat after the thumb lifts and drains with it; scoped here, so the chip's position keeps its own transaction.
     private func glassChip(_ content: some View, lit: Bool) -> some View {
         content
-            .pieceLiquid(PieceSquircle(), tint: lit ? style.fill : style.chip == .clear ? nil : style.chip, interactive: false)
+            .pieceLiquid(PieceSquircle(), tint: lit ? style.heldChip : style.chip == .clear ? nil : style.chip, interactive: false)
             .animation(motion.follow(PieceMotion.tight, rank: 1), value: lit)
     }
 

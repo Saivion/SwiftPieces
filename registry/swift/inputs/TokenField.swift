@@ -60,13 +60,15 @@ public struct TokenField: View {
         public var error: Color
         /// The tint of a highlighted chip, armed for removal.
         public var selection: Color
+        /// The text caret on neutral glass: the accent red by default. On tinted glass the caret takes `ink`.
+        public var caret: Color
         /// Corner radius of the suggestion list. The chips and the input are squircles, their corners 42% of their height.
         public var cornerRadius: CGFloat
         /// Minimum height of the field. Its chips and input are centred in it.
         public var minHeight: CGFloat
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(field: Color? = nil, chips: [Color]? = nil, ink: Color? = nil, label: Color? = nil, placeholder: Color? = nil, error: Color? = nil, selection: Color? = nil, cornerRadius: CGFloat = 18, minHeight: CGFloat = 56) {
+        public init(field: Color? = nil, chips: [Color]? = nil, ink: Color? = nil, label: Color? = nil, placeholder: Color? = nil, error: Color? = nil, selection: Color? = nil, caret: Color? = nil, cornerRadius: CGFloat = 18, minHeight: CGFloat = 56) {
             self.field = field ?? .clear
             self.chips = (chips?.isEmpty == false ? chips : nil) ?? [.clear]
             self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
@@ -74,6 +76,7 @@ public struct TokenField: View {
             self.placeholder = placeholder ?? adaptive(light: 0x404040, dark: 0xA6A49F)
             self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)
             self.selection = selection ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.caret = caret ?? Color(red: 1, green: 0, blue: 0)
             self.cornerRadius = cornerRadius
             self.minHeight = max(minHeight, 44)
         }
@@ -435,7 +438,7 @@ public struct TokenField: View {
                         .font(.body.weight(.medium))
                         .lineLimit(1...4)
                         .foregroundStyle(ink)
-                        .tint(ink)
+                        .tint(tint == nil ? style.caret : ink)
                         .focused($isFocused)
                         .onSubmit(commitTyped)
                         .accessibilityLabel(inputLabel)

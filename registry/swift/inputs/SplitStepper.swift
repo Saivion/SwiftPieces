@@ -11,7 +11,7 @@ import SwiftUI
 
 /// Colors for `SplitStepper`. `.standard` is the house palette.
 public struct SplitStepperStyle: Sendable {
-    /// The share each person pays.
+    /// The share each person pays, the number that matters: the accent red by default.
     public var label: Color
     /// The title, the total and "each".
     public var secondaryLabel: Color
@@ -25,7 +25,7 @@ public struct SplitStepperStyle: Sendable {
     public var people: [Color]
 
     public init(
-        label: Color = SplitStepperStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        label: Color = Color(red: 1, green: 0, blue: 0),
         secondaryLabel: Color = SplitStepperStyle.adaptive(light: 0x404040, dark: 0xA6A49F),
         track: Color = SplitStepperStyle.adaptive(light: 0x0A0A0A, dark: 0x1C1C1C),
         edge: Color = Color.white.opacity(0.08),

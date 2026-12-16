@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Reminder Pill
-// description: "A glass Remind me pill that grows the times people actually pick out of itself, joined beneath it as one piece of liquid glass: later today, tomorrow morning, this weekend, next week. An ink row flows to your tap, the panel drains back in, and the pill reads the time you chose beside a bell that turns ink. For to-dos, saved posts, carts and anything worth a nudge later."
+// description: "A glass Remind me pill that grows the times people actually pick out of itself, joined beneath it as one piece of liquid glass: later today, tomorrow morning, this weekend, next week. A red row flows to your tap, the panel drains back in, and the pill reads the time you chose beside a bell that turns red. For to-dos, saved posts, carts and anything worth a nudge later."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.1.0"
@@ -27,8 +27,8 @@ public struct ReminderPillStyle: Sendable {
     public var sounds: Bool
 
     public init(
-        accent: Color = .primary,
-        onAccent: Color = Color(uiColor: .systemBackground),
+        accent: Color = Color(red: 1, green: 0, blue: 0),
+        onAccent: Color = .white,
         label: Color = ReminderPillStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondaryLabel: Color = ReminderPillStyle.adaptive(light: 0x404040, dark: 0xA6A49F),
         destructive: Color = ReminderPillStyle.adaptive(light: 0xD12F22, dark: 0xE5483A),

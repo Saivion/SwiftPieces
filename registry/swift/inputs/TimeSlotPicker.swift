@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Time Slot Picker
-// description: "Bookable times as a grid of liquid glass pills, formatted in the user's locale and clock. The ink selection flows to the time you tap like liquid, along a row or across rows: the edges facing the new slot lead and the far edges follow, so it stretches toward the pick and gathers in, while the label under it turns to the background color. Taken times are outlined and struck through, and a tap on one shakes it with a firm tick instead of selecting it. For appointments, tables, classes and deliveries."
+// description: "Bookable times as a grid of liquid glass pills, formatted in the user's locale and clock. The red selection flows to the time you tap like liquid, along a row or across rows: the edges facing the new slot lead and the far edges follow, so it stretches toward the pick and gathers in, while the label under it turns to the background color. Taken times are outlined and struck through, and a tap on one shakes it with a firm tick instead of selecting it. For appointments, tables, classes and deliveries."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -9,7 +9,7 @@
 
 import SwiftUI
 
-/// Colors and metrics for `TimeSlotPicker`. `.standard` is the house palette: ink on neutral glass.
+/// Colors and metrics for `TimeSlotPicker`. `.standard` is the house palette: the accent red on neutral glass.
 public struct TimeSlotPickerStyle: Sendable {
     /// The selection.
     public var accent: Color
@@ -25,8 +25,8 @@ public struct TimeSlotPickerStyle: Sendable {
     public var spacing: CGFloat
 
     public init(
-        accent: Color = .primary,
-        onAccent: Color = Color(uiColor: .systemBackground),
+        accent: Color = Color(red: 1, green: 0, blue: 0),
+        onAccent: Color = .white,
         label: Color = TimeSlotPickerStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         unavailable: Color = TimeSlotPickerStyle.adaptive(light: 0x737373, dark: 0x6F6D69),
         slotHeight: CGFloat = 44,

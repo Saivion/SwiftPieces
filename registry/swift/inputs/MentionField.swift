@@ -44,7 +44,7 @@ public struct MentionFieldStyle: Sendable {
     public var label: Color
     /// The placeholder.
     public var secondary: Color
-    /// Mentions, the caret and the highlighted row: ink by default.
+    /// Mentions, the caret and the highlighted row: the accent red by default.
     public var accent: Color
 
     /// Pass only what you want to change; `nil` keeps the house value.
@@ -55,7 +55,7 @@ public struct MentionFieldStyle: Sendable {
         self.edge = edge ?? Color(uiColor: .separator)
         self.label = label ?? mentionFieldColor(light: 0x0A0A0A, dark: 0xFAFAFA)
         self.secondary = secondary ?? mentionFieldColor(light: 0x404040, dark: 0xA6A49F)
-        self.accent = accent ?? mentionFieldColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
     }
 
     public static let standard = MentionFieldStyle()
