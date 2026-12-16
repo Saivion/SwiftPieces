@@ -11,7 +11,11 @@ export function CountUp({ value, className }: { value: number; className?: strin
   const [n, setN] = useState(reduced ? value : 0);
 
   useEffect(() => {
-    if (!inView || reduced) return;
+    if (reduced) {
+      setN(value);
+      return;
+    }
+    if (!inView) return;
     let raf = 0;
     const start = performance.now();
     const dur = 1100;

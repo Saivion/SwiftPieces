@@ -102,8 +102,8 @@ function MenuRow({ item: l, active, onPick }: { item: MenuItem; active: boolean;
  * into the floating pill, because the docs sidebar sits directly beneath it.
  */
 /**
- * `fresh` is how many pieces carry the New badge right now (the registry's latest wave, 0 when it has
- * aged out). The layouts read it on the server, so the registry never reaches this client chunk.
+ * `fresh` is how many pieces carry the New badge right now (every piece added in the last 30 days, 0 when none
+ * is). The layouts read it on the server, so the registry never reaches this client chunk.
  */
 /** Pages that open with the Pro bar. */
 const PROMO_PATHS = new Set(["/", "/pro"]);
@@ -224,7 +224,7 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
             <ThemeButton className={cn(NAV_ICON, "hidden md:flex")} />
             {/* Between lg and xl the bar is too narrow for the star beside the centred links. */}
             <span className="hidden xl:contents">{star}</span>
-            <Button href={pro.buy} size="sm" variant="pro" className="hidden gap-1.5 pl-3 sm:inline-flex"><ProMark className="size-4" />Get Pro</Button>
+            <Button href={pro.buy} size="sm" variant="pro" className="hidden h-[34px] gap-1.5 pl-3 sm:inline-flex"><ProMark className="size-4" />Get Pro</Button>
             <button type="button" onClick={() => setOpen((v) => !v)} className="flex size-[38px] items-center justify-center rounded-full border border-line text-muted transition-colors hover:text-foreground lg:hidden" aria-expanded={open} aria-label="Menu">
               {/* Three bars that fold into a cross and back (.ai-menu in app/globals.css), drawn from the button's centre. */}
               <svg aria-hidden viewBox="0 0 16 16" className="ai ai-menu size-4 overflow-visible" data-open={open || undefined} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
@@ -237,8 +237,10 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
     </header>
     <div aria-hidden className={cn("shrink-0", showPromo ? "h-[calc(var(--nav-h)+var(--promo-h))]" : "h-[var(--nav-h)]")} />
 
-      {/* Mobile sheet: sibling of the header, never a descendant of a backdrop-filter element. */}
-      <div className={cn("fixed inset-x-0 top-14 bottom-0 z-40 bg-background transition-opacity duration-300 lg:hidden", open ? "opacity-100" : "pointer-events-none opacity-0")} aria-hidden={!open} inert={!open}>
+      {/* Mobile sheet: sibling of the header, never a descendant of a backdrop-filter element. Closed, it
+          is also invisible (after its fade), so a phone stops painting a full-screen layer and the
+          turning Pro mark inside it under every page. */}
+      <div className={cn("fixed inset-x-0 top-14 bottom-0 z-40 bg-background transition-[opacity,visibility] duration-300 lg:hidden", open ? "visible opacity-100" : "pointer-events-none invisible opacity-0")} aria-hidden={!open} inert={!open}>
         <Container className="flex h-full flex-col gap-8 overflow-y-auto overscroll-contain py-6">
           {/* The phone sheet has no hover, so each menu is a headed group of its items. */}
           <div className="flex flex-col gap-6">

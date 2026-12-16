@@ -194,12 +194,6 @@ export function FilterButton({ label, count, active, tone, onClick }: { label: s
 }
 
 /**
- * The piece the new wave opens with, first on All and on the New tab; the rest of the wave keeps
- * registry order behind it. Once it is no longer new this does nothing, so it never needs undoing.
- */
-const NEW_LEAD = "PictureHeadline";
-
-/**
  * `narrow` caps the grid at three columns, for a docs column rather than the full page. `bleed` lets
  * the cards (only the cards) run past the page container to the window's edges, with a small gutter;
  * the filters stay inside the container.
@@ -212,11 +206,12 @@ export function ShowcaseGrid({ items: source, filters = true, limit, narrow, ble
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => setNow(Date.now()), []);
   const items = useMemo(() => (now === null ? source : source.filter((i) => !isLocked(i.added, now))), [source, now]);
-  const fresh = useMemo(() => items.filter((i) => i.isNew).sort((a, b) => Number(b.name === NEW_LEAD) - Number(a.name === NEW_LEAD)), [items]);
+  // New pieces, newest drop first (ties keep registry order), so today's door always leads.
+  const fresh = useMemo(() => items.filter((i) => i.isNew).sort((a, b) => (b.added ?? "").localeCompare(a.added ?? "")), [items]);
   // "New" sits right after "All" while anything is new; it disappears with the last badge.
   const cats = useMemo(() => ["all", ...(fresh.length ? ["new"] : []), ...Array.from(new Set(items.map((i) => i.category)))], [items, fresh]);
   const count = (c: string) => (c === "all" ? items.length : c === "new" ? fresh.length : items.filter((i) => i.category === c).length);
-  // On All, the new wave leads the one grid (with its New badges), then everything else in registry order.
+  // On All, the new pieces lead the one grid (with its New badges), then everything else in registry order.
   const all = useMemo(() => [...fresh, ...items.filter((i) => !i.isNew)], [items, fresh]);
   const shown = useMemo(() => {
     const f = cat === "all" ? (filters ? all : items) : cat === "new" ? fresh : items.filter((i) => i.category === cat);

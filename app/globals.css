@@ -118,10 +118,10 @@ a.pro-badge:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1.5
 .btn-pro {
   background: #0b0b0b;
   color: #ffffff;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 0 0 2px #ffffff, 0 1px 2px 2px rgb(0 0 0 / 0.12), 0 4px 12px rgb(0 0 0 / 0.16);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(0 0 0 / 0.12), 0 4px 12px rgb(0 0 0 / 0.16);
   transition: box-shadow .3s ease, transform .3s ease;
 }
-.btn-pro:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 0 0 2px #ffffff, 0 2px 4px 2px rgb(0 0 0 / 0.14), 0 8px 18px rgb(0 0 0 / 0.2); }
+.btn-pro:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 2px 4px rgb(0 0 0 / 0.14), 0 8px 18px rgb(0 0 0 / 0.2); }
 
 /* In dark mode Get Pro flips to white with black type (Saivion), with no edge ring. */
 .dark .btn-pro, .dark .promo-cta { background: #ffffff; color: #0b0b0b; }
@@ -456,14 +456,14 @@ html.promo-off .promo-slot { display: none; }
 /* The pill, after the reference: white (or graphite) glass with a faint pastel glow inside, a hairline rim. */
 .promo-cta {
   flex: none; display: inline-flex; align-items: center; gap: 5px;
-  height: 28px; padding: 0 12px 0 8px; border-radius: calc(28px * var(--pill-k));
+  height: 34px; padding: 0 14px 0 10px; border-radius: calc(34px * var(--pill-k));
   /* Black with white type and the coloured Pro mark, the navbar's Get Pro (.btn-pro) at bar size. */
   color: #ffffff; font-size: 13px; font-weight: 500; text-shadow: none;
   background: #0b0b0b;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 0 0 1.5px #ffffff, 0 1px 3px 1px rgb(74 10 8 / 0.22);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 3px 1px rgb(74 10 8 / 0.22);
   transition: box-shadow .3s var(--ease-out);
 }
-.promo-line:hover .promo-cta { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 0 0 1.5px #ffffff, 0 2px 8px 1px rgb(74 10 8 / 0.3); }
+.promo-line:hover .promo-cta { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 2px 8px 1px rgb(74 10 8 / 0.3); }
 .promo-line:focus-visible { outline: none; }
 .promo-line:focus-visible .promo-cta { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--foreground); }
 .promo-close {
@@ -1011,7 +1011,7 @@ html.light .pv-glass-pass { filter: var(--pv-goo-light) var(--pv-goo-lift); }
   mask-image: radial-gradient(ellipse 46% 64% at 50% 50%, transparent 30%, #000 52%, transparent 100%);
 }
 
-/* White type on the Signature grain (the Pro offer's main card, components/sections/pro-landing.tsx), as on
+/* White type on Foundation Light (the Pro offer's main card, components/sections/pro-landing.tsx), as on
    Pro's closing card: the tokens are rebound, so text-muted, the hairlines and the ink button turn over
    to the colour field. Keep in step with Pro's globals.css. */
 .grain-ink {
@@ -1019,6 +1019,8 @@ html.light .pv-glass-pass { filter: var(--pv-goo-light) var(--pv-goo-lift); }
   --text-muted: rgb(255 255 255 / 0.8); --text-subtle: rgb(255 255 255 / 0.62);
   --line: rgb(255 255 255 / 0.22); --line-strong: rgb(255 255 255 / 0.32);
   color: var(--foreground); background: transparent; overflow: hidden;
+  /* Foundation Light (2026-12-15) is lighter than the old grain in places: a soft shadow keeps white type legible. */
+  text-shadow: 0 1px 18px rgb(30 0 20 / 0.3);
 }
 
 /* The brand aura (the landing's closing card, components/sections/get-started.tsx, and the Pro offer's
@@ -1206,3 +1208,100 @@ html.light .aura { --aura-o: 0.34; }
 .logo-ripple:is(:hover, :focus-visible) .lr-p { animation: lr-pop .5s cubic-bezier(.3,0,.3,1) both; animation-delay: calc(var(--d) * 260ms); }
 .logo-ripple:is(:hover, :focus-visible) .lr-ch { animation: lr-lift .42s cubic-bezier(.3,0,.3,1) both; animation-delay: calc(240ms + var(--c) * 22ms); }
 @media (prefers-reduced-motion: reduce) { .logo-ripple .lr-p, .logo-ripple .lr-ch { animation: none !important; } }
+
+/* Phones (2026-12-15): the Pro mark and badge hold still. Their turn animates a custom property, which
+   no browser can run off the main thread, so each one repainted every frame for as long as the page
+   was open. On a phone that work competes with the scroll; the still mark looks the same at rest. */
+@media (pointer: coarse) {
+  .pro-mark::before, .pro-badge { animation: none; }
+}
+/* A blur filter on a whole phone screen re-rasterises it every frame of the crossfade; on a phone the
+   screens just fade and rise. (Reduced motion keeps its own rule above: no animation at all.) */
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .piece-in { animation-name: piece-in-lite; }
+  .piece-out { animation-name: piece-out-lite; }
+}
+@keyframes piece-in-lite { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
+@keyframes piece-out-lite { to { opacity: 0; transform: scale(0.985); } }
+
+/* Foundation Light (the foundation-light.tsx component) carries white type, and its pale pearl folds can
+   wash that type out. A thin wine veil, in the Pro badge's own wine, sits over the canvas and the still
+   (::after paints after the canvas the module appends). Keep in step across both sites. */
+.foundation-light::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgb(58 6 16 / 0.36), rgb(58 6 16 / 0.2));
+}
+
+/* ---------- The landing frame (components/landing/frame.tsx, Saivion's Grid pick, 2026-12-15, same as Pro) ----------
+   Hairlines at the content edges run the whole page; a mirrored mosaic of blocks fills the gutters only;
+   shooting stars run along the gutter lines (components/landing/grid-stars.tsx). Inside the content edges the page stays clear. lg and up only. */
+.landing-frame {
+  --lf-half: min(50% - 48px, calc(var(--container) / 2 - 48px));
+  --lf-l: calc(50% - var(--lf-half));
+  --lf-r: calc(50% + var(--lf-half));
+  /* Where the page's content starts: the promo bar and the navbar sit above it. */
+  --lf-top: calc(var(--nav-h) + var(--promo-h));
+}
+.landing-rails, .landing-gutters { display: none; }
+@media (min-width: 1024px) {
+  /* The frame's lines run the whole page, top to bottom, the footer included: the frame hands its
+     lines' containing block up to <body> (the frame and <main> step out of positioning), so the gutters
+     span the document, not only the landing's own sections. */
+  body:has(.landing-frame) { position: relative; }
+  main:has(.landing-frame), .landing-frame { position: static; }
+  .landing-frame::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      linear-gradient(var(--line-strong), var(--line-strong)) var(--lf-l) 0 / 1px 100% no-repeat,
+      linear-gradient(var(--line-strong), var(--line-strong)) var(--lf-r) 0 / 1px 100% no-repeat;
+  }
+  /* The gutter grid: one fixed random mosaic of blocks on a 50px lattice (4x4, 2x2, 2x1 and 1x2
+     units, every block edge on the 100px columns or halves of them), measured outward from each content
+     edge and mirrored, so the left gutter is the right one in a mirror at any width. It runs up beside
+     the navbar too: the navbar's band shows only the 100px columns, and the mosaic's first row starts
+     at the navbar's bottom edge. Source: the tile generator in the landing rebuild notes. */
+  .landing-gutters { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  .landing-gutter { position: absolute; top: 0; bottom: 0; }
+  .landing-gutter[data-side="l"] { left: 0; width: var(--lf-l); }
+  .landing-gutter[data-side="r"] { left: calc(var(--lf-r) + 1px); right: 0; transform: scaleX(-1); }
+  .landing-gutter::before {
+    content: ""; position: absolute; inset: 0 0 auto; height: var(--lf-top);
+    background: repeating-linear-gradient(to left, transparent 0 99px, var(--line) 99px 100px);
+  }
+  .landing-gutter::after {
+    content: ""; position: absolute; inset: var(--lf-top) 0 0; background: var(--line);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1600'%3E%3Cpath d='M0 0.5H100M100 0.5H150M150 0.5H200M200 0.5H300M300 0.5H350M350 0.5H400M0 100.5H200M200 100.5H300M300 100.5H350M350 100.5H400M200 150.5H300M200 200.5H400M0 300.5H100M100 300.5H200M0 400.5H200M200 400.5H400M0 600.5H200M200 600.5H300M300 600.5H400M200 650.5H300M0 700.5H100M100 700.5H200M200 700.5H300M300 700.5H400M0 800.5H100M300 800.5H350M350 800.5H400M0 900.5H200M200 900.5H400M0 1100.5H100M100 1100.5H200M200 1100.5H400M0 1200.5H200M200 1200.5H300M300 1200.5H400M200 1250.5H300M300 1250.5H400M200 1300.5H400M0 1400.5H50M50 1400.5H100M100 1400.5H300M300 1400.5H400M0 1500.5H100M100 1500.5H200M200 1500.5H300M300 1500.5H400M100 1550.5H200M300 1550.5H400M0.5 0V100M0.5 100V300M0.5 300V400M0.5 400V600M0.5 600V700M0.5 700V800M0.5 800V900M0.5 900V1100M0.5 1100V1200M0.5 1200V1400M0.5 1400V1500M0.5 1500V1600M50.5 1400V1500M100.5 0V100M100.5 300V400M100.5 700V900M100.5 1100V1200M100.5 1400V1500M100.5 1500V1550M100.5 1550V1600M150.5 0V100M200.5 0V100M200.5 100V150M200.5 150V200M200.5 200V400M200.5 400V600M200.5 600V650M200.5 650V700M200.5 700V900M200.5 900V1100M200.5 1100V1200M200.5 1200V1250M200.5 1250V1300M200.5 1300V1400M200.5 1500V1600M300.5 0V100M300.5 100V200M300.5 600V700M300.5 700V800M300.5 800V900M300.5 1200V1250M300.5 1250V1300M300.5 1400V1500M300.5 1500V1550M300.5 1550V1600M350.5 0V100M350.5 100V200M350.5 800V900' stroke='black' stroke-width='1' fill='none' shape-rendering='crispEdges'/%3E%3C/svg%3E") right top / 400px 1600px repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1600'%3E%3Cpath d='M0 0.5H100M100 0.5H150M150 0.5H200M200 0.5H300M300 0.5H350M350 0.5H400M0 100.5H200M200 100.5H300M300 100.5H350M350 100.5H400M200 150.5H300M200 200.5H400M0 300.5H100M100 300.5H200M0 400.5H200M200 400.5H400M0 600.5H200M200 600.5H300M300 600.5H400M200 650.5H300M0 700.5H100M100 700.5H200M200 700.5H300M300 700.5H400M0 800.5H100M300 800.5H350M350 800.5H400M0 900.5H200M200 900.5H400M0 1100.5H100M100 1100.5H200M200 1100.5H400M0 1200.5H200M200 1200.5H300M300 1200.5H400M200 1250.5H300M300 1250.5H400M200 1300.5H400M0 1400.5H50M50 1400.5H100M100 1400.5H300M300 1400.5H400M0 1500.5H100M100 1500.5H200M200 1500.5H300M300 1500.5H400M100 1550.5H200M300 1550.5H400M0.5 0V100M0.5 100V300M0.5 300V400M0.5 400V600M0.5 600V700M0.5 700V800M0.5 800V900M0.5 900V1100M0.5 1100V1200M0.5 1200V1400M0.5 1400V1500M0.5 1500V1600M50.5 1400V1500M100.5 0V100M100.5 300V400M100.5 700V900M100.5 1100V1200M100.5 1400V1500M100.5 1500V1550M100.5 1550V1600M150.5 0V100M200.5 0V100M200.5 100V150M200.5 150V200M200.5 200V400M200.5 400V600M200.5 600V650M200.5 650V700M200.5 700V900M200.5 900V1100M200.5 1100V1200M200.5 1200V1250M200.5 1250V1300M200.5 1300V1400M200.5 1500V1600M300.5 0V100M300.5 100V200M300.5 600V700M300.5 700V800M300.5 800V900M300.5 1200V1250M300.5 1250V1300M300.5 1400V1500M300.5 1500V1550M300.5 1550V1600M350.5 0V100M350.5 100V200M350.5 800V900' stroke='black' stroke-width='1' fill='none' shape-rendering='crispEdges'/%3E%3C/svg%3E") right top / 400px 1600px repeat;
+  }
+  /* Some blocks hold a texture (Saivion, 2026-12-15): dots, a 45 degree hatch or a fine 12.5px grid,
+     inset 4px from the block's lines. Same tile size and anchor as the mosaic, from the fill generator
+     in the landing rebuild notes. */
+  .landing-fill {
+    position: absolute; inset: var(--lf-top) 0 0; background: var(--line-strong);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1600'%3E%3Cdefs%3E%3Cpattern id='d' width='14' height='14' patternUnits='userSpaceOnUse'%3E%3Crect x='6.5' y='6.5' width='1.25' height='1.25' fill='black'/%3E%3C/pattern%3E%3Cpattern id='h' width='8' height='8' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'%3E%3Crect width='1' height='8' fill='black'/%3E%3C/pattern%3E%3Cpattern id='f' width='12.5' height='12.5' patternUnits='userSpaceOnUse'%3E%3Cpath d='M0 .5H12.5M.5 0V12.5' stroke='black' stroke-width='1'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='4' y='404' width='193' height='193' fill='url(%23d)'/%3E%3Crect x='104' y='704' width='93' height='193' fill='url(%23h)'/%3E%3Crect x='304' y='704' width='93' height='93' fill='url(%23f)'/%3E%3Crect x='204' y='904' width='193' height='193' fill='url(%23d)'/%3E%3Crect x='4' y='1104' width='93' height='93' fill='url(%23h)'/%3E%3Crect x='104' y='1104' width='93' height='93' fill='url(%23f)'/%3E%3Crect x='204' y='1304' width='193' height='93' fill='url(%23d)'/%3E%3Crect x='304' y='1404' width='93' height='93' fill='url(%23h)'/%3E%3Crect x='204' y='1504' width='93' height='93' fill='url(%23f)'/%3E%3C/svg%3E") right top / 400px 1600px repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1600'%3E%3Cdefs%3E%3Cpattern id='d' width='14' height='14' patternUnits='userSpaceOnUse'%3E%3Crect x='6.5' y='6.5' width='1.25' height='1.25' fill='black'/%3E%3C/pattern%3E%3Cpattern id='h' width='8' height='8' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'%3E%3Crect width='1' height='8' fill='black'/%3E%3C/pattern%3E%3Cpattern id='f' width='12.5' height='12.5' patternUnits='userSpaceOnUse'%3E%3Cpath d='M0 .5H12.5M.5 0V12.5' stroke='black' stroke-width='1'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='4' y='404' width='193' height='193' fill='url(%23d)'/%3E%3Crect x='104' y='704' width='93' height='193' fill='url(%23h)'/%3E%3Crect x='304' y='704' width='93' height='93' fill='url(%23f)'/%3E%3Crect x='204' y='904' width='193' height='193' fill='url(%23d)'/%3E%3Crect x='4' y='1104' width='93' height='93' fill='url(%23h)'/%3E%3Crect x='104' y='1104' width='93' height='93' fill='url(%23f)'/%3E%3Crect x='204' y='1304' width='193' height='93' fill='url(%23d)'/%3E%3Crect x='304' y='1404' width='93' height='93' fill='url(%23h)'/%3E%3Crect x='204' y='1504' width='93' height='93' fill='url(%23f)'/%3E%3C/svg%3E") right top / 400px 1600px repeat;
+  }
+  /* Colour travelling along the grid: small glows in the hero ribbon's warm-to-iris colours, scattered by
+     components/landing/frame.tsx (Glow), drift up or down each gutter, seen only through the mosaic's
+     lines, so blocks light up here and there as one passes. */
+  .landing-glow {
+    position: absolute; inset: var(--lf-top) 0 0; overflow: hidden; opacity: 0.4;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1600'%3E%3Cpath d='M0 0.5H100M100 0.5H150M150 0.5H200M200 0.5H300M300 0.5H350M350 0.5H400M0 100.5H200M200 100.5H300M300 100.5H350M350 100.5H400M200 150.5H300M200 200.5H400M0 300.5H100M100 300.5H200M0 400.5H200M200 400.5H400M0 600.5H200M200 600.5H300M300 600.5H400M200 650.5H300M0 700.5H100M100 700.5H200M200 700.5H300M300 700.5H400M0 800.5H100M300 800.5H350M350 800.5H400M0 900.5H200M200 900.5H400M0 1100.5H100M100 1100.5H200M200 1100.5H400M0 1200.5H200M200 1200.5H300M300 1200.5H400M200 1250.5H300M300 1250.5H400M200 1300.5H400M0 1400.5H50M50 1400.5H100M100 1400.5H300M300 1400.5H400M0 1500.5H100M100 1500.5H200M200 1500.5H300M300 1500.5H400M100 1550.5H200M300 1550.5H400M0.5 0V100M0.5 100V300M0.5 300V400M0.5 400V600M0.5 600V700M0.5 700V800M0.5 800V900M0.5 900V1100M0.5 1100V1200M0.5 1200V1400M0.5 1400V1500M0.5 1500V1600M50.5 1400V1500M100.5 0V100M100.5 300V400M100.5 700V900M100.5 1100V1200M100.5 1400V1500M100.5 1500V1550M100.5 1550V1600M150.5 0V100M200.5 0V100M200.5 100V150M200.5 150V200M200.5 200V400M200.5 400V600M200.5 600V650M200.5 650V700M200.5 700V900M200.5 900V1100M200.5 1100V1200M200.5 1200V1250M200.5 1250V1300M200.5 1300V1400M200.5 1500V1600M300.5 0V100M300.5 100V200M300.5 600V700M300.5 700V800M300.5 800V900M300.5 1200V1250M300.5 1250V1300M300.5 1400V1500M300.5 1500V1550M300.5 1550V1600M350.5 0V100M350.5 100V200M350.5 800V900' stroke='black' stroke-width='1' fill='none' shape-rendering='crispEdges'/%3E%3C/svg%3E") right top / 400px 1600px repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1600'%3E%3Cpath d='M0 0.5H100M100 0.5H150M150 0.5H200M200 0.5H300M300 0.5H350M350 0.5H400M0 100.5H200M200 100.5H300M300 100.5H350M350 100.5H400M200 150.5H300M200 200.5H400M0 300.5H100M100 300.5H200M0 400.5H200M200 400.5H400M0 600.5H200M200 600.5H300M300 600.5H400M200 650.5H300M0 700.5H100M100 700.5H200M200 700.5H300M300 700.5H400M0 800.5H100M300 800.5H350M350 800.5H400M0 900.5H200M200 900.5H400M0 1100.5H100M100 1100.5H200M200 1100.5H400M0 1200.5H200M200 1200.5H300M300 1200.5H400M200 1250.5H300M300 1250.5H400M200 1300.5H400M0 1400.5H50M50 1400.5H100M100 1400.5H300M300 1400.5H400M0 1500.5H100M100 1500.5H200M200 1500.5H300M300 1500.5H400M100 1550.5H200M300 1550.5H400M0.5 0V100M0.5 100V300M0.5 300V400M0.5 400V600M0.5 600V700M0.5 700V800M0.5 800V900M0.5 900V1100M0.5 1100V1200M0.5 1200V1400M0.5 1400V1500M0.5 1500V1600M50.5 1400V1500M100.5 0V100M100.5 300V400M100.5 700V900M100.5 1100V1200M100.5 1400V1500M100.5 1500V1550M100.5 1550V1600M150.5 0V100M200.5 0V100M200.5 100V150M200.5 150V200M200.5 200V400M200.5 400V600M200.5 600V650M200.5 650V700M200.5 700V900M200.5 900V1100M200.5 1100V1200M200.5 1200V1250M200.5 1250V1300M200.5 1300V1400M200.5 1500V1600M300.5 0V100M300.5 100V200M300.5 600V700M300.5 700V800M300.5 800V900M300.5 1200V1250M300.5 1250V1300M300.5 1400V1500M300.5 1500V1550M300.5 1550V1600M350.5 0V100M350.5 100V200M350.5 800V900' stroke='black' stroke-width='1' fill='none' shape-rendering='crispEdges'/%3E%3C/svg%3E") right top / 400px 1600px repeat;
+  }
+  .landing-glow b {
+    position: absolute; top: 0; will-change: transform;
+    background: radial-gradient(closest-side, var(--glow) 40%, transparent);
+    animation: landing-glow 20s linear infinite;
+  }
+  .landing-glow b[data-up] { animation-name: landing-glow-up; }
+  .landing-rails { display: block; position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .landing-probe { position: absolute; left: var(--lf-l); right: calc(100% - var(--lf-r)); top: var(--lf-top); height: 0; }
+  .landing-stars { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) { .landing-glow { animation: none; opacity: 0; } }
+/* A tile's hairline ring, in both themes. */
+.landing-tile { box-shadow: 0 0 0 1px var(--line); }
+/* The added line in the landing's agent window diff (components/landing/agent-window.tsx). */
+.agent-add { background: #12301a; color: #9be3a8; }
+html.light .agent-add { background: #eef7ee; color: #1f5f2a; }

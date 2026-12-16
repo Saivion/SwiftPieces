@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Container } from "@/components/ui/container";
 import { Button, Arrow } from "@/components/ui/button";
-import { GrainStage } from "@/components/visual/grain-stage";
+import { FoundationLight } from "@/components/visual/foundation-light";
 import { sectionBody } from "@/components/sections/feature-row";
 import { cn } from "@/lib/cn";
 
@@ -216,12 +216,12 @@ function Loop({ chapter, playing = true }: { chapter: StageChapter; playing?: bo
   );
 }
 
-/** The round Signature grain behind the phone: the page's one disc of colour. */
+/** The round of Foundation Light behind the phone: the page's one disc of colour. */
 function Sun({ seed, className, style }: { seed: string; className?: string; style?: CSSProperties }) {
   return (
     <div aria-hidden className={cn("absolute top-1/2 left-1/2 isolate -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full", className)} style={style}>
       <div className="absolute inset-0">
-        <GrainStage seed={seed} kind="brand" core={[0.5, 0.95, 0.8, 1]} />
+        <FoundationLight seed={seed} mode="move" />
       </div>
     </div>
   );

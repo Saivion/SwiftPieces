@@ -1,6 +1,7 @@
 "use client";
 import { useRef, type ReactNode } from "react";
 import { useInView } from "@/lib/use-in-view";
+import { useSettled } from "@/lib/scroll-idle";
 import { cn } from "@/lib/cn";
 
 /**
@@ -26,7 +27,8 @@ export function PreviewFrame({
   placeholder?: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { margin: "20% 0px 20% 0px" });
+  // On a phone the preview mounts (and unmounts) once a scroll settles, not mid-scroll (lib/scroll-idle.ts).
+  const inView = useSettled(useInView(ref, { margin: "20% 0px 20% 0px" }));
   return (
     <div
       ref={ref}

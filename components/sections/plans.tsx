@@ -75,7 +75,7 @@ export function Plans({ className }: { className?: string }) {
             <div key={p.id} className={cn("panel isolate flex flex-col px-7 pt-8 pb-7", p.featured && "plan-ink relative lg:-my-3 lg:py-11")}>
               <div className={cn(p.featured && "relative text-[#fff]")}>
                 {/* Pro's cover exactly: one fixed seed, shipped as a still so it is whole on the first frame (lib/plan-cover.ts). */}
-                {p.featured ? <div aria-hidden className="plan-cover"><EmberStage seed={PLAN_COVER.seed} core={PLAN_COVER.core} still={PLAN_COVER.still} /></div> : null}
+                {p.featured ? <div aria-hidden className="plan-cover"><EmberStage seed={PLAN_COVER.seed} still={PLAN_COVER.still} /></div> : null}
                 <p className={cn("text-[12.5px]", p.featured ? "font-medium text-[rgb(255_255_255/0.85)]" : "text-subtle")}>{p.eyebrow}</p>
                 <p className="mt-2.5 flex items-center gap-2.5 text-[22px] leading-tight font-medium tracking-[-0.02em]">{p.name}{p.isNew ? <NewBadge /> : null}</p>
                 <p className={cn("mt-1.5 min-h-[44px] text-[14px] leading-[22px]", p.featured ? "text-[rgb(255_255_255/0.85)]" : "text-muted")}>{p.line}</p>
@@ -94,10 +94,6 @@ export function Plans({ className }: { className?: string }) {
             </div>
           ))}
         </Reveal>
-        {/* The founding offer, as on Pro (PlansNote). The $129 upgrade is already in the heading above. */}
-        <div className="mx-auto mt-6 flex max-w-[760px] flex-col items-center gap-2 text-center text-[14px] text-muted">
-          <p><strong className="font-semibold text-foreground">For Pro owners:</strong> if you had Pro before Games launched, Games is half the add-on price, ${proPlans.founding}. It is applied at checkout.</p>
-        </div>
         {/* The Create suite: included with Pro, or a $29 add-on each (Pro's CreateTools). */}
         <CreateTools className="mt-6" />
       </Container>

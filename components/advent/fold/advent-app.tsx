@@ -232,7 +232,7 @@ export const CSS = `
 .spa .tear .band{position:relative;flex:0 0 150px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:26px;background:#f2361c;color:#fff;font-size:44px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .spa .tear .band:before,.spa .tear .band:after{content:"";position:absolute;top:26px;width:22px;height:22px;border-radius:50%;background:#7a1208;box-shadow:inset 0 3px 0 rgba(0,0,0,.25)}
 .spa .tear .band:before{left:110px}.spa .tear .band:after{right:110px}
-.spa .tear .date{flex:1;display:grid;place-items:center;padding-right:12px;font-size:270px;font-weight:700;letter-spacing:-.07em;line-height:1}
+.spa .tear .date{flex:1;display:grid;place-items:center;font-size:270px;font-weight:700;letter-spacing:-.07em;line-height:1}
 .spa .tear .foot{flex:0 0 120px;display:flex;align-items:center;justify-content:center;border-top:3px dashed rgba(20,20,20,.12);font-size:38px;font-weight:700;letter-spacing:-.02em;color:rgba(20,20,20,.5)}
 .spa.cover .app{flex-direction:column;justify-content:center;gap:8px;text-align:center}
 .spa.cover .app .txt{align-items:center}
@@ -302,6 +302,28 @@ function Track({ day, drawn }: { day: number; drawn: number }) {
       })}
     </div>
   );
+}
+
+
+/**
+ * Manrope 700's digits in em (advance, ink left, ink right), so the cover's big date can be centred by
+ * its ink rather than its box: "1" carries a wide right side bearing and the tight tracking leaves
+ * room after the last digit, which pushed numbers like 15 off centre (Saivion, 2026-12-15).
+ */
+const DIGIT: Record<string, [number, number, number]> = {
+  "0": [0.658, 0.07, 0.588], "1": [0.438, 0.06, 0.318], "2": [0.5955, 0.05, 0.5455], "3": [0.5815, 0.04, 0.5215],
+  "4": [0.6085, 0.05, 0.5586], "5": [0.586, 0.05, 0.5361], "6": [0.6215, 0.07, 0.5684], "7": [0.5335, 0.04, 0.4835],
+  "8": [0.6125, 0.06, 0.5524], "9": [0.6215, 0.0534, 0.5516],
+};
+function inkShift(text: string, tracking = -0.07) {
+  let x = 0, left = 0, right = 0;
+  [...text].forEach((ch, i) => {
+    const [adv, l, r] = DIGIT[ch] ?? [0.6, 0.05, 0.55];
+    if (i === 0) left = x + l;
+    right = x + r;
+    x += adv + tracking;
+  });
+  return x / 2 - (left + right) / 2;
 }
 
 export function Advent({ os }: { os: Os }) {
@@ -487,7 +509,7 @@ export function Advent({ os }: { os: Os }) {
           <span className="band" aria-hidden="true">
             December
           </span>
-          <span className="date">{shownDay}</span>
+          <span className="date"><span style={{ transform: `translateX(${inkShift(String(shownDay)).toFixed(3)}em)` }}>{shownDay}</span></span>
           <span className="foot">
             {day === 0 ? "Advent starts" : day === 25 ? "Merry Christmas" : `Advent · Day ${day}`}
           </span>

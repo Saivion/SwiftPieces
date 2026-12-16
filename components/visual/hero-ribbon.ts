@@ -8,20 +8,20 @@ type RGB = [number, number, number];
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
 /**
- * The palette across the ribbon, edge to edge: the pricing card's own ramp (Saivion, 2026-11-29, "denser"
- * round): wine core, ember red, orange, pink and the blush edge. Surges lift toward a warm pearl (PEARL)
- * rather than white.
+ * The palette across the ribbon, edge to edge (Saivion picked "A Ember", 2026-12-15: no teal, the
+ * shader's and bentos' reds and pinks): wine core, accent red, coral, hot pink, blush at the pale edge.
+ * Surges lift toward a warm pearl (PEARL).
  */
 const STOPS: RGB[] = [
   [74, 10, 8], // wine #4a0a08
-  [242, 54, 28], // ember red #f2361c
-  [255, 138, 92], // orange #ff8a5c
-  [255, 193, 214], // pink #ffc1d6
-  [255, 234, 226], // blush #ffeae2
+  [255, 0, 0], // accent red #ff0000
+  [255, 74, 58], // coral #ff4a3a
+  [255, 0, 92], // hot pink #ff005c
+  [255, 193, 214], // blush #ffc1d6
 ];
 
 /** What a surge's light lifts toward: a warm pearl, not white. */
-const PEARL: RGB = [255, 247, 236];
+const PEARL: RGB = [255, 244, 246];
 
 /**
  * The aura's strength, 0..1: a haze in the ribbon's own colours behind the threads, which glows on
@@ -42,6 +42,10 @@ const RUNS = 8;
  * display drawing every refresh doubled its cost for nothing anyone can see.
  */
 const FRAME_MS = 1000 / 60 - 2;
+/** A gap between frames longer than this, in ms, was a pause, not a slow frame. */
+const PAUSE_MS = 250;
+/** The same on phones (`lite`): 30 a second. */
+const LITE_FRAME_MS = 1000 / 30 - 2;
 /** Colours along the palette, looked up per run instead of built per frame. */
 const LUT = 256;
 
@@ -96,8 +100,14 @@ export type RibbonVeil = { x: number; y: number; rx: number; ry: number };
 /** The hero's: the headline and buttons, top left. */
 export const HERO_VEIL: RibbonVeil = { x: 0.2, y: 0.36, rx: 0.62, ry: 0.58 };
 
-/** How far the canvas runs past its box (`tail`, px) and where it clears for the copy (`veil`). */
-export type RibbonShape = { tail: number; veil: RibbonVeil };
+/**
+ * How far the canvas runs past its box (`tail`, px) and where it clears for the copy (`veil`).
+ * `lite` (phones, lib/scroll-idle.ts LITE_QUERY) draws at no more than 2x density and 30 frames a
+ * second: on a 3x iPhone the full-density canvas was about 4M pixels redrawn 60 times a second.
+ * `tide` (the Games hero, Saivion's pick 2026-12-15) lays the ribbon flat across the box instead of
+ * rising: a low swell at that share of the height, wide at both ends and pinched in the middle.
+ */
+export type RibbonShape = { tail: number; veil: RibbonVeil; lite?: boolean; tide?: number };
 
 /** What the page tells hero-lines.worker.ts. */
 export type RibbonMessage =
@@ -144,7 +154,7 @@ function surface(): { canvas: OffscreenCanvas | HTMLCanvasElement; ctx: Ctx } | 
  * thread, and a blurred aura in the ribbon's colours sits behind on `backdrop`, a canvas under the
  * threads that the browser scales up.
  */
-export function createRibbon(canvas: HTMLCanvasElement | OffscreenCanvas, ctx: Ctx, reduced: boolean, { tail, veil: clearing }: RibbonShape = { tail: TAIL, veil: HERO_VEIL }, initialDark = false, backdrop: HTMLCanvasElement | OffscreenCanvas | null = null, backdropCtx: Ctx | null = null): Ribbon {
+export function createRibbon(canvas: HTMLCanvasElement | OffscreenCanvas, ctx: Ctx, reduced: boolean, { tail, veil: clearing, lite = false, tide }: RibbonShape = { tail: TAIL, veil: HERO_VEIL }, initialDark = false, backdrop: HTMLCanvasElement | OffscreenCanvas | null = null, backdropCtx: Ctx | null = null): Ribbon {
   let w = 0;
   // `h` is the whole canvas; `H` is the part laid over the hero, which the ribbon is shaped to. The
   // canvas runs `tail` px further down, where the ribbon only fades out.
@@ -197,12 +207,15 @@ export function createRibbon(canvas: HTMLCanvasElement | OffscreenCanvas, ctx: C
   let backFloor: CanvasGradient | string = "transparent";
   let last = 0;
   let drawn = 0;
+  // Slow ambient motion: 30 frames a second reads the same on a phone and halves the work.
+  const frameMs = lite ? LITE_FRAME_MS : FRAME_MS;
 
   const resize = (cssW: number, cssH: number, deviceRatio: number) => {
     // Full screen density, so hairlines stay razor-sharp on Retina and 4K displays, capped at about
     // one 4K frame of pixels (8.3M) so a very large window never costs more than a 4K screen does.
     const MAX_PIXELS = 3840 * 2160;
-    let dpr = Math.min(3, deviceRatio || 1);
+    // Phones: 2x keeps the 0.8px hairlines crisp at under half the pixels of 3x.
+    let dpr = Math.min(lite ? 2 : 3, deviceRatio || 1);
     const cssPixels = Math.max(1, cssW * cssH);
     if (cssPixels * dpr * dpr > MAX_PIXELS) dpr = Math.sqrt(MAX_PIXELS / cssPixels);
     w = cssW;
@@ -255,6 +268,19 @@ export function createRibbon(canvas: HTMLCanvasElement | OffscreenCanvas, ctx: C
     const bend = aim.y * H * 0.05;
     for (let k = 0; k < STEPS; k++) {
       const s = k / (STEPS - 1);
+      if (tide !== undefined) {
+        const tx = -0.08 * w + s * 1.16 * w + depth * w * 0.04;
+        const ty = H * (tide + 0.03 - Math.sin(s * Math.PI) * 0.07 + depth * 0.04) + bend * Math.sin(s * Math.PI);
+        const tw = spread * (1 + depth * 0.35) * Math.min(H, w * 0.75) * (0.025 + 0.2 * (2 * s - 1) * (2 * s - 1));
+        const turn = s * Math.PI * 1.2 + t * 0.2 + u * 0.5 + aim.x * 0.9 + depth * 0.8;
+        const tc = Math.cos(turn);
+        const toff = u * tw * tc;
+        xs[k] = tx - toff * 0.35;
+        ys[k] = ty + toff;
+        cs[k] = tc;
+        zs[k] = u * Math.sin(turn) * 2;
+        continue;
+      }
       const cx = ox - 0.08 * dw + s * 1.16 * dw + depth * dw * 0.04;
       // The cursor lifts the rising half toward it; the flat entry stays put.
       const cy = H * (1.02 - (1.02 - top) * smooth(0.34, 1.0, s)) + Math.sin(s * Math.PI) * H * 0.04 + depth * H * 0.06 + bend * smooth(0.3, 1, s);
@@ -497,7 +523,15 @@ export function createRibbon(canvas: HTMLCanvasElement | OffscreenCanvas, ctx: C
         born = now;
         origin = now - 12000;
       }
-      if (now - last >= FRAME_MS) {
+      // Back from a pause (a phone's scroll, off screen, a hidden tab): carry on from the frame it
+      // stopped at instead of jumping ahead by the time it was paused.
+      if (last && now - last > PAUSE_MS) {
+        const gap = now - last - frameMs;
+        origin += gap;
+        born += gap;
+        last = now - frameMs;
+      }
+      if (now - last >= frameMs) {
         // Eased per drawn frame, so the cursor's pull feels the same at any refresh rate.
         aim.x += (aim.tx - aim.x) * 0.06;
         aim.y += (aim.ty - aim.y) * 0.06;

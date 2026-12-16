@@ -2,7 +2,7 @@
 import { ProMark } from "@/components/ui/pro-mark";
 import { useEffect, useState } from "react";
 import { promoKey, type Promo } from "@/lib/promo";
-import { GrainStage } from "@/components/visual/grain-stage";
+import { FoundationLight } from "@/components/visual/foundation-light";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -55,7 +55,7 @@ export function PromoBar({ promo, hidden = false }: { promo: Promo; hidden?: boo
     <div className="promo-slot" data-hidden={hidden || undefined} inert={hidden}>
       <div className="promo-bar" role="region" aria-label="Announcement">
         <div aria-hidden className="promo-ember">
-          <GrainStage seed="promo-bar" kind="brand" core={[0.5, 1.6, 0.42, 2.2]} />
+          <FoundationLight seed="promo-bar" />
         </div>
 
         <a href={promo.cta.href} className="promo-line group">
