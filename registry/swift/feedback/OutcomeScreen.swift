@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Outcome Screen
-// description: A success, failure or empty outcome view sharing one choreography, where a ring draws, floods into a quiet neutral block, the mark strokes in ink, one pulse lands with a haptic, and the headline and an accent red liquid glass action rise. On failure an async retry morphs the action's label to "Retrying" while a progress bubble buds out of its end on a liquid neck, and a glass details block opens to the technical text.
+// description: A success, failure or empty outcome view sharing one choreography, where a ring draws, floods into a quiet neutral block, the mark strokes in ink, one pulse lands with a haptic, and the headline and an ink liquid glass action rise. On failure an async retry morphs the action's label to "Retrying" while a progress bubble buds out of its end on a liquid neck, and a glass details block opens to the technical text.
 // category: feedback
 // minIOSVersion: "17.0"
 // version: "2.2.0"
@@ -12,7 +12,7 @@ import SwiftUI
 /// Success, failure or empty outcome view with one shared choreography: a ring, a solid block, an ink mark and one
 /// liquid glass action.
 ///
-/// The action is a glass capsule tinted the accent red. While a retry runs, its label morphs to "Retrying" and it gives up a
+/// The action is an ink glass capsule. While a retry runs, its label morphs to "Retrying" and it gives up a
 /// little of its width to a progress bubble that buds out of its trailing end and rests joined to it by a liquid
 /// neck; when the retry returns, the bubble melts back in and the capsule takes its width back.
 ///
@@ -27,7 +27,7 @@ import SwiftUI
 ///   - details: Optional technical text behind a "Details" disclosure on failures, on a glass panel.
 ///   - accent: Overrides the block color behind the mark. Defaults to the outcome's color in `style`.
 ///   - eyebrow: Optional small uppercase line above the title, such as "Synced 10:42".
-///   - style: Block, signal and text colors. `.standard` is quiet neutral blocks with ink marks for all three outcomes (Clear glass: the mark, not a colour, says which), with the accent red, `#FF0000`, tinting the primary button's glass.
+///   - style: Block, signal and text colors. `.standard` is quiet neutral blocks with ink marks for all three outcomes (Clear glass: the mark, not a colour, says which), with ink (`.primary`) tinting the primary button's glass.
 public struct OutcomeScreen: View {
     public enum Outcome: Sendable { case success, failure, empty }
 
@@ -68,7 +68,7 @@ public struct OutcomeScreen: View {
             failure: Color = Style.butter,
             empty: Color = Style.sky,
             ink: Color = Style.blockInk,
-            signal: Color = Style.signalRed,
+            signal: Color = .primary,
             signalInk: Color = Color(uiColor: .systemBackground),
             text: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA),
             muted: Color = Style.adaptive(0x404040, 0xB8B8B8),
@@ -90,12 +90,12 @@ public struct OutcomeScreen: View {
         // The house blocks, Clear glass: quiet ink tints that follow the appearance. The names are kept so existing
         // code still compiles; pass your own colours for tinted blocks.
         public static let sage = Style.adaptive(0xDADAD8, 0x444446)
-        /// The accent red, `#FF0000`, kept under its earlier name so existing code still compiles.
-        public static let tangerine = Color(red: 1, green: 0, blue: 0)
+        /// The house ink (was the brand red), kept under its earlier name so existing code still compiles.
+        public static let tangerine = Style.adaptive(0x0A0A0A, 0xFAFAFA)
         public static let butter = Style.adaptive(0xE4E4E2, 0x3A3A3C)
         public static let sky = Style.adaptive(0xD4D4D2, 0x4A4A4C)
-        /// The accent red, `#FF0000`: the one action colour.
-        public static let signalRed = Color(red: 1, green: 0, blue: 0)
+        /// The house ink, the one action colour (was the brand red), kept under its earlier name.
+        public static let signalRed = Style.adaptive(0x0A0A0A, 0xFAFAFA)
         /// Marks on the quiet blocks: ink that follows the appearance.
         public static let blockInk = Style.adaptive(0x0A0A0A, 0xFAFAFA)
 
@@ -315,7 +315,7 @@ public struct OutcomeScreen: View {
         }
     }
 
-    /// The one accent red action on tinted glass. Its label morphs letter by letter: "Try again" to "Retrying" and back, or
+    /// The one ink action on tinted glass. Its label morphs letter by letter: "Try again" to "Retrying" and back, or
     /// to the new title when a retry lands as a success.
     private var primaryButton: some View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
