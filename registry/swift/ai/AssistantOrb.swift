@@ -56,9 +56,10 @@ public struct AssistantOrb: View {
             rgb = (four + [ground, crest, rimCool, rimWarm]).map(Self.components)
         }
 
-        /// Foundation Light, the house default: blush, lilac, teal and pearl bands over a deep plum, a teal rim with a
-        /// thin red edge. The site's own shader colours at gentle saturation.
-        public static let foundation = Palette(bands: [0xffc1d6, 0xd4a0e6, 0xc4f6ee, 0xfff1f5], ground: 0x24141d, rimCool: 0xc4f6ee, rimWarm: 0xff0000)
+        /// Foundation Light, the house default: blush, lilac, teal and pearl bands (a touch deeper than the shader's, so
+        /// they survive the ball's glow) over a deep plum, a pearl crest, and teal and blush rims. The site's own shader
+        /// colours at gentle saturation.
+        public static let foundation = Palette(bands: [0xff9fc2, 0xc98be0, 0x8fe0d3, 0xffd6e4], ground: 0x2a1d26, crest: 0xfff1f5, rimCool: 0xc4f6ee, rimWarm: 0xffc1d6)
         /// Graphite, the quiet option: pearl, silver and graphite bands over near black, a chrome rim.
         public static let graphite = Palette(bands: [0xfafafa, 0xc4c4c6, 0x8c8c8c, 0x5e5e60], ground: 0x121212, rimCool: 0xfafafa, rimWarm: 0x9a9a9c)
         /// The Siri Wave colours: electric blue, hot pink, orange and red over deep violet. Loud: keep it for a brand that

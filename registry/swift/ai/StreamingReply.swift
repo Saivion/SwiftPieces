@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Streaming Reply
-// description: "The AI reply surface in liquid glass. A glass header pill carries the assistant mark and a phase label that morphs letter by letter, text arrives token by token with a per-word fade and a tinted cursor bubble, inline code sits on neutral chips, and user prompts are glass bubbles on a soft red wash. A long press lifts the message: the header pill swells into a glass card around the reply and Copy and Regenerate bud out of its bottom edge, and a stopped reply buds an ink Retry out of its header pill."
+// description: "The AI reply surface in liquid glass. A glass header pill carries the assistant mark and a phase label that morphs letter by letter, text arrives token by token with a per-word fade and a tinted cursor bubble, inline code sits on neutral chips, and user prompts are signal-tinted glass bubbles. A long press lifts the message: the header pill swells into a glass card around the reply and Copy and Regenerate bud out of its bottom edge, and a stopped reply buds a signal Retry out of its header pill."
 // category: ai
 // minIOSVersion: "17.0"
 // version: "2.2.0"
@@ -10,7 +10,7 @@
 import SwiftUI
 import UIKit
 
-/// A chat message that streams. Assistant replies sit on the ground under a glass header pill; user messages are a glass bubble on the quiet accent, a soft red wash with ink text.
+/// A chat message that streams. Assistant replies sit on the ground under a glass header pill; user messages are an ink glass bubble.
 ///
 /// - Parameters:
 ///   - text: The message body. Append to it as tokens arrive; each new word fades in. Inline markdown is rendered.
@@ -72,7 +72,7 @@ public struct StreamingReply: View {
     private var errorMessage: String? { if case .error(let m) = phase { m } else { nil } }
     private var userBlock: Color { tint ?? style.userBlock }
     private var cursorColor: Color { tint ?? style.cursor }
-    private var textColor: Color { isUser ? style.userInk : style.text }
+    private var textColor: Color { isUser ? style.ink : style.text }
     /// A stopped reply with a header buds its Retry out of the header pill; without one, Retry sits under the message.
     private var retriesFromHeader: Bool { !isUser && style.showsHeader }
     /// The card a lifted reply rests on reaches this far past its text. A user's bubble is its own card.
@@ -644,14 +644,8 @@ public struct StreamingReply: View {
 public extension StreamingReply {
     /// Look of a `StreamingReply`. Start from `.standard` and change what you need.
     struct Style: Sendable {
-        /// Glass tint of user messages, unless `tint` is passed: the quiet accent, `#FF0000` at 9% in light and 18% in
-        /// dark, a soft red wash.
-        public var userBlock: Color = Color(UIColor { @Sendable traits in
-            UIColor(red: 1, green: 0, blue: 0, alpha: traits.userInterfaceStyle == .dark ? 0.18 : 0.09)
-        })
-        /// Text on user messages: the appearance's ink, on the soft red wash. Set it to `ink` if you tint user messages
-        /// with a deep colour.
-        public var userInk: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
+        /// Glass tint of user messages, unless `tint` is passed.
+        public var userBlock: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
         /// The streaming cursor, unless `tint` is passed: the accent, `#FF0000`.
         public var cursor: Color = Color(red: 1, green: 0, blue: 0)
         /// The chip behind inline `code`. `.clear`, the default, leaves it a faint neutral chip in the text colour;
@@ -661,8 +655,7 @@ public extension StreamingReply {
         public var dots: [Color] = Array(repeating: Color(red: 1, green: 0, blue: 0), count: 3)
         /// Retry's tint: the house ink. (The mark in the error phase turns status red.)
         public var signal: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
-        /// Ink used on the ink tints: the background colour (white in light, near black in dark), on Retry, on Copy once it
-        /// has copied and on a tinted code chip.
+        /// Ink used on every tint: the background colour, on the ink user block and Retry.
         public var ink: Color = Style.adaptive(0xFFFFFF, 0x0A0A0A)
         /// Assistant text and name.
         public var text: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
@@ -688,8 +681,8 @@ public extension StreamingReply {
 
         public init() {}
 
-        /// The house palette (Clear glass): user prompts on the quiet accent (a soft red wash with ink text), an ink
-        /// Retry, the thinking dots and cursor in the accent red, `#FF0000`, neutral glass actions and code chips.
+        /// The house palette (Clear glass): ink prompts, the thinking dots and cursor in the accent red, `#FF0000`, neutral
+        /// glass actions and code chips.
         public static let standard = Style()
 
         private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {

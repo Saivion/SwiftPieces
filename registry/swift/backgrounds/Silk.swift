@@ -17,7 +17,7 @@ import CoreMotion
 /// It is a surface for content and glass controls to sit on, so it draws no glass and no text of its own.
 ///
 /// - Parameters:
-///   - style: Fabric color, sheen color, fold contrast and highlight tightness. `.standard` (default) is neutral: stone in light with a white sheen, graphite in dark with a pale grey sheen. `.tangerine` (blush), `.sky` (mist), `.butter` (cream), `.sage` (teal), `.lilac` and `.sand` (peach) are soft pastel fabrics in light and deep muted ones in dark, for panels and cards. `.ink`, `.graphite`, `.paper` and `.indigo` remain available.
+///   - style: Fabric color, sheen color, fold contrast and highlight tightness. `.standard` (default) is neutral: stone in light with a white sheen, graphite in dark with a pale grey sheen. `.foundation` is the Foundation Light blush, `#FFC1D6`, with a white sheen in both appearances. `.tangerine` (blush), `.sky` (mist), `.butter` (cream), `.sage` (teal), `.lilac` and `.sand` (peach) are soft pastel fabrics in light and deep muted ones in dark, for panels and cards. `.ink`, `.graphite`, `.paper` and `.indigo` remain available.
 ///   - light: Where the light comes from, in unit coordinates of the view. Top-left by default.
 ///   - tiltLight: When true, the device's attitude moves the light. Uses Core Motion and stops whenever the scene is not active.
 ///   - scale: Pattern zoom; larger is finer folds.
@@ -43,6 +43,9 @@ public struct Silk: View {
 
         /// Neutral stone fabric with a white sheen in light; graphite with a pale grey sheen in dark.
         public static let standard = Style(tint: silkColor(light: 0xE2E2E2, dark: 0x1C1C1C), sheen: silkColor(light: 0xFFFFFF, dark: 0xC4C4C6), depth: 0.42, shine: 26)
+        /// Foundation Light: the shader's blush, `#FFC1D6`, with a white sheen, the same in both appearances. The fabric to
+        /// show on its own.
+        public static let foundation = Style(tint: silkColor(0xFFC1D6), sheen: silkColor(0xFFFFFF), depth: 0.3, shine: 22)
         /// Blush, kept under its earlier name: `#FFD9DC` in light, `#4A2326` in dark. Put the appearance's ink on it
         /// (`#0A0A0A` in light, `#FAFAFA` in dark).
         public static let tangerine = Style.block(light: 0xFFD9DC, dark: 0x4A2326)
@@ -239,11 +242,11 @@ private func silkUIColor(_ hex: UInt32) -> UIColor {
 
 // MARK: - Example
 
-/// The fabric, full bleed, with nothing on top of it. The blush `.tangerine` is used because the folds and the sheen
-/// read on a soft colour the way silk reads on a bolt of cloth: a pastel in light, a deep muted rose in dark.
+/// The fabric, full bleed, with nothing on top of it. The Foundation Light `.foundation` is used because the folds and
+/// the sheen read on a soft colour the way silk reads on a bolt of cloth.
 private struct SilkExample: View {
     var body: some View {
-        Silk(style: .tangerine, scale: 2.6)
+        Silk(style: .foundation, scale: 2.6)
             .ignoresSafeArea()
     }
 }

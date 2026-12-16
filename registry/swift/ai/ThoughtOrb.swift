@@ -58,20 +58,21 @@ public struct ThoughtOrb: View {
             rgb = (four + [ground, crest, rimCool, rimWarm]).map(Self.components)
         }
 
-        /// Foundation Light, the house default: blush, lilac, teal and pearl bands over a deep plum, a teal rim with a
-        /// thin red edge. The site's own shader colours at gentle saturation.
-        public static let foundation = Palette(bands: [0xffc1d6, 0xd4a0e6, 0xc4f6ee, 0xfff1f5], ground: 0x24141d, rimCool: 0xc4f6ee, rimWarm: 0xff0000)
+        /// Foundation Light, the house default: blush, lilac, teal and pearl bands (a touch deeper than the shader's, so
+        /// they survive the ball's glow) over a deep plum, a pearl crest, and teal and blush rims. The site's own shader
+        /// colours at gentle saturation.
+        public static let foundation = Palette(bands: [0xff9fc2, 0xc98be0, 0x8fe0d3, 0xffd6e4], ground: 0x2a1d26, crest: 0xfff1f5, rimCool: 0xc4f6ee, rimWarm: 0xffc1d6)
         /// Graphite, the quiet option: pearl, silver and graphite bands over near black, a chrome rim.
         public static let graphite = Palette(bands: [0xfafafa, 0xc4c4c6, 0x8c8c8c, 0x5e5e60], ground: 0x121212, rimCool: 0xfafafa, rimWarm: 0x9a9a9c)
         /// The Siri Wave colours: electric blue, hot pink, orange and red over deep violet. Loud: keep it for a brand that
         /// wants it.
         public static let siri = Palette(bands: [0x2b5cff, 0xff4fa3, 0xff6a2b, 0xe3170a], ground: 0x12082e, rimCool: 0x4d8aff, rimWarm: 0xff4a1a)
-        /// Searching: teal, pearl and lilac with a deeper teal, a cool scan through sources, in Foundation Light tones.
-        public static let searching = Palette(bands: [0xc4f6ee, 0xfff1f5, 0xd4a0e6, 0x8fd9cb], ground: 0x10201e, rimCool: 0xc4f6ee, rimWarm: 0xd4a0e6)
-        /// Reading: lilac, a paler lilac, a teal glint and a deeper lilac over deep violet, quiet and inward.
-        public static let reading = Palette(bands: [0xd4a0e6, 0xead8f4, 0xc4f6ee, 0xb48fd6], ground: 0x1a1224, rimCool: 0xead8f4, rimWarm: 0xc4f6ee)
-        /// Writing: blush, a soft rose, pearl and lilac with a hot pink edge, warm and productive.
-        public static let writing = Palette(bands: [0xffc1d6, 0xff8fb3, 0xfff1f5, 0xd4a0e6], ground: 0x241318, rimCool: 0xfff1f5, rimWarm: 0xff005c)
+        /// Searching: led by teal, with blush and lilac, a cool scan through sources, in Foundation Light tones.
+        public static let searching = Palette(bands: [0x8fe0d3, 0xffd6e4, 0xc98be0, 0x8fe0d3], ground: 0x1c2828, crest: 0xfff1f5, rimCool: 0xc4f6ee, rimWarm: 0xd4a0e6)
+        /// Reading: led by lilac, with blush, a teal glint and rose, quiet and inward.
+        public static let reading = Palette(bands: [0xc98be0, 0xffd6e4, 0x8fe0d3, 0xff9fc2], ground: 0x251d2b, crest: 0xfff1f5, rimCool: 0xe9cdf2, rimWarm: 0xffc1d6)
+        /// Writing: rose and blush with one hot pink band and a thin red rim, warm and productive.
+        public static let writing = Palette(bands: [0xff9fc2, 0xff005c, 0xffd6e4, 0xc98be0], ground: 0x2c1a20, crest: 0xfff1f5, rimCool: 0xffc1d6, rimWarm: 0xff0000)
 
         private static func components(_ hex: UInt32) -> SIMD3<Float> {
             SIMD3(Float((hex >> 16) & 0xff), Float((hex >> 8) & 0xff), Float(hex & 0xff)) / 255
