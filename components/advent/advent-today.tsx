@@ -21,12 +21,12 @@ function hrefFor(door: Door, site: "free" | "pro") {
   return `${door.site === "free" ? FREE : PRO}${door.href}`;
 }
 
-/** An open door's tile, coloured like the app's grid: the ramp's four colours in turn, door 25 on the ember. */
+/** An open door's tile, as in the app's grid: Clear glass tray tiles with an ink glyph (no candy ramp), door 25 on the ember. */
 export const TILE = [
-  "bg-[#f9c3d6] text-[#0a0a0a]",
-  "bg-[#ffd3bf] text-[#0a0a0a]",
-  "bg-[#ff6f8f] text-[#0a0a0a]",
-  "bg-[#dccbf2] text-[#0a0a0a]",
+  "bg-surface text-foreground",
+  "bg-surface text-foreground",
+  "bg-surface text-foreground",
+  "bg-surface text-foreground",
 ];
 const RING = ["var(--foreground)", "var(--foreground)", "var(--foreground)", "var(--foreground)"];
 export const EMBER = "url(/brand/plan-cover.webp) center / cover";
