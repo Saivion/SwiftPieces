@@ -15,7 +15,7 @@ type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 const STOPS: RGB[] = [
   [74, 10, 8], // wine #4a0a08
   [255, 0, 0], // accent red #ff0000
-  [255, 74, 58], // coral #ff4a3a
+  [255, 74, 58], // coral #ff0000
   [255, 0, 92], // hot pink #ff005c
   [255, 193, 214], // blush #ffc1d6
 ];

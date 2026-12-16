@@ -21,7 +21,7 @@ import { cn } from "@/lib/cn";
 export type TileShaderMode = "dither" | "contour" | "halftone" | "aura" | "fluted" | "mesh";
 
 const MODES: Record<TileShaderMode, number> = { dither: 0, contour: 1, halftone: 2, aura: 3, fluted: 4, mesh: 5 };
-const FALLBACK = "radial-gradient(90% 80% at 30% 30%, #ff4a3a55, transparent 60%), radial-gradient(80% 70% at 75% 75%, #d4a0e655, transparent 60%), #120b0c";
+const FALLBACK = "radial-gradient(90% 80% at 30% 30%, #ff000055, transparent 60%), radial-gradient(80% 70% at 75% 75%, #d4a0e655, transparent 60%), #120b0c";
 
 const VERT = `#version 300 es
 in vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }`;

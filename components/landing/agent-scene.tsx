@@ -96,7 +96,7 @@ function ScreenBooking() {
     <>
       <p className="mb-3 text-center text-[13px] font-semibold">Checkout</p>
       <div className="overflow-hidden rounded-[14px] bg-background">
-        <div className="h-[86px] bg-[linear-gradient(135deg,#4a0a08,#f2361c_45%,#d4a0e6_80%,#c4f6ee)]" />
+        <div className="h-[86px] bg-[linear-gradient(135deg,#4a0a08,#ff0000_45%,#d4a0e6_80%,#c4f6ee)]" />
         <div className="p-2.5">
           <p className="text-[12.5px] font-semibold">Hotel Alma</p>
           <p className="text-[11px] text-muted">Deluxe King · Dec 18 to 20 · 2 guests</p>
@@ -117,7 +117,7 @@ function ScreenSheet() {
   return (
     <>
       <div className="space-y-2 opacity-40">
-        <div className="h-[70px] rounded-[12px] bg-[linear-gradient(135deg,#4a0a08,#f2361c_50%,#d4a0e6)]" />
+        <div className="h-[70px] rounded-[12px] bg-[linear-gradient(135deg,#4a0a08,#ff0000_50%,#d4a0e6)]" />
         <Bar w="60%" /><Bar w="40%" />
       </div>
       <div className="-mx-3.5 mt-auto flex flex-col rounded-t-[22px] bg-background px-3.5 pt-2 shadow-[0_-8px_24px_#0002]">
@@ -194,7 +194,7 @@ const PIECES: Record<string, PieceDemo> = {
     bottom: (
       <div className="mt-2 space-y-2">
         {["Deluxe King · $79", "Garden Twin · $64"].map((r) => (
-          <div key={r} className="flex items-center gap-2.5 rounded-[12px] bg-background p-2.5"><i className="size-9 rounded-[9px] bg-[linear-gradient(135deg,#4a0a08,#f2361c_55%,#d4a0e6)]" /><p className="text-[11.5px] font-medium">{r}</p></div>
+          <div key={r} className="flex items-center gap-2.5 rounded-[12px] bg-background p-2.5"><i className="size-9 rounded-[9px] bg-[linear-gradient(135deg,#4a0a08,#ff0000_55%,#d4a0e6)]" /><p className="text-[11.5px] font-medium">{r}</p></div>
         ))}
       </div>
     ),

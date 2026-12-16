@@ -1,6 +1,6 @@
 /* @swiftpieces/brand — design tokens. Clear glass (2026-12-16, Saivion): a black, white and grey
    foundation, clear liquid glass controls with ink actions, squircle corners (about 42% of a control's
-   height, never a full capsule) and tray-and-well cards. Chrome carries no hue: --accent is ink.
+   height, never a full capsule) and tray-and-well cards. Chrome carries no hue except the one accent: --accent is the SwiftPieces red #ff0000 (Saivion, 2026-12-16), the same red as the shader and the Pro badge.
    Shared by swiftpieces.com and pro.swiftpieces.com. Dark is the default; light lives in
    [data-tone="light"] here and html.light on the Free site (app/globals.css). */
 :root {
@@ -18,13 +18,13 @@
   --text-muted: #b8b8b8;
   --text-subtle: #8c8c8c;
   /* Ink, not red: selection, links and on-states are ink. Red is a status colour only (--danger). */
-  --accent: #fafafa;
-  --accent-foreground: #0a0a0a;
-  --accent-soft: rgba(255, 255, 255, 0.07);
+  --accent: #ff0000;
+  --accent-foreground: #ffffff;
+  --accent-soft: rgba(255, 0, 0, 0.14);
   --fill: rgba(255, 255, 255, 0.07);
   --success: #3ccf6a;
   --danger: #e5483a;
-  --danger-badge: #ff6a55;
+  --danger-badge: #ff0000;
   --grid-color: rgba(255, 255, 255, 0.08);
   --line: rgba(255, 255, 255, 0.08);
   --line-strong: rgba(255, 255, 255, 0.2);
@@ -65,13 +65,13 @@
   --surface-muted: #e9e9e6;
   --text-muted: #404040;
   --text-subtle: #737373;
-  --accent: #0a0a0a;
+  --accent: #ff0000;
   --accent-foreground: #ffffff;
-  --accent-soft: rgba(10, 10, 10, 0.05);
+  --accent-soft: rgba(255, 0, 0, 0.08);
   --fill: rgba(10, 10, 10, 0.05);
   --success: #1f8f45;
   --danger: #d12f22;
-  --danger-badge: #e5372b;
+  --danger-badge: #ff0000;
   --grid-color: rgba(10, 10, 10, 0.08);
   --line: rgba(10, 10, 10, 0.08);
   --line-strong: rgba(10, 10, 10, 0.18);

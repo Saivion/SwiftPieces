@@ -164,7 +164,7 @@ function FileEdit() {
           ["46", "", ""],
           ["47", "  // your copy, your rules", "dim"],
         ].map(([n, code, k], i) => (
-          <p key={i} className={cn("flex gap-4 px-4 whitespace-pre", k === "del" && "bg-[#ff4a3a]/15 text-[#ffb3a8]", k === "add" && "bg-[#c4f6ee]/12 text-[#c4f6ee]", k === "dim" && "text-[#fff]/40")}>
+          <p key={i} className={cn("flex gap-4 px-4 whitespace-pre", k === "del" && "bg-[#ff0000]/15 text-[#ffb3a8]", k === "add" && "bg-[#c4f6ee]/12 text-[#c4f6ee]", k === "dim" && "text-[#fff]/40")}>
             <span className="w-5 shrink-0 text-right text-[#fff]/30">{k === "del" ? "−" : k === "add" ? "+" : n}</span>{code}
             {k === "add" && <i className="ml-0.5 inline-block h-[15px] w-[2px] translate-y-[3px] animate-pulse bg-[#c4f6ee]" />}
           </p>
@@ -181,7 +181,7 @@ function FileStack() {
       {files.map(([name, meta, rot, pos], i) => (
         <div key={name} className={cn("absolute w-[230px] rounded-[14px] p-4 ring-1 backdrop-blur-md", pos, i === 2 ? "z-10 bg-[#0c0c0c]/95 ring-[#fff]/20" : "bg-[#0c0c0c]/70 ring-[#fff]/10")} style={{ rotate: `${rot}deg` }}>
           <div className="flex items-center gap-3">
-            <span className={cn("grid size-10 place-items-center rounded-[10px] font-mono text-[11px] font-semibold", i === 1 ? "bg-[#fff]/10 text-[#fff]/70" : "bg-[#ff4a3a]/20", i !== 1 && swift)}>{i === 1 ? "▦" : "swift"}</span>
+            <span className={cn("grid size-10 place-items-center rounded-[10px] font-mono text-[11px] font-semibold", i === 1 ? "bg-[#fff]/10 text-[#fff]/70" : "bg-[#ff0000]/20", i !== 1 && swift)}>{i === 1 ? "▦" : "swift"}</span>
             <div><p className="text-[13.5px] text-[#fff]">{name}</p><p className="text-[12px] text-[#fff]/50">{meta}</p></div>
           </div>
           {i === 2 && (
@@ -319,7 +319,7 @@ function FileNoDeps() {
         <p>]</p>
         <p className="mt-5 mb-3 text-[#fff]/45">Sources/Pieces</p>
         {["SlideToPay.swift", "AmountField.swift", "DateStrip.swift"].map((f, i) => (
-          <p key={f} className="flex items-center gap-2"><span className={cn("rounded-[4px] px-1 text-[9.5px] font-semibold", i === 0 ? "bg-[#ff4a3a]/25 text-[#ff8a65]" : "bg-[#fff]/10 text-[#fff]/50")}>swift</span><span className={i === 0 ? "text-[#fff]" : "text-[#fff]/55"}>{f}</span></p>
+          <p key={f} className="flex items-center gap-2"><span className={cn("rounded-[4px] px-1 text-[9.5px] font-semibold", i === 0 ? "bg-[#ff0000]/25 text-[#ff8a65]" : "bg-[#fff]/10 text-[#fff]/50")}>swift</span><span className={i === 0 ? "text-[#fff]" : "text-[#fff]/55"}>{f}</span></p>
         ))}
       </div>
     </div>
@@ -351,7 +351,7 @@ function FileCard() {
     <div className="absolute top-6 right-6 -bottom-px left-6 flex flex-col items-center md:left-[36%]">
       <div className="mt-6 w-full max-w-[420px] flex-1 rounded-t-[18px] bg-[#0c0c0c]/92 p-6 text-[#fff] ring-1 ring-[#fff]/10 backdrop-blur-md">
         <div className="flex items-center gap-4">
-          <span className="grid size-14 place-items-center rounded-[14px] bg-[#ff4a3a]/20 font-mono text-[13px] font-semibold text-[#ff8a65]">swift</span>
+          <span className="grid size-14 place-items-center rounded-[14px] bg-[#ff0000]/20 font-mono text-[13px] font-semibold text-[#ff8a65]">swift</span>
           <div><p className="text-[17px] tracking-[-0.01em]">SlideToPay.swift</p><p className="text-[13px] text-[#fff]/50">514 lines · iOS 17 · SwiftUI only</p></div>
         </div>
         <div className={cn("mt-5 grid gap-1 border-t border-[#fff]/10 pt-4 text-[#fff]/70", mono)}>
@@ -458,7 +458,7 @@ function TopDrag() {
       </div>
       {/* The file on its way in, with the cursor */}
       <div className="absolute top-[118px] left-[190px] flex rotate-[-3deg] items-center gap-3 rounded-[12px] bg-[#1b1b1b] px-3.5 py-2.5 text-[#fff] shadow-[0_12px_30px_#0008] ring-1 ring-[#fff]/20">
-        <span className="rounded-[6px] bg-[#ff4a3a]/25 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-[#ff8a65]">swift</span>
+        <span className="rounded-[6px] bg-[#ff0000]/25 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-[#ff8a65]">swift</span>
         <div><p className="text-[13px]">SlideToPay.swift</p><p className="text-[11px] text-[#fff]/50">514 lines</p></div>
         <span className="absolute -right-3 -bottom-4 text-[22px] text-[#fff] drop-shadow">➚</span>
       </div>
@@ -595,9 +595,9 @@ function TopType() {
 }
 /** 9: the phone with the piece in a real Bookings screen, its file card laid over the phone's side. */
 const STAYS = [
-  { name: "Hotel Alma", where: "Lisbon · 2 nights", time: "Check in 3 PM", price: "$158", g: "from-[#4a0a08] via-[#f2361c] to-[#d4a0e6]" },
+  { name: "Hotel Alma", where: "Lisbon · 2 nights", time: "Check in 3 PM", price: "$158", g: "from-[#4a0a08] via-[#ff0000] to-[#d4a0e6]" },
   { name: "Casa Mar", where: "Porto · 1 night", time: "Check in 2 PM", price: "$94", g: "from-[#1d2a44] via-[#d4a0e6] to-[#c4f6ee]" },
-  { name: "Quinta Sol", where: "Sintra · 3 nights", time: "Check in 4 PM", price: "$312", g: "from-[#4a0a08] via-[#ff4a3a] to-[#ffc1d6]" },
+  { name: "Quinta Sol", where: "Sintra · 3 nights", time: "Check in 4 PM", price: "$312", g: "from-[#4a0a08] via-[#ff0000] to-[#ffc1d6]" },
 ];
 function TopPhoneCode() {
   return (
@@ -612,7 +612,7 @@ function TopPhoneCode() {
         {/* Large title */}
         <div className="flex items-end justify-between px-4 pt-2 pb-1.5">
           <div><p className="text-[10.5px] text-[#fff]/45">Thursday, Nov 5</p><p className="text-[20px] font-semibold tracking-[-0.02em]">Bookings</p></div>
-          <i className="size-7 rounded-full bg-[linear-gradient(135deg,#f2361c,#d4a0e6)]" />
+          <i className="size-7 rounded-full bg-[linear-gradient(135deg,#ff0000,#d4a0e6)]" />
         </div>
         {/* The piece: Date Strip, Thursday picked */}
         <div className="px-3 pt-2 pb-3">
@@ -622,7 +622,7 @@ function TopPhoneCode() {
           </div>
           <div className="grid grid-cols-7 gap-1 text-center">
             {[["M", 2], ["T", 3], ["W", 4], ["T", 5], ["F", 6], ["S", 7], ["S", 8]].map(([d, n], i) => (
-              <div key={i} className={cn("flex flex-col items-center gap-1 rounded-[11px] py-1.5", i === 3 ? "bg-[#ff4a3a] text-[#fff]" : "text-[#fff]/80")}>
+              <div key={i} className={cn("flex flex-col items-center gap-1 rounded-[11px] py-1.5", i === 3 ? "bg-[#ff0000] text-[#fff]" : "text-[#fff]/80")}>
                 <span className={cn("text-[8.5px] font-medium", i === 3 ? "text-[#fff]/85" : "text-[#fff]/40")}>{d}</span>
                 <span className="text-[12px] font-semibold tabular-nums">{n}</span>
                 <i className={cn("size-[3px] rounded-full", i === 3 ? "bg-[#fff]" : [1, 4].includes(i) ? "bg-[#fff]/35" : "bg-transparent")} />
@@ -647,7 +647,7 @@ function TopPhoneCode() {
         </div>
       </div>
       <div className={cn("absolute top-[132px] right-0 w-[min(280px,52%)] rounded-[14px] p-4 shadow-[0_18px_40px_#0009]", glass)}>
-        <p className="mb-2 flex items-center gap-2 text-[12px]"><span className="rounded-[5px] bg-[#ff4a3a]/25 px-1.5 font-mono text-[10px] font-semibold text-[#ff8a65]">swift</span>DateStrip.swift <span className="ml-auto text-[#fff]/40">577 lines</span></p>
+        <p className="mb-2 flex items-center gap-2 text-[12px]"><span className="rounded-[5px] bg-[#ff0000]/25 px-1.5 font-mono text-[10px] font-semibold text-[#ff8a65]">swift</span>DateStrip.swift <span className="ml-auto text-[#fff]/40">577 lines</span></p>
         <div className={cn("text-[#fff]/80", mono)}>
           <p><span className={kw}>struct</span> DateStrip: View {"{"}</p><p className="pl-4">@Binding <span className={kw}>var</span> selection</p><p className="pl-4"><span className={kw}>var</span> tint = .red</p><p>{"}"}</p>
         </div>

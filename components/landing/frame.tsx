@@ -20,7 +20,7 @@ import { GridStars } from "@/components/landing/grid-stars";
  * seen only through the mosaic's lines. Drawn from a fixed seed per side so server and client agree and
  * the two gutters never mirror each other.
  */
-const GLOW_COLOURS = ["#ff0000", "#ff4a3a", "#ff005c", "#ffc1d6", "#ff4a3a", "#ff005c"];
+const GLOW_COLOURS = ["#ff0000", "#ff0000", "#ff005c", "#ffc1d6", "#ff0000", "#ff005c"];
 function glows(seed: number, count: number) {
   let a = seed >>> 0;
   const rnd = () => {

@@ -22,7 +22,7 @@ export function Group({ label, aside, children, className, anchor }: { label: st
 /** Pro's small tag on an option that comes with Pro. Hidden for Pro owners. */
 export function ProTag({ show }: { show: boolean }) {
   return show ? (
-    <span title="Pro" className="grid size-3.5 place-items-center rounded-full bg-[#f2361c] text-[#fff] ring-2 ring-[var(--surface-2)]">
+    <span title="Pro" className="grid size-3.5 place-items-center rounded-full bg-[#ff0000] text-[#fff] ring-2 ring-[var(--surface-2)]">
       <svg aria-hidden viewBox="0 0 8 8" className="size-2" fill="currentColor"><rect x="3.3" y="1.6" width="1.4" height="4.8" rx=".7" /></svg>
       <span className="sr-only">Pro</span>
     </span>
