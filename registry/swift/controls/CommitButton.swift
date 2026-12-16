@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Commit Button
-// description: "A liquid glass async action button driven by one idle/loading/success/error/disabled phase: the accent red glass squircle draws in around its label as a glass bubble buds out of its end carrying a spinning ring; on success the ring closes on a check, then the bubble melts home as the label morphs to its success title; an error morphs the label to the message, turns the bubble into a retry and shakes."
+// description: "A liquid glass async action button driven by one idle/loading/success/error/disabled phase: the ink glass squircle draws in around its label as a glass bubble buds out of its end carrying a spinning ring; on success the ring closes on a check, then the bubble melts home as the label morphs to its success title; an error morphs the label to the message, turns the bubble into a retry and shakes."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "2.3.1"
@@ -11,7 +11,7 @@ import SwiftUI
 
 /// Liquid glass async action button whose whole lifecycle is one bound `phase`.
 ///
-/// The capsule is glass in the accent red to act, and ink once there is an outcome; the check, the message and the shake say what happened. While
+/// The capsule is glass in ink, the main action color, through every outcome; the check, the message and the shake say what happened. While
 /// the work runs a glass bubble buds out of the capsule's end carrying the progress ring, joined to it by a liquid
 /// neck, and melts back in once the outcome has landed; on an error it stays out as the retry. The label morphs letter
 /// by letter from one message to the next.
@@ -25,7 +25,7 @@ import SwiftUI
 ///   - successHold: How long the success state stays before the button returns to idle.
 ///   - successTitle: Text the label morphs to on success, such as "Saved", with a check beside it. `nil` keeps the check in its bubble until the hold ends.
 ///   - collapses: Draws the capsule in around its label while it works (the default), so the ring bubble buds out beside it. `false` keeps the capsule full width and makes room for the bubble at its end.
-///   - style: Tints, ink, height and type. `.standard` is the house palette: the accent red to act, ink for outcomes, with the background color as the label.
+///   - style: Tints, ink, height and type. `.standard` is the house palette: ink with the background color as its label.
 ///   - action: Tap handler. Set `phase` to `.loading` inside it and to `.success` or `.error` when the work finishes.
 public struct CommitButton: View {
     public enum Phase: Equatable {
@@ -36,7 +36,7 @@ public struct CommitButton: View {
 
     /// Glass tints and metrics for every phase. Colors adapt to light and dark.
     public struct Style: Sendable {
-        /// The capsule's glass tint while idle and loading: the primary action color, the accent `#FF0000` by default.
+        /// The capsule's glass tint while idle and loading: the primary action color.
         public var fill: Color
         /// Ink on `fill`, `successFill` and `errorFill`.
         public var ink: Color
@@ -56,7 +56,7 @@ public struct CommitButton: View {
         /// button colors the arc instead.
         public var arc: Color
 
-        public init(fill: Color = Color(red: 1, green: 0, blue: 0), ink: Color = Color(uiColor: .systemBackground), successFill: Color = .primary, errorFill: Color = .primary, disabledFill: Color = House.adaptive(light: 0xEEEEEE, dark: 0x262626), disabledInk: Color = House.adaptive(light: 0x737373, dark: 0x6F6D69), height: CGFloat = 56, font: Font = .body.weight(.medium), arc: Color = Color(red: 1, green: 0, blue: 0)) {
+        public init(fill: Color = .primary, ink: Color = Color(uiColor: .systemBackground), successFill: Color = .primary, errorFill: Color = .primary, disabledFill: Color = House.adaptive(light: 0xEEEEEE, dark: 0x262626), disabledInk: Color = House.adaptive(light: 0x737373, dark: 0x6F6D69), height: CGFloat = 56, font: Font = .body.weight(.medium), arc: Color = Color(red: 1, green: 0, blue: 0)) {
             self.fill = fill
             self.ink = ink
             self.successFill = successFill
@@ -68,8 +68,7 @@ public struct CommitButton: View {
             self.arc = arc
         }
 
-        /// The Free house palette: the accent red to act and ink for success and errors, with the background color as the
-        /// label (white in light, black in dark, each reading on the red).
+        /// The Free house palette (Clear glass): ink fill with the background color as its label, in every phase.
         public static let standard = Style()
 
         /// Builds house colors. Public so `Style` defaults can use it.
@@ -157,7 +156,7 @@ public struct CommitButton: View {
     /// Working, and set to draw the capsule in around its label.
     private var collapsed: Bool { collapses && working }
 
-    /// The capsule's glass tint: the accent red to act, ink once done and on an error; clear while disabled.
+    /// The capsule's glass tint: ink to act, once done and on an error; clear while disabled.
     private var capsuleTint: Color? {
         switch phase {
         case .error: errorTint ?? style.errorFill

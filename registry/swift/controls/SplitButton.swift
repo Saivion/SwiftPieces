@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Split Button
-// description: "A liquid glass Pause button for a run, a recording or a timer that splits in two when you tap it: the glass slides left and becomes Resume, and a red Finish buds off its right side, joined by a neck of glass until the two part. Tap Resume and Finish melts back in, so it is one Pause button again. The label morphs letter by letter and the glyph swaps with it."
+// description: "A liquid glass Pause button for a run, a recording or a timer that splits in two when you tap it: the glass slides left and becomes Resume, and an ink Finish buds off its right side, joined by a neck of glass until the two part. Tap Resume and Finish melts back in, so it is one Pause button again. The label morphs letter by letter and the glyph swaps with it."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -16,7 +16,7 @@ public struct SplitButtonStyle: Sendable {
     public var pause: String
     /// The main button's label while paused.
     public var resume: String
-    /// The red button that buds out while paused.
+    /// The ink button that buds out while paused.
     public var finish: String
     /// SF Symbols for the three states.
     public var pauseImage: String
@@ -24,7 +24,7 @@ public struct SplitButtonStyle: Sendable {
     public var finishImage: String
     /// Text and glyphs on the glass.
     public var label: Color
-    /// Finish's tint: the accent, `#FF0000`.
+    /// Finish's tint: ink, the main action color.
     public var action: Color
     /// Text and glyph on Finish.
     public var ink: Color
@@ -44,7 +44,7 @@ public struct SplitButtonStyle: Sendable {
         self.resumeImage = resumeImage
         self.finishImage = finishImage
         self.label = label ?? splitButtonColor(light: 0x0A0A0A, dark: 0xFAFAFA)
-        self.action = action ?? Color(red: 1, green: 0, blue: 0)
+        self.action = action ?? .primary
         self.ink = ink ?? Color(uiColor: .systemBackground)
         self.height = height
     }
@@ -52,7 +52,7 @@ public struct SplitButtonStyle: Sendable {
     public static let standard = SplitButtonStyle()
 }
 
-/// One glass Pause button that splits into Resume and a red Finish while paused.
+/// One glass Pause button that splits into Resume and an ink Finish while paused.
 ///
 /// ```swift
 /// @State private var paused = false
