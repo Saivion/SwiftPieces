@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Select Menu
-// description: "A glass pill that shows the current choice and opens in place into its list of options. A brighter glass lens flows to the option you tap, the check follows it, and the glass closes back into the pill with the new value. For sort orders, currencies, units and any short list of choices. Opening, flowing and closing each have their own spring, VoiceOver reads it as a pop-up button with its value, and under Reduce Motion it fades."
+// description: "A glass pill that shows the current choice and opens in place into its list of options. A brighter glass lens flows to the option you tap, the red check follows it, and the glass closes back into the pill with the new value. For sort orders, currencies, units and any short list of choices. Opening, flowing and closing each have their own spring, VoiceOver reads it as a pop-up button with its value, and under Reduce Motion it fades."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -13,7 +13,7 @@ import SwiftUI
 public struct SelectMenuStyle: Sendable {
     /// The selected row's fill: a brighter glass lens by default.
     public var accent: Color
-    /// Text and check on the selected row.
+    /// Text on the selected row.
     public var onAccent: Color
     /// The value in the pill and the option titles.
     public var label: Color
@@ -21,19 +21,23 @@ public struct SelectMenuStyle: Sendable {
     public var secondaryLabel: Color
     /// The hairline between the pill's value and the list.
     public var divider: Color
+    /// The check on the selected row: the accent, `#FF0000`.
+    public var check: Color
 
     public init(
         accent: Color = SelectMenuStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3C),
         onAccent: Color = SelectMenuStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         label: Color = SelectMenuStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondaryLabel: Color = SelectMenuStyle.adaptive(light: 0x404040, dark: 0xA6A49F),
-        divider: Color = SelectMenuStyle.adaptive(light: 0xE3E3E3, dark: 0x2E2E2E)
+        divider: Color = SelectMenuStyle.adaptive(light: 0xE3E3E3, dark: 0x2E2E2E),
+        check: Color = Color(red: 1, green: 0, blue: 0)
     ) {
         self.accent = accent
         self.onAccent = onAccent
         self.label = label
         self.secondaryLabel = secondaryLabel
         self.divider = divider
+        self.check = check
     }
 
     public static let standard = SelectMenuStyle()
@@ -171,6 +175,7 @@ public struct SelectMenu<Option: Hashable>: View {
                 Spacer(minLength: 0)
                 Image(systemName: "checkmark")
                     .font(.footnote.weight(.medium))
+                    .foregroundStyle(style.check)
                     .opacity(chosen ? 1 : 0)
                     .scaleEffect(chosen ? 1 : 0.4)
                     .animation(motion.success, value: chosen)

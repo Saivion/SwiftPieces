@@ -35,14 +35,14 @@ public enum ViewToggleLayout: String, CaseIterable, Hashable, Sendable {
 public struct ViewToggleStyle: Sendable {
     /// The pill on the chosen layout: a brighter glass lens by default.
     public var accent: Color
-    /// The chosen layout's symbol.
+    /// The chosen layout's symbol: the accent, `#FF0000`.
     public var onAccent: Color
     /// The other symbol.
     public var label: Color
 
     public init(
         accent: Color = ViewToggleStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3C),
-        onAccent: Color = ViewToggleStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        onAccent: Color = Color(red: 1, green: 0, blue: 0),
         label: Color = ViewToggleStyle.adaptive(light: 0x737373, dark: 0x8C8C8C)
     ) {
         self.accent = accent

@@ -17,7 +17,8 @@ public struct GlassSegmentsStyle: Sendable {
     public var track: Color
     /// Label color outside the indicator.
     public var ink: Color
-    /// Label color on the indicator, drawn at medium weight. It is masked to the indicator's shape, so it flips mid-drag.
+    /// Label color on the indicator, drawn at medium weight: the accent, `#FF0000`. It is masked to the indicator's
+    /// shape, so it flips mid-drag.
     public var selectedInk: Color
     /// Glass tint of the indicator. `nil` uses the house lens, a brighter glass (white in light, graphite in dark);
     /// `.clear` leaves it neutral glass. Pass `.primary` or your accent to fill it, with a matching `selectedInk`.
@@ -36,7 +37,7 @@ public struct GlassSegmentsStyle: Sendable {
     public init(
         track: Color = GlassSegmentsStyle.adaptive(light: 0xE6E6E6, dark: 0x262626),
         ink: Color = GlassSegmentsStyle.adaptive(light: 0x404040, dark: 0xB8B8B8),
-        selectedInk: Color = GlassSegmentsStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        selectedInk: Color = Color(red: 1, green: 0, blue: 0),
         indicatorTint: Color? = nil,
         indicatorSurface: Color = GlassSegmentsStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3A),
         font: Font = .subheadline,

@@ -51,18 +51,20 @@ public struct GlassQuickAddStyle: Sendable {
     public var action: Color
     /// Save's tint once saved: ink as well; the check carries the news.
     public var success: Color
-
-    /// Pass only what you want to change; `nil` keeps the house value.
+    /// The text caret in the capture field: the accent, `#FF0000`.
+    public var caret: Color
     /// Plays the piece's Detent sounds beside its haptics. Every piece's sounds also stop while
     /// `UserDefaults` has `true` for "SwiftPiecesSoundsOff".
     public var sounds: Bool
 
-    public init(label: Color? = nil, secondary: Color? = nil, ink: Color? = nil, action: Color? = nil, success: Color? = nil, sounds: Bool = true) {
+    /// Pass only what you want to change; `nil` keeps the house value.
+    public init(label: Color? = nil, secondary: Color? = nil, ink: Color? = nil, action: Color? = nil, success: Color? = nil, sounds: Bool = true, caret: Color? = nil) {
         self.label = label ?? glassQuickAddColor(light: 0x0A0A0A, dark: 0xFAFAFA)
         self.secondary = secondary ?? glassQuickAddColor(light: 0x404040, dark: 0xB8B8B8)
         self.ink = ink ?? Color(uiColor: .systemBackground)
         self.action = action ?? .primary
         self.success = success ?? .primary
+        self.caret = caret ?? Color(red: 1, green: 0, blue: 0)
         self.sounds = sounds
     }
 
@@ -249,7 +251,7 @@ public struct GlassQuickAdd: View {
             TextField("", text: field, prompt: Text(kind.prompt).foregroundStyle(style.secondary), axis: .vertical)
                 .font(.title3.weight(.medium))
                 .foregroundStyle(style.label)
-                .tint(style.label)
+                .tint(style.caret)
                 .lineLimit(1...3)
                 .focused($fieldFocused)
                 .submitLabel(.done)

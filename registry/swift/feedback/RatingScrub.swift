@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Rating Scrub
-// description: A star rating you tap or scrub, with soft rounded stars that fill as solid ink blocks and rise under your finger like soft keys, falling back in a ripple when you let go, with a little give past either end. While you scrub, an ink glass readout buds up out of the touched star and rides from star to star, and the caption under the stars is a glass numeral pill joined to a tinted label chip whose word morphs letter by letter.
+// description: A star rating you tap or scrub, with soft rounded stars that fill as solid red blocks and rise under your finger like soft keys, falling back in a ripple when you let go, with a little give past either end. While you scrub, an ink glass readout buds up out of the touched star and rides from star to star, and the caption under the stars is a glass numeral pill joined to a tinted label chip whose word morphs letter by letter.
 // category: feedback
 // minIOSVersion: "17.0"
 // version: "2.2.0"
@@ -23,12 +23,12 @@ import SwiftUI
 ///   - isReadOnly: Shows the value without a gesture or adjustable action.
 ///   - size: Star point size; scales with Dynamic Type.
 ///   - tint: Overrides the fill color for every score. Defaults to `style.levels`, one block per score.
-///   - style: Fill colors per score, the empty star color and text colors. `.standard` fills every score in ink (Clear glass), with the background colour on the ink chip.
+///   - style: Fill colors per score, the empty star color and text colors. `.standard` fills every score in the accent red, `#FF0000`, with the background colour on an ink chip and readout.
 public struct RatingScrub: View {
     /// Colors for the rating. Defaults follow the SwiftPieces house palette and adapt to light and dark.
     public struct Style: Sendable {
-        /// Block colors from the lowest to the highest score. The filled stars use the one for the rounded-up rating,
-        /// and so does the glass tint of the label chip and the scrub readout.
+        /// Block colors from the lowest to the highest score. The filled stars use the one for the rounded-up rating.
+        /// One accent red, `#FF0000`, for every score by default.
         public var levels: [Color]
         /// Empty star color.
         public var empty: Color
@@ -38,22 +38,30 @@ public struct RatingScrub: View {
         public var text: Color
         /// Dimmed decimal, "/ 5" and hint color.
         public var muted: Color
+        /// The glass tint of the label chip and the scrub readout: ink by default, so only the stars carry the accent.
+        /// `nil` tints them with the score's block from `levels` instead.
+        public var chip: Color?
 
         public init(
-            levels: [Color] = [Style.tangerine],
+            levels: [Color] = [Style.accent],
             empty: Color = Style.adaptive(0xE6E6E6, 0x2E2E2E),
             ink: Color = Color(uiColor: .systemBackground),
             text: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA),
-            muted: Color = Style.adaptive(0x737373, 0x8C8C8C)
+            muted: Color = Style.adaptive(0x737373, 0x8C8C8C),
+            chip: Color? = Style.tangerine
         ) {
             self.levels = levels
             self.empty = empty
             self.ink = ink
             self.text = text
             self.muted = muted
+            self.chip = chip
         }
 
         public static let standard = Style()
+
+        /// The accent, `#FF0000`: the filled stars, the same red in every piece.
+        public static let accent = Color(red: 1, green: 0, blue: 0)
 
         /// The house ink (was the brand red), kept under its earlier name so existing code still compiles.
         public static let tangerine = Style.adaptive(0x0A0A0A, 0xFAFAFA)
@@ -147,6 +155,9 @@ public struct RatingScrub: View {
         return levels[min(levels.count - 1, Int((position * Double(levels.count - 1)).rounded()))]
     }
 
+    /// The glass tint of the label chip and the scrub readout: the style's chip, or the score's block without one.
+    private var chipColor: Color { style.chip ?? levelColor }
+
     public var body: some View {
         VStack(spacing: size * 0.5) {
             stars
@@ -223,7 +234,7 @@ public struct RatingScrub: View {
             .pieceBudContent(out: out)
             .frame(width: wide ? max(readoutWidth, pillHeight) : pillHeight, height: pillHeight)
             .clipShape(PieceSquircle())
-            .pieceLiquid(PieceSquircle(), tint: out ? levelColor : nil, interactive: false)
+            .pieceLiquid(PieceSquircle(), tint: out ? chipColor : nil, interactive: false)
             .pieceBud(out: out, rest: CGSize(width: 0, height: -(top + PieceLiquid.joined + pillHeight / 2)), home: .zero)
             .position(x: x, y: rowHeight / 2)
             .animation(motion.press, value: readoutStar)
@@ -264,7 +275,7 @@ public struct RatingScrub: View {
                     .foregroundStyle(label == nil ? style.muted : style.ink)
                     .padding(.horizontal, pillHeight * 0.42)
                     .frame(height: pillHeight)
-                    .pieceLiquid(PieceSquircle(), tint: label == nil ? nil : levelColor, interactive: false)
+                    .pieceLiquid(PieceSquircle(), tint: label == nil ? nil : chipColor, interactive: false)
             }
             // Keyed on the rating, not the label: with fewer labels than stars the color can change on its own.
             .animation(scrubbing ? motion.press : motion.morph, value: rating)

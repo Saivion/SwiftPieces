@@ -646,13 +646,13 @@ public extension StreamingReply {
     struct Style: Sendable {
         /// Glass tint of user messages, unless `tint` is passed.
         public var userBlock: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
-        /// The streaming cursor, unless `tint` is passed.
-        public var cursor: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
+        /// The streaming cursor, unless `tint` is passed: the accent, `#FF0000`.
+        public var cursor: Color = Color(red: 1, green: 0, blue: 0)
         /// The chip behind inline `code`. `.clear`, the default, leaves it a faint neutral chip in the text colour;
         /// any other colour tints it, with dark ink on top.
         public var code: Color = .clear
-        /// The three thinking dots, in order.
-        public var dots: [Color] = [Style.adaptive(0x0A0A0A, 0xFAFAFA), Style.adaptive(0x737373, 0x8C8C8C), Style.adaptive(0xBCBCBA, 0x5E5E60)]
+        /// The three thinking dots, in order: the accent, `#FF0000`, all three.
+        public var dots: [Color] = Array(repeating: Color(red: 1, green: 0, blue: 0), count: 3)
         /// Retry's tint: the house ink. (The mark in the error phase turns status red.)
         public var signal: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
         /// Ink used on every tint: the background colour, on the ink user block and Retry.
@@ -681,7 +681,8 @@ public extension StreamingReply {
 
         public init() {}
 
-        /// The house palette (Clear glass): ink prompts and cursor, neutral glass actions and code chips.
+        /// The house palette (Clear glass): ink prompts, the thinking dots and cursor in the accent red, `#FF0000`, neutral
+        /// glass actions and code chips.
         public static let standard = Style()
 
         private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {

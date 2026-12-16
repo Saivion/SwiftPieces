@@ -19,11 +19,11 @@ import SwiftUI
 ///   - confirmation: Optional pill text, such as "Saved". Turning the toggle on buds a glass pill out of the top of the capsule, joined to it by a liquid neck, which melts back in a moment later.
 ///   - size: Symbol point size; scales with Dynamic Type. The hit area is at least 44 pt.
 ///   - tint: Overrides the tint the glass floods with when on. Defaults to `style.fill`.
-///   - style: Colors and shape. `.standard` is a neutral glass capsule that floods with ink (Clear glass), the symbol in the background colour; set `isContained` to `false` for a bare symbol.
+///   - style: Colors and shape. `.standard` is a neutral glass capsule that floods with the accent red, `#FF0000`, under a white symbol and count: the like. `.neutral` floods with ink instead, the symbol in the background colour, for save, bookmark and the like; set `isContained` to `false` for a bare symbol.
 public struct ReactionToggle: View {
     /// Colors and shape for the toggle. Defaults follow the SwiftPieces house palette and adapt to light and dark.
     public struct Style: Sendable {
-        /// The tint that floods the glass capsule (or fills the symbol when bare) when on.
+        /// The tint that floods the glass capsule (or fills the symbol when bare) when on: the accent, `#FF0000`.
         public var fill: Color
         /// Symbol and count color on the tinted glass.
         public var ink: Color
@@ -39,8 +39,8 @@ public struct ReactionToggle: View {
         public var isContained: Bool
 
         public init(
-            fill: Color = Style.tangerine,
-            ink: Color = Color(uiColor: .systemBackground),
+            fill: Color = Style.accent,
+            ink: Color = .white,
             restFill: Color = .clear,
             restInk: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA),
             pillFill: Color = .clear,
@@ -57,6 +57,13 @@ public struct ReactionToggle: View {
         }
 
         public static let standard = Style()
+
+        /// Floods with the house ink, the symbol in the background colour: for save, bookmark and other reactions that
+        /// are not the like.
+        public static let neutral = Style(fill: Style.tangerine, ink: Color(uiColor: .systemBackground))
+
+        /// The accent, `#FF0000`: the like, the same red in every piece.
+        public static let accent = Color(red: 1, green: 0, blue: 0)
 
         /// The house ink (was the brand red), kept under its earlier name so existing code still compiles.
         public static let tangerine = Style.adaptive(0x0A0A0A, 0xFAFAFA)
@@ -439,8 +446,8 @@ private struct ReactionToggleExample: View {
     var body: some View {
         HStack(spacing: 26) {
             ReactionToggle(isOn: $liked, count: 128, size: 36)
-            ReactionToggle(isOn: $saved, systemImage: "bookmark", confirmation: "Saved", size: 36)
-            ReactionToggle(isOn: $boosted, systemImage: "star", size: 36, style: .init(isContained: false))
+            ReactionToggle(isOn: $saved, systemImage: "bookmark", confirmation: "Saved", size: 36, style: .neutral)
+            ReactionToggle(isOn: $boosted, systemImage: "star", size: 36, style: .init(fill: ReactionToggle.Style.tangerine, ink: Color(uiColor: .systemBackground), isContained: false))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(ReactionToggle.Style.adaptive(0xF5F5F5, 0x121212))

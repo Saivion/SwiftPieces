@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Range Lens
-// description: "An overview and detail chart for long series like a year of daily steps, revenue, sleep or prices: a light readout of the window's average (or total, highest or lowest) with its dates, a detail chart of the window's bars that pans and rescales without overshooting under an ink dashed average rule, and a strip of the whole series underneath with a liquid glass lens you drag to move and pull by its joined glass handles to resize, which swell and flood ink while held, settle with the flick, rubber-band at the ends, tick at each week and never invert, plus tap to centre, double-tap to show everything, keyboard arrows and VoiceOver that steps the lens a week at a time."
+// description: "An overview and detail chart for long series like a year of daily steps, revenue, sleep or prices: a light readout of the window's average (or total, highest or lowest) with its dates, a detail chart of the window's bars that pans and rescales without overshooting under a red dashed average rule, and a strip of the whole series underneath with a liquid glass lens you drag to move and pull by its joined glass handles to resize, which swell and flood ink while held, settle with the flick, rubber-band at the ends, tick at each week and never invert, plus tap to centre, double-tap to show everything, keyboard arrows and VoiceOver that steps the lens a week at a time."
 // category: data
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -15,7 +15,7 @@ import UIKit
 /// under it with a glass lens you drag and resize to choose that window.
 ///
 /// The readout names the window's summary (the average by default) in a large numeral over its dates. The detail
-/// chart draws the window's samples as bars in the text color, with the window's average as an ink dashed rule and
+/// chart draws the window's samples as bars in the text color, with the window's average as a red dashed rule and
 /// an "avg" chip on the value axis; it pans with the lens and rescales without overshooting. The strip draws every
 /// sample in one `Canvas`, bright inside the window and dim outside, over the lens: a liquid glass slab with a glass
 /// handle joined to each end. Drag the slab to move the window, drag a handle (or within about 22 points of an
@@ -30,9 +30,9 @@ import UIKit
 ///   - summary: The figure the readout shows for the window: `.average` (the default), `.total`, `.maximum` or `.minimum`.
 ///   - unit: What the numbers count, shown after the numeral and read by VoiceOver, such as "steps a day". `nil` shows the numeral alone.
 ///   - minimumSpan: The fewest samples the window may cover. Resizing stops firmly there and the window never inverts. Defaults to 7, a week of daily samples.
-///   - showsAverage: Draws the window's average as an ink dashed rule across the detail chart with an "avg" chip on its value axis.
+///   - showsAverage: Draws the window's average as a red dashed rule across the detail chart with an "avg" chip on its value axis.
 ///   - messages: Built-in copy. Defaults are localizable through your String Catalog; replace any line, for example `average: "Daily average"`.
-///   - style: Colors and sizes. Defaults to the SwiftPieces house palette with the ink accent, adapting to light and dark.
+///   - style: Colors and sizes. Defaults to the SwiftPieces house palette with the red accent, `#FF0000`, adapting to light and dark.
 ///   - valueLabel: How a value reads in the readout and to VoiceOver, for example `{ $0.formatted(.currency(code: "EUR")) }`. Defaults to whole numbers from 100 up and one decimal below that.
 public struct RangeLens: View {
 
@@ -129,11 +129,11 @@ public struct RangeLens: View {
         public static var standard: Messages { Messages() }
     }
 
-    /// Colors and sizes. `.standard` is the house palette with the ink accent.
+    /// Colors and sizes. `.standard` is the house palette with the red accent, `#FF0000`.
     public struct Style: Sendable {
-        /// The average rule, its chip and a held handle.
+        /// The average rule and its chip: the accent, `#FF0000`.
         public var accent: Color
-        /// Text and the grip on the accent.
+        /// Text on the accent: white.
         public var accentInk: Color
         /// The numeral, the detail bars and the strip's bars inside the window.
         public var text: Color
@@ -151,9 +151,13 @@ public struct RangeLens: View {
         public var chartHeight: CGFloat
         /// The readout numeral size in points; it scales with Dynamic Type.
         public var numeralSize: CGFloat
+        /// A held handle's glass tint: ink.
+        public var handle: Color
+        /// The grip on a held handle.
+        public var handleInk: Color
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(accent: Color? = nil, accentInk: Color? = nil, text: Color? = nil, secondary: Color? = nil, tertiary: Color? = nil, dim: Color? = nil, grid: Color? = nil, track: Color? = nil, chartHeight: CGFloat = 160, numeralSize: CGFloat = 32) {
+        public init(accent: Color? = nil, accentInk: Color? = nil, text: Color? = nil, secondary: Color? = nil, tertiary: Color? = nil, dim: Color? = nil, grid: Color? = nil, track: Color? = nil, chartHeight: CGFloat = 160, numeralSize: CGFloat = 32, handle: Color? = nil, handleInk: Color? = nil) {
             self.accent = accent ?? RangeLensPalette.accent
             self.accentInk = accentInk ?? RangeLensPalette.ink
             self.text = text ?? RangeLensPalette.text
@@ -164,6 +168,8 @@ public struct RangeLens: View {
             self.track = track ?? RangeLensPalette.track
             self.chartHeight = max(chartHeight, 80)
             self.numeralSize = max(numeralSize, 17)
+            self.handle = handle ?? RangeLensPalette.handle
+            self.handleInk = handleInk ?? RangeLensPalette.handleInk
         }
 
         public static let standard = Style()
@@ -511,10 +517,10 @@ public struct RangeLens: View {
 
     private func grip(_ held: Bool) -> some View {
         PieceSquircle()
-            .fill(held ? style.accentInk : style.secondary)
+            .fill(held ? style.handleInk : style.secondary)
             .frame(width: 3, height: 16)
             .frame(width: Self.handleWidth, height: Self.lensHeight)
-            .pieceLiquid(PieceSquircle(), tint: held ? style.accent : nil, interactive: false)
+            .pieceLiquid(PieceSquircle(), tint: held ? style.handle : nil, interactive: false)
             .pieceLiquidScale(held && !reduceMotion ? 1.12 : 1)
     }
 
@@ -1431,10 +1437,14 @@ private struct RangeLensChart: AXChartDescriptorRepresentable {
 // MARK: - Palette
 
 private enum RangeLensPalette {
-    /// The house ink (Clear glass): the window's bars, the held handles and the average chip.
-    static let accent = adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
-    /// Text and grips on the ink.
-    static let ink = adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
+    /// The accent, `#FF0000`, the same red in every piece: the average rule and its chip.
+    static let accent = Color(red: 1, green: 0, blue: 0)
+    /// Text on the accent.
+    static let ink = Color.white
+    /// The house ink (Clear glass): the held handles.
+    static let handle = adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+    /// The grip on a held handle.
+    static let handleInk = adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
     static let ground = adaptive(light: 0xF5F5F5, dark: 0x121212)
     static let text = adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
     static let secondary = adaptive(light: 0x404040, dark: 0xB8B8B8)

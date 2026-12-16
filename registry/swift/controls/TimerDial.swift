@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Timer Dial
-// description: "A countdown ring you set by dragging a liquid glass knob around it like the Timer dial, with a tick per step and a heavier detent every 5s. A solid ink ring over a minute-tick scale, regular display numerals, a breathing warning zone, a full ring on finish, optional glass start, pause and reset bubbles that bud out of each other, and a determinate progress mode."
+// description: "A countdown ring you set by dragging a liquid glass knob around it like the Timer dial, with a tick per step and a heavier detent every 5s. A solid red ring over a minute-tick scale, regular display numerals, a breathing warning zone, a full ring on finish, optional glass start, pause and reset bubbles that bud out of each other, and a determinate progress mode."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "2.2.0"
@@ -31,13 +31,13 @@ public struct TimerDial: View {
 
     /// Colors and type for the dial. Colors adapt to light and dark.
     public struct Style: Sendable {
-        /// The solid ring, and the glass tint of the start bubble.
+        /// The solid ring, in the countdown and in progress mode: the accent, `#FF0000`.
         public var fill: Color
         /// The unfilled track under the ring.
         public var track: Color
-        /// Ring and digit color inside the warning zone.
+        /// Ring and digit color inside the warning zone: the accent, `#FF0000`.
         public var warning: Color
-        /// Ring color once the countdown finishes.
+        /// Ring color once the countdown finishes: ink.
         public var finished: Color
         /// Unused since the liquid glass refactor: the knob is a clear glass bubble. Kept so existing code still compiles.
         public var knob: Color
@@ -51,8 +51,10 @@ public struct TimerDial: View {
         /// Draws start, pause and reset as liquid glass bubbles under the countdown dial. They drive `isRunning`, and
         /// reset sets the dial back to `seconds`. Off by default, so a dial with your own controls looks as it did.
         public var showsControls: Bool
+        /// The glass tint of the start, pause and resume bubble: ink, the main action, with the background as its glyph.
+        public var control: Color
 
-        public init(fill: Color = .primary, track: Color = House.adaptive(light: 0xE6E6E6, dark: 0x2A2A2A), warning: Color = .primary, finished: Color = .primary, knob: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), text: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), secondaryText: Color = House.adaptive(light: 0x404040, dark: 0xA6A49F), showsTicks: Bool = true, digitSize: CGFloat = 52, showsControls: Bool = false) {
+        public init(fill: Color = Color(red: 1, green: 0, blue: 0), track: Color = House.adaptive(light: 0xE6E6E6, dark: 0x2A2A2A), warning: Color = Color(red: 1, green: 0, blue: 0), finished: Color = .primary, knob: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), text: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), secondaryText: Color = House.adaptive(light: 0x404040, dark: 0xA6A49F), showsTicks: Bool = true, digitSize: CGFloat = 52, showsControls: Bool = false, control: Color = .primary) {
             self.fill = fill
             self.track = track
             self.warning = warning
@@ -63,9 +65,10 @@ public struct TimerDial: View {
             self.showsTicks = showsTicks
             self.digitSize = digitSize
             self.showsControls = showsControls
+            self.control = control
         }
 
-        /// The Free house palette (Clear glass): an ink ring, warning and finish on a quiet trough.
+        /// The Free house palette (Clear glass): the accent red ring and warning, an ink finish, on a quiet trough.
         public static let standard = Style()
         /// The same dial with a lighter grey ring, for secondary timers and progress.
         public static let sky = Style(fill: House.adaptive(light: 0x767674, dark: 0x9A9A9C))
@@ -462,7 +465,7 @@ public struct TimerDial: View {
                 .animation(motion.morph, value: running)
             }
             .buttonStyle(.plain)
-            .pieceLiquid(Circle(), tint: style.fill)
+            .pieceLiquid(Circle(), tint: style.control)
             // Moves aside on the reset bubble's own spring, so the pair splits apart and stays centred.
             .offset(x: resetOut ? half : 0)
             .accessibilityLabel(running ? "Pause" : phase == .paused ? "Resume" : phase == .finished ? "Restart" : "Start")

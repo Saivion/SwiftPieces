@@ -18,7 +18,7 @@ import SwiftUI
 ///   - lineWidth: Stroke width for the ring, check, and cross.
 ///   - tint: Overrides the success block color. Defaults to `style.success`.
 ///   - pops: Soft scale pop when success lands.
-///   - style: Block, stroke and caption colors. `.standard` lands status green for success and status red for failure, with white marks (Clear glass: colour only as the status glyph).
+///   - style: Block, stroke and caption colors. `.standard` lands status green for success and status red for failure, with white marks, and spins the loading arc in the accent red, `#FF0000`.
 public struct StatusMorph: View {
     public enum State: Hashable, Sendable { case idle, loading, success, failure }
 
@@ -30,7 +30,7 @@ public struct StatusMorph: View {
         public var failure: Color
         /// Check and cross color on the blocks.
         public var ink: Color
-        /// The spinning arc and idle stroke.
+        /// The spinning arc and idle stroke: the accent, `#FF0000`.
         public var stroke: Color
         /// The quiet track behind the arc.
         public var track: Color
@@ -43,7 +43,7 @@ public struct StatusMorph: View {
             success: Color = Style.sage,
             failure: Color = Style.tangerine,
             ink: Color = .white,
-            stroke: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA),
+            stroke: Color = Color(red: 1, green: 0, blue: 0),
             track: Color = Style.adaptive(0xE6E6E6, 0x2E2E2E),
             muted: Color = Style.adaptive(0x404040, 0xB8B8B8),
             text: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)

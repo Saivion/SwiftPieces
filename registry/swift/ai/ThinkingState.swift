@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Thinking State
-// description: "The \"assistant is working\" placeholder, laid out like the reply it becomes: a liquid glass header pill carrying a breathing mark and an elapsed-seconds label that morphs as it counts, over three presentations on one clock: block-colored rising dots, a sheen over reply-shaped bars, or a label whose glyphs carry the sheen. Plus a modifier that sweeps any view."
+// description: "The \"assistant is working\" placeholder, laid out like the reply it becomes: a liquid glass header pill carrying a breathing mark and an elapsed-seconds label that morphs as it counts, over three presentations on one clock: red accent rising dots, a sheen over reply-shaped bars, or a label whose glyphs carry the sheen. Plus a modifier that sweeps any view."
 // category: ai
 // minIOSVersion: "17.0"
 // version: "2.2.0"
@@ -14,7 +14,7 @@ import UIKit
 ///
 /// - Parameters:
 ///   - presentation: `.dots`, `.sheen` (reply-shaped bars), or `.text(label)`.
-///   - tint: Optional single color for the dots, mark and sheen. `nil` uses the house blocks for the dots and a neutral sheen.
+///   - tint: Optional single color for the dots, mark and sheen. `nil` uses the accent red for the dots and a neutral sheen.
 ///   - lineCount: Number of placeholder bars in the `.sheen` presentation.
 ///   - duration: Seconds per sheen sweep; the dots and mark breathe on the same clock.
 ///   - style: Colors, the assistant name and whether the header with elapsed seconds shows. Defaults to the house palette.
@@ -169,8 +169,8 @@ public struct ThinkingState: View {
 public extension ThinkingState {
     /// Look of a `ThinkingState`. Start from `.standard` and change what you need.
     struct Style: Sendable {
-        /// The three dots, in order, unless `tint` is passed.
-        public var dots: [Color] = [Style.adaptive(0x0A0A0A, 0xFAFAFA), Style.adaptive(0x737373, 0x8C8C8C), Style.adaptive(0xBCBCBA, 0x5E5E60)]
+        /// The three dots, in order, unless `tint` is passed: the accent, `#FF0000`, all three.
+        public var dots: [Color] = Array(repeating: Color(red: 1, green: 0, blue: 0), count: 3)
         /// Placeholder bar fill.
         public var bar: Color = Style.adaptive(0xE1E1E1, 0x262626)
         /// The band that sweeps the bars.
@@ -191,7 +191,7 @@ public extension ThinkingState {
 
         public init() {}
 
-        /// The house palette (Clear glass): dots in ink and two tints of it over quiet bars.
+        /// The house palette (Clear glass): dots in the accent red, `#FF0000`, over quiet bars.
         public static let standard = Style()
 
         private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
