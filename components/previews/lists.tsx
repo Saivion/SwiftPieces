@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { accent, blocks, colorful, colorfulInk, font, ground, ink, status, surface } from "./palette";
+import { accent, blocks, subtle, subtleInk, font, ground, ink, status, surface } from "./palette";
 import { curve, follow, ms, pop, reduced, roles, rubberBand, t, type Role, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, glass, liquid } from "./piece-liquid";
 
@@ -159,9 +159,9 @@ function Stage({ children, style }: { children: ReactNode; style?: CSSProperties
 // MARK: Swipe Action Row
 
 const MESSAGES = [
-  { initials: "ML", name: "Mara Lindqvist", subject: "Final cut of the launch film", time: "9:41", block: colorful.sand },
-  { initials: "JO", name: "Jonas Okafor", subject: "Studio booking for Thursday", time: "8:12", block: colorful.sage },
-  { initials: "PR", name: "Priya Raman", subject: "Notes from the pricing review", time: "Mon", block: colorful.lilac },
+  { initials: "ML", name: "Mara Lindqvist", subject: "Final cut of the launch film", time: "9:41", block: subtle.sand },
+  { initials: "JO", name: "Jonas Okafor", subject: "Studio booking for Thursday", time: "8:12", block: subtle.sage },
+  { initials: "PR", name: "Priya Raman", subject: "Notes from the pricing review", time: "Mon", block: subtle.lilac },
 ];
 
 /**
@@ -304,7 +304,7 @@ export function SwipeActionRowPreview() {
                     {/* The card: liquid glass under the row's content, sliding with the finger. */}
                     <div data-motion className="relative h-full" style={{ transform: `translateX(${pt(x, s)})` }}>
                       <Liquid radius={22} className="flex h-full items-center" style={{ paddingInline: pt(16, s), gap: pt(14, s) }}>
-                        <span className="grid shrink-0 place-items-center rounded-full" style={{ width: pt(40, s), height: pt(40, s), background: m.block, color: colorfulInk, fontFamily: font.stack, fontWeight: 500, fontSize: pt(13, s) }}>{m.initials}</span>
+                        <span className="grid shrink-0 place-items-center rounded-full" style={{ width: pt(40, s), height: pt(40, s), background: m.block, color: subtleInk, fontFamily: font.stack, fontWeight: 500, fontSize: pt(13, s) }}>{m.initials}</span>
                         <span className="min-w-0 flex-1">
                           <span className="block" style={{ fontSize: pt(17, s), fontWeight: 500, lineHeight: 1.25 }}>{m.name}</span>
                           <span className="block truncate" style={{ fontSize: pt(15, s), fontWeight: 500, color: ground.muted, lineHeight: 1.3 }}>{m.subject}</span>
@@ -326,11 +326,11 @@ export function SwipeActionRowPreview() {
 // MARK: Depth Carousel
 
 const TRIPS = [
-  // The cards are content, so they keep prod's colourful blocks with prod's ink on them (accent pass 2).
-  { city: "Lisbon", country: "PORTUGAL", dates: "Oct 12 – 16", nights: 4, block: colorful.tangerine },
-  { city: "Kyoto", country: "JAPAN", dates: "Nov 3 – 10", nights: 7, block: colorful.sky },
-  { city: "Oaxaca", country: "MEXICO", dates: "Dec 1 – 6", nights: 5, block: colorful.butter },
-  { city: "Bergen", country: "NORWAY", dates: "Jan 18 – 21", nights: 3, block: colorful.lilac },
+  // The cards are content, so they take the subtle pastels with the theme's ink on them (subtle pass).
+  { city: "Lisbon", country: "PORTUGAL", dates: "Oct 12 – 16", nights: 4, block: subtle.tangerine },
+  { city: "Kyoto", country: "JAPAN", dates: "Nov 3 – 10", nights: 7, block: subtle.sky },
+  { city: "Oaxaca", country: "MEXICO", dates: "Dec 1 – 6", nights: 5, block: subtle.butter },
+  { city: "Bergen", country: "NORWAY", dates: "Jan 18 – 21", nights: 3, block: subtle.lilac },
 ];
 
 /** A finger's slide along the track: it speeds up and slows down on its own, not on a spring. */
@@ -473,8 +473,8 @@ export function DepthCarouselPreview() {
               return (
                 // Held, a neighbor starts forward on the press spring; the tap's snap carries it the rest of the way.
                 <div key={trip.city} ref={(el) => { slots.current[k] = el; }} data-motion className="relative h-full shrink-0" style={{ width: pt(W, s), zIndex: v.z, transform: `scale(${leans ? 1 + 0.1 / 3 : 1})`, transition: t("transform", leans ? "press" : "snap") }}>
-                  <div ref={(el) => { cards.current[k] = el; }} data-motion className="relative h-full overflow-hidden" style={{ borderRadius: pt(30, s), background: trip.block, color: colorfulInk, transform: v.card, opacity: v.opacity, boxShadow: v.shadow }}>
-                    <span ref={(el) => { discs.current[k] = el; }} data-motion className="absolute rounded-full" style={{ width: pt(150, s), height: pt(150, s), left: pt(118, s), top: pt(46, s), background: colorfulInk, transform: v.disc }} />
+                  <div ref={(el) => { cards.current[k] = el; }} data-motion className="relative h-full overflow-hidden" style={{ borderRadius: pt(30, s), background: trip.block, color: subtleInk, transform: v.card, opacity: v.opacity, boxShadow: v.shadow }}>
+                    <span ref={(el) => { discs.current[k] = el; }} data-motion className="absolute rounded-full" style={{ width: pt(150, s), height: pt(150, s), left: pt(118, s), top: pt(46, s), background: `color-mix(in srgb, ${subtleInk} 9%, transparent)`, transform: v.disc }} />
                     <div ref={(el) => { labels.current[k] = el; }} data-motion className="absolute inset-0 flex flex-col" style={{ padding: pt(18, s), transform: v.label }}>
                       <div className="flex justify-between" style={{ fontSize: pt(11, s), fontWeight: 500, letterSpacing: "0.1em" }}><span>{trip.country}</span><span>{trip.nights} NIGHTS</span></div>
                       <span className="mt-auto" style={{ fontSize: pt(36, s), fontWeight: 500, letterSpacing: "-0.04em", lineHeight: 1 }}>{trip.city}</span>
@@ -783,7 +783,7 @@ export function StatusTimelinePreview() {
             // The detail opens on the reveal and closes with the stamp's morph.
             const fold: Role = expanded ? "reveal" : "morph";
             // Clear glass: the live step's panel is clear glass like the rest, so its text stays ink on glass.
-            const onTint = current && expanded;
+            const onTint = false;
             const bottom = last ? 0 : 4;
             // Out, the panel fills the text column and rests a neck's width from its node; home, it is a small round
             // blob inside the node, drawn under it.
@@ -796,7 +796,7 @@ export function StatusTimelinePreview() {
                 {/* The row's glass, a liquid group of its own under the text: the node bubble and the panel that buds
                     out of it. */}
                 <LiquidGroup unit={pt(1, s)} axis="both" style={{ position: "absolute", inset: 0 }}>
-                  <Liquid radius={PANEL_R} tint={onTint ? accent.main : undefined} style={{ position: "absolute", ...panel }} />
+                  <Liquid radius={PANEL_R} style={{ position: "absolute", ...panel }} />
                   <div ref={(el) => { if (el) nodes.current[k].add(el); }} data-motion className="absolute" style={{ left: pt((COLUMN - NODE) / 2, s), top: pt(NODE_TOP, s), width: pt(NODE, s), height: pt(NODE, s) }}>
                     <Liquid radius="circle" tint={current ? accent.main : undefined} className="relative grid h-full w-full place-items-center" style={{ color: current ? accent.on : pending ? ground.muted : ground.text, fontFamily: font.stack, fontSize: pt(14, s), fontWeight: 500, transition: `${t("background-color", role)}, ${t("color", role)}` }}>
                       {/* A slow breathing ring marks the live step. */}
@@ -812,15 +812,15 @@ export function StatusTimelinePreview() {
                   {/* The ink runs down the line on a clock, so it reaches the next stop exactly as that stop lights. */}
                   {!last && <span className="relative flex-1 rounded-full" style={{ width: pt(3, s), marginTop: pt(3, s), marginBottom: pt(-9, s), background: "rgba(166,164,159,.25)" }}><span data-motion className="absolute inset-0 origin-top rounded-full" style={{ background: ground.text, transform: `scaleY(${complete ? 1 : 0})`, opacity: complete ? 1 : 0, transition: complete ? `transform ${INK_RUNS}ms ease-in-out ${INK_LEAVES}ms` : t(["transform", "opacity"], "dismiss") }} /></span>}
                 </div>
-                <div data-motion className="relative min-w-0 flex-1 overflow-hidden" style={{ marginBottom: pt(bottom, s), paddingInline: pt(14, s), paddingBlock: pt(12, s), borderRadius: pt(PANEL_R, s), color: onTint ? accent.on : pending ? ground.muted : ground.text, transition: t("color", fold) }}>
+                <div data-motion className="relative min-w-0 flex-1 overflow-hidden" style={{ marginBottom: pt(bottom, s), paddingInline: pt(14, s), paddingBlock: pt(12, s), borderRadius: pt(PANEL_R, s), color: onTint ? ink : pending ? ground.muted : ground.text, transition: t("color", fold) }}>
                   <div className="relative flex items-baseline" style={{ gap: pt(8, s) }}>
                     <span className="flex-1" style={{ fontSize: pt(16, s), fontWeight: 500 }}>{title}</span>
-                    {(k < 3 || complete) && <span style={{ fontSize: pt(12, s), fontWeight: 400, fontVariantNumeric: "tabular-nums", color: onTint ? "rgba(255,255,255,.78)" : ground.muted, transition: t("color", fold) }}>{time}</span>}
-                    <Glyph d={CHEVRON} size={pt(11, s)} stroke={2.2} style={{ alignSelf: "center", color: onTint ? accent.on : ground.muted, transform: `rotate(${expanded ? 180 : 0}deg)`, transition: `${t("transform", fold)}, ${t("color", fold)}` }} />
+                    {(k < 3 || complete) && <span style={{ fontSize: pt(12, s), fontWeight: 400, fontVariantNumeric: "tabular-nums", color: onTint ? "rgba(20,20,20,.7)" : ground.muted, transition: t("color", fold) }}>{time}</span>}
+                    <Glyph d={CHEVRON} size={pt(11, s)} stroke={2.2} style={{ alignSelf: "center", color: onTint ? ink : ground.muted, transform: `rotate(${expanded ? 180 : 0}deg)`, transition: `${t("transform", fold)}, ${t("color", fold)}` }} />
                   </div>
                   {/* The row grows around the detail while the panel buds out under it and the text blurs in. */}
                   <div data-motion className="relative grid" style={{ gridTemplateRows: expanded ? "1fr" : "0fr", transition: t("grid-template-rows", fold) }}>
-                    <p className="min-h-0 overflow-hidden" style={{ fontSize: pt(13, s), fontWeight: 400, lineHeight: 1.4, color: onTint ? "rgba(255,255,255,.84)" : ground.muted }}>
+                    <p className="min-h-0 overflow-hidden" style={{ fontSize: pt(13, s), fontWeight: 400, lineHeight: 1.4, color: onTint ? "rgba(20,20,20,.78)" : ground.muted }}>
                       <span className="block" style={{ paddingTop: pt(6, s) }}><BudContent out={expanded}>{detail}</BudContent></span>
                     </p>
                   </div>

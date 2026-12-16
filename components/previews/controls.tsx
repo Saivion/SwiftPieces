@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { accent, colorful, font, ground, ink, shade, signal, status } from "./palette";
+import { accent, subtle, subtleInk, font, ground, ink, shade, signal, status } from "./palette";
 import { curve, follow, ms, pop, pressScale, reduced, roles, rubberBand, shake, springValue, stretch, t, tiers, type Role, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -133,7 +133,7 @@ function ElasticSurface({ step, mine, squash = 0.96, bounce = 0.2, lean, fill, c
   return (
     <div data-motion className="relative flex-1" style={{ transform, transformOrigin: origin, filter: lift, transition: `${move}, ${t("filter", p === "drag" ? "value" : spring)}` }}>
       <LiquidGroup unit={u(EP)} lift={false}>
-        <Liquid tint={disabled ? undefined : fill} className="relative flex items-center justify-center" style={{ height: u(58), fontSize: u(17), fontWeight: 500, color: disabled ? ground.subtle : fill === accent.main ? accent.on : fill ? signal.on : ground.text }}>
+        <Liquid tint={disabled ? undefined : fill} className="relative flex items-center justify-center" style={{ height: u(58), fontSize: u(17), fontWeight: 500, color: disabled ? ground.subtle : fill ? signal.on : ground.text }}>
           {/* The press darkens the glass; the hold deepens it. */}
           <span data-motion className="absolute inset-0 rounded-[inherit]" style={{ background: ink, opacity: !down ? 0 : p === "press" ? 0.09 : 0.16, transition: t("opacity", p === "drag" ? "value" : spring) }} />
           <span className="relative flex items-center" style={{ gap: u(9) }}>{children}</span>
@@ -150,7 +150,7 @@ export function ElasticButtonPreview() {
     <Stage width={382}>
       <div className="relative flex w-full flex-col" style={{ gap: u(13) }}>
         <div className="relative flex">
-          <ElasticSurface step={step} mine={step.b === 0} still={still} lean={[0.64, 0.58]} fill={accent.main}>Reserve table<Glyph name="arrow" size={18} width={1.9} /></ElasticSurface>
+          <ElasticSurface step={step} mine={step.b === 0} still={still} lean={[0.64, 0.58]} fill={signal.fill}>Reserve table<Glyph name="arrow" size={18} width={1.9} /></ElasticSurface>
           <Touch show={step.b === 0 && touching} x="64%" y="58%" dx={u(step.b === 0 ? step.pull : 0)} move={step.p === "drag" ? `transform ${DRAG_MS}ms ${hand}` : undefined} />
         </div>
         <div className="relative flex" style={{ gap: u(13) }}>
@@ -201,9 +201,9 @@ export function CommitButtonPreview() {
   const failed = p === "error", pressed = p === "press", landed = p === "check" || p === "saved";
   // The bubble is out while the ring shows and while the error offers the retry.
   const out = working || failed;
-  // The capsule is the accent while it rests and works, as on prod (accent pass 2); ink once saved; a failure opens it
-  // as glass with a red word.
-  const tint = failed ? undefined : success ? signal.fill : accent.main;
+  // Clear glass: the capsule stays ink while it works and once saved (subtle pass: the red is the ring's sweep, not the
+  // fill); a failure opens it as glass with a red word.
+  const tint = failed ? undefined : signal.fill;
   const bubbleTint = undefined;
   const slot = out ? C_H + liquid.joined : 0;
   // Working, the capsule draws in around its label; otherwise it fills the width the bubble leaves it.
@@ -269,7 +269,7 @@ export function CommitButtonPreview() {
             <div className="flex items-center" style={{ height: cpt(C_H) }}>
               {/* Above the slot, so the bubble melting home slips under the capsule's end. */}
               <Liquid tint={tint} className="relative flex shrink-0 items-center justify-center overflow-hidden whitespace-nowrap" style={{
-                zIndex: 1, width: cpt(width), height: cpt(C_H), gap: cpt(8), color: failed ? status.bad : success ? signal.on : accent.on, fontSize: cpt(C_FONT), fontWeight: 500,
+                zIndex: 1, width: cpt(width), height: cpt(C_H), gap: cpt(8), color: failed ? status.bad : signal.on, fontSize: cpt(C_FONT), fontWeight: 500,
                 // Width, tint and label change together and land with the morph spring's small give.
                 transition: t(["width", "background-color"], "morph"),
               }}>
@@ -385,8 +385,9 @@ function HoldCapsule({ title, icon, done, fill, s, disabled, still }: { title: s
     return () => a.cancel();
   }, [s.committed]);
   const tone = fill;
-  // The label on the fill: white on the accent (accent pass 2), the page colour on ink.
-  const on = fill === accent.main ? accent.on : signal.on;
+  // The label on the ink fill is the page colour; the glyph on the puck is the one red mark (subtle pass), except when disabled.
+  const on = signal.on;
+  const mark = disabled ? on : accent.main;
   // At rest the channel is exactly the puck; it wells out to the capsule's height. Under Reduce Motion it fades in
   // and out over the puck instead.
   const r = PUCK / HOLD_H;
@@ -412,7 +413,7 @@ function HoldCapsule({ title, icon, done, fill, s, disabled, still }: { title: s
               <HoldTitle text={text} color={ground.text} />
               {/* The puck: where the liquid starts and drains back to. It stays under the fill, so the confirmed
                   block fades out over it rather than taking it along. */}
-              <span className="absolute grid place-items-center" style={{ left: u(5), top: u(5), width: u(PUCK), height: u(PUCK), borderRadius: u(PUCK * 0.42), background: fill, color: on }}><Glyph name={icon} size={22} width={1.9} /></span>
+              <span className="absolute grid place-items-center" style={{ left: u(5), top: u(5), width: u(PUCK), height: u(PUCK), borderRadius: u(PUCK * 0.42), background: fill, color: mark }}><Glyph name={icon} size={22} width={1.9} /></span>
               <div data-motion className="absolute inset-0" style={{
                 opacity: shown, transition: s.fading ? t("opacity", "dismiss") : still && s.wellRole ? t("opacity", s.wellRole) : "none",
               }}>
@@ -420,7 +421,7 @@ function HoldCapsule({ title, icon, done, fill, s, disabled, still }: { title: s
                 <div data-motion className="absolute inset-0" style={{ clipPath: clip, background: tone, transition: s.sealed ? t("background-color", "value") : "none" }}>
                   <HoldDots color={`color-mix(in srgb, ${on} 60%, transparent)`} on={(i) => s.passed >= i && s.level >= i / 4} hidden={s.sealed} hideRole={s.sealed ? "value" : null} still={still} />
                   <HoldTitle text={text} color={on} />
-                  <span className="absolute grid place-items-center" style={{ left: u(5), top: u(5), width: u(PUCK), height: u(PUCK), color: on }}><Glyph name={icon} size={22} width={1.9} /></span>
+                  <span className="absolute grid place-items-center" style={{ left: u(5), top: u(5), width: u(PUCK), height: u(PUCK), color: mark }}><Glyph name={icon} size={22} width={1.9} /></span>
                 </div>
               </div>
             </Liquid>
@@ -443,7 +444,7 @@ export function HoldToConfirmPreview() {
     <Stage width={382}>
       <div className="relative flex w-full flex-col" style={{ gap: u(13) }}>
         <div className="relative">
-          <HoldCapsule title="Hold to delete" icon="trash" s={s} still={still} fill={accent.main} done="Deleted" />
+          <HoldCapsule title="Hold to delete" icon="trash" s={s} still={still} fill={signal.fill} done="Deleted" />
           <Touch show={s.holding} x={u(34)} y="62%" />
         </div>
         <HoldCapsule title="Hold to transfer" icon="arrow" s={holdRest} still={still} fill={signal.fill} disabled />
@@ -462,10 +463,10 @@ export function HoldToConfirmPreview() {
    fold follows 100ms later, last avatar first, the hidden faces melting home into the "+2" bubble. */
 
 const people = ["Priya Raman", "Jonas Weber", "Amara Diallo", "Leo Brandt", "Sofia Marin"];
-/** The avatars are content, so they keep prod's colourful fills (`colorful`, accent pass 2), with white initials except on
- *  butter, where ink reads better. */
-const faces = [colorful.tangerine, colorful.sky, colorful.butter, colorful.sage, colorful.lilac];
-const faceInk = faces.map((f) => (f === colorful.butter ? "#141414" : "#ffffff"));
+/** The avatars are content, so they take the subtle pastels (subtle pass: quiet Foundation Light tints, deep muted tones
+ *  in dark), with the theme's ink for the initials. */
+const faces = [subtle.tangerine, subtle.sky, subtle.butter, subtle.sage, subtle.lilac];
+const faceInk = faces.map(() => subtleInk);
 /** One iOS point on this stage: the 44pt avatars are 50 px. Small enough that the name tag, centred over an end avatar,
  *  still fits inside the stage with room to spare. */
 const FP = 50 / 44;
@@ -767,7 +768,7 @@ export function TimerDialPreview() {
                   and stays centred. */}
               <div data-motion className="absolute top-0" style={{ left: u(HALF), width: u(CTRL), height: u(CTRL), transform: `translateX(${u(resetOut && !still ? HALF : 0)})`, transition: t("transform", resetOut ? liquid.split : liquid.home) }}>
                 <div data-motion className="h-full w-full" style={{ transform: `scale(${pressingPlay ? 1.06 : 1})`, transition: t("transform", pressingPlay ? "press" : "release") }}>
-                  <Liquid tint={accent.main} className="grid h-full w-full place-items-center" style={{ color: accent.on }}>
+                  <Liquid tint={signal.fill} className="grid h-full w-full place-items-center" style={{ color: signal.on }}>
                     <span key={running ? "pause" : "play"} className="pv-lq-in" style={swapIn}><Glyph name={running ? "pause" : "play"} size={20 * TP} width={running ? 2.8 : 1.6} fill={!running} /></span>
                   </Liquid>
                 </div>
