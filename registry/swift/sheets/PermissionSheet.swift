@@ -58,9 +58,12 @@ public struct PermissionSheet: View {
         public var action: Color
         /// Corner radius of the big icon tile.
         public var cornerRadius: CGFloat
+        /// The accent red `#FF0000`: the first banner's glyph on its neutral tile, and the spinner inside the ink
+        /// request button while it asks.
+        public var accent: Color
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(surface: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, ink: Color? = nil, tile: Color? = nil, success: Color? = nil, denied: Color? = nil, benefitTiles: [Color]? = nil, action: Color? = nil, cornerRadius: CGFloat = 26) {
+        public init(surface: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, ink: Color? = nil, tile: Color? = nil, success: Color? = nil, denied: Color? = nil, benefitTiles: [Color]? = nil, action: Color? = nil, cornerRadius: CGFloat = 26, accent: Color? = nil) {
             self.surface = surface ?? adaptive(light: 0xFFFFFF, dark: 0x1C1C1C)
             self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xB8B8B8)
@@ -71,6 +74,7 @@ public struct PermissionSheet: View {
             self.benefitTiles = (benefitTiles?.isEmpty == false ? benefitTiles : nil) ?? [.clear]
             self.action = action ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.cornerRadius = cornerRadius
+            self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
         }
 
         public static let standard = Style()
@@ -258,7 +262,8 @@ public struct PermissionSheet: View {
         return HStack(alignment: .center, spacing: 12) {
             Image(systemName: benefit.symbol)
                 .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(clear ? style.label : style.ink)
+                // The first banner's glyph carries the accent red on its neutral tile.
+                .foregroundStyle(clear ? (index == 0 ? style.accent : style.label) : style.ink)
                 .frame(width: 38, height: 38)
                 .background(clear ? style.label.opacity(0.08) : tint, in: .rect(cornerRadius: 10, style: .continuous))
             Text(benefit.text)
@@ -294,7 +299,7 @@ public struct PermissionSheet: View {
         } label: {
             HStack(spacing: 8) {
                 switch phase {
-                case .requesting: ProgressView().tint(buttonInk).transition(motion.swap)
+                case .requesting: ProgressView().tint(style.accent).transition(motion.swap)
                 case .granted: Image(systemName: "checkmark").transition(motion.swap)
                 default: EmptyView()
                 }

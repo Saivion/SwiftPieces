@@ -23,7 +23,7 @@ public struct FaceIDButtonStyle: Sendable {
     public var fill: Color
     /// The label and the face on the fill.
     public var ink: Color
-    /// The scan line and the check. Defaults to the label color on the ink fill.
+    /// The scan line and the check: the accent red `#FF0000`, inside the ink button.
     public var accent: Color
 
     /// Pass only what you want to change; `nil` keeps the house value.
@@ -33,7 +33,7 @@ public struct FaceIDButtonStyle: Sendable {
         self.failure = failure
         self.fill = fill ?? faceIDButtonColor(light: 0x0A0A0A, dark: 0xFAFAFA)
         self.ink = ink ?? faceIDButtonColor(light: 0xFAFAFA, dark: 0x0A0A0A)
-        self.accent = accent ?? faceIDButtonColor(light: 0xFAFAFA, dark: 0x0A0A0A)
+        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
     }
 
     public static let standard = FaceIDButtonStyle()

@@ -30,12 +30,14 @@ public struct SplitButtonStyle: Sendable {
     public var ink: Color
     /// The buttons' height in points.
     public var height: CGFloat
+    /// The Pause and Resume glyph on the glass: the accent red `#FF0000`. Its words stay `label`.
+    public var glyph: Color
 
     /// Pass only what you want to change; `nil` keeps the house value.
     public init(
         pause: String = "Pause", resume: String = "Resume", finish: String = "Finish",
         pauseImage: String = "pause.fill", resumeImage: String = "play.fill", finishImage: String = "flag.checkered",
-        label: Color? = nil, action: Color? = nil, ink: Color? = nil, height: CGFloat = 56
+        label: Color? = nil, action: Color? = nil, ink: Color? = nil, height: CGFloat = 56, glyph: Color? = nil
     ) {
         self.pause = pause
         self.resume = resume
@@ -47,6 +49,7 @@ public struct SplitButtonStyle: Sendable {
         self.action = action ?? .primary
         self.ink = ink ?? Color(uiColor: .systemBackground)
         self.height = height
+        self.glyph = glyph ?? Color(red: 1, green: 0, blue: 0)
     }
 
     public static let standard = SplitButtonStyle()
@@ -128,6 +131,7 @@ public struct SplitButton: View {
                 Image(systemName: isPaused ? style.resumeImage : style.pauseImage)
                     .font(.system(size: style.height * 0.3, weight: .medium))
                     .contentTransition(.symbolEffect(.replace))
+                    .foregroundStyle(style.glyph)
                 PieceMorphText(text: isPaused ? style.resume : style.pause, font: .system(size: style.height * 0.3, weight: .medium))
             }
             .foregroundStyle(style.label)

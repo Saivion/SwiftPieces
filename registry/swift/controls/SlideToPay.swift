@@ -19,7 +19,7 @@ public struct SlideToPayStyle: Sendable {
     public var label: Color
     /// The thumb.
     public var thumb: Color
-    /// The arrow on the thumb.
+    /// The arrow on the thumb: the accent red `#FF0000`, the one red spot on the ink track.
     public var onThumb: Color
     /// The folded check's fill: the track's own ink by default.
     public var accent: Color
@@ -31,7 +31,7 @@ public struct SlideToPayStyle: Sendable {
         edge: Color = Color.white.opacity(0.08),
         label: Color = SlideToPayStyle.adaptive(light: 0xFAFAFA, dark: 0xFAFAFA),
         thumb: Color = .white,
-        onThumb: Color = SlideToPayStyle.adaptive(light: 0x0A0A0A, dark: 0x0A0A0A),
+        onThumb: Color = Color(red: 1, green: 0, blue: 0),
         accent: Color = SlideToPayStyle.adaptive(light: 0x0A0A0A, dark: 0x1C1C1C),
         onAccent: Color = SlideToPayStyle.adaptive(light: 0x3CCF6A, dark: 0x3CCF6A)
     ) {
