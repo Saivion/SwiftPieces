@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Now Playing
-// description: "A mini player that grows into the full player in one continuous liquid glass motion: a glass bar with the artwork, the title over the artist and a red progress hairline, with an ink play bubble and a forward bubble joined to its end. Tap it or pull it up and the bar stretches with the finger, then settles open with the flick's speed: the same glass grows into a card, the artwork, title and play button fly to their places, and previous and next bud out of play. Scrub the track with a swelling thumb while the times follow, skip with a letter by letter title morph and a blurred artwork swap, and drag the card down to fold it back into the bar. Playback stays the app's: the piece shows the time it is given and reports taps, skips and seeks."
+// description: "A mini player that grows into the full player in one continuous liquid glass motion: a glass bar with the artwork, the title over the artist and a red progress hairline, with a red play bubble and a forward bubble joined to its end. Tap it or pull it up and the bar stretches with the finger, then settles open with the flick's speed: the same glass grows into a card, the artwork, title and play button fly to their places, and previous and next bud out of play. Scrub the track with a swelling thumb while the times follow, skip with a letter by letter title morph and a blurred artwork swap, and drag the card down to fold it back into the bar. Playback stays the app's: the piece shows the time it is given and reports taps, skips and seeks."
 // category: media
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -12,7 +12,7 @@ import UIKit
 
 /// A mini player that grows into the full player: one liquid glass shape that morphs from a bar into a card.
 ///
-/// Collapsed, it is a glass bar with the artwork, the title over the artist and an ink progress hairline, with an ink
+/// Collapsed, it is a glass bar with the artwork, the title over the artist and a red progress hairline, with a red
 /// play bubble and a forward bubble joined to its end. Tap it, or pull it up (it stretches with the finger), and the
 /// same glass grows into a card: the artwork, title and play button fly to their places, previous and next bud out of
 /// play, and a scrubber and the times blur in. Drag the card down, or tap its grabber, to fold it back.
@@ -35,13 +35,13 @@ import UIKit
 /// - Parameters:
 ///   - title: The track, episode or station. It morphs letter by letter when it changes, and truncates when it doesn't fit. An empty title shows `messages.untitled`.
 ///   - artist: The secondary line: the artist, show or author.
-///   - isPlaying: Whether the app is playing. The ink play bubble shows pause while it is `true`.
+///   - isPlaying: Whether the app is playing. The red play bubble shows pause while it is `true`.
 ///   - time: The playback position in seconds, from your player. Updates between ticks are eased, so the hairline and the scrubber creep smoothly at any update rate. While people scrub, updates are ignored.
 ///   - duration: The length in seconds. `0` (or any value that isn't positive and finite) is a live stream: the hairline, the scrubber and the times give way to `messages.live`.
 ///   - expanded: Whether the full player is open. Bind it to open or close the player from your own code; any change animates.
 ///   - skipping: What the skip buttons do: `.tracks` (previous and next, through `onSkip`, the default) or `.seconds(back:forward:)` for podcasts and audiobooks (through `onSeek`).
 ///   - messages: The built-in copy and VoiceOver strings. Defaults are localizable through your String Catalog; replace any line.
-///   - style: Colors. Defaults to the SwiftPieces house palette, adapting to light and dark, with ink for play, the hairline and the played part of the track.
+///   - style: Colors. Defaults to the SwiftPieces house palette, adapting to light and dark, with red for play, the hairline and the played part of the track.
 ///   - onPlayPause: Called when the play bubble is tapped (or Space is pressed). Toggle your player here.
 ///   - onSkip: Called with `.previous` or `.next` in `.tracks` mode. `nil` hides the skip bubbles.
 ///   - onSeek: Called once with the new position when a scrub ends, a seconds skip is tapped, or VoiceOver adjusts the scrubber. `nil` makes the scrubber a read-only display.
@@ -141,7 +141,7 @@ public struct NowPlaying: View {
         public var accent: Color
         /// The play and pause glyph on `play`.
         public var accentInk: Color
-        /// The play bubble, the main action. Ink by default.
+        /// The play bubble, the main action: the accent red by default.
         public var play: Color
         /// The title and the glyphs on clear glass.
         public var label: Color
@@ -159,14 +159,14 @@ public struct NowPlaying: View {
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(accent: Color? = nil, accentInk: Color? = nil, play: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, track: Color? = nil, thumb: Color? = nil, grabber: Color? = nil, placeholder: Color? = nil) {
             self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
-            self.play = play ?? .primary
-            self.accentInk = accentInk ?? Color(uiColor: .systemBackground)
+            self.play = play ?? Color(red: 1, green: 0, blue: 0)
+            self.accentInk = accentInk ?? .white
             self.label = label ?? nowPlayingAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? nowPlayingAdaptive(light: 0x404040, dark: 0xB8B8B8)
             self.track = track ?? nowPlayingAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA, alpha: 0.14)
             self.thumb = thumb ?? nowPlayingAdaptive(light: 0xFFFFFF, dark: 0xFAFAFA)
             self.grabber = grabber ?? nowPlayingAdaptive(light: 0x737373, dark: 0x8C8C8C)
-            self.placeholder = placeholder ?? nowPlayingAdaptive(light: 0xECECEC, dark: 0x3A3A3C)
+            self.placeholder = placeholder ?? nowPlayingAdaptive(light: 0xFF8A1F, dark: 0xFF8A1F)
         }
 
         public static let standard = Style()
@@ -471,7 +471,7 @@ public struct NowPlaying: View {
             .modifier(NowPlayingFocus(focus: $titleFocused, applies: isTitle))
     }
 
-    /// The bar's progress: an ink hairline along its bottom inner edge, under the lines.
+    /// The bar's progress: a red hairline along its bottom inner edge, under the lines.
     private func hairline(_ g: NowPlayingLayout) -> some View {
         let r = g.hairline
         return ZStack(alignment: .leading) {
@@ -513,7 +513,7 @@ public struct NowPlaying: View {
             .accessibilityAction { setExpanded(false) }
     }
 
-    /// A 6 point track, ink where it has played, with a thumb that swells under the finger. Touch anywhere on it and
+    /// A 6 point track, red where it has played, with a thumb that swells under the finger. Touch anywhere on it and
     /// the thumb jumps there; the times follow, the player's own updates wait, and the seek is reported once on release.
     private func scrubber(_ g: NowPlayingLayout) -> some View {
         let r = g.scrub
@@ -568,7 +568,7 @@ public struct NowPlaying: View {
 
     // MARK: Bubbles
 
-    /// The ink play bubble. It flies from the bar's end to the middle of the transport and swells as the card opens.
+    /// The red play bubble. It flies from the bar's end to the middle of the transport and swells as the card opens.
     private func playButton(_ g: NowPlayingLayout) -> some View {
         let side = shown ? NowPlayingLayout.playSide : g.playMiniSide
         let center = shown ? g.playCard : g.playMini
@@ -1082,7 +1082,7 @@ private struct NowPlayingPlaceholder: View {
                     .resizable()
                     .scaledToFit()
                     .fontWeight(.medium)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color(red: 0.078, green: 0.078, blue: 0.078))
                     .frame(width: proxy.size.width * 0.36, height: proxy.size.height * 0.36)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -1210,7 +1210,7 @@ private struct NowPlayingExample: View {
     }
 }
 
-/// Neutral art drawn in code (Clear glass): a pale sun over grey hills, then graphite with three hanging lanterns.
+/// Block art drawn in code: a butter sun over a sage hill on sky, then lilac with three hanging lanterns.
 private struct NowPlayingExampleArtwork: View {
     var track: Int
 
@@ -1221,30 +1221,30 @@ private struct NowPlayingExampleArtwork: View {
                 Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
             }
             if track % 2 == 0 {
-                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(color(0xD4D4D2)))
-                context.fill(Path(ellipseIn: CGRect(x: w * 0.52, y: h * 0.16, width: w * 0.3, height: w * 0.3)), with: .color(color(0xF2F2F0)))
+                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(color(0x2E8BFF)))
+                context.fill(Path(ellipseIn: CGRect(x: w * 0.52, y: h * 0.16, width: w * 0.3, height: w * 0.3)), with: .color(color(0xFFC21A)))
                 var hill = Path()
                 hill.move(to: CGPoint(x: 0, y: h * 0.7))
                 hill.addCurve(to: CGPoint(x: w, y: h * 0.62), control1: CGPoint(x: w * 0.3, y: h * 0.48), control2: CGPoint(x: w * 0.62, y: h * 0.5))
                 hill.addLine(to: CGPoint(x: w, y: h))
                 hill.addLine(to: CGPoint(x: 0, y: h))
                 hill.closeSubpath()
-                context.fill(hill, with: .color(color(0x767674)))
+                context.fill(hill, with: .color(color(0x00C4A7)))
                 var near = Path()
                 near.move(to: CGPoint(x: 0, y: h * 0.86))
                 near.addCurve(to: CGPoint(x: w, y: h * 0.84), control1: CGPoint(x: w * 0.36, y: h * 0.74), control2: CGPoint(x: w * 0.7, y: h * 0.8))
                 near.addLine(to: CGPoint(x: w, y: h))
                 near.addLine(to: CGPoint(x: 0, y: h))
                 near.closeSubpath()
-                context.fill(near, with: .color(color(0x9A9A98)))
+                context.fill(near, with: .color(color(0xFF8A1F)))
             } else {
-                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(color(0x4A4A48)))
-                let lanterns: [(x: CGFloat, y: CGFloat, r: CGFloat, hex: UInt32)] = [(0.26, 0.5, 0.15, 0xF2F2F0), (0.56, 0.36, 0.12, 0x9A9A98), (0.78, 0.6, 0.1, 0xD4D4D2)]
+                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(color(0xFF005C)))
+                let lanterns: [(x: CGFloat, y: CGFloat, r: CGFloat, hex: UInt32)] = [(0.26, 0.5, 0.15, 0xFFC21A), (0.56, 0.36, 0.12, 0xFF8A1F), (0.78, 0.6, 0.1, 0x2E8BFF)]
                 for lantern in lanterns {
                     var string = Path()
                     string.move(to: CGPoint(x: w * lantern.x, y: 0))
                     string.addLine(to: CGPoint(x: w * lantern.x, y: h * (lantern.y - lantern.r)))
-                    context.stroke(string, with: .color(color(0xBCBCBA)), lineWidth: max(w * 0.008, 0.5))
+                    context.stroke(string, with: .color(color(0x141414)), lineWidth: max(w * 0.008, 0.5))
                     context.fill(Path(ellipseIn: CGRect(x: w * (lantern.x - lantern.r), y: h * lantern.y - w * lantern.r, width: w * lantern.r * 2, height: w * lantern.r * 2)), with: .color(color(lantern.hex)))
                 }
             }
