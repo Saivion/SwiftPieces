@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Elastic Button
-// description: A ButtonStyle that squashes toward the touch point, stretches along the drag with rubber-band resistance, deepens after a hold and springs back with as much give as the pull put in. Optional liquid glass surfaces (signal, block and clear raised glass) float on a soft lift that flattens under the finger, and the glass darkens as it is pressed.
+// description: A ButtonStyle that squashes toward the touch point, stretches along the drag with rubber-band resistance, deepens after a hold and springs back with as much give as the pull put in. Optional liquid glass surfaces (ink, neutral block and clear raised glass) float on a soft lift that flattens under the finger, and the glass darkens as it is pressed.
 // category: controls
 // minIOSVersion: "17.0"
 // version: "2.2.0"
@@ -14,7 +14,7 @@ import SwiftUI
 ///   - squash: Scale while pressed, anchored toward the touch point. Holding 350ms eases 0.03 deeper.
 ///   - bounce: The release's extra give. A tap gets half of it and a press pulled to the edge all of it, so with the default 0.2 a tap lands on the house elastic spring and a full pull on the expressive one.
 ///   - haptics: Plays a solid impact on press, a soft one when the hold deepens, and a soft one when a drag cancels.
-///   - style: The surface drawn behind the label. `.standard` draws nothing and only adds the motion; `.signal`, `.block(_:)` and `.raised` draw a liquid glass capsule (tinted signal, tinted with the block, or clear), a soft lift that flattens on press, and a darken under the finger.
+///   - style: The surface drawn behind the label. `.standard` draws nothing and only adds the motion; `.signal`, `.block(_:)` and `.raised` draw a liquid glass squircle (ink, tinted with the block, or clear), a soft lift that flattens on press, and a darken under the finger.
 public struct ElasticButton: ButtonStyle {
     /// Surface, ink and depth for the button. Colors adapt to light and dark.
     public struct Style: Sendable {
@@ -22,7 +22,7 @@ public struct ElasticButton: ButtonStyle {
         public var fill: Color?
         /// Label color on the glass.
         public var ink: Color
-        /// Corner radius. `nil` draws a capsule.
+        /// Corner radius. `nil` draws a squircle, its corners 42% of its height.
         public var radius: CGFloat?
         /// Minimum height of the surface. 56 by default, never below the 44pt target.
         public var height: CGFloat
@@ -42,38 +42,39 @@ public struct ElasticButton: ButtonStyle {
 
         /// Motion only: no surface, the label keeps its own look.
         public static let standard = Style(depth: false)
-        /// The one primary action: signal-tinted glass with dark ink.
-        public static let signal = Style(fill: HouseColor.signal, ink: HouseColor.ink)
+        /// The one primary action: ink glass with the background color as its label.
+        public static let signal = Style(fill: HouseColor.signal, ink: HouseColor.onSignal)
         /// A quiet secondary action: clear glass with ink that follows the appearance.
         public static let raised = Style(fill: .clear, ink: HouseColor.text, depth: false)
-        /// Glass tinted with a house block and dark ink, for categories and highlights.
-        public static func block(_ block: Block) -> Style { Style(fill: block.color, ink: HouseColor.ink) }
+        /// Glass tinted with a neutral house block and ink that follows the appearance, for categories and highlights.
+        public static func block(_ block: Block) -> Style { Style(fill: block.color, ink: HouseColor.text) }
 
-        /// The house blocks. Each carries dark ink at 4.5:1 or better.
+        /// The house blocks: neutral tints of ink (Clear glass look; the names are kept so existing code compiles). Each carries
+        /// the appearance's text at 4.5:1 or better.
         public enum Block: Sendable, CaseIterable {
             case tangerine, sky, butter, sage, lilac, sand
 
             public var color: Color {
                 switch self {
-                case .tangerine: HouseColor.hex(0xFF0000)
-                case .sky: HouseColor.hex(0x2E8BFF)
-                case .butter: HouseColor.hex(0xFFC21A)
-                case .sage: HouseColor.hex(0x00C4A7)
-                case .lilac: HouseColor.hex(0xFF005C)
-                case .sand: HouseColor.hex(0xFF8A1F)
+                case .tangerine, .lilac: HouseColor.adaptive(light: 0xBCBCBA, dark: 0x5E5E60)
+                case .sky, .sage: HouseColor.adaptive(light: 0xD4D4D2, dark: 0x4A4A4C)
+                case .butter, .sand: HouseColor.adaptive(light: 0xE4E4E2, dark: 0x3A3A3C)
                 }
             }
         }
 
         /// The Free house palette, adapting to light and dark.
         public enum HouseColor {
-            public static let ink = hex(0x141414)
-            public static let signal = hex(0xFF0000)
-            public static let text = adaptive(light: 0x141414, dark: 0xF4F3EF)
-            public static let muted = adaptive(light: 0x5C5A56, dark: 0xA6A49F)
-            public static let ground = adaptive(light: 0xF3F2EE, dark: 0x121212)
+            public static let ink = hex(0x0A0A0A)
+            /// The main action: ink, black in light mode and white in dark.
+            public static let signal = Color.primary
+            /// The label on `signal`: the background color.
+            public static let onSignal = Color(uiColor: .systemBackground)
+            public static let text = adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            public static let muted = adaptive(light: 0x404040, dark: 0xA6A49F)
+            public static let ground = adaptive(light: 0xF5F5F5, dark: 0x121212)
             public static let surface = adaptive(light: 0xFFFFFF, dark: 0x1C1C1C)
-            public static let raised = adaptive(light: 0xEAE8E2, dark: 0x262626)
+            public static let raised = adaptive(light: 0xEEEEEE, dark: 0x262626)
 
             static func hex(_ value: UInt32) -> Color {
                 Color(red: Double((value >> 16) & 0xFF) / 255, green: Double((value >> 8) & 0xFF) / 255, blue: Double(value & 0xFF) / 255)
@@ -167,13 +168,13 @@ public struct ElasticButton: ButtonStyle {
     @ViewBuilder
     private func surface(_ label: Configuration.Label, pressed: Bool) -> some View {
         if let fill = style.fill {
-            let shape = style.radius.map { AnyShape(RoundedRectangle(cornerRadius: $0, style: .continuous)) } ?? AnyShape(Capsule())
+            let shape = style.radius.map { AnyShape(RoundedRectangle(cornerRadius: $0, style: .continuous)) } ?? AnyShape(PieceSquircle())
             let lift = style.depth && isEnabled
-            let strength = colorScheme == .dark ? 0.42 : 0.12
+            let strength = colorScheme == .dark ? 0.42 : 0.08
             PieceLiquidGroup(lift: false) {
                 label
-                    .font(.body.weight(.semibold))
-                    .fontWeight(.semibold)
+                    .font(.body.weight(.medium))
+                    .fontWeight(.medium)
                     .lineLimit(1)
                     .foregroundStyle(isEnabled ? style.ink : Style.HouseColor.muted)
                     .padding(.horizontal, style.padding)
@@ -184,7 +185,7 @@ public struct ElasticButton: ButtonStyle {
                     .contentShape(shape)
             }
             // The style's own lift in place of the group's, so it can press flat under the finger.
-            .shadow(color: .black.opacity(lift ? strength * (pressed ? 0.3 : 1) : 0), radius: pressed ? 3 : 16, y: pressed ? 1 : 8)
+            .shadow(color: .black.opacity(lift ? strength * (pressed ? 0.3 : 1) : 0), radius: pressed ? 3 : 14, y: pressed ? 1 : 8)
         } else {
             label
         }
@@ -245,7 +246,7 @@ public extension ButtonStyle where Self == ElasticButton {
 
 // MARK: - Example
 
-/// The style itself: a signal glass button, a block-tinted one and a disabled clear one. Nothing around them.
+/// The style itself: an ink glass button, a block-tinted one and a disabled clear one. Nothing around them.
 private struct ElasticButtonExample: View {
     private typealias House = ElasticButton.Style.HouseColor
 
@@ -265,7 +266,7 @@ private struct ElasticButtonExample: View {
                     .disabled(true)
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .frame(maxWidth: 340)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(House.ground)
@@ -280,6 +281,25 @@ private struct ElasticButtonExample: View {
 
 #Preview("Light") { ElasticButtonExample().preferredColorScheme(.light) }
 #Preview("Dark") { ElasticButtonExample().preferredColorScheme(.dark) }
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
+}
 
 // MARK: - Piece motion
 //

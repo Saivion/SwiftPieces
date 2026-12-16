@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Select Menu
-// description: "A glass pill that shows the current choice and opens in place into its list of options. The red row flows to the option you tap, the check follows it, and the glass closes back into the pill with the new value. For sort orders, currencies, units and any short list of choices. Opening, flowing and closing each have their own spring, VoiceOver reads it as a pop-up button with its value, and under Reduce Motion it fades."
+// description: "A glass pill that shows the current choice and opens in place into its list of options. A brighter glass lens flows to the option you tap, the check follows it, and the glass closes back into the pill with the new value. For sort orders, currencies, units and any short list of choices. Opening, flowing and closing each have their own spring, VoiceOver reads it as a pop-up button with its value, and under Reduce Motion it fades."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -11,7 +11,7 @@ import SwiftUI
 
 /// Colors for `SelectMenu`. `.standard` is the house palette.
 public struct SelectMenuStyle: Sendable {
-    /// The selected row's fill.
+    /// The selected row's fill: a brighter glass lens by default.
     public var accent: Color
     /// Text and check on the selected row.
     public var onAccent: Color
@@ -23,11 +23,11 @@ public struct SelectMenuStyle: Sendable {
     public var divider: Color
 
     public init(
-        accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = SelectMenuStyle.adaptive(light: 0x141414, dark: 0x141414),
-        label: Color = SelectMenuStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        secondaryLabel: Color = SelectMenuStyle.adaptive(light: 0x5C5A56, dark: 0xA6A49F),
-        divider: Color = SelectMenuStyle.adaptive(light: 0xE2E0DB, dark: 0x2E2E2E)
+        accent: Color = SelectMenuStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3C),
+        onAccent: Color = SelectMenuStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        label: Color = SelectMenuStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        secondaryLabel: Color = SelectMenuStyle.adaptive(light: 0x404040, dark: 0xA6A49F),
+        divider: Color = SelectMenuStyle.adaptive(light: 0xE3E3E3, dark: 0x2E2E2E)
     ) {
         self.accent = accent
         self.onAccent = onAccent
@@ -98,7 +98,7 @@ public struct SelectMenu<Option: Hashable>: View {
                 .overlay(alignment: .top) { panel }
                 .zIndex(1)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         .sensoryFeedback(.selection, trigger: picks)
         .onChange(of: selection) { _, new in
@@ -107,10 +107,11 @@ public struct SelectMenu<Option: Hashable>: View {
         }
     }
 
-    private var radius: CGFloat { rowHeight / 2 }
+    /// The closed pill's squircle corner, 42% of its height. Open, the panel takes the 22pt panel corner.
+    private var radius: CGFloat { rowHeight * 0.42 }
 
     private var panel: some View {
-        let shape = RoundedRectangle(cornerRadius: isOpen ? radius - 1 : radius, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: isOpen ? 22 : radius, style: .continuous)
         let motion = PieceMotion(reduceMotion: reduceMotion)
         return VStack(spacing: 0) {
             header(motion)
@@ -145,7 +146,7 @@ public struct SelectMenu<Option: Hashable>: View {
                     .transition(motion.swap)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.down")
-                    .font(.footnote.weight(.semibold))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(style.secondaryLabel)
                     .rotationEffect(.degrees(isOpen ? 180 : 0))
             }
@@ -169,18 +170,24 @@ public struct SelectMenu<Option: Hashable>: View {
                     .lineLimit(1)
                 Spacer(minLength: 0)
                 Image(systemName: "checkmark")
-                    .font(.footnote.weight(.semibold))
+                    .font(.footnote.weight(.medium))
                     .opacity(chosen ? 1 : 0)
                     .scaleEffect(chosen ? 1 : 0.4)
                     .animation(motion.success, value: chosen)
             }
             .foregroundStyle(chosen ? style.onAccent : style.label)
+            .fontWeight(chosen ? Font.Weight.medium : .regular)
             .padding(.horizontal, 14)
             .frame(height: rowHeight - 6)
             .background {
                 if chosen {
-                    RoundedRectangle(cornerRadius: (rowHeight - 6) / 2, style: .continuous)
+                    RoundedRectangle(cornerRadius: (rowHeight - 6) * 0.42, style: .continuous)
                         .fill(style.accent)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: (rowHeight - 6) * 0.42, style: .continuous)
+                                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+                        }
+                        .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
                         .matchedGeometryEffect(id: "selection", in: namespace)
                 }
             }
@@ -203,7 +210,7 @@ public struct SelectMenu<Option: Hashable>: View {
         }
     }
 
-    /// The red flows to the pick at once; the glass closes a beat later, so the flow reads before it folds away.
+    /// The lens flows to the pick at once; the glass closes a beat later, so the flow reads before it folds away.
     private func pick(_ option: Option) {
         let motion = PieceMotion(reduceMotion: reduceMotion)
         if option != selection {
@@ -247,7 +254,7 @@ private struct SelectMenuExample: View {
         .frame(width: 260)
         .padding(.top, 120)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(SelectMenuStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(SelectMenuStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 

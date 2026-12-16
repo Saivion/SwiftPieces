@@ -19,13 +19,13 @@ import SwiftUI
 ///   - value: Bound integer value.
 ///   - range: Allowed values. Pushing past a bound fires a rigid impact and knocks the numeral pill against that end; a scrub pulls it there with rubber-band resistance.
 ///   - step: Amount added or removed per tap, repeat tick, or scrub unit.
-///   - style: Tints and size. Defaults to the SwiftPieces house palette (signal buttons around a neutral glass pill), adapting to light and dark.
+///   - style: Tints and size. Defaults to the SwiftPieces house palette (clear glass buttons with ink glyphs around a neutral glass pill), adapting to light and dark.
 public struct ScrubStepper: View {
     /// Colors and metrics. `.standard` is the house palette.
     public struct Style: Sendable {
         /// Unused since the liquid glass refactor: the liquid necks join the parts, so there is no capsule behind them. Kept so existing code still compiles.
         public var trough: Color
-        /// The glass tint of the round minus and plus buttons.
+        /// The glass tint of the round minus and plus buttons. `.clear`, the default, leaves them neutral glass.
         public var button: Color
         /// Glyphs on the buttons.
         public var glyph: Color
@@ -38,11 +38,11 @@ public struct ScrubStepper: View {
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(trough: Color? = nil, button: Color? = nil, glyph: Color? = nil, block: Color? = nil, ink: Color? = nil, height: CGFloat = 52) {
-            self.trough = trough ?? adaptive(light: 0xE6E4DE, dark: 0x262626)
-            self.button = button ?? adaptive(light: 0xFF0000, dark: 0xFF0000)
-            self.glyph = glyph ?? adaptive(light: 0x141414, dark: 0x141414)
+            self.trough = trough ?? adaptive(light: 0xE6E6E6, dark: 0x262626)
+            self.button = button ?? .clear
+            self.glyph = glyph ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.block = block ?? .clear
-            self.ink = ink ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
+            self.ink = ink ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.height = max(height, 44)
         }
 
@@ -113,7 +113,7 @@ public struct ScrubStepper: View {
             }
         }
         .frame(height: height)
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .contentShape(.rect)
         .gesture(gesture, isEnabled: isEnabled)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
@@ -152,7 +152,7 @@ public struct ScrubStepper: View {
         let scrubbing = phase == .scrubbing
         // A hold or a scrub steps faster than a roll can land, so those digits change in place.
         let stepping = scrubbing || (didRepeat && phase != .idle)
-        let shape = Capsule()
+        let shape = PieceSquircle()
         // A knock moves the block under motion; under Reduce Motion it stays put and darkens for a beat instead.
         let knock = reduceMotion ? 0 : 4 * knockSide
         let flash = reduceMotion ? -0.1 : 0
@@ -160,7 +160,8 @@ public struct ScrubStepper: View {
         // Reduce Motion's flash fades back unhurried and never overshoots.
         let back = reduceMotion ? Spring(duration: 0.5, bounce: 0) : PieceMotion.elastic
         return Text("\(value)")
-            .font(.system(size: numeralSize, weight: .semibold, design: .rounded).monospacedDigit())
+            .font(.system(size: numeralSize, weight: .regular, design: .rounded).monospacedDigit())
+            .fontWeight(.regular)
             .foregroundStyle(style.ink)
             .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(value)))
             .lineLimit(1)
@@ -221,14 +222,14 @@ public struct ScrubStepper: View {
             }
     }
 
-    /// A round signal bubble. Home is just inside the pill's nearest end, shrunk, where the two are one shape.
+    /// A round glass bubble. Home is just inside the pill's nearest end, shrunk, where the two are one shape.
     private func button(_ id: String, delta: Int, bounce: Int) -> some View {
         let pressed = phase == .pressing(delta: delta)
         let out = buds.isOut(id)
         let side: CGFloat = delta < 0 ? 1 : -1
         let home = buttonWidth / 2 + gap + buttonWidth * PieceLiquid.homeScale / 2
         return Image(systemName: id)
-            .font(.system(size: 17, weight: .semibold))
+            .font(.system(size: 17, weight: .medium))
             .foregroundStyle(style.glyph)
             .symbolEffect(.bounce, value: bounce)
             .pieceBudContent(out: out)
@@ -430,7 +431,7 @@ private func adaptive(light: UInt32, dark: UInt32) -> Color {
 
 // MARK: - Example
 
-/// The stepper on its own, neutral and with a sage-tinted pill.
+/// The stepper on its own, twice.
 private struct ScrubStepperExample: View {
     @State private var guests = 4
     @State private var chairs = 1
@@ -439,11 +440,11 @@ private struct ScrubStepperExample: View {
         VStack(spacing: 24) {
             ScrubStepper(value: $guests, in: 1...10)
                 .accessibilityLabel("Guests")
-            ScrubStepper(value: $chairs, in: 0...3, style: .init(block: adaptive(light: 0x00C4A7, dark: 0x00C4A7)))
+            ScrubStepper(value: $chairs, in: 0...3)
                 .accessibilityLabel("High chairs")
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -454,6 +455,25 @@ private struct ScrubStepperExample: View {
 #Preview("Dark") {
     ScrubStepperExample()
         .preferredColorScheme(.dark)
+}
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
 }
 
 // MARK: - Piece motion

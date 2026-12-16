@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Commit Button
-// description: "A liquid glass async action button driven by one idle/loading/success/error/disabled phase: the signal glass capsule draws in around its label as a glass bubble buds out of its end carrying a spinning ring; on success the ring closes on a check and both turn sage, then the bubble melts home as the label morphs to its success title; an error morphs the label to the message on butter glass, turns the bubble into a retry and shakes."
+// description: "A liquid glass async action button driven by one idle/loading/success/error/disabled phase: the ink glass squircle draws in around its label as a glass bubble buds out of its end carrying a spinning ring; on success the ring closes on a check, then the bubble melts home as the label morphs to its success title; an error morphs the label to the message, turns the bubble into a retry and shakes."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "2.3.1"
@@ -11,7 +11,7 @@ import SwiftUI
 
 /// Liquid glass async action button whose whole lifecycle is one bound `phase`.
 ///
-/// The capsule is glass, tinted for what it says: signal to act, sage once the work is done, butter on an error. While
+/// The capsule is glass in ink, the main action color, through every outcome; the check, the message and the shake say what happened. While
 /// the work runs a glass bubble buds out of the capsule's end carrying the progress ring, joined to it by a liquid
 /// neck, and melts back in once the outcome has landed; on an error it stays out as the retry. The label morphs letter
 /// by letter from one message to the next.
@@ -25,7 +25,7 @@ import SwiftUI
 ///   - successHold: How long the success state stays before the button returns to idle.
 ///   - successTitle: Text the label morphs to on success, such as "Saved", with a check beside it. `nil` keeps the check in its bubble until the hold ends.
 ///   - collapses: Draws the capsule in around its label while it works (the default), so the ring bubble buds out beside it. `false` keeps the capsule full width and makes room for the bubble at its end.
-///   - style: Tints, ink, height and type. `.standard` is the house palette: signal, sage for success, butter for errors.
+///   - style: Tints, ink, height and type. `.standard` is the house palette: ink with the background color as its label.
 ///   - action: Tap handler. Set `phase` to `.loading` inside it and to `.success` or `.error` when the work finishes.
 public struct CommitButton: View {
     public enum Phase: Equatable {
@@ -53,7 +53,7 @@ public struct CommitButton: View {
         /// Label font.
         public var font: Font
 
-        public init(fill: Color = House.hex(0xFF0000), ink: Color = House.hex(0x141414), successFill: Color = House.hex(0x00C4A7), errorFill: Color = House.hex(0xFFC21A), disabledFill: Color = House.adaptive(light: 0xEAE8E2, dark: 0x262626), disabledInk: Color = House.adaptive(light: 0x8B8984, dark: 0x6F6D69), height: CGFloat = 56, font: Font = .body.weight(.semibold)) {
+        public init(fill: Color = .primary, ink: Color = Color(uiColor: .systemBackground), successFill: Color = .primary, errorFill: Color = .primary, disabledFill: Color = House.adaptive(light: 0xEEEEEE, dark: 0x262626), disabledInk: Color = House.adaptive(light: 0x737373, dark: 0x6F6D69), height: CGFloat = 56, font: Font = .body.weight(.medium)) {
             self.fill = fill
             self.ink = ink
             self.successFill = successFill
@@ -64,7 +64,7 @@ public struct CommitButton: View {
             self.font = font
         }
 
-        /// The Free house palette: signal, sage success, butter error, dark ink.
+        /// The Free house palette (Clear glass): ink fill with the background color as its label, in every phase.
         public static let standard = Style()
 
         /// Builds house colors. Public so `Style` defaults can use it.
@@ -152,7 +152,7 @@ public struct CommitButton: View {
     /// Working, and set to draw the capsule in around its label.
     private var collapsed: Bool { collapses && working }
 
-    /// The capsule's glass tint: signal to act, sage once done, butter on an error, clear while disabled.
+    /// The capsule's glass tint: ink to act, once done and on an error; clear while disabled.
     private var capsuleTint: Color? {
         switch phase {
         case .error: errorTint ?? style.errorFill
@@ -171,7 +171,7 @@ public struct CommitButton: View {
         }
     }
 
-    /// The bubble's tint while it is out: clear glass around the spinning ring, sage once it closes, butter as the retry.
+    /// The bubble's tint while it is out: clear glass around the spinning ring, ink once it closes and as the retry.
     private var bubbleTint: Color? {
         switch phase {
         case .error: errorTint ?? style.errorFill
@@ -200,7 +200,7 @@ public struct CommitButton: View {
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(Press())
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .disabled(working || phase == .success || phase == .disabled)
         .pieceShake(trigger: shakes, distance: 10)
         .sensoryFeedback(.impact(flexibility: .soft), trigger: pressTicks)
@@ -250,8 +250,8 @@ public struct CommitButton: View {
         .frame(minHeight: style.height)
         .frame(maxWidth: collapsed ? nil : .infinity)
         .background { PressShade() }
-        .pieceLiquid(Capsule(), tint: capsuleTint, interactive: false)
-        .contentShape(.capsule)
+        .pieceLiquid(PieceSquircle(), tint: capsuleTint, interactive: false)
+        .contentShape(PieceSquircle())
         // Width, tint and label change together and land with the morph spring's small give.
         .animation(motion.morph, value: collapsed)
         .animation(motion.morph, value: shownTitle)
@@ -279,7 +279,7 @@ public struct CommitButton: View {
         return ZStack {
             if phase.isError {
                 Image(systemName: "arrow.clockwise")
-                    .font(.system(size: style.height * 0.32, weight: .semibold))
+                    .font(.system(size: style.height * 0.32, weight: .medium))
                     .foregroundStyle(errorTint == nil ? style.ink : .white)
                     .transition(motion.swap)
             } else {
@@ -472,7 +472,7 @@ public struct CommitButton: View {
 
         var body: some View {
             let motion = PieceMotion(reduceMotion: reduceMotion)
-            Capsule()
+            PieceSquircle()
                 .fill(.black.opacity(pressed ? 0.1 : 0))
                 .animation(pressed ? motion.press : motion.release, value: pressed)
         }
@@ -522,12 +522,31 @@ private struct CommitButtonExample: View {
         }
         .frame(maxWidth: 340)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(House.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(House.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
 #Preview("Light") { CommitButtonExample().preferredColorScheme(.light) }
 #Preview("Dark") { CommitButtonExample().preferredColorScheme(.dark) }
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
+}
 
 // MARK: - Piece motion
 //

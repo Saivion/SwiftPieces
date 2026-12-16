@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Mention Field
-// description: "A message field that tags people. Type @ and a glass list of matching people grows up out of the field, filtering with every letter; tap one and the name lands in the text as a red-tinted mention that deletes as a whole when you backspace into it. Your binding gets the plain text and the people mentioned, ready to send. For chat, comments and notes."
+// description: "A message field that tags people. Type @ and a glass list of matching people grows up out of the field, filtering with every letter; tap one and the name lands in the text as a highlighted mention that deletes as a whole when you backspace into it. Your binding gets the plain text and the people mentioned, ready to send. For chat, comments and notes."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -15,10 +15,10 @@ public struct MentionPerson: Identifiable, Hashable, Sendable {
     public var id: String
     /// The name as it appears in the text after the @.
     public var name: String
-    /// The avatar's fill behind the initials.
+    /// The avatar's fill behind the initials. A neutral grey by default.
     public var color: Color
 
-    public init(id: String? = nil, name: String, color: Color = Color(red: 1, green: 0.757, blue: 0.839)) {
+    public init(id: String? = nil, name: String, color: Color = Color(uiColor: .systemGray5)) {
         self.id = id ?? name
         self.name = name
         self.color = color
@@ -44,7 +44,7 @@ public struct MentionFieldStyle: Sendable {
     public var label: Color
     /// The placeholder.
     public var secondary: Color
-    /// Mentions, the caret and the highlighted row: signal, the brand red.
+    /// Mentions, the caret and the highlighted row: ink by default.
     public var accent: Color
 
     /// Pass only what you want to change; `nil` keeps the house value.
@@ -53,9 +53,9 @@ public struct MentionFieldStyle: Sendable {
         self.limit = limit
         self.surface = surface ?? mentionFieldColor(light: 0xFFFFFF, dark: 0x1C1C1C)
         self.edge = edge ?? Color(uiColor: .separator)
-        self.label = label ?? mentionFieldColor(light: 0x141414, dark: 0xF4F3EF)
-        self.secondary = secondary ?? mentionFieldColor(light: 0x5C5A56, dark: 0xA6A49F)
-        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
+        self.label = label ?? mentionFieldColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+        self.secondary = secondary ?? mentionFieldColor(light: 0x404040, dark: 0xA6A49F)
+        self.accent = accent ?? mentionFieldColor(light: 0x0A0A0A, dark: 0xFAFAFA)
     }
 
     public static let standard = MentionFieldStyle()
@@ -99,7 +99,7 @@ public struct MentionField: View {
     }
 
     private var motion: PieceMotion { PieceMotion(reduceMotion: reduceMotion) }
-    private let font = Font.system(size: 17, weight: .semibold)
+    private let font = Font.system(size: 17, weight: .medium)
 
     public var body: some View {
         let query = MentionQuery(in: text)
@@ -143,7 +143,7 @@ public struct MentionField: View {
             .background(style.surface, in: shape)
             .overlay { shape.strokeBorder(style.edge, lineWidth: 0.5) }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .animation(open ? motion.reveal : motion.dismiss, value: open)
         .animation(motion.morph, value: matches.map(\.id))
         .onChange(of: text) { old, new in edited(from: old, to: new) }
@@ -158,12 +158,12 @@ public struct MentionField: View {
                 Button { pick(person) } label: {
                     HStack(spacing: 10) {
                         Text(person.initials)
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(Color(red: 0x14 / 255, green: 0x14 / 255, blue: 0x14 / 255))
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(mentionFieldColor(light: 0x404040, dark: 0xD4D4D4))
                             .frame(width: 28, height: 28)
                             .background(person.color, in: Circle())
                         Text(person.name)
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.system(size: 15, weight: .medium))
                             .foregroundStyle(style.label)
                         Spacer(minLength: 0)
                     }
@@ -281,10 +281,10 @@ private struct MentionFieldExample: View {
     @State private var tagged: [MentionPerson] = []
 
     private let team = [
-        MentionPerson(name: "Maya Chen", color: Color(red: 1, green: 0.757, blue: 0.839)),
-        MentionPerson(name: "Marco Ruiz", color: Color(red: 1, green: 0.541, blue: 0.361)),
-        MentionPerson(name: "Mei Tanaka", color: Color(red: 0.949, green: 0.212, blue: 0.11)),
-        MentionPerson(name: "Ari Novak", color: Color(red: 0.545, green: 0.537, blue: 0.518)),
+        MentionPerson(name: "Maya Chen"),
+        MentionPerson(name: "Marco Ruiz"),
+        MentionPerson(name: "Mei Tanaka"),
+        MentionPerson(name: "Ari Novak"),
     ]
 
     var body: some View {
@@ -296,7 +296,7 @@ private struct MentionFieldExample: View {
             MentionField(text: $draft, mentions: $tagged, people: team, style: .init(prompt: "Add a comment"))
         }
         .padding(16)
-        .background(mentionFieldColor(light: 0xF3F2EE, dark: 0x121212))
+        .background(mentionFieldColor(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 

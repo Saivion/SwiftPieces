@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Swatch Picker
-// description: "A row of color swatches for tags, lists, calendars and themes. The selection ring flows to the swatch you tap like liquid, its leading edge reaching the new swatch first and the trailing edge following, and a check pops into the picked swatch in ink or white, whichever reads on it. Each swatch is a named color, so VoiceOver reads its name; the defaults are the SwiftPieces house blocks. A row wider than the screen scrolls."
+// description: "A row of color swatches for tags, lists, calendars and themes. The selection ring flows to the swatch you tap like liquid, its leading edge reaching the new swatch first and the trailing edge following, and a check pops into the picked swatch in ink or white, whichever reads on it. Each swatch is a named color, so VoiceOver reads its name; the defaults are a calm set of six tag colors. A row wider than the screen scrolls."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -18,7 +18,7 @@ public struct SwatchPickerStyle: Sendable {
     /// The gap between the ring and its swatch.
     public var ringGap: CGFloat
 
-    public init(ring: Color = SwatchPickerStyle.adaptive(light: 0x141414, dark: 0xF4F3EF), ringWidth: CGFloat = 2.5, ringGap: CGFloat = 3) {
+    public init(ring: Color = SwatchPickerStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), ringWidth: CGFloat = 2.5, ringGap: CGFloat = 3) {
         self.ring = ring
         self.ringWidth = ringWidth
         self.ringGap = ringGap
@@ -58,14 +58,15 @@ public struct SwatchPicker: View {
         }
     }
 
-    /// The SwiftPieces house blocks: the brand red and five vivid blocks.
+    /// Six calm tag colors. The swatches are the content here, so they keep their hue; the chrome around them (the
+    /// ring, the check) stays ink.
     public static let house: [Swatch] = [
-        Swatch("Red", Color(red: 1, green: 0, blue: 0)),
-        Swatch("Blue", Color(red: 0.18, green: 0.545, blue: 1)),
-        Swatch("Yellow", Color(red: 1, green: 0.761, blue: 0.102)),
-        Swatch("Teal", Color(red: 0, green: 0.769, blue: 0.655)),
-        Swatch("Pink", Color(red: 1, green: 0, blue: 0.361)),
-        Swatch("Orange", Color(red: 1, green: 0.541, blue: 0.122)),
+        Swatch("Red", Color(red: 0.851, green: 0.29, blue: 0.239)),
+        Swatch("Blue", Color(red: 0.231, green: 0.49, blue: 0.847)),
+        Swatch("Yellow", Color(red: 0.91, green: 0.718, blue: 0.188)),
+        Swatch("Teal", Color(red: 0.18, green: 0.62, blue: 0.561)),
+        Swatch("Pink", Color(red: 0.851, green: 0.341, blue: 0.498)),
+        Swatch("Orange", Color(red: 0.878, green: 0.478, blue: 0.18)),
     ]
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -127,7 +128,7 @@ public struct SwatchPicker: View {
             .frame(width: size, height: size)
             .overlay {
                 Image(systemName: "checkmark")
-                    .font(.system(size: size * 0.4, weight: .semibold))
+                    .font(.system(size: size * 0.4, weight: .medium))
                     .foregroundStyle(ink(on: swatch.color))
                     .scaleEffect(chosen ? 1 : 0.3)
                     .opacity(chosen ? 1 : 0)
@@ -183,7 +184,7 @@ public struct SwatchPicker: View {
     private func ink(on color: Color) -> Color {
         let c = color.resolve(in: environment)
         let luminance = 0.2126 * Double(c.linearRed) + 0.7152 * Double(c.linearGreen) + 0.0722 * Double(c.linearBlue)
-        return luminance > 0.18 ? Color(red: 0.078, green: 0.078, blue: 0.078) : .white
+        return luminance > 0.18 ? Color(red: 0.039, green: 0.039, blue: 0.039) : .white
     }
 }
 
@@ -213,14 +214,14 @@ private struct SwatchPickerExample: View {
                 Circle().fill(color.color).frame(width: 12, height: 12)
                 Text("Weekend trips")
             }
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .background(.background, in: .capsule)
+            .background(.background, in: PieceSquircle())
             .animation(.easeOut(duration: 0.3), value: color)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(SwatchPickerStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(SwatchPickerStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -231,6 +232,25 @@ private struct SwatchPickerExample: View {
 #Preview("Dark") {
     SwatchPickerExample()
         .preferredColorScheme(.dark)
+}
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
 }
 
 // MARK: - Piece motion

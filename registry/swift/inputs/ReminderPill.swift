@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Reminder Pill
-// description: "A glass Remind me pill that grows the times people actually pick out of itself, joined beneath it as one piece of liquid glass: later today, tomorrow morning, this weekend, next week. A red row flows to your tap, the panel drains back in, and the pill reads the time you chose beside a bell that turns red. For to-dos, saved posts, carts and anything worth a nudge later."
+// description: "A glass Remind me pill that grows the times people actually pick out of itself, joined beneath it as one piece of liquid glass: later today, tomorrow morning, this weekend, next week. An ink row flows to your tap, the panel drains back in, and the pill reads the time you chose beside a bell that turns ink. For to-dos, saved posts, carts and anything worth a nudge later."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.1.0"
@@ -27,11 +27,11 @@ public struct ReminderPillStyle: Sendable {
     public var sounds: Bool
 
     public init(
-        accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = ReminderPillStyle.adaptive(light: 0x141414, dark: 0x141414),
-        label: Color = ReminderPillStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        secondaryLabel: Color = ReminderPillStyle.adaptive(light: 0x5C5A56, dark: 0xA6A49F),
-        destructive: Color = Color(red: 1, green: 0, blue: 0),
+        accent: Color = .primary,
+        onAccent: Color = Color(uiColor: .systemBackground),
+        label: Color = ReminderPillStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        secondaryLabel: Color = ReminderPillStyle.adaptive(light: 0x404040, dark: 0xA6A49F),
+        destructive: Color = ReminderPillStyle.adaptive(light: 0xD12F22, dark: 0xE5483A),
         sounds: Bool = true
     ) {
         self.accent = accent
@@ -107,7 +107,7 @@ public struct ReminderPill: View {
     @State private var isOpen = false
     /// The date the pill reads. It changes once the panel has drained back, so the new time lands in the pill.
     @State private var shown: Date?
-    /// The row under the red highlight, while the panel is open.
+    /// The row under the ink highlight, while the panel is open.
     @State private var picked: String?
     @State private var options: [Option]
     @State private var closing: Task<Void, Never>?
@@ -136,7 +136,7 @@ public struct ReminderPill: View {
                 Image(systemName: shown == nil ? "bell" : "bell.fill")
                     .foregroundStyle(shown == nil ? style.secondaryLabel : style.accent)
                     .contentTransition(.symbolEffect(.replace))
-                PieceMorphText(text: shown.map(Self.phrase) ?? title, font: .body.weight(.semibold))
+                PieceMorphText(text: shown.map(Self.phrase) ?? title, font: .body.weight(.medium))
                     .foregroundStyle(style.label)
             }
             .accessibilityElement(children: .ignore)
@@ -165,7 +165,7 @@ public struct ReminderPill: View {
             }
             .padding(.vertical, 6)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         .sensoryFeedback(.selection, trigger: picked)
         .onChange(of: isOpen) { _, open in PieceSound.play(open ? .open : .close, if: style.sounds) }
@@ -189,11 +189,11 @@ public struct ReminderPill: View {
                     .foregroundStyle(on ? style.onAccent : style.label)
                 Spacer(minLength: 8)
                 Text(Self.detail(option.date))
-                    .font(.footnote.weight(.semibold))
+                    .font(.footnote.weight(.medium))
                     .monospacedDigit()
                     .foregroundStyle(on ? style.onAccent.opacity(0.75) : style.secondaryLabel)
             }
-            .font(.body.weight(.semibold))
+            .font(.body.weight(.medium))
             .lineLimit(1)
             .padding(.horizontal, 16)
             .frame(height: Self.rowHeight)
@@ -214,7 +214,7 @@ public struct ReminderPill: View {
                 Text("Remove reminder")
                 Spacer(minLength: 0)
             }
-            .font(.body.weight(.semibold))
+            .font(.body.weight(.medium))
             .foregroundStyle(style.destructive)
             .padding(.horizontal, 16)
             .frame(height: Self.rowHeight)
@@ -311,8 +311,8 @@ private struct ReminderPillShell<Label: View, Panel: View>: View {
                 label
                     .padding(.horizontal, 16)
                     .frame(height: height)
-                    .pieceLiquid(Capsule())
-                    .contentShape(Capsule())
+                    .pieceLiquid(PieceSquircle())
+                    .contentShape(PieceSquircle())
             }
             .buttonStyle(PieceLiquidPressStyle())
             .onGeometryChange(for: CGSize.self) { $0.size } action: { pillSize = $0 }
@@ -328,8 +328,8 @@ private struct ReminderPillShell<Label: View, Panel: View>: View {
                 .frame(width: panelSize.width, height: panelSize.height, alignment: .top)
                 .pieceBudContent(out: out)
                 .frame(width: size.width, height: size.height, alignment: .top)
-                .clipShape(RoundedRectangle(cornerRadius: out ? 28 : size.height / 2, style: .continuous))
-                .pieceLiquid(RoundedRectangle(cornerRadius: out ? 28 : size.height / 2, style: .continuous), interactive: false)
+                .clipShape(RoundedRectangle(cornerRadius: out ? 22 : size.height * 0.42, style: .continuous))
+                .pieceLiquid(RoundedRectangle(cornerRadius: out ? 22 : size.height * 0.42, style: .continuous), interactive: false)
                 .offset(y: out ? pillSize.height + PieceLiquid.joined : 0)
                 .animation(PieceMotion(reduceMotion: reduceMotion).morph, value: panelSize)
         }
@@ -372,7 +372,7 @@ private struct ReminderPillExample: View {
     var body: some View {
         VStack(spacing: 14) {
             Text("Read it later")
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(ReminderPillStyle.standard.secondaryLabel)
             ReminderPill(date: $remindAt)
                 .zIndex(1)
@@ -380,7 +380,7 @@ private struct ReminderPillExample: View {
         }
         .padding(.top, 120)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(ReminderPillStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(ReminderPillStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -391,6 +391,25 @@ private struct ReminderPillExample: View {
 #Preview("Dark") {
     ReminderPillExample()
         .preferredColorScheme(.dark)
+}
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
 }
 
 // MARK: - Piece motion

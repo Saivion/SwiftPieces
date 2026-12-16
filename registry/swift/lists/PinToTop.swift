@@ -12,7 +12,7 @@ import UIKit
 
 /// Colors, titles and motion of a `PinToTop` list. `.standard` is the house palette.
 public struct PinToTopStyle: Sendable {
-    /// The pin badge on a pinned row.
+    /// The pin badge on a pinned row. Ink by default.
     public var accent: Color
     /// The glyph on the pin badge.
     public var ink: Color
@@ -31,8 +31,8 @@ public struct PinToTopStyle: Sendable {
 
     /// Pass only what you want to change; `nil` keeps the house value.
     public init(accent: Color? = nil, ink: Color? = nil, label: Color? = nil, pinnedTitle: String = "Pinned", othersTitle: String? = nil, pressDuration: Double = 0.4, lift: CGFloat = 1.035, stagger: Double = 0.03) {
-        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
-        self.ink = ink ?? Color(red: 0.078, green: 0.078, blue: 0.078)
+        self.accent = accent ?? Color.primary
+        self.ink = ink ?? Color(uiColor: .systemBackground)
         self.label = label ?? Color.secondary
         self.pinnedTitle = pinnedTitle
         self.othersTitle = othersTitle
@@ -88,7 +88,7 @@ public struct PinToTop<Data: RandomAccessCollection, Row: View>: View where Data
             switch entry.kind {
             case .title(let text):
                 Text(text)
-                    .font(.footnote.weight(.semibold))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(style.label)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 4)
@@ -107,7 +107,7 @@ public struct PinToTop<Data: RandomAccessCollection, Row: View>: View where Data
             .overlay(alignment: .topTrailing) {
                 if pinned {
                     Image(systemName: "pin.fill")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(style.ink)
                         .frame(width: 22, height: 22)
                         .background(style.accent, in: .circle)
@@ -117,7 +117,7 @@ public struct PinToTop<Data: RandomAccessCollection, Row: View>: View where Data
                 }
             }
             .scaleEffect(up ? style.lift : 1)
-            .shadow(color: .black.opacity(up ? 0.16 : 0), radius: up ? 14 : 0, y: up ? 8 : 0)
+            .shadow(color: .black.opacity(up ? 0.12 : 0), radius: up ? 14 : 0, y: up ? 8 : 0)
             .zIndex(up ? 1 : 0)
             // Each row moves a beat after the one above it, so the rows read as closing a gap, not reloading.
             .transaction(value: place) { transaction in
@@ -202,11 +202,11 @@ private struct PinToTopExampleNote: Identifiable {
 /// Five notes. Long-press one to pin it.
 private struct PinToTopExample: View {
     @State private var notes = [
-        PinToTopExampleNote(title: "Groceries", detail: "Eggs, oat milk, lemons", color: Color(red: 0.18, green: 0.545, blue: 1)),
-        PinToTopExampleNote(title: "Trip ideas", detail: "Porto, Kyoto", color: Color(red: 1, green: 0.761, blue: 0.102)),
-        PinToTopExampleNote(title: "Wi-Fi password", detail: "Home network", color: Color(red: 0, green: 0.769, blue: 0.655)),
-        PinToTopExampleNote(title: "Book club", detail: "Chapter 9 by Thursday", color: Color(red: 1, green: 0, blue: 0.361)),
-        PinToTopExampleNote(title: "Packing list", detail: "14 items", color: Color(red: 1, green: 0.541, blue: 0.122)),
+        PinToTopExampleNote(title: "Groceries", detail: "Eggs, oat milk, lemons", color: Color(uiColor: .systemGray3)),
+        PinToTopExampleNote(title: "Trip ideas", detail: "Porto, Kyoto", color: Color(uiColor: .systemGray5)),
+        PinToTopExampleNote(title: "Wi-Fi password", detail: "Home network", color: Color(uiColor: .systemGray4)),
+        PinToTopExampleNote(title: "Book club", detail: "Chapter 9 by Thursday", color: Color(uiColor: .systemGray2)),
+        PinToTopExampleNote(title: "Packing list", detail: "14 items", color: Color(uiColor: .systemGray4)),
     ]
 
     var body: some View {
@@ -219,7 +219,7 @@ private struct PinToTopExample: View {
                         RoundedRectangle(cornerRadius: 8, style: .continuous).fill(note.color).frame(width: 28, height: 28)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(note.title)
-                            Text(note.detail).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                            Text(note.detail).font(.caption.weight(.medium)).foregroundStyle(.secondary)
                         }
                         Spacer(minLength: 0)
                     }
@@ -229,8 +229,8 @@ private struct PinToTopExample: View {
             }
             .padding(20)
         }
-        .fontWeight(.semibold)
-        .background(pinToTopColor(light: 0xF3F2EE, dark: 0x121212))
+        .fontWeight(.medium)
+        .background(pinToTopColor(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 

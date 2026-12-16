@@ -27,8 +27,8 @@ public struct SectionFoldStyle: Sendable {
 
     /// Pass only what you want to change; `nil` keeps the house value.
     public init(accent: Color? = nil, ink: Color? = nil, label: Color? = nil, spacing: CGFloat = 8, peek: CGFloat = 6, stagger: Double = 0.035) {
-        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
-        self.ink = ink ?? Color(red: 0.078, green: 0.078, blue: 0.078)
+        self.accent = accent ?? Color.primary
+        self.ink = ink ?? Color(uiColor: .systemBackground)
         self.label = label ?? Color.secondary
         self.spacing = spacing
         self.peek = peek
@@ -110,21 +110,21 @@ public struct SectionFold<Data: RandomAccessCollection, Row: View>: View where D
         Button(action: toggle) {
             HStack(spacing: 6) {
                 Image(systemName: "chevron.down")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 12, weight: .medium))
                     .rotationEffect(.degrees(folded ? -90 : 0))
                 Text(title)
                 Spacer(minLength: 0)
                 if folded {
                     Text("\(count)")
-                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .font(.caption.weight(.medium).monospacedDigit())
                         .foregroundStyle(style.ink)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 2)
-                        .background(style.accent, in: .capsule)
+                        .background(style.accent, in: PieceSquircle())
                         .transition(.scale(scale: 0.5).combined(with: .opacity))
                 }
             }
-            .font(.footnote.weight(.semibold))
+            .font(.footnote.weight(.medium))
             .foregroundStyle(style.label)
             .padding(.horizontal, 4)
             .contentShape(.rect)
@@ -197,14 +197,14 @@ private struct SectionFoldExampleEvent: Identifiable {
 /// A day planner in two sections. Tap a title to fold it.
 private struct SectionFoldExample: View {
     private let today = [
-        SectionFoldExampleEvent(title: "Standup notes", time: "9:30", color: Color(red: 0.18, green: 0.545, blue: 1)),
-        SectionFoldExampleEvent(title: "Lunch with Ana", time: "12:30", color: Color(red: 1, green: 0.761, blue: 0.102)),
-        SectionFoldExampleEvent(title: "Gym", time: "18:00", color: Color(red: 0, green: 0.769, blue: 0.655)),
+        SectionFoldExampleEvent(title: "Standup notes", time: "9:30", color: Color(uiColor: .systemGray3)),
+        SectionFoldExampleEvent(title: "Lunch with Ana", time: "12:30", color: Color(uiColor: .systemGray5)),
+        SectionFoldExampleEvent(title: "Gym", time: "18:00", color: Color(uiColor: .systemGray4)),
     ]
     private let earlier = [
-        SectionFoldExampleEvent(title: "Dentist", time: "Mon", color: Color(red: 1, green: 0, blue: 0.361)),
-        SectionFoldExampleEvent(title: "Car service", time: "Sat", color: Color(red: 1, green: 0.541, blue: 0.122)),
-        SectionFoldExampleEvent(title: "Haircut", time: "Fri", color: Color(red: 0.18, green: 0.545, blue: 1)),
+        SectionFoldExampleEvent(title: "Dentist", time: "Mon", color: Color(uiColor: .systemGray2)),
+        SectionFoldExampleEvent(title: "Car service", time: "Sat", color: Color(uiColor: .systemGray4)),
+        SectionFoldExampleEvent(title: "Haircut", time: "Fri", color: Color(uiColor: .systemGray3)),
     ]
 
     var body: some View {
@@ -215,8 +215,8 @@ private struct SectionFoldExample: View {
             }
             .padding(20)
         }
-        .fontWeight(.semibold)
-        .background(sectionFoldColor(light: 0xF3F2EE, dark: 0x121212))
+        .fontWeight(.medium)
+        .background(sectionFoldColor(light: 0xF5F5F5, dark: 0x121212))
     }
 
     private func row(_ event: SectionFoldExampleEvent) -> some View {
@@ -224,7 +224,7 @@ private struct SectionFoldExample: View {
             RoundedRectangle(cornerRadius: 8, style: .continuous).fill(event.color).frame(width: 28, height: 28)
             Text(event.title)
             Spacer(minLength: 0)
-            Text(event.time).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Text(event.time).font(.caption.weight(.medium)).foregroundStyle(.secondary)
         }
         .padding(12)
         .background(.background, in: .rect(cornerRadius: 16, style: .continuous))
@@ -238,4 +238,23 @@ private struct SectionFoldExample: View {
 #Preview("Dark") {
     SectionFoldExample()
         .preferredColorScheme(.dark)
+}
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
 }

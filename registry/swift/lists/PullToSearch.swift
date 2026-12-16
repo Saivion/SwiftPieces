@@ -30,9 +30,9 @@ public struct PullToSearchStyle: Sendable {
         self.prompt = prompt
         self.cancel = cancel
         self.threshold = threshold
-        self.label = label ?? pullToSearchColor(light: 0x141414, dark: 0xF4F3EF)
-        self.secondary = secondary ?? pullToSearchColor(light: 0x5C5A56, dark: 0xA6A49F)
-        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
+        self.label = label ?? pullToSearchColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+        self.secondary = secondary ?? pullToSearchColor(light: 0x404040, dark: 0xA6A49F)
+        self.accent = accent ?? Color.primary
     }
 
     public static let standard = PullToSearchStyle()
@@ -130,7 +130,7 @@ public struct PullToSearch<Content: View>: View {
                 .padding(.top, searching ? 8 : 0)
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .sensoryFeedback(.impact(weight: .light), trigger: armed) { _, now in now }
         .accessibilityAction(named: style.prompt) { setSearching(true) }
     }
@@ -155,7 +155,7 @@ public struct PullToSearch<Content: View>: View {
                 .foregroundStyle(style.accent)
                 .buttonStyle(.plain)
         }
-        .font(.system(size: 16, weight: .semibold))
+        .font(.system(size: 16, weight: .medium))
         .padding(.horizontal, 16)
         .opacity(searching ? 1 : 0)
         .blur(radius: searching ? 0 : 6)
@@ -190,10 +190,10 @@ private struct PullToSearchExample: View {
     }
 
     private let lists: [Row] = [
-        Row(name: "Groceries", count: 12, color: 0xFF8A5C), Row(name: "Side projects", count: 7, color: 0xFF0000),
-        Row(name: "Trip to Lisbon", count: 4, color: 0xFFC1D6), Row(name: "Reading list", count: 9, color: 0x8B8984),
-        Row(name: "Workouts", count: 3, color: 0xF2361C), Row(name: "Recipes", count: 21, color: 0xFF8A5C),
-        Row(name: "Errands", count: 5, color: 0xFFC1D6),
+        Row(name: "Groceries", count: 12, color: 0x4A4A48), Row(name: "Side projects", count: 7, color: 0x767674),
+        Row(name: "Trip to Lisbon", count: 4, color: 0x9A9A98), Row(name: "Reading list", count: 9, color: 0x737373),
+        Row(name: "Workouts", count: 3, color: 0xBCBCBA), Row(name: "Recipes", count: 21, color: 0x4A4A48),
+        Row(name: "Errands", count: 5, color: 0x9A9A98),
     ]
 
     var body: some View {
@@ -220,7 +220,7 @@ private struct PullToSearchExample: View {
             .padding(.horizontal, 20)
             .animation(.snappy, value: query)
         }
-        .background(pullToSearchColor(light: 0xF3F2EE, dark: 0x121212))
+        .background(pullToSearchColor(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 

@@ -91,7 +91,7 @@ public struct DepthCarousel<Data: RandomAccessCollection, Content: View>: View w
             scroller
             if showsIndicator { indicator }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Carousel")
         .accessibilityValue("Page \(currentIndex + 1) of \(data.count)")
@@ -193,23 +193,24 @@ public struct DepthCarousel<Data: RandomAccessCollection, Content: View>: View w
         }
     }
 
-    /// "02 / 04" on a glass capsule: the current page at display size, the total dimmed.
+    /// "02 / 04" on a glass squircle: the current page at display size, the total dimmed.
     private var counter: some View {
         HStack(alignment: .firstTextBaseline, spacing: 3) {
             Text(String(format: "%02d", currentIndex + 1))
-                .font(.system(.title2, design: .rounded, weight: .semibold))
+                .font(.system(.title2, weight: .regular))
+                .fontWeight(.regular)
                 .foregroundStyle(style.indicatorActive)
                 // A short roll with no overshoot: the number is information. A fade under Reduce Motion.
                 .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(currentIndex)))
                 .animation(PieceMotion(reduceMotion: reduceMotion).value, value: currentIndex)
             Text(String(format: "/ %02d", data.count))
-                .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                .font(.system(.subheadline, weight: .regular))
                 .foregroundStyle(style.indicatorInactive)
         }
         .monospacedDigit()
         .padding(.horizontal, 16)
         .frame(minHeight: bar)
-        .pieceLiquid(Capsule(), interactive: false)
+        .pieceLiquid(PieceSquircle(), interactive: false)
         .accessibilityHidden(true)
     }
 
@@ -245,8 +246,8 @@ public struct DepthCarousel<Data: RandomAccessCollection, Content: View>: View w
         .frame(width: width)
         .padding(.horizontal, trackInset)
         .frame(height: bar)
-        .pieceLiquid(Capsule(), interactive: false)
-        .contentShape(.capsule)
+        .pieceLiquid(PieceSquircle(), interactive: false)
+        .contentShape(PieceSquircle())
         .gesture(scrub)
         // Ended or cancelled, the gesture state resets, so the pill always lets go.
         .onChange(of: scrubbing) { _, isScrubbing in
@@ -379,11 +380,11 @@ public struct DepthCarouselStyle: Sendable {
     /// How much a page one step from center fades, 0...1.
     public var dim: Double = 0.3
     /// Shadow opacity under the centered page.
-    public var shadowOpacity: Double = 0.18
+    public var shadowOpacity: Double = 0.1
     /// Current page number, and the glass tint of the indicator pill.
-    public var indicatorActive: Color = DepthCarouselStyle.adaptive(0x141414, 0xF4F3EF)
+    public var indicatorActive: Color = DepthCarouselStyle.adaptive(0x0A0A0A, 0xFAFAFA)
     /// Page total and the resting dots.
-    public var indicatorInactive: Color = DepthCarouselStyle.adaptive(0xC9C7C1, 0x4A4946)
+    public var indicatorInactive: Color = DepthCarouselStyle.adaptive(0xC9C9C9, 0x4A4A4A)
     /// Show "01 / 04" on a glass capsule joined to the dots' track.
     public var showsCounter: Bool = true
 
@@ -402,7 +403,7 @@ public struct DepthCarouselStyle: Sendable {
 
 // MARK: - Example
 
-/// The carousel alone: trip cards as solid blocks, a cropped ink disc drifting with the phase.
+/// The carousel alone: trip cards in quiet greys, a cropped ink disc drifting with the phase.
 private struct DepthCarouselExample: View {
     private struct Trip: Identifiable {
         let id: String
@@ -413,12 +414,12 @@ private struct DepthCarouselExample: View {
     }
 
     private let trips = [
-        Trip(id: "Lisbon", country: "Portugal", dates: "Oct 12 – 16", nights: 4, block: Color(red: 1, green: 0, blue: 0)),
-        Trip(id: "Kyoto", country: "Japan", dates: "Nov 3 – 10", nights: 7, block: Color(red: 0.18, green: 0.545, blue: 1)),
-        Trip(id: "Oaxaca", country: "Mexico", dates: "Dec 1 – 6", nights: 5, block: Color(red: 1, green: 0.761, blue: 0.102)),
-        Trip(id: "Bergen", country: "Norway", dates: "Jan 18 – 21", nights: 3, block: Color(red: 1, green: 0, blue: 0.361)),
+        Trip(id: "Lisbon", country: "Portugal", dates: "Oct 12 – 16", nights: 4, block: Color(uiColor: .systemGray5)),
+        Trip(id: "Kyoto", country: "Japan", dates: "Nov 3 – 10", nights: 7, block: Color(uiColor: .systemGray4)),
+        Trip(id: "Oaxaca", country: "Mexico", dates: "Dec 1 – 6", nights: 5, block: Color(uiColor: .systemGray6)),
+        Trip(id: "Bergen", country: "Norway", dates: "Jan 18 – 21", nights: 3, block: Color(uiColor: .systemGray3)),
     ]
-    private let ink = Color(red: 0.078, green: 0.078, blue: 0.078)
+    private let ink = Color.primary
 
     var body: some View {
         DepthCarousel(trips, itemWidth: 270) { trip, phase in
@@ -430,23 +431,23 @@ private struct DepthCarouselExample: View {
                     .offset(x: 150 + phase * 40, y: 64)
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
-                        Text(trip.country.uppercased()).font(.caption.weight(.semibold)).tracking(1.2)
+                        Text(trip.country.uppercased()).font(.caption.weight(.medium)).tracking(1.2)
                         Spacer()
-                        Text("\(trip.nights) NIGHTS").font(.caption.weight(.semibold)).tracking(1.2)
+                        Text("\(trip.nights) NIGHTS").font(.caption.weight(.medium)).tracking(1.2)
                     }
                     Spacer()
-                    Text(trip.id).font(.system(size: 44, weight: .semibold)).tracking(-1.8)
-                    Text(trip.dates).font(.subheadline.weight(.semibold)).opacity(0.7)
+                    Text(trip.id).font(.system(size: 44, weight: .regular)).tracking(-1.8)
+                    Text(trip.dates).font(.subheadline.weight(.medium)).opacity(0.7)
                 }
                 .foregroundStyle(ink)
                 .padding(22)
                 .offset(x: phase * 10)
             }
             .frame(height: 340)
-            .clipShape(.rect(cornerRadius: 34, style: .continuous))
+            .clipShape(.rect(cornerRadius: 30, style: .continuous))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.953, green: 0.949, blue: 0.933, alpha: 1) }))
+        .background(Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1) }))
     }
 }
 
@@ -456,6 +457,25 @@ private struct DepthCarouselExample: View {
 
 #Preview("Dark") {
     DepthCarouselExample().preferredColorScheme(.dark)
+}
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
 }
 
 // MARK: - Piece motion

@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Slide to Pay
-// description: "A slide-to-confirm track for the moment money moves. A soft house aura gathers under your thumb and follows it, growing brighter the further you commit; let go early and the light drains back with the thumb. Reach the end and the light floods the whole track, the track folds into a red check and a soft ring of light lets go. For checkout, transfers, bookings and any one-way confirm."
+// description: "A slide-to-confirm track for the moment money moves. A soft silver light gathers under your thumb and follows it, growing brighter the further you commit; let go early and the light drains back with the thumb. Reach the end and the light floods the whole track, the track folds into a check and a soft ring of light lets go. For checkout, transfers, bookings and any one-way confirm."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -21,19 +21,19 @@ public struct SlideToPayStyle: Sendable {
     public var thumb: Color
     /// The arrow on the thumb.
     public var onThumb: Color
-    /// The folded check's fill.
+    /// The folded check's fill: the track's own ink by default.
     public var accent: Color
-    /// The check mark.
+    /// The check mark: the status green, the one place this piece carries a hue.
     public var onAccent: Color
 
     public init(
-        track: Color = SlideToPayStyle.adaptive(light: 0x141414, dark: 0x1C1C1F),
+        track: Color = SlideToPayStyle.adaptive(light: 0x0A0A0A, dark: 0x1C1C1C),
         edge: Color = Color.white.opacity(0.08),
-        label: Color = SlideToPayStyle.adaptive(light: 0xF4F3EF, dark: 0xF4F3EF),
+        label: Color = SlideToPayStyle.adaptive(light: 0xFAFAFA, dark: 0xFAFAFA),
         thumb: Color = .white,
-        onThumb: Color = SlideToPayStyle.adaptive(light: 0x141414, dark: 0x141414),
-        accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = SlideToPayStyle.adaptive(light: 0x141414, dark: 0x141414)
+        onThumb: Color = SlideToPayStyle.adaptive(light: 0x0A0A0A, dark: 0x0A0A0A),
+        accent: Color = SlideToPayStyle.adaptive(light: 0x0A0A0A, dark: 0x1C1C1C),
+        onAccent: Color = SlideToPayStyle.adaptive(light: 0x3CCF6A, dark: 0x3CCF6A)
     ) {
         self.track = track
         self.edge = edge
@@ -111,7 +111,7 @@ public struct SlideToPay: View {
             .frame(height: Self.height)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             .overlay { track }
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
             .opacity(isEnabled ? 1 : 0.45)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(folded ? "Done" : title)
@@ -127,9 +127,9 @@ public struct SlideToPay: View {
         let size = folded ? Self.height : width
         let thumbCentre = CGPoint(x: Self.inset + drag + Self.thumbSize / 2, y: Self.height / 2)
         return ZStack(alignment: .leading) {
-            Capsule()
+            PieceSquircle()
                 .fill(folded ? style.accent : style.track)
-            Capsule()
+            PieceSquircle()
                 .strokeBorder(style.edge, lineWidth: 1)
                 .opacity(folded ? 0 : 1)
             Text(title)
@@ -144,7 +144,7 @@ public struct SlideToPay: View {
                 .offset(x: Self.inset + drag)
                 .opacity(folded ? 0 : 1)
             Image(systemName: "checkmark")
-                .font(.title3.weight(.semibold))
+                .font(.title3.weight(.medium))
                 .foregroundStyle(style.onAccent)
                 .frame(maxWidth: .infinity)
                 .scaleEffect(folded ? 1 : 0.4)
@@ -167,7 +167,7 @@ public struct SlideToPay: View {
             .frame(width: Self.thumbSize, height: Self.thumbSize)
             .overlay {
                 Image(systemName: "arrow.right")
-                    .font(.body.weight(.semibold))
+                    .font(.body.weight(.medium))
                     .foregroundStyle(style.onThumb)
             }
             .scaleEffect(dragging && !reduceMotion ? 0.94 : 1)
@@ -247,9 +247,9 @@ public struct SlideToPay: View {
     }
 }
 
-/// The house aura: five soft lights, red, coral, hot pink, blush and a deep red, drifting slowly round the track's
-/// edge as one blended gradient. A wide dim bloom and a faint coloured edge, gathered toward `focus`. Still under
-/// Reduce Motion, and a plain red edge under Reduce Transparency.
+/// The light: five soft silver and white lights drifting slowly round the track's edge as one blended gradient (Clear
+/// glass look: no hue in pieces). A wide dim bloom and a faint bright edge, gathered toward `focus`. Still under
+/// Reduce Motion, and a plain light edge under Reduce Transparency.
 private struct SlideToPayAura: View, Animatable {
     var focus: CGPoint
     var gather: Double
@@ -274,18 +274,18 @@ private struct SlideToPayAura: View, Animatable {
 
     var body: some View {
         if reduceTransparency {
-            Capsule()
-                .strokeBorder(Color(red: 1, green: 0, blue: 0).opacity(0.2 + 0.6 * energy), lineWidth: 1.5)
+            PieceSquircle()
+                .strokeBorder(Color.white.opacity(0.2 + 0.6 * energy), lineWidth: 1.5)
         } else {
             let flowing = PieceMotion(reduceMotion: reduceMotion).allowsAmbient
             TimelineView(.animation(paused: !flowing)) { context in
                 let glow = Self.glow(at: flowing ? context.date.timeIntervalSince(start) : 0)
                 ZStack {
-                    Capsule()
+                    PieceSquircle()
                         .stroke(glow, lineWidth: 14)
                         .blur(radius: 14)
                         .opacity(0.8 * energy)
-                    Capsule()
+                    PieceSquircle()
                         .stroke(glow, lineWidth: 2)
                         .blur(radius: 1)
                         .opacity(0.15 + 0.75 * energy)
@@ -313,11 +313,11 @@ private struct SlideToPayAura: View, Animatable {
     /// The five lights at time `t`, their stops drifting a little and the whole ring turning slowly.
     static func glow(at t: TimeInterval) -> AngularGradient {
         let colors: [Color] = [
-            Color(red: 1, green: 0, blue: 0),
-            Color(red: 1, green: 0.54, blue: 0.36),
-            Color(red: 1, green: 0, blue: 0.36),
-            Color(red: 1, green: 0.76, blue: 0.84),
-            Color(red: 0.72, green: 0.04, blue: 0.02),
+            Color(white: 1),
+            Color(white: 0.78),
+            Color(white: 0.94),
+            Color(white: 0.66),
+            Color(white: 0.88),
         ]
         var stops = colors.enumerated().map { index, color in
             Gradient.Stop(color: color, location: Double(index) * 0.2 + 0.05 * sin(t * 0.45 + Double(index) * 1.7))
@@ -341,7 +341,7 @@ private struct SlideToPayBurst: View, Animatable {
 
     var body: some View {
         if progress > 0, progress < 1, !reduceTransparency {
-            Capsule()
+            PieceSquircle()
                 .stroke(SlideToPayAura.glow(at: 0), lineWidth: 3 * (1 - progress) + 1)
                 .blur(radius: 3 + 6 * progress)
                 .scaleEffect(1 + 1.6 * progress)
@@ -378,11 +378,11 @@ private struct SlideToPayExample: View {
             .padding(.top, 18)
             .opacity(paid ? 1 : 0)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .padding(.top, 120)
         .padding(.bottom, 40)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(SlideToPayStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(SlideToPayStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
         .animation(.easeOut(duration: 0.3), value: paid)
     }
 }
@@ -394,6 +394,25 @@ private struct SlideToPayExample: View {
 #Preview("Dark") {
     SlideToPayExample()
         .preferredColorScheme(.dark)
+}
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
 }
 
 // MARK: - Piece motion

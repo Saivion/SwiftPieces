@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Split Button
-// description: "A liquid glass Pause button for a run, a recording or a timer that splits in two when you tap it: the glass slides left and becomes Resume, and a red Finish buds off its right side, joined by a neck of glass until the two part. Tap Resume and Finish melts back in, so it is one Pause button again. The label morphs letter by letter and the glyph swaps with it."
+// description: "A liquid glass Pause button for a run, a recording or a timer that splits in two when you tap it: the glass slides left and becomes Resume, and an ink Finish buds off its right side, joined by a neck of glass until the two part. Tap Resume and Finish melts back in, so it is one Pause button again. The label morphs letter by letter and the glyph swaps with it."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -16,7 +16,7 @@ public struct SplitButtonStyle: Sendable {
     public var pause: String
     /// The main button's label while paused.
     public var resume: String
-    /// The red button that buds out while paused.
+    /// The ink button that buds out while paused.
     public var finish: String
     /// SF Symbols for the three states.
     public var pauseImage: String
@@ -24,7 +24,7 @@ public struct SplitButtonStyle: Sendable {
     public var finishImage: String
     /// Text and glyphs on the glass.
     public var label: Color
-    /// Finish's tint: signal, the brand red.
+    /// Finish's tint: ink, the main action color.
     public var action: Color
     /// Text and glyph on Finish.
     public var ink: Color
@@ -43,16 +43,16 @@ public struct SplitButtonStyle: Sendable {
         self.pauseImage = pauseImage
         self.resumeImage = resumeImage
         self.finishImage = finishImage
-        self.label = label ?? splitButtonColor(light: 0x141414, dark: 0xF4F3EF)
-        self.action = action ?? Color(red: 1, green: 0, blue: 0)
-        self.ink = ink ?? Color(red: 0x14 / 255, green: 0x14 / 255, blue: 0x14 / 255)
+        self.label = label ?? splitButtonColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+        self.action = action ?? .primary
+        self.ink = ink ?? Color(uiColor: .systemBackground)
         self.height = height
     }
 
     public static let standard = SplitButtonStyle()
 }
 
-/// One glass Pause button that splits into Resume and a red Finish while paused.
+/// One glass Pause button that splits into Resume and an ink Finish while paused.
 ///
 /// ```swift
 /// @State private var paused = false
@@ -105,7 +105,7 @@ public struct SplitButton: View {
             }
             .frame(width: isPaused ? mainWidth + gap + finishWidth : mainWidth)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .sensoryFeedback(.impact(weight: .medium), trigger: isPaused)
         .onAppear { if isPaused { buds.place(["finish"]) } }
         .onChange(of: isPaused) { _, paused in
@@ -126,16 +126,16 @@ public struct SplitButton: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: isPaused ? style.resumeImage : style.pauseImage)
-                    .font(.system(size: style.height * 0.3, weight: .semibold))
+                    .font(.system(size: style.height * 0.3, weight: .medium))
                     .contentTransition(.symbolEffect(.replace))
-                PieceMorphText(text: isPaused ? style.resume : style.pause, font: .system(size: style.height * 0.3, weight: .semibold))
+                PieceMorphText(text: isPaused ? style.resume : style.pause, font: .system(size: style.height * 0.3, weight: .medium))
             }
             .foregroundStyle(style.label)
             .padding(.horizontal, style.height * 0.5)
             .frame(height: style.height)
             .frame(minWidth: style.height * 2.4)
-            .contentShape(Capsule())
-            .pieceLiquid(Capsule())
+            .contentShape(PieceSquircle())
+            .pieceLiquid(PieceSquircle())
             .background {
                 GeometryReader { proxy in
                     Color.clear.onAppear { mainWidth = proxy.size.width }
@@ -151,17 +151,17 @@ public struct SplitButton: View {
         Button(action: onFinish) {
             HStack(spacing: 8) {
                 Image(systemName: style.finishImage)
-                    .font(.system(size: style.height * 0.28, weight: .semibold))
+                    .font(.system(size: style.height * 0.28, weight: .medium))
                 Text(style.finish)
-                    .font(.system(size: style.height * 0.3, weight: .semibold))
+                    .font(.system(size: style.height * 0.3, weight: .medium))
                     .lineLimit(1)
             }
             .foregroundStyle(style.ink)
             .pieceBudContent(out: buds.isOut("finish"))
             .padding(.horizontal, style.height * 0.45)
             .frame(height: style.height)
-            .contentShape(Capsule())
-            .pieceLiquid(Capsule(), tint: style.action)
+            .contentShape(PieceSquircle())
+            .pieceLiquid(PieceSquircle(), tint: style.action)
             .background {
                 GeometryReader { proxy in
                     Color.clear.onAppear { finishWidth = proxy.size.width }
@@ -197,7 +197,7 @@ private struct SplitButtonExample: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             Text("\(seconds / 60):\(String(format: "%02d", seconds % 60))")
-                .font(.system(size: 64, weight: .semibold).monospacedDigit())
+                .font(.system(size: 64, weight: .medium).monospacedDigit())
                 .opacity(paused ? 0.45 : 1)
                 .animation(.easeOut(duration: 0.3), value: paused)
             Text("2.14 km · 5'58\" /km")
@@ -206,9 +206,9 @@ private struct SplitButtonExample: View {
             SplitButton(isPaused: $paused) {}
                 .padding(.top, 48)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(splitButtonColor(light: 0xF3F2EE, dark: 0x121212))
+        .background(splitButtonColor(light: 0xF5F5F5, dark: 0x121212))
         .task {
             while !Task.isCancelled {
                 for _ in 0..<2 {
@@ -229,6 +229,25 @@ private struct SplitButtonExample: View {
 #Preview("Dark") {
     SplitButtonExample()
         .preferredColorScheme(.dark)
+}
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
 }
 
 // MARK: - Piece motion

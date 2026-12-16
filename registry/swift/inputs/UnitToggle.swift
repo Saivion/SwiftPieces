@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Unit Toggle
-// description: "A value with a small glass unit toggle beside it. Tap the other unit and the red pill flows to it while the number rolls to the converted value. Built on Foundation's Measurement, so any pair of units works: kilograms and pounds, Celsius and Fahrenheit, kilometres and miles, cups and millilitres. The binding keeps the converted measurement, and VoiceOver reads the value with its full unit name."
+// description: "A value with a small glass unit toggle beside it. Tap the other unit and a brighter glass lens flows to it while the number rolls to the converted value. Built on Foundation's Measurement, so any pair of units works: kilograms and pounds, Celsius and Fahrenheit, kilometres and miles, cups and millilitres. The binding keeps the converted measurement, and VoiceOver reads the value with its full unit name."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -11,7 +11,7 @@ import SwiftUI
 
 /// Colors and type for `UnitToggle`. `.standard` is the house palette.
 public struct UnitToggleStyle: Sendable {
-    /// The pill on the chosen unit.
+    /// The pill on the chosen unit: a brighter glass lens by default.
     public var accent: Color
     /// The chosen unit's label.
     public var onAccent: Color
@@ -23,11 +23,11 @@ public struct UnitToggleStyle: Sendable {
     public var valueFont: Font
 
     public init(
-        accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = UnitToggleStyle.adaptive(light: 0x141414, dark: 0x141414),
-        label: Color = UnitToggleStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        secondaryLabel: Color = UnitToggleStyle.adaptive(light: 0x5C5A56, dark: 0xA6A49F),
-        valueFont: Font = .system(size: 34, weight: .semibold)
+        accent: Color = UnitToggleStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3C),
+        onAccent: Color = UnitToggleStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        label: Color = UnitToggleStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        secondaryLabel: Color = UnitToggleStyle.adaptive(light: 0x404040, dark: 0xA6A49F),
+        valueFont: Font = .system(size: 34, weight: .regular)
     ) {
         self.accent = accent
         self.onAccent = onAccent
@@ -106,7 +106,8 @@ public struct UnitToggle<UnitType: Dimension>: View {
             }
             toggle
         }
-        .fontWeight(.semibold)
+        // No weight over the whole piece: the number keeps its own font's weight (regular by default), and the
+        // toggle sets medium on the chosen unit.
         .opacity(isEnabled ? 1 : 0.45)
         .sensoryFeedback(.selection, trigger: picks)
         .onChange(of: selectedIndex) { _, index in flow(to: index) }
@@ -134,6 +135,7 @@ public struct UnitToggle<UnitType: Dimension>: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .foregroundStyle(chosen ? style.onAccent : style.label)
+                        .fontWeight(chosen ? Font.Weight.medium : .regular)
                         .animation(.easeOut(duration: 0.2), value: chosen)
                         .frame(width: cell * 1.15, height: cell)
                         .contentShape(.rect)
@@ -154,6 +156,11 @@ public struct UnitToggle<UnitType: Dimension>: View {
             UnitToggleEdge(value: upper) { upper in
                 RoundedRectangle(cornerRadius: cell * 0.42, style: .continuous)
                     .fill(style.accent)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: cell * 0.42, style: .continuous)
+                            .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+                    }
+                    .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
                     .frame(width: max((upper - lower) * pitch - gap, width * 0.6), height: cell)
                     .offset(x: lower * pitch)
             }
@@ -240,9 +247,9 @@ private struct UnitToggleExample: View {
                 UnitToggle(value: $temperature, units: [.celsius, .fahrenheit], fractionDigits: 0)
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(UnitToggleStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(UnitToggleStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 

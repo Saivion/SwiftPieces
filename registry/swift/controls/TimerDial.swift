@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Timer Dial
-// description: "A countdown ring you set by dragging a liquid glass knob around it like the Timer dial, with a tick per step and a heavier detent every 5s. A solid ring over a minute-tick scale, semibold display numerals, a breathing signal warning zone, a sage finish, optional glass start, pause and reset bubbles that bud out of each other, and a determinate progress mode."
+// description: "A countdown ring you set by dragging a liquid glass knob around it like the Timer dial, with a tick per step and a heavier detent every 5s. A solid ink ring over a minute-tick scale, regular display numerals, a breathing warning zone, a full ring on finish, optional glass start, pause and reset bubbles that bud out of each other, and a determinate progress mode."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "2.2.0"
@@ -22,7 +22,7 @@ import SwiftUI
 ///   - lineWidth: Ring thickness in points.
 ///   - colors: Overrides `style.fill`: one color for a flat ring, or several for an angular gradient. `nil` uses the style.
 ///   - caption: Text under the digits. Defaults to the phase (Ready, Remaining, Paused, Done).
-///   - style: Ring, track, knob, tick, warning and finish colors plus the numeral size. `.standard` is the house palette with a tangerine ring.
+///   - style: Ring, track, knob, tick, warning and finish colors plus the numeral size. `.standard` is the house palette with an ink ring.
 ///   - onFinish: Called once when the ring reaches zero.
 ///   - progress: Determinate mode: a 0–1 value with a percent readout and no clock.
 public struct TimerDial: View {
@@ -52,7 +52,7 @@ public struct TimerDial: View {
         /// reset sets the dial back to `seconds`. Off by default, so a dial with your own controls looks as it did.
         public var showsControls: Bool
 
-        public init(fill: Color = House.hex(0xFF0000), track: Color = House.adaptive(light: 0xEAE8E2, dark: 0x262626), warning: Color = House.hex(0xFF0000), finished: Color = House.hex(0x00C4A7), knob: Color = House.adaptive(light: 0x141414, dark: 0xF4F3EF), text: Color = House.adaptive(light: 0x141414, dark: 0xF4F3EF), secondaryText: Color = House.adaptive(light: 0x5C5A56, dark: 0xA6A49F), showsTicks: Bool = true, digitSize: CGFloat = 52, showsControls: Bool = false) {
+        public init(fill: Color = .primary, track: Color = House.adaptive(light: 0xE6E6E6, dark: 0x2A2A2A), warning: Color = .primary, finished: Color = .primary, knob: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), text: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), secondaryText: Color = House.adaptive(light: 0x404040, dark: 0xA6A49F), showsTicks: Bool = true, digitSize: CGFloat = 52, showsControls: Bool = false) {
             self.fill = fill
             self.track = track
             self.warning = warning
@@ -65,10 +65,10 @@ public struct TimerDial: View {
             self.showsControls = showsControls
         }
 
-        /// The Free house palette: signal ring and warning, sage finish.
+        /// The Free house palette (Clear glass): an ink ring, warning and finish on a quiet trough.
         public static let standard = Style()
-        /// The same dial with a sky ring, for secondary timers and progress.
-        public static let sky = Style(fill: House.hex(0x2E8BFF))
+        /// The same dial with a lighter grey ring, for secondary timers and progress.
+        public static let sky = Style(fill: House.adaptive(light: 0x767674, dark: 0x9A9A9C))
 
         /// Builds house colors. Public so `Style` defaults can use it.
         public enum House {
@@ -176,7 +176,7 @@ public struct TimerDial: View {
                 }
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .sensoryFeedback(.selection, trigger: dialTicks)
         .sensoryFeedback(.impact(flexibility: .rigid), trigger: detents)
         .sensoryFeedback(.success, trigger: finishCount)
@@ -311,7 +311,7 @@ public struct TimerDial: View {
             .frame(width: diameter, height: diameter)
             .pieceLiquid(Circle(), interactive: false)
             .animation(motion.morph, value: isSettable)
-            .shadow(color: .black.opacity(held ? 0.24 : 0.14), radius: held ? 10 : 5, y: held ? 4 : 2)
+            .shadow(color: .black.opacity(held ? 0.16 : 0.08), radius: held ? 10 : 5, y: held ? 4 : 2)
             .pieceLiquidScale(held && !reduceMotion ? 1.12 : 1)
             .animation(held ? motion.press : motion.release, value: held)
             // Let go on a detent, it seats with a small pop. Scale only, so the ring and the value stay true.
@@ -377,7 +377,8 @@ public struct TimerDial: View {
             let main = Text(verbatim: parts.main).foregroundStyle(warning ? style.warning : style.text)
             let unit = Text(verbatim: parts.unit).foregroundStyle(style.secondaryText.opacity(0.6))
             Text("\(dim)\(main)\(unit)")
-                .font(.system(size: size, weight: .semibold))
+                .font(.system(size: size, weight: .regular))
+                .fontWeight(.regular)
                 .tracking(-size * 0.03)
                 .monospacedDigit()
                 .minimumScaleFactor(0.4)
@@ -387,7 +388,7 @@ public struct TimerDial: View {
                 .contentTransition(dialing ? .identity : reduceMotion ? .opacity : .numericText(value: count))
                 .animation(dialing ? nil : motion.value, value: count)
             // The caption morphs letter by letter from one phase to the next.
-            PieceMorphText(text: captionText.uppercased(), font: .caption2.weight(.semibold))
+            PieceMorphText(text: captionText.uppercased(), font: .caption2.weight(.medium))
                 .tracking(1.1)
                 .foregroundStyle(style.secondaryText)
         }
@@ -436,7 +437,7 @@ public struct TimerDial: View {
             if buds.contains("reset") {
                 Button(action: reset) {
                     Image(systemName: "arrow.counterclockwise")
-                        .font(.system(size: 19, weight: .semibold))
+                        .font(.system(size: 19, weight: .medium))
                         .foregroundStyle(style.text)
                         .pieceBudContent(out: resetOut)
                         .frame(width: controlSize, height: controlSize)
@@ -451,11 +452,11 @@ public struct TimerDial: View {
             Button { isRunning.toggle() } label: {
                 ZStack {
                     Image(systemName: running ? "pause.fill" : "play.fill")
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(.system(size: 20, weight: .medium))
                         .id(running)
                         .transition(motion.swap)
                 }
-                .foregroundStyle(Style.House.hex(0x141414))
+                .foregroundStyle(Color(uiColor: .systemBackground))
                 .frame(width: controlSize, height: controlSize)
                 .contentShape(.circle)
                 .animation(motion.morph, value: running)
@@ -598,11 +599,11 @@ private struct TimerDialExample: View {
         VStack(spacing: 28) {
             TimerDial(seconds: $seconds, isRunning: $running, step: 5, maxSeconds: 60, style: .init(showsControls: true))
                 .frame(width: 232)
-            TimerDial(progress: 0.72, lineWidth: 10, caption: "Uploaded", style: .init(fill: House.hex(0x2E8BFF), showsTicks: false, digitSize: 26))
+            TimerDial(progress: 0.72, lineWidth: 10, caption: "Uploaded", style: .init(showsTicks: false, digitSize: 26))
                 .frame(width: 104)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(House.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(House.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
