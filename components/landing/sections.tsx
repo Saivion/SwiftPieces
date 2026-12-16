@@ -6,6 +6,8 @@ import { Button, Arrow } from "@/components/ui/button";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { EmberStage } from "@/components/visual/ember-stage";
 import { FoundationLight } from "@/components/visual/foundation-light";
+import { PreviewFrame } from "@/components/previews/frame";
+import { PiecePreview } from "@/components/previews";
 import { AgentScene, type AgentPiece, type AgentScreen, type AgentVariant } from "@/components/landing/agent-scene";
 import { Band, Caption, LandingHead, Tile, Well } from "@/components/landing/frame";
 import { body as bodyType, heading } from "@/components/landing/type";
@@ -65,30 +67,34 @@ export function AgentSection({ variant = "C", screen = 1, piece = "amount" }: { 
 
 /* ---------- Three steps ---------- */
 
-const STEPS: { n: string; title: string; line: ReactNode; slug: string; href: string }[] = [
-  { n: "1", title: "Pick a piece", line: "Play with each one live.", slug: "reaction-toggle", href: "/components" },
-  { n: "2", title: "Add it", line: <code className="font-mono text-[12.5px]">npx swiftpieces add Name</code>, slug: "liquid-switch", href: "/docs/installation" },
-  { n: "3", title: "Ship it", line: "It is your code now.", slug: "status-timeline", href: "/docs/installation" },
+const STEPS: { n: string; title: string; line: ReactNode; piece: string; href: string }[] = [
+  { n: "1", title: "Pick a piece", line: "Play with each one live.", piece: "ReactionToggle", href: "/components" },
+  { n: "2", title: "Add it", line: "npx swiftpieces add liquid-switch", piece: "LiquidSwitch", href: "/docs/installation" },
+  { n: "3", title: "Ship it", line: "It is your code now.", piece: "TaskRow", href: "/docs/installation" },
 ];
 
 function Steps() {
   return (
     <Band>
       <LandingHead title="Get started in three steps." muted="No account needed." body="Free under MIT + Commons Clause. Use it in any app." />
-      <Reveal className="grid gap-3 md:grid-cols-3">
+      {/* Clear glass (2026-12-16): the step's number and words on the page, then its piece live in a
+          tray-and-well card (no old stills). */}
+      <Reveal className="grid gap-4 md:grid-cols-3">
         {STEPS.map((s) => (
-          <Tile key={s.n} href={s.href}>
-            <div className="flex items-center gap-3.5 px-5 pt-5 pb-3">
-              <span className="grid size-7 shrink-0 place-items-center rounded-[12px] border border-[var(--line-strong)] text-[13px]">{s.n}</span>
+          <Link key={s.n} href={s.href} className="group flex flex-col gap-3 text-foreground">
+            <div className="flex items-center gap-3 px-1">
+              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-fill text-[11px] text-muted tabular-nums">{s.n}</span>
               <div className="min-w-0">
-                <p className="text-[15px] font-medium tracking-[-0.01em]">{s.title}</p>
-                <p className="mt-0.5 text-[13.5px] text-muted">{s.line}</p>
+                <p className="text-[14px] font-medium tracking-[-0.01em]">{s.title}</p>
+                <p className="text-[12.5px] text-subtle">{s.line}</p>
               </div>
             </div>
-            <Well className="mb-2 aspect-[4/3] flex-none">
-              <Still light={piece(s.slug, "light")} dark={piece(s.slug, "dark")} alt="" className="size-full object-contain" />
-            </Well>
-          </Tile>
+            <div className="tray-card aspect-[4/3] overflow-hidden">
+              <PreviewFrame aspect="" tone="clear" className="size-full rounded-none">
+                <PiecePreview name={s.piece} />
+              </PreviewFrame>
+            </div>
+          </Link>
         ))}
       </Reveal>
     </Band>
@@ -148,19 +154,20 @@ function MorePair() {
 
 /* ---------- Close ---------- */
 
-/** The close: one band on Foundation Light, moving slowly, flush to the content edges, white type over it. */
+/** The close: one band on Foundation Light, moving slowly, flush to the content edges, ink type over it
+ * (Clear glass, 2026-12-16): the ink primary and a glass secondary. */
 function CloseBand() {
   return (
-    <section className="relative py-12 sm:py-[68px]">
+    <section className="relative pt-20 sm:pt-[104px]">
       <Container>
         <Reveal>
-          <div className="landing-tile grain-ink relative isolate flex min-h-[420px] flex-col items-center justify-center overflow-hidden rounded-[22px] px-6 py-20 text-center text-[#fff] sm:min-h-[480px]">
+          <div className="grain-ink relative isolate flex min-h-[300px] flex-col items-center justify-center overflow-hidden rounded-[28px] px-6 py-16 text-center">
             <EmberStage seed="landing-close" move />
-            <h2 className={cn(heading, "mx-auto max-w-[640px] text-[#fff]")}>Start with one piece. <span className="text-[#fff]/70">It is free.</span></h2>
-            <p className={cn("mx-auto mt-3 max-w-[520px]", bodyType, "text-[#fff]/85")}>Copy it, change it, ship it.</p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
-              <Link href="/components" className="inline-flex h-[38px] items-center gap-2 rounded-[16px] bg-[#fff] px-4 text-[13.5px] font-medium text-[#141414] transition-colors hover:bg-[#fff]/90">Browse components <Arrow /></Link>
-              <a href={pro.home} className="inline-flex h-[38px] items-center gap-2 px-2 text-[13.5px] font-semibold text-[#fff]">Explore Pro <Arrow /></a>
+            <h2 className={cn(heading, "mx-auto max-w-[640px]")}>Start with one piece. <span className="text-subtle">It is free.</span></h2>
+            <p className={cn("mx-auto mt-3 max-w-[520px]", bodyType)}>Copy it, change it, ship it.</p>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
+              <Button href="/components">Browse components <Arrow /></Button>
+              <Button href={pro.home} variant="secondary">Explore Pro <Arrow /></Button>
             </div>
           </div>
         </Reveal>

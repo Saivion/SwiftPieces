@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { Reveal } from "@/components/effects/reveal";
 import { Band, LandingHead, Tile } from "@/components/landing/frame";
 import { TileShader, type TileShaderMode } from "@/components/landing/tile-shader";
@@ -13,7 +14,7 @@ import { cn } from "@/lib/cn";
  * in both themes, so their type is white. Four takes (`variant`) while Saivion picks one.
  */
 
-export type BentoVariant = "A" | "B" | "C" | "D";
+export type BentoVariant = "A" | "B" | "C" | "D" | "E";
 
 /** A still in both themes. */
 function Still({ name, alt, className }: { name: string; alt: string; className?: string }) {
@@ -883,14 +884,109 @@ function VariantD() {
   );
 }
 
-const VARIANTS: Record<BentoVariant, (p: { set?: BentoSet; opt?: keyof typeof TOP_OPTS }) => ReactNode> = { A: VariantA, B: VariantB, C: VariantC, D: VariantD };
+/* ---------- E: Clear glass (2026-12-16, the C10-Home boards). Tray-and-well tiles, ink and greys, no
+   shaders: a phone with Date Strip and its file, the count, the empty dependencies, both looks, the craft. ---------- */
+/** A tray-and-well tile: the well framed by an 8px tray, radius 28; its words at the top left. */
+function WellTile({ href, className, children }: { href?: string; className?: string; children: ReactNode }) {
+  const cls = cn("tray-card group relative flex min-w-0 flex-col overflow-hidden text-foreground", className);
+  if (!href) return <div className={cls}>{children}</div>;
+  return <Link href={href} className={cls}>{children}</Link>;
+}
+function GlassWords({ title, line }: { title: ReactNode; line: ReactNode }) {
+  return (
+    <div className="relative z-10 max-w-[240px] px-[22px] pt-[22px]">
+      <p className="text-[15px] font-medium tracking-[-0.01em]">{title}</p>
+      <p className="mt-1.5 text-[13px] leading-[19px] text-pretty text-muted">{line}</p>
+    </div>
+  );
+}
+const GLASS_STAYS = [{ name: "Hotel Alma", where: "Lisbon · 2 nights", price: "$158" }, { name: "Casa Mar", where: "Porto · 1 night", price: "$94" }, { name: "Quinta Sol", where: "Sintra · 3 nights", price: "$312" }];
+/** The phone: a booking screen with Date Strip picking Thursday, cut by the tile's foot. */
+function GlassPhone({ className }: { className?: string }) {
+  return (
+    <div className={cn("flex h-[420px] w-[236px] flex-col overflow-hidden rounded-t-[36px] border-[5px] border-b-0 border-foreground bg-background px-3.5 pt-7 [&>*]:shrink-0", className)}>
+      <p className="text-[20px] tracking-[-0.02em]">Bookings</p>
+      <p className="mt-1 text-[11px] text-subtle">November 2026</p>
+      <div className="mt-3 grid grid-cols-7 gap-1 text-center">
+        {[["M", 2], ["T", 3], ["W", 4], ["T", 5], ["F", 6], ["S", 7], ["S", 8]].map(([d, n], i) => (
+          <div key={i} className={cn("flex flex-col items-center gap-0.5 rounded-[11px] py-1.5", i === 3 ? "bg-foreground text-background" : "text-foreground")}>
+            <span className={cn("text-[8.5px]", i === 3 ? "text-background/70" : "text-subtle")}>{d}</span>
+            <span className="text-[13px] tabular-nums">{n}</span>
+          </div>
+        ))}
+      </div>
+      <div className="glass mt-3 rounded-[14px] px-3">
+        {GLASS_STAYS.map((x, i) => (
+          <div key={x.name} className={cn("flex items-center justify-between py-2.5", i > 0 && "border-t border-line")}>
+            <div><p className="text-[12px]">{x.name}</p><p className="text-[10.5px] text-subtle">{x.where}</p></div>
+            <span className="text-[11.5px] tabular-nums">{x.price}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+function CodeCard({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn("glass rounded-[22px] px-4 py-3.5 font-mono text-[12.5px] leading-[1.6] text-foreground", className)}>{children}</div>;
+}
+function VariantE() {
+  const { total, byCat } = useCounts();
+  return (
+    <>
+      <WellTile href={pageOf("DateStrip")} className="h-[440px] md:col-span-8">
+        <GlassWords {...T.file} />
+        <GlassPhone className="absolute bottom-0 left-1/2 max-md:-translate-x-1/2 md:left-[34%]" />
+        <CodeCard className="absolute top-[100px] right-6 hidden w-[250px] lg:block">
+          <p>DateStrip.swift · 377 lines</p>
+          <p>struct DateStrip: View {"{"}</p>
+          <p className="pl-4">@Binding var selection</p>
+          <p className="pl-4">var tint = .primary</p>
+          <p>{"}"}</p>
+        </CodeCard>
+      </WellTile>
+      <WellTile href="/components" className="h-[440px] md:col-span-4">
+        <GlassWords {...T.count} />
+        <div className="relative mt-auto flex items-baseline gap-3 px-[22px] pb-[22px]">
+          <span className="text-[72px] leading-none tracking-[-0.05em] tabular-nums">{total}</span>
+          <span className="text-[13px] text-muted">pieces in {byCat.length} categories</span>
+        </div>
+      </WellTile>
+      <WellTile className="h-[300px] md:col-span-4">
+        <GlassWords {...T.deps} />
+        <CodeCard className="mx-[22px] mt-auto mb-[22px]">
+          <p>dependencies: [</p>
+          <p className="pl-4 text-subtle">// nothing</p>
+          <p>]</p>
+        </CodeCard>
+      </WellTile>
+      <WellTile href={pageOf("AmountField")} className="h-[300px] md:col-span-4">
+        <GlassWords {...T.looks} />
+        <div className="relative mx-[22px] mt-auto mb-[22px] flex h-[120px] overflow-hidden rounded-[20px] shadow-[0_0_0_1px_var(--line)]">
+          <div className="flex-1 bg-[#fff]" />
+          <div className="flex-1 bg-[#111]" />
+          <span aria-hidden className="absolute inset-0 grid place-items-center text-[44px] tracking-[-0.04em] tabular-nums">
+            <span className="bg-[linear-gradient(90deg,#0a0a0a_50%,#fafafa_50%)] bg-clip-text text-transparent">$500</span>
+          </span>
+        </div>
+      </WellTile>
+      <WellTile href={pageOf("TimerDial")} className="h-[300px] md:col-span-4">
+        <GlassWords {...T.done} />
+        <ul className="relative mt-auto flex flex-wrap gap-1.5 px-[22px] pb-[22px]">
+          {CHIPS.map((c) => <li key={c} className="chip h-7 rounded-[11px] px-2.5 text-[12.5px]">{c}</li>)}
+        </ul>
+      </WellTile>
+    </>
+  );
+}
 
-export function SourceBento({ variant = "A", set = 1, opt = 9 }: { variant?: BentoVariant; set?: BentoSet; opt?: keyof typeof TOP_OPTS }) {
+const VARIANTS: Record<BentoVariant, (p: { set?: BentoSet; opt?: keyof typeof TOP_OPTS }) => ReactNode> = { A: VariantA, B: VariantB, C: VariantC, D: VariantD, E: VariantE };
+
+export function SourceBento({ variant = "E", set = 1, opt = 9 }: { variant?: BentoVariant; set?: BentoSet; opt?: keyof typeof TOP_OPTS }) {
   const Body = VARIANTS[variant];
   return (
     <Band>
       <LandingHead title="Source code, not a package." muted="Yours to read and change." body="Every piece is one Swift file in your project. Nothing to update, nothing to lock you in." />
-      <Reveal className="grid gap-3 md:grid-cols-12">
+      <Reveal className="grid gap-4 md:grid-cols-12">
         <Body set={set} opt={opt} />
       </Reveal>
     </Band>

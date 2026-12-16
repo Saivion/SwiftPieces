@@ -61,26 +61,29 @@ function Glow({ side }: { side: "l" | "r" }) {
 }
 
 export function LandingFrame({ children, className }: { children: ReactNode; className?: string }) {
+  // Clear glass (2026-12-16): the frame is plain gutter hairlines only (.landing-frame::before). The mosaic,
+  // its glows and the shooting stars (Glow, GridStars) are no longer drawn; their code stays.
+  return <div className={cn("landing-frame relative isolate", className)}>{children}</div>;
+}
+
+/** Kept for the retired gutter mosaic (see LandingFrame). */
+export function LandingGutters() {
   return (
-    <div className={cn("landing-frame relative isolate", className)}>
+    <>
       <div aria-hidden className="landing-gutters">
         <i className="landing-gutter" data-side="l"><i className="landing-fill" /><Glow side="l" /></i>
         <i className="landing-gutter" data-side="r"><i className="landing-fill" /><Glow side="r" /></i>
         <GridStars />
       </div>
-      <div aria-hidden className="landing-rails">
-        {/* Where the content edges and the grid's first row sit, for GridStars to measure. */}
-        <i className="landing-probe" />
-      </div>
-      {children}
-    </div>
+      <div aria-hidden className="landing-rails"><i className="landing-probe" /></div>
+    </>
   );
 }
 
-/** One landing band: the site container, half the section gap above and below. */
+/** One landing band: the site container, 104px above (the Clear glass section rhythm). */
 export function Band({ children, className, id }: { children: ReactNode; className?: string; id?: string }) {
   return (
-    <section id={id} className={cn("relative scroll-mt-24 py-12 sm:py-[68px]", className)}>
+    <section id={id} className={cn("relative scroll-mt-24 pt-20 sm:pt-[104px]", className)}>
       <Container>{children}</Container>
     </section>
   );
@@ -89,34 +92,34 @@ export function Band({ children, className, id }: { children: ReactNode; classNa
 /** A section's head, centred: the section title (lead dark, the rest muted), a sentence and a link. */
 export function LandingHead({ title, muted, body, action, id, className }: { title: ReactNode; muted?: ReactNode; body?: ReactNode; action?: { label: string; href: string }; id?: string; className?: string }) {
   return (
-    <Reveal className={cn("mx-auto mb-10 flex max-w-[680px] flex-col items-center text-center sm:mb-12", className)}>
+    <Reveal className={cn("mx-auto mb-10 flex max-w-[680px] flex-col items-center text-center", className)}>
       <h2 id={id} className={heading}>
-        {title}{muted ? <> <span className="text-muted">{muted}</span></> : null}
+        {title}{muted ? <> <span className="text-subtle">{muted}</span></> : null}
       </h2>
-      {body ? <p className={cn("mt-4 max-w-[560px]", bodyType)}>{body}</p> : null}
+      {body ? <p className={cn("mt-3.5 max-w-[520px]", bodyType)}>{body}</p> : null}
       {action ? <MoreLink href={action.href} className="mt-5">{action.label}</MoreLink> : null}
     </Reveal>
   );
 }
 
-/** A bento tile: the tray colour with a hairline ring, its visual in a well (the panel colour). */
+/** A bento tile (Clear glass tray + well): the tray colour, radius 28, no ring and no shadow; its visual in a well. */
 export function Tile({ children, className, href }: { children: ReactNode; className?: string; href?: string }) {
-  const cls = cn("landing-tile group relative flex min-w-0 flex-col overflow-hidden rounded-[22px] bg-surface", className);
+  const cls = cn("group relative flex min-w-0 flex-col overflow-hidden rounded-[28px] bg-surface", className);
   if (!href) return <div className={cls}>{children}</div>;
   return href.startsWith("http") ? <a href={href} className={cls}>{children}</a> : <Link href={href} className={cls}>{children}</Link>;
 }
 
-/** The inset well a tile shows its visual in: the panel colour every piece still was captured on. */
+/** The well inside a tile: white (the page's darkest step in dark), radius 20, inset 8px by the tray. */
 export function Well({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("relative m-2 mb-0 flex min-h-0 flex-1 overflow-hidden rounded-[16px] bg-surface-2", className)}>{children}</div>;
+  return <div className={cn("relative m-2 mb-0 flex min-h-0 flex-1 overflow-hidden rounded-[20px] bg-surface-2", className)}>{children}</div>;
 }
 
-/** A tile's caption under its well: a short title and one line. */
+/** A tile's caption under its well, on the tray: the name 15/500 ink and one 13px line in Text 2. */
 export function Caption({ title, line, className }: { title: ReactNode; line: ReactNode; className?: string }) {
   return (
-    <div className={cn("px-6 pt-4 pb-6", className)}>
+    <div className={cn("px-5 pt-4 pb-5", className)}>
       <p className="text-[15px] font-medium tracking-[-0.01em]">{title}</p>
-      <p className="mt-1 text-[14px] leading-[21px] text-pretty text-muted">{line}</p>
+      <p className="mt-1 text-[13px] leading-[19px] text-pretty text-muted">{line}</p>
     </div>
   );
 }
