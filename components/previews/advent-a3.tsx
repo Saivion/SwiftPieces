@@ -11,11 +11,20 @@ import { Liquid, LiquidGroup, MorphText } from "./piece-liquid";
 
 const UNIT = "0.16cqw";
 const u = (n: number) => `${+(n * 0.16).toFixed(3)}cqw`;
-const INK = "#141414";
+
+/* Clear glass, local to this preview (skill §4): one glass body with a hairline ring, a top light and one soft
+   shadow; a brighter glass lens marks the selection. */
+const GLASS = "linear-gradient(180deg, var(--pv-glass-solid, #2a2a2d), color-mix(in srgb, var(--pv-glass-solid, #2a2a2d) 70%, var(--pv-bg, #121212)))";
+const glassShadow = (lift = false) => `inset 0 1px 0 var(--pv-glass-rim, rgba(255,255,255,.12)), 0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(2)} ${shade(0.1)}, 0 ${u(lift ? 18 : 12)} ${u(lift ? 34 : 28)} -${u(16)} ${shade(lift ? 0.8 : 0.6)}`;
+const LENS = "var(--pv-glass-light, #3a3a3a)";
+const lensShadow = () => `0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(3)} ${shade(0.3)}`;
+/** A quiet fill (chips, icon tiles, tracks) and the strong hairline (outline badges), both tints of ink. */
+const FILL = "color-mix(in srgb, var(--pv-ink, #fafafa) 7%, transparent)";
+const STRONG = "color-mix(in srgb, var(--pv-ink, #fafafa) 18%, transparent)";
 
 function Stage({ children, style }: { children: ReactNode; style?: CSSProperties }) {
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, color: ground.text, fontFamily: font.stack, fontWeight: 600, ...style }}>
+    <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, color: ground.text, fontFamily: font.stack, fontWeight: 400, ...style }}>
       {children}
     </div>
   );
@@ -42,7 +51,7 @@ function Caret() {
 
 // MARK: Mention Field
 
-const PEOPLE: [string, string][] = [["Maya Chen", "#ffc1d6"], ["Marco Ruiz", "#ff8a5c"], ["Mei Tanaka", "#f2361c"]];
+const PEOPLE: [string][] = [["Maya Chen"], ["Marco Ruiz"], ["Mei Tanaka"]];
 const MF_W = 420, MF_X = (625 - MF_W) / 2, MF_TOP = 300;
 
 type Part = { text: string; mention?: boolean };
@@ -80,9 +89,9 @@ export function MentionFieldPreview() {
             transition: open ? `${tr(["transform", "height", "top"], "reveal")}, opacity 160ms` : `${tr("transform", "dismiss")}, opacity 200ms`,
           }}>
             <div style={{ padding: u(8), display: "grid", gap: u(2) }}>
-              {matches.map(([n, c], i) => (
-                <div key={n} className="flex items-center" style={{ gap: u(10), padding: `${u(5)} ${u(8)}`, height: u(38), borderRadius: u(14), background: i === 0 ? "rgba(255,0,0,.12)" : "transparent", transform: hit && i === 0 ? "scale(0.97)" : "none", transition: "transform 120ms" }}>
-                  <span className="grid place-items-center rounded-full" style={{ width: u(28), height: u(28), background: c, color: INK, fontSize: u(11) }}>{n.split(" ").map((w) => w[0]).join("")}</span>
+              {matches.map(([n], i) => (
+                <div key={n} className="flex items-center" style={{ gap: u(10), padding: `${u(5)} ${u(8)}`, height: u(38), borderRadius: u(14), background: i === 0 ? LENS : "transparent", boxShadow: i === 0 ? lensShadow() : "none", fontWeight: i === 0 ? 500 : 400, transform: hit && i === 0 ? "scale(0.97)" : "none", transition: "transform 120ms" }}>
+                  <span className="grid place-items-center rounded-full" style={{ width: u(28), height: u(28), background: FILL, color: ground.muted, fontSize: u(11), fontWeight: 500 }}>{n.split(" ").map((w) => w[0]).join("")}</span>
                   <span style={{ fontSize: u(15) }}>{n}</span>
                 </div>
               ))}
@@ -92,12 +101,12 @@ export function MentionFieldPreview() {
       </LiquidGroup>
       <div className="absolute" style={{
         left: u(MF_X), top: u(MF_TOP), width: u(MF_W), minHeight: u(50), padding: `${u(13)} ${u(16)}`,
-        borderRadius: u(22), background: ground.surface, boxShadow: `0 0 0 1px ${ground.line}`, fontSize: u(17), lineHeight: 1.4,
+        borderRadius: u(21), background: GLASS, boxShadow: glassShadow(), fontSize: u(17), lineHeight: 1.4,
       }}>
         {parts.length === 0 ? <><Caret /><span style={{ color: ground.muted }}>Add a comment</span></> : (
           <>
             {parts.map((p, i) => p.mention
-              ? <span key={i} style={{ color: signal.fill, background: "rgba(255,0,0,.12)", borderRadius: u(5), animation: "pv-mention-in 360ms cubic-bezier(.2,.9,.3,1.2)" }}>{p.text}</span>
+              ? <span key={i} style={{ color: ground.text, fontWeight: 500, background: FILL, borderRadius: u(5), animation: "pv-mention-in 360ms cubic-bezier(.2,.9,.3,1.2)" }}>{p.text}</span>
               : <span key={i} style={{ whiteSpace: "pre-wrap" }}>{p.text}</span>)}
             <Caret />
           </>
@@ -137,14 +146,14 @@ export function RescheduleDragPreview() {
           <span style={{ flex: 1, height: 1, background: ground.line }} />
         </div>
       ))}
-      <div className="absolute" style={{ left: u(RD_X), width: u(RD_W), top: u(y(180)), height: u(RD_HOUR * 0.75 - 4), borderRadius: u(12), background: ground.surface, boxShadow: `0 0 0 1px ${ground.line}`, padding: `${u(7)} ${u(12)}`, lineHeight: 1.25 }}>
+      <div className="absolute" style={{ left: u(RD_X), width: u(RD_W), top: u(y(180)), height: u(RD_HOUR * 0.75 - 4), borderRadius: u(14), background: GLASS, boxShadow: glassShadow(), padding: `${u(7)} ${u(12)}`, lineHeight: 1.25 }}>
         <div style={{ fontSize: u(14) }}>Design review</div>
         <div style={{ fontSize: u(12), color: ground.muted }}>{range(12 * 60, 45)}</div>
       </div>
-      <div className="absolute" style={{ left: u(RD_X), width: u(RD_W), top: u(y(30)), height: u(RD_HOUR - 4), borderRadius: u(12), border: `1.5px dashed ${ground.subtle}`, opacity: lifted || top !== 30 ? 0.8 : 0, transition: "opacity 240ms" }} />
+      <div className="absolute" style={{ left: u(RD_X), width: u(RD_W), top: u(y(30)), height: u(RD_HOUR - 4), borderRadius: u(14), border: `1.5px dashed ${STRONG}`, opacity: lifted || top !== 30 ? 0.8 : 0, transition: "opacity 240ms" }} />
       <div className="absolute" style={{
-        left: u(RD_X), width: u(RD_W), top: u(y(top)), height: u(RD_HOUR - 4), borderRadius: u(12), padding: `${u(7)} ${u(12)}`, lineHeight: 1.25, zIndex: 2,
-        background: lifted ? signal.fill : ground.surface, color: lifted ? INK : ground.text, boxShadow: lifted ? `0 ${u(10)} ${u(24)} ${shade(0.4)}` : `0 0 0 1px ${ground.line}`,
+        left: u(RD_X), width: u(RD_W), top: u(y(top)), height: u(RD_HOUR - 4), borderRadius: u(14), padding: `${u(7)} ${u(12)}`, lineHeight: 1.25, zIndex: 2,
+        background: lifted ? signal.fill : GLASS, color: lifted ? signal.on : ground.text, boxShadow: glassShadow(lifted),
         transform: `scale(${lifted ? 1.03 : 1})`,
         transition: `${tr("top", "snap")}, ${tr("transform", lifted ? "press" : "success")}, background 200ms, color 200ms, box-shadow 240ms`,
       }}>
@@ -172,17 +181,17 @@ export function FaceIDButtonPreview() {
     await wait(2600);
   });
   const passed = phase === "passed";
-  const ink = ground.bg;
+  const ink = signal.on;
   return (
     <Stage style={{ display: "flex", flexDirection: "column", alignItems: "center", paddingTop: u(110) }}>
       <span style={{ fontSize: u(24) }}>Welcome back</span>
       <span style={{ fontSize: u(14), color: ground.muted, marginTop: u(6) }}>maya@studio.co</span>
-      <div className="flex items-center justify-center rounded-full" style={{ marginTop: u(74), height: u(54), paddingInline: u(26), gap: u(10), background: ground.text, color: ink, fontSize: u(16), transition: tr(["width", "padding"], "morph") }}>
+      <div className="flex items-center justify-center" style={{ marginTop: u(74), height: u(54), borderRadius: u(22), paddingInline: u(26), gap: u(10), background: signal.fill, color: ink, fontSize: u(16), transition: tr(["width", "padding"], "morph") }}>
         <svg aria-hidden viewBox="0 0 24 24" style={{ width: u(24), height: u(24), overflow: "visible" }} fill="none" strokeLinecap="round" strokeLinejoin="round">
-          <path d={CORNERS} stroke={ink} strokeWidth="1.9" pathLength={1} strokeDasharray="1" strokeDashoffset={passed ? 1 : 0} style={{ transition: passed ? "stroke-dashoffset 300ms ease-in" : "none" }} />
-          <path d={FEATURES} stroke={ink} strokeWidth="1.9" opacity={passed ? 0 : 1} style={{ transition: "opacity 200ms" }} />
-          <line x1="4" x2="20" y1={5 + 14 * scan} y2={5 + 14 * scan} stroke={signal.fill} strokeWidth="1.6" opacity={phase === "checking" ? 1 : 0} />
-          <path d={CHECK} stroke={signal.fill} strokeWidth="2.6" pathLength={1} strokeDasharray="1" strokeDashoffset={passed ? 0 : 1} style={{ transition: passed ? "stroke-dashoffset 380ms cubic-bezier(.3,.7,.3,1) 220ms" : "none" }} />
+          <path d={CORNERS} stroke={ink} strokeWidth="1.7" pathLength={1} strokeDasharray="1" strokeDashoffset={passed ? 1 : 0} style={{ transition: passed ? "stroke-dashoffset 300ms ease-in" : "none" }} />
+          <path d={FEATURES} stroke={ink} strokeWidth="1.7" opacity={passed ? 0 : 1} style={{ transition: "opacity 200ms" }} />
+          <line x1="4" x2="20" y1={5 + 14 * scan} y2={5 + 14 * scan} stroke={ink} strokeWidth="1.6" opacity={phase === "checking" ? 1 : 0} />
+          <path d={CHECK} stroke={ink} strokeWidth="2" pathLength={1} strokeDasharray="1" strokeDashoffset={passed ? 0 : 1} style={{ transition: passed ? "stroke-dashoffset 380ms cubic-bezier(.3,.7,.3,1) 220ms" : "none" }} />
         </svg>
         <MorphText text={phase === "idle" ? "Sign in with Face ID" : phase === "checking" ? "Checking" : "You're in"} />
       </div>
