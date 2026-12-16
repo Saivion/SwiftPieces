@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 
 // Light and dark both ship; next-themes (through Fumadocs' RootProvider) sets the class on <html>.
 export const viewport: Viewport = {
-  themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#111111" }, { media: "(prefers-color-scheme: light)", color: "#f5f5f3" }],
+  themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#121212" }, { media: "(prefers-color-scheme: light)", color: "#ffffff" }],
   colorScheme: "dark light",
 };
 
