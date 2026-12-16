@@ -72,7 +72,7 @@ export default function PatternsPage() {
                   A pattern is one plain SwiftUI file in your project. One command adds it with Pro&apos;s design system, it re-skins with your theme, and it is yours to change.
                 </p>
               </div>
-              <code className="inline-flex h-10 w-fit shrink-0 items-center gap-2 rounded-full bg-surface px-4 font-mono text-[12.5px] text-foreground">
+              <code className="inline-flex h-10 w-fit shrink-0 items-center gap-2 rounded-[17px] bg-surface px-4 font-mono text-[12.5px] text-foreground">
                 <span aria-hidden className="text-subtle">$</span>npx swiftpieces add SignInBlock
               </code>
             </Reveal>

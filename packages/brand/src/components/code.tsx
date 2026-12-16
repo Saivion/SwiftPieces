@@ -4,7 +4,7 @@ import { cn } from "../cn.js";
 /** Inline command with copy affordance. */
 export function Command({ text, className, prompt = "$" }: { text: string; className?: string; prompt?: string }) {
   return (
-    <div className={cn("flex h-[46px] items-center gap-3 rounded-full bg-surface-2 pl-5 pr-1.5 font-mono text-[13px]", className)}>
+    <div className={cn("flex h-[46px] items-center gap-3 rounded-[19px] bg-surface-2 pl-5 pr-1.5 font-mono text-[13px]", className)}>
       <span className="text-subtle">{prompt}</span>
       <span className="truncate text-foreground">{text}</span>
       <CopyButton text={text} className="ml-auto" />

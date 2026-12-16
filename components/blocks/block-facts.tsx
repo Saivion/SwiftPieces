@@ -14,7 +14,7 @@ function Pieces({ names }: { names: string[] }) {
       {names.map((name) => {
         const piece = getRegistryItem(name);
         return piece ? (
-          <Link key={name} href={piecePath(piece)} className="inline-flex h-[26px] items-center rounded-full bg-surface-2 px-2.5 font-mono text-[11.5px] text-foreground transition-colors hover:bg-surface-3">
+          <Link key={name} href={piecePath(piece)} className="inline-flex h-[26px] items-center rounded-[11px] bg-surface-2 px-2.5 font-mono text-[11.5px] text-foreground transition-colors hover:bg-surface-3">
             {name}
           </Link>
         ) : (

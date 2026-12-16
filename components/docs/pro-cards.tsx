@@ -88,7 +88,7 @@ export function ProCardGrid({ type }: { type: ProCardType }) {
  * brand red at low opacity, the steps beside them in neutral.
  */
 function FlowSize({ screens, steps }: { screens: number; steps: number }) {
-  const chip = "inline-flex h-[22px] items-center gap-1.5 rounded-full px-2.5 text-[11.5px] font-medium tabular-nums";
+  const chip = "inline-flex h-[22px] items-center gap-1.5 rounded-[9px] px-2.5 text-[11.5px] font-medium tabular-nums";
   return (
     <p className="mt-3.5 flex flex-wrap items-center gap-1.5">
       <span className={cn(chip, "bg-fill text-foreground")}>
