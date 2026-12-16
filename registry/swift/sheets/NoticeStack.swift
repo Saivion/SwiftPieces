@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Notice Stack
-// description: "In-app notices grouped the way notification stacks work: the newest on top as a glass card with its tinted symbol tile, title, relative time and message, two narrower peeks of the rest melted into it as one liquid shape, new notices dropping in from above with a soft tick, a tap that spreads the pile into a list while Show less and a clear button bud out of the top card, cards that follow a sideways swipe and fly off at your speed while the next one rises out of its peek, and a clear button that stretches into a red Clear all capsule so clearing takes a second, confirming tap."
+// description: "In-app notices grouped the way notification stacks work: the newest on top as a glass card with its tinted symbol tile, title, relative time and message, two narrower peeks of the rest melted into it as one liquid shape, new notices dropping in from above with a soft tick, a tap that spreads the pile into a list while Show less and a clear button bud out of the top card, cards that follow a sideways swipe and fly off at your speed while the next one rises out of its peek, and a clear button that stretches into an ink Clear all capsule so clearing takes a second, confirming tap."
 // category: sheets
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -16,7 +16,7 @@ import UIKit
 /// melted into one liquid shape. Tap the pile and it spreads into a list while Show less and a clear button bud out of
 /// the top card. Swipe a card sideways (the top one while collapsed, any of them in the list): it follows the finger,
 /// and past 40% of the width, or with a flick, it flies off and leaves `notices`, while the rest close up. The clear
-/// button stretches into a red Clear all capsule; a second tap sends every card off. Insert a notice at the front of
+/// button stretches into an ink Clear all capsule; a second tap sends every card off. Insert a notice at the front of
 /// `notices` and it drops in from above.
 ///
 /// ```swift
@@ -31,7 +31,7 @@ import UIKit
 /// - Parameters:
 ///   - notices: The notices, newest first, each with a unique `id`. Swipes and Clear all remove from it; insert at index 0 to show a new one, which drops in with a soft tick. Remove one yourself and it melts into the pile. Empty draws nothing, so your screen decides what to show instead.
 ///   - expanded: Whether the pile is spread into a list. Tapping the pile, Show less and Escape set it, and it returns to `false` when the last notice goes.
-///   - style: Colors, the cards' corner radius and the gap between cards in the list. Defaults to the SwiftPieces house palette, adapting to light and dark, with red for Clear all.
+///   - style: Colors, the cards' corner radius and the gap between cards in the list. Defaults to the SwiftPieces house palette, adapting to light and dark, with ink for Clear all.
 ///   - messages: The built-in copy, such as "Show less", "Clear all" and the VoiceOver announcements. Defaults are localizable through your String Catalog; replace any line.
 ///   - onSelect: Called with the notice tapped in the list, or the only notice when there is one. While the pile holds several, a tap spreads it instead. `nil`, the default, leaves cards to expand and collapse only.
 public struct NoticeStack: View {
@@ -65,28 +65,29 @@ public struct NoticeStack: View {
 
     // MARK: Tint
 
-    /// A notice's tile: a solid block with ink on it. The house blocks are ready to use, `.red` marks the one notice
-    /// that can't wait, and `.neutral` suits system messages.
+    /// A notice's tile: a solid block with ink on it. The house blocks are quiet ink tints (Clear glass: no candy
+    /// colours) whose names are kept so existing code compiles, `.red` marks the one notice that can't wait, and
+    /// `.neutral` suits system messages. Pass your own `Tint(color)` for a brand tile.
     public struct Tint: Hashable, Sendable {
         /// The tile's color.
         public var fill: Color
         /// The symbol's color on it.
         public var ink: Color
 
-        public init(_ fill: Color, ink: Color = Color(red: 0.078, green: 0.078, blue: 0.078)) {
+        public init(_ fill: Color, ink: Color = Color(red: 0.039, green: 0.039, blue: 0.039)) {
             self.fill = fill
             self.ink = ink
         }
 
-        public static let sky = Tint(Color(red: 0.18, green: 0.545, blue: 1))
-        public static let butter = Tint(Color(red: 1, green: 0.761, blue: 0.102))
-        public static let sage = Tint(Color(red: 0, green: 0.769, blue: 0.655))
-        public static let lilac = Tint(Color(red: 1, green: 0, blue: 0.361))
-        public static let sand = Tint(Color(red: 1, green: 0.541, blue: 0.122))
-        /// The house red, for an urgent notice.
-        public static let red = Tint(Color(red: 1, green: 0, blue: 0))
+        public static let sky = Tint(noticeStackAdaptive(light: 0xD4D4D2, dark: 0x4A4A4C), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
+        public static let butter = Tint(noticeStackAdaptive(light: 0xE4E4E2, dark: 0x3A3A3C), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
+        public static let sage = Tint(noticeStackAdaptive(light: 0xDADAD8, dark: 0x444446), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
+        public static let lilac = Tint(noticeStackAdaptive(light: 0xCACAC8, dark: 0x525254), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
+        public static let sand = Tint(noticeStackAdaptive(light: 0xE0E0DE, dark: 0x3E3E40), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
+        /// The status red, for an urgent notice, with a white symbol.
+        public static let red = Tint(noticeStackAdaptive(light: 0xE5372B, dark: 0xFF6A55), ink: .white)
         /// A quiet tile in the ground's own tones, with the text color for its symbol.
-        public static let neutral = Tint(noticeStackAdaptive(light: 0xE4E2DC, dark: 0x3A3A38), ink: noticeStackAdaptive(light: 0x141414, dark: 0xF4F3EF))
+        public static let neutral = Tint(noticeStackAdaptive(light: 0xE1E1E1, dark: 0x393939), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
     }
 
     // MARK: Style
@@ -97,7 +98,7 @@ public struct NoticeStack: View {
         public var label: Color
         /// Messages and times.
         public var secondaryLabel: Color
-        /// The Clear all capsule. The one place the stack uses red.
+        /// The Clear all capsule: the house ink (`.primary`).
         public var accent: Color
         /// Clear all's text on `accent`.
         public var accentInk: Color
@@ -108,10 +109,10 @@ public struct NoticeStack: View {
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(label: Color? = nil, secondaryLabel: Color? = nil, accent: Color? = nil, accentInk: Color? = nil, cornerRadius: CGFloat = 22, spacing: CGFloat = 12) {
-            self.label = label ?? noticeStackAdaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.secondaryLabel = secondaryLabel ?? noticeStackAdaptive(light: 0x5C5A56, dark: 0xA6A49F)
-            self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
-            self.accentInk = accentInk ?? Color(red: 0.078, green: 0.078, blue: 0.078)
+            self.label = label ?? noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondaryLabel = secondaryLabel ?? noticeStackAdaptive(light: 0x404040, dark: 0xB8B8B8)
+            self.accent = accent ?? .primary
+            self.accentInk = accentInk ?? Color(uiColor: .systemBackground)
             self.cornerRadius = max(cornerRadius, 0)
             self.spacing = max(spacing, 10)
         }
@@ -126,7 +127,7 @@ public struct NoticeStack: View {
     public struct Messages: Sendable {
         /// The capsule that gathers the list back into a pile.
         public var showLess: String
-        /// The red capsule the clear button stretches into, and the clear button's VoiceOver label.
+        /// The ink capsule the clear button stretches into, and the clear button's VoiceOver label.
         public var clearAll: String
         /// VoiceOver hint of the clear button before its first tap.
         public var armHint: String
@@ -279,7 +280,7 @@ public struct NoticeStack: View {
             .animation(motion.reveal, value: ids)
             .animation(open ? motion.reveal : motion.dismiss, value: open)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .frame(maxWidth: .infinity)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.8), trigger: arrivals)
@@ -405,13 +406,13 @@ public struct NoticeStack: View {
         let out = buds.isOut(Self.lessID)
         return Button { collapse() } label: {
             Text(messages.showLess)
-                .font(.footnote.weight(.semibold))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(style.label)
                 .lineLimit(1)
                 .pieceBudContent(out: out)
                 .padding(.horizontal, 14)
                 .frame(minWidth: headerGlass, minHeight: headerGlass)
-                .pieceLiquid(Capsule())
+                .pieceLiquid(PieceSquircle())
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -419,7 +420,7 @@ public struct NoticeStack: View {
         .pieceBud(out: out, home: CGSize(width: 0, height: headerHome))
     }
 
-    /// A glass circle with an xmark that stretches toward the leading side into a red Clear all capsule, its words
+    /// A glass circle with an xmark that stretches toward the leading side into an ink Clear all capsule, its words
     /// arriving letter by letter, and folds back the same way.
     private var clearButton: some View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
@@ -431,24 +432,24 @@ public struct NoticeStack: View {
             ZStack {
                 if !armed {
                     Image(systemName: "xmark")
-                        .font(.system(size: headerGlass * 0.4, weight: .semibold))
+                        .font(.system(size: headerGlass * 0.4, weight: .medium))
                         .foregroundStyle(style.label)
                         .transition(motion.swap)
                 }
-                PieceMorphText(text: armed ? messages.clearAll : "", font: .footnote.weight(.semibold))
+                PieceMorphText(text: armed ? messages.clearAll : "", font: .footnote.weight(.medium))
                     .foregroundStyle(style.accentInk)
             }
             .pieceBudContent(out: out)
             .frame(width: armed ? max(clearWidth, headerGlass) : headerGlass, height: headerGlass)
-            // The red drains as it folds back and while it is home, so it never sits colored over a card.
-            .pieceLiquid(Capsule(), tint: lit ? style.accent : nil)
+            // The ink drains as it folds back and while it is home, so it never sits colored over a card.
+            .pieceLiquid(PieceSquircle(), tint: lit ? style.accent : nil)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(PieceLiquidPressStyle())
         .background {
             Text(messages.clearAll)
-                .font(.footnote.weight(.semibold))
+                .font(.footnote.weight(.medium))
                 .lineLimit(1)
                 .padding(.horizontal, 14)
                 .fixedSize()
@@ -678,20 +679,20 @@ private struct NoticeStackFace: View {
                 .frame(width: tile, height: tile)
                 .overlay {
                     Image(systemName: notice.symbol)
-                        .font(.system(size: glyph, weight: .semibold))
+                        .font(.system(size: glyph, weight: .medium))
                         .foregroundStyle(notice.tint.ink)
                 }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(notice.title)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(style.label)
                         .lineLimit(large ? 3 : 1)
                     Spacer(minLength: 0)
                     if let date = notice.date {
                         TimelineView(.everyMinute) { context in
                             Text(noticeStackTime(date, at: context.date, now: now))
-                                .font(.caption.weight(.semibold))
+                                .font(.caption.weight(.medium))
                                 .monospacedDigit()
                                 .foregroundStyle(style.secondaryLabel)
                                 .lineLimit(1)
@@ -701,7 +702,7 @@ private struct NoticeStackFace: View {
                 }
                 if !notice.message.isEmpty {
                     Text(notice.message)
-                        .font(.footnote.weight(.semibold))
+                        .font(.footnote.weight(.medium))
                         .foregroundStyle(style.secondaryLabel)
                         .lineLimit(large ? 8 : 2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -907,7 +908,7 @@ private struct NoticeStackExample: View {
             .padding(16)
             .frame(maxWidth: 440)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .background(noticeStackAdaptive(light: 0xF3F2EE, dark: 0x121212))
+            .background(noticeStackAdaptive(light: 0xF5F5F5, dark: 0x121212))
             .task {
                 try? await Task.sleep(for: .seconds(1.2))
                 notices.insert(.init(id: "parcel", title: "At your door", message: "The parcel from Rua Augusta was left with the concierge.", symbol: "shippingbox.fill", tint: .sage, date: .now), at: 0)
@@ -1053,7 +1054,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, bud, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -1093,8 +1094,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -1111,8 +1121,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -1155,16 +1165,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1191,6 +1202,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -1371,7 +1402,7 @@ private final class PieceBuds {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
