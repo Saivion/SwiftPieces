@@ -448,7 +448,27 @@ private struct PiecePressStyle: ButtonStyle {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.9.0 (morphText)
+// swiftpieces-liquid: 1.9.0 (squircle, morphText)
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
+    }
+}
 
 /// A label that changes letter by letter: letters both strings share hold still, the rest blur out and the new ones
 /// blur in a few milliseconds apart. Under Reduce Motion it cross-fades. VoiceOver reads the whole string.
