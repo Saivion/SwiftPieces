@@ -44,9 +44,11 @@ public struct RescheduleDragStyle: Sendable {
     public var label: Color
     /// Their times.
     public var secondary: Color
+    /// The leading edge on the event being moved: the accent red `#FF0000`.
+    public var edge: Color
 
     /// Pass only what you want to change; `nil` keeps the house value.
-    public init(hourHeight: CGFloat = 64, snapMinutes: Int = 15, grid: Color? = nil, event: Color? = nil, accent: Color? = nil, label: Color? = nil, secondary: Color? = nil) {
+    public init(hourHeight: CGFloat = 64, snapMinutes: Int = 15, grid: Color? = nil, event: Color? = nil, accent: Color? = nil, label: Color? = nil, secondary: Color? = nil, edge: Color? = nil) {
         self.hourHeight = hourHeight
         self.snapMinutes = max(1, snapMinutes)
         self.grid = grid ?? rescheduleDragColor(light: 0x737373, dark: 0x777777)
@@ -54,6 +56,7 @@ public struct RescheduleDragStyle: Sendable {
         self.accent = accent ?? Color.primary
         self.label = label ?? rescheduleDragColor(light: 0x0A0A0A, dark: 0xFAFAFA)
         self.secondary = secondary ?? rescheduleDragColor(light: 0x404040, dark: 0xA6A49F)
+        self.edge = edge ?? Color(red: 1, green: 0, blue: 0)
     }
 
     public static let standard = RescheduleDragStyle()
@@ -174,6 +177,15 @@ public struct RescheduleDrag: View {
         .overlay {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(style.grid.opacity(isLifted ? 0 : 0.25), lineWidth: 0.5)
+        }
+        // The lifted event's leading edge carries the accent red; the block itself stays ink.
+        .overlay(alignment: .leading) {
+            Capsule()
+                .fill(style.edge)
+                .frame(width: 4)
+                .padding(.vertical, 6)
+                .padding(.leading, 4)
+                .opacity(isLifted ? 1 : 0)
         }
         .scaleEffect(isLifted && !reduceMotion ? 1.03 : 1)
         .shadow(color: .black.opacity(isLifted ? 0.08 : 0), radius: 14, y: 8)

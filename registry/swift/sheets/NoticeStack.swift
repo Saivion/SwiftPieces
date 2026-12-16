@@ -84,8 +84,8 @@ public struct NoticeStack: View {
         public static let sage = Tint(noticeStackAdaptive(light: 0xDADAD8, dark: 0x444446), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
         public static let lilac = Tint(noticeStackAdaptive(light: 0xCACAC8, dark: 0x525254), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
         public static let sand = Tint(noticeStackAdaptive(light: 0xE0E0DE, dark: 0x3E3E40), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
-        /// The status red, for an urgent notice, with a white symbol.
-        public static let red = Tint(noticeStackAdaptive(light: 0xE5372B, dark: 0xFF6A55), ink: .white)
+        /// The accent red `#FF0000`, for the one notice that can't wait, with a white symbol.
+        public static let red = Tint(Color(red: 1, green: 0, blue: 0), ink: .white)
         /// A quiet tile in the ground's own tones, with the text color for its symbol.
         public static let neutral = Tint(noticeStackAdaptive(light: 0xE1E1E1, dark: 0x393939), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
     }
@@ -897,7 +897,7 @@ private struct NoticeStackExample: View {
 
     static var pile: [NoticeStack.Notice] {
         [
-            .init(id: "gate", title: "Gate changed", message: "Boarding is now B12, ten minutes earlier.", symbol: "airplane", tint: .sky, date: .now.addingTimeInterval(-120)),
+            .init(id: "gate", title: "Gate changed", message: "Boarding is now B12, ten minutes earlier.", symbol: "airplane", tint: .red, date: .now.addingTimeInterval(-120)),
             .init(id: "rain", title: "Rain at four", message: "The river walk is still fine if you leave now.", symbol: "cloud.rain.fill", tint: .lilac, date: .now.addingTimeInterval(-1_080)),
             .init(id: "table", title: "Table held", message: "Under the lanterns, for two, at 19:30.", symbol: "fork.knife", tint: .butter, date: .now.addingTimeInterval(-3_600)),
         ]

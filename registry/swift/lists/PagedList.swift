@@ -308,7 +308,7 @@ public struct PagedList<Item: Identifiable & Sendable, Cursor: Sendable, Row: Vi
 public struct PagedListStyle: Sendable {
     /// Titles in the empty and error views, and the failure pill's title.
     public var text: Color
-    /// Messages, the end footer and the spinner.
+    /// Messages and the end footer.
     public var secondaryText: Color
     /// Skeleton blocks, and the status pill's solid fill under Reduce Transparency (it is liquid glass otherwise).
     public var field: Color
@@ -327,9 +327,11 @@ public struct PagedListStyle: Sendable {
     public var contentPadding: CGFloat
     /// Skeleton rows shown while the first page loads.
     public var skeletonRows: Int
+    /// The accent red `#FF0000`: the footer's loading spinner, and the glyph and spinner inside the ink Retry bubble.
+    public var accent: Color
 
     /// Pass only what you want to change; `nil` keeps the house palette value.
-    public init(text: Color? = nil, secondaryText: Color? = nil, field: Color? = nil, error: Color? = nil, retry: Color? = nil, end: Color? = nil, ink: Color? = nil, rowSpacing: CGFloat = 8, contentPadding: CGFloat = 16, skeletonRows: Int = 8) {
+    public init(text: Color? = nil, secondaryText: Color? = nil, field: Color? = nil, error: Color? = nil, retry: Color? = nil, end: Color? = nil, ink: Color? = nil, rowSpacing: CGFloat = 8, contentPadding: CGFloat = 16, skeletonRows: Int = 8, accent: Color? = nil) {
         self.text = text ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
         self.secondaryText = secondaryText ?? adaptive(light: 0x404040, dark: 0xA6A49F)
         self.field = field ?? adaptive(light: 0xE9E9E9, dark: 0x262626)
@@ -340,6 +342,7 @@ public struct PagedListStyle: Sendable {
         self.rowSpacing = rowSpacing
         self.contentPadding = contentPadding
         self.skeletonRows = max(skeletonRows, 1)
+        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
     }
 
     public static let standard = PagedListStyle()
@@ -669,7 +672,7 @@ private struct PagedListStatus: View {
         ZStack {
             switch kind {
             case .loading:
-                Spinner(color: style.secondaryText, reduceMotion: reduceMotion)
+                Spinner(color: style.accent, reduceMotion: reduceMotion)
                     .transition(motion.swap)
             case .failed:
                 mark("exclamationmark", fill: style.error)
@@ -698,12 +701,12 @@ private struct PagedListStatus: View {
         Button(action: retry) {
             ZStack {
                 if busy {
-                    Spinner(color: style.ink, reduceMotion: reduceMotion, diameter: 18)
+                    Spinner(color: style.accent, reduceMotion: reduceMotion, diameter: 18)
                         .transition(motion.swap)
                 } else {
                     Image(systemName: "arrow.clockwise")
                         .font(.system(size: height * 0.38, weight: .medium))
-                        .foregroundStyle(style.ink)
+                        .foregroundStyle(style.accent)
                         .transition(motion.swap)
                 }
             }
