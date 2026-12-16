@@ -21,6 +21,16 @@ import { BudContent, Liquid, LiquidGroup } from "./piece-liquid";
 
 const u = (px: number) => `${(px / 5.6).toFixed(3)}cqw`;
 
+/* Clear glass, local to this preview (skill §4): one glass body with a hairline ring, a top light and one soft
+   shadow; a brighter glass lens marks the selection. */
+const GLASS = "linear-gradient(180deg, var(--pv-glass-solid, #2a2a2d), color-mix(in srgb, var(--pv-glass-solid, #2a2a2d) 70%, var(--pv-bg, #121212)))";
+const glassShadow = (lift = false) => `inset 0 1px 0 var(--pv-glass-rim, rgba(255,255,255,.12)), 0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(2)} ${shade(0.1)}, 0 ${u(lift ? 18 : 12)} ${u(lift ? 34 : 28)} -${u(16)} ${shade(lift ? 0.8 : 0.6)}`;
+const LENS = "var(--pv-glass-light, #3a3a3a)";
+const lensShadow = () => `0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(3)} ${shade(0.3)}`;
+/** A quiet fill (chips, icon tiles, tracks) and the strong hairline (outline badges), both tints of ink. */
+const FILL = "color-mix(in srgb, var(--pv-ink, #fafafa) 7%, transparent)";
+const STRONG = "color-mix(in srgb, var(--pv-ink, #fafafa) 18%, transparent)";
+
 // Geometry, in px of the 560 x 420 stage.
 const COL_W = 352;
 const COL_X = (560 - COL_W) / 2;
@@ -72,22 +82,22 @@ type Pass = { id: string; title: string; subtitle: string; glyph: GlyphName; tin
 /** The passes, back to front, with their codes as Core Image's QR generator draws them (21 rows, hex, quiet zone off). */
 const PASSES: Pass[] = [
   {
-    id: "gallery", title: "Gallery day pass", subtitle: "Casa da Luz, Lisbon", glyph: "columns", tint: blocks.butter, key: ["Entry", "11:00"],
+    id: "gallery", title: "Gallery day pass", subtitle: "Casa da Luz, Lisbon", glyph: "columns", tint: "glass", key: ["Entry", "11:00"],
     fields: [["Date", "Sat 25 Oct"], ["Guests", "2 adults"], ["Floors", "All"]], code: "GD-1180-0093",
     qr: "1fc07f 104c41 175e5d 17575d 17555d 105a41 1fd57f 001000 17c27c 1caf1a 0579e3 0e332e 067523 001529 1fce24 105c25 175a36 175be8 17554c 104bcd 1fdd24",
   },
   {
-    id: "rail", title: "Rail pass", subtitle: "Lisbon to Porto", glyph: "tram", tint: blocks.sky, key: ["Coach", "4"],
+    id: "rail", title: "Rail pass", subtitle: "Lisbon to Porto", glyph: "tram", tint: "glass", key: ["Coach", "4"],
     fields: [["Departs", "08:42"], ["Arrives", "11:37"], ["Seat", "14A"]], code: "SP-2291-0742",
     qr: "1fc57f 104241 17515d 175d5d 175d5d 105e41 1fd57f 001000 17c67c 0e3f8a 037162 1aa7dc 12f500 00192a 1fc622 105c25 17562e 1757d0 175174 1043f9 1fd924",
   },
   {
-    id: "concert", title: "Night Market Live", subtitle: "Riverside Pavilion", glyph: "note", tint: signal.fill, key: ["Doors", "19:30"],
+    id: "concert", title: "Night Market Live", subtitle: "Riverside Pavilion", glyph: "note", tint: "glass", key: ["Doors", "19:30"],
     fields: [["Date", "Fri 24 Oct"], ["Section", "Floor"], ["Gate", "C"]], code: "NML-0424-1187",
     qr: "1fdf7f 105e41 174a5d 17545d 174c5d 104441 1fd57f 001400 16ec4b 0b95ae 135905 0cb9c7 055248 001871 1fd851 105355 17466b 1754a2 17561c 104b58 1fd392",
   },
   {
-    id: "ferry", title: "River ferry", subtitle: "Cais do Sodré to Cacilhas", glyph: "ferry", tint: blocks.sage, key: ["Boards", "17:10"],
+    id: "ferry", title: "River ferry", subtitle: "Cais do Sodré to Cacilhas", glyph: "ferry", tint: "glass", key: ["Boards", "17:10"],
     fields: [["Pier", "2"], ["Return", "Open"], ["Fare", "Adult"]], code: "RF-5530-0218",
     qr: "1fc17f 104b41 175c5d 175c5d 17595d 105241 1fd57f 001c00 17c27c 1493a9 064163 10377c 09e96b 00112c 1fc226 105825 175e3a 175be0 17554c 104bc5 1fd924",
   },
@@ -177,39 +187,40 @@ function Qr({ rows, size }: { rows: string; size: number }) {
   });
   return (
     <svg aria-hidden viewBox={`0 0 ${n} ${n}`} shapeRendering="crispEdges" style={{ width: u(size), height: u(size), display: "block" }}>
-      <path d={d} fill={ink} />
+      <path d={d} fill="#0a0a0a" />
     </svg>
   );
 }
 
 const label: CSSProperties = { fontSize: u(11), lineHeight: u(13), letterSpacing: "0.06em", textTransform: "uppercase" };
 
-/** Secondary ink, quieter on the pass. On the red pass it stays full ink, as in Swift: even full ink on red is only
- *  about 4.6:1, so its labels never fade. */
-const quiet = (pass: Pass, alpha: number) => (pass.tint === signal.fill ? ink : `rgba(20,20,20,${alpha})`);
+/** Secondary text, quieter on the pass: page colour at reduced strength on the ink pass, muted grey on glass. */
+const quiet = (hot: boolean, alpha: number) => (hot ? `color-mix(in srgb, ${signal.on} ${Math.round(alpha * 100)}%, transparent)` : ground.muted);
 const value: CSSProperties = { fontSize: u(17), lineHeight: u(21), fontVariantNumeric: "tabular-nums" };
 
 /** A pass's face: the header strip, its fields, and the code area that opens while it is presented. */
-function Face({ pass, open }: { pass: Pass; open: boolean }) {
+/** `hot` is the current pass: the presented one, or the front of the stack. It is full ink; the rest are clear glass. */
+function Face({ pass, open, hot }: { pass: Pass; open: boolean; hot: boolean }) {
+  const swap = "background-color 260ms ease-out, color 260ms ease-out";
   return (
-    <div style={{ position: "relative", borderRadius: u(22), background: pass.tint, color: ink, overflow: "hidden", boxShadow: `0 ${u(2)} ${u(10)} ${shade(0.45)}` }}>
+    <div style={{ position: "relative", borderRadius: u(22), backgroundColor: hot ? signal.fill : "var(--pv-glass-solid, #2a2a2d)", backgroundImage: hot ? "none" : GLASS, color: hot ? signal.on : ground.text, overflow: "hidden", boxShadow: glassShadow(), transition: swap }}>
       <div className="flex items-center" style={{ height: u(HEADER), padding: `0 ${u(18)}`, gap: u(12) }}>
-        <span className="flex items-center justify-center" style={{ width: u(36), height: u(36), borderRadius: u(12), background: ink, color: pass.tint, flexShrink: 0 }}>
+        <span className="flex items-center justify-center" style={{ width: u(36), height: u(36), borderRadius: u(12), background: hot ? `color-mix(in srgb, ${signal.on} 14%, transparent)` : FILL, color: hot ? signal.on : ground.muted, flexShrink: 0, transition: swap }}>
           <Glyph name={pass.glyph} size={19} />
         </span>
         <span className="flex min-w-0 flex-1 flex-col" style={{ gap: u(1) }}>
           <span className="truncate" style={{ fontSize: u(17), lineHeight: u(21) }}>{pass.title}</span>
-          <span className="truncate" style={{ fontSize: u(13), lineHeight: u(17), color: quiet(pass, 0.7) }}>{pass.subtitle}</span>
+          <span className="truncate" style={{ fontSize: u(13), lineHeight: u(17), color: quiet(hot, 0.7) }}>{pass.subtitle}</span>
         </span>
         <span className="flex flex-col items-end" style={{ gap: u(2), flexShrink: 0 }}>
-          <span style={{ ...label, color: quiet(pass, 0.64) }}>{pass.key[0]}</span>
+          <span style={{ ...label, color: quiet(hot, 0.64) }}>{pass.key[0]}</span>
           <span style={value}>{pass.key[1]}</span>
         </span>
       </div>
       <div className="flex justify-between" style={{ height: u(FIELDS), padding: `${u(6)} ${u(18)} 0` }}>
         {pass.fields.map(([l, v]) => (
           <span key={l} className="flex flex-col" style={{ gap: u(2) }}>
-            <span style={{ ...label, color: quiet(pass, 0.64) }}>{l}</span>
+            <span style={{ ...label, color: quiet(hot, 0.64) }}>{l}</span>
             <span style={value}>{v}</span>
           </span>
         ))}
@@ -220,7 +231,7 @@ function Face({ pass, open }: { pass: Pass; open: boolean }) {
           <BudContent out={open}>
             <span className="flex flex-col items-center" style={{ background: "#ffffff", borderRadius: u(12), padding: u(12), gap: u(6) }}>
               <Qr rows={pass.qr} size={104} />
-              <span style={{ fontFamily: font.mono, fontSize: u(13), lineHeight: u(16), color: ink, letterSpacing: "0.02em" }}>{pass.code}</span>
+              <span style={{ fontFamily: font.mono, fontSize: u(13), lineHeight: u(16), color: "#0a0a0a", letterSpacing: "0.02em" }}>{pass.code}</span>
             </span>
           </BudContent>
         </div>
@@ -238,8 +249,8 @@ function CloseBubble({ out, pressed }: { out: boolean; pressed: boolean }) {
     <div className="absolute" style={{ right: 0, top: u(-ROW), width: u(BUBBLE), height: u(BUBBLE + 90), zIndex: 0 }}>
       <span data-motion className="block" style={{ width: u(BUBBLE), height: u(BUBBLE), transform: `scale(${pressed ? pressScale(BUBBLE, BUBBLE) : 1})`, transition: t("transform", pressed ? "press" : "release") }}>
         <LiquidGroup unit={u(1)} axis="y" style={{ width: u(BUBBLE), height: u(BUBBLE + 90) }}>
-          <Liquid bud={{ out, home: [0, ROW + BUBBLE / 2] }} className="flex items-center justify-center" style={{ width: u(BUBBLE), height: u(BUBBLE), color: ground.text }}>
-            <BudContent out={out}><Glyph name="xmark" size={15} stroke={2.6} /></BudContent>
+          <Liquid radius={BUBBLE * 0.42} bud={{ out, home: [0, ROW + BUBBLE / 2] }} className="flex items-center justify-center" style={{ width: u(BUBBLE), height: u(BUBBLE), color: ground.text }}>
+            <BudContent out={out}><Glyph name="xmark" size={15} stroke={1.7} /></BudContent>
           </Liquid>
         </LiquidGroup>
       </span>
@@ -276,7 +287,7 @@ export function WalletStackPreview() {
   };
 
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 600 }}>
+    <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 400 }}>
       {PASSES.map((pass, i) => {
         const { y, scale, depth } = place(i);
         const pressed = s.press === pass.id;
@@ -288,7 +299,7 @@ export function WalletStackPreview() {
             {pass.id === "rail" || pass.id === "concert" ? <CloseBubble out={!!s.bubble && s.open === pass.id} pressed={s.press === "close" && s.open === pass.id} /> : null}
             {/* A pass in the stack dips under the finger like any card, and lets go with a little give. */}
             <div data-motion style={{ position: "relative", zIndex: 1, transform: `scale(${pressed ? pressScale(COL_W, HEADER + FIELDS, 2) : 1})`, transition: t("transform", pressed ? "press" : "release") }}>
-              <Face pass={pass} open={s.open === pass.id} />
+              <Face pass={pass} open={s.open === pass.id} hot={s.open ? s.open === pass.id : i === PASSES.length - 1} />
             </div>
           </div>
         );

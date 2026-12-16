@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { font, ground, signal } from "./palette";
+import { font, ground, signal, shade } from "./palette";
 import { follow, pressScale, t } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText, glass, liquid } from "./piece-liquid";
 
@@ -13,6 +13,16 @@ import { Liquid, LiquidGroup, MorphText, glass, liquid } from "./piece-liquid";
  */
 
 const u = (px: number) => `${(px / 5.6).toFixed(3)}cqw`;
+
+/* Clear glass, local to this preview (skill §4): one glass body with a hairline ring, a top light and one soft
+   shadow; a brighter glass lens marks the selection. */
+const GLASS = "linear-gradient(180deg, var(--pv-glass-solid, #2a2a2d), color-mix(in srgb, var(--pv-glass-solid, #2a2a2d) 70%, var(--pv-bg, #121212)))";
+const glassShadow = (lift = false) => `inset 0 1px 0 var(--pv-glass-rim, rgba(255,255,255,.12)), 0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(2)} ${shade(0.1)}, 0 ${u(lift ? 18 : 12)} ${u(lift ? 34 : 28)} -${u(16)} ${shade(lift ? 0.8 : 0.6)}`;
+const LENS = "var(--pv-glass-light, #3a3a3a)";
+const lensShadow = () => `0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(3)} ${shade(0.3)}`;
+/** A quiet fill (chips, icon tiles, tracks) and the strong hairline (outline badges), both tints of ink. */
+const FILL = "color-mix(in srgb, var(--pv-ink, #fafafa) 7%, transparent)";
+const STRONG = "color-mix(in srgb, var(--pv-ink, #fafafa) 18%, transparent)";
 
 /** The recipe the island reads: titles and reading times, and the placeholder lines each section draws. */
 const SECTIONS = [
@@ -104,7 +114,7 @@ function useSteps<T extends { ms: number }>(list: readonly T[]) {
 /** SF Symbols the piece draws: `arrow.up` and `chevron.up`. */
 const glyphs = { arrowUp: "M12 19V5M5.5 11.5L12 5l6.5 6.5", chevronUp: "M6 15l6-6 6 6" } as const;
 
-function Glyph({ name, size, stroke = 2.4, style }: { name: keyof typeof glyphs; size: number; stroke?: number; style?: CSSProperties }) {
+function Glyph({ name, size, stroke = 1.7, style }: { name: keyof typeof glyphs; size: number; stroke?: number; style?: CSSProperties }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" style={{ width: u(size), height: u(size), flexShrink: 0, ...style }}>
       <path d={glyphs[name]} />
@@ -127,14 +137,14 @@ const percent = (f: number) => `${Math.round(f * 100)}% read`;
 
 /** The contents' rows in one ink: the page's colours on the glass, or the puck's ink on red. */
 function Rows({ onPuck }: { onPuck: boolean }) {
-  const primary = onPuck ? signal.on : ground.text;
-  const secondary = onPuck ? "rgba(20,20,20,.62)" : ground.muted;
+  const primary = ground.text;
+  const secondary = ground.muted;
   return (
     <>
       {SECTIONS.map((s, i) => (
         <span key={s.title} className="flex items-center whitespace-nowrap" style={{ height: u(ROW), paddingInline: u(14), gap: u(12) }}>
           <span className="tabular-nums" style={{ width: u(10), fontSize: u(13), color: secondary }}>{i + 1}</span>
-          <span style={{ fontSize: u(17), color: primary }}>{s.title}</span>
+          <span style={{ fontSize: u(17), color: primary, fontWeight: onPuck ? 500 : 400 }}>{s.title}</span>
           <span className="flex-1" />
           <span style={{ fontSize: u(13), color: secondary }}>{s.detail}</span>
         </span>
@@ -212,7 +222,7 @@ export function ScrollIslandPreview() {
   const rowsH = SECTIONS.length * ROW;
 
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, fontFamily: font.stack, fontWeight: 600, color: ground.text }}>
+    <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, fontFamily: font.stack, fontWeight: 400, color: ground.text }}>
       <style>{puckProperties}</style>
       {/* Plain placeholder content, only so the island has something to float over. */}
       <div aria-hidden data-motion className="absolute left-1/2 top-0" style={{ width: u(PAGE.width), height: u(PAGE_H), marginLeft: u(-PAGE.width / 2), transform: `translateY(${u(-step.scroll)})`, transition: scrollT }}>
@@ -237,7 +247,7 @@ export function ScrollIslandPreview() {
         <span data-motion className="absolute bottom-0 left-0" style={{ width: u(BAR), height: u(BAR), transform: `translateX(${u(islandX - ROOM)})`, transition: placeT }}>
           <span data-motion className="block h-full w-full" style={{ transform: `scale(${pressTop ? pressScale(BAR, BAR) : 1})`, transition: t("transform", pressTop ? "press" : "release") }}>
             <Liquid bud={{ out: step.top, home: [liquid.joined + BAR / 2 + (BAR * liquid.homeScale) / 2, 0] }} className="flex h-full w-full items-center justify-center" style={{ color: ground.text }}>
-              <span className="flex" style={fade(step.top)}><Glyph name="arrowUp" size={18} stroke={2.4} /></span>
+              <span className="flex" style={fade(step.top)}><Glyph name="arrowUp" size={18} stroke={1.7} /></span>
             </Liquid>
           </span>
         </span>
@@ -249,10 +259,10 @@ export function ScrollIslandPreview() {
               {/* The contents, laid out at the panel's width whatever the island's, so nothing reflows as it grows. */}
               <span className="absolute left-1/2" style={{ bottom: u(BAR + GAP_ROWS), width: u(PANEL_W - INSET * 2), height: u(rowsH), marginLeft: u(-(PANEL_W - INSET * 2) / 2), opacity: open ? 1 : 0, transition: rowsT }}>
                 <span className="absolute inset-0 flex flex-col"><Rows onPuck={false} /></span>
-                {/* The red puck, with the rows in ink cut to its outline, so a title turns exactly under its edge. */}
+                {/* The glass lens puck, with the rows in weight 500 cut to its outline, so a title turns exactly under its edge. */}
                 <span data-motion className="absolute left-0 right-0 overflow-hidden" style={{
                   ["--si-top" as string]: u(puck * ROW), ["--si-bot" as string]: u((puck + 1) * ROW),
-                  top: "var(--si-top)", height: "calc(var(--si-bot) - var(--si-top))", borderRadius: u(ROW / 2), background: signal.fill, transition: puckT,
+                  top: "var(--si-top)", height: "calc(var(--si-bot) - var(--si-top))", borderRadius: u(ROW * 0.42), background: LENS, boxShadow: lensShadow(), transition: puckT,
                 } as CSSProperties}>
                   <span className="absolute left-0 right-0 flex flex-col" style={{ top: "calc(var(--si-top) * -1)" }}><Rows onPuck /></span>
                 </span>
@@ -269,7 +279,7 @@ export function ScrollIslandPreview() {
                     <span style={{ display: "inline-flex", ...fade(!open) }}><MorphText text={position(step.section)} /></span>
                     <span className="absolute right-0 top-0" style={fade(open)}>{percent(panelRead)}</span>
                   </span>
-                  <Glyph name="chevronUp" size={12} stroke={2.6} style={{ transform: `rotate(${open ? 180 : 0}deg)`, transition: t("transform", open ? "reveal" : "dismiss") }} />
+                  <Glyph name="chevronUp" size={12} stroke={1.7} style={{ transform: `rotate(${open ? 180 : 0}deg)`, transition: t("transform", open ? "reveal" : "dismiss") }} />
                 </span>
               </span>
             </Liquid>

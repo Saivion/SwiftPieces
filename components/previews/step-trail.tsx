@@ -147,7 +147,7 @@ function useTitleWidths(titles: string[]) {
   const probe = (
     <div ref={box} aria-hidden className="pointer-events-none absolute left-0 top-0" style={{ visibility: "hidden", whiteSpace: "nowrap" }}>
       <span style={{ display: "block", width: u(100), height: 0 }} />
-      {titles.map((s) => <span key={s} style={{ position: "absolute", fontSize: u(LABEL), fontWeight: 600, lineHeight: 1 }}>{s}</span>)}
+      {titles.map((s) => <span key={s} style={{ position: "absolute", fontSize: u(LABEL), fontWeight: 500, lineHeight: 1 }}>{s}</span>)}
     </div>
   );
   return { widths, probe };
@@ -206,7 +206,7 @@ function Face({ n, title, done, open, titled, titleWidth }: { n: number; title: 
       <span className="absolute left-0 top-0" style={{ width: u(D), height: u(D) }}>
         <span style={swap(!done)}><span className="tabular-nums" style={{ fontSize: u(LABEL), lineHeight: 1 }}>{n}</span></span>
         <span style={swap(done)}>
-          <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" style={{ width: u(15), height: u(15) }}><path d={checkPath} /></svg>
+          <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" style={{ width: u(15), height: u(15) }}><path d={checkPath} /></svg>
         </span>
       </span>
       {titled ? (
@@ -303,7 +303,7 @@ export function StepTrailPreview() {
   // A refused tap shakes the stop once, on the beat of its haptic.
   const shakeKey = beat.shake !== undefined ? index + 1 : 0;
   return (
-    <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 600 }}>
+    <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 400 }}>
       <style>{`${keyframes}${[0, 1].map((k) => `@keyframes st-shake-${k}{${shake(u, 6)[0].map((f, i, all) => `${(i / (all.length - 1)) * 100}%{transform:${f.transform}}`).join("")}}`).join("")}`}</style>
       <div className="flex flex-col" style={{ transform: "scale(1.55)", gap: u(30) }}>
         <div>

@@ -21,6 +21,9 @@ import { Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
 const u = (px: number) => `${(px / 5.6).toFixed(3)}cqw`;
 
+/** A quiet fill for the icon tiles, a tint of ink (Clear glass). */
+const FILL = "color-mix(in srgb, var(--pv-ink, #fafafa) 7%, transparent)";
+
 type CardId = "parcel" | "gate" | "rain" | "table";
 
 type Step = {
@@ -160,7 +163,7 @@ const glyphs = {
 } as const;
 type GlyphName = keyof typeof glyphs;
 
-function Glyph({ name, size, stroke = 2.2, style }: { name: GlyphName; size: number; stroke?: number; style?: CSSProperties }) {
+function Glyph({ name, size, stroke = 1.7, style }: { name: GlyphName; size: number; stroke?: number; style?: CSSProperties }) {
   const g: { fill?: string; stroke?: string } = glyphs[name];
   return (
     <svg aria-hidden viewBox="0 0 24 24" style={{ width: u(size), height: u(size), flexShrink: 0, ...style }}>
@@ -181,15 +184,15 @@ function Face({ id, shown }: { id: CardId; shown: boolean }) {
   const n = NOTICES[id];
   return (
     <div data-motion className="flex items-start" style={{ padding: u(14), gap: u(12), ...words(shown) }}>
-      <span className="grid shrink-0 place-items-center" style={{ width: u(38), height: u(38), borderRadius: u(10), background: n.tint, color: ink }}>
+      <span className="grid shrink-0 place-items-center" style={{ width: u(38), height: u(38), borderRadius: u(12), background: FILL, color: ground.muted }}>
         <Glyph name={n.glyph} size={18} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col" style={{ gap: u(2) }}>
         <span className="flex items-baseline" style={{ gap: u(8) }}>
-          <span className="min-w-0 flex-1 truncate" style={{ fontSize: u(15), lineHeight: u(20), fontWeight: 600, color: ground.text }}>{n.title}</span>
-          <span className="tabular-nums" style={{ fontSize: u(12), fontWeight: 600, color: ground.muted }}>{n.time}</span>
+          <span className="min-w-0 flex-1 truncate" style={{ fontSize: u(15), lineHeight: u(20), fontWeight: 500, color: ground.text }}>{n.title}</span>
+          <span className="tabular-nums" style={{ fontSize: u(12), color: ground.muted }}>{n.time}</span>
         </span>
-        <span style={{ fontSize: u(13), lineHeight: u(18), fontWeight: 600, color: ground.muted, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{n.message}</span>
+        <span style={{ fontSize: u(13), lineHeight: u(18), color: ground.muted, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{n.message}</span>
       </span>
     </div>
   );
@@ -233,17 +236,17 @@ export function NoticeStackPreview() {
         {/* The header first, so a bubble at home sits under the top card and melts into it. */}
         {headerHere ? <div className="absolute inset-x-0 top-0" style={{ height: u(ROW), opacity: headerGone ? 0 : 1 }}>
           <span className="absolute left-0" style={{ top: u((ROW - GLASS) / 2) }}>
-            <Liquid bud={{ out: headerOut, home: [0, home] }} className="flex items-center justify-center whitespace-nowrap" style={{ width: u(LESS_W), height: u(GLASS), fontSize: u(13), fontWeight: 600, color: ground.text }}>
+            <Liquid radius={GLASS * 0.42} bud={{ out: headerOut, home: [0, home] }} className="flex items-center justify-center whitespace-nowrap" style={{ width: u(LESS_W), height: u(GLASS), fontSize: u(13), fontWeight: 500, color: ground.text }}>
               <span data-motion style={words(headerOut)}>Show less</span>
             </Liquid>
           </span>
           <span data-motion className="absolute right-0" style={{ top: u((ROW - GLASS) / 2), transform: `scale(${s.press ? pressScale(lit ? CLEAR_W : GLASS, GLASS) : 1})`, transformOrigin: "right center", transition: t("transform", s.press ? "press" : "release") }}>
-            <Liquid tint={lit ? signal.fill : undefined} bud={{ out: headerOut, home: [0, home] }} className="relative flex items-center justify-center whitespace-nowrap" style={{
-              width: u(s.armed ? CLEAR_W : GLASS), height: u(GLASS), marginLeft: "auto", fontSize: u(13), fontWeight: 600, color: signal.on,
+            <Liquid radius={GLASS * 0.42} tint={lit ? signal.fill : undefined} bud={{ out: headerOut, home: [0, home] }} className="relative flex items-center justify-center whitespace-nowrap" style={{
+              width: u(s.armed ? CLEAR_W : GLASS), height: u(GLASS), marginLeft: "auto", fontSize: u(13), fontWeight: 500, color: signal.on,
               transition: t("width", "morph"),
             }}>
               <span data-motion className="absolute inset-0 grid place-items-center" style={{ color: ground.text, opacity: s.armed || !headerOut ? 0 : 1, filter: `blur(${s.armed ? 4 : 0}px)`, transition: t(["opacity", "filter"], "snap") }}>
-                <Glyph name="xmark" size={12} stroke={2.6} />
+                <Glyph name="xmark" size={12} stroke={1.7} />
               </span>
               <span data-motion style={words(headerOut)}><MorphText text={s.armed ? "Clear all" : ""} /></span>
             </Liquid>
