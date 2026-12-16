@@ -50,10 +50,10 @@ public struct MentionPerson: Identifiable, Hashable, Sendable {
     public var id: String
     /// The name as it appears in the text after the @.
     public var name: String
-    /// The avatar's fill behind the initials.
+    /// The avatar's fill behind the initials. A neutral grey by default.
     public var color: Color
 
-    public init(id: String? = nil, name: String, color: Color = Color(red: 1, green: 0.757, blue: 0.839)) {
+    public init(id: String? = nil, name: String, color: Color = Color(uiColor: .systemGray5)) {
         self.id = id ?? name
         self.name = name
         self.color = color
@@ -79,7 +79,7 @@ public struct MentionFieldStyle: Sendable {
     public var label: Color
     /// The placeholder.
     public var secondary: Color
-    /// Mentions, the caret and the highlighted row: signal, the brand red.
+    /// Mentions, the caret and the highlighted row: ink by default.
     public var accent: Color
 
     /// Pass only what you want to change; `nil` keeps the house value.
@@ -88,9 +88,9 @@ public struct MentionFieldStyle: Sendable {
         self.limit = limit
         self.surface = surface ?? mentionFieldColor(light: 0xFFFFFF, dark: 0x1C1C1C)
         self.edge = edge ?? Color(uiColor: .separator)
-        self.label = label ?? mentionFieldColor(light: 0x141414, dark: 0xF4F3EF)
-        self.secondary = secondary ?? mentionFieldColor(light: 0x5C5A56, dark: 0xA6A49F)
-        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
+        self.label = label ?? mentionFieldColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+        self.secondary = secondary ?? mentionFieldColor(light: 0x404040, dark: 0xA6A49F)
+        self.accent = accent ?? mentionFieldColor(light: 0x0A0A0A, dark: 0xFAFAFA)
     }
 
     public static let standard = MentionFieldStyle()
@@ -134,7 +134,7 @@ public struct MentionField: View {
     }
 
     private var motion: PieceMotion { PieceMotion(reduceMotion: reduceMotion) }
-    private let font = Font.system(size: 17, weight: .semibold)
+    private let font = Font.system(size: 17, weight: .medium)
 
     public var body: some View {
         let query = MentionQuery(in: text)
@@ -178,7 +178,7 @@ public struct MentionField: View {
             .background(style.surface, in: shape)
             .overlay { shape.strokeBorder(style.edge, lineWidth: 0.5) }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .animation(open ? motion.reveal : motion.dismiss, value: open)
         .animation(motion.morph, value: matches.map(\.id))
         .onChange(of: text) { old, new in edited(from: old, to: new) }
@@ -193,12 +193,12 @@ public struct MentionField: View {
                 Button { pick(person) } label: {
                     HStack(spacing: 10) {
                         Text(person.initials)
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(Color(red: 0x14 / 255, green: 0x14 / 255, blue: 0x14 / 255))
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(mentionFieldColor(light: 0x404040, dark: 0xD4D4D4))
                             .frame(width: 28, height: 28)
                             .background(person.color, in: Circle())
                         Text(person.name)
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.system(size: 15, weight: .medium))
                             .foregroundStyle(style.label)
                         Spacer(minLength: 0)
                     }
@@ -316,10 +316,10 @@ private struct MentionFieldExample: View {
     @State private var tagged: [MentionPerson] = []
 
     private let team = [
-        MentionPerson(name: "Maya Chen", color: Color(red: 1, green: 0.757, blue: 0.839)),
-        MentionPerson(name: "Marco Ruiz", color: Color(red: 1, green: 0.541, blue: 0.361)),
-        MentionPerson(name: "Mei Tanaka", color: Color(red: 0.949, green: 0.212, blue: 0.11)),
-        MentionPerson(name: "Ari Novak", color: Color(red: 0.545, green: 0.537, blue: 0.518)),
+        MentionPerson(name: "Maya Chen"),
+        MentionPerson(name: "Marco Ruiz"),
+        MentionPerson(name: "Mei Tanaka"),
+        MentionPerson(name: "Ari Novak"),
     ]
 
     var body: some View {
@@ -331,7 +331,7 @@ private struct MentionFieldExample: View {
             MentionField(text: $draft, mentions: $tagged, people: team, style: .init(prompt: "Add a comment"))
         }
         .padding(16)
-        .background(mentionFieldColor(light: 0xF3F2EE, dark: 0x121212))
+        .background(mentionFieldColor(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -485,7 +485,7 @@ private struct PiecePressStyle: ButtonStyle {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -525,8 +525,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -543,8 +552,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -587,16 +596,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 

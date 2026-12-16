@@ -137,7 +137,7 @@ public struct TaskRow: View {
             .background {
                 cardShape
                     .fill(style.surface)
-                    .animation(motion.follow(rank: 1)) { $0.shadow(color: .black.opacity(lifted ? 0.2 : 0), radius: lifted ? 22 : 8, y: lifted ? 12 : 3) }
+                    .animation(motion.follow(rank: 1)) { $0.shadow(color: .black.opacity(lifted ? 0.1 : 0), radius: lifted ? 14 : 8, y: lifted ? 8 : 3) }
             }
             // Held, the card presses into the table as the long press builds; picked up, it springs off it. Not under
             // Reduce Motion, where the shadow and the haptic carry the lift.
@@ -154,7 +154,7 @@ public struct TaskRow: View {
                     Rail(base: offset, pull: pull) { actionBubbles(at: $0) }
                 }
             }
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
             .opacity(isEnabled ? 1 : 0.5)
             .contentShape(.rect)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowHeight = $0 }
@@ -201,7 +201,7 @@ public struct TaskRow: View {
                 checkControl
                 VStack(alignment: .leading, spacing: 5) {
                     Text(title)
-                        .font(compact ? .subheadline.weight(.semibold) : .body.weight(.semibold))
+                        .font(compact ? .subheadline.weight(.medium) : .body.weight(.medium))
                         .foregroundStyle(completing ? style.ink : status == .open ? style.text : style.muted)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -252,15 +252,15 @@ public struct TaskRow: View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
         if status == .snoozed {
             Label("Snoozed", systemImage: "moon.zzz.fill")
-                .font(.caption.weight(.semibold))
+                .font(.caption.weight(.medium))
                 .foregroundStyle(style.ink)
                 .padding(.horizontal, 9)
                 .padding(.vertical, 4)
-                .pieceLiquid(Capsule(), tint: style.snooze, interactive: false)
+                .pieceLiquid(PieceSquircle(), tint: style.snooze, interactive: false)
                 .transition(motion.swap)
         } else if let due {
             Label(due, systemImage: "clock")
-                .font(.footnote.weight(.semibold))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(completing ? style.ink.opacity(0.7) : style.muted)
                 .labelStyle(TightLabel())
                 .transition(motion.swap)
@@ -275,12 +275,12 @@ public struct TaskRow: View {
         case .high: ("HIGH", style.high)
         }
         return Text(label)
-            .font(.caption2.weight(.semibold))
+            .font(.caption2.weight(.medium))
             .tracking(0.8)
             .foregroundStyle(style.ink)
             .padding(.horizontal, 9)
             .frame(minHeight: 22)
-            .pieceLiquid(Capsule(), tint: color, interactive: false)
+            .pieceLiquid(PieceSquircle(), tint: color, interactive: false)
             .fixedSize()
             .accessibilityHidden(true)
     }
@@ -309,7 +309,7 @@ public struct TaskRow: View {
                     .animation(status == .completed ? nil : motion.morph, value: status)
                 if status == .snoozed {
                     Image(systemName: "moon.zzz.fill")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(style.ink)
                         .transition(motion.swap)
                 } else {
@@ -379,7 +379,7 @@ public struct TaskRow: View {
             // The glyph arrives once the bubble is mostly clear of the card, and blurs away the moment the card heads home.
             let out = revealed - center >= bubble * 0.3 && offset + pull > 0
             Image(systemName: tileReopens ? "arrow.uturn.backward" : "checkmark")
-                .font(.system(size: 20, weight: .semibold))
+                .font(.system(size: 20, weight: .medium))
                 .foregroundStyle(style.ink)
                 // Stamps on with give as the swipe arms and lets go firmly if pulled back. Under Reduce Motion it
                 // brightens instead.
@@ -422,9 +422,9 @@ public struct TaskRow: View {
         return Button { settle(0); action() } label: {
             VStack(spacing: 2) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.system(size: 17, weight: .medium))
                 Text(label)
-                    .font(.caption2.weight(.semibold))
+                    .font(.caption2.weight(.medium))
                     .lineLimit(1)
             }
             .foregroundStyle(style.ink)
@@ -698,27 +698,27 @@ public extension TaskRow {
         /// Card fill. Adapts to light and dark.
         public var surface: Color = Style.adaptive(0xFFFFFF, 0x1C1C1C)
         /// Title color for open tasks.
-        public var text: Color = Style.adaptive(0x141414, 0xF4F3EF)
+        public var text: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
         /// Due label, strike-through and finished titles.
-        public var muted: Color = Style.adaptive(0x5C5A56, 0xA6A49F)
-        /// Dark ink used on every tint and on the flashed card.
-        public var ink: Color = Color(red: 0.078, green: 0.078, blue: 0.078)
+        public var muted: Color = Style.adaptive(0x404040, 0xA6A49F)
+        /// Ink used on every tint and on the flashed card: the background colour, so it reads on deep tints.
+        public var ink: Color = Color(uiColor: .systemBackground)
         /// Check tint, completion flash and complete bubble, unless `tint` is passed.
-        public var complete: Color = Color(red: 0, green: 0.769, blue: 0.655)
+        public var complete: Color = Style.adaptive(0x1F8F45, 0x3CCF6A)
         /// Snooze bubble, snoozed check and Snoozed chip.
-        public var snooze: Color = Color(red: 1, green: 0, blue: 0.361)
+        public var snooze: Color = Style.adaptive(0x767674, 0x9A9A9C)
         /// Delete bubble.
-        public var delete: Color = Color(red: 1, green: 0, blue: 0)
-        /// Priority chip tints.
-        public var high: Color = Color(red: 1, green: 0, blue: 0)
-        public var medium: Color = Color(red: 1, green: 0.761, blue: 0.102)
-        public var low: Color = Color(red: 0.18, green: 0.545, blue: 1)
+        public var delete: Color = Style.adaptive(0xD12F22, 0xE5483A)
+        /// Priority chip tints: ink, then lighter ink tints.
+        public var high: Color = Color.primary
+        public var medium: Color = Style.adaptive(0x4A4A48, 0xC4C4C6)
+        public var low: Color = Style.adaptive(0x767674, 0x9A9A9C)
         /// Corner radius of the card. The swipe bubbles are round.
         public var cornerRadius: CGFloat = 22
 
         public init() {}
 
-        /// The house palette: white or charcoal cards, a sage check, lilac snooze, signal delete, all on glass.
+        /// The house palette: white or charcoal cards, a green check, grey snooze, red delete, ink priorities, all on glass.
         public static let standard = Style()
 
         private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -749,7 +749,7 @@ private struct TaskRowExample: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.953, green: 0.949, blue: 0.933, alpha: 1) }))
+        .background(Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1) }))
     }
 }
 
@@ -915,7 +915,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, liquidPop, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, liquidPop, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -955,8 +955,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -973,8 +982,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -1017,16 +1026,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1053,6 +1063,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -1274,9 +1304,9 @@ Interactive task row for to-do lists, driven by a bound `Status`. The card stays
 
 ## Notes
 
-- Rows are soft cards (`style.surface`, 22pt radius) with liquid glass chrome. The check is a glass bubble: clear glass with a faint ring while open, the complete tint once done, the snooze tint with a moon while snoozed. Priority sits on a small tinted glass chip (HIGH signal, MED butter, LOW sky) with dark ink; due dates carry a clock glyph; a snoozed task gets a lilac glass Snoozed chip. On iOS 26 this is Liquid Glass; before that frosted Material, and under Reduce Transparency solid fills.
-- Completion is a sequence, not a toggle: the card flashes into the solid `tint` block (sage by default) while the check bubble is stamped in ink and pops with a `.success` haptic, the check draws in with a trimmed path, the strike-through grows across the title, then the row settles back and folds down compact with a slight give (smaller padding, type and check), the ink fading to show the tinted glass and the due label and priority folding away together. Setting `status` to `.completed` from outside runs the same sequence; rows that load already completed start settled. `.open` reverses it: the check and strike clear quickly, the bubble's tint drains and the row opens back up. Snoozing morphs the card in place: the check turns lilac with a moon, the due label swaps for the Snoozed chip and the priority folds away, staying hidden if the snoozed task is then completed.
-- Swipe right to the 104pt detent to complete (or reopen a completed row). The card stays under the finger, and a round glass bubble buds out from under its leading edge: born there shrunk, drawn out to the middle of the gap by the swipe, its sage tint filling in as it clears the card. Its glyph stamps on with a rigid impact as the swipe arms, and past the detent the card moves against rubber-band resistance. Swipe left and Snooze (lilac) and Delete (signal) bubbles bud out the same way, only for the callbacks you pass: the outer one leads, the inner one follows a step behind, and they part through a liquid neck to rest apart. Pulled past them, the outer bubble stretches into the pull. Every bubble's label arrives once it is clear of the card and blurs away the moment the card heads home, and its tint drains as it goes back under.
+- Rows are soft cards (`style.surface`, 22pt radius) with liquid glass chrome. The check is a glass bubble: clear glass with a faint ring while open, the complete tint once done, the snooze tint with a moon while snoozed. Priority sits on a small tinted glass chip (HIGH ink, MED and LOW lighter ink tints) with background-coloured text; due dates carry a clock glyph; a snoozed task gets a grey glass Snoozed chip. On iOS 26 this is Liquid Glass; before that frosted Material, and under Reduce Transparency solid fills.
+- Completion is a sequence, not a toggle: the card flashes into the solid `tint` block (status green by default) while the check bubble is stamped in ink and pops with a `.success` haptic, the check draws in with a trimmed path, the strike-through grows across the title, then the row settles back and folds down compact with a slight give (smaller padding, type and check), the ink fading to show the tinted glass and the due label and priority folding away together. Setting `status` to `.completed` from outside runs the same sequence; rows that load already completed start settled. `.open` reverses it: the check and strike clear quickly, the bubble's tint drains and the row opens back up. Snoozing morphs the card in place: the check turns grey with a moon, the due label swaps for the Snoozed chip and the priority folds away, staying hidden if the snoozed task is then completed.
+- Swipe right to the 104pt detent to complete (or reopen a completed row). The card stays under the finger, and a round glass bubble buds out from under its leading edge: born there shrunk, drawn out to the middle of the gap by the swipe, its green tint filling in as it clears the card. Its glyph stamps on with a rigid impact as the swipe arms, and past the detent the card moves against rubber-band resistance. Swipe left and Snooze (grey) and Delete (status red) bubbles bud out the same way, only for the callbacks you pass: the outer one leads, the inner one follows a step behind, and they part through a liquid neck to rest apart. Pulled past them, the outer bubble stretches into the pull. Every bubble's label arrives once it is clear of the card and blurs away the moment the card heads home, and its tint drains as it goes back under.
 - On release the card keeps its speed: it settles into the bubbles with a visible give if the flick was heading there, more the harder you flick though never more than about a sixth of its travel past them. Let go on the right, completing or not, it comes home with a small give that stays short of the bubbles on the other side; closed from the left or flicked home fast, it comes home firmly. It springs back with a visible give from a side with nothing to reveal, and a tap on the card or a bubble snaps it home with a small give. Grab it again while it is still settling and it finishes landing under your finger. Bubbles and the check sink slightly when pressed, glass and glyph together.
 - Long-press (0.35s) to lift the row: once your finger has rested a moment the card presses into the table (a tap, scroll or swipe never dips it), then springs up to scale 1.03 with a soft impact while its shadow spreads a beat behind. Drag it vertically and `onMove` receives the number of row slots moved on release (negative is up). The card drops back into its slot at the speed you let go and its shadow gathers in after it, the card staying above its neighbors until both have landed, also when you let go without moving it. Animate your own array move in `onMove` if you want the other rows to slide. A touch the system cancels sets the card down without reporting a move. The gesture is only installed when `onMove` is set.
 - Reduce Motion: the swipe and the lift still track the finger, and every release lands on a short spring with no overshoot. The card doesn't press in or scale up (the shadow and haptics carry the lift), swipe bubbles wait at their places and fade in with the reveal instead of budding, the complete glyph brightens instead of stamping, the check doesn't pop, pressed bubbles and the check shade instead of sinking, labels fade instead of moving, and the completion steps crossfade at once.

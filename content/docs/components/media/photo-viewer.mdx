@@ -76,9 +76,9 @@ public struct PhotoViewer<Item: Identifiable, Content: View>: View {
         public init(
             scrim: Color = Color(red: 0.071, green: 0.071, blue: 0.071),
             chromeFill: Color = Color(red: 0.149, green: 0.149, blue: 0.149),
-            chromeInk: Color = Color(red: 0.957, green: 0.953, blue: 0.937),
-            zoomFill: Color = Color(red: 0.957, green: 0.953, blue: 0.937),
-            zoomInk: Color = Color(red: 0.078, green: 0.078, blue: 0.078),
+            chromeInk: Color = Color(red: 0.98, green: 0.98, blue: 0.98),
+            zoomFill: Color = Color(red: 0.98, green: 0.98, blue: 0.98),
+            zoomInk: Color = Color(red: 0.039, green: 0.039, blue: 0.039),
             showsCloseButton: Bool = true,
             showsCounter: Bool = true
         ) {
@@ -178,7 +178,7 @@ public struct PhotoViewer<Item: Identifiable, Content: View>: View {
                 if showsClose {
                     Button(action: close) {
                         Image(systemName: "xmark")
-                            .font(.body.weight(.semibold))
+                            .font(.body.weight(.medium))
                             .foregroundStyle(style.chromeInk)
                             .frame(width: 44, height: 44)
                             .pieceLiquid(.circle, interactive: false)
@@ -197,7 +197,7 @@ public struct PhotoViewer<Item: Identifiable, Content: View>: View {
             }
         }
         // The chrome's own type, so the photos you pass in keep theirs.
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         // The viewer is a darkroom in either appearance, so its glass is the dark glass and its ink the paper ink.
         .environment(\.colorScheme, .dark)
         .padding(.horizontal, 16)
@@ -213,7 +213,7 @@ public struct PhotoViewer<Item: Identifiable, Content: View>: View {
     /// "2 / 5" on clear glass at rest. Zoomed, the glass floods with `zoomFill` and the digits roll into the zoom level.
     private func counter(_ motion: PieceMotion) -> some View {
         Text(zoomed ? String(format: "%.1f×", Double(zoomLevel)) : "\(pageIndex + 1) / \(items.count)")
-            .font(.system(.subheadline, design: .rounded).weight(.semibold))
+            .font(.system(.subheadline, design: .rounded).weight(.medium))
             .monospacedDigit()
             .contentTransition(reduceMotion ? .opacity : .numericText())
             // The digits are a readout: a new page or the zoom readout rolls them on `value`, never past what they say.
@@ -222,7 +222,7 @@ public struct PhotoViewer<Item: Identifiable, Content: View>: View {
             .foregroundStyle(zoomed ? style.zoomInk : style.chromeInk)
             .padding(.horizontal, 16)
             .frame(minHeight: 44)
-            .pieceLiquid(.capsule, tint: zoomed ? style.zoomFill : nil, interactive: false)
+            .pieceLiquid(PieceSquircle(), tint: zoomed ? style.zoomFill : nil, interactive: false)
             // The glass around them reshapes with a little give, wider for another digit or into the readout, and its
             // tint floods in or drains on the same beat.
             .animation(motion.morph, value: zoomed)
@@ -661,16 +661,17 @@ private struct PhotoViewerExample: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var shown = true
 
-    private static let ink = Color(red: 0.078, green: 0.078, blue: 0.078)
+    private static let ink = Color(red: 0.039, green: 0.039, blue: 0.039)
     private let prints = [
-        Print(id: 0, title: "Noon", ground: Color(red: 1, green: 0, blue: 0), shape: Color(red: 1, green: 0.761, blue: 0.102)),
-        Print(id: 1, title: "Tide", ground: Color(red: 0.18, green: 0.545, blue: 1), shape: Color(red: 0, green: 0.769, blue: 0.655)),
-        Print(id: 2, title: "Dusk", ground: Color(red: 1, green: 0, blue: 0.361), shape: Color(red: 1, green: 0, blue: 0))
+        // Neutral prints (Clear glass): ink tints, no hue.
+        Print(id: 0, title: "Noon", ground: Color(red: 0.831, green: 0.831, blue: 0.824), shape: Color(red: 0.949, green: 0.949, blue: 0.941)),
+        Print(id: 1, title: "Tide", ground: Color(red: 0.737, green: 0.737, blue: 0.729), shape: Color(red: 0.463, green: 0.463, blue: 0.455)),
+        Print(id: 2, title: "Dusk", ground: Color(red: 0.604, green: 0.604, blue: 0.596), shape: Color(red: 0.894, green: 0.894, blue: 0.886))
     ]
 
     var body: some View {
         ZStack {
-            (colorScheme == .dark ? Color(red: 0.071, green: 0.071, blue: 0.071) : Color(red: 0.953, green: 0.949, blue: 0.933))
+            (colorScheme == .dark ? Color(red: 0.071, green: 0.071, blue: 0.071) : Color(red: 0.961, green: 0.961, blue: 0.961))
                 .ignoresSafeArea()
             if shown {
                 PhotoViewer(items: prints, onDismiss: { shown = false }) { print in
@@ -690,7 +691,7 @@ private struct PhotoViewerExample: View {
         }
     }
 
-    /// A flat poster: a solid ground, one disc, a bar, and the title set large.
+    /// A flat neutral poster: a grey ground, one disc, a bar, and the title set large.
     struct PrintArt: View {
         let print: Print
         let ink: Color
@@ -710,10 +711,10 @@ private struct PhotoViewerExample: View {
                         .offset(x: w * 0.08, y: w * 0.62)
                     VStack(alignment: .leading, spacing: 0) {
                         Text("No. 0\(print.id + 1)")
-                            .font(.system(size: w * 0.05, weight: .semibold, design: .monospaced))
+                            .font(.system(size: w * 0.05, weight: .medium, design: .monospaced))
                         Spacer()
                         Text(print.title)
-                            .font(.system(size: w * 0.26, weight: .semibold))
+                            .font(.system(size: w * 0.26, weight: .medium))
                             .tracking(-w * 0.012)
                             .lineLimit(1)
                     }
@@ -876,7 +877,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -916,8 +917,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -934,8 +944,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -978,16 +988,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1014,6 +1025,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -1087,7 +1118,7 @@ Photos-style viewer: page horizontally at rest, zoom and pan a page, pinch past 
 - A pinch and a drag can end in either order: the page settles once both have let go, so it never strands below `minScale` or off center. A touch the system cancels (a call, Control Center) lets go the same way, without dismissing.
 - Reduce Motion keeps every settle short with no overshoot or edge rebound, fades a committed dismiss where it is instead of flying or shrinking it, dims the close button on press instead of sinking it, and crossfades the counter instead of rolling its digits. Haptics and the scrim fade still mark each step. VoiceOver gets Zoom in, Reset zoom, and the escape gesture dismisses.
 - Floating chrome in liquid glass, apart in its corners. A 44 pt glass close button (shown when `onDismiss` is set) fades the viewer out and calls `onDismiss`; a glass counter reads "2 / 3" at rest and, while zoomed, floods with a light tint as its digits roll into the zoom readout ("2.5×"). The chrome is the dark glass with paper ink in either appearance, since the viewer is a darkroom. A single tap hides or shows the chrome: it snaps into place with a slight give and leaves quickly, and fades as a dismiss drag progresses. The close button sinks on press; the counter's glass reshapes with a little give, into the readout or wider when the count gains a digit, while its digits roll without overshoot, so the count and zoom level never read past their value. With a single photo the readout drops in on its own once you zoom.
-- `style:` (`PhotoViewer.Style`) sets `scrim` (near-black #121212), `chromeInk`, `zoomFill` (the counter's tint while zoomed) and `zoomInk`, `showsCloseButton`, and `showsCounter`. `chromeFill` is no longer used: the chrome is liquid glass. `.bare` draws photos only. The chrome is Liquid Glass on iOS 26, a frosted material before that, and solid under Reduce Transparency; its text is semibold, and the photos you pass in keep their own type.
+- `style:` (`PhotoViewer.Style`) sets `scrim` (near-black #121212), `chromeInk`, `zoomFill` (the counter's tint while zoomed) and `zoomInk`, `showsCloseButton`, and `showsCounter`. `chromeFill` is no longer used: the chrome is liquid glass. `.bare` draws photos only. The chrome is Liquid Glass on iOS 26, a frosted material before that, and solid under Reduce Transparency; its text is medium, and the photos you pass in keep their own type.
 - The example pages through flat color prints; a dismiss collapses the viewer and the example presents it again, so the preview only ever shows the viewer.
 - For a full gallery screen, see the Pro Gallery screen (`depth-gallery`).
 

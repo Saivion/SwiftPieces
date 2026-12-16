@@ -63,7 +63,7 @@ import SwiftUI
 ///   - limit: Maximum length in characters (extended grapheme clusters, so an emoji or accented letter counts as one). Typing or pasting past it is trimmed without splitting a character, and a "12/50" counter buds out of the field while it is focused or filled.
 ///   - axis: `.horizontal` for one line; `.vertical` for a multiline field that grows up to eight lines, where Return inserts a newline.
 ///   - validation: When `validate` starts running. `.onBlur` (default) waits until the field has been edited and left once, then validates live. `.onSubmit` waits for Return. `.live` starts with the first edit.
-///   - validate: Returns an error message for invalid text, or `nil` when valid. A sage check appears once the text is valid.
+///   - validate: Returns an error message for invalid text, or `nil` when valid. A green check appears once the text is valid.
 ///   - error: An error from outside the field (e.g. "Email already in use" from a server). Shown immediately and ahead of `validate`.
 ///   - textContentType: Autofill hint, e.g. `.emailAddress`, `.name`, `.oneTimeCode`.
 ///   - keyboardType: Keyboard. `.emailAddress` and `.URL` also turn off autocapitalization and autocorrection.
@@ -91,7 +91,7 @@ public struct FormField: View {
         public var secondaryLabel: Color
         /// The 2pt ring while focused, drawn just inside the field's edge.
         public var focusRing: Color
-        /// The error ring, the warning bubble and the counter's tint at the limit. Butter by default: a warning, never the signal red.
+        /// The error ring, the warning bubble and the counter's tint at the limit. The status red by default, as error text.
         public var error: Color
         /// The valid check.
         public var success: Color
@@ -105,12 +105,12 @@ public struct FormField: View {
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(field: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, focusRing: Color? = nil, error: Color? = nil, success: Color? = nil, ink: Color? = nil, height: CGFloat = 56, cornerRadius: CGFloat = 18) {
             self.field = field ?? .clear
-            self.label = label ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
-            self.focusRing = focusRing ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.error = error ?? adaptive(light: 0xFFC21A, dark: 0xFFC21A)
-            self.success = success ?? adaptive(light: 0x00C4A7, dark: 0x00C4A7)
-            self.ink = ink ?? adaptive(light: 0x141414, dark: 0x141414)
+            self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xA6A49F)
+            self.focusRing = focusRing ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)
+            self.success = success ?? adaptive(light: 0x1F8F45, dark: 0x3CCF6A)
+            self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
             self.height = max(height, 44)
             self.cornerRadius = cornerRadius
         }
@@ -265,7 +265,7 @@ public struct FormField: View {
                 footer(count: count, atLimit: atLimit, column: limit == nil ? 0 : column)
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         // When several of these change in one update the first listed wins, so an error keeps its own role when it
         // lands with a focus change. Focus answers with a snap: ring, icon and label, with a hint of give.
@@ -454,7 +454,7 @@ public struct FormField: View {
             text = ""
         } label: {
             Image(systemName: "xmark")
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(style.label)
                 .pieceBudContent(out: out)
                 .frame(width: bubble, height: bubble)
@@ -548,10 +548,10 @@ public struct FormField: View {
     /// bottom edge, deep enough to clear the field's rounded corner.
     private var footerHome: CGFloat { PieceLiquid.joined + pip / 2 + pip * PieceLiquid.homeScale / 2 + 2 }
 
-    /// The butter bubble that carries an error. Home is just inside the field's bottom edge, above it.
+    /// The red bubble that carries an error. Home is just inside the field's bottom edge, above it.
     private func warningBubble(out: Bool) -> some View {
         Image(systemName: "exclamationmark")
-            .font(.system(size: pip * 0.5, weight: .semibold))
+            .font(.system(size: pip * 0.5, weight: .medium))
             .foregroundStyle(style.ink)
             .pieceBudContent(out: out)
             .frame(width: pip, height: pip)
@@ -585,8 +585,8 @@ public struct FormField: View {
                         .pieceBudContent(out: out)
                         .padding(.horizontal, 9)
                         .frame(minHeight: pip)
-                        // At the limit the capsule floods butter; it drains again as it melts or the text gets shorter.
-                        .pieceLiquid(.capsule, tint: atLimit && out ? style.error : nil, interactive: false)
+                        // At the limit the capsule floods red; it drains again as it melts or the text gets shorter.
+                        .pieceLiquid(PieceSquircle(), tint: atLimit && out ? style.error : nil, interactive: false)
                         .animation(motion.snap, value: atLimit)
                         // A refused keystroke pushes the value against its bound and it rebounds, the capsule and its
                         // digits together (a plain scaleEffect would leave the glass behind). Reduce Motion dims it for a beat.
@@ -661,18 +661,18 @@ private struct FormFieldExample: View {
                 FormField("Bio", text: $bio, prompt: "A line or two about you", limit: 160, axis: .vertical)
                     .focused($focus, equals: .bio)
 
-                // The form's primary action: a signal glass capsule with house ink.
+                // The form's primary action: an ink glass squircle with the background color as its label.
                 PieceLiquidGroup {
                     Button {
                         attempted = true
                         focus = nil
                     } label: {
                         Text("Save")
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(adaptive(light: 0x141414, dark: 0x141414))
+                            .font(.body.weight(.medium))
+                            .foregroundStyle(adaptive(light: 0xFFFFFF, dark: 0x0A0A0A))
                             .frame(maxWidth: .infinity, minHeight: 52)
-                            .contentShape(.capsule)
-                            .pieceLiquid(.capsule, tint: adaptive(light: 0xFF0000, dark: 0xFF0000), interactive: false)
+                            .contentShape(PieceSquircle())
+                            .pieceLiquid(PieceSquircle(), tint: adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), interactive: false)
                     }
                     .buttonStyle(PieceLiquidPressStyle())
                 }
@@ -682,7 +682,7 @@ private struct FormFieldExample: View {
             .padding(.horizontal, 24)
             .padding(.vertical, 40)
         }
-        .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 
     private static func checkEmail(_ value: String) -> String? {
@@ -834,7 +834,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -874,8 +874,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -892,8 +901,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -936,16 +945,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -972,6 +982,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -1160,15 +1190,15 @@ Text field with a floating label, help and error text, a character limit and a c
 - The label is one `Text` in `.body` that moves between two alignments and scales down into a reserved caption slot. The scale is the caption-to-body line-height ratio at the current Dynamic Type size, so the label lands in the same place at every size, including the accessibility sizes, with no font swap and no jump.
 - `prompt` shows only while the field is focused and empty, under the floated label. The system placeholder is suppressed so the label is never drawn twice.
 - The clear button is a round glass bubble as tall as the field. It buds out of the field's end while the field is focused and holds text: the field's trailing edge pulls back on the bud's own spring and the bubble parts from it through a neck, so the whole control keeps its width. It sinks slightly under the finger, clears at once and keeps the keyboard up, then melts back into the field.
-- `limit` counts extended grapheme clusters (`String.count`), so a flag, a family emoji or a letter with a combining accent is one character. Typing or pasting past the limit trims with `prefix(limit)`, which never cuts a character in half. The counter is `count/limit` on a glass capsule that buds down out of the field while it is focused or holds text, with localized digits that roll without overshoot. At the limit the capsule floods `Style.error` (butter) with ink digits, and a refused keystroke fires a light impact as the counter swells and rebounds, a value pushed against its bound. The counter's place is kept while it is home, so reaching the limit or the counter coming and going never shifts the help text; while the clear bubble holds the column beside the field, the counter moves in with the field's end so it stays under the field. The trim runs a frame after an over-limit edit, and the counter never shows that frame's count. With an IME that composes text (Japanese, Chinese), trimming can end a composition early when it runs past the limit.
-- Validation timing: `.onBlur` (default) waits until the field has been edited and left, `.onSubmit` waits for Return, `.live` starts with the first edit. After that the field validates on every keystroke, so the error clears the moment the text is fixed and a sage check blurs in quietly inside the field. Once validation has started the check keeps its slot while the field has text, so typing never reflows as the text turns valid or invalid. An empty field gives the slot back, so its resting label keeps the full width. An `error` passed from outside shows immediately and takes priority.
+- `limit` counts extended grapheme clusters (`String.count`), so a flag, a family emoji or a letter with a combining accent is one character. Typing or pasting past the limit trims with `prefix(limit)`, which never cuts a character in half. The counter is `count/limit` on a glass squircle that buds down out of the field while it is focused or holds text, with localized digits that roll without overshoot. At the limit the counter floods `Style.error` (the status red) with light digits, and a refused keystroke fires a light impact as the counter swells and rebounds, a value pushed against its bound. The counter's place is kept while it is home, so reaching the limit or the counter coming and going never shifts the help text; while the clear bubble holds the column beside the field, the counter moves in with the field's end so it stays under the field. The trim runs a frame after an over-limit edit, and the counter never shows that frame's count. With an IME that composes text (Japanese, Chinese), trimming can end a composition early when it runs past the limit.
+- Validation timing: `.onBlur` (default) waits until the field has been edited and left, `.onSubmit` waits for Return, `.live` starts with the first edit. After that the field validates on every keystroke, so the error clears the moment the text is fixed and a green check blurs in quietly inside the field. Once validation has started the check keeps its slot while the field has text, so typing never reflows as the text turns valid or invalid. An empty field gives the slot back, so its resting label keeps the full width. An `error` passed from outside shows immediately and takes priority.
 - `formFieldRevealsErrors(true)` on a container arms every field inside, for a Save button that should flag untouched required fields. Each field holding an error as it turns on shakes once. It is a `Bool`, so a second tap while it is already on does not shake again.
-- When an error first appears the ring turns `Style.error`, the help text blurs away, and a butter bubble with an exclamation mark buds down out of the field's leading corner with the message arriving beside it a beat behind the ring; an `.error` haptic plays once. When the message changes while an error is showing, the new text blurs in place. When the error is fixed the message goes, the bubble melts back into the field, and the help text returns once it is home.
+- When an error first appears the ring turns `Style.error`, the help text blurs away, and a red bubble with an exclamation mark buds down out of the field's leading corner with the message arriving beside it a beat behind the ring; an `.error` haptic plays once. When the message changes while an error is showing, the new text blurs in place. When the error is fixed the message goes, the bubble melts back into the field, and the help text returns once it is home.
 - A refused submit shakes the field once, with the `.error` haptic on the same beat: Return pressed while the field has an error, or `formFieldRevealsErrors` turning on. The bubbles under it hold still, so their necks stretch with the shake. An error found while typing or when you leave the field never shakes; the ring and the warning bubble carry it. One haptic per event: a new error plays it as it appears, and a refusal of an error already on screen plays its own. A Return whose `onSubmit` also turns `formFieldRevealsErrors` on is one submit, with one shake and one haptic.
 - Focus: apply `.focused($focus, equals: .email)` to the `FormField` itself and move focus in `onSubmit`, with `submitLabel: .next`. Tapping anywhere on the field, including the icon and padding, focuses it. The ring, icon and label answer focus together on one short spring that lands with only a hint of give.
 - `axis: .vertical` grows up to eight lines. Return inserts a newline there, so `onSubmit` does not fire; put a multiline field last in a chain. The clear bubble sits level with the field's top.
 - `.emailAddress` and `.URL` keyboards (and email, URL and username content types) turn off autocapitalization and autocorrection.
-- Type is one weight, semibold, for the label, the text, the help, the counter and every glyph; size alone sets the hierarchy.
+- Type is one weight, medium, for the label, the text, the help, the counter and every glyph; size alone sets the hierarchy.
 - VoiceOver reads the label, the text with the counter ("12 of 160 characters") as the value, and the error or help as the hint. A new or changed error is announced. The clear bubble is a button labelled "Clear" with the field's label. The floating label, icon, check and footer are hidden to avoid double reading.
 - `Style` sets the field tint, label, secondary, focus ring, error, success and ink colors plus minimum height (44pt floor, also the clear bubble's size) and corner radius. `.disabled(true)` dims the field and calls the clear bubble home.
 - Typing never waits on motion: nothing animates the typed text, and the check turning on or off never moves the input or caret.
@@ -1192,7 +1222,7 @@ FormFieldExample()
 | `limit` | Maximum length in characters (extended grapheme clusters, so an emoji or accented letter counts as one). Typing or pasting past it is trimmed without splitting a character, and a "12/50" counter buds out of the field while it is focused or filled. |
 | `axis` | `.horizontal` for one line; `.vertical` for a multiline field that grows up to eight lines, where Return inserts a newline. |
 | `validation` | When `validate` starts running. `.onBlur` (default) waits until the field has been edited and left once, then validates live. `.onSubmit` waits for Return. `.live` starts with the first edit. |
-| `validate` | Returns an error message for invalid text, or `nil` when valid. A sage check appears once the text is valid. |
+| `validate` | Returns an error message for invalid text, or `nil` when valid. A green check appears once the text is valid. |
 | `error` | An error from outside the field (e.g. "Email already in use" from a server). Shown immediately and ahead of `validate`. |
 | `textContentType` | Autofill hint, e.g. `.emailAddress`, `.name`, `.oneTimeCode`. |
 | `keyboardType` | Keyboard. `.emailAddress` and `.URL` also turn off autocapitalization and autocorrection. |

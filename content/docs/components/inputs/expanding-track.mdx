@@ -60,7 +60,7 @@ import SwiftUI
 ///   - style: Colors and track metrics. Defaults to the SwiftPieces house palette, adapting to light and dark.
 ///   - format: Formats the readout and the VoiceOver value. Defaults to up to two decimals.
 public struct ExpandingTrack: View {
-    /// Colors and metrics for the track. `.standard` is the house palette: a brand red fill with dark ink in a neutral glass bar.
+    /// Colors and metrics for the track. `.standard` is the house palette: an ink fill with the background color on it, in a neutral glass bar.
     public struct Style: Sendable {
         /// The glass tint of the bar. `.clear`, the default, leaves it neutral glass.
         public var trough: Color
@@ -91,10 +91,10 @@ public struct ExpandingTrack: View {
             cornerRadius: CGFloat = 12
         ) {
             self.trough = trough ?? .clear
-            self.fill = fill ?? adaptive(light: 0xFF0000, dark: 0xFF0000)
-            self.ink = ink ?? adaptive(light: 0x141414, dark: 0x141414)
-            self.label = label ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
+            self.fill = fill ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
+            self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xA6A49F)
             self.restHeight = restHeight
             self.activeHeight = activeHeight
             self.cornerRadius = cornerRadius
@@ -194,7 +194,7 @@ public struct ExpandingTrack: View {
             HStack(spacing: 12) {
                 if let symbol {
                     Image(systemName: symbol)
-                        .font(.body.weight(.semibold))
+                        .font(.body.weight(.medium))
                         .foregroundStyle(isDragging ? style.label : style.secondaryLabel)
                         // Lights a beat behind the bar it labels.
                         .animation(motion.follow(PieceMotion.tight, rank: 1), value: isDragging)
@@ -206,7 +206,7 @@ public struct ExpandingTrack: View {
             }
             .frame(height: 44)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .sensoryFeedback(.impact(flexibility: .rigid), trigger: edgeTick)
         .sensoryFeedback(.selection, trigger: stepTick)
         // A drag the system cancels never reaches onEnded, so the bar is let go here too.
@@ -228,13 +228,14 @@ public struct ExpandingTrack: View {
     private func header(_ title: String) -> some View {
         HStack(alignment: .lastTextBaseline, spacing: 12) {
             Text(title.uppercased())
-                .font(.system(size: captionSize, weight: .semibold))
+                .font(.system(size: captionSize, weight: .medium))
                 .tracking(1)
                 .foregroundStyle(style.secondaryLabel)
                 .lineLimit(1)
             Spacer(minLength: 8)
             Text(range != nil ? numeral(format(lowerValue)) + dimmed("  –  ") + numeral(format(upperValue)) : numeral(format(upperValue)))
-            .font(.system(size: numeralSize, weight: .semibold))
+            .font(.system(size: numeralSize, weight: .regular))
+            .fontWeight(.regular)
             .tracking(-0.5)
             .monospacedDigit()
             .lineLimit(1)
@@ -383,7 +384,7 @@ public struct ExpandingTrack: View {
         let homeHalf = half * PieceLiquid.homeScale * fit
         let homeCenter = right - left > homeHalf * 2 ? min(max(drawn, left + homeHalf), right - homeHalf) : (left + right) / 2
         return Text(format(activeValue))
-            .font(.system(size: readoutSize, weight: .semibold, design: .rounded).monospacedDigit())
+            .font(.system(size: readoutSize, weight: .medium, design: .rounded).monospacedDigit())
             .foregroundStyle(style.label)
             .lineLimit(1)
             .pieceBudContent(out: out)
@@ -392,7 +393,7 @@ public struct ExpandingTrack: View {
             .frame(height: readoutHeight)
             .fixedSize()
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { readoutWidth = $0 }
-            .pieceLiquid(.capsule, interactive: false)
+            .pieceLiquid(PieceSquircle(), interactive: false)
             .pieceLiquidScale(out || reduceMotion ? 1 : fit)
             .pieceBud(out: out, rest: CGSize(width: center - half, height: -rise), home: CGSize(width: homeCenter - half, height: 0))
             .allowsHitTesting(false)
@@ -588,12 +589,12 @@ private struct ExpandingTrackExample: View {
         VStack(alignment: .leading, spacing: 30) {
             ExpandingTrack(value: $volume, symbol: "speaker.wave.3.fill") { ($0 * 100).formatted(.number.precision(.fractionLength(0))) }
                 .accessibilityLabel("Volume")
-            ExpandingTrack(value: $warmth, in: 2700...6500, step: 100, symbol: "sun.max.fill", title: "Warmth", style: .init(fill: adaptive(light: 0xFFC21A, dark: 0xFFC21A))) { "\(Int($0))K" }
-            ExpandingTrack(range: $price, in: 0...200, step: 5, minimumDistance: 10, title: "Price per night", style: .init(fill: adaptive(light: 0x00C4A7, dark: 0x00C4A7))) { "$\(Int($0))" }
+            ExpandingTrack(value: $warmth, in: 2700...6500, step: 100, symbol: "sun.max.fill", title: "Warmth", style: .init(fill: adaptive(light: 0x767674, dark: 0x9A9A9C))) { "\(Int($0))K" }
+            ExpandingTrack(range: $price, in: 0...200, step: 5, minimumDistance: 10, title: "Price per night") { "$\(Int($0))" }
         }
         .padding(.horizontal, 34)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -744,7 +745,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -784,8 +785,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -802,8 +812,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -846,16 +856,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -882,6 +893,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -1025,7 +1056,7 @@ Thumbless liquid glass slider that swells under the finger. Bind a `Double` for 
 - Haptics: a selection tick per `step` crossing (every tenth of the span without a step), and a rigid impact when the value reaches a bound, in place of that step's tick. No haptic is added for the press or release itself; a touch-down that moves the value plays that change's tick or impact. The optional symbol lights while held and plays `.variableColor` when the value rises past a tick.
 - The range init keeps the handles apart by `minimumDistance` and lets the active ink handle sink into the fill; VoiceOver gets separate "Minimum" and "Maximum" adjustable elements, prefixed with the title when there is one.
 - A drag the system cancels lets go exactly like a release, so the bar never stays swollen and the bubble always melts back in.
-- `Style` carries the bar's glass tint (`trough`, neutral glass by default), the fill block, ink, labels and track metrics. `.standard` is the house palette (a brand red fill in neutral glass); pass `.init(fill:)` to use another block. All text is semibold. `.disabled(true)` greys the fill.
+- `Style` carries the bar's glass tint (`trough`, neutral glass by default), the fill block, ink, labels and track metrics. `.standard` is the house palette (an ink fill in neutral glass); pass `.init(fill:)` to use another color. Labels are medium and the big numeral regular. `.disabled(true)` greys the fill.
 - Reduce Motion: the bar stays at 8pt and its fill darkens a step while held (brightens in dark mode) instead of swelling, the readout bubble opens and closes in place above the held edge instead of budding, the ends stop the bar without any give, the edge lands on its step and glides to a new value on a short spring with no overshoot, and the numeral changes without rolling. Haptics, the symbol tint and its pulse are unchanged. Reduce Transparency draws the glass as solid shapes.
 - The drag starts on touch-down so the track responds to taps; inside a vertical `ScrollView` or sheet, a drag that begins on the track moves the value rather than scrolling.
 

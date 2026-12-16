@@ -82,9 +82,9 @@ public struct GlassQuickAddStyle: Sendable {
     public var secondary: Color
     /// Glyphs and text on tinted shapes (the kind discs, Save).
     public var ink: Color
-    /// Save's tint: signal, the brand red.
+    /// Save's tint: the house ink (`.primary`), with `ink` (the background colour) on it.
     public var action: Color
-    /// Save's tint once saved: sage.
+    /// Save's tint once saved: ink as well; the check carries the news.
     public var success: Color
 
     /// Pass only what you want to change; `nil` keeps the house value.
@@ -93,11 +93,11 @@ public struct GlassQuickAddStyle: Sendable {
     public var sounds: Bool
 
     public init(label: Color? = nil, secondary: Color? = nil, ink: Color? = nil, action: Color? = nil, success: Color? = nil, sounds: Bool = true) {
-        self.label = label ?? glassQuickAddColor(light: 0x141414, dark: 0xF4F3EF)
-        self.secondary = secondary ?? glassQuickAddColor(light: 0x5C5A56, dark: 0xA6A49F)
-        self.ink = ink ?? Color(red: 0x14 / 255, green: 0x14 / 255, blue: 0x14 / 255)
-        self.action = action ?? Color(red: 1, green: 0, blue: 0)
-        self.success = success ?? Color(red: 0, green: 0.769, blue: 0.655)
+        self.label = label ?? glassQuickAddColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+        self.secondary = secondary ?? glassQuickAddColor(light: 0x404040, dark: 0xB8B8B8)
+        self.ink = ink ?? Color(uiColor: .systemBackground)
+        self.action = action ?? .primary
+        self.success = success ?? .primary
         self.sounds = sounds
     }
 
@@ -109,8 +109,8 @@ public struct GlassQuickAddStyle: Sendable {
 ///
 /// ```swift
 /// GlassQuickAdd(kinds: [
-///     .init(id: "task", systemImage: "checkmark.circle", title: "Task", prompt: "What needs doing?", options: ["Today", "Flag"], tint: .yellow),
-///     .init(id: "note", systemImage: "note.text", title: "Note", prompt: "Write it down", tint: .blue),
+///     .init(id: "task", systemImage: "checkmark.circle", title: "Task", prompt: "What needs doing?", options: ["Today", "Flag"], tint: .primary),
+///     .init(id: "note", systemImage: "note.text", title: "Note", prompt: "Write it down", tint: .primary),
 /// ]) { kind, text, options in
 ///     store.add(kind.id, text, options)
 /// }
@@ -140,7 +140,7 @@ public struct GlassQuickAdd: View {
     @State private var saveHeight: CGFloat = 48
     @State private var openTick = 0
     @State private var saveTick = 0
-    /// Save's own beat after a tap: a spinner while it saves, then a check on sage, then it melts home.
+    /// Save's own beat after a tap: a spinner while it saves, then a check, then it melts home.
     @State private var saveState: SaveState = .idle
 
     private enum SaveState { case idle, saving, saved }
@@ -183,7 +183,7 @@ public struct GlassQuickAdd: View {
         }
         // Grows up and across from its lower trailing corner, wherever its container puts it.
         .frame(maxWidth: .infinity, alignment: .bottomTrailing)
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .animation(motion.morph, value: stage)
         .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.6), trigger: openTick)
         .sensoryFeedback(.success, trigger: saveTick)
@@ -241,7 +241,7 @@ public struct GlassQuickAdd: View {
                 Image(systemName: "plus")
                 Text(title)
             }
-            .font(.body.weight(.semibold))
+            .font(.body.weight(.medium))
             .foregroundStyle(style.label)
             .padding(.horizontal, 20)
             .frame(minHeight: 52)
@@ -261,7 +261,7 @@ public struct GlassQuickAdd: View {
                     HStack(spacing: 12) {
                         disc(kind)
                         Text(kind.title)
-                            .font(.body.weight(.semibold))
+                            .font(.body.weight(.medium))
                             .foregroundStyle(style.label)
                         Spacer(minLength: 0)
                     }
@@ -282,7 +282,7 @@ public struct GlassQuickAdd: View {
                 Text(kind.title).foregroundStyle(style.label)
             })
             TextField("", text: field, prompt: Text(kind.prompt).foregroundStyle(style.secondary), axis: .vertical)
-                .font(.title3.weight(.semibold))
+                .font(.title3.weight(.medium))
                 .foregroundStyle(style.label)
                 .tint(style.label)
                 .lineLimit(1...3)
@@ -298,11 +298,11 @@ public struct GlassQuickAdd: View {
                             if on { picked.remove(option) } else { picked.insert(option) }
                         } label: {
                             Text(option)
-                                .font(.subheadline.weight(.semibold))
+                                .font(.subheadline.weight(.medium))
                                 .foregroundStyle(on ? style.label : style.secondary)
                                 .padding(.horizontal, 14)
                                 .frame(minHeight: 34)
-                                .background(style.label.opacity(on ? 0.16 : 0.07), in: .capsule)
+                                .background(style.label.opacity(on ? 0.16 : 0.07), in: PieceSquircle())
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(on ? .isSelected : [])
@@ -317,11 +317,11 @@ public struct GlassQuickAdd: View {
     /// A row with the given lead and a close button, at the top of the menu and of a capture.
     private func header(_ lead: some View) -> some View {
         HStack {
-            lead.font(.subheadline.weight(.semibold))
+            lead.font(.subheadline.weight(.medium))
             Spacer(minLength: 8)
             Button { setStage(.closed) } label: {
                 Image(systemName: "xmark")
-                    .font(.footnote.weight(.semibold))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(style.secondary)
                     .frame(width: 32, height: 32)
                     .background(style.label.opacity(0.07), in: .circle)
@@ -335,7 +335,7 @@ public struct GlassQuickAdd: View {
 
     private func disc(_ kind: Kind, size: CGFloat = 36) -> some View {
         Image(systemName: kind.systemImage)
-            .font(.system(size: size * 0.42, weight: .semibold))
+            .font(.system(size: size * 0.42, weight: .medium))
             .foregroundStyle(style.ink)
             .frame(width: size, height: size)
             .background(kind.tint, in: .circle)
@@ -344,7 +344,7 @@ public struct GlassQuickAdd: View {
 
     // MARK: Save
 
-    /// The signal bubble under the card's trailing corner, joined to it. It buds out of the card when there is text
+    /// The ink bubble under the card's trailing corner, joined to it. It buds out of the card when there is text
     /// and melts back into the corner when there isn't, or once saved.
     private var saveButton: some View {
         let out = buds.isOut("save")
@@ -359,15 +359,15 @@ public struct GlassQuickAdd: View {
                     case .saved: Image(systemName: "checkmark").transition(motion.swap)
                     }
                 }
-                PieceMorphText(text: saveState == .idle ? String(localized: "Save") : saved ? String(localized: "Saved") : String(localized: "Saving"), font: .body.weight(.semibold))
+                PieceMorphText(text: saveState == .idle ? String(localized: "Save") : saved ? String(localized: "Saved") : String(localized: "Saving"), font: .body.weight(.medium))
             }
-                .font(.body.weight(.semibold))
+                .font(.body.weight(.medium))
                 .foregroundStyle(style.ink)
                 .pieceBudContent(out: out)
                 .padding(.horizontal, 22)
                 .frame(minHeight: 48)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { saveHeight = $0 }
-                .pieceLiquid(Capsule(), tint: out ? (saved ? style.success : style.action) : nil)
+                .pieceLiquid(PieceSquircle(), tint: out ? (saved ? style.success : style.action) : nil)
                 .animation(motion.success, value: saveState)
         }
         .buttonStyle(PieceLiquidPressStyle())
@@ -423,17 +423,17 @@ private struct GlassQuickAddExample: View {
     @State private var save = 0
 
     private let kinds: [GlassQuickAddKind] = [
-        .init(id: "note", systemImage: "note.text", title: "Note", prompt: "Write it down", tint: glassQuickAddColor(light: 0x2E8BFF, dark: 0x2E8BFF)),
-        .init(id: "task", systemImage: "checkmark", title: "Task", prompt: "What needs doing?", options: ["Today", "Tomorrow", "Flag"], tint: glassQuickAddColor(light: 0xFFC21A, dark: 0xFFC21A)),
-        .init(id: "link", systemImage: "link", title: "Link", prompt: "Paste a link", options: ["Read later"], tint: glassQuickAddColor(light: 0xFF005C, dark: 0xFF005C)),
-        .init(id: "reminder", systemImage: "bell", title: "Reminder", prompt: "Remind me to…", options: ["9:00", "13:00", "18:00"], tint: glassQuickAddColor(light: 0x00C4A7, dark: 0x00C4A7)),
+        .init(id: "note", systemImage: "note.text", title: "Note", prompt: "Write it down", tint: .primary),
+        .init(id: "task", systemImage: "checkmark", title: "Task", prompt: "What needs doing?", options: ["Today", "Tomorrow", "Flag"], tint: .primary),
+        .init(id: "link", systemImage: "link", title: "Link", prompt: "Paste a link", options: ["Read later"], tint: .primary),
+        .init(id: "reminder", systemImage: "bell", title: "Reminder", prompt: "Remind me to…", options: ["9:00", "13:00", "18:00"], tint: .primary),
     ]
 
     var body: some View {
         GlassQuickAdd(kinds: kinds, stage: $stage, text: $text, saveTrigger: save) { _, _, _ in }
             .padding(20)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-            .background(glassQuickAddColor(light: 0xF3F2EE, dark: 0x121212))
+            .background(glassQuickAddColor(light: 0xF5F5F5, dark: 0x121212))
             .task {
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .seconds(1.2))
@@ -560,7 +560,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, bud, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -600,8 +600,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -618,8 +627,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -662,16 +671,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -698,6 +708,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -878,7 +908,7 @@ private final class PieceBuds {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -1161,14 +1191,14 @@ A capture kind in a `GlassQuickAdd`: its row in the menu, and what the capture a
 - It has sound built in: a ratchet as it opens and folds, a click on each kind, and a chime when it saves. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage("SwiftPiecesSoundsOff")`.
 - One glass card that changes what it is. At rest it is a Quick add pill. Tap it and it grows up and across into a card listing the capture kinds, each keyed by a tinted disc; pick one and the same glass re-forms in place into that kind's capture: a header with the kind and a close button, a title field (up to three lines) and the kind's option chips. The card's 26pt continuous corner makes the 52pt pill a capsule and the open card a rounded panel, so the shape never changes kind, only size, on the morph spring. Each stage's contents blur out as the next blur in.
 - It grows from its lower trailing corner, so place it at the bottom of its space (a screen's bottom trailing corner, above a tab bar) and it opens upward.
-- Save is a signal bubble joined under the card's trailing corner. It buds out of the card the moment the field has text and melts back into the corner if the field empties, so it is only ever there when there is something to save. Saving (or Return) calls `onSave` with the kind, the trimmed text and the options that are on, then plays its own beat before anything closes: Save shows a spinner and morphs letter by letter to Saving, then turns sage with a check and Saved, with a success tap, then melts home and the card folds down into the pill. Each stage's contents leave quickly and the next arrive a beat later, so they never smear together as the glass resizes.
+- Save is an ink bubble joined under the card's trailing corner. It buds out of the card the moment the field has text and melts back into the corner if the field empties, so it is only ever there when there is something to save. Saving (or Return) calls `onSave` with the kind, the trimmed text and the options that are on, then plays its own beat before anything closes: Save shows a spinner and morphs letter by letter to Saving, then turns sage with a check and Saved, with a success tap, then melts home and the card folds down into the pill. Each stage's contents leave quickly and the next arrive a beat later, so they never smear together as the glass resizes.
 - The field takes focus as a capture opens, so the keyboard rises with it. Chips are plain content inside the card's glass: a soft fill, stronger when on; any number can be on.
 - Pass `stage` to open the menu or a capture from your code (`.closed`, `.menu`, `.capture(id)`), `text` to keep a draft or fill it in, and change `saveTrigger` to save from your code (a keyboard shortcut, a toolbar button) as if Save were tapped. Without them the piece keeps its own.
 - Haptics: a soft impact as the pill opens, a success tap as Saved lands.
 - On iOS 26 the card and Save are Liquid Glass and Save's neck forms against the card; before that they are frosted glass, and under Reduce Transparency they are solid.
 - Reduce Motion: the card resizes on a short spring with no overshoot, Save fades in and out where it rests instead of budding, and the stage swaps cross-fade.
 - VoiceOver: the pill, every kind, each chip (with its selected state), Close and Save are buttons; saving is announced. Text follows Dynamic Type.
-- `Style` (`GlassQuickAddStyle`) sets the label, secondary, ink, action (Save) and success (Saved) colours. `Kind` (`GlassQuickAddKind`) sets each kind's id, symbol, title, prompt, options and disc tint. All text and symbols are semibold.
+- `Style` (`GlassQuickAddStyle`) sets the label, secondary, ink, action (Save) and success (Saved) colours. `Kind` (`GlassQuickAddKind`) sets each kind's id, symbol, title, prompt, options and disc tint. All text and symbols are medium weight.
 
 ## Usage
 

@@ -156,7 +156,7 @@ public struct FlipCountdown: View {
                         }
                         if style.label != .clear {
                             Text(unit.name.uppercased())
-                                .font(.system(size: max(9, style.digitSize * 0.26), weight: .semibold))
+                                .font(.system(size: max(9, style.digitSize * 0.26), weight: .medium))
                                 .tracking(1)
                                 .foregroundStyle(style.label)
                         }
@@ -168,7 +168,7 @@ public struct FlipCountdown: View {
             .accessibilityLabel(Self.spoken(values: values, units: units))
             .accessibilityAddTraits(.updatesFrequently)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
     }
 
     /// The remaining time split into the chosen units, the largest taking whatever is above it.
@@ -285,7 +285,7 @@ private struct FlipCountdownCard: View, Animatable {
             style: .continuous
         )
         return Text(String(digit))
-            .font(.system(size: style.digitSize, weight: .semibold).monospacedDigit())
+            .font(.system(size: style.digitSize, weight: .regular).monospacedDigit())
             .foregroundStyle(style.ink)
             .frame(width: width, height: height)
             .frame(width: width, height: height / 2, alignment: top ? .top : .bottom)
@@ -320,15 +320,15 @@ private struct FlipCountdownExample: View {
                 Text("Launches in")
                     .foregroundStyle(.secondary)
                 Text(launch, format: .dateTime.month(.abbreviated).day())
-                    .foregroundStyle(Color(red: 1, green: 0, blue: 0))
+                    .foregroundStyle(.primary)
             }
             .font(.subheadline)
             FlipCountdown(to: launch)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(UIColor { @Sendable traits in
-            traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.953, green: 0.949, blue: 0.933, alpha: 1)
+            traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1)
         }))
     }
 }

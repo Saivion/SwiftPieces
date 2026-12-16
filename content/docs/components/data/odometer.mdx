@@ -56,7 +56,7 @@ import SwiftUI
 ///   - isLoading: Shows a dash in every digit slot instead of a value; the first real value rolls up from zero.
 ///   - showsDelta: Shows a signed delta chip of tinted glass beside the number for a moment after each change.
 ///   - ticksOnSettle: Plays a `.selection` haptic when a roll finishes.
-///   - style: Delta chip tints, decimal dimming, and roll tinting. Defaults to `.standard`: sage for up, red for down, dimmed decimals, no tint while rolling.
+///   - style: Delta chip tints, decimal dimming, and roll tinting. Defaults to `.standard`: neutral chips for up and down, dimmed decimals, no tint while rolling.
 public struct Odometer<Format: FormatStyle>: View where Format.FormatInput == Double, Format.FormatOutput == String {
     /// Delta and decimal styling. See `OdometerStyle`.
     public typealias Style = OdometerStyle
@@ -127,7 +127,7 @@ public struct Odometer<Format: FormatStyle>: View where Format.FormatInput == Do
                 }
         }
         .monospacedDigit()
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .background {
             // One measurement for every slot: digits are monospaced.
             Text("0").hidden().fixedSize()
@@ -150,7 +150,7 @@ public struct Odometer<Format: FormatStyle>: View where Format.FormatInput == Do
     /// Whether the delta chip is showing: for a moment after each change, never over the loading dashes.
     private var chipShown: Bool { showsDelta && deltaShown && !isLoading }
 
-    /// The signed change on tinted glass: sage for up, red for down, with ink. It is born behind the figure's last
+    /// The signed change on neutral glass with ink, its arrow giving the direction. It is born behind the figure's last
     /// digit, shrunk, with its tint and amount hidden; it springs out with visible give and its amount arrives just
     /// after. Going away the amount blurs off at once, the tint drains, and it slides home behind the digits on a
     /// spring with no bounce, fading as it gets there, since the figure has no glass for it to melt into. A change
@@ -163,7 +163,7 @@ public struct Odometer<Format: FormatStyle>: View where Format.FormatInput == Do
         let home = -(PieceLiquid.joined + chipWidth * (1 + PieceLiquid.homeScale) / 2)
         return HStack(spacing: 3) {
             Image(systemName: up ? "arrow.up.right" : "arrow.down.right")
-                .font(.system(size: 11, weight: .semibold))
+                .font(.system(size: 11, weight: .medium))
                 .id(up)
                 .transition(motion.swap)
             Text((up ? "+" : "−") + format.format(abs(delta)))
@@ -171,7 +171,7 @@ public struct Odometer<Format: FormatStyle>: View where Format.FormatInput == Do
                 // The amount is a figure, so it lands without overshoot.
                 .animation(motion.value, value: delta)
         }
-        .font(.system(size: 14, weight: .semibold))
+        .font(.system(size: 14, weight: .medium))
         .monospacedDigit()
         .foregroundStyle(style.ink)
         .fixedSize()
@@ -179,7 +179,7 @@ public struct Odometer<Format: FormatStyle>: View where Format.FormatInput == Do
         .padding(.horizontal, 10)
         .frame(minHeight: 28)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { chipWidth = $0 }
-        .pieceLiquid(Capsule(), tint: out ? (up ? style.up : style.down) : nil, interactive: false)
+        .pieceLiquid(PieceSquircle(), tint: out ? (up ? style.up : style.down) : nil, interactive: false)
         .animation(motion.snap, value: delta)
         .pieceBud(out: out, home: CGSize(width: home, height: 0))
         // With no glass to melt into, it fades as it slips behind the digits, gone by the time it is home.
@@ -473,12 +473,13 @@ public struct OdometerStyle: Sendable {
         self.tintsWhileRolling = tintsWhileRolling
     }
 
-    /// Sage and red delta chips with ink, dimmed decimals, untinted digits. Copy it and change one property to customize.
+    /// Neutral delta chips with ink, the arrow giving the direction (Clear glass: no green or red for data), dimmed
+    /// decimals, untinted digits. Copy it and change one property to customize.
     public static let standard = OdometerStyle(
-        up: adaptive(0x00C4A7, 0x00C4A7),
-        down: adaptive(0xFF0000, 0xFF0000),
-        ink: adaptive(0x141414, 0x141414),
-        muted: adaptive(0x8B8984, 0x6F6D69)
+        up: adaptive(0xECECEC, 0x2A2A2A),
+        down: adaptive(0xECECEC, 0x2A2A2A),
+        ink: adaptive(0x0A0A0A, 0xFAFAFA),
+        muted: adaptive(0x737373, 0x8C8C8C)
     )
 
     fileprivate static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -497,10 +498,10 @@ private struct OdometerExample: View {
 
     var body: some View {
         Odometer(value: balance, format: .currency(code: "USD"), isLoading: loading, ticksOnSettle: true)
-            .font(.system(size: 48, weight: .semibold))
+            .font(.system(size: 48, weight: .regular))
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(OdometerStyle.adaptive(0xF3F2EE, 0x121212))
+            .background(OdometerStyle.adaptive(0xF5F5F5, 0x121212))
             // Drives the piece's own states: dashes while loading, then a deposit and a payment roll the digits.
             .task {
                 try? await Task.sleep(for: .seconds(1))
@@ -617,7 +618,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -657,8 +658,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -675,8 +685,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -719,16 +729,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -755,6 +766,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -893,11 +924,11 @@ Slot-machine number with a single spring-driven `Animatable` value behind every 
 - One `Animatable` number drives every slot. Each digit's roll is derived from that number and carries upward only while the digit below passes 9, so higher digits stay perfectly still until a carry reaches them. While a digit is between faces its slot edges soften, like a drum turning behind a window: the softening eases in as a digit leaves its face and out as it seats, so the edges sharpen with the landing. The roll runs on a spring with no bounce, so it never shows a digit the value never had, and its duration grows gently with the size of the change, up to 1.2 s; there is no per-frame loop.
 - A new value mid-roll merges into the turning drum instead of restarting it, and the layout keeps every slot the in-flight number still needs: a high slot that reads zero narrows to nothing along with its separator, and spare slots fold away only once the drum has stopped. Only the latest roll lands, clearing the tint and playing the settle tick, so `ticksOnSettle` gives one `.selection` tick per landing. A roll that lands behind the loading dashes clears its tint without a tick.
 - The layout (grouping separators, decimal separator, currency symbol) is read from the formatted target once per change. Use plain decimal or currency styles; compact notation such as `1.2K` will not match the rolled digits. Leading symbols always show, and the number never gives up width to the delta chip.
-- Decimals and their separator are dimmed by default. The sign is its own glyph and slides in or out at the zero crossing. After each change the delta is a liquid glass chip, tinted sage for up and red for down with ink text, that shows the signed amount for 1.6 s. It is born behind the figure's last digit, shrunk and clear, and buds out with visible give to rest a neck's width beside the number, its amount arriving just after, while the number makes room a beat behind the roll. Going away, its amount blurs off at once, its tint drains and it slides back behind the digits on a spring with no bounce, fading as it gets there, and the number closes up. A change while it is showing rolls its amount without overshoot, blurs its arrow across when the direction turns, and resizes and recolors the glass in place with a little give.
+- Decimals and their separator are dimmed by default. The sign is its own glyph and slides in or out at the zero crossing. After each change the delta is a liquid glass chip, in neutral glass with ink text, its arrow giving the direction, that shows the signed amount for 1.6 s. It is born behind the figure's last digit, shrunk and clear, and buds out with visible give to rest a neck's width beside the number, its amount arriving just after, while the number makes room a beat behind the roll. Going away, its amount blurs off at once, its tint drains and it slides back behind the digits on a spring with no bounce, fading as it gets there, and the number closes up. A change while it is showing rolls its amount without overshoot, blurs its arrow across when the direction turns, and resizes and recolors the glass in place with a little give.
 - `Style` sets `up` and `down` (the chip's glass tints), `ink`, `muted`, `dimsFraction`, and `tintsWhileRolling` (tints the digits from the start of a roll until it lands, switching without a fade; best on dark grounds).
 - `isLoading` swaps every digit for a dash. When it ends, the dashes give way to digits at once and the first real value rolls up from zero.
 - Under Reduce Motion nothing rolls: the number lands on its new value at once, each changed digit switching in place, and with no roll there is no roll tint. The sign fades instead of sliding, and the delta chip fades in and out in place beside the number instead of budding; the dimmed decimals and the settle tick are unchanged. Under Reduce Transparency the chip's glass draws solid.
-- VoiceOver reads the final formatted value only, never the intermediate frames. Apply `.font` to the `Odometer` to set its size; the piece sets every string semibold, as the whole library does, so size alone sets the hierarchy. Slot sizes are measured from that font.
+- VoiceOver reads the final formatted value only, never the intermediate frames. Apply `.font` to the `Odometer` to set its size; the piece sets the figure regular and its labels medium, as the whole library does, so size alone sets the hierarchy. Slot sizes are measured from that font.
 - A full dashboard screen ships in SwiftPieces Pro (`dashboard-screen`).
 
 ## Usage
@@ -915,4 +946,4 @@ OdometerExample().preferredColorScheme(.light)
 | `isLoading` | Shows a dash in every digit slot instead of a value; the first real value rolls up from zero. |
 | `showsDelta` | Shows a signed delta chip of tinted glass beside the number for a moment after each change. |
 | `ticksOnSettle` | Plays a `.selection` haptic when a roll finishes. |
-| `style` | Delta chip tints, decimal dimming, and roll tinting. Defaults to `.standard`: sage for up, red for down, dimmed decimals, no tint while rolling. |
+| `style` | Delta chip tints, decimal dimming, and roll tinting. Defaults to `.standard`: neutral chips for up and down, dimmed decimals, no tint while rolling. |

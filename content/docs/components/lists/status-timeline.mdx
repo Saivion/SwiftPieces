@@ -129,7 +129,7 @@ public struct StatusTimeline: View {
                 row(steps[index], at: index, key: mark.key)
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .onAppear {
             // Appearing shows the trail as it stands, without replaying the relay or its haptics. If the live step
             // moved on while the timeline was off screen, the detail follows it here instead.
@@ -295,19 +295,19 @@ public struct StatusTimeline: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(step.title)
-                        .font(.body.weight(.semibold))
+                        .font(.body.weight(.medium))
                         .foregroundStyle(ink)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
                     if let timestamp = step.timestamp {
                         Text(timestamp)
-                            .font(.footnote.weight(.semibold))
+                            .font(.footnote.weight(.medium))
                             .monospacedDigit()
                             .foregroundStyle(onTint ? style.ink.opacity(0.7) : style.muted)
                     }
                     if step.detail != nil {
                         Image(systemName: "chevron.down")
-                            .font(.caption.weight(.semibold))
+                            .font(.caption.weight(.medium))
                             .foregroundStyle(onTint ? style.ink : style.muted)
                             .rotationEffect(.degrees(isExpanded ? -180 : 0))
                     }
@@ -440,12 +440,12 @@ public struct StatusTimeline: View {
             switch status {
             case .failed:
                 Image(systemName: "xmark")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(style.ink)
                     .transition(motion.swap)
             case .current, .pending:
                 Text("\(number)")
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .font(.system(size: 14, weight: .medium, design: .rounded))
                     .foregroundStyle(status == .current ? style.ink : style.muted)
                     .transition(motion.swap)
             case .complete:
@@ -505,24 +505,24 @@ public extension StatusTimeline {
     /// Look of a `StatusTimeline`. Start from `.standard` and change what you need.
     struct Style: Sendable {
         /// Glass tint of the live step's node, its breathing ring and its open panel.
-        public var current: Color = Color(red: 1, green: 0, blue: 0)
+        public var current: Color = Color.primary
         /// Glass tint of completed nodes.
-        public var complete: Color = Color(red: 0, green: 0.769, blue: 0.655)
+        public var complete: Color = Style.adaptive(0x1F8F45, 0x3CCF6A)
         /// Glass tint of a failed step's node and its open panel.
-        public var failed: Color = Color(red: 1, green: 0.761, blue: 0.102)
-        /// Dark ink used on every tint.
-        public var ink: Color = Color(red: 0.078, green: 0.078, blue: 0.078)
+        public var failed: Color = Style.adaptive(0xD12F22, 0xE5483A)
+        /// Ink used on every tint: the background colour, so it reads on the ink live step.
+        public var ink: Color = Color(uiColor: .systemBackground)
         /// Titles and the filled connector.
-        public var text: Color = Style.adaptive(0x141414, 0xF4F3EF)
+        public var text: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
         /// Pending titles, timestamps, numbers and the empty connector.
-        public var muted: Color = Style.adaptive(0x5C5A56, 0xA6A49F)
+        public var muted: Color = Style.adaptive(0x404040, 0xA6A49F)
         /// Unused since the liquid glass refactor: an open step's detail sits on a glass panel budded from its node.
         /// Kept so existing code still compiles.
         public var surface: Color = Style.adaptive(0xFFFFFF, 0x1C1C1C)
 
         public init() {}
 
-        /// The house palette: a signal live step, sage checks, butter failures, all on glass.
+        /// The house palette: an ink live step, green checks, red failures, all on glass.
         public static let standard = Style()
 
         private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -549,7 +549,7 @@ private struct StatusTimelineExample: View {
         ])
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.953, green: 0.949, blue: 0.933, alpha: 1) }))
+        .background(Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1) }))
         .onTapGesture { stage = (stage + 1) % 5 }
     }
 }
@@ -716,7 +716,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPop, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, liquidPop, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -756,8 +756,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -774,8 +783,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -818,16 +827,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1026,11 +1036,11 @@ Vertical timeline for order tracking, delivery, or verification flows. Each step
 
 ## Notes
 
-- Every node is a liquid glass bubble, tinted by its status: the live step signal (`style.current`) with a breathing ring, completed steps sage with a drawn check, a failed step butter with an x, and pending steps clear glass with a quiet number. On iOS 26 this is Liquid Glass; before that frosted Material, and under Reduce Transparency solid fills.
-- An open step's detail sits on a glass panel that buds out of its node: born inside the node as a small round blob, it grows out into the panel behind the step's text and rests joined to the node by a liquid neck, so the node and its detail read as one shape. The live step's panel takes the signal tint with dark ink, a failed step's the butter tint, any other step's stays clear glass. Closing, the detail blurs away, the panel's tint drains and it melts back into the node.
+- Every node is a liquid glass bubble, tinted by its status: the live step ink (`style.current`) with a breathing ring, completed steps status green with a drawn check, a failed step status red with an x, and pending steps clear glass with a quiet number. On iOS 26 this is Liquid Glass; before that frosted Material, and under Reduce Transparency solid fills.
+- An open step's detail sits on a glass panel that buds out of its node: born inside the node as a small round blob, it grows out into the panel behind the step's text and rests joined to the node by a liquid neck, so the node and its detail read as one shape. The live step's panel takes the ink tint with background-coloured text, a failed step's the red tint, any other step's stays clear glass. Closing, the detail blurs away, the panel's tint drains and it melts back into the node.
 - Layout is nodes leading, content trailing: a 44pt column holds the 30pt node and the connector below it, which stretches to the row's own height, so long titles and expanded detail never break the line. Rows hug their content, so the timeline never stretches to fill a tall container. Each row's glass is its own liquid group, so a node holds its own panel and never melts into its neighbour.
-- A status change plays as a relay down the trail. The step that completes stamps first: its number blurs out, its node takes the sage tint, the check draws a beat later, and as it lands the node pops with the `.success` haptic. Its open panel drains and melts back into the node. The ink then runs down its connector in the text color, on a fixed 0.4s clock, and the next step takes its new status only as the ink reaches it: its node lights signal, and with `expandsCurrent` its panel buds out a beat after that.
-- A `.failed` step lands the same way: its node turns butter with an x, gives a small shake with the `.error` haptic on the same beat, and the connector below it turns dashed, so the trail visibly stops. A reset or any change that doesn't complete a step lands in one beat, with checks and ink clearing quickly.
+- A status change plays as a relay down the trail. The step that completes stamps first: its number blurs out, its node takes the green tint, the check draws a beat later, and as it lands the node pops with the `.success` haptic. Its open panel drains and melts back into the node. The ink then runs down its connector in the text color, on a fixed 0.4s clock, and the next step takes its new status only as the ink reaches it: its node lights ink, and with `expandsCurrent` its panel buds out a beat after that.
+- A `.failed` step lands the same way: its node turns red with an x, gives a small shake with the `.error` haptic on the same beat, and the connector below it turns dashed, so the trail visibly stops. A reset or any change that doesn't complete a step lands in one beat, with checks and ink clearing quickly.
 - A change that completes three or more steps at once is catching up rather than handing off, so it lands in one beat. Steps are tracked by title: a step that moves still relays its change, a renamed one shows its status at once, and a repeated title keeps its own state. A newer change mid-relay carries on from what is on screen, and a stamp it cuts short still plays its haptic once. Each change plays each haptic once. A timeline that appears shows its current state without replaying anything, its open panel already out, and one that changed while off screen catches up as it returns, its tints, checks and ink settling together with no relay and no haptics. VoiceOver reads every step's real status at once, never the relay's delayed drawing of it.
 - Tap any step with `detail` to expand it; one step is expanded at a time. The row grows around the detail on a calm spring while the panel buds out and the text blurs in, clipped to the panel so it never shows past its edge; closing is quicker. `expandsCurrent` opens the current step on appearance and follows it as the live step moves on, including a move made while the timeline was off screen, which it shows as it stands on return.
 - `Style` (`StatusTimeline.Style`): `current`, `complete`, `failed`, `ink`, `text`, `muted`. `surface` is kept so existing code compiles but no longer draws anything: open detail sits on glass. `tint:` still overrides both the current and complete colors.

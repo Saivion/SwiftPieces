@@ -55,7 +55,7 @@ import SwiftUI
 ///   - items: Actions in emergence order (nearest to the trigger first). Give an item a `tint` to tint its glass.
 ///   - triggerSymbol: SF Symbol on the collapsed trigger. Rotates 45° while open (under Reduce Motion it swaps to a close mark instead).
 ///   - arrangement: `.linear` stacks items upward; `.arc` fans them from up to leading, for a bottom-trailing placement.
-///   - tint: Trigger glass tint. `nil` uses `style.trigger`, the house signal red. Items keep their own tints so the trigger reads as the anchor.
+///   - tint: Trigger glass tint. `nil` uses `style.trigger`, the house ink (`.primary`). Items keep their own tints so the trigger reads as the anchor.
 ///   - isExpanded: Optional binding to open or close the menu programmatically; it is written back when the user toggles it.
 ///   - style: Trigger tint, inks, sizes, scrim strength and the confirmation check.
 public struct GlassActionMenu: View {
@@ -64,7 +64,7 @@ public struct GlassActionMenu: View {
         public let symbol: String
         public let label: String
         /// Glass tint for this action, with `Style.ink` on it. `nil` keeps it neutral glass. Tint only to say
-        /// something, such as butter for a destructive action.
+        /// something, such as red for a destructive action.
         public let tint: Color?
         public let action: () -> Void
 
@@ -83,7 +83,7 @@ public struct GlassActionMenu: View {
     public enum Arrangement { case linear, arc }
     public enum Phase { case collapsed, expanding, open, hovering, firing, collapsing }
 
-    /// Visual tuning. `standard` uses the house palette: a signal trigger with the house ink, and neutral glass names.
+    /// Visual tuning. `standard` uses the house palette: an ink trigger (`.primary`) with the background colour on it, and neutral glass names.
     public struct Style: Sendable {
         /// Trigger glass tint when `tint` is `nil`.
         public var trigger: Color
@@ -107,14 +107,14 @@ public struct GlassActionMenu: View {
         public var sounds: Bool
 
         public init(
-            trigger: Color = Color(red: 1, green: 0, blue: 0),
-            ink: Color = Color(red: 0.078, green: 0.078, blue: 0.078),
+            trigger: Color = .primary,
+            ink: Color = Color(uiColor: .systemBackground),
             labelFill: Color = Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark
                 ? UIColor(red: 0.149, green: 0.149, blue: 0.149, alpha: 1)
                 : .white }),
             labelInk: Color = Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark
-                ? UIColor(red: 0.957, green: 0.953, blue: 0.937, alpha: 1)
-                : UIColor(red: 0.078, green: 0.078, blue: 0.078, alpha: 1) }),
+                ? UIColor(red: 0.98, green: 0.98, blue: 0.98, alpha: 1)
+                : UIColor(red: 0.039, green: 0.039, blue: 0.039, alpha: 1) }),
             triggerSize: CGFloat = 64,
             itemSize: CGFloat = 60,
             scrimOpacity: Double = 0.28,
@@ -194,7 +194,7 @@ public struct GlassActionMenu: View {
             }
         }
         .frame(width: triggerSize, height: triggerSize)
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .coordinateSpace(.named(Self.space))
         .background { scrim }
         .sensoryFeedback(.selection, trigger: hoverTicks)
@@ -259,7 +259,7 @@ public struct GlassActionMenu: View {
     private func itemButton(_ index: Int, _ item: Item, out: Bool) -> some View {
         Button { fire(index) } label: {
             Image(systemName: item.symbol)
-                .font(.title2.weight(.semibold))
+                .font(.title2.weight(.medium))
                 .foregroundStyle(item.tint == nil ? AnyShapeStyle(.primary) : AnyShapeStyle(style.ink))
                 .pieceBudContent(out: out)
                 .frame(width: itemSize, height: itemSize)
@@ -282,7 +282,7 @@ public struct GlassActionMenu: View {
         let snug = itemSize * 0.66
         let home = !out && !reduceMotion
         return Text(text)
-            .font(.body.weight(.semibold))
+            .font(.body.weight(.medium))
             .foregroundStyle(style.labelInk)
             .lineLimit(1)
             .fixedSize()
@@ -290,7 +290,7 @@ public struct GlassActionMenu: View {
             .padding(.horizontal, 16)
             // Two thirds of its action's height, so the neck between them reads full and the pair reads as one shape.
             .frame(minHeight: (itemSize * 2 / 3).rounded())
-            .pieceLiquid(.capsule, interactive: false)
+            .pieceLiquid(PieceSquircle(), interactive: false)
             .pieceBud(out: out, home: .zero)
             .visualEffect { content, proxy in
                 let size = proxy.size
@@ -331,7 +331,7 @@ public struct GlassActionMenu: View {
         ZStack {
             // A new symbol blurs in as the old one blurs out. The open turn is a rotation of the same symbol.
             Image(systemName: symbol)
-                .font(.title2.weight(.semibold))
+                .font(.title2.weight(.medium))
                 .foregroundStyle(style.ink)
                 .id(symbol)
                 .transition(motion.swap)
@@ -578,7 +578,7 @@ private struct GlassActionMenuExample: View {
 private enum GlassActionMenuPalette {
     static let ground = Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark
         ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1)
-        : UIColor(red: 0.953, green: 0.949, blue: 0.933, alpha: 1) })
+        : UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1) })
 }
 
 #Preview("Light") {
@@ -720,7 +720,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -760,8 +760,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -778,8 +787,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -822,16 +831,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -858,6 +868,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -1242,8 +1272,8 @@ Floating liquid glass action menu with a hold-slide-release gesture, a dimming s
 - The scrim is an oversized background behind the trigger; it dims everything beneath the menu in its parent and dismisses on tap. It fades with the menu and lets taps through as soon as the menu starts to close. Place the menu last in a `ZStack` so nothing sits above it.
 - Phases: `collapsed`, `expanding`, `open`, `hovering`, `firing`, `collapsing`. Reduce Motion fades the actions and names in and out at their places with no stagger or neck, rings the hovered item instead of lifting and leaning it, shades the trigger on press instead of sinking it (darker in light mode, lighter in dark), and swaps the open trigger's symbol for a close mark instead of turning it. Haptics and the checkmark stay. Reduce Transparency draws every bubble as an opaque fill.
 - VoiceOver sees the trigger as a button (double tap toggles) and each item as its own button while the menu is open.
-- Items take an optional `tint` (`Item(symbol:label:tint:action:)`): tinted glass with dark ink, for an action that needs to say something. Untinted items are neutral glass with ink that follows the appearance.
-- The trigger is signal-tinted glass with the house ink by default (`tint` is optional; `nil` uses `Style.trigger`). All type and symbols are semibold.
+- Items take an optional `tint` (`Item(symbol:label:tint:action:)`): tinted glass with `Style.ink` on it, for an action that needs to say something. Untinted items are neutral glass with ink that follows the appearance.
+- The trigger is ink (`.primary`) with the background colour on it by default (`tint` is optional; `nil` uses `Style.trigger`). All type and symbols are medium weight.
 - `Style`: `trigger`, `ink`, `labelInk`, `triggerSize`, `itemSize`, `scrimOpacity`, `confirmsAction`; `labelFill` is kept for existing code but no longer used, since names are neutral glass. In an arc of three or more, the top item's name sits above it.
 - Before iOS 26 the same choreography runs on a frosted fallback, where shapes don't merge into a neck.
 - For a floating pill that morphs into a full toolbar and panel, see the Pro Reader screen (`morph-nav`).
@@ -1262,6 +1292,6 @@ GlassActionMenuExample()
 | `items` | Actions in emergence order (nearest to the trigger first). Give an item a `tint` to tint its glass. |
 | `triggerSymbol` | SF Symbol on the collapsed trigger. Rotates 45° while open (under Reduce Motion it swaps to a close mark instead). |
 | `arrangement` | `.linear` stacks items upward; `.arc` fans them from up to leading, for a bottom-trailing placement. |
-| `tint` | Trigger glass tint. `nil` uses `style.trigger`, the house signal red. Items keep their own tints so the trigger reads as the anchor. |
+| `tint` | Trigger glass tint. `nil` uses `style.trigger`, the house ink (`.primary`). Items keep their own tints so the trigger reads as the anchor. |
 | `isExpanded` | Optional binding to open or close the menu programmatically; it is written back when the user toggles it. |
 | `style` | Trigger tint, inks, sizes, scrim strength and the confirmation check. |

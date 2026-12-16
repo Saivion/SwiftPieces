@@ -53,7 +53,7 @@ public struct SwatchPickerStyle: Sendable {
     /// The gap between the ring and its swatch.
     public var ringGap: CGFloat
 
-    public init(ring: Color = SwatchPickerStyle.adaptive(light: 0x141414, dark: 0xF4F3EF), ringWidth: CGFloat = 2.5, ringGap: CGFloat = 3) {
+    public init(ring: Color = SwatchPickerStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), ringWidth: CGFloat = 2.5, ringGap: CGFloat = 3) {
         self.ring = ring
         self.ringWidth = ringWidth
         self.ringGap = ringGap
@@ -93,14 +93,15 @@ public struct SwatchPicker: View {
         }
     }
 
-    /// The SwiftPieces house blocks: the brand red and five vivid blocks.
+    /// Six calm tag colors. The swatches are the content here, so they keep their hue; the chrome around them (the
+    /// ring, the check) stays ink.
     public static let house: [Swatch] = [
-        Swatch("Red", Color(red: 1, green: 0, blue: 0)),
-        Swatch("Blue", Color(red: 0.18, green: 0.545, blue: 1)),
-        Swatch("Yellow", Color(red: 1, green: 0.761, blue: 0.102)),
-        Swatch("Teal", Color(red: 0, green: 0.769, blue: 0.655)),
-        Swatch("Pink", Color(red: 1, green: 0, blue: 0.361)),
-        Swatch("Orange", Color(red: 1, green: 0.541, blue: 0.122)),
+        Swatch("Red", Color(red: 0.851, green: 0.29, blue: 0.239)),
+        Swatch("Blue", Color(red: 0.231, green: 0.49, blue: 0.847)),
+        Swatch("Yellow", Color(red: 0.91, green: 0.718, blue: 0.188)),
+        Swatch("Teal", Color(red: 0.18, green: 0.62, blue: 0.561)),
+        Swatch("Pink", Color(red: 0.851, green: 0.341, blue: 0.498)),
+        Swatch("Orange", Color(red: 0.878, green: 0.478, blue: 0.18)),
     ]
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -162,7 +163,7 @@ public struct SwatchPicker: View {
             .frame(width: size, height: size)
             .overlay {
                 Image(systemName: "checkmark")
-                    .font(.system(size: size * 0.4, weight: .semibold))
+                    .font(.system(size: size * 0.4, weight: .medium))
                     .foregroundStyle(ink(on: swatch.color))
                     .scaleEffect(chosen ? 1 : 0.3)
                     .opacity(chosen ? 1 : 0)
@@ -218,7 +219,7 @@ public struct SwatchPicker: View {
     private func ink(on color: Color) -> Color {
         let c = color.resolve(in: environment)
         let luminance = 0.2126 * Double(c.linearRed) + 0.7152 * Double(c.linearGreen) + 0.0722 * Double(c.linearBlue)
-        return luminance > 0.18 ? Color(red: 0.078, green: 0.078, blue: 0.078) : .white
+        return luminance > 0.18 ? Color(red: 0.039, green: 0.039, blue: 0.039) : .white
     }
 }
 
@@ -248,14 +249,14 @@ private struct SwatchPickerExample: View {
                 Circle().fill(color.color).frame(width: 12, height: 12)
                 Text("Weekend trips")
             }
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .background(.background, in: .capsule)
+            .background(.background, in: PieceSquircle())
             .animation(.easeOut(duration: 0.3), value: color)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(SwatchPickerStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(SwatchPickerStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -402,6 +403,36 @@ private struct PiecePressStyle: ButtonStyle {
 }
 
 // swiftpieces-motion: end
+
+// MARK: - Piece liquid
+//
+// The SwiftPieces liquid glass language: glass shapes that merge through a neck, bubbles that bud out of
+// and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
+// the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
+// SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
+// swiftpieces-liquid: 1.9.0 (squircle)
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
+    }
+}
+
+// swiftpieces-liquid: end
 ```
 
 </Tab>
@@ -415,7 +446,7 @@ Colors for `SwatchPicker`. `.standard` is the house palette.
 
 ## Notes
 
-- Each swatch is a named color, so VoiceOver reads the name ("Blue, selected") rather than a color value. `SwatchPicker.house` is the SwiftPieces red and five vivid blocks; pass your own `[Swatch]` for a tag or theme palette.
+- Each swatch is a named color, so VoiceOver reads the name ("Blue, selected") rather than a color value. `SwatchPicker.house` is six calm tag colors (red, blue, yellow, teal, pink and orange) inside ink chrome; pass your own `[Swatch]` for a tag or theme palette.
 - The selection is a ring around the swatch. On a new pick the edge facing the new swatch leads on a tight spring and the far edge follows on a looser one, so the ring stretches into a capsule across the swatches between and gathers in around the new one.
 - A check pops into the picked swatch in ink or white, whichever reads on that color in the current appearance.
 - Swatches are 34pt by default, and the gap around each counts as part of it, so the tap target reaches 44pt. A row wider than its space scrolls sideways.

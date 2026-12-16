@@ -44,7 +44,7 @@ registryDependencies: []
 
 import SwiftUI
 
-/// Colors and type for `ChoiceGroup`. `.standard` is the house palette: the brand red on a neutral glass card.
+/// Colors and type for `ChoiceGroup`. `.standard` is the house palette: ink on a neutral glass card.
 public struct ChoiceGroupStyle: Sendable {
     /// The selection: the radio drop and ring, and checked boxes.
     public var accent: Color
@@ -64,13 +64,13 @@ public struct ChoiceGroupStyle: Sendable {
     public var cornerRadius: CGFloat
 
     public init(
-        accent: Color = ChoiceGroupStyle.adaptive(light: 0xFF0000, dark: 0xFF0000),
-        check: Color = ChoiceGroupStyle.adaptive(light: 0x141414, dark: 0x141414),
-        control: Color = ChoiceGroupStyle.adaptive(light: 0xC9C7C1, dark: 0x4A4A48),
-        label: Color = ChoiceGroupStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        secondaryLabel: Color = ChoiceGroupStyle.adaptive(light: 0x5C5A56, dark: 0xA6A49F),
-        divider: Color = ChoiceGroupStyle.adaptive(light: 0xE4E2DD, dark: 0x343434),
-        pressed: Color = ChoiceGroupStyle.adaptive(light: 0xECEBE7, dark: 0x2C2C2C),
+        accent: Color = .primary,
+        check: Color = Color(uiColor: .systemBackground),
+        control: Color = ChoiceGroupStyle.adaptive(light: 0xC9C9C9, dark: 0x4A4A4A),
+        label: Color = ChoiceGroupStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        secondaryLabel: Color = ChoiceGroupStyle.adaptive(light: 0x404040, dark: 0xA6A49F),
+        divider: Color = ChoiceGroupStyle.adaptive(light: 0xE4E4E4, dark: 0x343434),
+        pressed: Color = ChoiceGroupStyle.adaptive(light: 0xECECEC, dark: 0x2C2C2C),
         cornerRadius: CGFloat = 22
     ) {
         self.accent = accent
@@ -164,7 +164,7 @@ public struct ChoiceGroup<Option: Hashable>: View {
             }
             card
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         .sensoryFeedback(.selection, trigger: picks)
         .accessibilityElement(children: .contain)
@@ -391,7 +391,7 @@ private struct ChoiceGroupExample: View {
         .padding(24)
         .frame(maxWidth: 420)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(ChoiceGroupStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(ChoiceGroupStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -513,7 +513,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -553,8 +553,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -571,8 +580,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -615,16 +624,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -664,13 +674,13 @@ private extension View {
 
 <PieceFacts name="ChoiceGroup" />
 
-Colors and type for `ChoiceGroup`. `.standard` is the house palette: the brand red on a neutral glass card.
+Colors and type for `ChoiceGroup`. `.standard` is the house palette: ink on a neutral glass card.
 
 ## Notes
 
 - One piece for radio buttons and checkboxes. Bind `selection` to a single value for a single choice, or to a `Set` for a multiple choice. Rows sit on one liquid glass card with hairline dividers.
-- In a single choice the selection is one red drop that flows from ring to ring. The edge facing the new row leads on a tight spring and the far edge follows on a looser one, so the drop stretches down or up the card and gathers into the new ring. Rows are measured, so the drop lines up with rows of any height, including wrapped titles.
-- In a multiple choice each box floods red and draws its check in ink with a small pop.
+- In a single choice the selection is one ink drop that flows from ring to ring. The edge facing the new row leads on a tight spring and the far edge follows on a looser one, so the drop stretches down or up the card and gathers into the new ring. Rows are measured, so the drop lines up with rows of any height, including wrapped titles.
+- In a multiple choice each box floods with ink and draws its check in the background color with a small pop.
 - Each row takes a title and an optional `detail` on the trailing side, such as a price. The whole row is the tap target and shades while pressed.
 - One selection haptic fires for every change. VoiceOver reads the title as the group's label and each row as a button, selected for a radio and Checked or Unchecked for a box. `.disabled(true)` dims the card.
 - Under Reduce Motion the drop slides on one short spring without the stretch, and the check fades instead of popping. Reduce Transparency draws the card as a solid shape.
