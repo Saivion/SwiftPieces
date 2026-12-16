@@ -19,7 +19,7 @@ import SwiftUI
 ///
 /// - Parameters:
 ///   - shape: `.capsule` (the Clear glass control shape: continuous corners about 42% of the height, round when square), `.rect(cornerRadius:)`, `.circle` or `.concentric(minimum:)` (iOS 26 concentric corners, continuous corners earlier).
-///   - tint: Optional glass tint. Glass tints natively; the fallback lays it over its frosted fill at `style.tintAmount`, so it reads as a color block. Tint only to say something: `.primary` (ink) for the main action, with the background colour as its label.
+///   - tint: Optional glass tint. Glass tints natively; the fallback lays it over its frosted fill at `style.tintAmount`, so it reads as a color block. Tint only to say something: the accent red, `#FF0000`, for the main action, with the background colour as its label.
 ///   - interactive: Press response: interactive glass on iOS 26, which swells under the finger; on the fallback the surface sinks to `style.pressedScale` into a closer shadow, light pools under the finger, and a light impact plays as a tap lifts on the surface.
 ///   - style: Fallback tint strength, specular edge, lift shadow, press scale, disabled opacity and the Reduce Transparency fill.
 public extension View {
@@ -270,7 +270,7 @@ fileprivate extension EnvironmentValues {
 
 /// The component alone: three surfaces in one group on a plain stage (Clear glass: nothing behind the glass). Previous
 /// and next rest joined to the play control, so liquid necks hold the three together as one control; play is the main
-/// action, ink with the background colour as its label. Each is interactive.
+/// action, tinted the accent red with the background colour as its label. Each is interactive.
 private struct GlassSurfaceExample: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -295,7 +295,7 @@ private struct GlassSurfaceExample: View {
                             .foregroundStyle(ink)
                             .frame(width: 190, height: 76)
                     }
-                    .glassSurface(.capsule, tint: .primary, interactive: true)
+                    .glassSurface(.capsule, tint: Color(red: 1, green: 0, blue: 0), interactive: true)
                     .accessibilityLabel("Play")
                     Button {} label: {
                         Image(systemName: "chevron.right")
