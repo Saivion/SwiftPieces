@@ -22,7 +22,7 @@ export function ProCard({
         <span className="inline-flex items-center gap-2.5 whitespace-nowrap text-foreground">
           <span className="grid size-[30px] place-items-center rounded-[9px] bg-[#fff] shadow-[0_0_0_0.5px_rgb(10_10_10/0.12),0_1px_2px_rgb(0_0_0/0.06)]">
             {/* eslint-disable-next-line @next/next/no-img-element -- a 96px brand mark shown at 20px, like the brand LogoMark */}
-            <img src="/pro-logo-mark.png" alt="" aria-hidden width={20} height={20} className="size-[20px] object-cover" />
+            <img src="/pro-logo-mark.png" alt="" aria-hidden width={20} height={20} className="size-[20px] object-cover [filter:grayscale(1)_contrast(40)]" />
           </span>
           <span className="text-[15px] leading-none font-medium tracking-[-0.02em]">SwiftPieces</span>
           <ProBadge size="sm" />
