@@ -105,7 +105,7 @@ export function AdventToday({ site }: { site: "free" | "pro" }) {
               <h2 className="mt-1.5 text-[24px] leading-tight font-medium tracking-[-0.02em]">{door.title}</h2>
               <p className="mt-2 text-[14.5px] text-muted">{door.line}</p>
               {href ? (
-                <Link href={href} className="btn-solid mt-6 inline-flex h-11 items-center rounded-[18px] px-5 text-[14.5px] font-semibold">
+                <Link href={href} className="btn-solid mt-6 inline-flex h-11 items-center rounded-[18px] px-5 text-[14.5px] font-medium">
                   Open {door.title}
                 </Link>
               ) : null}

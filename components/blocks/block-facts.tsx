@@ -77,10 +77,10 @@ export function ProBlockFacts({ id }: { id: string }) {
   return (
     <div className="not-prose mb-10 flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <a href={proBlockUrl(block.id)} className="btn-solid inline-flex h-[38px] items-center gap-2 rounded-full px-4 text-[13.5px] font-semibold">
+        <a href={proBlockUrl(block.id)} className="btn-solid inline-flex h-9 items-center gap-2 rounded-[15px] px-4 text-[13.5px] font-medium">
           Open in the Pro library <span aria-hidden>↗</span>
         </a>
-        <a href={pro.pricing} className="inline-flex h-[38px] items-center gap-2 rounded-full border border-[var(--line-strong)] bg-surface-2 px-4 text-[13.5px] font-semibold text-foreground transition-colors hover:bg-surface-3">
+        <a href={pro.pricing} className="btn-glass inline-flex h-9 items-center gap-2 rounded-[15px] px-4 text-[13.5px] font-medium">
           View pricing <span aria-hidden>↗</span>
         </a>
         <span className="text-[12.5px] text-muted">Live preview in every Pro style, and its source with SwiftPieces Pro.</span>
