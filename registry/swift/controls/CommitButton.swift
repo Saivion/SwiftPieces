@@ -36,7 +36,7 @@ public struct CommitButton: View {
 
     /// Glass tints and metrics for every phase. Colors adapt to light and dark.
     public struct Style: Sendable {
-        /// The capsule's glass tint while idle and loading: the primary action color. It also colors the spinning arc.
+        /// The capsule's glass tint while idle and loading: the primary action color.
         public var fill: Color
         /// Ink on `fill`, `successFill` and `errorFill`.
         public var ink: Color
@@ -52,8 +52,11 @@ public struct CommitButton: View {
         public var height: CGFloat
         /// Label font.
         public var font: Font
+        /// The spinning arc on the clear glass bubble while the work runs: the accent, `#FF0000`. A `tint` passed to the
+        /// button colors the arc instead.
+        public var arc: Color
 
-        public init(fill: Color = .primary, ink: Color = Color(uiColor: .systemBackground), successFill: Color = .primary, errorFill: Color = .primary, disabledFill: Color = House.adaptive(light: 0xEEEEEE, dark: 0x262626), disabledInk: Color = House.adaptive(light: 0x737373, dark: 0x6F6D69), height: CGFloat = 56, font: Font = .body.weight(.medium)) {
+        public init(fill: Color = .primary, ink: Color = Color(uiColor: .systemBackground), successFill: Color = .primary, errorFill: Color = .primary, disabledFill: Color = House.adaptive(light: 0xEEEEEE, dark: 0x262626), disabledInk: Color = House.adaptive(light: 0x737373, dark: 0x6F6D69), height: CGFloat = 56, font: Font = .body.weight(.medium), arc: Color = Color(red: 1, green: 0, blue: 0)) {
             self.fill = fill
             self.ink = ink
             self.successFill = successFill
@@ -62,6 +65,7 @@ public struct CommitButton: View {
             self.disabledInk = disabledInk
             self.height = Swift.max(height, 44)
             self.font = font
+            self.arc = arc
         }
 
         /// The Free house palette (Clear glass): ink fill with the background color as its label, in every phase.
@@ -306,8 +310,8 @@ public struct CommitButton: View {
         let side = style.height * 0.46
         // Copied out of state for the timeline, which re-runs its closure every frame while the arc turns or breathes.
         let start = spinStart, rest = restAngle, closed = ringClosed
-        // The arc carries the action's color on clear glass, and the ink once the bubble turns sage.
-        let arcInk = closed ? style.ink : (tint ?? style.fill)
+        // The arc carries the accent on clear glass (or the button's own tint), and the ink once the bubble fills.
+        let arcInk = closed ? style.ink : (tint ?? style.arc)
         let turning = spinning && !reduceMotion
         // Under Reduce Motion the arc holds still and breathes in opacity instead, so it still reads as working.
         let breathing = spinning && reduceMotion

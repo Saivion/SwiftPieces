@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Liquid Switch
-// description: "A toggle on a liquid glass track whose thumb moves like liquid: its leading edge reaches the far end first and the trailing edge follows, so it stretches across and gathers in, while the ink floods the track out of it. Drag the thumb and it follows the finger with rubber-band give at the ends, then lands where the flick was heading; tap the switch or its title to flip it. An optional SF Symbol fades into the thumb as it turns on."
+// description: "A toggle on a liquid glass track whose thumb moves like liquid: its leading edge reaches the far end first and the trailing edge follows, so it stretches across and gathers in, while the red floods the track out of it. Drag the thumb and it follows the finger with rubber-band give at the ends, then lands where the flick was heading; tap the switch or its title to flip it. An optional SF Symbol fades into the thumb as it turns on."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "1.1.0"
@@ -9,14 +9,14 @@
 
 import SwiftUI
 
-/// Colors and type for `LiquidSwitch`. `.standard` is the house palette (Clear glass): an ink track and a white thumb while on, inverted in dark mode.
+/// Colors and type for `LiquidSwitch`. `.standard` is the house palette (Clear glass): the accent red floods the track while on, under a
+/// white thumb in both appearances.
 public struct LiquidSwitchStyle: Sendable {
-    /// The fill that floods the track while on.
+    /// The fill that floods the track while on: the accent, `#FF0000`.
     public var onTint: Color
     /// The thumb.
     public var thumb: Color
-    /// The thumb while on: it cross-fades from `thumb` as the switch turns on. White in light mode, ink in dark mode,
-    /// where the on track is white.
+    /// The thumb while on: it cross-fades from `thumb` as the switch turns on. White, on the red track.
     public var onThumb: Color
     /// The symbol in the thumb while on.
     public var symbol: Color
@@ -31,10 +31,10 @@ public struct LiquidSwitchStyle: Sendable {
     public var sounds: Bool
 
     public init(
-        onTint: Color = .primary,
+        onTint: Color = Color(red: 1, green: 0, blue: 0),
         thumb: Color = LiquidSwitchStyle.adaptive(light: 0xFFFFFF, dark: 0xFAFAFA),
-        onThumb: Color = LiquidSwitchStyle.adaptive(light: 0xFFFFFF, dark: 0x0A0A0A),
-        symbol: Color = LiquidSwitchStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        onThumb: Color = LiquidSwitchStyle.adaptive(light: 0xFFFFFF, dark: 0xFFFFFF),
+        symbol: Color = LiquidSwitchStyle.adaptive(light: 0x0A0A0A, dark: 0x0A0A0A),
         label: Color = LiquidSwitchStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         font: Font = .body.weight(.medium),
         disabledOpacity: Double = 0.45,

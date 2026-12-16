@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Level Picker
-// description: "A slider with a few named stops, for speed, quality, intensity, text size or any setting with a handful of levels. An ink squircle sits on a liquid glass track over detent dots: tap a stop and it flows there like liquid, its leading edge first, or drag it and it follows the finger with a tick at every stop it crosses, then lands where the flick was heading. The stop names sit under the track with the chosen one in full ink, and optional symbols mark the low and high ends."
+// description: "A slider with a few named stops, for speed, quality, intensity, text size or any setting with a handful of levels. An ink squircle sits on a liquid glass track over detent dots: tap a stop and it flows there like liquid, its leading edge first, or drag it and it follows the finger with a tick at every stop it crosses, then lands where the flick was heading. The stop names sit under the track with the chosen one in red, and optional symbols mark the low and high ends."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -9,13 +9,13 @@
 
 import SwiftUI
 
-/// Colors and metrics for `LevelPicker`. `.standard` is the house palette: ink on neutral glass.
+/// Colors and metrics for `LevelPicker`. `.standard` is the house palette: ink on neutral glass, with the chosen level's name in the accent red.
 public struct LevelPickerStyle: Sendable {
     /// The capsule that marks the level.
     public var accent: Color
     /// The detent dots.
     public var detent: Color
-    /// The chosen level's name, and the end symbols.
+    /// The end symbols.
     public var label: Color
     /// The other levels' names.
     public var secondaryLabel: Color
@@ -23,6 +23,8 @@ public struct LevelPickerStyle: Sendable {
     public var trackHeight: CGFloat
     /// The capsule's width.
     public var thumbWidth: CGFloat
+    /// The chosen level's name: the accent, `#FF0000`.
+    public var selectedLabel: Color
 
     public init(
         accent: Color = .primary,
@@ -30,7 +32,8 @@ public struct LevelPickerStyle: Sendable {
         label: Color = LevelPickerStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondaryLabel: Color = LevelPickerStyle.adaptive(light: 0x737373, dark: 0x6F6D69),
         trackHeight: CGFloat = 36,
-        thumbWidth: CGFloat = 44
+        thumbWidth: CGFloat = 44,
+        selectedLabel: Color = Color(red: 1, green: 0, blue: 0)
     ) {
         self.accent = accent
         self.detent = detent
@@ -38,6 +41,7 @@ public struct LevelPickerStyle: Sendable {
         self.secondaryLabel = secondaryLabel
         self.trackHeight = max(trackHeight, 24)
         self.thumbWidth = max(thumbWidth, trackHeight - 8)
+        self.selectedLabel = selectedLabel
     }
 
     public static let standard = LevelPickerStyle()
@@ -170,7 +174,7 @@ public struct LevelPicker<Option: Hashable>: View {
             ForEach(options.indices, id: \.self) { index in
                 Text(label(options[index]))
                     .font(.caption)
-                    .foregroundStyle(index == chosen ? style.label : style.secondaryLabel)
+                    .foregroundStyle(index == chosen ? style.selectedLabel : style.secondaryLabel)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .frame(width: max(step, style.thumbWidth) + 8)
