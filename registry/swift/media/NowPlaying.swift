@@ -1210,7 +1210,8 @@ private struct NowPlayingExample: View {
     }
 }
 
-/// Neutral art drawn in code (Clear glass): a pale sun over grey hills, then graphite with three hanging lanterns.
+/// Art drawn in code in the subtle palette's pastels: a cream sun over teal and peach hills on mist, then lilac with
+/// three hanging lanterns. Cover art looks the same in either appearance.
 private struct NowPlayingExampleArtwork: View {
     var track: Int
 
@@ -1221,30 +1222,30 @@ private struct NowPlayingExampleArtwork: View {
                 Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
             }
             if track % 2 == 0 {
-                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(color(0xD4D4D2)))
-                context.fill(Path(ellipseIn: CGRect(x: w * 0.52, y: h * 0.16, width: w * 0.3, height: w * 0.3)), with: .color(color(0xF2F2F0)))
+                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(color(0xD8E4F3)))
+                context.fill(Path(ellipseIn: CGRect(x: w * 0.52, y: h * 0.16, width: w * 0.3, height: w * 0.3)), with: .color(color(0xF4EAD2)))
                 var hill = Path()
                 hill.move(to: CGPoint(x: 0, y: h * 0.7))
                 hill.addCurve(to: CGPoint(x: w, y: h * 0.62), control1: CGPoint(x: w * 0.3, y: h * 0.48), control2: CGPoint(x: w * 0.62, y: h * 0.5))
                 hill.addLine(to: CGPoint(x: w, y: h))
                 hill.addLine(to: CGPoint(x: 0, y: h))
                 hill.closeSubpath()
-                context.fill(hill, with: .color(color(0x767674)))
+                context.fill(hill, with: .color(color(0xD3EFE8)))
                 var near = Path()
                 near.move(to: CGPoint(x: 0, y: h * 0.86))
                 near.addCurve(to: CGPoint(x: w, y: h * 0.84), control1: CGPoint(x: w * 0.36, y: h * 0.74), control2: CGPoint(x: w * 0.7, y: h * 0.8))
                 near.addLine(to: CGPoint(x: w, y: h))
                 near.addLine(to: CGPoint(x: 0, y: h))
                 near.closeSubpath()
-                context.fill(near, with: .color(color(0x9A9A98)))
+                context.fill(near, with: .color(color(0xF9DFCF)))
             } else {
-                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(color(0x4A4A48)))
-                let lanterns: [(x: CGFloat, y: CGFloat, r: CGFloat, hex: UInt32)] = [(0.26, 0.5, 0.15, 0xF2F2F0), (0.56, 0.36, 0.12, 0x9A9A98), (0.78, 0.6, 0.1, 0xD4D4D2)]
+                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(color(0xEAD8F4)))
+                let lanterns: [(x: CGFloat, y: CGFloat, r: CGFloat, hex: UInt32)] = [(0.26, 0.5, 0.15, 0xFFD9DC), (0.56, 0.36, 0.12, 0xF4EAD2), (0.78, 0.6, 0.1, 0xF9DFCF)]
                 for lantern in lanterns {
                     var string = Path()
                     string.move(to: CGPoint(x: w * lantern.x, y: 0))
                     string.addLine(to: CGPoint(x: w * lantern.x, y: h * (lantern.y - lantern.r)))
-                    context.stroke(string, with: .color(color(0xBCBCBA)), lineWidth: max(w * 0.008, 0.5))
+                    context.stroke(string, with: .color(color(0x9A9A98)), lineWidth: max(w * 0.008, 0.5))
                     context.fill(Path(ellipseIn: CGRect(x: w * (lantern.x - lantern.r), y: h * lantern.y - w * lantern.r, width: w * lantern.r * 2, height: w * lantern.r * 2)), with: .color(color(lantern.hex)))
                 }
             }

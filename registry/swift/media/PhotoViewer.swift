@@ -628,10 +628,10 @@ private struct PhotoViewerExample: View {
 
     private static let ink = Color(red: 0.039, green: 0.039, blue: 0.039)
     private let prints = [
-        // Neutral prints (Clear glass): ink tints, no hue.
-        Print(id: 0, title: "Noon", ground: Color(red: 0.831, green: 0.831, blue: 0.824), shape: Color(red: 0.949, green: 0.949, blue: 0.941)),
-        Print(id: 1, title: "Tide", ground: Color(red: 0.737, green: 0.737, blue: 0.729), shape: Color(red: 0.463, green: 0.463, blue: 0.455)),
-        Print(id: 2, title: "Dusk", ground: Color(red: 0.604, green: 0.604, blue: 0.596), shape: Color(red: 0.894, green: 0.894, blue: 0.886))
+        // Prints in the subtle palette's pastels, with ink on them. A print looks the same in either appearance.
+        Print(id: 0, title: "Noon", ground: Color(red: 0.957, green: 0.918, blue: 0.824), shape: Color(red: 1, green: 0.851, blue: 0.863)),
+        Print(id: 1, title: "Tide", ground: Color(red: 0.847, green: 0.894, blue: 0.953), shape: Color(red: 0.827, green: 0.937, blue: 0.91)),
+        Print(id: 2, title: "Dusk", ground: Color(red: 0.918, green: 0.847, blue: 0.957), shape: Color(red: 0.976, green: 0.875, blue: 0.812))
     ]
 
     var body: some View {
@@ -656,7 +656,7 @@ private struct PhotoViewerExample: View {
         }
     }
 
-    /// A flat neutral poster: a grey ground, one disc, a bar, and the title set large.
+    /// A flat pastel poster: a soft ground, one disc, a bar, and the title set large.
     struct PrintArt: View {
         let print: Print
         let ink: Color
