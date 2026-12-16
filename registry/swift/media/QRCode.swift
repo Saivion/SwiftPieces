@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: QR Code
-// description: "Turns any string, link or Wi-Fi login into a styled QR code: round dots, soft corner eyes with ink centres, and your icon in the middle, with error correction raised to the highest level so it still scans. When the content changes, the dots ripple out from the centre into the new code. It draws with Core Image's own encoder and Canvas, so it is crisp at any size, and it renders with ImageRenderer for sharing. For tickets, invites, pairing and sharing."
+// description: "Turns any string, link or Wi-Fi login into a styled QR code: round dots, soft corner eyes with red centres, and your icon in the middle, with error correction raised to the highest level so it still scans. When the content changes, the dots ripple out from the centre into the new code. It draws with Core Image's own encoder and Canvas, so it is crisp at any size, and it renders with ImageRenderer for sharing. For tickets, invites, pairing and sharing."
 // category: media
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -15,7 +15,7 @@ import SwiftUI
 public struct QRCodeStyle: Sendable {
     /// The dots and the eyes' rings.
     public var dots: Color
-    /// The eyes' centres.
+    /// The eyes' centres: the accent red by default. Dark enough in grey that scanners still read them.
     public var accent: Color
     /// The card under the code.
     public var background: Color
@@ -26,7 +26,7 @@ public struct QRCodeStyle: Sendable {
 
     public init(
         dots: Color = Color(red: 0.039, green: 0.039, blue: 0.039),
-        accent: Color = Color(red: 0.039, green: 0.039, blue: 0.039),
+        accent: Color = Color(red: 1, green: 0, blue: 0),
         background: Color = .white,
         logoBackground: Color = Color(red: 0.039, green: 0.039, blue: 0.039),
         logoTint: Color = .white

@@ -161,6 +161,8 @@ public struct VoiceRecorder: View {
         public var secondaryLabel: Color
         /// The live level bars.
         public var bars: Color
+        /// The breathing dot beside the time while recording: the accent red by default.
+        public var recording: Color
         /// The height of the capsule and the diameter of the mic, before Dynamic Type. At least 44.
         public var height: CGFloat
         /// The width of one bar. At least 1.
@@ -169,12 +171,13 @@ public struct VoiceRecorder: View {
         public var barSpacing: CGFloat
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(accent: Color? = nil, accentInk: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, bars: Color? = nil, height: CGFloat = 52, barWidth: CGFloat = 3, barSpacing: CGFloat = 2) {
+        public init(accent: Color? = nil, accentInk: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, bars: Color? = nil, recording: Color? = nil, height: CGFloat = 52, barWidth: CGFloat = 3, barSpacing: CGFloat = 2) {
             self.accent = accent ?? .primary
             self.accentInk = accentInk ?? Color(uiColor: .systemBackground)
             self.label = label ?? voiceRecorderColor(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? voiceRecorderColor(light: 0x404040, dark: 0xB8B8B8)
             self.bars = bars ?? voiceRecorderColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.recording = recording ?? Color(red: 1, green: 0, blue: 0)
             self.height = max(height, 44)
             self.barWidth = max(barWidth, 1)
             self.barSpacing = max(barSpacing, 0)
@@ -1333,7 +1336,7 @@ private struct VoiceRecorderCapsuleContent: View {
         let text = counting ? Self.format(max(maximum - elapsed, 0).rounded(.up), long: long) : Self.format(elapsed, long: long)
         return HStack(spacing: 6 * grow) {
             // `accentInk` on the `accent` block over the last ten seconds.
-            VoiceRecorderDot(color: counting ? style.accentInk : live ? style.accent : style.secondaryLabel, breathing: live && !reduceMotion, size: 8 * grow)
+            VoiceRecorderDot(color: counting ? style.accentInk : live ? style.recording : style.secondaryLabel, breathing: live && !reduceMotion, size: 8 * grow)
             ZStack(alignment: .leading) {
                 Text(Self.format(maximum, long: long)).hidden()
                 Text(text)

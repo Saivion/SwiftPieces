@@ -22,8 +22,10 @@ public struct MapExpandStyle: Sendable {
     public var cornerRadius: CGFloat
     /// The card.
     public var card: Color
-    /// The pin.
+    /// The pin: the accent red by default.
     public var pin: Color
+    /// The primary action's pill. Ink by default.
+    public var action: Color
     /// The title and the details line.
     public var label: Color
     public var secondary: Color
@@ -34,7 +36,8 @@ public struct MapExpandStyle: Sendable {
         span: CLLocationDistance = 1200,
         cornerRadius: CGFloat = 24,
         card: Color = Color(UIColor.secondarySystemGroupedBackground),
-        pin: Color = .primary,
+        pin: Color = Color(red: 1, green: 0, blue: 0),
+        action: Color = .primary,
         label: Color = Color(UIColor.label),
         secondary: Color = Color(UIColor.secondaryLabel)
     ) {
@@ -44,6 +47,7 @@ public struct MapExpandStyle: Sendable {
         self.cornerRadius = cornerRadius
         self.card = card
         self.pin = pin
+        self.action = action
         self.label = label
         self.secondary = secondary
     }
@@ -58,7 +62,7 @@ public struct MapExpandAction: Identifiable {
     public var title: String
     /// An SF Symbol.
     public var systemImage: String
-    /// The primary action is a wide pill in the pin's colour; the rest are round glass buttons beside it.
+    /// The primary action is a wide ink pill (`Style.action`); the rest are round glass buttons beside it.
     public var isPrimary: Bool
     public var action: () -> Void
 
@@ -274,7 +278,7 @@ public struct MapExpand<Content: View>: View {
             }
             .font(.body.weight(.medium))
             .frame(width: width, height: actionHeight)
-            .pieceLiquid(RoundedRectangle(cornerRadius: actionHeight * 0.42, style: .continuous), tint: item.isPrimary ? style.pin : nil)
+            .pieceLiquid(RoundedRectangle(cornerRadius: actionHeight * 0.42, style: .continuous), tint: item.isPrimary ? style.action : nil)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(item.title)
