@@ -9,10 +9,9 @@ import { font, ground } from "./palette";
  * Colours come from the stage's --pv-* variables, so the preview follows the site theme.
  */
 
-const SIGNAL = "#ff0000";
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-const stage: CSSProperties = { position: "absolute", inset: 0, background: ground.bg, fontFamily: font.stack, fontWeight: 600, containerType: "size", overflow: "hidden", userSelect: "none" };
+const stage: CSSProperties = { position: "absolute", inset: 0, background: ground.bg, fontFamily: font.stack, fontWeight: 400, containerType: "size", overflow: "hidden", userSelect: "none" };
 
 /* ---------- Flip Countdown ---------- */
 
@@ -86,7 +85,7 @@ export function FlipCountdownPreview() {
 
   return (
     <div ref={root} style={{ ...stage, display: "grid", placeContent: "center", gap: "3.4cqmin", textAlign: "center", color: ground.text }}>
-      <div style={{ fontSize: "3cqmin", color: ground.muted }}>Launches in · <span style={{ color: SIGNAL }}>Dec 1</span></div>
+      <div style={{ fontSize: "3cqmin", color: ground.muted }}>Launches in · <span style={{ color: ground.text, fontWeight: 500 }}>Dec 1</span></div>
       <div style={{ display: "flex", gap: "4cqmin", justifyContent: "center" }}>
         {["days", "hrs", "min", "sec"].map((unit, u) => (
           <div key={unit} style={{ display: "grid", gap: "1.6cqmin", justifyItems: "center" }}>

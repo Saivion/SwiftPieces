@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { blocks, font, ground, ink, paper, signal } from "./palette";
+import { blocks, font, ground, ink, signal } from "./palette";
 import { pressScale, roles, springValue, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -159,7 +159,7 @@ function buildings() {
 }
 const BUILDINGS = buildings();
 
-const label: CSSProperties = { fontSize: 8.5, fontWeight: 600, letterSpacing: "0.12em", fill: ground.muted, paintOrder: "stroke", stroke: LAND, strokeWidth: 3, strokeLinejoin: "round" };
+const label: CSSProperties = { fontSize: 8.5, fontWeight: 500, letterSpacing: "0.12em", fill: ground.muted, paintOrder: "stroke", stroke: LAND, strokeWidth: 3, strokeLinejoin: "round" };
 
 function MapArt() {
   return (
@@ -172,10 +172,10 @@ function MapArt() {
       <g strokeLinecap="round">
         {ROADS_X.map((x) => <line key={`cx${x}`} x1={x} y1={0} x2={x} y2={MAP.h} stroke={CASING} strokeWidth={x === 370 ? 12 : 11} />)}
         {ROADS_Y.map((y) => <line key={`cy${y}`} x1={0} y1={y} x2={MAP.w} y2={y} stroke={CASING} strokeWidth={y === 300 ? 17 : 11} />)}
-        <path d="M0 560 L260 300" stroke={CASING} strokeWidth={11} fill="none" />
+        <path d="M0 560 L260 300" stroke={CASING} strokeWidth={1.7} fill="none" />
         {ROADS_X.map((x) => <line key={`rx${x}`} x1={x} y1={0} x2={x} y2={MAP.h} stroke={ROAD} strokeWidth={x === 370 ? 10 : 9} />)}
         {ROADS_Y.map((y) => <line key={`ry${y}`} x1={0} y1={y} x2={MAP.w} y2={y} stroke={ROAD} strokeWidth={y === 300 ? 15 : 9} />)}
-        <path d="M0 560 L260 300" stroke={ROAD} strokeWidth={9} fill="none" />
+        <path d="M0 560 L260 300" stroke={ROAD} strokeWidth={1.7} fill="none" />
       </g>
       {/* The bay in the north-west; the streets end at its shore. */}
       <path d="M0 0 H300 C282 78 232 148 172 212 C130 254 72 280 0 292 Z" fill={WATER} />
@@ -186,8 +186,8 @@ function MapArt() {
       <text transform="translate(263 372) rotate(-90)" textAnchor="middle" style={label}>BIRCH ST</text>
       <text x={425} y={262} textAnchor="middle" style={{ ...label, fontSize: 8, stroke: PARK }}>JUNIPER PARK</text>
       {/* The person's location. */}
-      <circle cx={USER.x} cy={USER.y} r={17} fill={`color-mix(in srgb, ${blocks.sky} 28%, transparent)`} />
-      <circle cx={USER.x} cy={USER.y} r={7} fill={blocks.sky} stroke={paper.surface} strokeWidth={2.6} />
+      <circle cx={USER.x} cy={USER.y} r={17} fill={`color-mix(in srgb, ${ground.text} 14%, transparent)`} />
+      <circle cx={USER.x} cy={USER.y} r={7} fill={ground.text} stroke={ground.bg} strokeWidth={1.7} />
     </svg>
   );
 }
@@ -237,7 +237,7 @@ function Pin({ up, flight, reduced }: { up: boolean; flight: boolean; reduced: b
               boxShadow: `0 ${u(1)} ${u(2)} rgba(0,0,0,.24)`, display: "grid", placeItems: "center",
             }}
           >
-            <span style={{ width: u(10), height: u(10), borderRadius: "50%", background: ink }} />
+            <span style={{ width: u(10), height: u(10), borderRadius: "50%", background: signal.on }} />
           </span>
         </span>
       </span>
@@ -249,7 +249,7 @@ const ARROW = "M20.2 3.8 3.9 10.6c-.6.3-.5 1.1.1 1.3l6.4 1.7 1.7 6.4c.2.6 1 .7 1
 
 function LocateButton({ filled, pressed }: { filled: boolean; pressed: boolean }) {
   return (
-    <Liquid
+    <Liquid radius={18.5}
       style={{
         position: "absolute", right: u(12), top: u(12), width: u(44), height: u(44), display: "grid", placeItems: "center", color: ground.text,
         transform: pressed ? `scale(${LOCATE_PRESS})` : "none", transition: t("transform", pressed ? "press" : "release"),
@@ -293,10 +293,10 @@ function Card({ s }: { s: Step }) {
           <div className="relative" style={{ zIndex: 1 }}>
             <Liquid radius={26} style={{ height: u(PANEL_H), boxSizing: "border-box", padding: u(16) }}>
               {/* The last street stays, dimmed, until the next one morphs in over it letter by letter. */}
-              <div data-motion style={{ fontSize: u(20), lineHeight: u(25), fontWeight: 600, letterSpacing: "-0.01em", color: ground.text, opacity: moving ? 0.35 : 1, transition: t("opacity", moving ? "snap" : "reveal"), whiteSpace: "nowrap" }}>
+              <div data-motion style={{ fontSize: u(20), lineHeight: u(25), fontWeight: 500, letterSpacing: "-0.01em", color: ground.text, opacity: moving ? 0.35 : 1, transition: t("opacity", moving ? "snap" : "reveal"), whiteSpace: "nowrap" }}>
                 <MorphText text={address.title} />
               </div>
-              <div style={{ marginTop: u(2), fontSize: u(15), lineHeight: u(20), fontWeight: 600, color: ground.muted, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
+              <div style={{ marginTop: u(2), fontSize: u(15), lineHeight: u(20), fontWeight: 500, color: ground.muted, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
                 {/* Locating… breathes once the pin is down and the lookup runs; it holds steady while the map moves. */}
                 <span data-motion style={{ display: "inline-flex", animation: moving && !lifted ? "lp-breathe 1.6s ease-in-out infinite" : "none" }}>
                   <MorphText text={moving ? "Locating…" : address.subtitle} />
@@ -306,7 +306,7 @@ function Card({ s }: { s: Step }) {
           </div>
           <span data-motion className="flex" style={{ transform: pressed ? `scale(${CONFIRM_PRESS})` : "none", transition: t("transform", pressed ? "press" : "release") }}>
             {/* Its red drains as it melts home, so it never sits over the address. */}
-            <Liquid tint={confirmOut ? signal.fill : undefined} bud={{ out: confirmOut, home: CONFIRM_HOME }} className="grid place-items-center" style={{ width: "100%", height: u(CONFIRM_H), color: signal.on, fontSize: u(17), fontWeight: 600 }}>
+            <Liquid radius={CONFIRM_H * 0.42} tint={confirmOut ? signal.fill : undefined} bud={{ out: confirmOut, home: CONFIRM_HOME }} className="grid place-items-center" style={{ width: "100%", height: u(CONFIRM_H), color: signal.on, fontSize: u(17), fontWeight: 500 }}>
               <BudContent out={confirmOut}>Confirm location</BudContent>
             </Liquid>
           </span>

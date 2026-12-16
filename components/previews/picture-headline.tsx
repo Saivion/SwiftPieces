@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useInView } from "@/lib/use-in-view";
-import { blocks, font, ground, ink, paper } from "./palette";
+import { font, ground, paper } from "./palette";
 import { follow, ms, springValue, t as tr, tiers, type Spring } from "./piece-motion";
 
 /*
@@ -47,8 +47,12 @@ const MARKS_HOLD = 550;
 /** A replay's new headline rises this many seconds behind the old one's fade. */
 const REPLAY_BEAT = 0.15;
 
-/** The scene colours the Swift piece's `Art` uses (house blocks plus the deeper tones it adds). */
-const art = { ...blocks, red: "#ff3b30", deepSky: "#4f85f2", paleSage: "#dbf2e0", deepSage: "#5ca875", night: "#262f5e" } as const;
+/** The scene colours: neutral greys, fixed like a photo's so a sticker reads the same in both themes (Clear glass:
+ *  no colour-block content). The mascot sun is pale on a mid ground, with ink features. */
+const art = {
+  butter: "#cfcfcc", sky: "#d6d6d4", sage: "#a2a2a0", lilac: "#b4b4b2", sand: "#e4e4e1", tangerine: "#8e8e8c",
+  red: "#f4f4f2", deepSky: "#7c7c7e", paleSage: "#ececea", deepSage: "#6b6b6d", night: "#1f1f21", moon: "#efefec", face: "#0a0a0a",
+} as const;
 
 export type Scene = "sun" | "waves" | "moon" | "hills" | "bloom";
 type Segment = string | { scene: Scene; width?: number };
@@ -127,13 +131,13 @@ function SceneArt({ scene, w, t }: { scene: Scene; w: number; t: number }): Reac
         <>
           <rect width={w} height={h} fill={art.butter} />
           <circle cx={cx} cy={cy} r={r} fill={art.red} />
-          {[-1, 1].map((side) => <ellipse key={side} cx={cx + side * r * 0.34} cy={cy - r * 0.12} rx={r * 0.13} ry={r * 0.2 * blink} fill={ink} />)}
-          <path d={`M${cx + Math.cos(a0) * sr} ${sy + Math.sin(a0) * sr} A${sr} ${sr} 0 0 1 ${cx + Math.cos(a1) * sr} ${sy + Math.sin(a1) * sr}`} fill="none" stroke={ink} strokeWidth={r * 0.11} strokeLinecap="round" />
+          {[-1, 1].map((side) => <ellipse key={side} cx={cx + side * r * 0.34} cy={cy - r * 0.12} rx={r * 0.13} ry={r * 0.2 * blink} fill={art.face} />)}
+          <path d={`M${cx + Math.cos(a0) * sr} ${sy + Math.sin(a0) * sr} A${sr} ${sr} 0 0 1 ${cx + Math.cos(a1) * sr} ${sy + Math.sin(a1) * sr}`} fill="none" stroke={art.face} strokeWidth={r * 0.11} strokeLinecap="round" />
           <rect y={horizon} width={w} height={h - horizon} fill={art.sand} />
           {[0, 1, 2].map((k) => {
             const gw = w * (0.18 - k * 0.04);
             const x = ((w * (0.15 + k * 0.3) + t * 6) % (w + gw)) - gw;
-            return <rect key={k} x={x} y={horizon + h * (0.07 + k * 0.05)} width={gw} height={h * 0.03} rx={h * 0.015} fill={art.red} opacity={0.35} />;
+            return <rect key={k} x={x} y={horizon + h * (0.07 + k * 0.05)} width={gw} height={h * 0.03} rx={h * 0.015} fill={art.tangerine} opacity={0.35} />;
           })}
         </>
       );
@@ -159,7 +163,7 @@ function SceneArt({ scene, w, t }: { scene: Scene; w: number; t: number }): Reac
             const pulse = 0.5 + 0.5 * Math.sin(t * 1.6 + phase);
             return <circle key={k} cx={w * x} cy={h * y} r={h * 0.035 * (0.6 + 0.4 * pulse)} fill="#fff" opacity={0.5 + 0.5 * pulse} />;
           })}
-          <circle cx={cx} cy={cy} r={r} fill={art.butter} />
+          <circle cx={cx} cy={cy} r={r} fill={art.moon} />
           <circle cx={cx + r * 0.45} cy={cy - r * 0.25} r={r * 0.9} fill={art.night} />
         </>
       );
@@ -169,7 +173,7 @@ function SceneArt({ scene, w, t }: { scene: Scene; w: number; t: number }): Reac
       return (
         <>
           <rect width={w} height={h} fill={art.paleSage} />
-          <circle cx={w * 0.74} cy={h * 0.3} r={h * 0.16} fill={art.butter} />
+          <circle cx={w * 0.74} cy={h * 0.3} r={h * 0.16} fill={art.moon} />
           {layers.map(([fill, level, amp, speed], k) => (
             <path key={k} d={edge(w, h, (x) => h * level - (Math.sin(((x + t * speed) / (w * 0.9)) * Math.PI * 2) * 0.5 + 0.5) * h * amp)} fill={fill} />
           ))}
@@ -186,7 +190,7 @@ function SceneArt({ scene, w, t }: { scene: Scene; w: number; t: number }): Reac
               <ellipse key={k} cx={0} cy={-petal * 0.7} rx={petal * 0.32} ry={petal * 0.5} fill="#fff" opacity={0.92} transform={`rotate(${k * 60})`} />
             ))}
           </g>
-          <circle cx={w / 2} cy={h / 2} r={h * 0.12} fill={art.butter} />
+          <circle cx={w / 2} cy={h / 2} r={h * 0.12} fill={art.sage} />
         </>
       );
     }
@@ -386,7 +390,7 @@ function Headline({ beat, leaving, t, reduced }: { beat: number; leaving: boolea
       aria-label={leaving ? undefined : LABEL}
       aria-hidden={leaving || undefined}
       className="m-0 text-center"
-      style={{ gridArea: "1 / 1", width: p(360), fontSize: p(40), fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.2, opacity: leaving ? 0 : 1, transition: tr("opacity", "dismiss"), pointerEvents: leaving ? "none" : undefined }}
+      style={{ gridArea: "1 / 1", width: p(360), fontSize: p(40), fontWeight: 500, letterSpacing: "-0.03em", lineHeight: 1.2, opacity: leaving ? 0 : 1, transition: tr("opacity", "dismiss"), pointerEvents: leaving ? "none" : undefined }}
     >
       {ITEMS.map((item, i) => (
         <span key={i}>

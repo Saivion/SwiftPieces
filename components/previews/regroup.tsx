@@ -1,19 +1,29 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import { font, ground, signal } from "./palette";
+import { font, ground, shade } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 
-/* Regroup. The loop does what the Swift piece does: the red pill flows to a new grouping, every row travels to its
+/* Regroup. The loop does what the Swift piece does: the glass lens flows to a new grouping, every row travels to its
    new section a beat after the one above, and the section titles rename themselves in place. The stage is 4:3; one
    iOS point is 0.16cqw, so the stage is 625 x 469 points. Colours come from the stage's --pv-* variables. */
 
 const UNIT = "0.16cqw";
 const u = (n: number) => `${+(n * 0.16).toFixed(3)}cqw`;
 
+/* Clear glass, local to this preview (skill §4): one glass body with a hairline ring, a top light and one soft
+   shadow; a brighter glass lens marks the selection. */
+const GLASS = "linear-gradient(180deg, var(--pv-glass-solid, #2a2a2d), color-mix(in srgb, var(--pv-glass-solid, #2a2a2d) 70%, var(--pv-bg, #121212)))";
+const glassShadow = (lift = false) => `inset 0 1px 0 var(--pv-glass-rim, rgba(255,255,255,.12)), 0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(2)} ${shade(0.1)}, 0 ${u(lift ? 18 : 12)} ${u(lift ? 34 : 28)} -${u(16)} ${shade(lift ? 0.8 : 0.6)}`;
+const LENS = "var(--pv-glass-light, #3a3a3a)";
+const lensShadow = () => `0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(3)} ${shade(0.3)}`;
+/** A quiet fill (chips, icon tiles, tracks) and the strong hairline (outline badges), both tints of ink. */
+const FILL = "color-mix(in srgb, var(--pv-ink, #fafafa) 7%, transparent)";
+const STRONG = "color-mix(in srgb, var(--pv-ink, #fafafa) 18%, transparent)";
+
 function Stage({ children }: { children: ReactNode }) {
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, color: ground.text, fontFamily: font.stack, fontWeight: 600 }}>
+    <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, color: ground.text, fontFamily: font.stack, fontWeight: 400 }}>
       {children}
     </div>
   );
@@ -36,11 +46,11 @@ function useLoop(script: (wait: (ms: number) => Promise<void>) => Promise<void>)
 
 const OPTIONS = ["By date", "By project"];
 const TASKS = [
-  { title: "Pay rent", day: "Today", project: "Home", color: "#2e8bff" },
-  { title: "Draft report", day: "Today", project: "Work", color: "#ffc21a" },
-  { title: "Fix the sink", day: "This week", project: "Home", color: "#00c4a7" },
-  { title: "Team review", day: "This week", project: "Work", color: "#ff005c" },
-  { title: "Buy paint", day: "Today", project: "Home", color: "#ff8a1f" },
+  { title: "Pay rent", day: "Today", project: "Home" },
+  { title: "Draft report", day: "Today", project: "Work" },
+  { title: "Fix the sink", day: "This week", project: "Home" },
+  { title: "Team review", day: "This week", project: "Work" },
+  { title: "Buy paint", day: "Today", project: "Home" },
 ];
 const W = 400, PICK_H = 44, ROW_H = 46, GAP = 8, TITLE_H = 28, TOP = 92;
 const SEG = (W - 8) / 2;
@@ -78,13 +88,13 @@ export function RegroupPreview() {
     <Stage>
       <LiquidGroup unit={UNIT} axis="x" className="absolute" style={{ left: u(left), top: u(24), width: u(W), height: u(PICK_H) }}>
         <div className="relative" style={{ width: u(W), height: u(PICK_H) }}>
-          <Liquid radius="capsule" className="absolute inset-0" />
-          <Liquid radius="capsule" tint={signal.fill} className="absolute" style={{ left: u(4 + mode * SEG), top: u(4), width: u(SEG), height: u(PICK_H - 8), transition: tr(["left"], "snap") }} />
+          <Liquid radius={18} tint={ground.field} className="absolute inset-0" />
+          <Liquid radius={15} tint={LENS} className="absolute" style={{ boxShadow: lensShadow(),  left: u(4 + mode * SEG), top: u(4), width: u(SEG), height: u(PICK_H - 8), transition: tr(["left"], "snap") }} />
         </div>
       </LiquidGroup>
       <div className="absolute flex" style={{ left: u(left), top: u(24), width: u(W), height: u(PICK_H), zIndex: 2 }}>
         {OPTIONS.map((s, i) => (
-          <span key={s} className="flex flex-1 items-center justify-center" style={{ fontSize: u(15), color: i === mode ? signal.on : ground.text, transition: "color 200ms" }}>{s}</span>
+          <span key={s} className="flex flex-1 items-center justify-center" style={{ fontSize: u(15), color: i === mode ? ground.text : ground.muted, fontWeight: i === mode ? 500 : 400, transition: "color 200ms" }}>{s}</span>
         ))}
       </div>
       {titles.map((t, slot) => (
@@ -95,10 +105,10 @@ export function RegroupPreview() {
       {TASKS.map((t, i) => (
         <div key={t.title} className="absolute flex items-center" style={{
           left: u(left), top: u(tops[i]), width: u(W), height: u(ROW_H), gap: u(12), paddingInline: u(14),
-          borderRadius: u(16), background: ground.surface, boxShadow: `inset 0 0 0 1px ${ground.line}`,
+          borderRadius: u(18), background: GLASS, boxShadow: glassShadow(),
           transition: tr(["top"], MOVE, Math.min(places[i], 8) * 35),
         }}>
-          <span style={{ width: u(26), height: u(26), borderRadius: u(8), background: t.color, flexShrink: 0 }} />
+          <span style={{ width: u(22), height: u(22), borderRadius: "50%", boxShadow: `inset 0 0 0 ${u(1.7)} ${ground.subtle}`, flexShrink: 0 }} />
           <span style={{ fontSize: u(15), whiteSpace: "nowrap" }}>{t.title}</span>
         </div>
       ))}

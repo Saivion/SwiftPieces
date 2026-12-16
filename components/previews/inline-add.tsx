@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import { font, ground, signal } from "./palette";
+import { font, ground, signal, shade } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 
@@ -11,9 +11,19 @@ import { Liquid, LiquidGroup } from "./piece-liquid";
 const UNIT = "0.16cqw";
 const u = (n: number) => `${+(n * 0.16).toFixed(3)}cqw`;
 
+/* Clear glass, local to this preview (skill §4): one glass body with a hairline ring, a top light and one soft
+   shadow; a brighter glass lens marks the selection. */
+const GLASS = "linear-gradient(180deg, var(--pv-glass-solid, #2a2a2d), color-mix(in srgb, var(--pv-glass-solid, #2a2a2d) 70%, var(--pv-bg, #121212)))";
+const glassShadow = (lift = false) => `inset 0 1px 0 var(--pv-glass-rim, rgba(255,255,255,.12)), 0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(2)} ${shade(0.1)}, 0 ${u(lift ? 18 : 12)} ${u(lift ? 34 : 28)} -${u(16)} ${shade(lift ? 0.8 : 0.6)}`;
+const LENS = "var(--pv-glass-light, #3a3a3a)";
+const lensShadow = () => `0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(3)} ${shade(0.3)}`;
+/** A quiet fill (chips, icon tiles, tracks) and the strong hairline (outline badges), both tints of ink. */
+const FILL = "color-mix(in srgb, var(--pv-ink, #fafafa) 7%, transparent)";
+const STRONG = "color-mix(in srgb, var(--pv-ink, #fafafa) 18%, transparent)";
+
 function Stage({ children }: { children: ReactNode }) {
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, color: ground.text, fontFamily: font.stack, fontWeight: 600 }}>
+    <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, color: ground.text, fontFamily: font.stack, fontWeight: 400 }}>
       {children}
     </div>
   );
@@ -40,7 +50,7 @@ const W = 400, ROW_H = 50, GAP = 8, TOP = 70;
 const MORPH = { duration: 0.4, bounce: 0.2 };
 
 function Ring() {
-  return <span style={{ width: u(24), height: u(24), borderRadius: "50%", boxShadow: `inset 0 0 0 ${u(2)} ${ground.subtle}`, flexShrink: 0 }} />;
+  return <span style={{ width: u(24), height: u(24), borderRadius: "50%", boxShadow: `inset 0 0 0 ${u(1.7)} ${ground.subtle}`, flexShrink: 0 }} />;
 }
 
 export function InlineAddPreview() {
@@ -66,7 +76,7 @@ export function InlineAddPreview() {
       {rows.map((t, i) => (
         <div key={t} className="absolute flex items-center" style={{
           left: u(left), top: u(TOP + i * (ROW_H + GAP)), width: u(W), height: u(ROW_H), gap: u(12), paddingInline: u(14),
-          borderRadius: u(16), background: ground.surface, boxShadow: `inset 0 0 0 1px ${ground.line}`,
+          borderRadius: u(18), background: GLASS, boxShadow: glassShadow(),
           animation: t === NEW ? "inline-add-in 420ms cubic-bezier(.2,.9,.3,1.1) both" : undefined,
         }}>
           <Ring />
@@ -74,9 +84,9 @@ export function InlineAddPreview() {
         </div>
       ))}
       <LiquidGroup unit={UNIT} axis="y" className="absolute" style={{ left: u(left), top: u(addTop), width: u(W), height: u(ROW_H), transition: tr(["top"], MORPH) }}>
-        <Liquid radius={16} className="absolute inset-0">
+        <Liquid radius={18} className="absolute inset-0">
           <span className="flex h-full items-center" style={{ gap: u(12), paddingInline: u(14), fontSize: u(16), whiteSpace: "nowrap" }}>
-            <svg viewBox="0 0 24 24" style={{ width: u(24), height: u(24), flexShrink: 0, color: editing ? ground.muted : signal.fill, transform: `rotate(${editing ? 90 : 0}deg)`, transition: `color 200ms, ${tr(["transform"], "reveal")}` }} fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+            <svg viewBox="0 0 24 24" style={{ width: u(24), height: u(24), flexShrink: 0, color: editing ? ground.muted : ground.text, transform: `rotate(${editing ? 90 : 0}deg)`, transition: `color 200ms, ${tr(["transform"], "reveal")}` }} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
             {editing
               ? (() => {
                   const caret = <span className="inline-block align-middle" style={{ width: u(2), height: u(19), marginInline: u(1), background: signal.fill }} />;

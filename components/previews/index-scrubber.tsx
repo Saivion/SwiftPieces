@@ -197,7 +197,7 @@ export function IndexScrubberPreview() {
           <div style={{ transform: `translateY(${u(-OFFSETS[step.list])})` }}>
             {SECTIONS.map((s) => (
               <div key={s.title}>
-                <div className="flex items-end" style={{ height: u(HEADER), paddingLeft: u(4), fontSize: u(12.5), fontWeight: 600, color: ground.muted }}>{s.title}</div>
+                <div className="flex items-end" style={{ height: u(HEADER), paddingLeft: u(4), fontSize: u(12.5), fontWeight: 500, color: ground.muted }}>{s.title}</div>
                 {s.names.map((n) => (
                   <div key={n} className="flex items-center" style={{ height: u(ROW), paddingLeft: u(4), fontSize: u(16.5), whiteSpace: "nowrap" }}>{n}</div>
                 ))}
@@ -217,10 +217,10 @@ export function IndexScrubberPreview() {
               <div data-motion className="absolute inset-0" style={{ transform: `translateY(${u(pull)})`, transition: touching ? fingerMove : t("transform", "dismiss") }}>
                 {/* The bud's own transform with one more shrink on the way home, to a drop the rail can hold, so this
                     bubble places itself rather than through `bud`. */}
-                <Liquid tint={out ? signal.fill : undefined} className="absolute inset-0 flex items-center justify-center overflow-hidden" style={{
+                <Liquid radius={BUBBLE * 0.42} tint={out ? signal.fill : undefined} className="absolute inset-0 flex items-center justify-center overflow-hidden" style={{
                   ...bubble, transform: `${bubble.transform}${drop}`,
                   transition: [bubble.transition, t("background-color", out ? liquid.split : liquid.home)].join(", "),
-                  color: ink, fontSize: u(32), fontWeight: 600, letterSpacing: "-0.01em",
+                  color: signal.on, fontSize: u(32), fontWeight: 400, letterSpacing: "-0.01em",
                 }}>
                   <BudContent out={out}>
                     <span className="relative block" style={{ lineHeight: 1.2 }}>
@@ -238,7 +238,7 @@ export function IndexScrubberPreview() {
             </div>
 
             {/* The rail: a clear glass capsule carrying the letters, swelling a little either side of them while touched. */}
-            <Liquid className="absolute" style={{
+            <Liquid radius={(COL_H + 12) * 0.42} className="absolute" style={{
               right: u(4 - swell), top: u(COL_TOP - 6), width: u(TRACK_W + swell * 2), height: u(COL_H + 12),
               transition: t(["right", "width"], touching ? "press" : "dismiss"),
             }}>
@@ -247,8 +247,8 @@ export function IndexScrubberPreview() {
                 // The ink turns as the bead glides in and back as it glides out, on the bead's own spring.
                 const style: CSSProperties = {
                   left: 0, right: 0, top: u(6 + i * LINE), height: u(LINE),
-                  fontSize: u(9.6), fontWeight: 600, lineHeight: 1,
-                  color: active ? ink : HAS.has(l) ? ground.text : ground.subtle,
+                  fontSize: u(9.6), fontWeight: 500, lineHeight: 1,
+                  color: active ? signal.on : HAS.has(l) ? ground.text : ground.subtle,
                   transition: t("color", touching ? "snap" : "dismiss"),
                 };
                 return <div key={l} className="absolute flex items-center justify-center" style={style}>{l}</div>;

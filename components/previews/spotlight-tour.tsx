@@ -180,7 +180,7 @@ function ringPath({ x, y, w, h, r }: Rect) {
   return `M ${x + w / 2} ${y} H ${x + w - R} A ${R} ${R} 0 0 1 ${x + w} ${y + R} V ${y + h - R} A ${R} ${R} 0 0 1 ${x + w - R} ${y + h} H ${x + R} A ${R} ${R} 0 0 1 ${x} ${y + h - R} V ${y + R} A ${R} ${R} 0 0 1 ${x + R} ${y} Z`;
 }
 
-function Glyph({ d, size, stroke = 2.2, style }: { d: string; size: number; stroke?: number; style?: CSSProperties }) {
+function Glyph({ d, size, stroke = 1.7, style }: { d: string; size: number; stroke?: number; style?: CSSProperties }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" style={{ width: u(size), height: u(size), flexShrink: 0, ...style }}>
       <path d={d} />
@@ -203,7 +203,7 @@ function Placeholders() {
   return (
     <>
       <div style={{ ...abs(70, 30, 420, 44), borderRadius: u(22), background: ground.field, display: "flex", alignItems: "center", gap: u(10), paddingLeft: u(16), boxSizing: "border-box", color: ground.muted }}>
-        <Glyph d={G.search} size={16} stroke={2.6} />
+        <Glyph d={G.search} size={16} stroke={1.7} />
         <span style={bar(96, ground.control)} />
       </div>
       {[0, 1, 2].map((i) => (
@@ -214,12 +214,12 @@ function Placeholders() {
             <span style={bar(84, ground.field)} />
           </span>
           <span style={{ width: u(30), height: u(30), borderRadius: "50%", background: ground.field, color: ground.muted, display: "grid", placeItems: "center", flexShrink: 0 }}>
-            <Glyph d={G.pin} size={14} stroke={2.2} />
+            <Glyph d={G.pin} size={14} stroke={1.7} />
           </span>
         </div>
       ))}
       <div style={{ ...abs(438, 330, 52, 52), borderRadius: "50%", background: ground.text, color: ground.bg, display: "grid", placeItems: "center" }}>
-        <Glyph d={G.plus} size={22} stroke={2.8} />
+        <Glyph d={G.plus} size={22} stroke={1.7} />
       </div>
     </>
   );
@@ -295,13 +295,13 @@ function Callout({ stop, press, phase, pairOut }: { stop: Stop; press?: Beat["pr
         <Nub up={false} x={card.nub - card.x} y={panelTop + PANEL_H - 1} shown={!card.below} motion={nubMotion} />
         {/* The pair: separate actions resting apart, on wrappers that carry the flow so each capsule keeps its own bud. */}
         <span data-motion style={{ position: "absolute", left: u(CARD_W - NEXT_W - liquid.apart - SKIP_W), top: u(pairTop), width: u(SKIP_W), height: u(PAIR_H), transition: flow }}>
-          <Liquid bud={{ out: skipOut, home: skipHome }} className="flex h-full w-full items-center justify-center" style={{ fontSize: u(13.5), fontWeight: 600, color: ground.muted }}>
+          <Liquid radius={PAIR_H * 0.42} bud={{ out: skipOut, home: skipHome }} className="flex h-full w-full items-center justify-center" style={{ fontSize: u(13.5), fontWeight: 500, color: ground.muted }}>
             <BudContent out={skipOut && !flowing}>Skip</BudContent>
           </Liquid>
         </span>
         <span data-motion style={{ position: "absolute", left: u(CARD_W - NEXT_W), top: u(pairTop), width: u(NEXT_W), height: u(PAIR_H), zIndex: 1, transition: flow }}>
           <span data-motion className="flex h-full w-full" style={{ transform: press ? `scale(${NEXT_PRESS})` : "none", transition: t("transform", press ? "press" : "release") }}>
-            <Liquid tint={pairOut && !flowing ? signal.fill : undefined} bud={{ out: pairOut, home: fromPanel }} className="flex h-full w-full items-center justify-center" style={{ fontSize: u(13.5), fontWeight: 600, color: signal.on }}>
+            <Liquid radius={PAIR_H * 0.42} tint={pairOut && !flowing ? signal.fill : undefined} bud={{ out: pairOut, home: fromPanel }} className="flex h-full w-full items-center justify-center" style={{ fontSize: u(13.5), fontWeight: 500, color: signal.on }}>
               <BudContent out={pairOut && !flowing}><MorphText text={last ? "Done" : "Next"} /></BudContent>
             </Liquid>
           </span>
@@ -315,13 +315,13 @@ function Callout({ stop, press, phase, pairOut }: { stop: Stop; press?: Beat["pr
             >
               {copy.symbol ? (
                 <span style={{ width: u(34), height: u(34), borderRadius: u(10), background: ground.control, color: ground.text, display: "grid", placeItems: "center", flexShrink: 0 }}>
-                  <Glyph d={G.compose} size={16} stroke={2.2} />
+                  <Glyph d={G.compose} size={16} stroke={1.7} />
                 </span>
               ) : null}
               <span style={{ display: "flex", flexDirection: "column", gap: u(3), minWidth: 0 }}>
-                <span style={{ fontSize: u(10.5), fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: ground.muted, fontVariantNumeric: "tabular-nums" }}>{STOPS.indexOf(text.onCard) + 1} of {STOPS.length}</span>
-                <span style={{ fontSize: u(19), fontWeight: 600, letterSpacing: "-0.02em", lineHeight: 1.15, color: ground.text }}>{copy.title}</span>
-                <span style={{ fontSize: u(13.5), fontWeight: 600, lineHeight: 1.35, color: ground.muted }}>{copy.message}</span>
+                <span style={{ fontSize: u(10.5), fontWeight: 500, letterSpacing: "0.06em", textTransform: "uppercase", color: ground.muted, fontVariantNumeric: "tabular-nums" }}>{STOPS.indexOf(text.onCard) + 1} of {STOPS.length}</span>
+                <span style={{ fontSize: u(19), fontWeight: 500, letterSpacing: "-0.02em", lineHeight: 1.15, color: ground.text }}>{copy.title}</span>
+                <span style={{ fontSize: u(13.5), fontWeight: 400, lineHeight: 1.35, color: ground.muted }}>{copy.message}</span>
               </span>
             </div>
             {/* The dots ride the card's trail, as in Swift, so the new one fills and grows as the card lands, not before. */}
@@ -367,7 +367,7 @@ export function SpotlightTourPreview() {
       <svg aria-hidden viewBox="0 0 560 420" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible", opacity: touring ? 1 : 0, transition: "opacity 150ms ease-out" }}>
         {/* The ring a step change leaves behind is all but gone by the time the cutout is halfway to its next stop. */}
         {phase === "move" && from ? (
-          <path key={`leave-${from}`} data-motion d={ringPath(open(HOLES[from], 1))} pathLength={1} fill="none" stroke={signal.fill} strokeWidth={2} strokeDasharray="1.5 1.5" strokeDashoffset={0.5} style={{ animation: "st-fade 150ms ease-out both" }} />
+          <path key={`leave-${from}`} data-motion d={ringPath(open(HOLES[from], 1))} pathLength={1} fill="none" stroke={signal.fill} strokeWidth={1.7} strokeDasharray="1.5 1.5" strokeDashoffset={0.5} style={{ animation: "st-fade 150ms ease-out both" }} />
         ) : null}
         {/* Draws in from the top on the reveal spring once the cutout has landed. A dash longer than the path keeps the
             spring's slight overshoot from opening a gap at the start; with no animation it is simply drawn. */}
@@ -379,7 +379,7 @@ export function SpotlightTourPreview() {
             pathLength={1}
             fill="none"
             stroke={signal.fill}
-            strokeWidth={2}
+            strokeWidth={1.7}
             strokeDasharray="1.5 1.5"
             strokeDashoffset={0.5}
             style={{ animation: `st-draw ${ring.ms}ms ${ring.easing} ${Math.round(ringDelay(stop))}ms both` }}

@@ -286,11 +286,11 @@ function PoppedShade({ background }: { background: string }) {
 function Figure({ label, value }: { label: string; value: number }) {
   return (
     <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: u(4) }}>
-      <span style={{ display: "flex", alignItems: "baseline", lineHeight: 1, fontSize: u(20), fontWeight: 600, color: ground.text, fontVariantNumeric: "tabular-nums" }}>
+      <span style={{ display: "flex", alignItems: "baseline", lineHeight: 1, fontSize: u(20), fontWeight: 500, color: ground.text, fontVariantNumeric: "tabular-nums" }}>
         <Roll value={value} />
         &nbsp;days
       </span>
-      <span style={{ fontSize: u(13), fontWeight: 600, color: ground.muted, lineHeight: 1 }}>{label}</span>
+      <span style={{ fontSize: u(13), fontWeight: 500, color: ground.muted, lineHeight: 1 }}>{label}</span>
     </span>
   );
 }
@@ -314,7 +314,7 @@ export function ActivityHeatmapPreview() {
   const shown = selected ?? dayAt(prev.finger) ?? TODAY_INDEX;
   const cellX = (i: number) => GRID_X + Math.floor(i / 7) * STRIDE;
   const cellY = (i: number) => GRID_Y + (i % 7) * STRIDE;
-  const caption: CSSProperties = { fontSize: u(13), fontWeight: 600, color: ground.muted, whiteSpace: "nowrap" };
+  const caption: CSSProperties = { fontSize: u(13), fontWeight: 500, color: ground.muted, whiteSpace: "nowrap" };
   const waveIn = grow();
 
   // The callout rests a neck's width above the lifted day, kept inside the grid's width. Home is the middle of the
@@ -354,7 +354,7 @@ export function ActivityHeatmapPreview() {
       <div style={{ position: "absolute", left: u(LEFT), width: u(WIDTH), top: u(TOP), height: u(SUMMARY_H), display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: u(8) }}>
           <LiquidGroup unit={UNIT}>
-            <Liquid className="flex items-center" style={{ gap: u(6), height: u(30), paddingInline: u(12), fontSize: u(14), fontWeight: 600, color: ground.muted, whiteSpace: "nowrap" }}>
+            <Liquid radius={12.6} className="flex items-center" style={{ gap: u(6), height: u(30), paddingInline: u(12), fontSize: u(14), fontWeight: 500, color: ground.muted, whiteSpace: "nowrap" }}>
               <Flame />
               Current streak
             </Liquid>
@@ -362,7 +362,7 @@ export function ActivityHeatmapPreview() {
           <span style={{ display: "flex", alignItems: "baseline", gap: u(5), lineHeight: 1 }}>
             {/* Keyed by loop: the reset to 11 at the start of a loop is not a change to roll. */}
             <Roll key={loop} value={m.streak} style={{ fontSize: u(58), fontWeight: font.numeralWeight, letterSpacing: u(-1.2) }} />
-            <span style={{ fontSize: u(21), fontWeight: 600, color: ground.muted }}>days</span>
+            <span style={{ fontSize: u(21), fontWeight: 500, color: ground.muted }}>days</span>
           </span>
         </div>
         {/* Longest and active days: two figures side by side, a hairline between them, on the streak's baseline. */}
@@ -422,7 +422,7 @@ export function ActivityHeatmapPreview() {
 
       {/* The legend on a glass chip under the grid's trailing edge. */}
       <LiquidGroup unit={UNIT} style={{ position: "absolute", right: u(560 - LEFT - WIDTH), top: u(GRID_Y + 7 * STRIDE - GAP + LEGEND_GAP) }}>
-        <Liquid className="flex items-center" style={{ ...caption, gap: u(7), height: u(LEGEND_H), paddingInline: u(11) }}>
+        <Liquid radius={LEGEND_H * 0.42} className="flex items-center" style={{ ...caption, gap: u(7), height: u(LEGEND_H), paddingInline: u(11) }}>
           Less
           <span style={{ display: "flex", gap: u(3.5) }}>
             {[0, 1, 2, 3, 4].map((level) => (
@@ -458,8 +458,8 @@ export function ActivityHeatmapPreview() {
             <Liquid radius={14} className="flex flex-col justify-center" style={{ width: "100%", height: "100%", boxSizing: "border-box", padding: `${u(7)} ${u(11)}`, gap: u(2), color: ground.text }}>
               <BudContent out={touching}>
                 <span className="flex flex-col" style={{ gap: u(2) }}>
-                  <span style={{ fontSize: u(12.5), fontWeight: 600, opacity: 0.6, whiteSpace: "nowrap" }}>{dateLabel(shown)}</span>
-                  <span style={{ display: "flex", alignItems: "center", gap: u(7), fontSize: u(17), fontWeight: 600, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
+                  <span style={{ fontSize: u(12.5), fontWeight: 500, opacity: 0.6, whiteSpace: "nowrap" }}>{dateLabel(shown)}</span>
+                  <span style={{ display: "flex", alignItems: "center", gap: u(7), fontSize: u(17), fontWeight: 500, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
                     <span data-motion style={{ width: u(11), height: u(11), borderRadius: u(3), background: shade(m.levels[shown], tone), flex: "none", transition: tint }} />
                     {m.values[shown] > 0 ? `${m.values[shown]} min` : "No activity"}
                   </span>

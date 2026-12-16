@@ -283,7 +283,7 @@ export function NowPlayingPreview() {
 
   return (
     // A little more room under the player than over it, for the card dragged down.
-    <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 600, paddingBottom: u(16) }}>
+    <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 400, paddingBottom: u(16) }}>
       <style>{KEYFRAMES}</style>
       <div style={{ position: "relative", width: u(W), height: u(ROOM), flexShrink: 0, transform: `scale(${K})` }}>
         {/* Dragged down, the whole player follows the finger; let go, it springs home as the card folds. */}
@@ -332,7 +332,7 @@ export function NowPlayingPreview() {
               return (
                 <div key={id} data-motion style={{ position: "absolute", left: u(play.x + dx - side / 2), top: u(play.y - side / 2), width: u(side), height: u(side), transition: geo(["left", "top"]) }}>
                   <div data-motion style={{ width: "100%", height: "100%", ...sink(pressed, side, side) }}>
-                    <Liquid bud={{ out, home: [-dx, 0] }} className="flex items-center justify-center" style={{ width: "100%", height: "100%", color: ground.text }}>
+                    <Liquid radius={side * 0.42} bud={{ out, home: [-dx, 0] }} className="flex items-center justify-center" style={{ width: "100%", height: "100%", color: ground.text }}>
                       <BudContent out={out}><Glyph name="forward" size={u(id === "fwd" ? 19 : 23)} flip={id === "prev"} /></BudContent>
                     </Liquid>
                   </div>
@@ -342,7 +342,7 @@ export function NowPlayingPreview() {
             {/* The red play bubble: it flies from the bar's end to the middle of the transport and swells. */}
             <div data-motion style={{ position: "absolute", left: u(play.x - play.side / 2), top: u(play.y - play.side / 2), width: u(play.side), height: u(play.side), transition: geo(["left", "top", "width", "height"]) }}>
               <div data-motion style={{ width: "100%", height: "100%", ...sink(s.press === "play", play.side, play.side) }}>
-                <Liquid tint={signal.fill} className="flex items-center justify-center" style={{ width: "100%", height: "100%", color: signal.on }}>
+                <Liquid radius={play.side * 0.42} tint={signal.fill} className="flex items-center justify-center" style={{ width: "100%", height: "100%", color: signal.on }}>
                   <span key={s.playing ? "pause" : "play"} data-motion style={{ display: "flex", width: "42%", height: "42%", animation: prev.playing !== s.playing ? "np-swap 320ms ease-out both" : undefined }}>
                     <Glyph name={s.playing ? "pause" : "play"} size="100%" style={{ transform: s.playing ? undefined : "translateX(4%)" }} />
                   </span>
