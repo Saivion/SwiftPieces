@@ -34,7 +34,7 @@ public struct MapExpandStyle: Sendable {
         span: CLLocationDistance = 1200,
         cornerRadius: CGFloat = 24,
         card: Color = Color(UIColor.secondarySystemGroupedBackground),
-        pin: Color = Color(red: 1, green: 0, blue: 0),
+        pin: Color = .primary,
         label: Color = Color(UIColor.label),
         secondary: Color = Color(UIColor.secondaryLabel)
     ) {
@@ -182,10 +182,10 @@ public struct MapExpand<Content: View>: View {
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
-                        .font((isExpanded ? Font.title3 : .headline).weight(.semibold))
+                        .font((isExpanded ? Font.title3 : .headline).weight(.medium))
                         .foregroundStyle(style.label)
                     Text(subtitle)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(style.secondary)
                 }
                 .lineLimit(1)
@@ -200,7 +200,7 @@ public struct MapExpand<Content: View>: View {
                             setExpanded(false)
                         } label: {
                             Image(systemName: "chevron.backward")
-                                .font(.body.weight(.semibold))
+                                .font(.body.weight(.medium))
                                 .foregroundStyle(style.label)
                                 .frame(width: 44, height: 44)
                                 .pieceLiquid(Circle())
@@ -215,7 +215,7 @@ public struct MapExpand<Content: View>: View {
             }
             .frame(width: size.width, height: size.height, alignment: .topLeading)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .onChange(of: isExpanded) { _, expanded in expandedChanged(expanded) }
         .accessibilityElement(children: .contain)
         .accessibilityAction(named: isExpanded ? "Close map" : "Open map") { setExpanded(!isExpanded) }
@@ -266,13 +266,13 @@ public struct MapExpand<Content: View>: View {
             Group {
                 if item.isPrimary {
                     Label(item.title, systemImage: item.systemImage)
-                        .foregroundStyle(Color(red: 0.078, green: 0.078, blue: 0.078))
+                        .foregroundStyle(Color(uiColor: .systemBackground))
                 } else {
                     Image(systemName: item.systemImage)
                         .foregroundStyle(style.label)
                 }
             }
-            .font(.body.weight(.semibold))
+            .font(.body.weight(.medium))
             .frame(width: width, height: actionHeight)
             .pieceLiquid(RoundedRectangle(cornerRadius: actionHeight * 0.42, style: .continuous), tint: item.isPrimary ? style.pin : nil)
         }
@@ -311,14 +311,14 @@ private struct MapExpandPin: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             Ellipse()
-                .fill(.black.opacity(0.22))
+                .fill(.black.opacity(0.16))
                 .frame(width: 14, height: 5)
                 .offset(y: 2)
             MapExpandDrop()
                 .fill(color)
-                .overlay { MapExpandDrop().stroke(.white, lineWidth: 2) }
+                .overlay { MapExpandDrop().stroke(Color(uiColor: .systemBackground), lineWidth: 2) }
                 .overlay(alignment: .top) {
-                    Circle().fill(.white).frame(width: 9, height: 9).padding(.top, 7.5)
+                    Circle().fill(Color(uiColor: .systemBackground)).frame(width: 9, height: 9).padding(.top, 7.5)
                 }
                 .frame(width: 26, height: 34)
         }
@@ -361,14 +361,14 @@ private struct MapExpandExample: View {
             },
         ]) {
             VStack(alignment: .leading, spacing: 10) {
-                Text("Your stay").font(.title3.weight(.semibold))
+                Text("Your stay").font(.title3.weight(.medium))
                 ForEach([("Check-in", "Sat, 15:00"), ("Check-out", "Mon, 11:00"), ("Room", "Lake view, 2 guests")], id: \.0) { name, value in
                     HStack {
                         Text(name).foregroundStyle(.secondary)
                         Spacer()
                         Text(value)
                     }
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .padding(.vertical, 6)
                 }
             }
@@ -376,7 +376,7 @@ private struct MapExpandExample: View {
         }
         .padding(16)
         .background(Color(UIColor { @Sendable traits in
-            traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.953, green: 0.949, blue: 0.933, alpha: 1)
+            traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1)
         }))
     }
 }
@@ -471,7 +471,7 @@ private struct PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -511,8 +511,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -529,8 +538,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -573,16 +582,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
