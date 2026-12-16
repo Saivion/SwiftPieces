@@ -14,7 +14,6 @@ import { patternsCatalogSource } from "@swiftpieces/builder/catalog";
 import { Playground, type PlaygroundHost, BuildArt } from "@swiftpieces/builder/react";
 import type { SourceResolver } from "@swiftpieces/builder/export";
 import { LogoMark } from "@/components/ui/logo";
-import { GrainStage } from "@/components/visual/grain-stage";
 import { apps, cdn, shotFor, type LibraryEntry } from "@/lib/apps";
 import { SCREEN_TAGS } from "@/lib/apps/screen-tags";
 import { capture, log } from "@/lib/analytics";
@@ -164,8 +163,9 @@ export default function PlaygroundApp({ page, project, onReady }: Props) {
       storageKey: "sp:play",
       back: { href: `/apps/${current.slug}`, label: current.name },
       brand: { href: "/", name: "SwiftPieces", mark: <span className="logo-ink contents"><LogoMark /></span> },
-      // The Build sheet shows the app itself, its screens in its own style, over a grain stage seeded by the app.
-      art: <BuildArt backdrop={<GrainStage seed={`build-${current.slug}`} />} />,
+      // The Build sheet shows the app itself, its screens in its own style, on the plain stage (Clear glass:
+      // nothing sits behind the pieces).
+      art: <BuildArt backdrop={<div aria-hidden className="absolute inset-0 bg-stage" />} />,
       crumbs: [{ label: "Apps", href: "/apps" }, { label: current.name, href: `/apps/${current.slug}` }, { label: current.pattern.title }],
       // The site's navbar sits above (app/(builder)/layout.tsx), like the docs; one panel on the left.
       layout: "docked",

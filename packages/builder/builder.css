@@ -1530,3 +1530,4 @@ html.light .spp-shuffle-go:hover .spp-shuffle-wash, html.light .spp-shuffle-go:f
 .spp[data-layout="docked"] .spp-save-group { background: var(--fill, var(--spp-fill)); }
 .spp-tree-row.is-current::after { background: var(--foreground); }
 .spp-dialog, .spp-build-dialog { box-shadow: var(--glass-shadow, 0 0 0 1px var(--spp-line)); }
+.spp-build-art { background: var(--stage, #f5f5f5); }
