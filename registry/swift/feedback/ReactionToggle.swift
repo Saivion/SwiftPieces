@@ -19,7 +19,7 @@ import SwiftUI
 ///   - confirmation: Optional pill text, such as "Saved". Turning the toggle on buds a glass pill out of the top of the capsule, joined to it by a liquid neck, which melts back in a moment later.
 ///   - size: Symbol point size; scales with Dynamic Type. The hit area is at least 44 pt.
 ///   - tint: Overrides the tint the glass floods with when on. Defaults to `style.fill`.
-///   - style: Colors and shape. `.standard` is a neutral glass capsule that floods with the brand red under dark ink; set `isContained` to `false` for a bare symbol.
+///   - style: Colors and shape. `.standard` is a neutral glass capsule that floods with ink (Clear glass), the symbol in the background colour; set `isContained` to `false` for a bare symbol.
 public struct ReactionToggle: View {
     /// Colors and shape for the toggle. Defaults follow the SwiftPieces house palette and adapt to light and dark.
     public struct Style: Sendable {
@@ -40,11 +40,11 @@ public struct ReactionToggle: View {
 
         public init(
             fill: Color = Style.tangerine,
-            ink: Color = Style.blockInk,
+            ink: Color = Color(uiColor: .systemBackground),
             restFill: Color = .clear,
-            restInk: Color = Style.adaptive(0x141414, 0xF4F3EF),
+            restInk: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA),
             pillFill: Color = .clear,
-            pillInk: Color = Style.adaptive(0x141414, 0xF4F3EF),
+            pillInk: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA),
             isContained: Bool = true
         ) {
             self.fill = fill
@@ -58,13 +58,15 @@ public struct ReactionToggle: View {
 
         public static let standard = Style()
 
-        /// The brand red, `#FF0000`, kept under its earlier name so existing code still compiles.
-        public static let tangerine = Color(red: 1, green: 0, blue: 0)
-        public static let sky = Color(red: 0x9C / 255, green: 0xC2 / 255, blue: 1)
-        public static let butter = Color(red: 1, green: 0xD9 / 255, blue: 0x76 / 255)
-        public static let sage = Color(red: 0xA9 / 255, green: 0xDC / 255, blue: 0xB7 / 255)
-        public static let lilac = Color(red: 0xCD / 255, green: 0xB8 / 255, blue: 1)
-        public static let blockInk = Color(red: 0x14 / 255, green: 0x14 / 255, blue: 0x14 / 255)
+        /// The house ink (was the brand red), kept under its earlier name so existing code still compiles.
+        public static let tangerine = Style.adaptive(0x0A0A0A, 0xFAFAFA)
+        // The other house blocks, Clear glass: deep tints of ink that follow the appearance and carry the background
+        // colour as their ink. Names kept for existing code; pass your own colour for a brand fill.
+        public static let sky = Style.adaptive(0x4A4A48, 0xC4C4C6)
+        public static let butter = Style.adaptive(0x5E5E5C, 0xB0B0B2)
+        public static let sage = Style.adaptive(0x6A6A68, 0xA4A4A6)
+        public static let lilac = Style.adaptive(0x3A3A38, 0xD0D0D2)
+        public static let blockInk = Color(red: 0x0A / 255, green: 0x0A / 255, blue: 0x0A / 255)
 
         /// A color that resolves to `light` or `dark` hex by the current appearance.
         public static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -137,7 +139,7 @@ public struct ReactionToggle: View {
             // Behind the toggle, so the pill at home sits under the capsule and melts into it, never over the symbol.
             .background(alignment: .top) { pill }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .sensoryFeedback(.impact(flexibility: .soft), trigger: isOn) { _, on in on }
         .accessibilityLabel(confirmation ?? (systemImage.hasPrefix("bookmark") ? "Save" : "Like"))
         .accessibilityValue(total.map { $0.formatted() } ?? "")
@@ -203,7 +205,7 @@ public struct ReactionToggle: View {
             symbol
             if let total {
                 Text(total.formatted())
-                    .font(.system(size: size * 0.7, weight: .semibold, design: .rounded))
+                    .font(.system(size: size * 0.7, weight: .medium, design: .rounded))
                     .monospacedDigit()
                     .lineLimit(1)
                     .fixedSize()
@@ -217,7 +219,7 @@ public struct ReactionToggle: View {
         .padding(.leading, leading)
         .padding(.trailing, style.isContained ? (count == nil ? leading : height * 0.42) : 0)
         .frame(minWidth: 44, minHeight: height)
-        .contentShape(.capsule)
+        .contentShape(PieceSquircle())
     }
 
     /// Contained, the face sits on a glass capsule with the flood behind it, so the glass shows the colour through as
@@ -226,7 +228,7 @@ public struct ReactionToggle: View {
     private func surface(_ face: some View) -> some View {
         if style.isContained {
             face
-                .pieceLiquid(.capsule, tint: tinted ? fill : restTint, interactive: false)
+                .pieceLiquid(PieceSquircle(), tint: tinted ? fill : restTint, interactive: false)
                 // Sinks with the glass under a press, so no rim of the tint shows around the pressed capsule.
                 .background { pool.modifier(SinksWithGlass()) }
         } else {
@@ -245,7 +247,7 @@ public struct ReactionToggle: View {
                 .opacity(reduceMotion ? flood : 1)
                 .position(x: leading + box / 2, y: proxy.size.height / 2)
         }
-        .clipShape(.capsule)
+        .clipShape(PieceSquircle())
         .allowsHitTesting(false)
     }
 
@@ -268,7 +270,7 @@ public struct ReactionToggle: View {
                 .transition(motion.swap)
         }
         .animation(motion.morph, value: isOn)
-        .font(.system(size: size, weight: .semibold))
+        .font(.system(size: size, weight: .medium))
         .frame(width: box, height: box)
         // Soft rubber: it flattens wide as the tap lands, springs up tall and narrow, and wobbles to rest with a small
         // tilt. Visual only, so the hit area and layout never change. Not run under Reduce Motion.
@@ -322,10 +324,10 @@ public struct ReactionToggle: View {
     private func pillBody(_ text: String, out: Bool) -> some View {
         let wide = out || reduceMotion || !style.isContained
         return HStack(spacing: 5) {
-            Image(systemName: "checkmark").font(.caption2.weight(.semibold))
+            Image(systemName: "checkmark").font(.caption2.weight(.medium))
             Text(text)
         }
-        .font(.footnote.weight(.semibold))
+        .font(.footnote.weight(.medium))
         .foregroundStyle(style.pillInk)
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
@@ -333,8 +335,8 @@ public struct ReactionToggle: View {
         .onGeometryChange(for: CGSize.self) { $0.size } action: { pillSize = $0 }
         .pieceBudContent(out: out)
         .frame(width: wide ? max(pillSize.width, pillSize.height) : pillSize.height, height: pillSize.height)
-        .clipShape(.capsule)
-        .pieceLiquid(.capsule, tint: out ? pillTint : nil, interactive: false)
+        .clipShape(PieceSquircle())
+        .pieceLiquid(PieceSquircle(), tint: out ? pillTint : nil, interactive: false)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -437,11 +439,11 @@ private struct ReactionToggleExample: View {
     var body: some View {
         HStack(spacing: 26) {
             ReactionToggle(isOn: $liked, count: 128, size: 36)
-            ReactionToggle(isOn: $saved, systemImage: "bookmark", confirmation: "Saved", size: 36, style: .init(fill: ReactionToggle.Style.sky))
-            ReactionToggle(isOn: $boosted, systemImage: "star", size: 36, style: .init(fill: ReactionToggle.Style.butter, isContained: false))
+            ReactionToggle(isOn: $saved, systemImage: "bookmark", confirmation: "Saved", size: 36)
+            ReactionToggle(isOn: $boosted, systemImage: "star", size: 36, style: .init(isContained: false))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(ReactionToggle.Style.adaptive(0xF3F2EE, 0x121212))
+        .background(ReactionToggle.Style.adaptive(0xF5F5F5, 0x121212))
     }
 }
 
@@ -600,7 +602,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -640,8 +642,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -658,8 +669,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -702,16 +713,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -738,6 +750,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

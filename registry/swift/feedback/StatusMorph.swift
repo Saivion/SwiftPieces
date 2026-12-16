@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Status Morph
-// description: One continuous stroke that spins as a loading arc, closes into a ring, floods into a solid block and draws a check in dark ink on success, or a cross with a nudge on failure, with an optional caption on a liquid glass pill under the ring whose label morphs letter by letter.
+// description: One continuous stroke that spins as a loading arc, closes into a ring, floods into a status green block and draws a white check on success, or a red one with a white cross with a nudge on failure, with an optional caption on a liquid glass pill under the ring whose label morphs letter by letter.
 // category: feedback
 // minIOSVersion: "17.0"
 // version: "2.2.0"
@@ -18,7 +18,7 @@ import SwiftUI
 ///   - lineWidth: Stroke width for the ring, check, and cross.
 ///   - tint: Overrides the success block color. Defaults to `style.success`.
 ///   - pops: Soft scale pop when success lands.
-///   - style: Block, stroke and caption colors. `.standard` lands sage for success and the brand red for failure, with dark ink marks.
+///   - style: Block, stroke and caption colors. `.standard` lands status green for success and status red for failure, with white marks (Clear glass: colour only as the status glyph).
 public struct StatusMorph: View {
     public enum State: Hashable, Sendable { case idle, loading, success, failure }
 
@@ -42,11 +42,11 @@ public struct StatusMorph: View {
         public init(
             success: Color = Style.sage,
             failure: Color = Style.tangerine,
-            ink: Color = Style.blockInk,
-            stroke: Color = Style.adaptive(0x141414, 0xF4F3EF),
-            track: Color = Style.adaptive(0xE7E5DF, 0x2E2E2E),
-            muted: Color = Style.adaptive(0x5C5A56, 0xA6A49F),
-            text: Color = Style.adaptive(0x141414, 0xF4F3EF)
+            ink: Color = .white,
+            stroke: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA),
+            track: Color = Style.adaptive(0xE6E6E6, 0x2E2E2E),
+            muted: Color = Style.adaptive(0x404040, 0xB8B8B8),
+            text: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
         ) {
             self.success = success
             self.failure = failure
@@ -59,12 +59,14 @@ public struct StatusMorph: View {
 
         public static let standard = Style()
 
-        public static let sage = Color(red: 0xA9 / 255, green: 0xDC / 255, blue: 0xB7 / 255)
-        /// The brand red, `#FF0000`, kept under its earlier name so existing code still compiles.
-        public static let tangerine = Color(red: 1, green: 0, blue: 0)
-        public static let sky = Color(red: 0x9C / 255, green: 0xC2 / 255, blue: 1)
-        public static let butter = Color(red: 1, green: 0xD9 / 255, blue: 0x76 / 255)
-        public static let blockInk = Color(red: 0x14 / 255, green: 0x14 / 255, blue: 0x14 / 255)
+        /// The status green, for success. Kept under its earlier name so existing code still compiles.
+        public static let sage = Style.adaptive(0x1F8F45, 0x3CCF6A)
+        /// The status red, for failure (was the brand red), kept under its earlier name so existing code still compiles.
+        public static let tangerine = Style.adaptive(0xD12F22, 0xE5483A)
+        /// Quiet ink tints, names kept for existing code.
+        public static let sky = Style.adaptive(0x4A4A48, 0xC4C4C6)
+        public static let butter = Style.adaptive(0x6A6A68, 0xA4A4A6)
+        public static let blockInk = Color(red: 0x0A / 255, green: 0x0A / 255, blue: 0x0A / 255)
 
         /// A color that resolves to `light` or `dark` hex by the current appearance.
         public static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -179,7 +181,7 @@ public struct StatusMorph: View {
                 .pieceShake(trigger: failures, distance: max(3, size * 0.06))
             if captions != nil { captionSlot }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .sensoryFeedback(.success, trigger: successesFelt)
         .sensoryFeedback(.error, trigger: failuresFelt)
         .onAppear { apply(from: nil, to: state) }
@@ -193,7 +195,7 @@ public struct StatusMorph: View {
     }
 
     private var captionSize: CGFloat { max(12, size * 0.2) }
-    private var captionFont: Font { .system(size: captionSize, weight: .semibold) }
+    private var captionFont: Font { .system(size: captionSize, weight: .medium) }
 
     /// The caption sits on a glass pill under the ring. The slot keeps the pill's height whether or not a caption shows,
     /// so the ring never moves when one arrives or leaves.
@@ -212,7 +214,7 @@ public struct StatusMorph: View {
                         .foregroundStyle(captionSettled ? style.text : style.muted)
                         .padding(.horizontal, captionSize * 0.75)
                         .padding(.vertical, captionSize * 0.36)
-                        .pieceLiquid(.capsule, interactive: false)
+                        .pieceLiquid(PieceSquircle(), interactive: false)
                         // With no glass to bud from, the pill rises in on its own and sinks away as it leaves.
                         .transition(motion.transition(.opacity.combined(with: .offset(y: captionSize * 0.5))))
                 }
@@ -502,7 +504,7 @@ private struct StatusMorphExample: View {
     var body: some View {
         StatusMorph(state: steps[step], captions: .saving, size: 196, lineWidth: 10)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(StatusMorph.Style.adaptive(0xF3F2EE, 0x121212))
+            .background(StatusMorph.Style.adaptive(0xF5F5F5, 0x121212))
             .onTapGesture { step = (step + 1) % steps.count }
     }
 }
@@ -704,7 +706,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -744,8 +746,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -762,8 +773,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -806,16 +817,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -845,6 +857,26 @@ private extension View {
     }
 }
 
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
+    }
+}
+
 /// A label that changes letter by letter: letters both strings share hold still, the rest blur out and the new ones
 /// blur in a few milliseconds apart. Under Reduce Motion it cross-fades. VoiceOver reads the whole string.
 ///
@@ -855,7 +887,7 @@ private extension View {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
