@@ -29,7 +29,7 @@ import SwiftUI
 ///   - maximumLength: Longest allowed range, counted in `counting` units. While a start is pending, days that cannot close the range are dimmed.
 ///   - counting: `.days` counts both ends (Mar 4 to Mar 9 is 6 days, and a single day is allowed). `.nights` counts nights (5 nights, and the end must be after the start).
 ///   - showsSummary: Show the header line with the formatted range and its length chip.
-///   - style: Colors. Defaults to the SwiftPieces house palette (ink glass start and end bubbles with the background color as their text, joined by a neutral glass band), adapting to light and dark.
+///   - style: Colors. Defaults to the SwiftPieces house palette (accent red glass start and end bubbles with white text, joined by a neutral glass band), adapting to light and dark.
 public struct DateRangePicker: View {
     /// How range length is counted, for `maximumLength` and the summary chip.
     public enum Counting: Sendable {
@@ -72,7 +72,7 @@ public struct DateRangePicker: View {
             self.band = band ?? .clear
             self.endpoint = endpoint ?? Color(red: 1, green: 0, blue: 0)
             self.ink = ink ?? .white
-            self.today = today ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.today = today ?? Color(red: 1, green: 0, blue: 0)
             self.disabled = disabled ?? adaptive(light: 0xB3B3B3, dark: 0x5E5E5E)
             self.control = control ?? .clear
             self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)

@@ -13,14 +13,14 @@ import SwiftUI
 public struct RelativeTimeStyle: Sendable {
     /// The relative wording.
     public var label: Color
-    /// The exact date, after a tap.
+    /// The exact date, after a tap: the accent red by default.
     public var accent: Color
     /// The font.
     public var font: Font
 
     public init(
         label: Color = RelativeTimeStyle.adaptive(light: 0x404040, dark: 0xB8B8B8),
-        accent: Color = RelativeTimeStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        accent: Color = Color(red: 1, green: 0, blue: 0),
         font: Font = .subheadline
     ) {
         self.label = label
@@ -135,9 +135,9 @@ private struct RelativeTimeExample: View {
                 HStack(spacing: 12) {
                     Image(systemName: row.1)
                         .font(.footnote.weight(.medium))
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(Color(red: 0.078, green: 0.078, blue: 0.078))
                         .frame(width: 32, height: 32)
-                        .background(Color(uiColor: .tertiarySystemFill), in: .circle)
+                        .background(Color(red: 0.18, green: 0.545, blue: 1), in: .circle)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(row.0).fontWeight(.medium)
                         RelativeTime(row.2)

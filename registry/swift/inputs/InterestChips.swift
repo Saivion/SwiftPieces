@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Interest Chips
-// description: "Wrapping chips on liquid glass for picking several things at once: interests, dietary needs, topics, tags. A picked chip floods with ink from its leading edge as a red check grows in beside its label. With a limit, a counter keeps score, the rest dim once it is reached, and tapping one shakes it with a firm tick instead of picking it. Chips wrap to the width and grow with Dynamic Type, and VoiceOver reads each as a selected or unselected button."
+// description: "Wrapping chips on liquid glass for picking several things at once: interests, dietary needs, topics, tags. A picked chip floods red from its leading edge as a white check grows in beside its label. With a limit, a counter keeps score, the rest dim once it is reached, and tapping one shakes it with a firm tick instead of picking it. Chips wrap to the width and grow with Dynamic Type, and VoiceOver reads each as a selected or unselected button."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -11,11 +11,11 @@ import SwiftUI
 
 /// Colors and metrics for `InterestChips`. `.standard` is the house palette: ink on neutral glass, with an accent red check.
 public struct InterestChipsStyle: Sendable {
-    /// A picked chip.
+    /// A picked chip: the accent red by default.
     public var accent: Color
     /// The label on a picked chip.
     public var onAccent: Color
-    /// The check on a picked chip: the accent red by default.
+    /// The check on a picked chip: white by default, on the accent.
     public var check: Color
     /// Labels on unpicked chips.
     public var label: Color
@@ -29,9 +29,9 @@ public struct InterestChipsStyle: Sendable {
     public var spacing: CGFloat
 
     public init(
-        accent: Color = .primary,
-        onAccent: Color = Color(uiColor: .systemBackground),
-        check: Color = Color(red: 1, green: 0, blue: 0),
+        accent: Color = Color(red: 1, green: 0, blue: 0),
+        onAccent: Color = .white,
+        check: Color = .white,
         label: Color = InterestChipsStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondary: Color = InterestChipsStyle.adaptive(light: 0x737373, dark: 0x9C9C9C),
         dimmed: Color = InterestChipsStyle.adaptive(light: 0xB8B8B8, dark: 0x4F4F4F),
@@ -182,7 +182,7 @@ private struct InterestChipsChip: View {
             .padding(.trailing, 16)
             .frame(height: height)
             .background(alignment: .leading) {
-                // The flood: a dot of ink at the leading end that widens to the whole chip.
+                // The flood: a dot of red at the leading end that widens to the whole chip.
                 PieceSquircle()
                     .fill(style.accent)
                     .frame(width: isOn ? max(width, height) : height)

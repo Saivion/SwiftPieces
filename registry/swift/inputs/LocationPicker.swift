@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Location Picker
-// description: "A map picker for delivery, rides, events and listings: drag the map under a fixed red pin that lifts while the map moves and, when it settles, drops and presses into place with a light tap, the address under it is looked up after a short pause with stale answers cancelled and recent ones cached. The chrome over the map is liquid glass: a floating glass card shows the street and locality, morphing letter by letter as it changes (a dropped pin with coordinates where there is no address, and a Retry bubble that pinches off its end when the lookup fails), the glass locate button asks for location only when tapped and flies to you, and the ink Confirm button buds down out of the card once the spot has its answer and melts back into it while the map moves."
+// description: "A map picker for delivery, rides, events and listings: drag the map under a fixed red pin that lifts while the map moves and, when it settles, drops and presses into place with a light tap, the address under it is looked up after a short pause with stale answers cancelled and recent ones cached. The chrome over the map is liquid glass: a floating glass card shows the street and locality, morphing letter by letter as it changes (a dropped pin with coordinates where there is no address, and a Retry bubble that pinches off its end when the lookup fails), the glass locate button asks for location only when tapped and flies to you, and the red Confirm button buds down out of the card once the spot has its answer and melts back into it while the map moves."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.2.0"
@@ -37,7 +37,7 @@ import SwiftUI
 ///   - showsLocationButton: Shows the locate button in the top trailing corner. It asks for When In Use permission on its first tap, never before.
 ///   - geocoder: Where addresses come from. `.mapKit` (the default) uses `MKReverseGeocodingRequest` on iOS 26 and the system geocoder before it. Pass your own for a backend, previews or tests.
 ///   - messages: The card's copy. Defaults are localizable through your String Catalog; replace any line, for example `confirm` with "Deliver here".
-///   - style: Colors, the card's corner radius and the map's look. Defaults to the SwiftPieces house palette, adapting to light and dark, with the red pin and the ink Confirm.
+///   - style: Colors, the card's corner radius and the map's look. Defaults to the SwiftPieces house palette, adapting to light and dark, with the red pin and the red Confirm.
 ///   - onConfirm: Called with the place when Confirm is tapped. Tapped while the address is still on its way, Confirm waits for it (up to four seconds) and then hands over what it has. `nil` hides the button, for pickers inside your own form.
 public struct LocationPicker: View {
     // MARK: Public types
@@ -211,8 +211,8 @@ public struct LocationPicker: View {
             self.pin = pin ?? Color(red: 1, green: 0, blue: 0)
             self.pinInk = pinInk ?? pickerColor(light: 0x737373, dark: 0x8C8C8C)
             self.pinCenter = pinCenter ?? .white
-            self.confirm = confirm ?? pickerColor(light: 0x0A0A0A, dark: 0xFAFAFA)
-            self.confirmInk = confirmInk ?? pickerColor(light: 0xFFFFFF, dark: 0x0A0A0A)
+            self.confirm = confirm ?? Color(red: 1, green: 0, blue: 0)
+            self.confirmInk = confirmInk ?? .white
             self.cornerRadius = cornerRadius
             self.showsPointsOfInterest = showsPointsOfInterest
             self.mutesMap = mutesMap

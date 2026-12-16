@@ -203,7 +203,7 @@ public struct AddressField: View {
             self.success = success ?? adaptive(light: 0x1F8F45, dark: 0x3CCF6A)
             self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)
             self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
-            self.pin = pin ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.pin = pin ?? Color(red: 1, green: 0, blue: 0)
             self.tiles = tiles ?? []
             self.height = max(height, 44)
             self.cornerRadius = cornerRadius

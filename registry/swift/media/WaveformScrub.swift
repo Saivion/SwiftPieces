@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Waveform Scrub
-// description: "A voice note player whose waveform is the scrubber: an ink play button joined to a glass capsule of bars resampled from any number of samples to the width it gets, inked crisply mid-bar as your app's playback moves, a touch that drops the playhead under the finger, lifts the bars around it and buds a glass time bubble up out of the capsule that rides the finger and melts home as one seek is sent on release, a speed chip that morphs through 1×, 1.5× and 2×, quiet shimmering dots while the waveform loads, and a helper that reads the peaks of an audio file off the main thread."
+// description: "A voice note player whose waveform is the scrubber: a red play button joined to a glass capsule of bars resampled from any number of samples to the width it gets, inked crisply mid-bar as your app's playback moves, a touch that drops the playhead under the finger, lifts the bars around it and buds a glass time bubble up out of the capsule that rides the finger and melts home as one seek is sent on release, a speed chip that morphs through 1×, 1.5× and 2×, quiet shimmering dots while the waveform loads, and a helper that reads the peaks of an audio file off the main thread."
 // category: media
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -15,7 +15,7 @@ import Accelerate
 
 /// A voice note player whose waveform is the scrubber, for voice messages, audio notes, journals and podcast clips.
 ///
-/// One liquid glass control: an ink play button joined to a glass capsule that holds the waveform and the time, with an
+/// One liquid glass control: a red play button joined to a glass capsule that holds the waveform and the time, with an
 /// optional speed chip joined to its far end. Played bars take the accent red and the rest stay muted, cut
 /// exactly at the playhead, mid-bar. Touch the waveform and the playhead drops under the finger, the bars around it
 /// rise, and a glass bubble with the time buds up out of the capsule and rides the finger; let go and it melts home
@@ -45,7 +45,7 @@ import Accelerate
 ///   - rate: The playback speed. Shows a speed chip joined to the end of the capsule that cycles through `rates` on each tap; set your player's rate from it. `nil`, the default, hides the chip.
 ///   - rates: The speeds the chip cycles through, in order. Defaults to 1×, 1.5× and 2×.
 ///   - messages: The piece's copy: VoiceOver labels and the speed label. Defaults are localizable through your String Catalog; replace any line, for example `title` with "Message from Ines".
-///   - style: Colours, the control's height and the bars' width and spacing. Defaults to the SwiftPieces house palette, adapting to light and dark, with ink for the play button.
+///   - style: Colours, the control's height and the bars' width and spacing. Defaults to the SwiftPieces house palette, adapting to light and dark, with red for the play button and the played bars.
 ///   - onPlayPause: Called when play or pause is tapped (and on Space or a two-finger double tap in VoiceOver). Start or pause your player. When the note has finished (`time` at `duration`, not playing), the button shows replay and `onSeek(0)` is called first.
 ///   - onSeek: Called once when a scrub or tap ends, for each VoiceOver or arrow key step of 5 seconds, and with 0 before a replay, with the time in seconds to move your player to.
 public struct WaveformScrub: View {
@@ -108,7 +108,7 @@ public struct WaveformScrub: View {
 
     /// Colours and metrics. `.standard` is the house palette.
     public struct Style: Sendable {
-        /// The play button's glass tint. Ink (`.primary`) by default, the one signal on the control.
+        /// The play button's glass tint: the accent red by default.
         public var accent: Color
         /// The glyph on the play button.
         public var accentInk: Color
@@ -129,8 +129,8 @@ public struct WaveformScrub: View {
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(accent: Color? = nil, accentInk: Color? = nil, played: Color? = nil, unplayed: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, height: CGFloat = 52, barWidth: CGFloat = 3, barSpacing: CGFloat = 2) {
-            self.accent = accent ?? .primary
-            self.accentInk = accentInk ?? Color(uiColor: .systemBackground)
+            self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
+            self.accentInk = accentInk ?? .white
             self.played = played ?? Color(red: 1, green: 0, blue: 0)
             self.unplayed = unplayed ?? waveformScrubColor(light: 0x737373, dark: 0x8C8C8C)
             self.label = label ?? waveformScrubColor(light: 0x0A0A0A, dark: 0xFAFAFA)
@@ -295,7 +295,7 @@ public struct WaveformScrub: View {
 
     private var glyph: String { isPlaying ? "pause.fill" : finished ? "arrow.counterclockwise" : "play.fill" }
 
-    /// The ink play button, joined to the capsule. Its glyph blurs from play to pause and back.
+    /// The red play button, joined to the capsule. Its glyph blurs from play to pause and back.
     private var playButton: some View {
         Button(action: togglePlay) {
             ZStack {

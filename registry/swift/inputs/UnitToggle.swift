@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Unit Toggle
-// description: "A value with a small glass unit toggle beside it. Tap the other unit and a brighter glass lens flows to it while the number rolls to the converted value. Built on Foundation's Measurement, so any pair of units works: kilograms and pounds, Celsius and Fahrenheit, kilometres and miles, cups and millilitres. The binding keeps the converted measurement, and VoiceOver reads the value with its full unit name."
+// description: "A value with a small glass unit toggle beside it. Tap the other unit and a red lens flows to it while the number rolls to the converted value. Built on Foundation's Measurement, so any pair of units works: kilograms and pounds, Celsius and Fahrenheit, kilometres and miles, cups and millilitres. The binding keeps the converted measurement, and VoiceOver reads the value with its full unit name."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -11,9 +11,9 @@ import SwiftUI
 
 /// Colors and type for `UnitToggle`. `.standard` is the house palette.
 public struct UnitToggleStyle: Sendable {
-    /// The pill on the chosen unit: a brighter glass lens by default.
+    /// The pill on the chosen unit: the accent red by default.
     public var accent: Color
-    /// The chosen unit's label: the accent red by default.
+    /// The chosen unit's label on the accent: white by default.
     public var onAccent: Color
     /// The number and the other units.
     public var label: Color
@@ -23,8 +23,8 @@ public struct UnitToggleStyle: Sendable {
     public var valueFont: Font
 
     public init(
-        accent: Color = UnitToggleStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3C),
-        onAccent: Color = Color(red: 1, green: 0, blue: 0),
+        accent: Color = Color(red: 1, green: 0, blue: 0),
+        onAccent: Color = .white,
         label: Color = UnitToggleStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondaryLabel: Color = UnitToggleStyle.adaptive(light: 0x404040, dark: 0xA6A49F),
         valueFont: Font = .system(size: 34, weight: .regular)

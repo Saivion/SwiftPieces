@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Match Highlight
-// description: "Search results that show why they matched. Give it a result and the query, and the matching part of each word sits on a soft ink-tint mark that grows as the person types. It ignores case and accents, so pate finds Pâté, and every word of the query is matched on its own, at the start of any word. A matching test filters your list with the same rules, so the marks and the results never disagree. VoiceOver reads the plain text. For search results, filters, pickers and command menus."
+// description: "Search results that show why they matched. Give it a result and the query, and the matching part of each word sits on a red mark that grows as the person types. It ignores case and accents, so pate finds Pâté, and every word of the query is matched on its own, at the start of any word. A matching test filters your list with the same rules, so the marks and the results never disagree. VoiceOver reads the plain text. For search results, filters, pickers and command menus."
 // category: text
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -13,7 +13,7 @@ import SwiftUI
 public struct MatchHighlightStyle: Sendable {
     /// The text that didn't match.
     public var text: Color
-    /// The mark behind each match.
+    /// The mark behind each match: the accent red by default.
     public var mark: Color
     /// The text on the mark.
     public var onMark: Color
@@ -22,8 +22,8 @@ public struct MatchHighlightStyle: Sendable {
 
     public init(
         text: Color = MatchHighlightStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
-        mark: Color = MatchHighlightStyle.adaptive(light: 0xD4D4D2, dark: 0x4A4A4C),
-        onMark: Color = MatchHighlightStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        mark: Color = Color(red: 1, green: 0, blue: 0),
+        onMark: Color = .white,
         font: Font = .body
     ) {
         self.text = text
@@ -51,7 +51,7 @@ public enum MatchHighlightMode: Sendable {
     case anywhere
 }
 
-/// Text with the parts that match a search query on a soft ink-tint mark.
+/// Text with the parts that match a search query on a red mark.
 ///
 /// - Parameters:
 ///   - text: The result to show, such as a title.

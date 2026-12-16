@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Permission Sheet
-// description: A pre-permission sheet that previews what it brings as a fanned stack of notification banners, each an app tile, a line and now, that drop in one after another and deal the next to the front while it waits. A centred title and message sit under it, the request is a signal glass capsule whose label morphs through Requesting to Allowed as the stack pops and Not now melts into it, and a denial greys the stack out, swaps the copy and routes the button to Settings. Without benefits it leads with an icon tile.
+// description: A pre-permission sheet that previews what it brings as a fanned stack of notification banners, each an app tile, a line and now, that drop in one after another and deal the next to the front while it waits. A centred title and message sit under it, the request is a red glass capsule whose label morphs through Requesting to Allowed as the stack pops and Not now melts into it, and a denial greys the stack out, swaps the copy and routes the button to Settings. Without benefits it leads with an icon tile.
 // category: sheets
 // pro: onboarding-flow
 // minIOSVersion: "17.0"
@@ -43,7 +43,7 @@ public struct PermissionSheet: View {
         public var label: Color
         /// Message, and the title of the "Not now" capsule.
         public var secondaryLabel: Color
-        /// Glyphs and text on the ink tile and the ink request button (the background colour), and on the result fills.
+        /// Glyphs and text on the ink tile (the background colour) and on the result fills.
         public var ink: Color
         /// The icon tile before a result.
         public var tile: Color
@@ -54,13 +54,15 @@ public struct PermissionSheet: View {
         /// The banners' app tiles, assigned in order and repeated. `[.clear]`, the default, gives neutral tiles with the
         /// label-coloured glyph; pass your own colours for tinted ones.
         public var benefitTiles: [Color]
-        /// The request button's glass tint: the house ink (`.primary`).
+        /// The request button's glass tint: the accent red by default.
         public var action: Color
+        /// The request button's label and spinner on `action`: white by default.
+        public var actionInk: Color
         /// Corner radius of the big icon tile.
         public var cornerRadius: CGFloat
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(surface: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, ink: Color? = nil, tile: Color? = nil, success: Color? = nil, denied: Color? = nil, benefitTiles: [Color]? = nil, action: Color? = nil, cornerRadius: CGFloat = 26) {
+        public init(surface: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, ink: Color? = nil, tile: Color? = nil, success: Color? = nil, denied: Color? = nil, benefitTiles: [Color]? = nil, action: Color? = nil, actionInk: Color? = nil, cornerRadius: CGFloat = 26) {
             self.surface = surface ?? adaptive(light: 0xFFFFFF, dark: 0x1C1C1C)
             self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xB8B8B8)
@@ -69,7 +71,8 @@ public struct PermissionSheet: View {
             self.success = success ?? adaptive(light: 0x1F8F45, dark: 0x3CCF6A)
             self.denied = denied ?? adaptive(light: 0x737373, dark: 0x8C8C8C)
             self.benefitTiles = (benefitTiles?.isEmpty == false ? benefitTiles : nil) ?? [.clear]
-            self.action = action ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.action = action ?? Color(red: 1, green: 0, blue: 0)
+            self.actionInk = actionInk ?? .white
             self.cornerRadius = cornerRadius
         }
 
@@ -144,7 +147,7 @@ public struct PermissionSheet: View {
         }
     }
     private var buttonTint: Color { phase == .granted ? style.success : (phase == .denied ? style.label : style.action) }
-    private var buttonInk: Color { phase == .denied ? style.surface : style.ink }
+    private var buttonInk: Color { phase == .denied ? style.surface : (phase == .granted ? style.ink : style.actionInk) }
 
     public var body: some View {
         let motion = PieceMotion(reduceMotion: reduceMotion)

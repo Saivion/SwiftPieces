@@ -19,13 +19,13 @@ import SwiftUI
 ///   - value: Bound integer value.
 ///   - range: Allowed values. Pushing past a bound fires a rigid impact and knocks the numeral pill against that end; a scrub pulls it there with rubber-band resistance.
 ///   - step: Amount added or removed per tap, repeat tick, or scrub unit.
-///   - style: Tints and size. Defaults to the SwiftPieces house palette (clear glass buttons with ink glyphs around a neutral glass pill), adapting to light and dark.
+///   - style: Tints and size. Defaults to the SwiftPieces house palette (red glass buttons with white glyphs around a neutral glass pill), adapting to light and dark.
 public struct ScrubStepper: View {
     /// Colors and metrics. `.standard` is the house palette.
     public struct Style: Sendable {
         /// Unused since the liquid glass refactor: the liquid necks join the parts, so there is no capsule behind them. Kept so existing code still compiles.
         public var trough: Color
-        /// The glass tint of the round minus and plus buttons. `.clear`, the default, leaves them neutral glass.
+        /// The glass tint of the round minus and plus buttons: the accent red by default. `.clear` leaves them neutral glass.
         public var button: Color
         /// Glyphs on the buttons.
         public var glyph: Color
@@ -39,8 +39,8 @@ public struct ScrubStepper: View {
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(trough: Color? = nil, button: Color? = nil, glyph: Color? = nil, block: Color? = nil, ink: Color? = nil, height: CGFloat = 52) {
             self.trough = trough ?? adaptive(light: 0xE6E6E6, dark: 0x262626)
-            self.button = button ?? .clear
-            self.glyph = glyph ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.button = button ?? Color(red: 1, green: 0, blue: 0)
+            self.glyph = glyph ?? .white
             self.block = block ?? .clear
             self.ink = ink ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.height = max(height, 44)

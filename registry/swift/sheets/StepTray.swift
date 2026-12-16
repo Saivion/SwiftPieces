@@ -16,7 +16,7 @@ public struct StepTrayStyle: Sendable {
     public var surface: Color
     /// The hairline around the tray.
     public var edge: Color
-    /// The button's fill: the house ink (`.primary`).
+    /// The button's fill: the accent red by default.
     public var action: Color
     /// The button's text.
     public var ink: Color
@@ -27,8 +27,8 @@ public struct StepTrayStyle: Sendable {
     public init(surface: Color? = nil, edge: Color? = nil, action: Color? = nil, ink: Color? = nil, cornerRadius: CGFloat = 30) {
         self.surface = surface ?? stepTrayColor(light: 0xFFFFFF, dark: 0x1C1C1C)
         self.edge = edge ?? stepTrayColor(light: 0xE8E8E8, dark: 0x2E2E2E)
-        self.action = action ?? .primary
-        self.ink = ink ?? Color(uiColor: .systemBackground)
+        self.action = action ?? Color(red: 1, green: 0, blue: 0)
+        self.ink = ink ?? .white
         self.cornerRadius = cornerRadius
     }
 
@@ -160,8 +160,8 @@ private struct StepTrayExample: View {
                         Text("MC")
                             .font(.caption)
                             .frame(width: 32, height: 32)
-                            .background(stepTrayColor(light: 0xECECEC, dark: 0x2A2A2A), in: Circle())
-                            .foregroundStyle(stepTrayColor(light: 0x404040, dark: 0xB8B8B8))
+                            .background(Color(red: 1, green: 0.757, blue: 0.839), in: Circle())
+                            .foregroundStyle(Color(red: 0x14 / 255, green: 0x14 / 255, blue: 0x14 / 255))
                         Text("Send to Maya")
                     }
                     Text("$40")

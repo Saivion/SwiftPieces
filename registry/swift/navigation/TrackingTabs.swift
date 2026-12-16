@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Tracking Tabs
-// description: Tabs on a liquid glass track over a paging ScrollView. The indicator is a brighter glass lens in the same liquid as the track, riding the pages through fractional scroll progress and swelling a little while it travels, with a title that turns red exactly under its edge, optional counts, a pressed state that sinks it with the selected title, and a selection tick each time the page changes.
+// description: Tabs on a liquid glass track over a paging ScrollView. The indicator is a red glass lens in the same liquid as the track, riding the pages through fractional scroll progress and swelling a little while it travels, with a title that turns white exactly under its edge, optional counts, a pressed state that sinks it with the selected title, and a selection tick each time the page changes.
 // category: navigation
 // version: "2.2.0"
 // pro: lens-tab-bar
@@ -18,7 +18,7 @@ import SwiftUI
 ///   - titles: One title per page, in order.
 ///   - selection: Index of the settled page. Tapping a title and swiping the pages both update it.
 ///   - counts: Optional count per page shown after its title, such as open tasks. Pass an empty array to hide counts. Defaults to none.
-///   - style: Indicator and title colors. Defaults to `.standard`, the house palette with a glass lens indicator.
+///   - style: Indicator and title colors. Defaults to `.standard`, the house palette with a red glass indicator.
 ///   - page: Builds the page for a given index. Pages fill the container width.
 public struct TrackingTabs<Page: View>: View {
     /// Colors for the track, indicator, and titles. See `TrackingTabsStyle`.
@@ -336,14 +336,15 @@ public struct TrackingTabsStyle: Sendable {
         self.selectedCount = selectedCount ?? TrackingTabsStyle.adaptive(0x0A0A0A, 0xFAFAFA).opacity(0.62)
     }
 
-    /// Clear glass: a brighter glass lens with the title on it in the accent red, muted titles on the clear track. Copy
-    /// it and change one property to customize (set `indicator` to `.primary` and `selectedTitle` to the background for
-    /// an ink tab).
+    /// Clear glass: an accent red glass lens with the title on it in white (its count at 75%), muted titles on the
+    /// clear track. Copy it and change one property to customize (set `indicator` to `.primary` and `selectedTitle` to
+    /// the background for an ink tab).
     public static let standard = TrackingTabsStyle(
         track: adaptive(0xFFFFFF, 0x1C1C1C),
-        indicator: adaptive(0xFFFFFF, 0x3A3A3C),
+        indicator: Color(red: 1, green: 0, blue: 0),
         title: adaptive(0x404040, 0xB8B8B8),
-        selectedTitle: Color(red: 1, green: 0, blue: 0)
+        selectedTitle: .white,
+        selectedCount: Color.white.opacity(0.75)
     )
 
     fileprivate static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
