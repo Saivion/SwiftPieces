@@ -12,9 +12,9 @@ import UIKit
 
 /// Colors and spacing of a `SectionFold`. `.standard` is the house palette.
 public struct SectionFoldStyle: Sendable {
-    /// The count badge on a folded section.
+    /// The count badge on a folded section: the accent red by default.
     public var accent: Color
-    /// The text on the count badge.
+    /// The text on the count badge: white by default.
     public var ink: Color
     /// The section title and its chevron.
     public var label: Color
@@ -27,8 +27,8 @@ public struct SectionFoldStyle: Sendable {
 
     /// Pass only what you want to change; `nil` keeps the house value.
     public init(accent: Color? = nil, ink: Color? = nil, label: Color? = nil, spacing: CGFloat = 8, peek: CGFloat = 6, stagger: Double = 0.035) {
-        self.accent = accent ?? Color.primary
-        self.ink = ink ?? Color(uiColor: .systemBackground)
+        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
+        self.ink = ink ?? .white
         self.label = label ?? Color.secondary
         self.spacing = spacing
         self.peek = peek

@@ -532,9 +532,10 @@ public struct SwipeActionRowStyle: Sendable {
 private struct SwipeActionRowExample: View {
     @State private var open: AnyHashable? = nil
     @State private var messages: [(String, String, String, String, Color)] = [
-        ("MA", "Mara Lindqvist", "Final cut of the launch film", "9:41", Color(uiColor: .systemGray5)),
-        ("JO", "Jonas Okafor", "Studio booking for Thursday", "8:12", Color(uiColor: .systemGray4)),
-        ("PR", "Priya Raman", "Notes from the pricing review", "Mon", Color(uiColor: .systemGray6)),
+        // Avatars in the subtle palette: pastels in light, deep muted tones in dark.
+        ("MA", "Mara Lindqvist", "Final cut of the launch film", "9:41", ExampleInk.tone(0xFFD9DC, 0x4A2326)),
+        ("JO", "Jonas Okafor", "Studio booking for Thursday", "8:12", ExampleInk.tone(0xD3EFE8, 0x213A35)),
+        ("PR", "Priya Raman", "Notes from the pricing review", "Mon", ExampleInk.tone(0xEAD8F4, 0x362A3E)),
     ]
 
     var body: some View {
@@ -554,7 +555,7 @@ private struct SwipeActionRowExample: View {
                     HStack(spacing: 14) {
                         Text(initials)
                             .font(.system(size: 15, weight: .medium, design: .rounded))
-                            .foregroundStyle(ExampleInk.muted)
+                            .foregroundStyle(ExampleInk.ink)
                             .frame(width: 46, height: 46)
                             .background(color, in: Circle())
                         VStack(alignment: .leading, spacing: 3) {
@@ -582,6 +583,16 @@ private struct SwipeActionRowExample: View {
 private enum ExampleInk {
     static let ground = Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1) })
     static let muted = Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.651, green: 0.643, blue: 0.624, alpha: 1) : UIColor(red: 0.251, green: 0.251, blue: 0.251, alpha: 1) })
+    /// The scheme's ink, for initials on the avatars.
+    static let ink = tone(0x0A0A0A, 0xFAFAFA)
+
+    /// `light` in light mode, `dark` in dark mode, from two 0xRRGGBB values.
+    static func tone(_ light: UInt32, _ dark: UInt32) -> Color {
+        Color(UIColor { @Sendable traits in
+            let hex = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+        })
+    }
 }
 
 #Preview("Light") {

@@ -189,14 +189,16 @@ private struct PullToSearchExample: View {
         var name: String
         var count: Int
         var color: UInt32
+        var dark: UInt32
         var id: String { name }
     }
 
     private let lists: [Row] = [
-        Row(name: "Groceries", count: 12, color: 0x4A4A48), Row(name: "Side projects", count: 7, color: 0x767674),
-        Row(name: "Trip to Lisbon", count: 4, color: 0x9A9A98), Row(name: "Reading list", count: 9, color: 0x737373),
-        Row(name: "Workouts", count: 3, color: 0xBCBCBA), Row(name: "Recipes", count: 21, color: 0x4A4A48),
-        Row(name: "Errands", count: 5, color: 0x9A9A98),
+        // List dots in the subtle palette: pastels in light, deep muted tones in dark.
+        Row(name: "Groceries", count: 12, color: 0xFFD9DC, dark: 0x4A2326), Row(name: "Side projects", count: 7, color: 0xD8E4F3, dark: 0x26303D),
+        Row(name: "Trip to Lisbon", count: 4, color: 0xF4EAD2, dark: 0x3D3625), Row(name: "Reading list", count: 9, color: 0xD3EFE8, dark: 0x213A35),
+        Row(name: "Workouts", count: 3, color: 0xEAD8F4, dark: 0x362A3E), Row(name: "Recipes", count: 21, color: 0xF9DFCF, dark: 0x3F2D24),
+        Row(name: "Errands", count: 5, color: 0xFFD9DC, dark: 0x4A2326),
     ]
 
     var body: some View {
@@ -209,7 +211,7 @@ private struct PullToSearchExample: View {
                 ForEach(shown) { list in
                     HStack(spacing: 12) {
                         Circle()
-                            .fill(pullToSearchColor(light: list.color, dark: list.color))
+                            .fill(pullToSearchColor(light: list.color, dark: list.dark))
                             .frame(width: 10, height: 10)
                         Text(list.name)
                         Spacer()

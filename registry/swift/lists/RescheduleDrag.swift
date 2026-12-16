@@ -38,7 +38,8 @@ public struct RescheduleDragStyle: Sendable {
     public var grid: Color
     /// The fill of events at rest.
     public var event: Color
-    /// The fill of the event being moved: ink by default.
+    /// The fill of the event being moved, laid over `event`: the quiet accent by default, the accent red at 9% in light
+    /// and 18% in dark, under the same ink text.
     public var accent: Color
     /// Text on events at rest.
     public var label: Color
@@ -51,7 +52,7 @@ public struct RescheduleDragStyle: Sendable {
         self.snapMinutes = max(1, snapMinutes)
         self.grid = grid ?? rescheduleDragColor(light: 0x737373, dark: 0x777777)
         self.event = event ?? rescheduleDragColor(light: 0xFFFFFF, dark: 0x1C1C1C)
-        self.accent = accent ?? Color.primary
+        self.accent = accent ?? Color(uiColor: UIColor { @Sendable traits in UIColor(red: 1, green: 0, blue: 0, alpha: traits.userInterfaceStyle == .dark ? 0.18 : 0.09) })
         self.label = label ?? rescheduleDragColor(light: 0x0A0A0A, dark: 0xFAFAFA)
         self.secondary = secondary ?? rescheduleDragColor(light: 0x404040, dark: 0xA6A49F)
     }
@@ -158,11 +159,11 @@ public struct RescheduleDrag: View {
         return VStack(alignment: .leading, spacing: 2) {
             Text(event.title)
                 .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(isLifted ? Color(uiColor: .systemBackground) : style.label)
+                .foregroundStyle(style.label)
             Text(timeRange(start, start.addingTimeInterval(TimeInterval(length * 60))))
                 .font(.system(size: 12, weight: .medium))
                 .monospacedDigit()
-                .foregroundStyle(isLifted ? Color(uiColor: .systemBackground).opacity(0.75) : style.secondary)
+                .foregroundStyle(style.secondary)
                 .contentTransition(.numericText())
         }
         .lineLimit(1)
@@ -171,6 +172,8 @@ public struct RescheduleDrag: View {
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .frame(height: height(of: event), alignment: .topLeading)
         .background(isLifted ? style.accent : style.event, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        // Under a lifted event's accent, its resting fill, so a translucent accent never shows the grid through it.
+        .background(isLifted ? style.event : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(style.grid.opacity(isLifted ? 0 : 0.25), lineWidth: 0.5)
