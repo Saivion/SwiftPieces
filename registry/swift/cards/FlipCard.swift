@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Flip Card
-// description: A two-sided card you flip by tap or by dragging sideways. The drag scrubs the rotation, release commits or snaps back by velocity and carries the flick into the landing, the card lifts toward you mid-turn with one soft shadow that slides off the raised edge, and each face shades as it turns edge-on. An optional liquid glass flip hint rides the card's axis, its ink dot smearing from the front slot to the back slot as the card turns, and the faces take regular and medium type.
+// description: A two-sided card you flip by tap or by dragging sideways. The drag scrubs the rotation, release commits or snaps back by velocity and carries the flick into the landing, the card lifts toward you mid-turn with one soft shadow that slides off the raised edge, and each face shades as it turns edge-on. An optional liquid glass flip hint rides the card's axis, its red dot smearing from the front slot to the back slot as the card turns, and the faces take regular and medium type.
 // category: cards
 // minIOSVersion: "17.0"
 // version: "2.2.0"
@@ -41,10 +41,10 @@ public struct FlipCard<Front: View, Back: View>: View {
         /// the faces turn, so the glass never has to follow them into 3D. Off by default; keep the top centre of your
         /// faces clear for it.
         public var hint: Bool
-        /// The flip hint's dot, which marks the face showing. The house ink (`.primary`) by default.
+        /// The flip hint's dot, which marks the face showing: the accent, `#FF0000`, by default.
         public var hintTint: Color
 
-        public init(cornerRadius: CGFloat = 26, shadow: Color = .black, shadowOpacity: Double = 0.1, lift: CGFloat = 0.06, pressScale: CGFloat = 0.97, pressTilt: Double = 6, shading: Double = 0.16, hint: Bool = false, hintTint: Color = .primary) {
+        public init(cornerRadius: CGFloat = 26, shadow: Color = .black, shadowOpacity: Double = 0.1, lift: CGFloat = 0.06, pressScale: CGFloat = 0.97, pressTilt: Double = 6, shading: Double = 0.16, hint: Bool = false, hintTint: Color = Color(red: 1, green: 0, blue: 0)) {
             self.cornerRadius = cornerRadius
             self.shadow = shadow
             self.shadowOpacity = shadowOpacity
@@ -285,8 +285,8 @@ public struct FlipCard<Front: View, Back: View>: View {
         }
     }
 
-    /// The flip hint: a glass pill with a slot for each face, and an ink dot over the slot of the face showing. The dot
-    /// follows the drawn angle, so it slides under a scrub and lands on the turn's own spring, and mid-turn it smears
+    /// The flip hint: a glass pill with a slot for each face, and a red accent dot over the slot of the face showing.
+    /// The dot follows the drawn angle, so it slides under a scrub and lands on the turn's own spring, and mid-turn it smears
     /// along the pill like a drop of liquid on the move. Under Reduce Motion it slides without smearing.
     private struct Hint: View, Animatable {
         var angle: Double
