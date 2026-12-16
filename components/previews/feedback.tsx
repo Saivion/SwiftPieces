@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { font, ground, ink, radius, signal, status, surface } from "./palette";
+import { accent, font, ground, ink, radius, signal, status, surface } from "./palette";
 import { cascade, curve, follow, ms, pop, pressScale, reduced, roles, rubberBand, settleTime, shake, springValue, t, type Role } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -289,7 +289,7 @@ export function ReactionTogglePreview() {
   return (
     <Stage>
       <div className="flex items-center" style={{ gap: u(26) }}>
-        <Reaction k={k} on={liked} pressed={press === "like" || press === "all"} d={HEART} fill={status.bad} count={128} />
+        <Reaction k={k} on={liked} pressed={press === "like" || press === "all"} d={HEART} fill={accent.main} count={128} />
         <Reaction k={k} on={saved} pressed={press === "save" || press === "all"} d={BOOKMARK} fill={ink} pill="Saved" />
         <Sticker k={k} on={starred} pressed={press === "star" || press === "all"} />
       </div>
@@ -316,8 +316,8 @@ const SOFT_STAR = (() => {
   return `${d}Z`;
 })();
 
-/** Every score fills its stars in ink (Clear glass: no score colours); the word carries the score. */
-const LEVELS = [ink, ink, ink, ink, ink];
+/** Every score fills its stars in the accent (one red, no score ramp); the word carries the score. */
+const LEVELS = [accent.main, accent.main, accent.main, accent.main, accent.main];
 const LABELS = ["Poor", "Fair", "Good", "Very good", "Great"];
 /** The empty star: the track token, so it reads on both stage themes. */
 const EMPTY = ground.trough;
@@ -628,7 +628,7 @@ function Morph({ state, size, lw }: { state: Status; size: number; lw: number })
         <circle cx={c} cy={c} r={r} stroke={ground.trough} strokeWidth={lw} style={{ opacity: settled ? 0 : 1, transition: t("opacity", container) }} />
         <circle cx={c} cy={c} r={c} fill={filled.current} mask={`url(#${mask})`} style={{ transition: settled && wasSettled ? t("fill", "morph", STATUS_BEAT) : "none" }} />
         <g ref={arc} data-motion style={{ transformOrigin: "center" }}>
-          <circle cx={c} cy={c} r={r} pathLength={1} strokeWidth={lw} transform={`rotate(-90 ${c} ${c})`} style={{ stroke: settled ? block : ground.text, strokeDasharray: `${trim} 2`, opacity: state === "idle" ? 0 : 1, transition: `${t(["stroke", "stroke-dasharray"], container)}, opacity 0s linear ${hideAt}ms` }} />
+          <circle cx={c} cy={c} r={r} pathLength={1} strokeWidth={lw} transform={`rotate(-90 ${c} ${c})`} style={{ stroke: settled ? block : accent.main, strokeDasharray: `${trim} 2`, opacity: state === "idle" ? 0 : 1, transition: `${t(["stroke", "stroke-dasharray"], container)}, opacity 0s linear ${hideAt}ms` }} />
         </g>
         {/* Draining, the marks show only through what is left of the block; drawing in, they see all of it. */}
         {/* A beat after the flood the mark draws; the one that no longer applies un-draws first, quickly. */}

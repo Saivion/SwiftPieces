@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
-import { font, ground, signal } from "./palette";
+import { accent, font, ground } from "./palette";
 import { curve, follow, ms, reduced as prefersReduced, roles, springValue, t, tiers } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
@@ -58,7 +58,7 @@ const TODAY_INDEX = 19 * 7 + 4; // Thursday in the last week
 /** Light and dark shades, as Swift mixes them: the accent into the ground, never transparency. */
 const MIX = { light: [20, 40, 60], dark: [45, 62, 80] } as const;
 const shade = (level: number, tone: "light" | "dark") =>
-  level <= 0 ? ground.field : level >= 4 ? signal.fill : `color-mix(in srgb, ${signal.fill} ${MIX[tone][level - 1]}%, ${ground.bg})`;
+  level <= 0 ? ground.field : level >= 4 ? accent.main : `color-mix(in srgb, ${accent.main} ${MIX[tone][level - 1]}%, ${ground.bg})`;
 
 // ---------------------------------------------------------------- Motion
 
@@ -234,7 +234,7 @@ function useTone(ref: RefObject<HTMLElement | null>) {
 function Flame() {
   return (
     <svg aria-hidden viewBox="0 0 24 24" style={{ width: u(14), height: u(14), flex: "none" }}>
-      <path fill={signal.fill} d="M12.4 2.2c.4 3-1.2 4.6-2.9 6.4C7.6 10.6 6 12.6 6 15.4 6 19 8.7 22 12.2 22c3.6 0 6.2-2.8 6.2-6.6 0-2.5-1.1-4.4-2.4-5.9-.2 1.3-.8 2.4-1.9 3 .4-3.9-.4-7.6-1.7-10.3zM12.3 20.2c-1.6 0-2.8-1.2-2.8-2.9 0-1.5.9-2.4 1.8-3.4.6-.6 1.1-1.3 1.3-2.2 1.3 1.1 2.5 2.7 2.5 4.6 0 2.2-1.2 3.9-2.8 3.9z" />
+      <path fill={accent.main} d="M12.4 2.2c.4 3-1.2 4.6-2.9 6.4C7.6 10.6 6 12.6 6 15.4 6 19 8.7 22 12.2 22c3.6 0 6.2-2.8 6.2-6.6 0-2.5-1.1-4.4-2.4-5.9-.2 1.3-.8 2.4-1.9 3 .4-3.9-.4-7.6-1.7-10.3zM12.3 20.2c-1.6 0-2.8-1.2-2.8-2.9 0-1.5.9-2.4 1.8-3.4.6-.6 1.1-1.3 1.3-2.2 1.3 1.1 2.5 2.7 2.5 4.6 0 2.2-1.2 3.9-2.8 3.9z" />
     </svg>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { font, ground, ink, signal } from "./palette";
+import { accent, font, ground, ink, signal } from "./palette";
 import { curve, pressScale, rubberBand, t } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
@@ -25,7 +25,6 @@ import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
 const u = (px: number) => `${(px / 5.6).toFixed(3)}cqw`;
 
 /** Status colours, as glyph or word only: mixed toward ink, so each lands on its light or dark value (skill §1). */
-const RED = "color-mix(in srgb, #e03a2c 88%, var(--pv-ink, #fafafa))";
 const GREEN = "color-mix(in srgb, #2cb057 82%, var(--pv-ink, #fafafa))";
 /** A finger or the clock moving over one scripted step: linear, so the surface keeps pace with it. */
 const linear = (props: string[], ms: number) => props.map((p) => `${p} ${Math.round(ms)}ms linear`).join(", ");
@@ -374,7 +373,7 @@ export function VoiceRecorderPreview() {
               <span className="absolute inset-0 flex items-center" style={{ paddingLeft: u(9), paddingRight: u(15), gap: u(10), minWidth: 0 }}>
                 {/* The time, after a red dot that breathes once a second. */}
                 <span className="flex flex-none items-center" style={{ gap: u(6), padding: `0 ${u(7)}` }}>
-                  <span data-motion style={{ width: u(8), height: u(8), borderRadius: 9999, background: RED, animation: recording && !s.frozen ? "vr-breathe 1s ease-in-out infinite" : undefined }} />
+                  <span data-motion style={{ width: u(8), height: u(8), borderRadius: 9999, background: accent.main, animation: recording && !s.frozen ? "vr-breathe 1s ease-in-out infinite" : undefined }} />
                   <span className="tabular-nums" style={{ fontSize: u(13), lineHeight: 1, color: ground.text, minWidth: u(28) }}>
                     <Roll text={clockText(s.clock)} />
                   </span>

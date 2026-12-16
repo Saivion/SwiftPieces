@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { blocks, font, ground, ink, signal, status, surface } from "./palette";
+import { accent, blocks, font, ground, ink, signal, status, surface } from "./palette";
 import { cascade, curve, follow, ms, pop, pressScale, reduced, roles, t, type Role, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, glass, liquid } from "./piece-liquid";
 
@@ -288,11 +288,13 @@ const stamp = (i: number) => { const days = ["WED", "THU", "FRI", "MON", "TUE"],
 /**
  * The chart's colour scheme and corner radius are CSS variables, so a host can restyle the whole piece
  * (the landing page's agent demo does). Each falls back to the house palette:
- * accent (scrub dot, picked range segment), line (the line, rules, flag date), surface (card, dot ring),
+ * dot (the latest value and the scrub dot, the house red), accent (picked range segment), line (the line, rules, flag date), surface (card, dot ring),
  * raised (held band), chip and down (the rising and falling delta glass), and `--scrub-radius` for the card. The glass
  * itself follows the site theme (`--pv-glass`).
  */
 const SCRUB_ACCENT = `var(--scrub-accent, ${ink})`;
+/** The live point (the latest value's dot and the dot under the finger): the house accent. A host can restyle it with `--scrub-dot`. */
+const SCRUB_DOT = `var(--scrub-dot, ${accent.main})`;
 const SCRUB_LINE = `var(--scrub-line, ${ground.text})`;
 const SCRUB_SURFACE = `var(--scrub-surface, ${ground.surface})`;
 const SCRUB_RAISED = `var(--scrub-raised, ${ground.raised})`;
@@ -428,9 +430,9 @@ export function ScrubChartPreview() {
           <line x1={p[f.anchor][0]} x2={p[f.anchor][0]} y1={0} y2={H} strokeWidth={1.5} style={{ stroke: SCRUB_LINE, opacity: band ? 1 : 0, transition: t("opacity", motion) }} />
           <line data-motion x1={p[f.i][0]} x2={p[f.i][0]} y1={0} y2={H} strokeWidth={1.5} style={{ stroke: SCRUB_LINE, opacity: f.down ? 1 : 0, transition: t("opacity", motion) }} />
           {/* At rest the latest value wears the accent and rides the end of the line through a morph. */}
-          <circle cx={p[N - 1][0]} cy={p[N - 1][1]} r={7} strokeWidth={3} style={{ fill: SCRUB_ACCENT, stroke: SCRUB_SURFACE, opacity: f.down ? 0 : 1, transition: t("opacity", motion) }} />
+          <circle cx={p[N - 1][0]} cy={p[N - 1][1]} r={7} strokeWidth={3} style={{ fill: SCRUB_DOT, stroke: SCRUB_SURFACE, opacity: f.down ? 0 : 1, transition: t("opacity", motion) }} />
           {/* Under the finger the dot lands on the press spring, a beat ahead of the rule and the readout. */}
-          <circle ref={dot} data-motion cx={p[f.i][0]} cy={p[f.i][1]} r={7} strokeWidth={3} style={{ ...ownCenter, fill: SCRUB_ACCENT, stroke: SCRUB_SURFACE, opacity: f.down ? 1 : 0, transition: t("opacity", f.down ? "press" : "dismiss") }} />
+          <circle ref={dot} data-motion cx={p[f.i][0]} cy={p[f.i][1]} r={7} strokeWidth={3} style={{ ...ownCenter, fill: SCRUB_DOT, stroke: SCRUB_SURFACE, opacity: f.down ? 1 : 0, transition: t("opacity", f.down ? "press" : "dismiss") }} />
         </svg>
         <ScrubFlag x={(p[f.i][0] * FLAG.inner) / W} label={stamp(f.i)} shown={f.down} moving={f.moving} change={band ? { up, flat, pct: percent } : null} />
         </div>
@@ -505,7 +507,8 @@ export function RingBreakdownPreview() {
                 cum += span;
                 // Reduce Motion drops the lift; the colour and the shadow stay.
                 const hot = sel === i, stepped = sel !== null && !hot, lift = hot && !reduced() ? 7 : 0;
-                const fill = stepped ? REST : SLICE_COLORS[i];
+                // The picked wedge takes the accent; at rest the ring is a ramp of ink tints.
+                const fill = hot ? accent.main : stepped ? REST : SLICE_COLORS[i];
                 // The lift and its shadow lead with visible give and drop back on the snap; only the colour steps back, a beat behind.
                 return (
                   <path key={label} data-motion d={sector(a0, a1, R0 + 3, R1 - 3, SEAM / 2 + 3)} strokeWidth={6} strokeLinejoin="round"
@@ -542,7 +545,7 @@ export function RingBreakdownPreview() {
               return (
                 <Liquid key={label} tint={hot ? surface.pickSolid : undefined} className="flex items-center" style={{ height: pt(26), paddingInline: pt(10), color: ground.text, transition: t("background-color", motion) }}>
                   <span data-motion className="flex min-w-0 flex-1 items-center" style={{ gap: pt(8), opacity: stepped ? 0.62 : 1, transition: t("opacity", motion) }}>
-                    <span style={{ width: pt(10), height: pt(10), borderRadius: pt(3), background: SLICE_COLORS[i], flexShrink: 0 }} />
+                    <span style={{ width: pt(10), height: pt(10), borderRadius: pt(3), background: hot ? accent.main : SLICE_COLORS[i], flexShrink: 0, transition: t("background-color", motion) }} />
                     <span className="flex-1 truncate" style={{ fontSize: pt(12), fontWeight: hot ? 500 : 400 }}>{label}</span>
                     <span style={{ fontSize: pt(12), fontWeight: 400, fontVariantNumeric: "tabular-nums" }}>{usd(v, 0)}</span>
                   </span>
@@ -582,8 +585,8 @@ function Spark({ values, w, h, scrub, cursor, bead, beadRole, drawn, detail }: {
       {/* The scrub's start lands on the snap; a lift fades the rule and the scrub bead on the release that grows the resting one back. */}
       <line data-motion x1={at[0]} x2={at[0]} y1={0} y2={h} stroke={ground.text} strokeWidth={1.5} style={{ opacity: scrub === null ? 0 : 1, transition: t("opacity", scrub === null ? beadRole : "snap") }} />
       <path d={linear(p)} fill="none" stroke={ground.text} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" style={{ strokeWidth: detail ? 3 : 2.5, transition: t("stroke-width", detail ? "reveal" : "dismiss") }} />
-      <circle data-motion cx={tip[0]} cy={tip[1]} r={6} fill={ink} stroke={glass.solid} strokeWidth={3} style={{ ...ownCenter, opacity: bead ? 1 : 0, transform: `scale(${bead ? 1 : 0.4})`, transition: drawn ? t(["opacity", "transform"], beadRole) : "none" }} />
-      <circle ref={caught} data-motion cx={at[0]} cy={at[1]} r={6} fill={ink} stroke={glass.solid} strokeWidth={3} style={{ ...ownCenter, transform: "scale(1.15)", filter: "drop-shadow(0 1.5px 1.5px rgba(0,0,0,.2))", opacity: scrub === null ? 0 : 1, transition: scrub === null ? t("opacity", beadRole) : "none" }} />
+      <circle data-motion cx={tip[0]} cy={tip[1]} r={6} fill={accent.main} stroke={glass.solid} strokeWidth={3} style={{ ...ownCenter, opacity: bead ? 1 : 0, transform: `scale(${bead ? 1 : 0.4})`, transition: drawn ? t(["opacity", "transform"], beadRole) : "none" }} />
+      <circle ref={caught} data-motion cx={at[0]} cy={at[1]} r={6} fill={accent.main} stroke={glass.solid} strokeWidth={3} style={{ ...ownCenter, transform: "scale(1.15)", filter: "drop-shadow(0 1.5px 1.5px rgba(0,0,0,.2))", opacity: scrub === null ? 0 : 1, transition: scrub === null ? t("opacity", beadRole) : "none" }} />
     </svg>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { font, ground, ink, signal } from "./palette";
+import { accent, font, ground, ink, signal } from "./palette";
 import { curve, pressScale, t } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -268,8 +268,8 @@ export function WaveformScrubPreview() {
               <Liquid radius={H * 0.42} className="relative flex h-full w-full items-center" style={{ paddingLeft: u(PAD_L), paddingRight: u(PAD_R), gap: u(GAP) }}>
                 <span className="relative" style={{ width: u(WAVE_W), height: u(WAVE_H) }}>
                   <span className="absolute inset-0">{bars(ground.subtle)}</span>
-                  {/* The same bars inked and cut at the playhead, so the split falls mid-bar. */}
-                  <span data-motion className="absolute inset-0" style={{ clipPath: `inset(0 ${u(WAVE_W - split)} 0 0)`, transition: splitMotion }}>{bars(ground.text)}</span>
+                  {/* The same bars in the accent and cut at the playhead, so the split falls mid-bar: the played part is the live data. */}
+                  <span data-motion className="absolute inset-0" style={{ clipPath: `inset(0 ${u(WAVE_W - split)} 0 0)`, transition: splitMotion }}>{bars(accent.main)}</span>
                 </span>
                 <span className="tabular-nums text-right" style={{ width: u(TIME_W), fontSize: u(13), fontWeight: 500, lineHeight: 1, color: ground.muted, whiteSpace: "nowrap" }}>
                   <Roll text={label} n={s.rest ? DURATION : s.clock} roll={!down} />

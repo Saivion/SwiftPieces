@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { font, ground, signal } from "./palette";
+import { accent, font, ground } from "./palette";
 import { curve, follow, pressScale, rubberBand, shake, t } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -222,7 +222,7 @@ function Face({ n, title, done, open, titled, titleWidth }: { n: number; title: 
 
 /**
  * The liquid trail, as the Swift piece draws it: glass stops resting joined, and one red glass puck over the current
- * stop carrying every face in ink, laid out exactly as the stops lay theirs out and cut to its outline.
+ * stop carrying every face in white, laid out exactly as the stops lay theirs out and cut to its outline.
  */
 function Trail({ titles, at, reached, titled, from, press, shakeAt, shakeKey, grab, pull, tracking }: {
   titles: string[]; at: number; reached: number; titled: boolean; from: number;
@@ -268,9 +268,9 @@ function Trail({ titles, at, reached, titled, from, press, shakeAt, shakeKey, gr
           transition: [...edges, ...pulls].join(", "),
         } as CSSProperties}>
           <span className="block h-full w-full" style={{ transform: `scale(${grab ? 1.06 : sink(at, cur.w)})`, transition: t("transform", grab || press === at ? "press" : "release") }}>
-            <Liquid radius={D * 0.42} tint={signal.fill} className="relative h-full w-full overflow-hidden">
+            <Liquid radius={D * 0.42} tint={accent.main} className="relative h-full w-full overflow-hidden">
               <span className="absolute top-0" style={{ left: "calc((var(--st-lo) + var(--st-pl)) * -1)", width: u(width), height: u(D) }}>
-                {faces(() => signal.on)}
+                {faces(() => accent.on)}
               </span>
             </Liquid>
           </span>

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { font, ground, ink, shade, signal, status } from "./palette";
+import { accent, font, ground, ink, shade, signal, status } from "./palette";
 import { curve, follow, ms, pop, pressScale, reduced, roles, rubberBand, shake, springValue, stretch, t, tiers, type Role, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -208,7 +208,8 @@ export function CommitButtonPreview() {
   // Working, the capsule draws in around its label; otherwise it fills the width the bubble leaves it.
   const width = working ? labelWidth + C_PAD * 2 : C_W - slot;
   const label = p === "saved" ? "Saved" : failed ? "Couldn't save" : "Save changes";
-  const arcInk = success ? status.ok : ground.text;
+  // The working arc is the one accent spot: progress in the house red, green once saved.
+  const arcInk = success ? status.ok : accent.main;
 
   // The arc turns on its own clock: it spins up from where it rests, and coasts to rest at the speed it was turning.
   useEffect(() => {
@@ -738,10 +739,10 @@ export function TimerDialPreview() {
   return (
     <Stage>
       <div className="relative flex flex-col items-center">
-        <Dial side={DIAL} lw={15} fraction={fraction} lit={finished ? 1 : value} color={signal.fill} ticks direct={held || running} finished={finished} held={held} settable={!running} breathe={breathe}>
+        <Dial side={DIAL} lw={15} fraction={fraction} lit={finished ? 1 : value} color={accent.main} ticks direct={held || running} finished={finished} held={held} settable={!running} breathe={breathe}>
           <span className="tabular-nums" style={{ fontSize: u(52), fontWeight: font.numeralWeight, letterSpacing: "-0.03em", lineHeight: 1 }}>
             <span style={{ color: ground.muted, opacity: 0.6 }}>0:</span>
-            <span style={{ color: warning ? status.bad : ground.text, transition: t("color", "morph") }}><Roll value={shown} instant={held} /></span>
+            <span style={{ color: warning ? accent.main : ground.text, transition: t("color", "morph") }}><Roll value={shown} instant={held} /></span>
           </span>
           <MorphText text={caption} style={{ marginTop: u(6), fontSize: u(10.5), fontWeight: 500, letterSpacing: "0.1em", color: ground.muted }} />
         </Dial>
@@ -772,7 +773,7 @@ export function TimerDialPreview() {
         <Touch show={pressingPlay} x={`calc(50% + ${u(resetOut ? HALF : 0)})`} y={u(controlsTop + CTRL / 2)} />
         <Touch show={pressingReset} x={`calc(50% - ${u(HALF)})`} y={u(controlsTop + CTRL / 2)} />
         <div style={{ marginTop: u(14) }}>
-          <Dial side={RING} lw={7} fraction={0.72} lit={0.72} color={ink} ticks={false} small>
+          <Dial side={RING} lw={7} fraction={0.72} lit={0.72} color={accent.main} ticks={false} small>
             <span className="tabular-nums" style={{ fontSize: u(17), fontWeight: font.numeralWeight, lineHeight: 1 }}>72<span style={{ color: ground.muted, opacity: 0.6 }}>%</span></span>
             <span style={{ marginTop: u(2), fontSize: u(6.5), fontWeight: 500, letterSpacing: "0.1em", color: ground.muted }}>UPLOADED</span>
           </Dial>

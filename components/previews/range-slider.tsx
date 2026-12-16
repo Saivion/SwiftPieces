@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
-import { font, ground, signal } from "./palette";
+import { accent, font, ground, signal } from "./palette";
 import { curve, follow, ms, reduced, rubberBand, t } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -292,7 +292,7 @@ export function RangeSliderPreview() {
           <div className="relative">
             <Line top={0} />
             <LiquidGroup unit={u(1)} axis="both">
-              <Track lower={pl} upper={pu} fill={signal.fill} />
+              <Track lower={pl} upper={pu} fill={accent.main} />
             </LiquidGroup>
           </div>
         </div>
@@ -322,7 +322,7 @@ export function RangeSliderPreview() {
                 </span>
               </span>
             </div>
-            <Track lower={al} upper={au} fill={signal.fill} />
+            <Track lower={al} upper={au} fill={accent.main} />
           </LiquidGroup>
         </div>
       </div>

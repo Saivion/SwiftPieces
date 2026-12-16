@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { font, ground, ink, signal } from "./palette";
+import { accent, font, ground, ink, signal } from "./palette";
 import { curve, ms, reduced, t } from "./piece-motion";
 import { Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
@@ -329,12 +329,12 @@ export function RangeLensPreview() {
       {/* The average: a red dashed rule across the plot and its chip on the axis. */}
       <span data-motion className="absolute" style={{
         left: u(LEFT), top: u(PLOT_TOP + PLOT_H), width: u(PLOT_W), height: u(1.5),
-        backgroundImage: `linear-gradient(90deg, ${signal.fill} 0 ${u(3)}, transparent ${u(3)} ${u(7)})`, backgroundSize: `${u(7)} 100%`,
+        backgroundImage: `linear-gradient(90deg, ${accent.main} 0 ${u(3)}, transparent ${u(3)} ${u(7)})`, backgroundSize: `${u(7)} 100%`,
         transform: `translateY(${u(-avgY)})`, transition: t("transform", s.move === "track" ? "value" : s.move === "morph" ? "morph" : "settle"),
       }} />
       <span data-motion className="absolute flex items-center justify-center" style={{
         left: u(LEFT + PLOT_W + 4), top: u(PLOT_TOP + PLOT_H - chipH / 2), height: u(chipH), paddingInline: u(6), borderRadius: u(chipH * 0.42),
-        background: signal.fill, color: signal.on, fontSize: u(11), fontWeight: 500, lineHeight: 1,
+        background: accent.main, color: accent.on, fontSize: u(11), fontWeight: 500, lineHeight: 1,
         transform: `translateY(${u(-avgY)})`, transition: t("transform", s.move === "track" ? "value" : s.move === "morph" ? "morph" : "settle"),
       }}>avg</span>
 
