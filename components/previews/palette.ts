@@ -45,44 +45,43 @@ export const shade = (alpha: number) => `rgba(0,0,0,calc(${alpha} * var(--pv-sha
 
 /** The light appearance, for pieces shown on paper. */
 export const paper = {
-  bg: "#f3f2ee",
+  bg: "#f5f5f5",
   surface: "#ffffff",
   raised: "#ffffff",
   line: "rgba(0,0,0,0.08)",
-  text: "#141414",
-  muted: "#5c5a56",
-  subtle: "#8b8984",
+  text: "#0a0a0a",
+  muted: "#404040",
+  subtle: "#737373",
 } as const;
 
-/** Ink that sits on every block. Blocks are chosen so this always reads (4.5:1 or better). */
-export const ink = "#141414";
+/** Ink: main text, the main action fill and on-states (Clear glass look, 2026-12-16). Follows the theme. */
+export const ink = "var(--pv-ink, #fafafa)";
 
-/** Signal: the one action color. Used for the primary action, never for decoration. */
-export const signal = { fill: "#ff0000", on: "#141414" } as const;
+/** Signal: the main action. Clear glass: ink fill with the page colour as its label, never red. */
+export const signal = { fill: "var(--pv-ink, #fafafa)", on: "var(--pv-ink-on, #0a0a0a)" } as const;
 
-/** Solid blocks for categories, data and highlights. Always with `ink` on top.
- *  `tangerine` is the site accent, the same value as `signal` and the Get Pro button
- *  (owner, 2026-09-17): no second, dimmer orange anywhere. */
+/** Blocks: neutral tints of ink for categories and data (Clear glass look: chrome and pieces carry no
+ *  hue; the selected or current value uses `ink`). Names kept so existing pieces compile. */
 export const blocks = {
-  tangerine: "#ff0000",
-  sky: "#2e8bff",
-  butter: "#ffc21a",
-  sage: "#00c4a7",
-  lilac: "#ff005c",
-  sand: "#ff8a1f",
+  tangerine: "var(--pv-tint-6, #c4c4c6)",
+  sky: "var(--pv-tint-4, #7a7a7c)",
+  butter: "var(--pv-tint-2, #4a4a4c)",
+  sage: "var(--pv-tint-5, #9a9a9c)",
+  lilac: "var(--pv-tint-3, #5e5e60)",
+  sand: "var(--pv-tint-1, #3a3a3c)",
 } as const;
 export type BlockName = keyof typeof blocks;
 export const blockList: string[] = Object.values(blocks);
 
 /** Corner radii (px at the 560 px docs stage; scale with cqw in previews). */
-export const radius = { sm: 12, md: 18, lg: 26, xl: 34 } as const;
+export const radius = { sm: 12, md: 18, lg: 22, xl: 30 } as const;
 
-/** Type: SF Pro stack. One weight, semibold (600), for every string (LIQUID_GLASS.md, rule 13); size sets the hierarchy. */
+/** Type: SF Pro stack. Two weights: regular (400) and medium (500); size sets the hierarchy (Clear glass look). */
 export const font = {
   stack: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif',
   rounded: 'ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif',
   mono: 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace',
-  displayWeight: 600,
-  displayTracking: "-0.04em",
-  numeralWeight: 600,
+  displayWeight: 500,
+  displayTracking: "-0.03em",
+  numeralWeight: 400,
 } as const;
