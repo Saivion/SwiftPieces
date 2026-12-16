@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Elastic Button
-// description: A ButtonStyle that squashes toward the touch point, stretches along the drag with rubber-band resistance, deepens after a hold and springs back with as much give as the pull put in. Optional liquid glass surfaces (accent red, neutral block and clear raised glass) float on a soft lift that flattens under the finger, and the glass darkens as it is pressed.
+// description: A ButtonStyle that squashes toward the touch point, stretches along the drag with rubber-band resistance, deepens after a hold and springs back with as much give as the pull put in. Optional liquid glass surfaces (ink, neutral block and clear raised glass) float on a soft lift that flattens under the finger, and the glass darkens as it is pressed.
 // category: controls
 // minIOSVersion: "17.0"
 // version: "2.2.0"
@@ -14,7 +14,7 @@ import SwiftUI
 ///   - squash: Scale while pressed, anchored toward the touch point. Holding 350ms eases 0.03 deeper.
 ///   - bounce: The release's extra give. A tap gets half of it and a press pulled to the edge all of it, so with the default 0.2 a tap lands on the house elastic spring and a full pull on the expressive one.
 ///   - haptics: Plays a solid impact on press, a soft one when the hold deepens, and a soft one when a drag cancels.
-///   - style: The surface drawn behind the label. `.standard` draws nothing and only adds the motion; `.signal`, `.block(_:)` and `.raised` draw a liquid glass squircle (tinted the accent red, tinted with the block, or clear), a soft lift that flattens on press, and a darken under the finger.
+///   - style: The surface drawn behind the label. `.standard` draws nothing and only adds the motion; `.signal`, `.block(_:)` and `.raised` draw a liquid glass squircle (ink, tinted with the block, or clear), a soft lift that flattens on press, and a darken under the finger.
 public struct ElasticButton: ButtonStyle {
     /// Surface, ink and depth for the button. Colors adapt to light and dark.
     public struct Style: Sendable {
@@ -42,23 +42,21 @@ public struct ElasticButton: ButtonStyle {
 
         /// Motion only: no surface, the label keeps its own look.
         public static let standard = Style(depth: false)
-        /// The one primary action: glass tinted the accent red, `#FF0000`, with the background color as its label.
+        /// The one primary action: ink glass with the background color as its label.
         public static let signal = Style(fill: HouseColor.signal, ink: HouseColor.onSignal)
         /// A quiet secondary action: clear glass with ink that follows the appearance.
         public static let raised = Style(fill: .clear, ink: HouseColor.text, depth: false)
         /// Glass tinted with a neutral house block and ink that follows the appearance, for categories and highlights.
-        public static func block(_ block: Block) -> Style { Style(fill: block.color, ink: block == .tangerine ? HouseColor.onSignal : HouseColor.text) }
+        public static func block(_ block: Block) -> Style { Style(fill: block.color, ink: HouseColor.text) }
 
-        /// The house blocks: `.tangerine` is the accent red, `#FF0000`, with the background color as its label; the rest are
-        /// neutral tints of ink (Clear glass look; the names are kept so existing code compiles), each carrying the
-        /// appearance's text at 4.5:1 or better.
+        /// The house blocks: neutral tints of ink (Clear glass look; the names are kept so existing code compiles). Each carries
+        /// the appearance's text at 4.5:1 or better.
         public enum Block: Sendable, CaseIterable {
             case tangerine, sky, butter, sage, lilac, sand
 
             public var color: Color {
                 switch self {
-                case .tangerine: HouseColor.signal
-                case .lilac: HouseColor.adaptive(light: 0xBCBCBA, dark: 0x5E5E60)
+                case .tangerine, .lilac: HouseColor.adaptive(light: 0xBCBCBA, dark: 0x5E5E60)
                 case .sky, .sage: HouseColor.adaptive(light: 0xD4D4D2, dark: 0x4A4A4C)
                 case .butter, .sand: HouseColor.adaptive(light: 0xE4E4E2, dark: 0x3A3A3C)
                 }
@@ -68,9 +66,9 @@ public struct ElasticButton: ButtonStyle {
         /// The Free house palette, adapting to light and dark.
         public enum HouseColor {
             public static let ink = hex(0x0A0A0A)
-            /// The main action: the accent red, `#FF0000`.
-            public static let signal = hex(0xFF0000)
-            /// The label on `signal`: the background color, white in light and black in dark, each reading on the red.
+            /// The main action: ink, black in light mode and white in dark.
+            public static let signal = Color.primary
+            /// The label on `signal`: the background color.
             public static let onSignal = Color(uiColor: .systemBackground)
             public static let text = adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             public static let muted = adaptive(light: 0x404040, dark: 0xA6A49F)
@@ -248,7 +246,7 @@ public extension ButtonStyle where Self == ElasticButton {
 
 // MARK: - Example
 
-/// The style itself: an accent red glass button, a block-tinted one and a disabled clear one. Nothing around them.
+/// The style itself: an ink glass button, a block-tinted one and a disabled clear one. Nothing around them.
 private struct ElasticButtonExample: View {
     private typealias House = ElasticButton.Style.HouseColor
 

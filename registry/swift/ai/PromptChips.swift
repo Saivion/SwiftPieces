@@ -279,27 +279,27 @@ public struct PromptChips: View {
 public extension PromptChips {
     /// Look of a `PromptChips` row. Start from `.standard` and change what you need.
     struct Style: Sendable {
-        /// Glyph discs, cycled across chips, unless `tint` is passed: the accent red, `#FF0000`, then sky, butter, sage
-        /// and lilac.
+        /// Glyph discs, cycled across chips, unless `tint` is passed: the subtle palette, blush, mist, cream, teal and
+        /// lilac, pastels in light and deep muted tones in dark.
         public var blocks: [Color] = [
-            Color(red: 1, green: 0, blue: 0),
-            Color(red: 0.18, green: 0.545, blue: 1),
-            Color(red: 1, green: 0.761, blue: 0.102),
-            Color(red: 0, green: 0.769, blue: 0.655),
-            Color(red: 1, green: 0, blue: 0.361),
+            Style.adaptive(0xFFD9DC, 0x4A2326),
+            Style.adaptive(0xD8E4F3, 0x26303D),
+            Style.adaptive(0xF4EAD2, 0x3D3625),
+            Style.adaptive(0xD3EFE8, 0x213A35),
+            Style.adaptive(0xEAD8F4, 0x362A3E),
         ]
         /// Unused since the liquid glass refactor: chips are neutral glass. Kept so existing code still compiles.
         public var surface: Color = Style.adaptive(0xFFFFFF, 0x1C1C1C)
         /// Chip titles.
         public var text: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
-        /// Dark ink on the discs, which reads on every one of them in either appearance.
-        public var ink: Color = Color(red: 0.039, green: 0.039, blue: 0.039)
+        /// The glyph on the discs: the appearance's ink, which reads on every subtle disc.
+        public var ink: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
         /// Corner radius of the chips. 22, the default, is the Clear glass squircle at the chip's 52pt height (about 42%).
         public var cornerRadius: CGFloat = 22
 
         public init() {}
 
-        /// The house palette: neutral glass chips keyed by accent red, sky, butter, sage and lilac discs with a dark glyph.
+        /// The house palette: neutral glass chips keyed by subtle blush, mist, cream, teal and lilac discs with an ink glyph.
         public static let standard = Style()
 
         private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {

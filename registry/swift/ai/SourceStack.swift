@@ -63,7 +63,7 @@ public struct SourceStack: View {
         public var secondary: Color
         /// The initial on each badge.
         public var ink: Color
-        /// Badge discs, cycled across sources: sky, butter, sage, lilac, sand and the accent red by default.
+        /// Badge discs, cycled across sources. One neutral fill by default.
         public var blocks: [Color]
         /// Card corner radius.
         public var cornerRadius: CGFloat
@@ -73,7 +73,7 @@ public struct SourceStack: View {
             self.surface = surface ?? adaptiveColor(light: 0xFFFFFF, dark: 0x1C1C1C)
             self.text = text ?? adaptiveColor(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondary = secondary ?? adaptiveColor(light: 0x404040, dark: 0xB8B8B8)
-            self.ink = ink ?? houseColor(0x0A0A0A)
+            self.ink = ink ?? adaptiveColor(light: 0x404040, dark: 0xB8B8B8)
             self.blocks = blocks ?? houseBlocks()
             self.cornerRadius = max(cornerRadius, 0)
         }
@@ -220,7 +220,7 @@ public struct SourceStack: View {
         .accessibilityHint(Text("Opens the source."))
     }
 
-    /// A colour disc with the site's initial, ringed in the surface so overlapping badges stay apart.
+    /// A neutral disc with the site's initial, ringed in the surface so overlapping badges stay apart.
     private func badge(_ source: Source, index: Int, size: CGFloat) -> some View {
         let tint = style.blocks.isEmpty ? Color.accentColor : style.blocks[index % style.blocks.count]
         return Text(String(source.site.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased())
@@ -252,9 +252,10 @@ private func houseColor(_ hex: UInt32) -> Color {
     Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
 }
 
-/// Badge discs, in house order, ending on the accent red. Split out of `Style.init` so that initializer type-checks.
+/// Badge discs. Clear glass: one neutral fill with the initial in Text 2, like an avatar. Split out of `Style.init` so
+/// that initializer type-checks.
 private func houseBlocks() -> [Color] {
-    [0x2E8BFF, 0xFFC21A, 0x00C4A7, 0xFF005C, 0xFF8A1F, 0xFF0000].map { hex in houseColor(hex) }
+    [adaptiveColor(light: 0xECECEC, dark: 0x2A2A2A)]
 }
 
 /// A house-palette colour that follows the interface style.

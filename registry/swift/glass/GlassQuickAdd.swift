@@ -47,7 +47,7 @@ public struct GlassQuickAddStyle: Sendable {
     public var secondary: Color
     /// Glyphs and text on tinted shapes (the kind discs, Save).
     public var ink: Color
-    /// Save's tint: the accent, `#FF0000`, with `ink` (the background colour) on it.
+    /// Save's tint: the house ink (`.primary`), with `ink` (the background colour) on it.
     public var action: Color
     /// Save's tint once saved: ink as well; the check carries the news.
     public var success: Color
@@ -62,7 +62,7 @@ public struct GlassQuickAddStyle: Sendable {
         self.label = label ?? glassQuickAddColor(light: 0x0A0A0A, dark: 0xFAFAFA)
         self.secondary = secondary ?? glassQuickAddColor(light: 0x404040, dark: 0xB8B8B8)
         self.ink = ink ?? Color(uiColor: .systemBackground)
-        self.action = action ?? Color(red: 1, green: 0, blue: 0)
+        self.action = action ?? .primary
         self.success = success ?? .primary
         self.caret = caret ?? Color(red: 1, green: 0, blue: 0)
         self.sounds = sounds
@@ -311,7 +311,7 @@ public struct GlassQuickAdd: View {
 
     // MARK: Save
 
-    /// The red bubble under the card's trailing corner, joined to it. It buds out of the card when there is text
+    /// The ink bubble under the card's trailing corner, joined to it. It buds out of the card when there is text
     /// and melts back into the corner when there isn't, or once saved.
     private var saveButton: some View {
         let out = buds.isOut("save")
