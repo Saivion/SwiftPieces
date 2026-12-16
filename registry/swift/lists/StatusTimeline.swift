@@ -239,7 +239,7 @@ public struct StatusTimeline: View {
         let status = drawn(step, key: key)
         let isLast = index == steps.count - 1
         let isExpanded = expanded == key && step.detail != nil
-        // Text reads in ink while it sits on a tinted panel: the live step's, or a failed one's.
+        // Text reads in `ink` (white) while it sits on a tinted panel: the live step's, or a failed one's.
         let panelTint = self.panelTint(status)
         let onTint = panelTint != nil && buds.isOut(key)
         let ink = onTint ? style.ink : status == .pending ? style.muted : style.text
@@ -472,14 +472,14 @@ public extension StatusTimeline {
         public var current: Color = Color(red: 1, green: 0, blue: 0)
         /// The number on the live step's node.
         public var currentInk: Color = .white
-        /// Glass tint of the live step's open panel. Ink by default, so the panel stays quiet and only the node is red.
-        public var currentPanel: Color = Color.primary
+        /// Glass tint of the live step's open panel: the accent red by default, like its node.
+        public var currentPanel: Color = Color(red: 1, green: 0, blue: 0)
         /// Glass tint of completed nodes.
         public var complete: Color = Style.adaptive(0x1F8F45, 0x3CCF6A)
         /// Glass tint of a failed step's node and its open panel.
         public var failed: Color = Style.adaptive(0xD12F22, 0xE5483A)
-        /// Ink used on every tint but the live node: the background colour, so it reads on the ink panel.
-        public var ink: Color = Color(uiColor: .systemBackground)
+        /// Ink used on every tint but the live node: white, so it reads on the red panels and green checks.
+        public var ink: Color = .white
         /// Titles and the filled connector.
         public var text: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
         /// Pending titles, timestamps, numbers and the empty connector.
