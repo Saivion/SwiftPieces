@@ -92,6 +92,8 @@ export const surface = {
   /** Opaque versions, for tints inside a liquid glass group: the track a lens melts into, and the lens itself. */
   trackSolid: "var(--pv-track, #232324)",
   lensSolid: "var(--pv-lens-solid, #3a3a3c)",
+  /** The picked one of several separate glass bubbles (a dock item): a quiet grey on white glass, a lighter grey in dark. */
+  pickSolid: "var(--pv-pick, #3a3a3c)",
   badge: { boxShadow: "inset 0 0 0 1px var(--pv-strong, rgba(255,255,255,.2))", background: "transparent" },
 } as const;
 
