@@ -257,7 +257,7 @@ export function TokenFieldPreview() {
                 <span data-motion style={{ width: u(2), height: u(21), marginInline: u(1), background: ground.text, animation: "tf-caret 1s steps(1) infinite" }} />
                 {s.typed ? null : <span style={{ color: ground.muted }}>{PLACEHOLDER}</span>}
                 {/* The focus ring, a few points in from the edge so a budding chip's neck never cuts it. */}
-                <span className="pointer-events-none absolute rounded-full" style={{ inset: u(3), boxShadow: `inset 0 0 0 ${u(2)} ${ground.text}` }} />
+                <span className="pointer-events-none absolute" style={{ inset: u(3), borderRadius: u(PILL_H * 0.42 - 3), boxShadow: `inset 0 0 0 ${u(2)} ${ground.text}` }} />
               </Liquid>
             </span>
           </LiquidGroup>
