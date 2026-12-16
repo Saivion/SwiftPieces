@@ -680,7 +680,7 @@ export function AssistantOrbPreview() {
 /* Accent pass 3: the orb's kernel in the house red family, the Foundation Light way (red #ff0000, hot pink #ff005c,
    blush #ffc1d6 and wine #4a0a08) on the near-black glass ball: a red and blush core, not Siri neon. The steps differ
    only in how bright the bands run, so the fade between them still shows. `CHROME` keeps its name for the callers. */
-const CHROME: OrbPalette = { bands: ["#ff0000", "#ffc1d6", "#4a0a08", "#ff005c"], ground: "#140808", crest: "#ffffff", cool: "#ffc1d6", warm: "#ff005c" };
+const CHROME: OrbPalette = { bands: ["#ff0000", "#ffc1d6", "#4a0a08", "#ff0000"], ground: "#140808", crest: "#ffffff", cool: "#ffc1d6", warm: "#ff005c" };
 const SEARCHING: OrbPalette = { bands: ["#a30000", "#ff8fb0", "#3a0806", "#e0004f"], ground: "#120707", cool: "#ff8fb0", warm: "#e0004f" };
 const READING: OrbPalette = { bands: ["#ff3b3b", "#ffe0ea", "#6a100c", "#ff4f86"], ground: "#160909", cool: "#ffe0ea", warm: "#ff4f86" };
 const WRITING: OrbPalette = { bands: ["#7a0000", "#ff9fbd", "#2a0504", "#b8003f"], ground: "#100606", cool: "#ff9fbd", warm: "#b8003f" };

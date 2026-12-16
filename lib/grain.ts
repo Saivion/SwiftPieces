@@ -49,7 +49,7 @@ const PALETTES: Record<GrainKind, { base: readonly Stop[]; blobs: readonly Blob[
   // Everything else, "Signature" (2026-11-01, Saivion picked the "rising core", as on Pro): a radial
   // ember, pink at the outer edge, then orange and red, to a wine core rising from low in the stage.
   brand: {
-    base: [[0, "#ffc1d6"], [0.26, "#ff8a5c"], [0.5, "#ff0000"], [0.8, "#4a0a08"], [1, "#4a0a08"]],
+    base: [[0, "#ffc1d6"], [0.26, "#ff0000"], [0.5, "#ff0000"], [0.8, "#4a0a08"], [1, "#4a0a08"]],
     blobs: [],
     core: [0.5, 0.9, 0.8, 1],
   },

@@ -957,7 +957,7 @@ html.light .aura { --aura-o: 0.34; }
   animation: aura-drift var(--aura-d, 22s) ease-in-out infinite alternate;
 }
 .aura > i:nth-child(1) { left: -2%; background: radial-gradient(closest-side, #ffc1d6, transparent); --aura-d: 19s; }
-.aura > i:nth-child(2) { left: 22%; translate: 0 50%; background: radial-gradient(closest-side, #ff8a5c, transparent); --aura-d: 23s; animation-delay: -7s; }
+.aura > i:nth-child(2) { left: 22%; translate: 0 50%; background: radial-gradient(closest-side, #ff0000, transparent); --aura-d: 23s; animation-delay: -7s; }
 .aura > i:nth-child(3) { left: 44%; background: radial-gradient(closest-side, #ff0000, transparent); --aura-d: 21s; animation-delay: -13s; }
 .aura > i:nth-child(4) { left: 66%; translate: 0 46%; background: radial-gradient(closest-side, #ffc1d6, transparent); --aura-d: 26s; animation-delay: -4s; }
 @keyframes aura-drift {

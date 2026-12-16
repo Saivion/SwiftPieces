@@ -54,7 +54,7 @@ export const BACKGROUNDS: Background[] = [
   radial("halo", "Halo", ["#ffffff", "#e7eaf0"], [0.5, 0.42]),
   radial("glow", "Glow", ["#fff8f1", "#ffd3bd"], [0.5, 0.36]),
   linear("sunset", "Sunset", ["#ffd49d", "#ff7d6a", "#b5478e"], true),
-  linear("ember", "Ember", ["#ff8a5c", "#d8241c"], true, 165),
+  linear("ember", "Ember", ["#ff0000", "#d8241c"], true, 165),
   linear("ocean", "Ocean", ["#14b8a6", "#0a5b8a"], true, 160),
   linear("cobalt-fade", "Cobalt fade", ["#5b86ff", "#1a2b9c"], true),
   linear("pine", "Pine", ["#2f6d50", "#0e271c"], true),
@@ -65,7 +65,7 @@ export const BACKGROUNDS: Background[] = [
   radial("spotlight", "Spotlight", ["#3b3b42", "#0b0b0d"], [0.5, 0.45], true),
 
   // Meshes: soft fields of three or four colours.
-  mesh("peach", "Peach", "#ffe7dc", [[0.1, 0.1, 0.7, "#ffc1d6"], [0.95, 0.3, 0.6, "#ffb07a"], [0.4, 1, 0.8, "#ff8a5c"]]),
+  mesh("peach", "Peach", "#ffe7dc", [[0.1, 0.1, 0.7, "#ffc1d6"], [0.95, 0.3, 0.6, "#ffb07a"], [0.4, 1, 0.8, "#ff0000"]]),
   mesh("iris", "Iris", "#efe9ff", [[0.05, 0.1, 0.7, "#e0d4ff"], [1, 0.35, 0.6, "#ffc1d6"], [0.5, 1.05, 0.8, "#9d7bff"]]),
   mesh("sorbet", "Sorbet", "#fff3ec", [[0.05, 0.05, 0.7, "#ffc4d8"], [1, 0.45, 0.65, "#ffc49b"], [0.3, 1.05, 0.75, "#fff0a3"]]),
   mesh("glacier", "Glacier", "#eef5ff", [[0.1, 0.1, 0.7, "#c6e4ff"], [0.95, 0.5, 0.65, "#dad3ff"], [0.35, 1, 0.75, "#bdf1e6"]]),
@@ -76,12 +76,12 @@ export const BACKGROUNDS: Background[] = [
   mesh("aurora", "Aurora", "#0d1030", [[0.1, 0.05, 0.7, "#6b33c9"], [1, 0.4, 0.7, "#2f6bff"], [0.3, 1, 0.8, "#12b8a6"]], true),
   mesh("nebula", "Nebula", "#0b0820", [[0.1, 0.1, 0.65, "#5a2bd0"], [1, 0.35, 0.6, "#e0408a"], [0.35, 1, 0.8, "#1c6bff"]], true),
   mesh("deep-sea", "Deep sea", "#04131c", [[0.9, 0.1, 0.7, "#0b6f7b"], [0.05, 0.6, 0.6, "#1347a8"], [0.6, 1.05, 0.7, "#0a3b2c"]], true),
-  mesh("lava", "Lava", "#1a0505", [[0.15, 0.1, 0.65, "#ff0000"], [1, 0.45, 0.6, "#ff8a5c"], [0.4, 1.05, 0.8, "#6b0f2a"]], true),
+  mesh("lava", "Lava", "#1a0505", [[0.15, 0.1, 0.65, "#ff0000"], [1, 0.45, 0.6, "#ff0000"], [0.4, 1.05, 0.8, "#6b0f2a"]], true),
   mesh("canopy", "Canopy", "#0d1a12", [[0.85, 0.05, 0.65, "#2f7a4c"], [0.05, 0.45, 0.55, "#9fbf52"], [0.55, 1.05, 0.8, "#0f3a2a"]], true),
   mesh("orchid", "Orchid", "#170b20", [[0.1, 0.05, 0.65, "#a236c9"], [1, 0.5, 0.6, "#ff5aa8"], [0.3, 1.05, 0.75, "#2f1a6b"]], true),
 
   // Grain: the site's own stages, and gradients with film grain over them.
-  { id: "signature", name: "Signature", kind: "grain", grain: "brand", swatch: "radial-gradient(90% 90% at 50% 100%, #4a0a08, #ff0000 45%, #ff8a5c 70%, #ffc1d6)", dark: true, pro: true },
+  { id: "signature", name: "Signature", kind: "grain", grain: "brand", swatch: "radial-gradient(90% 90% at 50% 100%, #4a0a08, #ff0000 45%, #ff0000 70%, #ffc1d6)", dark: true, pro: true },
   { id: "dusk", name: "Dusk", kind: "grain", grain: "template", swatch: "linear-gradient(180deg, #ffc2da, #e07ad0 45%, #6b33c9 75%, #170a36)", dark: true, pro: true },
   { id: "tide", name: "Tide", kind: "grain", grain: "flow", swatch: "linear-gradient(180deg, #b9cdff, #4d8dff 50%, #1f3fa8 78%, #070d2b)", dark: true, pro: true },
   { id: "flare", name: "Flare", kind: "grain", grain: "kit", swatch: "linear-gradient(180deg, #ffd9b0, #ff9a4a 50%, #e0561c 78%, #3a1205)", dark: true, pro: true },
@@ -93,7 +93,7 @@ export const BACKGROUNDS: Background[] = [
   { id: "film-navy", name: "Film navy", kind: "linear", stops: ["#2c3c6b", "#0a0f22"], noise: 0.6, dark: true, pro: true },
   { id: "film-smoke", name: "Film smoke", kind: "radial", stops: ["#56565c", "#0f0f11"], at: [0.5, 0.35], noise: 0.6, dark: true, pro: true },
   { id: "film-riso", name: "Risograph", kind: "mesh", base: "#fff3e8", blobs: [[0.05, 0.1, 0.6, "#ff7aa2"], [1, 0.55, 0.65, "#4a7bff"], [0.4, 1.05, 0.55, "#ffd34d"]], noise: 0.7, dark: false, pro: true },
-  { id: "film-ember", name: "Film ember", kind: "radial", stops: ["#ff8a5c", "#c8101e", "#2c0308"], at: [0.5, 1], noise: 0.6, dark: true, pro: true },
+  { id: "film-ember", name: "Film ember", kind: "radial", stops: ["#ff0000", "#c8101e", "#2c0308"], at: [0.5, 1], noise: 0.6, dark: true, pro: true },
 
   // Patterns: a fine motif over a solid, kept low in contrast so the device stays the subject.
   pattern("dot-grid", "Dot grid", "#f5f5f3", "#cfcfc9", "dots", 22),
