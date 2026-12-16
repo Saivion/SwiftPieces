@@ -137,7 +137,7 @@ private struct RelativeTimeExample: View {
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(.primary)
                         .frame(width: 32, height: 32)
-                        .background(Color(uiColor: .tertiarySystemFill), in: .circle)
+                        .background(RelativeTimeStyle.adaptive(light: 0xD8E4F3, dark: 0x26303D), in: .circle)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(row.0).fontWeight(.medium)
                         RelativeTime(row.2)
