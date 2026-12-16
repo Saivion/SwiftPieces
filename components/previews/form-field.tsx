@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { font, ground } from "./palette";
+import { accent, font, ground } from "./palette";
 import { curve, ms, t } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
@@ -145,7 +145,7 @@ function Field({ label, value, prompt, icon, focused, multiline, invalid, valid,
               <span style={{ height: u(16) }} />
               <span style={{ minHeight: u(22), fontSize: u(17), lineHeight: u(22), color: ground.text, marginTop: u(1) }}>
                 {value || (focused && prompt ? <span style={{ color: ground.subtle }}>{prompt}</span> : null)}
-                {focused ? <span data-motion style={{ display: "inline-block", verticalAlign: "top", width: u(2), height: u(22), marginLeft: u(1), background: ground.text, animation: "ff-caret 1s steps(1) infinite" }} /> : null}
+                {focused ? <span data-motion style={{ display: "inline-block", verticalAlign: "top", width: u(2), height: u(22), marginLeft: u(1), background: accent.main, animation: "ff-caret 1s steps(1) infinite" }} /> : null}
               </span>
               {/* At rest the label sits 8.5 below the caption slot, the centre of the empty field; it rises and scales on transform only. */}
               <span data-motion className="absolute" style={{

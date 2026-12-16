@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { font, ground, signal, shade } from "./palette";
+import { accent, font, ground, signal, shade } from "./palette";
 import { follow, pressScale, t } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText, glass, liquid } from "./piece-liquid";
 
@@ -159,7 +159,7 @@ function Ring({ fraction, transition }: { fraction: number; transition: string }
   return (
     <svg aria-hidden viewBox={`0 0 ${RING} ${RING}`} style={{ width: u(RING), height: u(RING), flexShrink: 0, transform: "rotate(-90deg)" }}>
       <circle cx={RING / 2} cy={RING / 2} r={r} fill="none" strokeWidth={STROKE} stroke={`color-mix(in srgb, ${ground.muted} 34%, ${glass.solid})`} />
-      <circle data-motion cx={RING / 2} cy={RING / 2} r={r} fill="none" strokeWidth={STROKE} stroke={signal.fill} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - fraction)} style={{ transition }} />
+      <circle data-motion cx={RING / 2} cy={RING / 2} r={r} fill="none" strokeWidth={STROKE} stroke={accent.main} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - fraction)} style={{ transition }} />
     </svg>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { font, ground, signal } from "./palette";
+import { accent, font, ground, signal } from "./palette";
 import { curve, ms, pressScale, reduced, t } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, budStyle, liquid } from "./piece-liquid";
 
@@ -206,13 +206,13 @@ export function AddressFieldPreview() {
               {/* The ring is drawn inside the glass, a few points in from its edge so the clear bubble's neck never cuts
                   it. Focus lands on `snap`; when an address is taken it leaves with `morph`. */}
               <span data-motion aria-hidden className="pointer-events-none absolute" style={{
-                inset: u(3), borderRadius: u(15), boxShadow: `inset 0 0 0 ${u(2)} ${s.focused ? signal.fill : "transparent"}`, transition: t("box-shadow", s.resolved ? "morph" : "snap"),
+                inset: u(3), borderRadius: u(15), boxShadow: `inset 0 0 0 ${u(2)} ${s.focused ? accent.main : "transparent"}`, transition: t("box-shadow", s.resolved ? "morph" : "snap"),
               }} />
               <span style={{ color: signal.fill, display: "flex", width: u(32), justifyContent: "center" }}><Icon d={PIN_ELLIPSE} size={21} stroke={1.7} /></span>
               <div style={{ flex: 1, minWidth: 0, position: "relative" }}>
                 <div ref={street} data-motion className="flex items-center" style={{ fontSize: u(17), height: u(24), whiteSpace: "nowrap" }}>
                   {s.typed ? <span>{s.typed}</span> : null}
-                  {s.focused ? <span data-motion style={{ width: u(2), height: u(21), marginInline: u(1), background: ground.text, animation: "af-caret 1s steps(1) infinite" }} /> : null}
+                  {s.focused ? <span data-motion style={{ width: u(2), height: u(21), marginInline: u(1), background: accent.main, animation: "af-caret 1s steps(1) infinite" }} /> : null}
                   {s.typed ? null : <span style={{ color: ground.muted }}>Delivery address</span>}
                 </div>
                 {shown ? (

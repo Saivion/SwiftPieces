@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { font, ground, signal } from "./palette";
+import { accent, font, ground } from "./palette";
 import { cascade, curve, pressScale, shake, t } from "./piece-motion";
 import { Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
 /*
  * Amount Field, as the liquid glass piece: a hero USD amount typed digit by digit in one semibold weight with grouping
- * appearing ("$1" to "$1,250.00") and the signal caret after the digits, a quick-amount chip from the example's joined
+ * appearing ("$1" to "$1,250.00") and the accent caret after the digits, a quick-amount chip from the example's joined
  * glass strip that sets the value, and a keystroke past the $2,500 limit refused with one knock, the butter limit pill
  * rising in a beat behind it; the key pressed again at once knocks softer. The figure is content and stays on the
  * ground. Only the component (and the example's quick chips, which drive its binding) is shown.
@@ -118,7 +118,7 @@ export function AmountFieldPreview() {
               width: s.focused ? u(9) : 0, height: "0.78em", opacity: s.focused ? 1 : 0, transition: t(["width", "opacity"], "snap"),
             }}>
               <span key={s.typed} style={{
-                flex: "none", width: u(3), height: "100%", borderRadius: u(2), background: signal.fill,
+                flex: "none", width: u(3), height: "100%", borderRadius: u(2), background: accent.main,
                 animation: s.focused ? "amf-caret 1060ms ease-in-out 530ms infinite both" : undefined,
               }} />
             </span>

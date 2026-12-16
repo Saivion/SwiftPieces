@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import { font, ground, shade } from "./palette";
+import { accent, font, ground, shade } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 
@@ -94,7 +94,7 @@ export function RegroupPreview() {
       </LiquidGroup>
       <div className="absolute flex" style={{ left: u(left), top: u(24), width: u(W), height: u(PICK_H), zIndex: 2 }}>
         {OPTIONS.map((s, i) => (
-          <span key={s} className="flex flex-1 items-center justify-center" style={{ fontSize: u(15), color: i === mode ? ground.text : ground.muted, fontWeight: i === mode ? 500 : 400, transition: "color 200ms" }}>{s}</span>
+          <span key={s} className="flex flex-1 items-center justify-center" style={{ fontSize: u(15), color: i === mode ? accent.main : ground.muted, fontWeight: i === mode ? 500 : 400, transition: "color 200ms" }}>{s}</span>
         ))}
       </div>
       {titles.map((t, slot) => (

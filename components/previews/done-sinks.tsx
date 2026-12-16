@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import { font, ground, signal } from "./palette";
+import { accent, font, ground } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 
 /* Done Sinks. The loop does what the Swift piece does: a check fills red, the title strikes through, and a beat
@@ -84,8 +84,8 @@ export function DoneSinksPreview() {
           }}>
             <span className="relative grid place-items-center" style={{ width: u(24), height: u(24), flexShrink: 0 }}>
               <span className="absolute inset-0 rounded-full" style={{ boxShadow: `inset 0 0 0 ${u(2)} ${ground.subtle}`, opacity: on ? 0 : 1, transition: "opacity 150ms" }} />
-              <span className="absolute inset-0 rounded-full" style={{ background: signal.fill, opacity: on ? 1 : 0, transform: `scale(${on ? 1 : 0.4})`, transition: `opacity 150ms, ${tr(["transform"], "success")}` }} />
-              <svg viewBox="0 0 24 24" className="relative" style={{ width: u(14), height: u(14), color: signal.on, opacity: on ? 1 : 0, transform: `scale(${on ? 1 : 0.5})`, transition: `opacity 150ms, ${tr(["transform"], "success")}` }} fill="none" stroke="currentColor" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              <span className="absolute inset-0 rounded-full" style={{ background: accent.main, opacity: on ? 1 : 0, transform: `scale(${on ? 1 : 0.4})`, transition: `opacity 150ms, ${tr(["transform"], "success")}` }} />
+              <svg viewBox="0 0 24 24" className="relative" style={{ width: u(14), height: u(14), color: accent.on, opacity: on ? 1 : 0, transform: `scale(${on ? 1 : 0.5})`, transition: `opacity 150ms, ${tr(["transform"], "success")}` }} fill="none" stroke="currentColor" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
             </span>
             <span style={{ fontSize: u(16), whiteSpace: "nowrap", color: on ? ground.muted : ground.text, textDecorationLine: on ? "line-through" : "none", textDecorationColor: ground.subtle, transition: "color 200ms" }}>{t}</span>
             <span className="absolute rounded-full" style={{

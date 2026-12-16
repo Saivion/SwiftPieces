@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import { font, ground, shade } from "./palette";
+import { accent, font, ground, shade } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 
@@ -114,7 +114,7 @@ export function SortReflowPreview() {
       </LiquidGroup>
       <div className="absolute flex" style={{ left: u(left), top: u(56), width: u(W), height: u(PICK_H), zIndex: 2 }}>
         {SORTS.map((s, i) => (
-          <span key={s} className="flex flex-1 items-center justify-center" style={{ fontSize: u(16), color: i === sort ? ground.text : ground.muted, fontWeight: i === sort ? 500 : 400, transition: "color 200ms" }}>{s}</span>
+          <span key={s} className="flex flex-1 items-center justify-center" style={{ fontSize: u(16), color: i === sort ? accent.main : ground.muted, fontWeight: i === sort ? 500 : 400, transition: "color 200ms" }}>{s}</span>
         ))}
       </div>
       {FILES.map((f, i) => {

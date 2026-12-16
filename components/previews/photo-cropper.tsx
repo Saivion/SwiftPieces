@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { blocks, font, ground, groundHex, ink, signal, shade } from "./palette";
+import { accent, blocks, font, ground, groundHex, ink, signal, shade } from "./palette";
 import { follow, ms, pressScale, roles, rubberBand, settleTime, springValue, t, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
@@ -349,7 +349,7 @@ function Scene() {
   );
 }
 
-/** A chip's small picture of its frame: outlined, or solid ink on the red puck when selected. */
+/** A chip's small picture of its frame: outlined, in the accent when selected. */
 function AspectGlyph({ aspect, selected, turns, cut }: { aspect: AspectId; selected: boolean; turns: number; cut: boolean }) {
   // The photo's own shape follows its turns, as in the Swift piece.
   const ratio = RATIO[aspect] ?? (turns % 2 ? 3 / 4 : 4 / 3);
@@ -357,7 +357,7 @@ function AspectGlyph({ aspect, selected, turns, cut }: { aspect: AspectId; selec
   const long = side * (ratio === 1 ? 0.86 : 1);
   const w = ratio >= 1 ? long : long * ratio;
   const h = ratio >= 1 ? long / ratio : long;
-  const color = selected ? ground.text : ground.muted;
+  const color = selected ? accent.main : ground.muted;
   return (
     <span className="grid place-items-center" style={{ width: u(side), height: u(side) }}>
       <span

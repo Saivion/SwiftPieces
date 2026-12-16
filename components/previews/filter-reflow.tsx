@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import { font, ground, shade } from "./palette";
+import { accent, font, ground, shade } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 
@@ -104,7 +104,7 @@ export function FilterReflowPreview() {
         <Liquid radius={19} className="absolute inset-0">
           <span className="flex h-full items-center" style={{ gap: u(9), paddingInline: u(16), fontSize: u(16) }}>
             <svg viewBox="0 0 24 24" style={{ width: u(18), height: u(18), color: ground.muted, flexShrink: 0 }} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
-            {query ? <span>{query}<span className="inline-block align-middle" style={{ width: u(2), height: u(19), marginLeft: u(1), background: ground.text }} /></span> : <span style={{ color: ground.muted }}>Search</span>}
+            {query ? <span>{query}<span className="inline-block align-middle" style={{ width: u(2), height: u(19), marginLeft: u(1), background: accent.main }} /></span> : <span style={{ color: ground.muted }}>Search</span>}
           </span>
         </Liquid>
       </LiquidGroup>

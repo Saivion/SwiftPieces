@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties } from "react";
-import { blocks, font, ground, signal } from "./palette";
+import { accent, blocks, font, ground, signal } from "./palette";
 import { curve, pressScale, t, tiers, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, budStyle } from "./piece-liquid";
 
@@ -238,7 +238,7 @@ function PhotoTile({ tile, x, glide, press }: { tile: Tile; x: number; glide: bo
                     <span style={{ display: "grid", placeItems: "center", width: u(RING), height: u(RING) }}>
                       {/* The ring and the retry arrow swap inside the bubble: one blurs out as the other sharpens in. */}
                       <span data-motion style={{ gridArea: "1 / 1", display: "grid", placeItems: "center", ...swap(face !== "retry"), transition: t(["opacity", "filter", "transform"], face === "retry" ? "error" : "snap") }}>
-                        <Ring p={ringP} color={ground.text} />
+                        <Ring p={ringP} color={accent.main} />
                       </span>
                       <span data-motion style={{ gridArea: "1 / 1", display: "grid", placeItems: "center", color: signal.on, ...swap(face === "retry"), transition: t(["opacity", "filter", "transform"], face === "retry" ? "error" : "snap") }}>
                         <Glyph d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5" size={13} width={3} />

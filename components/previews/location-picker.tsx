@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { blocks, font, ground, ink, signal } from "./palette";
+import { accent, blocks, font, ground, ink, signal } from "./palette";
 import { pressScale, roles, springValue, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -233,11 +233,11 @@ function Pin({ up, flight, reduced }: { up: boolean; flight: boolean; reduced: b
           <span style={{ position: "absolute", left: u(13.5), top: u(15), width: u(3), height: u(31), borderRadius: u(1.5), background: ink }} />
           <span
             style={{
-              position: "absolute", left: 0, top: 0, width: u(30), height: u(30), borderRadius: "50%", background: signal.fill,
+              position: "absolute", left: 0, top: 0, width: u(30), height: u(30), borderRadius: "50%", background: accent.main,
               boxShadow: `0 ${u(1)} ${u(2)} rgba(0,0,0,.24)`, display: "grid", placeItems: "center",
             }}
           >
-            <span style={{ width: u(10), height: u(10), borderRadius: "50%", background: signal.on }} />
+            <span style={{ width: u(10), height: u(10), borderRadius: "50%", background: accent.on }} />
           </span>
         </span>
       </span>

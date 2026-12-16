@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties } from "react";
-import { font, ground, signal, shade } from "./palette";
+import { accent, font, ground, signal, shade } from "./palette";
 import { curve, springValue, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -214,7 +214,7 @@ function Row({ row, month, s, pressed, flare }: { row: number; month: Month; s: 
                 {/* A refused day: it swells into butter as the day shakes, holds a beat, then melts away. */}
                 {flare?.day === d ? <Bubble column={column(d)} scale={lit ? 1 : 0} transition={t("transform", lit ? "error" : home)} tint={lit ? warning : undefined} shake={lit} /> : null}
                 {/* Red only while it is out: it drains as it shrinks away. */}
-                <Bubble column={column(d)} scale={endpoint ? 1 : 0} transition={t("transform", endpoint ? split : home)} tint={endpoint ? signal.fill : undefined} />
+                <Bubble column={column(d)} scale={endpoint ? 1 : 0} transition={t("transform", endpoint ? split : home)} tint={endpoint ? accent.main : undefined} />
               </span>
             );
           })}
@@ -258,13 +258,13 @@ function Grid({ month, s }: { month: Month; s: Scene }) {
               <span key={c} className="relative flex items-center justify-center" style={{ height: u(CELL_H) }}>
                 <span data-motion className="relative tabular-nums" style={{
                   fontSize: u(15), fontWeight: endpoint ? 500 : 400, lineHeight: 1,
-                  color: endpoint ? signal.on : lit ? RED : blocked || past ? disabled : outOfReach ? dim : ground.text,
+                  color: endpoint ? accent.on : lit ? RED : blocked || past ? disabled : outOfReach ? dim : ground.text,
                   textDecoration: blocked ? `line-through ${disabled}` : undefined,
                   // The ink turns with its bubble's red; days out of reach dim softly and come back quicker.
                   transition: t("color", endpoint ? split : lit ? "error" : outOfReach ? "reveal" : home),
                   animation: lit ? "drp-shake 380ms ease-out" : undefined,
                 }}>{d}</span>
-                {onMarch && d === TODAY ? <span className="absolute rounded-full" style={{ bottom: u(CELL_H * 0.14), width: u(4), height: u(4), background: endpoint ? signal.on : ground.text }} /> : null}
+                {onMarch && d === TODAY ? <span className="absolute rounded-full" style={{ bottom: u(CELL_H * 0.14), width: u(4), height: u(4), background: endpoint ? accent.on : ground.text }} /> : null}
               </span>
             );
           })}

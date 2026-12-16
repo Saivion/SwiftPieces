@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { blocks, font, ground, ink, paper, signal } from "./palette";
+import { accent, blocks, font, ground, ink, paper, signal } from "./palette";
 import { pressScale, rubberBand, t } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -302,14 +302,14 @@ export function NowPlayingPreview() {
                   <div data-motion style={line(false)}><MorphText text={track.artist} /></div>
                   {/* The bar's progress: a red hairline along its bottom inner edge, under the lines. */}
                   <div data-motion style={{ ...place(HAIRLINE), borderRadius: 999, overflow: "hidden", background: `color-mix(in srgb, ${ground.text} 14%, transparent)`, opacity: !s.open && s.lines ? 1 : 0, transition: t("opacity", !s.open && s.lines ? "reveal" : "dismiss") }}>
-                    <div data-motion style={{ height: "100%", width: `${progress * 100}%`, background: signal.fill, borderRadius: 999, transition: progressT(["width"]) }} />
+                    <div data-motion style={{ height: "100%", width: `${progress * 100}%`, background: accent.main, borderRadius: 999, transition: progressT(["width"]) }} />
                   </div>
                   {/* The card's own controls, in after the glass has grown. */}
                   <div data-motion style={{ position: "absolute", inset: 0, ...shown(s.controls) }}>
                     <span style={{ position: "absolute", left: u(W / 2 - 18), top: u(CARD.y + 10.5), width: u(36), height: u(5), borderRadius: 999, background: ground.subtle }} />
                     <div style={place(SCRUB)}>
                       <span style={{ ...track6, right: 0, background: `color-mix(in srgb, ${ground.text} 14%, transparent)` }} />
-                      <span data-motion style={{ ...track6, width: `${progress * 100}%`, background: signal.fill, transition: progressT(["width"]) }} />
+                      <span data-motion style={{ ...track6, width: `${progress * 100}%`, background: accent.main, transition: progressT(["width"]) }} />
                       <span data-motion style={{ position: "absolute", top: "50%", left: `${progress * 100}%`, width: u(28), height: u(28), margin: `${u(-14)} 0 0 ${u(-14)}`, transition: progressT(["left"]) }}>
                         <span data-motion style={{ display: "block", width: "100%", height: "100%", borderRadius: "50%", background: paper.surface, boxShadow: `0 ${u(1)} ${u(3)} rgba(0,0,0,.22)`, transform: `scale(${scrubbing ? 1 : 16 / 28})`, transition: t("transform", scrubbing ? "press" : "release") }} />
                       </span>

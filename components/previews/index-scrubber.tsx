@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties } from "react";
-import { font, ground, ink, signal } from "./palette";
+import { accent, font, ground, ink, signal } from "./palette";
 import { curve, follow, rubberBand, t, tiers } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, budStyle, liquid } from "./piece-liquid";
 
@@ -248,7 +248,7 @@ export function IndexScrubberPreview() {
                 const style: CSSProperties = {
                   left: 0, right: 0, top: u(6 + i * LINE), height: u(LINE),
                   fontSize: u(9.6), fontWeight: 500, lineHeight: 1,
-                  color: active ? signal.on : HAS.has(l) ? ground.text : ground.subtle,
+                  color: active ? accent.on : HAS.has(l) ? ground.text : ground.subtle,
                   transition: t("color", touching ? "snap" : "dismiss"),
                 };
                 return <div key={l} className="absolute flex items-center justify-center" style={style}>{l}</div>;
@@ -259,7 +259,7 @@ export function IndexScrubberPreview() {
                 lands, glides from letter to letter on the snap spring, and melts back in on release. */}
             <div data-motion className="absolute" style={{ right: u(4 + TRACK_W / 2 - BEAD / 2), top: 0, width: u(BEAD), height: u(BEAD), transform: `translateY(${u(rowCenter(shown) - BEAD / 2)})`, transition: touching && wasTouching ? t("transform", "snap") : "none" }}>
               {/* It buds in place: it is already inside the rail, so home is where it rests. */}
-              <Liquid tint={out ? signal.fill : undefined} bud={{ out, home: [0, 0] }} className="absolute inset-0" style={{ transition: t("background-color", out ? liquid.split : liquid.home) }} />
+              <Liquid tint={out ? accent.main : undefined} bud={{ out, home: [0, 0] }} className="absolute inset-0" style={{ transition: t("background-color", out ? liquid.split : liquid.home) }} />
             </div>
           </div>
         </LiquidGroup>

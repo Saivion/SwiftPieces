@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { font, ground, signal } from "./palette";
+import { accent, font, ground, signal } from "./palette";
 import { curve, ms, pressScale, t, type Role } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
@@ -254,10 +254,10 @@ export function TokenFieldPreview() {
             <span data-motion className="absolute left-0 top-0 block" style={{ transform: `translate(${u(now.input.x)}, ${u(now.input.y)})`, transition: t("transform", "snap") }}>
               <Liquid radius={PILL_H * 0.42} className="relative flex items-center" style={{ width: u(now.input.w), height: u(PILL_H), paddingInline: u(16), fontSize: u(17), fontWeight: 500, whiteSpace: "nowrap", transition: t("width", "snap") }}>
                 {s.typed ? s.typed : null}
-                <span data-motion style={{ width: u(2), height: u(21), marginInline: u(1), background: ground.text, animation: "tf-caret 1s steps(1) infinite" }} />
+                <span data-motion style={{ width: u(2), height: u(21), marginInline: u(1), background: accent.main, animation: "tf-caret 1s steps(1) infinite" }} />
                 {s.typed ? null : <span style={{ color: ground.muted }}>{PLACEHOLDER}</span>}
                 {/* The focus ring, a few points in from the edge so a budding chip's neck never cuts it. */}
-                <span className="pointer-events-none absolute" style={{ inset: u(3), borderRadius: u(PILL_H * 0.42 - 3), boxShadow: `inset 0 0 0 ${u(2)} ${ground.text}` }} />
+                <span className="pointer-events-none absolute" style={{ inset: u(3), borderRadius: u(PILL_H * 0.42 - 3), boxShadow: `inset 0 0 0 ${u(2)} ${accent.main}` }} />
               </Liquid>
             </span>
           </LiquidGroup>

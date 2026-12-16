@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { blocks, font, ground, ink, signal } from "./palette";
+import { accent, blocks, font, ground, ink, signal } from "./palette";
 import { cascade, curve, ms, pressScale, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, budStyle, liquid } from "./piece-liquid";
 
@@ -166,7 +166,7 @@ const sceneOf = (i: number) => SCENES[ORDER[i % ORDER.length]](Math.floor(i / OR
 
 function Check() {
   return (
-    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke={signal.on} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" style={{ width: "56%", height: "56%" }}>
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke={accent.on} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" style={{ width: "56%", height: "56%" }}>
       <path d="M6 12.5l4 4 8-9" />
     </svg>
   );
@@ -230,7 +230,7 @@ function Cell({ i, selected, pressed, held, shown, ring }: { i: number; selected
           {/* The bud: out of the corner on the split spring, home past it on the bounceless one. */}
           <span data-motion style={{ display: "block", ...budStyle({ out: shown, home: [REACH, REACH] }, u(1)), transition: t("transform", shown ? liquid.split : liquid.home, delay) }}>
             {/* Clear glass with a light rim so it reads on any thumbnail; picked, it floods ink. */}
-            <Liquid tint={selected && shown ? signal.fill : undefined} className="relative flex items-center justify-center" style={{ width: u(BADGE), height: u(BADGE), transition: t("background-color", inset) }}>
+            <Liquid tint={selected && shown ? accent.main : undefined} className="relative flex items-center justify-center" style={{ width: u(BADGE), height: u(BADGE), transition: t("background-color", inset) }}>
               <span aria-hidden style={{ position: "absolute", inset: 0, borderRadius: "50%", boxShadow: `inset 0 0 0 ${u(1.8)} #fff` }} />
               {/* The stamp: a beat after the print starts pressing in, the check comes down onto the flooded badge and
                   lands with a visible give; cleared, it lifts off quickly. */}

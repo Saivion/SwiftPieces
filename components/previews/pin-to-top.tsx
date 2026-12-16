@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import { font, ground, shade } from "./palette";
+import { accent, font, ground, shade } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 
 /* Pin to Top. The loop does what the Swift piece does: a long press lifts a row, it flies up under a Pinned title
@@ -134,7 +134,7 @@ export function PinToTopPreview() {
               <span style={{ fontSize: u(12.5), color: ground.muted, whiteSpace: "nowrap" }}>{n.detail}</span>
             </span>
             <span className="absolute grid place-items-center" style={{
-              right: u(14), top: u(ROW_H / 2 - 11), width: u(22), height: u(22), color: ground.text,
+              right: u(14), top: u(ROW_H / 2 - 11), width: u(22), height: u(22), color: accent.main,
               opacity: isPinned ? 1 : 0, transform: `scale(${isPinned ? 1 : 0.4})`, transition: `opacity 200ms, ${tr(["transform"], "success")}`,
             }}>
               <svg viewBox="0 0 24 24" style={{ width: u(18), height: u(18) }} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"><path d="M9 3h6l-1 6 3.5 3.5V14h-11v-1.5L10 9zM12 14v7" /></svg>

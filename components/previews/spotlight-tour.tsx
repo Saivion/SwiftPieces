@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { font, ground, signal } from "./palette";
+import { accent, font, ground, signal } from "./palette";
 import { curve, follow, pressScale, reduced, roles, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -330,7 +330,7 @@ function Callout({ stop, press, phase, pairOut }: { stop: Stop; press?: Beat["pr
                 <span
                   key={s}
                   data-motion
-                  style={{ height: u(6), width: u(i === index ? 18 : 6), borderRadius: u(3), background: i === index ? signal.fill : ground.control, transition: t(["width", "background-color"], trail) }}
+                  style={{ height: u(6), width: u(i === index ? 18 : 6), borderRadius: u(3), background: i === index ? accent.main : ground.control, transition: t(["width", "background-color"], trail) }}
                 />
               ))}
             </span>
@@ -367,7 +367,7 @@ export function SpotlightTourPreview() {
       <svg aria-hidden viewBox="0 0 560 420" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible", opacity: touring ? 1 : 0, transition: "opacity 150ms ease-out" }}>
         {/* The ring a step change leaves behind is all but gone by the time the cutout is halfway to its next stop. */}
         {phase === "move" && from ? (
-          <path key={`leave-${from}`} data-motion d={ringPath(open(HOLES[from], 1))} pathLength={1} fill="none" stroke={signal.fill} strokeWidth={1.7} strokeDasharray="1.5 1.5" strokeDashoffset={0.5} style={{ animation: "st-fade 150ms ease-out both" }} />
+          <path key={`leave-${from}`} data-motion d={ringPath(open(HOLES[from], 1))} pathLength={1} fill="none" stroke={accent.main} strokeWidth={1.7} strokeDasharray="1.5 1.5" strokeDashoffset={0.5} style={{ animation: "st-fade 150ms ease-out both" }} />
         ) : null}
         {/* Draws in from the top on the reveal spring once the cutout has landed. A dash longer than the path keeps the
             spring's slight overshoot from opening a gap at the start; with no animation it is simply drawn. */}
@@ -378,7 +378,7 @@ export function SpotlightTourPreview() {
             d={ringPath(open(HOLES[stop], 1))}
             pathLength={1}
             fill="none"
-            stroke={signal.fill}
+            stroke={accent.main}
             strokeWidth={1.7}
             strokeDasharray="1.5 1.5"
             strokeDashoffset={0.5}

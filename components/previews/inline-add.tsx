@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import { font, ground, signal, shade } from "./palette";
+import { accent, font, ground, shade } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 
@@ -89,7 +89,7 @@ export function InlineAddPreview() {
             <svg viewBox="0 0 24 24" style={{ width: u(24), height: u(24), flexShrink: 0, color: editing ? ground.muted : ground.text, transform: `rotate(${editing ? 90 : 0}deg)`, transition: `color 200ms, ${tr(["transform"], "reveal")}` }} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
             {editing
               ? (() => {
-                  const caret = <span className="inline-block align-middle" style={{ width: u(2), height: u(19), marginInline: u(1), background: signal.fill }} />;
+                  const caret = <span className="inline-block align-middle" style={{ width: u(2), height: u(19), marginInline: u(1), background: accent.main }} />;
                   return text ? <span>{text}{caret}</span> : <span>{caret}<span style={{ color: ground.muted }}>New item</span></span>;
                 })()
               : <span style={{ color: ground.muted }}>New item</span>}

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties } from "react";
-import { font, ground, signal } from "./palette";
+import { accent, font, ground, signal } from "./palette";
 import { curve, ms, pressScale, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
@@ -162,8 +162,8 @@ export function FollowScrollPreview() {
             <div data-motion className="flex" style={{ transform: `scale(${s.pressed ? PRESS : 1})`, transition: t("transform", s.pressed ? "press" : "release") }}>
               <Liquid radius={PILL_H * 0.42} bud={{ out, home: [0, HOME] }} className="flex items-center" style={{ height: u(PILL_H), gap: u(10), paddingLeft: u(8), paddingRight: u(16) }}>
                 <BudContent out={out}>
-                  <span className="grid place-items-center rounded-full" style={{ width: u(28), height: u(28), background: signal.fill }}>
-                    <Arrow size={14} color={signal.on} />
+                  <span className="grid place-items-center rounded-full" style={{ width: u(28), height: u(28), background: accent.main }}>
+                    <Arrow size={14} color={accent.on} />
                   </span>
                   {/* Only the digit rolls, the old one up and out as the new one rises in; the word and the pill's width stay put. */}
                   <span data-motion style={{ fontSize: u(15), fontWeight: 500, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", marginLeft: u(10) }}>
