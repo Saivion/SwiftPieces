@@ -249,8 +249,7 @@ private struct GlassTextExample: View {
     }
 }
 
-/// Plain shapes in the subtle palette (pastels in light, deep muted tones in dark): a mist field, a blush disc, a
-/// cream bar and a lilac slab.
+/// Plain shapes in neutral ink tints (Clear glass) with one red element: a pale field, a red disc, a mid bar and a light slab.
 /// At `t` zero they sit in their rest pose.
 private struct GlassTextBlocks: View {
     let t: TimeInterval
@@ -281,10 +280,11 @@ private struct GlassTextBlocks: View {
 }
 
 private enum GlassTextPalette {
-    static let sky = glassTextColor(light: 0xD8E4F3, dark: 0x26303D)
-    static let tangerine = glassTextColor(light: 0xFFD9DC, dark: 0x4A2326)
-    static let butter = glassTextColor(light: 0xF4EAD2, dark: 0x3D3625)
-    static let lilac = glassTextColor(light: 0xEAD8F4, dark: 0x362A3E)
+    static let sky = glassTextColor(light: 0xE4E4E2, dark: 0x1C1C1C)
+    /// The one hue: the accent red `#FF0000` disc the glass bends.
+    static let tangerine = Color(red: 1, green: 0, blue: 0)
+    static let butter = glassTextColor(light: 0x9A9A98, dark: 0x7A7A7C)
+    static let lilac = glassTextColor(light: 0xBCBCBA, dark: 0x4A4A4C)
 }
 
 /// A colour that resolves to `light` or `dark` with the current appearance.
@@ -429,7 +429,7 @@ Liquid Glass applied to text outlines via Core Text glyph paths. The glyph path 
 - Split the string with `\n` for a stacked display title. `Style.alignment` and `Style.leading` (0.86 of the font's line height by default) lay out the lines.
 - States: Liquid Glass on iOS 26 with a soft lift shadow; below iOS 26 a layered fallback (Material, optional tint at `fallbackTintAmount`, a top light and a 1pt specular rim); under Reduce Transparency a solid `Style.solidFill` (`.primary` by default).
 - The letters have no motion of their own: no entrance, no idle loop, no press. A new string takes the old one's place at once, so letters that did not change never dim or double up mid-swap. For numerals that tick, such as a clock, use `UIFont.monospacedDigitSystemFont(ofSize:weight:)` so unchanged digits keep their place. The life comes from the backdrop moving behind the glass.
-- Reduce Motion changes nothing in the component, since nothing in it moves. The example's subtle pastel blocks start from a rest pose when the view appears and ease into their drift over two seconds; under Reduce Motion they hold that rest pose, and turning it off starts the drift again from rest.
+- Reduce Motion changes nothing in the component, since nothing in it moves. The example's backdrop is neutral ink-tint blocks with one accent red `#FF0000` disc for the glass to bend; they start from a rest pose when the view appears and ease into their drift over two seconds; under Reduce Motion they hold that rest pose, and turning it off starts the drift again from rest.
 - VoiceOver reads the lines as one static text.
 - For a full purchase screen built around glass display type, see the Pro Purchase screen.
 

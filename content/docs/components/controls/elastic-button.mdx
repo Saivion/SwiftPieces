@@ -111,6 +111,8 @@ public struct ElasticButton: ButtonStyle {
             public static let ground = adaptive(light: 0xF5F5F5, dark: 0x121212)
             public static let surface = adaptive(light: 0xFFFFFF, dark: 0x1C1C1C)
             public static let raised = adaptive(light: 0xEEEEEE, dark: 0x262626)
+            /// The accent red `#FF0000`, for one small spot inside a button, such as its trailing glyph. Never the fill.
+            public static let accent = Color(red: 1, green: 0, blue: 0)
 
             static func hex(_ value: UInt32) -> Color {
                 Color(red: Double((value >> 16) & 0xFF) / 255, green: Double((value >> 8) & 0xFF) / 255, blue: Double(value & 0xFF) / 255)
@@ -282,14 +284,19 @@ public extension ButtonStyle where Self == ElasticButton {
 
 // MARK: - Example
 
-/// The style itself: an ink glass button, a block-tinted one and a disabled clear one. Nothing around them.
+/// The style itself: an ink glass button with a red arrow, a block-tinted one and a disabled clear one. Nothing around them.
 private struct ElasticButtonExample: View {
     private typealias House = ElasticButton.Style.HouseColor
 
     var body: some View {
         VStack(spacing: 12) {
             Button {} label: {
-                Label("Reserve table", systemImage: "arrow.right")
+                // The ink button keeps its label in the background colour; the arrow inside it carries the accent red.
+                Label {
+                    Text("Reserve table")
+                } icon: {
+                    Image(systemName: "arrow.right").foregroundStyle(House.accent)
+                }
                     .labelStyle(TrailingIcon())
                     .frame(maxWidth: .infinity)
             }
@@ -678,7 +685,7 @@ Squash-and-stretch press for any `Button`. Apply with `.buttonStyle(.elastic)`, 
 ## Notes
 
 - It is a `ButtonStyle`, so it works on any `Button`: `.buttonStyle(.elastic)` adds only the motion, `.buttonStyle(.elastic(.signal))` also draws the surface, and `.elastic(squash:bounce:haptics:style:)` tunes both.
-- Drawn surfaces are liquid glass. `Style` presets come from the house palette: `.standard` (motion only, your label keeps its look), `.signal` (ink glass with the background color as its label) for the one primary action, `.block(.lilac)` and the other blocks for glass tinted with a neutral grey and ink that follows the appearance, `.raised` (clear glass, ink that follows the appearance) for quiet ones. Pass `fill: .clear` for clear glass of your own. `radius`, `height` (never below 44) and `padding` are adjustable.
+- Drawn surfaces are liquid glass. `Style` presets come from the house palette: `.standard` (motion only, your label keeps its look), `.signal` (ink glass with the background color as its label) for the one primary action, `.block(.lilac)` and the other blocks for glass tinted with a neutral grey and ink that follows the appearance, `.raised` (clear glass, ink that follows the appearance) for quiet ones. Pass `fill: .clear` for clear glass of your own. The fill never takes the accent: the red goes inside the button instead, as in the example, where the ink "Reserve table" button keeps its background-coloured label and its trailing arrow is `HouseColor.accent`, the red `#FF0000`. `radius`, `height` (never below 44) and `padding` are adjustable.
 - States: at rest a drawn surface floats on a soft lift; pressed it squashes toward the finger, the glass darkens and the lift flattens; after a 350ms hold it presses 0.03 deeper and darkens further with a soft impact; a drag past 44pt cancels the press with a soft impact; disabled surfaces turn to clear glass with muted ink instead of fading. The glass doesn't swell under the press on its own: the squash is the press.
 - The touch point comes from a simultaneous zero-distance drag. The squash leans 60% of the way toward the finger and keeps that lean through the release, so the button re-expands from where it was pressed. Dragging stretches the shape along the pull and thins it across, keeping its area, with the same rubber-band resistance a scroll view has at its edge; the pull tracks the finger directly, never through an animation.
 - The release springs back past rest with more give the further the press was pulled: a tap gets half of `bounce`, a press pulled to the edge all of it. With the default 0.2, a tap lands on the house elastic spring (passing rest by about 8% of the squash) and a full pull on the expressive one (about 15%), so the button is never firmer than a plain chip's release. Dragging past 44pt cancels the press, and it lets go without overshoot, so tearing off reads differently from a tap.

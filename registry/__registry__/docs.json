@@ -3337,7 +3337,7 @@
         },
         {
           "heading": "notes",
-          "content": "The orb has one look: thinking. Four thin sine membranes travel left to right through the equator in the Foundation Light colours, blush, lilac, teal and pearl, over a deep plum ground (`.graphite` gives pearl, silver and graphite over near black; `.siri` the loud blue, pink, orange and red over violet), seen through a refracting glass shell with a pearl crest and teal and blush rims. There is no idle or speaking phase, no audio level and no touch interaction. Colour is the only input: `palette` defaults to `.foundation`, and `AssistantOrb.Palette(bands:ground:crest:rimCool:rimWarm:)` takes hex values or `Color`s for your brand. A palette change crossfades all eight colours on a calm spring, so a second change mid-fade turns from the colours on screen; under Reduce Motion it is a short colour fade. The motion never changes."
+          "content": "The orb has one look: thinking. Four thin sine membranes travel left to right through the equator over a dark ground (accent red `#FF0000`, blush `#FFC1D6`, wine `#4A0A08` and `#FF005C` over a near-black `#140808` ground by default, the Foundation Light red family; `.graphite` gives pearl, silver and graphite; `.siri` gives blue, pink, orange and red over violet), seen through a refracting glass shell with a cool and warm rim. There is no idle or speaking phase, no audio level and no touch interaction. Colour is the only input: `palette` defaults to `.red`, the house accent as a red and blush core with a blush and `#FF005C` rim (not neon), and `AssistantOrb.Palette(bands:ground:crest:rimCool:rimWarm:)` takes hex values or `Color`s for your brand. A palette change crossfades all eight colours on a calm spring, so a second change mid-fade turns from the colours on screen; under Reduce Motion it is a short colour fade. The motion never changes."
         },
         {
           "heading": "notes",
@@ -3381,7 +3381,7 @@
         },
         {
           "heading": "parameters",
-          "content": "The eight colours of the wave, ground, crest and rim. `.foundation` by default (Foundation Light: blush, lilac, teal and pearl), `.graphite` for pearl and graphite, `.siri` for the loud Siri colours; build your own with `Palette(bands:ground:crest:rimCool:rimWarm:)` from hex or `Color`. A change crossfades on a calm spring."
+          "content": "The eight colours of the wave, ground, crest and rim. `.red` by default (a blush and red core on the dark ball, the house accent), `.graphite` for neutral chrome, `.siri` for the full colour wave; build your own with `Palette(bands:ground:crest:rimCool:rimWarm:)` from hex or `Color`. A change crossfades on a calm spring."
         }
       ],
       "headings": [
@@ -3417,7 +3417,7 @@
         },
         {
           "heading": "notes",
-          "content": "Each chip is a liquid glass capsule keyed by a 32pt glyph disc at its leading end; `style.blocks` cycle across chips (the subtle palette by default: blush, mist, cream, teal and lilac, pastels in light and deep muted tones in dark, with an ink glyph) and `symbols:` gives each chip its own glyph. Pass `tint` for a single color. Chips are separate suggestions, so each is its own glass shape, 12pt apart, all in one glass group that only joins shapes inside 10pt: at rest they stay apart, and they melt together only while closing."
+          "content": "Each chip is a liquid glass capsule keyed by a 32pt glyph disc at its leading end; `style.blocks` cycle across chips (one quiet neutral disc with its glyph in the accent red `#FF0000` by default, `style.ink`) and `symbols:` gives each chip its own glyph. Pass `tint` for a single color. Chips are separate suggestions, so each is its own glass shape, 12pt apart, all in one glass group that only joins shapes inside 10pt: at rest they stay apart, and they melt together only while closing."
         },
         {
           "heading": "notes",
@@ -3573,7 +3573,7 @@
         },
         {
           "heading": "notes",
-          "content": "Closed, the stack is one pill: the first `stacked` sources (3 by default) as overlapping badges, each a neutral disc with the site's initial ringed in the surface so they stay apart, then the count (\"4 sources\", inflected for one) and a chevron. Place it directly under the answer it supports. `alignment` puts the pill at the leading edge (the default, under an answer) or centred when the stack stands on its own; the list always spans the width."
+          "content": "Closed, the stack is one pill: the first `stacked` sources (3 by default) as overlapping badges, each a neutral disc with the site's initial ringed in the surface so they stay apart, then the count (\"4 sources\", inflected for one) and a chevron in the accent red `#FF0000` (`Style.count`). Place it directly under the answer it supports. `alignment` puts the pill at the leading edge (the default, under an answer) or centred when the stack stands on its own; the list always spans the width."
         },
         {
           "heading": "notes",
@@ -3581,7 +3581,7 @@
         },
         {
           "heading": "notes",
-          "content": "Each card shows its badge, the title (up to two lines), the site and optional `detail` (a date, say), and its citation number, matching the `[1]` markers in your answer text. A tap opens `url` through `openURL`, or calls `onOpen` when you pass one, so you can show the page in-app."
+          "content": "Each card shows its badge, the title (up to two lines), the site and optional `detail` (a date, say), and its citation number, white on an accent red disc, matching the `[1]` markers in your answer text. A tap opens `url` through `openURL`, or calls `onOpen` when you pass one, so you can show the page in-app."
         },
         {
           "heading": "notes",
@@ -3961,7 +3961,7 @@
         },
         {
           "heading": "notes",
-          "content": "Colour says what kind of work is happening. Presets, all in the gentle Foundation Light tones except `.siri`: `.foundation` for thinking, the default (blush, lilac, teal and pearl over deep plum, with teal and blush rims), `.searching` (led by teal), `.reading` (led by lilac, with a teal glint) and `.writing` (rose and blush, with one hot pink band and a thin red rim); each leads with a different hue so the fade between steps still shows. `.graphite` is a colourless mark (pearl, silver and graphite) and `.siri` the loud Siri colours (blue, pink, orange, red over violet). Build your own with `ThoughtOrb.Palette(bands:ground:crest:rimCool:rimWarm:)`. A change crossfades on a calm spring, so steps that change faster than the fade glide from colour to colour instead of stacking."
+          "content": "Colour says what kind of work is happening. Presets: `.red`, the house default (accent red `#FF0000`, blush `#FFC1D6`, wine `#4A0A08` and `#FF005C` over near-black, the Foundation Light red family, not neon), `.graphite` (pearl, silver and graphite, Clear glass), `.siri` (blue, pink, orange, red over violet), and three steps in the red family on near-black: `.searching` (deep red `#A30000`, pink `#FF8FB0`, wine and `#E0004F`), `.reading` (the brightest: `#FF3B3B`, pale blush `#FFE0EA`, wine and `#FF4F86`) and `.writing` (the deepest: `#7A0000`, blush `#FF9FBD`, wine and `#B8003F`). The accent is the only hue the house presets use. The pill's four dots are the accent red (`dots:`). Build your own with `ThoughtOrb.Palette(bands:ground:crest:rimCool:rimWarm:)`. A change crossfades on a calm spring, so steps that change faster than the fade glide from colour to colour instead of stacking."
         },
         {
           "heading": "notes",
@@ -4005,7 +4005,7 @@
         },
         {
           "heading": "parameters",
-          "content": "The kind of work the colour portrays: `.foundation` (thinking, default), `.graphite` (quiet), `.siri` (loud), `.searching`, `.reading` or `.writing`, or your own `Palette(bands:ground:crest:rimCool:rimWarm:)`. A change crossfades calmly, and a quick run of changes glides from colour to colour; the motion never changes."
+          "content": "The kind of work the colour portrays: `.red` (the house default, a blush and red core), `.graphite` (neutral chrome), `.siri` (the full colour wave), `.searching`, `.reading` or `.writing` (all three in the red family), or your own `Palette(bands:ground:crest:rimCool:rimWarm:)`. A change crossfades calmly, and a quick run of changes glides from colour to colour; the motion never changes."
         }
       ],
       "headings": [
@@ -4061,7 +4061,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style.standard` (default) is neutral stone with a white sheen in light and graphite with a pale grey sheen in dark. `.foundation` is the Foundation Light shader's blush, `#FFC1D6`, with a white sheen, the same in both appearances. `.tangerine` (blush), `.sky` (mist), `.butter` (cream), `.sage` (teal), `.lilac` and `.sand` (peach) are the subtle palette as fabrics for panels and cards: soft pastels with a white sheen in light, deep muted tones whose sheen is the pastel in dark. Put the appearance's ink on them (`#0A0A0A` in light, `#FAFAFA` in dark). `.ink`, `.graphite`, `.paper` and `.indigo` still work."
+          "content": "`Style.standard` (default) is the house red fabric, in the Foundation Light shader's red family: accent red `#FF0000` (a touch deeper, `#E00000`, in dark) with a blush `#FFC1D6` sheen (`#FF8FB0` in dark) and deep folds (`depth` 0.55) that shade toward wine. `.stone` is the neutral fabric it replaced: stone with a white sheen in light and graphite with a pale grey sheen in dark. `.tangerine`, `.sky`, `.butter`, `.sage`, `.lilac` and `.sand` keep their names but are now neutral ink-tint fabrics (the same tints as the web blocks) for panels and cards; put an ink on them that reads in each appearance. `.ink`, `.graphite`, `.paper` and `.indigo` still work."
         },
         {
           "heading": "notes",
@@ -4073,7 +4073,7 @@
         },
         {
           "heading": "notes",
-          "content": "The `#Preview` is the Foundation Light `.foundation` fabric alone, full bleed, with nothing on top of it."
+          "content": "The `#Preview` is the red `.standard` fabric alone, full bleed, with nothing on top of it."
         },
         {
           "heading": "parameters",
@@ -4089,7 +4089,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Fabric color, sheen color, fold contrast and highlight tightness. `.standard` (default) is neutral: stone in light with a white sheen, graphite in dark with a pale grey sheen. `.foundation` is the Foundation Light blush, `#FFC1D6`, with a white sheen in both appearances. `.tangerine` (blush), `.sky` (mist), `.butter` (cream), `.sage` (teal), `.lilac` and `.sand` (peach) are soft pastel fabrics in light and deep muted ones in dark, for panels and cards. `.ink`, `.graphite`, `.paper` and `.indigo` remain available."
+          "content": "Fabric color, sheen color, fold contrast and highlight tightness. `.standard` (default) is the house red fabric: accent red `#FF0000` (`#E00000` in dark) with a blush sheen. `.stone` is the neutral fabric: stone in light, graphite in dark, with a white or pale grey sheen. `.tangerine`, `.sky`, `.butter`, `.sage`, `.lilac` and `.sand` keep their names but are now neutral ink-tint fabrics for panels and cards. `.ink`, `.graphite`, `.paper` and `.indigo` remain available."
         },
         {
           "heading": "parameters",
@@ -4173,7 +4173,7 @@
         },
         {
           "heading": "notes",
-          "content": "Lifted dots swell up to 3.2x and crossfade from the resting ink into the `style` highlight, so a fully lifted dot reads as a soft solid pastel."
+          "content": "Lifted dots swell up to 3.2x and crossfade from the resting ink into the `style` highlight, so a fully lifted dot reads as solid red with the default style."
         },
         {
           "heading": "notes",
@@ -4193,7 +4193,7 @@
         },
         {
           "heading": "notes",
-          "content": "`style:` sets the resting dot color (`.primary` by default) and the block the dots take on as they lift. `.standard` warms into Foundation Light blush, `#FFC1D6`, and `peak` lets only the highest dots, right under the finger, reach the accent red `#FF0000` (it comes in with the cube of the lift); `.sky` (mist), `.lilac`, `.sage` (teal) and `.butter` (cream) warm into the other soft shader tones, which read strongest on a dark ground, and `.mono` keeps the single-tone ramp."
+          "content": "`style:` sets the resting dot color (`.primary` by default) and the block the dots take on as they lift. `.standard` keeps the resting dots ink and lifts them to the accent red `#FF0000`, the one hue on the neutral ground; `.ink` deepens into full ink (`#0A0A0A` / `#FAFAFA`); `.sky`, `.lilac`, `.sage` and `.butter` keep their names but deepen into ink tints, and `.mono` keeps the single-tone ramp."
         },
         {
           "heading": "notes",
@@ -4265,7 +4265,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Resting dot color and the block color dots take on under the finger. `.standard` (default) warms into Foundation Light blush, `#FFC1D6`, and only the dots right under the finger reach the accent red; `.sky`, `.lilac`, `.sage` and `.butter` warm into the other soft shader tones; `.mono` keeps the original single-tone ramp."
+          "content": "Resting dot color and the block color dots take on under the finger. `.standard` (default) lifts the dots to the accent red `#FF0000`; `.ink` deepens into full ink; `.sky`, `.lilac`, `.sage` and `.butter` keep their names but deepen into ink tints; `.mono` keeps the original single-tone ramp."
         }
       ],
       "headings": [
@@ -4461,7 +4461,7 @@
         },
         {
           "heading": "notes",
-          "content": "**v2:** the card draws a solid block (`style.fill`, the quiet accent by default: an opaque soft red, `#FF0000` at 9% on white in light (`#FFE8E8`) and at 18% on graphite in dark (`#451717`)) with the appearance's ink, a soft-light sheen plus a faint far-side shade whose center moves opposite the tilt, as a reflection of a fixed light would, and one soft shadow that slides the same way and widens with the tilt. Pressing settles the tilt halfway to flat, tightens the shadow, and scales to `pressScale`. Disabled cards desaturate."
+          "content": "**v2:** the card draws a solid block (`style.fill`, white by default, as of Clear glass) with dark ink, a soft-light sheen plus a faint far-side shade whose center moves opposite the tilt, as a reflection of a fixed light would, and one soft shadow that slides the same way and widens with the tilt. Pressing settles the tilt halfway to flat, tightens the shadow, and scales to `pressScale`. Disabled cards desaturate."
         },
         {
           "heading": "notes",
@@ -4477,7 +4477,7 @@
         },
         {
           "heading": "notes",
-          "content": "The example is a film ticket on the quiet accent with glass caption chips (the ticket number in the accent red), regular seat numerals and a red dashed tear line between two 11pt notches at 64% of its height. The simulator has no attitude, so it drifts through a few poses on its own."
+          "content": "The example is a film ticket in the accent red `#FF0000` with white type (`style: .init(fill: Color(red: 1, green: 0, blue: 0), foreground: .white, ...)`), the one saturated block in the piece, with caption chips of white-tinted glass carrying white labels, regular seat numerals and a dashed tear line between two 11pt notches at 64% of its height. The simulator has no attitude, so it drifts through a few poses on its own."
         },
         {
           "heading": "notes",
@@ -4521,7 +4521,7 @@
         },
         {
           "heading": "parameters",
-          "content": "The card's fill, ink, sheen, shadow, and press. `.standard` is the quiet accent: an opaque soft red card with the appearance's ink."
+          "content": "The card's fill, ink, sheen, shadow, and press. `.standard` is a white card with ink."
         },
         {
           "heading": "parameters",
@@ -4613,7 +4613,7 @@
         },
         {
           "heading": "notes",
-          "content": "The example renders each picture as a flat composition in the subtle palette (a soft colour ground, a disc in another, a cropped giant word in the appearance's ink: pastels in light, deep muted tones in dark, drawn again when the appearance changes) with `ImageRenderer`; no photos ship with the piece."
+          "content": "The example renders each picture as a flat neutral composition (a grey ground, a disc, a cropped giant word in ink) with `ImageRenderer`; no photos ship with the piece. Each walk's disc is the accent red `#FF0000`, the one red element in its picture."
         },
         {
           "heading": "notes",
@@ -4769,7 +4769,7 @@
         },
         {
           "heading": "notes",
-          "content": "Give the deck an explicit frame; cards are sized to fill it."
+          "content": "Give the deck an explicit frame; cards are sized to fill it. The example's recipe cards are white (graphite in dark) with ink type and one red element, a plate in the accent red `#FF0000` cropped by the top corner."
         },
         {
           "heading": "notes",
@@ -4777,7 +4777,7 @@
         },
         {
           "heading": "notes",
-          "content": "`style:` (`SwipeDeck.Style`) sets the three `SwipeDeck.Badge` values (title, symbol, `fill` as the glass tint, `ink`; nil hides one), `cornerRadius` (which also clips the badges to your card's outline), `shadowOpacity`, and `emptyMessage`, a dashed slot drawn when the deck runs out. `.plain` turns badges and the slot off. VoiceOver actions use the badge titles. All text is medium. Badges default to clear glass with the glyph and word in the accent red (`#FF0000`) for Skip, clear glass with ink for Save, and full ink with a light label for Keep. The example's recipe cards are subtle colour art (mist, cream, teal and lilac grounds with blush, teal and cream plates: pastels in light, deep muted tones in dark) with the appearance's ink."
+          "content": "`style:` (`SwipeDeck.Style`) sets the three `SwipeDeck.Badge` values (title, symbol, `fill` as the glass tint, `ink`; nil hides one), `cornerRadius` (which also clips the badges to your card's outline), `shadowOpacity`, and `emptyMessage`, a dashed slot drawn when the deck runs out. `.plain` turns badges and the slot off. VoiceOver actions use the badge titles. All text is medium. Badges default to clear glass with ink for Skip and Save, and full ink with a light label for Keep."
         },
         {
           "heading": "notes",
@@ -4909,7 +4909,7 @@
         },
         {
           "heading": "notes",
-          "content": "Tints (Clear glass, neutral): `.sky`, the default white (graphite in dark) pass; `.butter`, `.sage` and `.lilac`, light to deeper ink tints; `.sand`, the field grey; and `.red`, the quiet accent (a soft red wash, `#FF0000` at 9% on white in light and 18% on graphite in dark) with ink that follows the appearance, which is best kept for the one pass that matters most right now, such as tonight's ticket. Your own colours take `Tint(color, ink:)` with an ink that reads on them."
+          "content": "Tints (Clear glass, neutral): `.sky`, the default white (graphite in dark) pass; `.butter`, `.sage` and `.lilac`, light to deeper ink tints; `.sand`, the field grey; and `.red`, the accent red `#FF0000` with white ink and the one pass in colour, best kept for the one that matters most right now, such as tonight's ticket (the example's concert pass). Your own colours take `Tint(color, ink:)` with an ink that reads on them."
         },
         {
           "heading": "notes",
@@ -5173,7 +5173,7 @@
         },
         {
           "heading": "notes",
-          "content": "Drawn surfaces are liquid glass. `Style` presets come from the house palette: `.standard` (motion only, your label keeps its look), `.signal` (ink glass with the background color as its label) for the one primary action, `.block(.lilac)` and the other blocks for glass tinted with a neutral grey and ink that follows the appearance, `.raised` (clear glass, ink that follows the appearance) for quiet ones. Pass `fill: .clear` for clear glass of your own. `radius`, `height` (never below 44) and `padding` are adjustable."
+          "content": "Drawn surfaces are liquid glass. `Style` presets come from the house palette: `.standard` (motion only, your label keeps its look), `.signal` (ink glass with the background color as its label) for the one primary action, `.block(.lilac)` and the other blocks for glass tinted with a neutral grey and ink that follows the appearance, `.raised` (clear glass, ink that follows the appearance) for quiet ones. Pass `fill: .clear` for clear glass of your own. The fill never takes the accent: the red goes inside the button instead, as in the example, where the ink \"Reserve table\" button keeps its background-coloured label and its trailing arrow is `HouseColor.accent`, the red `#FF0000`. `radius`, `height` (never below 44) and `padding` are adjustable."
         },
         {
           "heading": "notes",
@@ -5269,11 +5269,11 @@
         },
         {
           "heading": "notes",
-          "content": "Tap it and the label morphs to \"Checking\" while a red accent line (`#FF0000`) scans the Face ID frame on the button. The scan shows for at least 0.6 seconds, so a fast answer still reads."
+          "content": "Tap it and the label morphs to \"Checking\" while a thin accent red line scans the Face ID frame on the button. The scan shows for at least 0.6 seconds, so a fast answer still reads."
         },
         {
           "heading": "notes",
-          "content": "When the check passes, the face fades, the frame's corners close in and a red accent check draws itself as the label morphs to \"You're in\", with a success haptic. The button then stays in that state; give it a new `.id` to reset it."
+          "content": "When the check passes, the face fades, the frame's corners close in and a check draws itself in the accent red as the label morphs to \"You're in\", with a success haptic. The button then stays in that state; give it a new `.id` to reset it."
         },
         {
           "heading": "notes",
@@ -5285,7 +5285,7 @@
         },
         {
           "heading": "notes",
-          "content": "Change the labels and colors through `style`. Under Reduce Motion there is no scan sweep and no shake."
+          "content": "The button stays ink with its label in the background colour; the scan line and the check are the accent red `#FF0000` (`style.accent`). Change the labels and colors through `style`. Under Reduce Motion there is no scan sweep and no shake."
         }
       ],
       "headings": [
@@ -5337,7 +5337,7 @@
         },
         {
           "heading": "notes",
-          "content": "Initials sit on soft pastel fills from the subtle palette (blush, mist, cream, teal, lilac and peach in light, their deep muted tones in dark) in the appearance's ink, picked by a stable FNV-1a hash of the name. `Style` sets the block list, ink, the \"+N\" text, the captions and the tag's text. `ring`, `overflowFill` and `tagFill` no longer do anything: the cut, the \"+N\" bubble and the tag are glass."
+          "content": "Initials sit on solid house blocks with dark ink, picked by a stable FNV-1a hash of the name. The top (first) avatar's face carries a 2pt ring inside its edge in the accent red `#FF0000` (`Style.accent`; pass `.clear` to leave it out). `Style` sets the block list, ink, the \"+N\" text, the captions, the tag's text and that accent. `ring`, `overflowFill` and `tagFill` no longer do anything: the cut, the \"+N\" bubble and the tag are glass."
         },
         {
           "heading": "notes",
@@ -5381,7 +5381,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Optional parallel array of images; `nil` entries fall back to initials on a soft pastel fill."
+          "content": "Optional parallel array of images; `nil` entries fall back to initials on a neutral fill."
         },
         {
           "heading": "parameters",
@@ -5461,11 +5461,11 @@
     "structuredData": {
       "contents": [
         {
-          "content": "Hold to confirm, in liquid glass. The tint sweeps through the glass from the leading puck and the label inverts as it passes; letting go or dragging off drains it back. Completing fills the capsule with ink and buds a check bubble out of its end, joined to it by a liquid neck."
+          "content": "Hold to confirm, in liquid glass. The tint sweeps through the glass from the leading puck and the label inverts as it passes; letting go or dragging off drains it back. Completing fills the capsule with the red and buds a check bubble out of its end, joined to it by a liquid neck."
         },
         {
           "heading": "notes",
-          "content": "The control is a clear liquid glass squircle (corners at 42% of its height) with a tinted puck at its leading end holding the symbol. At touch-down the tint wells out of the puck to the capsule's height, then sweeps through the glass at a steady speed while held, driven by a `TimelineView`, so the edge always shows the real time left. An ink copy of the label, puck and milestone dots is cut to the fill, so all of them invert exactly under its edge."
+          "content": "The control is a clear liquid glass squircle (corners at 42% of its height) with a tinted puck at its leading end holding the symbol. At touch-down the tint wells out of the puck to the capsule's height, then sweeps through the glass at a steady speed while held, driven by a `TimelineView`, so the edge always shows the real time left. A white copy of the label, puck and milestone dots is cut to the fill, so all of them invert exactly under its edge."
         },
         {
           "heading": "notes",
@@ -5477,7 +5477,7 @@
         },
         {
           "heading": "notes",
-          "content": "At 100% the channel clicks shut: `.success`, a 2% swell and the action land on the same beat, and the action never waits for the motion. The fill turns `committedFill` (ink by default), and a beat later the capsule draws its end in as a glass check bubble in that color buds out of it, joined by a liquid neck, while the label morphs letter by letter into `committedTitle` if you pass one (\"Deleted\"), or lets go if you don't. After 1.4s the check melts back into the capsule's end, the confirmed block fades out over the glass in its own color and the label morphs back."
+          "content": "At 100% the channel clicks shut: `.success`, a 2% swell and the action land on the same beat, and the action never waits for the motion. The fill turns `committedFill` (the accent red by default), and a beat later the capsule draws its end in as a glass check bubble in that color buds out of it, joined by a liquid neck, while the label morphs letter by letter into `committedTitle` if you pass one (\"Deleted\"), or lets go if you don't. After 1.4s the check melts back into the capsule's end, the confirmed block fades out over the glass in its own color and the label morphs back."
         },
         {
           "heading": "notes",
@@ -5485,7 +5485,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style.standard` sweeps ink, with the background color as its label, and draws the puck's symbol (the example's trash can) in the accent red, `#FF0000`, on the puck and under the fill: the one red hint on the control. `glyph: nil` draws the symbol in `ink`. `Style.butter` is a calmer mid grey confirm with an ink symbol. `tint` still works and overrides the fill with white ink. `track` no longer does anything: the capsule is clear glass. Disabled (`.disabled(true)`) desaturates the control and blocks the gesture."
+          "content": "`Style.standard` sweeps the accent red `#FF0000`, the SwiftPieces red for a destructive hold, with white label, symbol and dots on it; `Style.signal` is the earlier ink sweep with the background color as its label, for important actions that aren't destructive; `Style.butter` is a calmer mid grey confirm. `tint` still works and overrides the fill with white ink. `track` no longer does anything: the capsule is clear glass. Disabled (`.disabled(true)`) desaturates the control and blocks the gesture."
         },
         {
           "heading": "notes",
@@ -5561,7 +5561,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Label, fill, ink and committed colors plus height. `.standard` is the house palette with an ink fill."
+          "content": "Label, fill, ink and committed colors plus height. `.standard` is the house palette with the accent red fill and white ink."
         },
         {
           "heading": "parameters",
@@ -5765,7 +5765,7 @@
         },
         {
           "heading": "notes",
-          "content": "Drag the thumb to the end to confirm. A soft aura in the Foundation Light shader's colours (blush, lilac, teal and pearl, with hot pink and the accent red `#FF0000` as one short run) gathers under your thumb and follows it, growing brighter the further you go."
+          "content": "The track stays ink and the thumb white; the arrow on the thumb is the accent red `#FF0000` (`Style.onThumb`), and so is the check it folds into (`Style.onAccent`). Drag the thumb to the end to confirm. A soft silver light gathers under your thumb and follows it, growing brighter the further you go."
         },
         {
           "heading": "notes",
@@ -5773,7 +5773,7 @@
         },
         {
           "heading": "notes",
-          "content": "At the end the light floods the whole track, the track folds into a red check (`#FF0000`) on the track's ink and a soft ring of light lets go, with a success haptic. `action` runs once."
+          "content": "At the end the light floods the whole track, the track folds into a red check and a soft ring of light lets go, with a success haptic. `action` runs once."
         },
         {
           "heading": "notes",
@@ -5789,7 +5789,7 @@
         },
         {
           "heading": "notes",
-          "content": "Under Reduce Motion the light holds still and still follows the thumb, and there is no ring. Under Reduce Transparency the aura becomes a plain blush edge."
+          "content": "Under Reduce Motion the light holds still and still follows the thumb, and there is no ring. Under Reduce Transparency the light becomes a plain bright edge."
         }
       ],
       "headings": [
@@ -5822,6 +5822,10 @@
         {
           "heading": "notes",
           "content": "`SplitButton(isPaused:onFinish:)` is one liquid glass Pause button for a run, a recording or a timer. Tap it and it splits in two. The glass slides left and becomes Resume, and an ink Finish buds off its right side, held by a neck of glass until the two part."
+        },
+        {
+          "heading": "notes",
+          "content": "The flag glyph inside the ink Finish button is the accent red `#FF0000` (`style.glyph`); Pause and Resume stay clear glass with ink. The example adds a red live dot before \"Outdoor Run\" that dims while paused."
         },
         {
           "heading": "notes",
@@ -6425,7 +6429,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` sets `up` and `down` (the chip's glass tints), `ink`, `muted`, `dimsFraction`, and `tintsWhileRolling` (tints the digits from the start of a roll until it lands, switching without a fade; best on dark grounds)."
+          "content": "`Style` sets `up` and `down` (the chip's glass tints), `ink`, `muted`, `dimsFraction`, `tintsWhileRolling` (tints the digits from the start of a roll until it lands, switching without a fade; best on dark grounds) and `symbol`, the colour of a leading symbol such as the currency sign: the accent red `#FF0000` by default, the tertiary grey while loading, `nil` to draw it like the digits. The digits stay ink."
         },
         {
           "heading": "notes",
@@ -6989,7 +6993,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` holds the three blocks, the ink, the signal tint and its ink, the text colors and the details panel's glass tint (`raised`, clear by default), with house palette defaults that adapt to light and dark. `accent` still overrides the block."
+          "content": "`Style` holds the three blocks, the ink, the signal tint and its ink, the text colors and the details panel's glass tint (`raised`, clear by default), with house palette defaults that adapt to light and dark. `highlight` is the accent red `#FF0000`, used in two small spots: the empty tray's mark and the retry spinner in the progress bubble (the check, the cross and the action stay ink). The `accent:` initializer argument still overrides the block."
         },
         {
           "heading": "notes",
@@ -7437,7 +7441,7 @@
         },
         {
           "heading": "notes",
-          "content": "Bones stand in for content, not chrome, so they stay solid rather than liquid glass: glass is for the controls that load around them. The example rows use regular and medium weights, like every string in the library."
+          "content": "Bones stand in for content, not chrome, so they stay solid rather than liquid glass: glass is for the controls that load around them. The example rows use regular and medium weights, like every string in the library. Once they load, the first, next-up row's time (\"9:30\") is the accent red `#FF0000` at medium weight; the bones and the sweep stay neutral."
         },
         {
           "heading": "notes",
@@ -7705,11 +7709,11 @@
         },
         {
           "heading": "notes",
-          "content": "The trigger is ink (`.primary`) with the background colour on it by default (`tint` is optional; `nil` uses `Style.trigger`). All type and symbols are medium weight."
+          "content": "The trigger is ink (`.primary`) by default with its glyph (the plus, the close mark and the confirming check) in the accent red `#FF0000`, `Style.triggerInk` (`tint` is optional; `nil` uses `Style.trigger`). All type and symbols are medium weight."
         },
         {
           "heading": "notes",
-          "content": "`Style`: `trigger`, `ink`, `labelInk`, `triggerSize`, `itemSize`, `scrimOpacity`, `confirmsAction`; `labelFill` is kept for existing code but no longer used, since names are neutral glass. In an arc of three or more, the top item's name sits above it."
+          "content": "`Style`: `trigger`, `triggerInk`, `ink`, `labelInk`, `triggerSize`, `itemSize`, `scrimOpacity`, `confirmsAction`; `labelFill` is kept for existing code but no longer used, since names are neutral glass. In an arc of three or more, the top item's name sits above it."
         },
         {
           "heading": "notes",
@@ -7817,7 +7821,7 @@
         },
         {
           "heading": "notes",
-          "content": "The capsule trades its icons for the open mode's controls, which you build in `panel`: they blur in where the icons blurred out, on the reveal and dismiss roles. The panel gets the capsule's height (56pt) and the full width beside the anchor, so give its contents `maxWidth: .infinity` to span it, as the example's waveform, photos, chips and format buttons do; keep it plain content, since the capsule is already the glass. The example turns Voice into a live waveform and a running time, Photo into recent shots (soft pastel stand-ins), Timer into duration chips and Text into format controls."
+          "content": "The capsule trades its icons for the open mode's controls, which you build in `panel`: they blur in where the icons blurred out, on the reveal and dismiss roles. The panel gets the capsule's height (56pt) and the full width beside the anchor, so give its contents `maxWidth: .infinity` to span it, as the example's waveform, photos, chips and format buttons do; keep it plain content, since the capsule is already the glass. The example turns Voice into a live waveform and a running time, Photo into recent shots, Timer into duration chips and Text into format controls."
         },
         {
           "heading": "notes",
@@ -8085,7 +8089,7 @@
         },
         {
           "heading": "notes",
-          "content": "Rest the parts of one control 6pt apart, inside the merge distance, so the neck holds (a transport's previous, play and next, as in the example); rest separate actions 26pt apart, so each is its own bubble. Put every surface of one piece of UI in one group, never one group inside another, and never one surface on top of another."
+          "content": "Rest the parts of one control 6pt apart, inside the merge distance, so the neck holds (a transport's previous, play and next, as in the example, where play is the ink main action with its glyph in the accent red `#FF0000`, the one red spot); rest separate actions 26pt apart, so each is its own bubble. Put every surface of one piece of UI in one group, never one group inside another, and never one surface on top of another."
         },
         {
           "heading": "notes",
@@ -8817,7 +8821,7 @@
     "structuredData": {
       "contents": [
         {
-          "content": "Colors and metrics for `DateStrip`. `.standard` is the house palette: a soft red pill with a thin red edge and ink on it, and a red dot for today."
+          "content": "Colors and metrics for `DateStrip`. `.standard` is the house palette: the accent red with white on it."
         },
         {
           "heading": "notes",
@@ -8825,11 +8829,11 @@
         },
         {
           "heading": "notes",
-          "content": "The selected day is a soft red pill (the accent at 9% in light and 18% in dark, inside a thin red edge) with its number in ink; today keeps a red dot, on the pill too. Within a week it flows to the day you tap: the edge facing the new day leads on a tight spring and the far edge follows on a looser one, so it stretches across and gathers in."
+          "content": "The selected day is a red pill with its number in white. Within a week it flows to the day you tap: the edge facing the new day leads on a tight spring and the far edge follows on a looser one, so it stretches across and gathers in."
         },
         {
           "heading": "notes",
-          "content": "Picking a day in another week buds the pill in place on the new day, from a small dot to the full pill. It never travels in from a day that is off screen, so it can't streak across the strip."
+          "content": "Picking a day in another week buds the pill in place on the new day, from a small red dot to the full pill. It never travels in from a day that is off screen, so it can't streak across the strip."
         },
         {
           "heading": "notes",
@@ -9041,7 +9045,7 @@
         },
         {
           "heading": "notes",
-          "content": "Single-select marks the pick with one glass puck tinted `Style.indicator`, a brighter glass lens by default, with labels in the accent red (`Style.onIndicator`). At rest the selected chip carries the tint itself, so it moves with the chip through any layout change, such as counts refreshing. On a new pick the puck lifts off and travels edge by edge: the edge facing the new chip leads on a snap spring and the far edge follows a beat later on a slightly looser one, so the puck stretches toward the pick (by about an eighth of the jump) and gathers in on it, melting into each chip it crosses on the way. The edges move in points, so the pace stays even across chips of different widths. It lands with a little give, each edge a few percent of the jump past its mark, and settles without wobbling, and a pick made while it is still landing retargets it smoothly. At the first or last chip the rail's end stops the leading edge, so the puck squashes against the end with its squircle cap intact. Once the far edge settles, the new chip takes the tint back. Tapping the selected chip again keeps it selected, so include an \"All\" option if you need a neutral state."
+          "content": "Single-select marks the pick with one glass puck tinted `Style.indicator`, ink by default, with labels in the accent red (`Style.onIndicator`). At rest the selected chip carries the tint itself, so it moves with the chip through any layout change, such as counts refreshing. On a new pick the puck lifts off and travels edge by edge: the edge facing the new chip leads on a snap spring and the far edge follows a beat later on a slightly looser one, so the puck stretches toward the pick (by about an eighth of the jump) and gathers in on it, melting into each chip it crosses on the way. The edges move in points, so the pace stays even across chips of different widths. It lands with a little give, each edge a few percent of the jump past its mark, and settles without wobbling, and a pick made while it is still landing retargets it smoothly. At the first or last chip the rail's end stops the leading edge, so the puck squashes against the end with its squircle cap intact. Once the far edge settles, the new chip takes the tint back. Tapping the selected chip again keeps it selected, so include an \"All\" option if you need a neutral state."
         },
         {
           "heading": "notes",
@@ -9049,7 +9053,7 @@
         },
         {
           "heading": "notes",
-          "content": "Multi-select tints each picked chip's glass and blurs a red check into it. The tint comes on as the press springs back, so a pick clicks on in one motion. Tints come from `Style.blocks` by option position, so a chip keeps its color wherever it moves; the house palette is the brighter glass lens with ink labels, since a pick is a selection. Picks file to the leading edge first and the rest of the chips make room a beat after. A chip that travels far can carry its give a little into the gap as it lands, and slips under its neighbor rather than over: a new pick under the chip before it, a deselected chip under the chip after it."
+          "content": "Multi-select tints each picked chip's glass and blurs a red check into it. The tint comes on as the press springs back, so a pick clicks on in one motion. Tints come from `Style.blocks` by option position, so a chip keeps its color wherever it moves; the house palette is ink, since a pick is a selection. Picks file to the leading edge first and the rest of the chips make room a beat after. A chip that travels far can carry its give a little into the gap as it lands, and slips under its neighbor rather than over: a new pick under the chip before it, a deselected chip under the chip after it."
         },
         {
           "heading": "notes",
@@ -9397,7 +9401,7 @@
         },
         {
           "heading": "notes",
-          "content": "Each tap flashes its button to a brighter glass lens, rolls the count and plays a soft haptic. A count at its limit dims its button. Adults and children together never pass `maximum`, and there is always at least one adult."
+          "content": "The person glyph in the pill is the accent red `#FF0000` (`Style.glyph`). Each tap flashes its button ink with a red symbol (`Style.onAccent`), rolls the count and plays a soft haptic. A count at its limit dims its button. Adults and children together never pass `maximum`, and there is always at least one adult."
         },
         {
           "heading": "notes",
@@ -9441,7 +9445,7 @@
     "structuredData": {
       "contents": [
         {
-          "content": "Colors and metrics for `InterestChips`. `.standard` is the house palette: ink on neutral glass, a brighter glass lens flood and an accent red check."
+          "content": "Colors and metrics for `InterestChips`. `.standard` is the house palette: ink on neutral glass, with an accent red check."
         },
         {
           "heading": "notes",
@@ -9449,7 +9453,7 @@
         },
         {
           "heading": "notes",
-          "content": "Each chip sits on liquid glass. A picked chip floods with a brighter glass lens from its leading edge, its label staying ink, as a red check grows in beside its label, on the morph spring. Tapping it again lets it go."
+          "content": "Each chip sits on liquid glass. A picked chip floods with ink from its leading edge, its label turning the background color, as a red check grows in beside its label, on the morph spring. Tapping it again lets it go."
         },
         {
           "heading": "notes",
@@ -9909,7 +9913,7 @@
         },
         {
           "heading": "notes",
-          "content": "A brighter glass lens row (with ink text) flows to your tap, the panel drains back in, and the pill reads the time you chose, such as \"Tomorrow, 9 AM\", beside a bell that turns red; the chosen row's icon is the accent red too. The remove row is the one status red word."
+          "content": "An ink row flows to your tap, the panel drains back in, and the pill reads the time you chose, such as \"Tomorrow, 9 AM\", beside a bell that turns ink; the chosen row's icon is the accent red. The remove row is the one status red word."
         },
         {
           "heading": "notes",
@@ -9989,7 +9993,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` sets the trough, buttons, glyph, the numeral block and its ink, and the height (44pt minimum, 52pt by default). `.standard` is neutral glass with ink glyphs; pass `.init(block:)` to tint the pill."
+          "content": "`Style` sets the trough, buttons, glyph, the numeral block, the ruler's ink, the numeral's colour (`numeral`) and the height (44pt minimum, 52pt by default). `.standard` is neutral glass with ink glyphs and the numeral in the accent red `#FF0000`, the value that matters; the example's second stepper (high chairs) passes an ink `numeral` so only the guest count is red. Pass `.init(block:)` to tint the pill."
         },
         {
           "heading": "notes",
@@ -10229,7 +10233,7 @@
         },
         {
           "heading": "notes",
-          "content": "Points are stored in the pad's coordinates together with the pad size they were captured at (`canvasSize`). When the pad changes size (rotation, split view, a different `Style.height`) the signature scales uniformly, anchored to the bottom and the leading edge so it stays on the line next to the cross. Strokes added after a resize join the same space."
+          "content": "Points are stored in the pad's coordinates together with the pad size they were captured at (`canvasSize`). When the pad changes size (rotation, split view, a different `Style.height`) the signature scales uniformly, anchored to the bottom and the leading edge so it stays on the line next to the cross (the sign-here mark, in the accent red `#FF0000`, `Style.mark`). Strokes added after a resize join the same space."
         },
         {
           "heading": "notes",
@@ -10441,7 +10445,7 @@
         },
         {
           "heading": "notes",
-          "content": "Each tap pulses a soft pastel light (blush, lilac, teal and pearl from the Foundation Light shader, with one short run of hot pink and red, as in Slide to Pay) at the side you pressed, then lets it settle back around the stepper. A red dot pops in or out for each person."
+          "content": "Each tap pulses a soft silver light at the side you pressed, then lets it settle back around the stepper. A red dot pops in or out for each person."
         },
         {
           "heading": "notes",
@@ -10493,7 +10497,7 @@
         },
         {
           "heading": "notes",
-          "content": "Each swatch is a named color, so VoiceOver reads the name (\"Mist, selected\") rather than a color value. `SwatchPicker.house` is six subtle tag colors (blush, mist, cream, teal, lilac and peach), pastels in light and deep muted tones in dark, with the selection ring in the accent red; pass your own `[Swatch]` for a tag or theme palette."
+          "content": "Each swatch is a named color, so VoiceOver reads the name (\"Blue, selected\") rather than a color value. `SwatchPicker.house` is six tag colors in the house palette: ink, graphite, stone, mist, white and the accent red `#FF0000`, each with a 0.5pt hairline so white and ink keep their edge on either page. The example starts on red; pass your own `[Swatch]` for a tag or theme palette."
         },
         {
           "heading": "notes",
@@ -10541,7 +10545,7 @@
     "structuredData": {
       "contents": [
         {
-          "content": "Colors and metrics for `TimeSlotPicker`. `.standard` is the house palette: a soft red selection with a thin red edge and an ink time, on neutral glass."
+          "content": "Colors and metrics for `TimeSlotPicker`. `.standard` is the house palette: the accent red on neutral glass."
         },
         {
           "heading": "notes",
@@ -10549,7 +10553,7 @@
         },
         {
           "heading": "notes",
-          "content": "Open times sit on liquid glass squircles in a grid of `columns` (three by default, two at accessibility text sizes). The soft red selection (the accent at 9% in light and 18% in dark, with a thin red edge) flows to the time you tap, along a row or across rows: the edges facing the new slot lead on a tight spring and the far edges follow on a looser one, so it stretches toward the pick and gathers in. The label under it stays ink."
+          "content": "Open times sit on liquid glass squircles in a grid of `columns` (three by default, two at accessibility text sizes). The red selection flows to the time you tap, along a row or across rows: the edges facing the new slot lead on a tight spring and the far edges follow on a looser one, so it stretches toward the pick and gathers in. The label under it turns to the background color."
         },
         {
           "heading": "notes",
@@ -10817,7 +10821,7 @@
         },
         {
           "heading": "notes",
-          "content": "Depth is driven by the same progress: pages shrink by `style.recede`, fade by `style.dim`, and their shadow gets lighter and leans back toward the centered page as they leave center. The `phase` handed to your content is -1...1, for inner parallax; the example drifts a cropped ink disc by `phase * 40` inside a solid color card. Under Reduce Motion the phase is 0 and only the dim remains."
+          "content": "Depth is driven by the same progress: pages shrink by `style.recede`, fade by `style.dim`, and their shadow gets lighter and leans back toward the centered page as they leave center. The `phase` handed to your content is -1...1, for inner parallax; the example drifts a cropped ink disc by `phase * 40` inside a solid color card (Kyoto's disc is the accent red `#FF0000`, the one red element). Under Reduce Motion the phase is 0 and only the dim remains."
         },
         {
           "heading": "notes",
@@ -11417,7 +11421,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` (`PagedListStyle`): `text`, `secondaryText`, `field`, `error`, `retry`, `end`, `ink`, `rowSpacing`, `contentPadding`, `skeletonRows`. Colour follows meaning: `error` (status red) marks errors, `retry` (ink) tints the primary action, `end` (status green) marks success, and the pill itself is neutral glass (`field` under Reduce Transparency). The pill, discs and Retry scale with Dynamic Type, and at accessibility sizes Retry buds out below the pill instead of beside it. All text is medium."
+          "content": "`Style` (`PagedListStyle`): `text`, `secondaryText`, `field`, `error`, `retry`, `end`, `ink`, `rowSpacing`, `contentPadding`, `skeletonRows`, `accent`. Colour follows meaning: `error` (status red) marks errors, `retry` (ink) tints the primary action, `end` (status green) marks success, `accent` (the red `#FF0000`) colours the footer's loading spinner and the arrow and spinner inside the ink Retry bubble, and the pill itself is neutral glass (`field` under Reduce Transparency). The pill, discs and Retry scale with Dynamic Type, and at accessibility sizes Retry buds out below the pill instead of beside it. All text is medium."
         },
         {
           "heading": "notes",
@@ -11777,7 +11781,7 @@
         },
         {
           "heading": "notes",
-          "content": "Press and hold an event for a moment and it lifts off the grid, turning a soft red (the accent at 9% in light and 18% in dark, over its own fill, with a thin red leading edge and the same ink text) with a soft shadow, and a dashed ghost stays where it was."
+          "content": "Press and hold an event for a moment and it lifts off the grid, turning ink with a soft shadow, and a dashed ghost stays where it was. Every event you can move carries a thin leading edge in the accent red `#FF0000` (`Style.edge`), at rest and while lifted; fixed events have none."
         },
         {
           "heading": "notes",
@@ -11829,7 +11833,7 @@
         },
         {
           "heading": "notes",
-          "content": "Tap a section's title and its rows fold up into a stack of cards, the bottom ones tucking in first, with a red count beside the title. The sections below slide up to meet it. Tap the title or the stack and the cards deal back out from the top."
+          "content": "Tap a section's title and its rows fold up into a stack of cards, the bottom ones tucking in first, with a count badge beside the title, white on the accent red `#FF0000`; the title's chevron is the same red. The sections below slide up to meet it. Tap the title or the stack and the cards deal back out from the top."
         },
         {
           "heading": "notes",
@@ -11949,7 +11953,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` (`StatusTimeline.Style`): `current` (the live node, accent red), `currentInk`, `currentPanel` (the live step's open panel, plain glass with `text` on it), `complete`, `failed`, `ink`, `text`, `muted`. `surface` is kept so existing code compiles but no longer draws anything: open detail sits on glass. `tint:` still overrides both the current and complete colors."
+          "content": "`Style` (`StatusTimeline.Style`): `current` (the live node, accent red), `currentInk`, `currentPanel` (the live step's open panel, ink), `complete`, `failed`, `ink`, `text`, `muted`. `surface` is kept so existing code compiles but no longer draws anything: open detail sits on glass. `tint:` still overrides both the current and complete colors."
         },
         {
           "heading": "notes",
@@ -12029,7 +12033,7 @@
         },
         {
           "heading": "notes",
-          "content": "The row is a liquid glass card (26pt continuous radius) and its actions are tinted glass bubbles, ink by default, with glyphs in the background colour, `style.tileGap` (6pt) from the card and from each other. That gap sits inside the liquid merge distance, so an open row is one liquid surface: card and bubbles held together by necks. Pass deep tints as `tint`; the house uses ink for actions, status red only for a destructive one such as delete, and a dark grey for a secondary one such as snooze. On iOS 26 this is Liquid Glass; before that the same shapes draw as frosted Material, and under Reduce Transparency as solid fills."
+          "content": "The row is a liquid glass card (26pt continuous radius) and its actions are tinted glass bubbles, ink by default, with glyphs in the background colour, `style.tileGap` (6pt) from the card and from each other. That gap sits inside the liquid merge distance, so an open row is one liquid surface: card and bubbles held together by necks. Pass deep tints as `tint`; the house uses ink for actions, the accent red `#FF0000` (`style.destructive`, the SwiftPieces red) only for a destructive one such as delete, with white glyph and label on it, and a dark grey for a secondary one such as snooze. On iOS 26 this is Liquid Glass; before that the same shapes draw as frosted Material, and under Reduce Transparency as solid fills."
         },
         {
           "heading": "notes",
@@ -12169,11 +12173,11 @@
         },
         {
           "heading": "notes",
-          "content": "Rows are soft cards (`style.surface`, 22pt radius) with liquid glass chrome. The check is a glass bubble: clear glass with a faint ring while open, the complete tint once done, the snooze tint with a moon while snoozed. Priority sits on a small tinted glass chip (HIGH ink, MED and LOW lighter ink tints) with background-coloured text; due dates carry a clock glyph; a snoozed task gets a grey glass Snoozed chip. On iOS 26 this is Liquid Glass; before that frosted Material, and under Reduce Transparency solid fills."
+          "content": "Rows are soft cards (`style.surface`, 22pt radius) with liquid glass chrome. The check is a glass bubble: clear glass with a faint ring while open, the accent red `#FF0000` (`style.check`) with a white check once done, the snooze tint with a moon while snoozed. Priority sits on a small tinted glass chip (HIGH ink, MED and LOW lighter ink tints) with background-coloured text; due dates carry a clock glyph; a snoozed task gets a grey glass Snoozed chip. On iOS 26 this is Liquid Glass; before that frosted Material, and under Reduce Transparency solid fills."
         },
         {
           "heading": "notes",
-          "content": "Completion is a sequence, not a toggle: the card flashes into the solid `tint` block (status green by default) while the check bubble is stamped in ink and pops with a `.success` haptic, the check draws in with a trimmed path, the strike-through grows across the title, then the row settles back and folds down compact with a slight give (smaller padding, type and check), the ink fading to show the tinted glass and the due label and priority folding away together. Setting `status` to `.completed` from outside runs the same sequence; rows that load already completed start settled. `.open` reverses it: the check and strike clear quickly, the bubble's tint drains and the row opens back up. Snoozing morphs the card in place: the check turns grey with a moon, the due label swaps for the Snoozed chip and the priority folds away, staying hidden if the snoozed task is then completed."
+          "content": "Completion is a sequence, not a toggle: the card flashes to a quiet ink tint (`style.flash`; a solid block in `tint` if you pass one) while the check bubble is stamped in the accent red and pops with a `.success` haptic, the check draws in with a trimmed path, the strike-through grows across the title, then the row settles back and folds down compact with a slight give (smaller padding, type and check), the stamp fading to show the red tinted glass and the due label and priority folding away together. Setting `status` to `.completed` from outside runs the same sequence; rows that load already completed start settled. `.open` reverses it: the check and strike clear quickly, the bubble's tint drains and the row opens back up. Snoozing morphs the card in place: the check turns grey with a moon, the due label swaps for the Snoozed chip and the priority folds away, staying hidden if the snoozed task is then completed."
         },
         {
           "heading": "notes",
@@ -12197,7 +12201,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` (`TaskRow.Style`): `surface`, `text`, `muted`, `ink`, `complete`, `snooze`, `delete`, `high`, `medium`, `low`, `cornerRadius`. The tints color glass; `tint:` still overrides the complete color."
+          "content": "`Style` (`TaskRow.Style`): `surface`, `text`, `muted`, `ink`, `complete`, `check`, `checkInk`, `flash`, `snooze`, `delete`, `high`, `medium`, `low`, `cornerRadius`. The tints color glass; `tint:` still overrides the check, the flash and the complete bubble together, flashing the card into that block as before."
         },
         {
           "heading": "notes",
@@ -12253,7 +12257,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Color for the check, the completion flash and the complete bubble. `nil` uses `style.complete`."
+          "content": "Color for the check, the completion flash and the complete bubble. `nil` uses `style.check` for the check, `style.flash` for the flash and `style.complete` for the bubble."
         },
         {
           "heading": "parameters",
@@ -12610,6 +12614,10 @@
         {
           "heading": "notes",
           "content": "`Style` sets the card, skeleton, highlight, title, secondary (the chip's text) and tile colors, the letter ink and the corner radius. `.disabled(true)` dims the card."
+        },
+        {
+          "heading": "notes",
+          "content": "The example's large card carries a drawn Lisbon cover in neutral greys with one red element, the tram, in the accent red `#FF0000`."
         },
         {
           "heading": "parameters",
@@ -13173,7 +13181,7 @@
         },
         {
           "heading": "notes",
-          "content": "The example pages through flat color prints; a dismiss collapses the viewer and the example presents it again, so the preview only ever shows the viewer."
+          "content": "The example pages through flat neutral prints, the first (\"Noon\") with its disc in the accent red `#FF0000`, the one red element; a dismiss collapses the viewer and the example presents it again, so the preview only ever shows the viewer."
         },
         {
           "heading": "notes",
@@ -13281,7 +13289,7 @@
         },
         {
           "heading": "notes",
-          "content": "Drawn in one `Canvas`: round dots, three finder eyes with soft corners and red centres, and an optional logo on an ink tile (symbols and template images in red) in a cleared square at the centre. It fills the square it is given and stays crisp at any size."
+          "content": "Drawn in one `Canvas`: round dots, three finder eyes with soft corners and ink centres, and an optional logo, white on a tile in the accent red `#FF0000`, in a cleared square at the centre. It fills the square it is given and stays crisp at any size."
         },
         {
           "heading": "notes",
@@ -13345,7 +13353,7 @@
         },
         {
           "heading": "notes",
-          "content": "The thumbnail is a `ShareLink`, so a tap opens the share sheet with the image. A glass note beside it shows `message` with a red check, and both slide away after `holdDuration` seconds."
+          "content": "The thumbnail is a `ShareLink`, so a tap opens the share sheet with the image. A glass note beside it shows `message` with an ink check, and both slide away after `holdDuration` seconds."
         },
         {
           "heading": "notes",
@@ -13913,7 +13921,7 @@
         },
         {
           "heading": "notes",
-          "content": "Preset `stops` sit in a glass capsule with the chosen one on a brighter glass lens disc, its value in ink, that flows: its leading edge reaches the new stop first and the far edge follows, so it stretches and gathers in."
+          "content": "Preset `stops` sit in a glass capsule with the chosen one on an ink disc that flows: its leading edge reaches the new stop first and the far edge follows, so it stretches and gathers in."
         },
         {
           "heading": "notes",
@@ -14005,7 +14013,7 @@
         },
         {
           "heading": "notes",
-          "content": "The `#Preview` is the single card the modifier moves: a white (graphite in dark) boarding pass with a hairline and one soft shadow, with the modifier's own scrim behind it and its glass hint at the top."
+          "content": "The `#Preview` is the single card the modifier moves: a white (graphite in dark) boarding pass with a hairline and one soft shadow, its gate number in the accent red `#FF0000`, with the modifier's own scrim behind it and its glass hint at the top."
         },
         {
           "heading": "notes",
@@ -14593,7 +14601,7 @@
     "structuredData": {
       "contents": [
         {
-          "content": "A step progress indicator for multi-step flows that shows where you are, what is done, and lets people go back without letting them jump ahead of what they have filled in. The stops are liquid glass resting joined, so the whole trail reads as one shape with short necks. Done steps carry a check, the current step is a brighter glass lens with its number and title in red, steps people have already reached beyond the current one show their number in full text, and steps not reached yet show it muted. Moving to another step stretches the lens from one stop to the other, its leading edge first, and gathers it there, while the titles and checks blur over. Tap a done or reached step to go there. A tap on a step that hasn't been reached shakes that stop and nothing moves. Drag sideways along the trail to carry the capsule across the reachable steps, with a tick on each; it gives at the last one it may reach and lands where you let go. Vertical swipes still scroll the screen. When the trail doesn't fit, the capsule drops its title (the caption names the step instead), and then the stops shrink. It never wraps and never clips. The trail hugs its content and starts at the leading edge, keeping the width of its widest step so nothing around it moves."
+          "content": "A step progress indicator for multi-step flows that shows where you are, what is done, and lets people go back without letting them jump ahead of what they have filled in. The stops are liquid glass resting joined, so the whole trail reads as one shape with short necks. Done steps carry a check, the current step is an ink capsule with its number and title, steps people have already reached beyond the current one show their number in full text, and steps not reached yet show it muted. Moving to another step stretches the ink from one stop to the other, its leading edge first, and gathers it there, while the titles and checks blur over. Tap a done or reached step to go there. A tap on a step that hasn't been reached shakes that stop and nothing moves. Drag sideways along the trail to carry the capsule across the reachable steps, with a tick on each; it gives at the last one it may reach and lands where you let go. Vertical swipes still scroll the screen. When the trail doesn't fit, the capsule drops its title (the caption names the step instead), and then the stops shrink. It never wraps and never clips. The trail hugs its content and starts at the leading edge, keeping the width of its widest step so nothing around it moves."
         },
         {
           "heading": "notes",
@@ -14605,11 +14613,11 @@
         },
         {
           "heading": "notes",
-          "content": "Every stop is liquid glass, resting joined, so the trail reads as one shape with short necks. Done steps carry a check, the current step is a brighter glass lens with its number and title in the accent red, steps already reached beyond the current one show their number in full text and steps not reached yet show it muted. Ink marks the current step and nothing else."
+          "content": "Every stop is liquid glass, resting joined, so the trail reads as one shape with short necks. Done steps carry a check, the current step is a red capsule with its number and title in white, steps already reached beyond the current one show their number in full text and steps not reached yet show it muted. Ink marks the current step and nothing else."
         },
         {
           "heading": "notes",
-          "content": "Moving to another step closes one capsule and opens the other while the lens stretches across: the edge facing the move leads and the far edge lets go a beat later, so the lens reaches over the neck and gathers on the new stop. The old title blurs out as its capsule shrinks into a circle and its check blurs in; the new title blurs in as the capsule opens. A move made while another is still landing picks up from where everything is."
+          "content": "Moving to another step closes one capsule and opens the other while the red stretches across: the edge facing the move leads and the far edge lets go a beat later, so the red reaches over the neck and gathers on the new stop. The old title blurs out as its capsule shrinks into a circle and its check blurs in; the new title blurs in as the capsule opens. A move made while another is still landing picks up from where everything is."
         },
         {
           "heading": "notes",
@@ -14653,7 +14661,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` sets the accent (the current capsule, a brighter glass lens by default) and the ink on it (the accent red), the label and secondary label colors, the stop height (34 by default, at least 28) and the longest title. `Messages` replaces any line of copy: the VoiceOver label, the caption, the spoken value, the finished state and the Go to action, for example `.init(label: \"Checkout progress\")`. All of them are localizable through your String Catalog."
+          "content": "`Style` sets the accent (the current capsule) and the ink on it, the label and secondary label colors, the stop height (34 by default, at least 28) and the longest title. `Messages` replaces any line of copy: the VoiceOver label, the caption, the spoken value, the finished state and the Go to action, for example `.init(label: \"Checkout progress\")`. All of them are localizable through your String Catalog."
         },
         {
           "heading": "parameters",
@@ -14709,7 +14717,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Colors and size. Defaults to the SwiftPieces house palette (a brighter glass lens with a red number and title for the current step, on neutral glass), adapting to light and dark."
+          "content": "Colors and size. Defaults to the SwiftPieces house palette (an ink current step on neutral glass), adapting to light and dark."
         }
       ],
       "headings": [
@@ -14753,7 +14761,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style`: `.standard` puts an ink title (following the appearance) on a plain neutral hero with no scrim; `.overImage` uses a white title over a soft scrim for photos. Both set `surface`, the house ground behind the pinned row and the bar. Copy a style and change one property to customize."
+          "content": "`Style`: `.standard` puts an ink title (following the appearance) on a plain neutral hero with no scrim; `.overImage` uses a white title over a soft scrim for photos. Both set `surface`, the house ground behind the pinned row and the bar. Copy a style and change one property to customize. The example's hero is neutral ink tints with a mountain symbol and one red element: the sun disc at its top trailing corner, in the accent red `#FF0000`."
         },
         {
           "heading": "notes",
@@ -14997,7 +15005,7 @@
         },
         {
           "heading": "notes",
-          "content": "Destructive cards use a neutral tile with a red glyph and status red glass for the primary (the one filled red button the house allows, inside a delete confirm), and play `.warning` as the card lands, or on the tap if you confirm before it does. Other cards use a neutral tile and ink glass (the label color) for the primary, with the background colour on it. The tile symbol bounces as the card lands on every presentation. Both capsules sink slightly while pressed. All text is medium weight."
+          "content": "Destructive cards use a neutral tile with a red glyph and red glass for the primary with a white label, both in the accent red `#FF0000`, the SwiftPieces red (the one filled red button the house allows, inside a delete confirm), and play `.warning` as the card lands, or on the tap if you confirm before it does. Other cards use a neutral tile and ink glass (the label color) for the primary, with the background colour on it. The tile symbol bounces as the card lands on every presentation. Both capsules sink slightly while pressed. All text is medium weight."
         },
         {
           "heading": "notes",
@@ -15141,7 +15149,7 @@
         },
         {
           "heading": "notes",
-          "content": "`notices` is the stack, newest first, and the source of truth: a swipe or Clear all removes from it, and you add, update and remove notices the same way. Each `Notice` has a unique `id`, a title, an optional message, an SF Symbol on a solid tile (`tint: .sky`, `.butter`, `.sage`, `.lilac`, `.sand`, which are quiet ink tints in the Clear glass look, `.red` (status red) for the one that can't wait, `.neutral` for system messages, or `.init(color, ink:)`), and an optional `date`."
+          "content": "`notices` is the stack, newest first, and the source of truth: a swipe or Clear all removes from it, and you add, update and remove notices the same way. Each `Notice` has a unique `id`, a title, an optional message, an SF Symbol on a solid tile (`tint: .sky`, `.butter`, `.sage`, `.lilac`, `.sand`, which are quiet ink tints in the Clear glass look, `.alert` (the neutral tile with its symbol in the accent red `#FF0000`) for the one that can't wait, as on the example's top \"Gate changed\" notice, `.red` (status red), `.neutral` for system messages, or `.init(color, ink:)`), and an optional `date`."
         },
         {
           "heading": "notes",
@@ -15189,7 +15197,7 @@
         },
         {
           "heading": "notes",
-          "content": "The cards and header are liquid glass in one group, spaced below the list's gap, so separate cards never neck at rest and only melt while they spread, gather or leave. On iOS 26 this is Liquid Glass; before that a frosted material; under Reduce Transparency solid fills. Red appears only on Clear all, and on a tile whose tint is `.red`."
+          "content": "The cards and header are liquid glass in one group, spaced below the list's gap, so separate cards never neck at rest and only melt while they spread, gather or leave. On iOS 26 this is Liquid Glass; before that a frosted material; under Reduce Transparency solid fills. The accent red marks the xmark in the header's clear bubble (`Style.close`) and the symbol on an `.alert` tile; Clear all is an ink capsule, and status red appears only on a tile whose tint is `.red`."
         },
         {
           "heading": "notes",
@@ -15277,7 +15285,7 @@
         },
         {
           "heading": "notes",
-          "content": "The sheet previews what the permission brings. Your `benefits` become a fanned stack of notification banners above the title: each is a solid card with its symbol on an app tile (neutral by default, with the label-coloured symbol; pass `benefitTiles` for tinted ones), its line, and \"now\". The two behind the front banner sit a little smaller, lower and a shade darker, so their edges read as separate cards. Keep each line short, like a notification (\"Design review in 30 minutes\"). Without benefits the sheet leads with the icon tile instead."
+          "content": "The sheet previews what the permission brings. Your `benefits` become a fanned stack of notification banners above the title: each is a solid card with its symbol on an app tile (neutral by default, with the label-coloured symbol and the first banner's symbol in the accent red `#FF0000`; pass `benefitTiles` for tinted ones), its line, and \"now\". The two behind the front banner sit a little smaller, lower and a shade darker, so their edges read as separate cards. Keep each line short, like a notification (\"Design review in 30 minutes\"). Without benefits the sheet leads with the icon tile instead."
         },
         {
           "heading": "notes",
@@ -15289,11 +15297,11 @@
         },
         {
           "heading": "notes",
-          "content": "`request` is your real permission call (for example `UNUserNotificationCenter.requestAuthorization`). The request is an ink glass capsule that sinks under the finger; a tap brings in a spinner and morphs its label letter by letter to Requesting until the call returns. Nothing waits on an animation: the button's action and enabled state change the moment the answer arrives."
+          "content": "`request` is your real permission call (for example `UNUserNotificationCenter.requestAuthorization`). The request is an ink glass capsule that sinks under the finger; a tap brings in an accent red spinner inside it and morphs its label letter by letter to Requesting until the call returns. Nothing waits on an animation: the button's action and enabled state change the moment the answer arrives."
         },
         {
           "heading": "notes",
-          "content": "`true` pops the stack and plays `.success`, morphs the button to Allowed with a check on green glass while the Not now capsule melts up into it (its place keeps its size, so the button never shifts), then calls `onGranted` about a second later so you can dismiss. Without benefits the tile turns sage with a check instead."
+          "content": "`true` pops the stack and plays `.success`, morphs the button to Allowed with a check in the accent red `#FF0000`, on the same ink glass while the Not now capsule melts up into it (its place keeps its size, so the button never shifts), then calls `onGranted` about a second later so you can dismiss. Without benefits the tile turns sage with a check instead."
         },
         {
           "heading": "notes",
@@ -15305,7 +15313,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` sets the surface, labels, the icon tile's colors, the banners' tile tints (`benefitTiles`, or `[.clear]` for neutral tiles), the action color and the tile radius."
+          "content": "`Style` sets the surface, labels, the icon tile's colors, the banners' tile tints (`benefitTiles`, or `[.clear]` for neutral tiles), the action color, the tile radius and `accent`, the red `#FF0000` used for the first banner's symbol and the spinner."
         },
         {
           "heading": "notes",
@@ -15641,6 +15649,10 @@
         },
         {
           "heading": "notes",
+          "content": "`Style.accent` is the accent red `#FF0000` for one spot inside a step: in the example, the \"Sent\" ring and its check on the done step. The button stays ink."
+        },
+        {
+          "heading": "notes",
           "content": "Each step change plays a light haptic tick."
         },
         {
@@ -15861,7 +15873,7 @@
         },
         {
           "heading": "notes",
-          "content": "The pill is neutral glass, so it stays quiet inside reading text; its label is `Style.link`. On iOS 26 it is Liquid Glass and swells under a press; before iOS 26 it is frosted; under Reduce Transparency it is an opaque fill. The labels are localized keys, so the morph is `Text`'s own letter-by-letter content transition."
+          "content": "The pill is neutral glass, so it stays quiet inside reading text; its label is `Style.link`, the accent red `#FF0000` at medium weight: the one red word in the piece. On iOS 26 it is Liquid Glass and swells under a press; before iOS 26 it is frosted; under Reduce Transparency it is an opaque fill. The labels are localized keys, so the morph is `Text`'s own letter-by-letter content transition."
         },
         {
           "heading": "notes",
@@ -16017,6 +16029,10 @@
         },
         {
           "heading": "notes",
+          "content": "The last group's digits (the seconds by default) are the accent red `#FF0000`, the live count (`Style.live`); the other digits stay ink."
+        },
+        {
+          "heading": "notes",
           "content": "`units` picks the groups, largest first. Time above the largest unit folds into it, so `[.hours, .minutes]` shows 49 hours rather than 2 days and 1 hour."
         },
         {
@@ -16089,7 +16105,7 @@
         },
         {
           "heading": "notes",
-          "content": "Reduce Motion changes nothing in the component, since nothing in it moves. The example's subtle pastel blocks start from a rest pose when the view appears and ease into their drift over two seconds; under Reduce Motion they hold that rest pose, and turning it off starts the drift again from rest."
+          "content": "Reduce Motion changes nothing in the component, since nothing in it moves. The example's backdrop is neutral ink-tint blocks with one accent red `#FF0000` disc for the glass to bend; they start from a rest pose when the view appears and ease into their drift over two seconds; under Reduce Motion they hold that rest pose, and turning it off starts the drift again from rest."
         },
         {
           "heading": "notes",
@@ -16181,7 +16197,7 @@
         },
         {
           "heading": "notes",
-          "content": "Use it for each result in a search list: `MatchHighlight(recipe.title, query: search)`. The part of each word that matches sits on a soft red mark (the accent red at 9% in light and 18% in dark), with the text in ink on it."
+          "content": "Use it for each result in a search list: `MatchHighlight(recipe.title, query: search)`. The part of each word that matches sits on a soft ink-tint mark (`#D4D4D2` / `#4A4A4C`), with the text in ink on it."
         },
         {
           "heading": "notes",
@@ -16261,7 +16277,7 @@
         },
         {
           "heading": "notes",
-          "content": "Three kinds of picture: `.art(_:)` draws one of five built-in scenes in soft pastels from the subtle content palette (`.sun` is the SwiftPieces mascot, bobbing and blinking over the sand; `.waves`, `.moon`, `.hills` and `.bloom`), so a headline looks finished before you have artwork; `.image(_:)` fills the frame with your own `Image`; `.symbol(_:fill:ink:)` sets an SF Symbol on a solid block."
+          "content": "Three kinds of picture: `.art(_:)` draws one of five built-in scenes in neutral ink tints with one red element (`.sun` is the SwiftPieces mascot in the accent red `#FF0000`, bobbing and blinking over the sand; `.waves`, `.moon`, `.hills` and `.bloom`), so a headline looks finished before you have artwork; `.image(_:)` fills the frame with your own `Image`; `.symbol(_:fill:ink:)` sets an SF Symbol on a solid block."
         },
         {
           "heading": "notes",
@@ -16397,7 +16413,7 @@
         },
         {
           "heading": "notes",
-          "content": "The spoken word sits on an even soft red pill (the accent at 9% in light and 18% in dark), with the word in ink: the word's own box with the same padding on both sides, a little taller than its letters, so it never clips a letter or meets the next word. The pill glides from word to word and from line to line."
+          "content": "The spoken word sits on an even ink pill, with the word in the page colour: the word's own box with the same padding on both sides, a little taller than its letters, so it never clips a letter or meets the next word. The pill glides from word to word and from line to line."
         },
         {
           "heading": "notes",
@@ -16449,7 +16465,7 @@
         },
         {
           "heading": "notes",
-          "content": "Shows \"just now\" under a minute, then the locale's own wording from `RelativeDateTimeFormatter`, such as \"1 min. ago\", \"3 hr. ago\" or \"Yesterday\"."
+          "content": "Shows \"just now\" under a minute, in the accent red `#FF0000` (`Style.fresh`) as a live mark, then the locale's own wording from `RelativeDateTimeFormatter`, such as \"1 min. ago\", \"3 hr. ago\" or \"Yesterday\"."
         },
         {
           "heading": "notes",
@@ -16561,7 +16577,7 @@
         },
         {
           "heading": "notes",
-          "content": "In `.changes` mode, removed words are struck through in grey and new words are underlined. A removal always comes before what replaced it, so \"~~will try to~~ will\" reads in order."
+          "content": "In `.changes` mode, removed words are struck through in grey and new words are set in the accent red `#FF0000` and underlined in it (`Style.added`). A removal always comes before what replaced it, so \"~~will try to~~ will\" reads in order."
         },
         {
           "heading": "notes",
@@ -16605,7 +16621,7 @@
     "structuredData": {
       "contents": [
         {
-          "content": "Staggered text reveal that wraps correctly at any width and Dynamic Type size. The stagger is derived from the unit count, so a 3-word title and a 60-character sentence both finish in about `duration`. Phrases listed in `highlights` get a stroke of tinted liquid glass that grows in behind them once they land, with the text flipping to the house ink under its edge."
+          "content": "Staggered text reveal that wraps correctly at any width and Dynamic Type size. The stagger is derived from the unit count, so a 3-word title and a 60-character sentence both finish in about `duration`. Phrases listed in `highlights` get a stroke of tinted liquid glass that grows in behind them once they land, with the text flipping to the accent red under its edge."
         },
         {
           "heading": "notes",
@@ -16625,7 +16641,7 @@
         },
         {
           "heading": "notes",
-          "content": "`highlights` takes whole-word phrases. A matched phrase is kept on one row. Once its last unit has nearly landed, a stroke of liquid glass tinted `Style.highlight` (ink by default, with the words in the page colour) grows in behind it from the leading edge like a highlighter, keeping its round caps the whole way, on one smooth pass of `Style.highlightDuration` with no overshoot. An ink copy of the phrase in `Style.highlightInk` (the house ink) is uncovered by the same stroke while the base text gives way under it, so the color flips exactly under its edge. The highlights share one liquid group: two highlighted phrases side by side flow into one stroke. Under Reduce Transparency the glass is a solid block of the tint; before iOS 26 it is frosted."
+          "content": "`highlights` takes whole-word phrases. A matched phrase is kept on one row. Once its last unit has nearly landed, a stroke of liquid glass tinted `Style.highlight` (ink by default, with the words in the accent red) grows in behind it from the leading edge like a highlighter, keeping its round caps the whole way, on one smooth pass of `Style.highlightDuration` with no overshoot. A copy of the phrase in `Style.highlightInk` (the accent red `#FF0000`, the one red phrase) is uncovered by the same stroke while the base text gives way under it, so the color flips exactly under its edge. The highlights share one liquid group: two highlighted phrases side by side flow into one stroke. Under Reduce Transparency the glass is a solid block of the tint; before iOS 26 it is frosted."
         },
         {
           "heading": "notes",
@@ -16781,7 +16797,7 @@
         },
         {
           "heading": "notes",
-          "content": "Tap Translate and the words blur out one by one and the translation sharpens in the same way, while the language line rolls to say where it came from. The button fills with ink and reads Original; tap it to go back. The translation is kept, so switching again is instant."
+          "content": "Tap Translate and the words blur out one by one and the translation sharpens in the same way, while the language line rolls to say where it came from. The button fills with ink and reads Original, its translate glyph staying the accent red `#FF0000` (`Style.glyph`, also the spinner while it waits); tap it to go back. The translation is kept, so switching again is instant."
         },
         {
           "heading": "notes",

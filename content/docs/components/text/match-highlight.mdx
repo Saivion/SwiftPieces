@@ -48,16 +48,16 @@ import SwiftUI
 public struct MatchHighlightStyle: Sendable {
     /// The text that didn't match.
     public var text: Color
-    /// The mark behind each match: the quiet accent by default, the accent red at 9% in light and 18% in dark.
+    /// The mark behind each match.
     public var mark: Color
-    /// The text on the mark: ink by default.
+    /// The text on the mark.
     public var onMark: Color
     /// The font.
     public var font: Font
 
     public init(
         text: Color = MatchHighlightStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
-        mark: Color = Color(uiColor: UIColor { @Sendable traits in UIColor(red: 1, green: 0, blue: 0, alpha: traits.userInterfaceStyle == .dark ? 0.18 : 0.09) }),
+        mark: Color = MatchHighlightStyle.adaptive(light: 0xD4D4D2, dark: 0x4A4A4C),
         onMark: Color = MatchHighlightStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         font: Font = .body
     ) {
@@ -86,7 +86,7 @@ public enum MatchHighlightMode: Sendable {
     case anywhere
 }
 
-/// Text with the parts that match a search query on a soft red mark.
+/// Text with the parts that match a search query on a soft ink-tint mark.
 ///
 /// - Parameters:
 ///   - text: The result to show, such as a title.
@@ -352,7 +352,7 @@ Colors and type for `MatchHighlight`. `.standard` is the house palette.
 
 ## Notes
 
-- Use it for each result in a search list: `MatchHighlight(recipe.title, query: search)`. The part of each word that matches sits on a soft red mark (the accent red at 9% in light and 18% in dark), with the text in ink on it.
+- Use it for each result in a search list: `MatchHighlight(recipe.title, query: search)`. The part of each word that matches sits on a soft ink-tint mark (`#D4D4D2` / `#4A4A4C`), with the text in ink on it.
 - Matching ignores case, accents and full-width forms, in the reader's locale: "pate" marks all four letters of "Pâté", and "CAFE" marks "café".
 - Each word of the query is matched on its own, at the start of any word, so "pasta spicy" marks both words of "Spicy pasta bake". Set `mode: .anywhere` to match inside words too, for codes, file names and IDs.
 - Filter your list with `MatchHighlight.matches(_:query:)`. It uses the same rules as the marks, so a row is shown exactly when every query word has a mark in it.

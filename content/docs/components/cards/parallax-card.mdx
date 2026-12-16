@@ -338,8 +338,8 @@ fileprivate extension EnvironmentValues {
 
 // MARK: - Example
 
-/// Walking routes: each picture is a flat composition in the subtle palette (pastels in light, deep muted tones in dark)
-/// with a cropped giant word in the appearance's ink, under a neutral glass caption.
+/// Walking routes: each picture is a neutral placeholder in quiet greys with a cropped giant word (Clear glass: no
+/// colour poster art), under a neutral glass caption. One red element in each: the sun, in the accent red.
 private struct ParallaxCardExample: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var art: [Int: Image] = [:]
@@ -348,24 +348,22 @@ private struct ParallaxCardExample: View {
         let name: String
         let word: String
         let facts: [String]
-        /// The ground and the disc, as indices into the subtle palette.
-        let sky: Int
-        let sun: Int
+        let sky: Color
+        let sun: Color
     }
 
-    /// The subtle palette: blush, mist, cream, teal, lilac and peach. Pastels in light, deep muted tones in dark.
-    private static let lightPalette: [UInt32] = [0xFFD9DC, 0xD8E4F3, 0xF4EAD2, 0xD3EFE8, 0xEAD8F4, 0xF9DFCF]
-    private static let darkPalette: [UInt32] = [0x4A2326, 0x26303D, 0x3D3625, 0x213A35, 0x362A3E, 0x3F2D24]
-
-    private static func color(_ hex: UInt32) -> Color {
-        Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
-    }
+    private static let ink = Color(red: 0.039, green: 0.039, blue: 0.039)
+    private static let mist = Color(red: 0.894, green: 0.894, blue: 0.886)
+    private static let fog = Color(red: 0.831, green: 0.831, blue: 0.824)
+    private static let stone = Color(red: 0.737, green: 0.737, blue: 0.729)
+    /// The accent red `#FF0000`: the one red element in each picture, its sun.
+    private static let red = Color(red: 1, green: 0, blue: 0)
 
     private let walks = [
-        Walk(name: "Alfama at dusk", word: "ALFAMA", facts: ["3.2 km", "1 h 10 min"], sky: 1, sun: 0),
-        Walk(name: "River to Belém", word: "BELÉM", facts: ["6.8 km", "2 h"], sky: 3, sun: 2),
-        Walk(name: "Graça viewpoints", word: "GRAÇA", facts: ["2.1 km", "45 min"], sky: 4, sun: 1),
-        Walk(name: "Chiado bookshops", word: "CHIADO", facts: ["1.6 km", "40 min"], sky: 0, sun: 5)
+        Walk(name: "Alfama at dusk", word: "ALFAMA", facts: ["3.2 km", "1 h 10 min"], sky: fog, sun: red),
+        Walk(name: "River to Belém", word: "BELÉM", facts: ["6.8 km", "2 h"], sky: mist, sun: red),
+        Walk(name: "Graça viewpoints", word: "GRAÇA", facts: ["2.1 km", "45 min"], sky: stone, sun: red),
+        Walk(name: "Chiado bookshops", word: "CHIADO", facts: ["1.6 km", "40 min"], sky: mist, sun: red)
     ]
 
     var body: some View {
@@ -385,23 +383,19 @@ private struct ParallaxCardExample: View {
             .padding(20)
         }
         .background(colorScheme == .dark ? Color(red: 0.071, green: 0.071, blue: 0.071) : Color(red: 0.961, green: 0.961, blue: 0.961))
-        // The art is drawn for the appearance, so it is drawn again when the appearance changes.
-        .task(id: colorScheme) { render() }
+        .task { render() }
     }
 
     @MainActor
     private func render() {
-        let dark = colorScheme == .dark
-        let palette = dark ? Self.darkPalette : Self.lightPalette
-        let ink = Self.color(dark ? 0xFAFAFA : 0x0A0A0A)
         for (index, walk) in walks.enumerated() {
-            let renderer = ImageRenderer(content: Artwork(word: walk.word, sky: Self.color(palette[walk.sky]), sun: Self.color(palette[walk.sun]), ink: ink))
+            let renderer = ImageRenderer(content: Artwork(word: walk.word, sky: walk.sky, sun: walk.sun, ink: Self.ink))
             renderer.scale = 3
             if let image = renderer.uiImage { art[index] = Image(uiImage: image) }
         }
     }
 
-    /// A flat composition: a soft colour ground, one large disc in another, and a giant word cropped by the bottom edge.
+    /// A quiet placeholder: a grey ground, one lighter disc, and a giant word cropped by the bottom edge.
     private struct Artwork: View {
         let word: String
         let sky: Color
@@ -418,7 +412,7 @@ private struct ParallaxCardExample: View {
                 Text(word)
                     .font(.system(size: 128, weight: .regular))
                     .tracking(-6)
-                    .foregroundStyle(ink)
+                    .foregroundStyle(ink.opacity(0.8))
                     .fixedSize()
                     .offset(x: -8, y: 24)
             }
@@ -709,7 +703,7 @@ Image card with two-layer scroll parallax, press-to-lift, and a slotted liquid g
 - `ParallaxCard.Style.scrim` puts white text straight over the tightening scrim, for busy photos that should stay edge to edge; its trailing bubble is dark glass so the white arrow reads.
 - `style:` (`ParallaxCard.Style`) sets `caption`, `captionFill`, `captionInk`, and `shadowOpacity`; `cornerRadius` defaults to 26. `captionFill` is now the panel's glass tint: `.clear`, the default, keeps it neutral. Tint it only when the colour means something, and set `captionInk` to an ink that reads on it. The press state reaches the caption through the environment, so VoiceOver still reads the button label.
 - **v2.2:** the solid caption block became a liquid glass panel, and the trailing glyph's ink circle a glass bubble joined to it. `captionFill` now defaults to neutral glass and `captionInk` to ink that follows the appearance.
-- The example renders each picture as a flat composition in the subtle palette (a soft colour ground, a disc in another, a cropped giant word in the appearance's ink: pastels in light, deep muted tones in dark, drawn again when the appearance changes) with `ImageRenderer`; no photos ship with the piece.
+- The example renders each picture as a flat neutral composition (a grey ground, a disc, a cropped giant word in ink) with `ImageRenderer`; no photos ship with the piece. Each walk's disc is the accent red `#FF0000`, the one red element in its picture.
 - For an expanding card on a full discover screen, see the Pro Discover screen (`hero-expand`).
 
 ## Usage

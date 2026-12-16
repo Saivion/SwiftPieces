@@ -754,25 +754,10 @@ private struct SampleThumbnail: View {
         Color(red: Double((value >> 16) & 0xFF) / 255, green: Double((value >> 8) & 0xFF) / 255, blue: Double(value & 0xFF) / 255)
     }
 
-    @Environment(\.colorScheme) private var colorScheme
-
-    /// `light` in light mode, `dark` in dark mode.
-    private func tone(_ light: UInt32, _ dark: UInt32) -> Color {
-        Self.hex(colorScheme == .dark ? dark : light)
-    }
-
-    // Stand-ins for photos in the subtle palette, under the old block names: pastels of the Foundation Light shader's
-    // hues in light, deep muted tones in dark, with the scheme's ink for figures. The night scene stays dark.
-    private var red: Color { tone(0xFFD9DC, 0x4A2326) }
-    private var sky: Color { tone(0xD8E4F3, 0x26303D) }
-    private var butter: Color { tone(0xF4EAD2, 0x3D3625) }
-    private var sage: Color { tone(0xD3EFE8, 0x213A35) }
-    private var lilac: Color { tone(0xEAD8F4, 0x362A3E) }
-    private var sand: Color { tone(0xF9DFCF, 0x3F2D24) }
-    private var ink: Color { tone(0x0A0A0A, 0xFAFAFA) }
-    private let dusk = SampleThumbnail.hex(0x262626), night = SampleThumbnail.hex(0x1C1C1C), star = SampleThumbnail.hex(0xFAFAFA)
-    /// The night scene's moon: cream in both appearances, so it reads on the dark sky.
-    private let moon = SampleThumbnail.hex(0xF4EAD2)
+    // Black and white stand-ins for photos: tints of ink under the old block names (Clear glass look: no poster colours).
+    private static let red = hex(0x5E5E60), sky = hex(0xBCBCBA), butter = hex(0xE4E4E2), sage = hex(0x9A9A98)
+    private static let lilac = hex(0x767674), sand = hex(0xD4D4D2), ink = hex(0x0A0A0A), dusk = hex(0x262626)
+    private static let night = hex(0x1C1C1C), star = hex(0xFAFAFA)
 
     var body: some View {
         Canvas { context, size in
@@ -818,30 +803,30 @@ private struct SampleThumbnail: View {
         switch sample.scene {
         case .hills(let way):
             // Hills under a sun.
-            let c = [[sky, butter, sage, lilac], [sand, red, butter, sage], [lilac, butter, sky, sand]][way]
+            let c = [[Self.sky, Self.butter, Self.sage, Self.lilac], [Self.sand, Self.red, Self.butter, Self.sage], [Self.lilac, Self.butter, Self.sky, Self.sand]][way]
             fill(all, c[0]); fill(circle(70, 32, 13), c[1]); fill(oval(82, 104, 64, 34), c[3]); fill(oval(22, 108, 70, 38), c[2])
         case .sea(let way):
             // The sun setting into the sea.
-            let c = [[butter, red, sky], [lilac, butter, sky], [sand, red, lilac]][way]
+            let c = [[Self.butter, Self.red, Self.sky], [Self.lilac, Self.butter, Self.sky], [Self.sand, Self.red, Self.lilac]][way]
             fill(all, c[0]); fill(circle(50, 62, 20), c[1]); fill(Path(CGRect(x: 0, y: 62, width: 100, height: 38)), c[2])
             fill(Path(roundedRect: CGRect(x: 38, y: 70, width: 24, height: 3), cornerRadius: 1.5), c[1], opacity: 0.7)
             fill(Path(roundedRect: CGRect(x: 44, y: 78, width: 12, height: 3), cornerRadius: 1.5), c[1], opacity: 0.5)
         case .portrait(let way):
-            let c = [[lilac, ink], [sage, dusk], [butter, ink]][way]
+            let c = [[Self.lilac, Self.ink], [Self.sage, Self.dusk], [Self.butter, Self.ink]][way]
             fill(all, c[0]); fill(circle(50, 42, 15), c[1]); fill(oval(50, 106, 36, 34), c[1])
         case .night:
             // A moon over dark hills.
-            fill(all, dusk); fill(circle(66, 32, 12), moon)
-            fill(circle(24, 22, 1.6), star); fill(circle(38, 40, 1.2), star); fill(circle(16, 46, 1), star)
-            fill(oval(30, 106, 72, 30), night)
+            fill(all, Self.dusk); fill(circle(66, 32, 12), Self.butter)
+            fill(circle(24, 22, 1.6), Self.star); fill(circle(38, 40, 1.2), Self.star); fill(circle(16, 46, 1), Self.star)
+            fill(oval(30, 106, 72, 30), Self.night)
         case .arch(let way):
             // An arch, with the sky through it.
-            let c = [[sand, sky], [red, butter], [sage, lilac]][way]
+            let c = [[Self.sand, Self.sky], [Self.red, Self.butter], [Self.sage, Self.lilac]][way]
             fill(all, c[0]); fill(Path(CGRect(x: 30, y: 52, width: 40, height: 48)), c[1]); fill(circle(50, 52, 20), c[1])
             fill(circle(58, 50, 6), c[0], opacity: 0.5)
         case .fields(let way):
             // Fields in bands.
-            let c = [[sky, butter, sage, red], [lilac, sand, butter, sky], [butter, sage, sky, red]][way]
+            let c = [[Self.sky, Self.butter, Self.sage, Self.red], [Self.lilac, Self.sand, Self.butter, Self.sky], [Self.butter, Self.sage, Self.sky, Self.red]][way]
             fill(all, c[0]); fill(circle(74, 28, 9), c[3]); fill(band(52, rise: 20), c[1]); fill(band(74, rise: 24), c[2])
         }
     }

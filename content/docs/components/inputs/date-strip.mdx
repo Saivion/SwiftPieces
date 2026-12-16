@@ -44,12 +44,11 @@ registryDependencies: []
 
 import SwiftUI
 
-/// Colors and metrics for `DateStrip`. `.standard` is the house palette: a soft red pill with a thin red edge and ink on it, and a red dot for today.
+/// Colors and metrics for `DateStrip`. `.standard` is the house palette: the accent red with white on it.
 public struct DateStripStyle: Sendable {
-    /// Today's dot, and the selected day's pill, which it fills quietly (at 9% in light and 18% in dark) inside a thin
-    /// edge at full strength.
+    /// The selected day's pill, and today's dot.
     public var accent: Color
-    /// The day on the pill: ink by default.
+    /// The day and dot on the pill.
     public var onAccent: Color
     /// Day numbers and the month.
     public var label: Color
@@ -64,7 +63,7 @@ public struct DateStripStyle: Sendable {
 
     public init(
         accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = DateStripStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        onAccent: Color = .white,
         label: Color = DateStripStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondary: Color = DateStripStyle.adaptive(light: 0x737373, dark: 0x9C9C9C),
         disabled: Color = DateStripStyle.adaptive(light: 0xB8B8B8, dark: 0x4F4F4F),
@@ -91,7 +90,7 @@ public struct DateStripStyle: Sendable {
     }
 }
 
-/// A week of days with a soft red pill that flows to the day you pick. Swipe to page by week.
+/// A week of days with an ink pill that flows to the day you pick. Swipe to page by week.
 ///
 /// - Parameters:
 ///   - selection: The chosen day. Any time of day works; the strip compares whole days in the environment's calendar.
@@ -105,7 +104,6 @@ public struct DateStrip: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.calendar) private var calendar
     @Environment(\.layoutDirection) private var layoutDirection
-    @Environment(\.colorScheme) private var colorScheme
     @ScaledMetric(relativeTo: .body) private var typeScale: CGFloat = 1
     @Binding private var selection: Date
     /// The week on screen, by its first day. `nil` until the user pages: then it follows the selection.
@@ -218,7 +216,7 @@ public struct DateStrip: View {
                     .monospacedDigit()
                     .foregroundStyle(chosen ? style.onAccent : open ? style.label : style.disabled)
                 Circle()
-                    .fill(style.accent)
+                    .fill(chosen ? style.onAccent : style.accent)
                     .frame(width: 5, height: 5)
                     .opacity(today ? 1 : 0)
             }
@@ -244,11 +242,8 @@ public struct DateStrip: View {
         let still = reduceMotion
         return DateStripEdge(value: lower) { lower in
             DateStripEdge(value: upper) { upper in
-                // The quiet accent: the accent at 9% in light and 18% in dark with a thin edge of it at full strength,
-                // under ink text.
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(style.accent.opacity(colorScheme == .dark ? 0.18 : 0.09))
-                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(style.accent, lineWidth: 1.5))
+                    .fill(style.accent)
                     .frame(width: max((upper - lower) * pitch - style.spacing, 0))
                     // A bud: from a small dot of ink to the full pill, with a little overshoot. Fades in under Reduce Motion.
                     .keyframeAnimator(initialValue: CGFloat(1), trigger: buds) { content, grown in
@@ -624,13 +619,13 @@ private struct PiecePressStyle: ButtonStyle {
 
 <PieceFacts name="DateStrip" />
 
-Colors and metrics for `DateStrip`. `.standard` is the house palette: a soft red pill with a thin red edge and ink on it, and a red dot for today.
+Colors and metrics for `DateStrip`. `.standard` is the house palette: the accent red with white on it.
 
 ## Notes
 
 - A week of days in a row, built from the environment's calendar, so the first weekday, the weekday names and the month follow the user's locale. Pass bounds like `DatePicker`: `today...` for bookings or a closed range for a window. Days outside dim and cannot be picked.
-- The selected day is a soft red pill (the accent at 9% in light and 18% in dark, inside a thin red edge) with its number in ink; today keeps a red dot, on the pill too. Within a week it flows to the day you tap: the edge facing the new day leads on a tight spring and the far edge follows on a looser one, so it stretches across and gathers in.
-- Picking a day in another week buds the pill in place on the new day, from a small dot to the full pill. It never travels in from a day that is off screen, so it can't streak across the strip.
+- The selected day is a red pill with its number in white. Within a week it flows to the day you tap: the edge facing the new day leads on a tight spring and the far edge follows on a looser one, so it stretches across and gathers in.
+- Picking a day in another week buds the pill in place on the new day, from a small red dot to the full pill. It never travels in from a day that is off screen, so it can't streak across the strip.
 - Swipe to page by week. The next week slides in under the finger and a long or quick swipe turns it, with a light haptic. At the first or last week in bounds the swipe meets a soft edge instead. The pill rides along with its own week.
 - The header names the month and the selected date. Today keeps a dot.
 - One selection haptic fires per pick. VoiceOver reads each day by its full date, marks today and the selection, and a three-finger swipe pages the weeks. The layout mirrors in right-to-left languages. `.disabled(true)` dims the strip.

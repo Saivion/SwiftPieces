@@ -62,6 +62,8 @@ public struct TranslateToggleStyle: Sendable {
     public var secondaryLabel: Color
     /// The text's font.
     public var font: Font
+    /// The translate glyph on the button, and its spinner while it waits: the accent red `#FF0000`.
+    public var glyph: Color
 
     public init(
         accent: Color = .primary,
@@ -69,8 +71,10 @@ public struct TranslateToggleStyle: Sendable {
         button: Color = TranslateToggleStyle.adaptive(light: 0xE6E6E6, dark: 0x2A2A2A),
         label: Color = TranslateToggleStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondaryLabel: Color = TranslateToggleStyle.adaptive(light: 0x404040, dark: 0xB8B8B8),
-        font: Font = .title3
+        font: Font = .title3,
+        glyph: Color = Color(red: 1, green: 0, blue: 0)
     ) {
+        self.glyph = glyph
         self.accent = accent
         self.onAccent = onAccent
         self.button = button
@@ -213,9 +217,10 @@ public struct TranslateToggle: View {
         Button(action: toggle) {
             HStack(spacing: 8) {
                 if waiting {
-                    ProgressView().controlSize(.small).tint(style.onAccent)
+                    ProgressView().controlSize(.small).tint(style.glyph)
                 } else {
                     Image(systemName: "translate")
+                        .foregroundStyle(style.glyph)
                 }
                 Text(translating ? "Original" : "Translate")
                     .contentTransition(.interpolate)
@@ -570,7 +575,7 @@ Colors and type for `TranslateToggle`. `.standard` is the house palette.
 
 - Uses Apple's on-device Translation framework, so there are no keys, no server and nothing leaves the device. The first translation into a language may ask the reader to download it.
 - The source language is detected with NaturalLanguage and shown above the text. The target is the reader's language unless you pass one.
-- Tap Translate and the words blur out one by one and the translation sharpens in the same way, while the language line rolls to say where it came from. The button fills with ink and reads Original; tap it to go back. The translation is kept, so switching again is instant.
+- Tap Translate and the words blur out one by one and the translation sharpens in the same way, while the language line rolls to say where it came from. The button fills with ink and reads Original, its translate glyph staying the accent red `#FF0000` (`Style.glyph`, also the spinner while it waits); tap it to go back. The translation is kept, so switching again is instant.
 - The button hides when the text is already in the target language, and before iOS 18, where Translation is not available.
 - If a translation fails, such as an unsupported pair or a declined download, it stays on the original and the next tap tries again.
 - Under Reduce Motion the text cross-fades instead of blurring word by word.

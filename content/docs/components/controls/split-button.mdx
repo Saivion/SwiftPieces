@@ -65,12 +65,14 @@ public struct SplitButtonStyle: Sendable {
     public var ink: Color
     /// The buttons' height in points.
     public var height: CGFloat
+    /// The flag glyph inside the ink Finish button: the accent red `#FF0000`. Its word stays `ink`.
+    public var glyph: Color
 
     /// Pass only what you want to change; `nil` keeps the house value.
     public init(
         pause: String = "Pause", resume: String = "Resume", finish: String = "Finish",
         pauseImage: String = "pause.fill", resumeImage: String = "play.fill", finishImage: String = "flag.checkered",
-        label: Color? = nil, action: Color? = nil, ink: Color? = nil, height: CGFloat = 56
+        label: Color? = nil, action: Color? = nil, ink: Color? = nil, height: CGFloat = 56, glyph: Color? = nil
     ) {
         self.pause = pause
         self.resume = resume
@@ -82,6 +84,7 @@ public struct SplitButtonStyle: Sendable {
         self.action = action ?? .primary
         self.ink = ink ?? Color(uiColor: .systemBackground)
         self.height = height
+        self.glyph = glyph ?? Color(red: 1, green: 0, blue: 0)
     }
 
     public static let standard = SplitButtonStyle()
@@ -187,6 +190,7 @@ public struct SplitButton: View {
             HStack(spacing: 8) {
                 Image(systemName: style.finishImage)
                     .font(.system(size: style.height * 0.28, weight: .medium))
+                    .foregroundStyle(style.glyph)
                 Text(style.finish)
                     .font(.system(size: style.height * 0.3, weight: .medium))
                     .lineLimit(1)
@@ -228,9 +232,17 @@ private struct SplitButtonExample: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            Text("Outdoor Run")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            // A live dot in the accent red, dimmed while the run is paused.
+            HStack(spacing: 7) {
+                Circle()
+                    .fill(Color(red: 1, green: 0, blue: 0))
+                    .frame(width: 8, height: 8)
+                    .opacity(paused ? 0.35 : 1)
+                    .animation(.easeOut(duration: 0.3), value: paused)
+                Text("Outdoor Run")
+            }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
             Text("\(seconds / 60):\(String(format: "%02d", seconds % 60))")
                 .font(.system(size: 64, weight: .medium).monospacedDigit())
                 .opacity(paused ? 0.45 : 1)
@@ -737,6 +749,7 @@ Labels, glyphs and colors of a `SplitButton`. `.standard` is the house palette.
 ## Notes
 
 - `SplitButton(isPaused:onFinish:)` is one liquid glass Pause button for a run, a recording or a timer. Tap it and it splits in two. The glass slides left and becomes Resume, and an ink Finish buds off its right side, held by a neck of glass until the two part.
+- The flag glyph inside the ink Finish button is the accent red `#FF0000` (`style.glyph`); Pause and Resume stay clear glass with ink. The example adds a red live dot before "Outdoor Run" that dims while paused.
 - Tap Resume and Finish melts back into it at the centre, leaving one Pause button. The label changes letter by letter, and the glyph swaps with a symbol transition.
 - `isPaused` is a binding, so your own code (a lock-screen control, a timer running out) can pause or resume it, and the button follows.
 - Finish calls `onFinish` and leaves the button paused. End the session there and replace the button however suits your screen.

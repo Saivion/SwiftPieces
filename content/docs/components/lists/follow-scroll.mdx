@@ -780,18 +780,16 @@ private struct FollowScrollExampleMessage: Identifiable {
 /// A thread that keeps receiving replies. Scroll up and the pill counts them; tap it to jump back.
 private struct FollowScrollExample: View {
     private static let lines = ["Boarding in ten, gate 32", "Grabbed you a flat white", "Seats 14A and 14B", "They moved us to gate 35", "Running, save my spot", "Made it. Window or aisle?", "Window please", "Landing at 6:40 local", "Taxi or train?", "Train, it's faster at rush hour"]
-    /// Your own messages sit on the quiet accent: the accent red at 9% in light and 18% in dark, under ink text.
-    private static let mine = Color(uiColor: UIColor { @Sendable traits in UIColor(red: 1, green: 0, blue: 0, alpha: traits.userInterfaceStyle == .dark ? 0.18 : 0.09) })
     @State private var messages = (0..<14).map { FollowScrollExampleMessage(id: $0, text: FollowScrollExample.lines[$0 % 10], isMine: $0 % 3 == 1) }
 
     var body: some View {
         FollowScroll(messages, alwaysFollow: \.isMine) { message in
             Text(message.text)
                 .font(.body)
-                .foregroundStyle(Color.primary)
+                .foregroundStyle(message.isMine ? Color(uiColor: .systemBackground) : Color.primary)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
-                .background(message.isMine ? Self.mine : adaptive(light: 0xFFFFFF, dark: 0x3A3A3C), in: .rect(cornerRadius: 18, style: .continuous))
+                .background(message.isMine ? Color.primary : adaptive(light: 0xFFFFFF, dark: 0x3A3A3C), in: .rect(cornerRadius: 18, style: .continuous))
                 .frame(maxWidth: .infinity, alignment: message.isMine ? .trailing : .leading)
         }
         // The house type: one weight for every string. The piece sets it on its own pill; rows are yours.

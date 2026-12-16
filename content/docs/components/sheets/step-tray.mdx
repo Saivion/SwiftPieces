@@ -57,14 +57,17 @@ public struct StepTrayStyle: Sendable {
     public var ink: Color
     /// The tray's corner radius.
     public var cornerRadius: CGFloat
+    /// The accent red `#FF0000`, for the one spot inside a step that matters, such as the example's "Sent" check.
+    public var accent: Color
 
     /// Pass only what you want to change; `nil` keeps the house value.
-    public init(surface: Color? = nil, edge: Color? = nil, action: Color? = nil, ink: Color? = nil, cornerRadius: CGFloat = 30) {
+    public init(surface: Color? = nil, edge: Color? = nil, action: Color? = nil, ink: Color? = nil, cornerRadius: CGFloat = 30, accent: Color? = nil) {
         self.surface = surface ?? stepTrayColor(light: 0xFFFFFF, dark: 0x1C1C1C)
         self.edge = edge ?? stepTrayColor(light: 0xE8E8E8, dark: 0x2E2E2E)
         self.action = action ?? .primary
         self.ink = ink ?? Color(uiColor: .systemBackground)
         self.cornerRadius = cornerRadius
+        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
     }
 
     public static let standard = StepTrayStyle()
@@ -225,7 +228,7 @@ private struct StepTrayExample: View {
                 VStack(spacing: 8) {
                     Image(systemName: "checkmark.circle")
                         .font(.system(size: 48, weight: .regular))
-                        .foregroundStyle(stepTrayColor(light: 0x1F8F45, dark: 0x3CCF6A))
+                        .foregroundStyle(StepTrayStyle.standard.accent)
                         .symbolEffect(.bounce, value: step)
                     Text("Sent")
                         .font(.title2)
@@ -524,6 +527,7 @@ Colors and shape of a `StepTray`. `.standard` is the house palette.
 - The tray takes on each step's natural height on a spring. The step that is leaving blurs out quickly, and the new step blurs in just after, so you never see two at once.
 - The ink button stays at the bottom, where the thumb is. Its label is the `button` you pass, and it changes letter by letter: letters the old and new labels share hold still, and the rest blur across.
 - Place the tray at the bottom of its space, for example `.frame(maxHeight: .infinity, alignment: .bottom)`, so it grows and shrinks upward.
+- `Style.accent` is the accent red `#FF0000` for one spot inside a step: in the example, the "Sent" ring and its check on the done step. The button stays ink.
 - Each step change plays a light haptic tick.
 - Under Reduce Motion the tray resizes without a spring, and the steps cross-fade.
 

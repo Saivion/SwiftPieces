@@ -55,7 +55,7 @@ import UIKit
 ///   - status: `.open`, `.completed`, or `.snoozed`. Set it from outside and the row animates to match.
 ///   - due: Optional secondary label, such as "Today, 5 PM".
 ///   - priority: Optional priority chip at the trailing edge.
-///   - tint: Color for the check, the completion flash and the complete bubble. `nil` uses `style.complete`.
+///   - tint: Color for the check, the completion flash and the complete bubble. `nil` uses `style.check` for the check, `style.flash` for the flash and `style.complete` for the bubble.
 ///   - style: Card surface, text colors, priority and action tints, and corner radius. Defaults to the house palette.
 ///   - onTap: Called when the row body is tapped, typically to open the task.
 ///   - onSnooze: Adds a Snooze bubble behind a left swipe and is called when it is chosen.
@@ -99,6 +99,10 @@ public struct TaskRow: View {
     private let due: String?
     private let priority: Priority?
     private let tint: Color
+    /// The check bubble's tint once done, and its stamp: `tint` when you pass one, otherwise `style.check`.
+    private let checkTint: Color
+    /// A `tint` was passed: the completion flashes the card into that block with `style.ink` on it, as before.
+    private let customTint: Bool
     private let style: Style
     private let onTap: (() -> Void)?
     private let onSnooze: (() -> Void)?
@@ -119,6 +123,8 @@ public struct TaskRow: View {
         self.due = due
         self.priority = priority
         self.tint = tint ?? style.complete
+        self.checkTint = tint ?? style.check
+        self.customTint = tint != nil
         self.style = style
         self.onTap = onTap
         self.onSnooze = onSnooze
@@ -202,13 +208,13 @@ public struct TaskRow: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(title)
                         .font(compact ? .subheadline.weight(.medium) : .body.weight(.medium))
-                        .foregroundStyle(completing ? style.ink : status == .open ? style.text : style.muted)
+                        .foregroundStyle(completing ? (customTint ? style.ink : style.text) : status == .open ? style.text : style.muted)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                         .overlay(alignment: .leading) {
                             // The strike draws from the leading edge over the text's own width.
                             Capsule()
-                                .fill(completing ? style.ink : style.muted)
+                                .fill(completing ? (customTint ? style.ink : style.text) : style.muted)
                                 .frame(height: 2)
                                 .scaleEffect(x: strike, y: 1, anchor: .leading)
                                 .opacity(strike > 0 ? 1 : 0)
@@ -236,7 +242,7 @@ public struct TaskRow: View {
             ZStack {
                 style.surface
                 // The card becomes the solid block while the completion runs, then settles back as it compacts.
-                tint.opacity(completing ? 1 : 0)
+                (customTint ? tint : style.flash).opacity(completing ? 1 : 0)
             }
         }
         .clipShape(cardShape)
@@ -261,7 +267,7 @@ public struct TaskRow: View {
         } else if let due {
             Label(due, systemImage: "clock")
                 .font(.footnote.weight(.medium))
-                .foregroundStyle(completing ? style.ink.opacity(0.7) : style.muted)
+                .foregroundStyle(completing && customTint ? style.ink.opacity(0.7) : style.muted)
                 .labelStyle(TightLabel())
                 .transition(motion.swap)
         }
@@ -293,7 +299,7 @@ public struct TaskRow: View {
         let fill: Color? = switch status {
         case .open: nil
         case .snoozed: style.snooze
-        case .completed: tint
+        case .completed: checkTint
         }
         return Button(action: toggle) {
             ZStack {
@@ -304,7 +310,7 @@ public struct TaskRow: View {
                 // settles. An opacity, not the glass tint, because it has to wait out the completion's delayed fold.
                 // Like the card, it flashes on at once.
                 Circle()
-                    .fill(style.ink)
+                    .fill(customTint ? style.ink : checkTint)
                     .opacity(completing ? 1 : 0)
                     .animation(status == .completed ? nil : motion.morph, value: status)
                 if status == .snoozed {
@@ -315,7 +321,7 @@ public struct TaskRow: View {
                 } else {
                     Checkmark()
                         .trim(from: 0, to: check)
-                        .stroke(completing ? tint : style.ink, style: StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round))
+                        .stroke(customTint ? (completing ? tint : style.ink) : style.checkInk, style: StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round))
                         // Fades as it clears, so the round cap doesn't linger as a dot on the spring's tail.
                         .opacity(status == .open ? 0 : 1)
                         // Takes the flash's color at once, so it reads on the ink stamp from its first stroke.
@@ -703,8 +709,15 @@ public extension TaskRow {
         public var muted: Color = Style.adaptive(0x404040, 0xA6A49F)
         /// Ink used on every tint and on the flashed card: the background colour, so it reads on deep tints.
         public var ink: Color = Color(uiColor: .systemBackground)
-        /// Check tint, completion flash and complete bubble, unless `tint` is passed.
+        /// The complete bubble a right swipe buds out, unless `tint` is passed.
         public var complete: Color = Style.adaptive(0x1F8F45, 0x3CCF6A)
+        /// The done check bubble and its stamp: the accent red `#FF0000`, unless `tint` is passed.
+        public var check: Color = Color(red: 1, green: 0, blue: 0)
+        /// The check drawn on `check`: white.
+        public var checkInk: Color = .white
+        /// The card's quiet flash while a completion runs (ink at about 6% over the card), unless `tint` is passed,
+        /// which flashes the card into that block instead.
+        public var flash: Color = Style.adaptive(0xF0F0F0, 0x262626)
         /// Snooze bubble, snoozed check and Snoozed chip.
         public var snooze: Color = Style.adaptive(0x767674, 0x9A9A9C)
         /// Delete bubble.
@@ -718,7 +731,7 @@ public extension TaskRow {
 
         public init() {}
 
-        /// The house palette: white or charcoal cards, a green check, grey snooze, red delete, ink priorities, all on glass.
+        /// The house palette: white or charcoal cards, a red check, a green complete bubble, grey snooze, red delete, ink priorities, all on glass.
         public static let standard = Style()
 
         private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -1304,14 +1317,14 @@ Interactive task row for to-do lists, driven by a bound `Status`. The card stays
 
 ## Notes
 
-- Rows are soft cards (`style.surface`, 22pt radius) with liquid glass chrome. The check is a glass bubble: clear glass with a faint ring while open, the complete tint once done, the snooze tint with a moon while snoozed. Priority sits on a small tinted glass chip (HIGH ink, MED and LOW lighter ink tints) with background-coloured text; due dates carry a clock glyph; a snoozed task gets a grey glass Snoozed chip. On iOS 26 this is Liquid Glass; before that frosted Material, and under Reduce Transparency solid fills.
-- Completion is a sequence, not a toggle: the card flashes into the solid `tint` block (status green by default) while the check bubble is stamped in ink and pops with a `.success` haptic, the check draws in with a trimmed path, the strike-through grows across the title, then the row settles back and folds down compact with a slight give (smaller padding, type and check), the ink fading to show the tinted glass and the due label and priority folding away together. Setting `status` to `.completed` from outside runs the same sequence; rows that load already completed start settled. `.open` reverses it: the check and strike clear quickly, the bubble's tint drains and the row opens back up. Snoozing morphs the card in place: the check turns grey with a moon, the due label swaps for the Snoozed chip and the priority folds away, staying hidden if the snoozed task is then completed.
+- Rows are soft cards (`style.surface`, 22pt radius) with liquid glass chrome. The check is a glass bubble: clear glass with a faint ring while open, the accent red `#FF0000` (`style.check`) with a white check once done, the snooze tint with a moon while snoozed. Priority sits on a small tinted glass chip (HIGH ink, MED and LOW lighter ink tints) with background-coloured text; due dates carry a clock glyph; a snoozed task gets a grey glass Snoozed chip. On iOS 26 this is Liquid Glass; before that frosted Material, and under Reduce Transparency solid fills.
+- Completion is a sequence, not a toggle: the card flashes to a quiet ink tint (`style.flash`; a solid block in `tint` if you pass one) while the check bubble is stamped in the accent red and pops with a `.success` haptic, the check draws in with a trimmed path, the strike-through grows across the title, then the row settles back and folds down compact with a slight give (smaller padding, type and check), the stamp fading to show the red tinted glass and the due label and priority folding away together. Setting `status` to `.completed` from outside runs the same sequence; rows that load already completed start settled. `.open` reverses it: the check and strike clear quickly, the bubble's tint drains and the row opens back up. Snoozing morphs the card in place: the check turns grey with a moon, the due label swaps for the Snoozed chip and the priority folds away, staying hidden if the snoozed task is then completed.
 - Swipe right to the 104pt detent to complete (or reopen a completed row). The card stays under the finger, and a round glass bubble buds out from under its leading edge: born there shrunk, drawn out to the middle of the gap by the swipe, its green tint filling in as it clears the card. Its glyph stamps on with a rigid impact as the swipe arms, and past the detent the card moves against rubber-band resistance. Swipe left and Snooze (grey) and Delete (status red) bubbles bud out the same way, only for the callbacks you pass: the outer one leads, the inner one follows a step behind, and they part through a liquid neck to rest apart. Pulled past them, the outer bubble stretches into the pull. Every bubble's label arrives once it is clear of the card and blurs away the moment the card heads home, and its tint drains as it goes back under.
 - On release the card keeps its speed: it settles into the bubbles with a visible give if the flick was heading there, more the harder you flick though never more than about a sixth of its travel past them. Let go on the right, completing or not, it comes home with a small give that stays short of the bubbles on the other side; closed from the left or flicked home fast, it comes home firmly. It springs back with a visible give from a side with nothing to reveal, and a tap on the card or a bubble snaps it home with a small give. Grab it again while it is still settling and it finishes landing under your finger. Bubbles and the check sink slightly when pressed, glass and glyph together.
 - Long-press (0.35s) to lift the row: once your finger has rested a moment the card presses into the table (a tap, scroll or swipe never dips it), then springs up to scale 1.03 with a soft impact while its shadow spreads a beat behind. Drag it vertically and `onMove` receives the number of row slots moved on release (negative is up). The card drops back into its slot at the speed you let go and its shadow gathers in after it, the card staying above its neighbors until both have landed, also when you let go without moving it. Animate your own array move in `onMove` if you want the other rows to slide. A touch the system cancels sets the card down without reporting a move. The gesture is only installed when `onMove` is set.
 - Reduce Motion: the swipe and the lift still track the finger, and every release lands on a short spring with no overshoot. The card doesn't press in or scale up (the shadow and haptics carry the lift), swipe bubbles wait at their places and fade in with the reveal instead of budding, the complete glyph brightens instead of stamping, the check doesn't pop, pressed bubbles and the check shade instead of sinking, labels fade instead of moving, and the completion steps crossfade at once.
 - `.disabled(true)` dims the row to 50% and turns off the swipe and lift.
-- `Style` (`TaskRow.Style`): `surface`, `text`, `muted`, `ink`, `complete`, `snooze`, `delete`, `high`, `medium`, `low`, `cornerRadius`. The tints color glass; `tint:` still overrides the complete color.
+- `Style` (`TaskRow.Style`): `surface`, `text`, `muted`, `ink`, `complete`, `check`, `checkInk`, `flash`, `snooze`, `delete`, `high`, `medium`, `low`, `cornerRadius`. The tints color glass; `tint:` still overrides the check, the flash and the complete bubble together, flashing the card into that block as before.
 - Stack rows with 8pt spacing on the ground. VoiceOver reads the row as one button with status, due date and priority, and exposes Complete/Reopen, Snooze, Delete and Move up/down as custom actions.
 - Need grouped-by-day activity with split and expanding detail? That is the Transaction Row screen in SwiftPieces Pro.
 
@@ -1329,7 +1342,7 @@ TaskRowExample().preferredColorScheme(.light)
 | `status` | `.open`, `.completed`, or `.snoozed`. Set it from outside and the row animates to match. |
 | `due` | Optional secondary label, such as "Today, 5 PM". |
 | `priority` | Optional priority chip at the trailing edge. |
-| `tint` | Color for the check, the completion flash and the complete bubble. `nil` uses `style.complete`. |
+| `tint` | Color for the check, the completion flash and the complete bubble. `nil` uses `style.check` for the check, `style.flash` for the flash and `style.complete` for the bubble. |
 | `style` | Card surface, text colors, priority and action tints, and corner radius. Defaults to the house palette. |
 | `onTap` | Called when the row body is tapped, typically to open the task. |
 | `onSnooze` | Adds a Snooze bubble behind a left swipe and is called when it is chosen. |

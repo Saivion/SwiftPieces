@@ -803,7 +803,7 @@ private struct TokenFade: TextRenderer {
     }
 }
 
-/// The status red the assistant mark turns in the error phase: the small status glyph, kept apart from the accent red.
+/// The status red the assistant mark turns in the error phase: the small status glyph, the one place red appears.
 private let streamingReplyErrorRed = Color(uiColor: UIColor { @Sendable traits in
     traits.userInterfaceStyle == .dark ? UIColor(red: 0.898, green: 0.282, blue: 0.227, alpha: 1) : UIColor(red: 0.82, green: 0.184, blue: 0.133, alpha: 1)
 })

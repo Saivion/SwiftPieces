@@ -58,6 +58,9 @@ public struct FlipCountdownStyle: Sendable {
     public var label: Color
     /// How long one flip takes, in seconds.
     public var flipDuration: Double
+    /// The digits of the last, fastest group (usually the seconds): the accent red `#FF0000`, the live count. Set it
+    /// to `ink` for one colour throughout.
+    public var live: Color
 
     public init(
         digitSize: CGFloat = 40,
@@ -65,7 +68,8 @@ public struct FlipCountdownStyle: Sendable {
         ink: Color = Color(UIColor.label),
         edge: Color = Color(UIColor.separator),
         label: Color = Color(UIColor.tertiaryLabel),
-        flipDuration: Double = 0.62
+        flipDuration: Double = 0.62,
+        live: Color = Color(red: 1, green: 0, blue: 0)
     ) {
         self.digitSize = digitSize
         self.card = card
@@ -73,9 +77,17 @@ public struct FlipCountdownStyle: Sendable {
         self.edge = edge
         self.label = label
         self.flipDuration = flipDuration
+        self.live = live
     }
 
     public static let standard = FlipCountdownStyle()
+
+    /// This style with other digits.
+    fileprivate func withInk(_ ink: Color) -> FlipCountdownStyle {
+        var copy = self
+        copy.ink = ink
+        return copy
+    }
 }
 
 /// A split-flap countdown to `date`. It ticks every second on its own and stops at zero.
@@ -144,13 +156,15 @@ public struct FlipCountdown: View {
                 ForEach(units.indices, id: \.self) { position in
                     let unit = units[position]
                     let value = values[position]
+                    // The last group ticks every second, so its digits carry the accent red.
+                    let digitStyle = position == units.count - 1 ? style.withInk(style.live) : style
                     VStack(spacing: style.digitSize * 0.2) {
                         HStack(spacing: style.digitSize * 0.1) {
                             let digits = Array(String(format: "%02d", value))
                             ForEach(digits.indices, id: \.self) { index in
                                 // Keyed from the right, so a third day digit appears on the left without
                                 // the others flipping.
-                                FlipDigit(digit: digits[index], style: style)
+                                FlipDigit(digit: digits[index], style: digitStyle)
                                     .id(digits.count - index)
                             }
                         }
@@ -357,6 +371,7 @@ Sizes and colors for `FlipCountdown`.
 - `FlipCountdown(to:)` counts down to a date with split-flap cards, two digits per unit. It ticks every second from a `TimelineView`, so you give it the date and nothing else. Days grow a third digit past 99.
 - Each change is a real flip. The top half of the old digit falls over the hinge, darkening as it turns away from you. The new digit's bottom half then swings down from where it stood out toward you and lands with a small settle. While a flap passes over the card below, it casts a shadow there. A change that arrives mid-flip starts from what is showing.
 - When a minute rolls over, the seconds flip first and the minute follows a beat later, so changes ripple from right to left.
+- The last group's digits (the seconds by default) are the accent red `#FF0000`, the live count (`Style.live`); the other digits stay ink.
 - `units` picks the groups, largest first. Time above the largest unit folds into it, so `[.hours, .minutes]` shows 49 hours rather than 2 days and 1 hour.
 - At zero it stops on all zeros and calls `onFinish` once.
 - VoiceOver reads the time left as one sentence, such as "2 days, 4 hours, 1 minutes, 8 seconds", and treats it as frequently updating.

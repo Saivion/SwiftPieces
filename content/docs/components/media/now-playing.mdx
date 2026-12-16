@@ -1245,48 +1245,42 @@ private struct NowPlayingExample: View {
     }
 }
 
-/// Art drawn in code in the subtle palette (pastels in light, deep muted tones in dark): a cream sun over teal and
-/// peach hills on mist, then lilac with three hanging lanterns.
+/// Neutral art drawn in code (Clear glass): a pale sun over grey hills, then graphite with three hanging lanterns.
 private struct NowPlayingExampleArtwork: View {
     var track: Int
 
-    @Environment(\.colorScheme) private var colorScheme
-
     var body: some View {
-        let dark = colorScheme == .dark
         Canvas { context, size in
             let w = size.width, h = size.height
             func color(_ hex: UInt32) -> Color {
                 Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
             }
-            /// `light` in light mode, `dark` in dark mode.
-            func tone(_ light: UInt32, _ deep: UInt32) -> Color { color(dark ? deep : light) }
             if track % 2 == 0 {
-                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(tone(0xD8E4F3, 0x26303D)))
-                context.fill(Path(ellipseIn: CGRect(x: w * 0.52, y: h * 0.16, width: w * 0.3, height: w * 0.3)), with: .color(tone(0xF4EAD2, 0x3D3625)))
+                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(color(0xD4D4D2)))
+                context.fill(Path(ellipseIn: CGRect(x: w * 0.52, y: h * 0.16, width: w * 0.3, height: w * 0.3)), with: .color(color(0xF2F2F0)))
                 var hill = Path()
                 hill.move(to: CGPoint(x: 0, y: h * 0.7))
                 hill.addCurve(to: CGPoint(x: w, y: h * 0.62), control1: CGPoint(x: w * 0.3, y: h * 0.48), control2: CGPoint(x: w * 0.62, y: h * 0.5))
                 hill.addLine(to: CGPoint(x: w, y: h))
                 hill.addLine(to: CGPoint(x: 0, y: h))
                 hill.closeSubpath()
-                context.fill(hill, with: .color(tone(0xD3EFE8, 0x213A35)))
+                context.fill(hill, with: .color(color(0x767674)))
                 var near = Path()
                 near.move(to: CGPoint(x: 0, y: h * 0.86))
                 near.addCurve(to: CGPoint(x: w, y: h * 0.84), control1: CGPoint(x: w * 0.36, y: h * 0.74), control2: CGPoint(x: w * 0.7, y: h * 0.8))
                 near.addLine(to: CGPoint(x: w, y: h))
                 near.addLine(to: CGPoint(x: 0, y: h))
                 near.closeSubpath()
-                context.fill(near, with: .color(tone(0xF9DFCF, 0x3F2D24)))
+                context.fill(near, with: .color(color(0x9A9A98)))
             } else {
-                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(tone(0xEAD8F4, 0x362A3E)))
-                let lanterns: [(x: CGFloat, y: CGFloat, r: CGFloat, light: UInt32, deep: UInt32)] = [(0.26, 0.5, 0.15, 0xF4EAD2, 0x3D3625), (0.56, 0.36, 0.12, 0xF9DFCF, 0x3F2D24), (0.78, 0.6, 0.1, 0xD8E4F3, 0x26303D)]
+                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(color(0x4A4A48)))
+                let lanterns: [(x: CGFloat, y: CGFloat, r: CGFloat, hex: UInt32)] = [(0.26, 0.5, 0.15, 0xF2F2F0), (0.56, 0.36, 0.12, 0x9A9A98), (0.78, 0.6, 0.1, 0xD4D4D2)]
                 for lantern in lanterns {
                     var string = Path()
                     string.move(to: CGPoint(x: w * lantern.x, y: 0))
                     string.addLine(to: CGPoint(x: w * lantern.x, y: h * (lantern.y - lantern.r)))
-                    context.stroke(string, with: .color(color(0x9A9A98)), lineWidth: max(w * 0.008, 0.5))
-                    context.fill(Path(ellipseIn: CGRect(x: w * (lantern.x - lantern.r), y: h * lantern.y - w * lantern.r, width: w * lantern.r * 2, height: w * lantern.r * 2)), with: .color(tone(lantern.light, lantern.deep)))
+                    context.stroke(string, with: .color(color(0xBCBCBA)), lineWidth: max(w * 0.008, 0.5))
+                    context.fill(Path(ellipseIn: CGRect(x: w * (lantern.x - lantern.r), y: h * lantern.y - w * lantern.r, width: w * lantern.r * 2, height: w * lantern.r * 2)), with: .color(color(lantern.hex)))
                 }
             }
         }

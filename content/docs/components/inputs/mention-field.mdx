@@ -194,7 +194,7 @@ public struct MentionField: View {
                     HStack(spacing: 10) {
                         Text(person.initials)
                             .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(style.label)
+                            .foregroundStyle(mentionFieldColor(light: 0x404040, dark: 0xD4D4D4))
                             .frame(width: 28, height: 28)
                             .background(person.color, in: Circle())
                         Text(person.name)
@@ -316,11 +316,10 @@ private struct MentionFieldExample: View {
     @State private var tagged: [MentionPerson] = []
 
     private let team = [
-        // Avatars in the subtle palette: pastels in light, deep muted tones in dark.
-        MentionPerson(name: "Maya Chen", color: mentionFieldColor(light: 0xFFD9DC, dark: 0x4A2326)),
-        MentionPerson(name: "Marco Ruiz", color: mentionFieldColor(light: 0xD8E4F3, dark: 0x26303D)),
-        MentionPerson(name: "Mei Tanaka", color: mentionFieldColor(light: 0xD3EFE8, dark: 0x213A35)),
-        MentionPerson(name: "Ari Novak", color: mentionFieldColor(light: 0xEAD8F4, dark: 0x362A3E)),
+        MentionPerson(name: "Maya Chen"),
+        MentionPerson(name: "Marco Ruiz"),
+        MentionPerson(name: "Mei Tanaka"),
+        MentionPerson(name: "Ari Novak"),
     ]
 
     var body: some View {

@@ -83,8 +83,8 @@ public struct ConfirmSheet: View {
         public var tile: Color
         /// Icon tile for destructive cards: a neutral fill with the glyph in `destructive` red.
         public var destructiveTile: Color
-        /// The glass tint of the primary button on destructive cards, and the destructive tile's glyph. Status red: the
-        /// one filled red button the house allows, inside a delete confirm.
+        /// The glass tint of the primary button on destructive cards, and the destructive tile's glyph. The accent red
+        /// `#FF0000`, the SwiftPieces red: the one filled red button the house allows, inside a delete confirm.
         public var destructive: Color
         /// The tile, and the primary button's glass tint, once `confirm` has finished.
         public var success: Color
@@ -101,7 +101,7 @@ public struct ConfirmSheet: View {
             self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0xFFFFFF)
             self.tile = tile ?? adaptive(light: 0xECECEC, dark: 0x2A2A2A)
             self.destructiveTile = destructiveTile ?? adaptive(light: 0xECECEC, dark: 0x2A2A2A)
-            self.destructive = destructive ?? adaptive(light: 0xE5372B, dark: 0xE5483A)
+            self.destructive = destructive ?? Color(red: 1, green: 0, blue: 0)
             self.success = success ?? adaptive(light: 0x1F8F45, dark: 0x1F8F45)
             self.cornerRadius = cornerRadius
         }
@@ -1166,7 +1166,7 @@ Presents a confirmation card as a bottom sheet, or inline as an overlay in the c
 - Drag the inline card down and it stays under your finger while the backdrop brightens; pull it up and it gives with rubber-band resistance. A rigid impact ticks once the moment a flick would commit. Let go past the line and the card leaves at the speed of your flick; short of it, it settles home at the speed you let go, with a small give from below and a livelier one from above. Grab it again while it is settling and it stops right where it is, without a jump. A drag the system interrupts, such as an incoming call, brings the card home too.
 - The card stays solid; its two actions are liquid glass capsules that rest apart, in one glass group. The card presents with a single primary capsule, and as it lands the cancel capsule buds down out of it, pulling a liquid neck that thins and snaps, and settles below. Cancel keeps its place in the layout while it is inside the primary, so the card and a sheet's detent never change height.
 - `confirm` is async. Tapping the primary melts cancel back up into it, and the primary disables while a spinner sharpens in and its label morphs letter by letter to Working. When `confirm` returns the spinner gives way to a check, the label morphs to Done and the glass turns green, with a `.success` haptic. The tile follows a beat later into a green check with a small pop, and the card leaves about half a second after that, still showing its outcome. Working and Done go through `String(localized:)`.
-- Destructive cards use a neutral tile with a red glyph and status red glass for the primary (the one filled red button the house allows, inside a delete confirm), and play `.warning` as the card lands, or on the tap if you confirm before it does. Other cards use a neutral tile and ink glass (the label color) for the primary, with the background colour on it. The tile symbol bounces as the card lands on every presentation. Both capsules sink slightly while pressed. All text is medium weight.
+- Destructive cards use a neutral tile with a red glyph and red glass for the primary with a white label, both in the accent red `#FF0000`, the SwiftPieces red (the one filled red button the house allows, inside a delete confirm), and play `.warning` as the card lands, or on the tap if you confirm before it does. Other cards use a neutral tile and ink glass (the label color) for the primary, with the background colour on it. The tile symbol bounces as the card lands on every presentation. Both capsules sink slightly while pressed. All text is medium weight.
 - `Style` sets every color and the card radius (34pt by default). `quiet` colors only the grabber now; the cancel capsule is neutral glass.
 - On iOS 26 the capsules are Liquid Glass and melt into each other through the neck; before that they are frosted glass with a light rim, and with Reduce Transparency they are solid.
 - Under Reduce Motion the card and backdrop crossfade instead of sliding, a drag that falls short settles without overshoot, cancel fades in and out in place instead of budding, the labels crossfade instead of morphing, the capsules dim instead of sinking while pressed, the tile neither bounces nor pops (its color and symbol still change, by crossfade), and the success beat is shorter. The haptics are unchanged.

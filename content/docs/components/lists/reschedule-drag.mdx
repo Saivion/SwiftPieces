@@ -73,23 +73,25 @@ public struct RescheduleDragStyle: Sendable {
     public var grid: Color
     /// The fill of events at rest.
     public var event: Color
-    /// The event being moved, drawn quietly: a ground of this colour (9% in light, 18% in dark) over `event`, with a thin
-    /// leading edge of it at full strength, under the same ink text. The accent red by default.
+    /// The fill of the event being moved: ink by default.
     public var accent: Color
     /// Text on events at rest.
     public var label: Color
     /// Their times.
     public var secondary: Color
+    /// The leading edge on each event you can move, at rest and while lifted: the accent red `#FF0000`.
+    public var edge: Color
 
     /// Pass only what you want to change; `nil` keeps the house value.
-    public init(hourHeight: CGFloat = 64, snapMinutes: Int = 15, grid: Color? = nil, event: Color? = nil, accent: Color? = nil, label: Color? = nil, secondary: Color? = nil) {
+    public init(hourHeight: CGFloat = 64, snapMinutes: Int = 15, grid: Color? = nil, event: Color? = nil, accent: Color? = nil, label: Color? = nil, secondary: Color? = nil, edge: Color? = nil) {
         self.hourHeight = hourHeight
         self.snapMinutes = max(1, snapMinutes)
         self.grid = grid ?? rescheduleDragColor(light: 0x737373, dark: 0x777777)
         self.event = event ?? rescheduleDragColor(light: 0xFFFFFF, dark: 0x1C1C1C)
-        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
+        self.accent = accent ?? Color.primary
         self.label = label ?? rescheduleDragColor(light: 0x0A0A0A, dark: 0xFAFAFA)
         self.secondary = secondary ?? rescheduleDragColor(light: 0x404040, dark: 0xA6A49F)
+        self.edge = edge ?? Color(red: 1, green: 0, blue: 0)
     }
 
     public static let standard = RescheduleDragStyle()
@@ -123,7 +125,6 @@ public struct RescheduleDrag: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.calendar) private var calendar
-    @Environment(\.colorScheme) private var colorScheme
     /// The event lifted off the grid, and where it would land now, in minutes from the top of the grid.
     @State private var lifted: String?
     @State private var landing: Int = 0
@@ -195,11 +196,11 @@ public struct RescheduleDrag: View {
         return VStack(alignment: .leading, spacing: 2) {
             Text(event.title)
                 .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(style.label)
+                .foregroundStyle(isLifted ? Color(uiColor: .systemBackground) : style.label)
             Text(timeRange(start, start.addingTimeInterval(TimeInterval(length * 60))))
                 .font(.system(size: 12, weight: .medium))
                 .monospacedDigit()
-                .foregroundStyle(style.secondary)
+                .foregroundStyle(isLifted ? Color(uiColor: .systemBackground).opacity(0.75) : style.secondary)
                 .contentTransition(.numericText())
         }
         .lineLimit(1)
@@ -207,21 +208,19 @@ public struct RescheduleDrag: View {
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .frame(height: height(of: event), alignment: .topLeading)
-        // Lifted, the quiet accent: a soft ground of the accent over the event's own fill, so the grid never shows
-        // through, and a thin leading edge of the accent at full strength.
-        .background(isLifted ? style.accent.opacity(colorScheme == .dark ? 0.18 : 0.09) : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .background(style.event, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay {
-            if isLifted {
-                // The card's own outline, kept to its leading 3 points, so the edge follows the corners.
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(style.accent)
-                    .mask(alignment: .leading) { Rectangle().frame(width: 3) }
-            }
-        }
+        .background(isLifted ? style.accent : style.event, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(style.grid.opacity(isLifted ? 0 : 0.25), lineWidth: 0.5)
+        }
+        // A movable event's leading edge carries the accent red, at rest and lifted; the lifted block itself stays ink.
+        .overlay(alignment: .leading) {
+            Capsule()
+                .fill(style.edge)
+                .frame(width: 3.5)
+                .padding(.vertical, 8)
+                .padding(.leading, 4)
+                .opacity(event.movable ? 1 : 0)
         }
         .scaleEffect(isLifted && !reduceMotion ? 1.03 : 1)
         .shadow(color: .black.opacity(isLifted ? 0.08 : 0), radius: 14, y: 8)
@@ -424,7 +423,7 @@ One event in a `RescheduleDrag` day.
 ## Notes
 
 - `RescheduleDrag(events:hours:)` lays out a day as an hour grid, with your events placed by their start and end. Wrap it in a `ScrollView` for a full day.
-- Press and hold an event for a moment and it lifts off the grid, turning a soft red (the accent at 9% in light and 18% in dark, over its own fill, with a thin red leading edge and the same ink text) with a soft shadow, and a dashed ghost stays where it was.
+- Press and hold an event for a moment and it lifts off the grid, turning ink with a soft shadow, and a dashed ghost stays where it was. Every event you can move carries a thin leading edge in the accent red `#FF0000` (`Style.edge`), at rest and while lifted; fixed events have none.
 - Drag up or down and it snaps to `snapMinutes` (15 by default). The new time shows on the event as it goes, and a selection haptic ticks on every step.
 - Let go and it lands with a settle and a success haptic. The new `start` and `end` are written into your binding, keeping the event's length, and `onMove` gets the moved event for saving.
 - Events can't be dragged past the grid's first or last hour. Set `movable: false` for events people can't move; they still show, without the lift.

@@ -483,7 +483,8 @@ private struct DragToDismissExample: View {
         }
     }
 
-    /// A white (graphite in dark) boarding pass with the route as a large headline and the times as numerals.
+    /// A white (graphite in dark) boarding pass with the route as a large headline and the times as numerals; the gate
+    /// is the one red number.
     static var pass: some View {
         let ink = dragColor(light: 0x0A0A0A, dark: 0xFAFAFA)
         return VStack(alignment: .leading, spacing: 0) {
@@ -505,7 +506,7 @@ private struct DragToDismissExample: View {
                 .padding(.top, 28)
             HStack(alignment: .firstTextBaseline, spacing: 28) {
                 field("DEPARTS", "07:45")
-                field("GATE", "B12")
+                field("GATE", "B12", accent: true)
                 field("SEAT", "14A")
             }
             .padding(.top, 28)
@@ -538,10 +539,12 @@ private struct DragToDismissExample: View {
         .accessibilityHint("Drag or use the escape gesture to close")
     }
 
-    private static func field(_ label: String, _ value: String) -> some View {
+    /// A label over a value. `accent` sets the value in the accent red #FF0000: the gate, the one number to look for.
+    private static func field(_ label: String, _ value: String, accent: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label).font(.caption2.weight(.medium)).tracking(1).opacity(0.6)
             Text(value).font(.system(size: 30, weight: .regular)).monospacedDigit().tracking(-0.8)
+                .foregroundStyle(accent ? AnyShapeStyle(Color(red: 1, green: 0, blue: 0)) : AnyShapeStyle(.foreground))
         }
     }
 }
@@ -990,7 +993,7 @@ Photos-style dismiss: drag in any direction, the view rounds and shrinks toward 
 - Phases run idle, dragging, armed (a rigid tick at the threshold), returning, committing. Changes to idle, dragging, armed and returning arrive on the snap spring, so anything you bind to `phase:` swaps smoothly; committing rides the toss (the fade, under Reduce Motion). VoiceOver's escape gesture commits a downward dismiss.
 - Reduce Motion keeps the scale at 1, so there is no shrink and no arming give; instead the view dims slightly the moment it arms, on the same beat as the tick, a hint of the fade a release brings. It returns home on a short spring with no overshoot, and commits with a quick fade where the view is instead of flying it across the screen. The scrim, the rounding and the haptic stay, and the hint's bubble and pill fade in and out where they rest. Before iOS 26 the hint draws on a frosted material with a light rim and the pill sits beside the bubble without a neck; under Reduce Transparency it is solid.
 - `style:` sets the scrim (`#141414` at 0.5 by default, `.clear` for none), the shrink at full progress and the hint's words (`hint`, "Release to close" by default). Set `hint: nil` to hide the glass hint when the presenter draws its own from `phase:`.
-- The `#Preview` is the single card the modifier moves: a white (graphite in dark) boarding pass with a hairline and one soft shadow, with the modifier's own scrim behind it and its glass hint at the top.
+- The `#Preview` is the single card the modifier moves: a white (graphite in dark) boarding pass with a hairline and one soft shadow, its gate number in the accent red `#FF0000`, with the modifier's own scrim behind it and its glass hint at the top.
 - For a full gallery built around this gesture, see the Pro Gallery screen.
 
 ## Usage
