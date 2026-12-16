@@ -332,7 +332,7 @@ export function MotionCardPreview() {
               <LiquidGroup unit={u(1)} lift={false}>
                 <div className="flex items-center justify-between">
                   {[<span key="a" style={meta(u)}>ADMIT ONE</span>, <span key="n" style={mono(u)}>No. 0418</span>].map((label) => (
-                    <Liquid key={label.key} tint="rgba(255,255,255,0.2)" className="inline-flex items-center" style={{ height: u(28), paddingInline: u(10) }}>{label}</Liquid>
+                    <Liquid key={label.key} tint="rgba(255,255,255,0.2)" className="inline-flex items-center" style={{ height: u(28), paddingInline: u(10), color: accent.main }}>{label}</Liquid>
                   ))}
                 </div>
               </LiquidGroup>
