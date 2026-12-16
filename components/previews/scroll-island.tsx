@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { accent, font, ground, signal, shade } from "./palette";
+import { accent, font, ground, shade } from "./palette";
 import { follow, pressScale, t } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText, glass, liquid } from "./piece-liquid";
 
