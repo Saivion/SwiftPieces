@@ -793,13 +793,14 @@ private struct LinkPreviewExample: View {
     }
 }
 
-/// Sample cover art drawn in neutral greys: a graphite tram under its wire, in front of Lisbon rooftops.
+/// Sample cover art drawn in neutral greys with one red element: a red tram under its wire, in front of Lisbon rooftops.
 @MainActor
 private enum LinkPreviewExampleArt {
     static let cover: Image? = {
         let art = Canvas { context, _ in
             let butter = Color(red: 0.949, green: 0.949, blue: 0.941), lilac = Color(red: 0.737, green: 0.737, blue: 0.729)
-            let red = Color(red: 0.29, green: 0.29, blue: 0.282), ink = Color(red: 0.039, green: 0.039, blue: 0.039)
+            // The tram is the one red element, in the accent red #FF0000; everything else stays grey and ink.
+            let red = Color(red: 1, green: 0, blue: 0), ink = Color(red: 0.039, green: 0.039, blue: 0.039)
             func rect(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ r: CGFloat = 0) -> Path {
                 Path(roundedRect: CGRect(x: x, y: y, width: w, height: h), cornerRadius: r, style: .continuous)
             }

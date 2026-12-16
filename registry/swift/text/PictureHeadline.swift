@@ -700,10 +700,11 @@ private struct SceneArt: View {
 
 /// Neutral palette for the scenes (mirrors the web previews' ink-tint blocks).
 private enum Art {
-    // Clear glass: the scenes are drawn in neutral ink tints, no hue. The names are kept from the house blocks.
+    // Clear glass: the scenes are drawn in neutral ink tints with one hue, the accent red #FF0000: the mascot sun and
+    // its glints on the sand. The other names are kept from the house blocks.
     static let butter = Color(red: 0.894, green: 0.894, blue: 0.886)
     static let sand = Color(red: 0.737, green: 0.737, blue: 0.729)
-    static let red = Color(red: 0.604, green: 0.604, blue: 0.596)
+    static let red = Color(red: 1, green: 0, blue: 0)
     static let sky = Color(red: 0.831, green: 0.831, blue: 0.824)
     static let deepSky = Color(red: 0.463, green: 0.463, blue: 0.455)
     static let paleSage = Color(red: 0.812, green: 0.812, blue: 0.804)

@@ -628,8 +628,8 @@ private struct PhotoViewerExample: View {
 
     private static let ink = Color(red: 0.039, green: 0.039, blue: 0.039)
     private let prints = [
-        // Neutral prints (Clear glass): ink tints, no hue.
-        Print(id: 0, title: "Noon", ground: Color(red: 0.831, green: 0.831, blue: 0.824), shape: Color(red: 0.949, green: 0.949, blue: 0.941)),
+        // Neutral prints (Clear glass): ink tints, with one red element, the first print's sun in the accent red.
+        Print(id: 0, title: "Noon", ground: Color(red: 0.831, green: 0.831, blue: 0.824), shape: Color(red: 1, green: 0, blue: 0)),
         Print(id: 1, title: "Tide", ground: Color(red: 0.737, green: 0.737, blue: 0.729), shape: Color(red: 0.463, green: 0.463, blue: 0.455)),
         Print(id: 2, title: "Dusk", ground: Color(red: 0.604, green: 0.604, blue: 0.596), shape: Color(red: 0.894, green: 0.894, blue: 0.886))
     ]

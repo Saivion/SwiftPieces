@@ -459,7 +459,7 @@ public struct SwipeDeck<Item: Identifiable, Card: View>: View {
 
 // MARK: - Example
 
-/// Tonight's dinner: recipe cards as solid blocks, each with a plate of colour cropped by its corner, the cooking
+/// Tonight's dinner: recipe cards as solid blocks, each with a red plate cropped by its corner, the cooking
 /// time set large, and the dish under a hairline.
 private struct SwipeDeckExample: View {
     struct Recipe: Identifiable {
@@ -480,10 +480,11 @@ private struct SwipeDeckExample: View {
         Recipe(id: 3, title: "Harissa chickpeas", detail: "Vegan  ·  Serves 2", minutes: 30, fill: Self.card, bowl: Self.plate)
     ]
 
-    // Neutral cards (Clear glass): white or graphite, a quiet plate, ink that follows the appearance.
+    // Neutral cards (Clear glass): white or graphite, ink that follows the appearance, and one red element, the plate
+    // in the accent red #FF0000.
     private static let ink = swipeDeckAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
     private static let card = swipeDeckAdaptive(light: 0xFFFFFF, dark: 0x1C1C1C)
-    private static let plate = swipeDeckAdaptive(light: 0xF0F0EE, dark: 0x262626)
+    private static let plate = Color(red: 1, green: 0, blue: 0)
 
     var body: some View {
         SwipeDeck(items: $recipes, swipe: $command) { _, _ in } card: { recipe in
