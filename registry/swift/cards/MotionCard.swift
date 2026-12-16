@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Motion Card
-// description: A solid card (white by default) that tilts with the device's attitude through an exponential filter, easing into its limit and leveling out when the grip changes, with a fixed-light sheen and one soft shadow that slide as it turns. Its content takes regular and medium type, and liquid glass chips laid on its face tilt and catch the same light. Press settles it toward flat, tips it down under the finger and sinks it with a light impact, and Core Motion stops whenever the scene is not active.
+// description: A solid card (the accent red by default) that tilts with the device's attitude through an exponential filter, easing into its limit and leveling out when the grip changes, with a fixed-light sheen and one soft shadow that slide as it turns. Its content takes regular and medium type, and liquid glass chips laid on its face tilt and catch the same light. Press settles it toward flat, tips it down under the finger and sinks it with a light impact, and Core Motion stops whenever the scene is not active.
 // category: cards
 // minIOSVersion: "17.0"
 // version: "2.3.0"
@@ -17,7 +17,7 @@ import CoreMotion
 ///   - maxAngle: Maximum tilt in degrees on each axis.
 ///   - cornerRadius: Corner radius of the card surface (continuous).
 ///   - attitude: Optional fixed tilt, -1...1 on each axis, that replaces device motion. Useful for previews, tests, and the simulator.
-///   - style: The card's fill, ink, sheen, shadow, and press. `.standard` is a white card with ink.
+///   - style: The card's fill, ink, sheen, shadow, and press. `.standard` is an accent red card with dark ink.
 ///   - action: Optional tap handler. The card always scales on press; this runs on a clean tap.
 ///   - content: Card content, laid over the card's own surface. It inherits `style.foreground` and medium type.
 ///     Caption chips on it read best as light liquid glass, as in the ticket example.
@@ -40,7 +40,7 @@ public struct MotionCard<Content: View>: View {
         /// Where the notches sit, from 0 (top edge) to 1 (bottom edge).
         public var notchPosition: CGFloat
 
-        public init(fill: Color = .white, foreground: Color = Color(red: 0.039, green: 0.039, blue: 0.039), sheen: Double = 0.5, shadowOpacity: Double = 0.1, pressScale: CGFloat = 0.97, notchRadius: CGFloat = 0, notchPosition: CGFloat = 0.5) {
+        public init(fill: Color = Color(red: 1, green: 0, blue: 0), foreground: Color = Color(red: 0.039, green: 0.039, blue: 0.039), sheen: Double = 0.5, shadowOpacity: Double = 0.1, pressScale: CGFloat = 0.97, notchRadius: CGFloat = 0, notchPosition: CGFloat = 0.5) {
             self.fill = fill
             self.foreground = foreground
             self.sheen = sheen
@@ -50,7 +50,7 @@ public struct MotionCard<Content: View>: View {
             self.notchPosition = min(max(notchPosition, 0), 1)
         }
 
-        /// House default (Clear glass): a white card with ink, white in both appearances like a printed ticket.
+        /// House default: an accent red card (`#FF0000`) with dark ink, red in both appearances like a printed ticket.
         public static var standard: Style { Style() }
     }
 
@@ -267,7 +267,7 @@ private struct CardShape: Shape {
 
 // MARK: - Example
 
-/// A film ticket: a white card with a large title, seat numerals, liquid glass caption chips, and a tear line between
+/// A film ticket: an accent red card with a large title, seat numerals, liquid glass caption chips, and a tear line between
 /// two notches cut clean through the card.
 private struct MotionCardExample: View {
     @Environment(\.colorScheme) private var colorScheme

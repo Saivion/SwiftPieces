@@ -55,7 +55,7 @@ public struct WalletStack: View {
             }
         }
 
-        /// A pass's colour and the ink drawn on it. The presets are neutral (Clear glass): white, ink tints and full ink.
+        /// A pass's colour and the ink drawn on it. The presets are neutral (Clear glass): white and ink tints, plus the accent red.
         public struct Tint: Sendable, Equatable {
             /// The pass itself.
             public var fill: Color
@@ -68,7 +68,7 @@ public struct WalletStack: View {
                 self.ink = ink
             }
 
-            /// `#0A0A0A`, the fixed dark ink, used for the code on its white panel.
+            /// `#0A0A0A`, the fixed dark ink: the code on its white panel and the text on the red pass.
             public static let houseInk = Color(red: 0.039, green: 0.039, blue: 0.039)
             /// Ink for the neutral passes: `#0A0A0A` in light, `#FAFAFA` in dark.
             static let neutralInk = walletStackColor(light: 0x0A0A0A, dark: 0xFAFAFA)
@@ -82,8 +82,9 @@ public struct WalletStack: View {
             public static let lilac = Tint(walletStackColor(light: 0xBCBCBA, dark: 0x5E5E60), ink: neutralInk)
             /// The field grey: `#ECECEC` / `#262626`.
             public static let sand = Tint(walletStackColor(light: 0xECECEC, dark: 0x262626), ink: neutralInk)
-            /// Full ink with a light label. Keep it for the one pass that matters most right now, such as tonight's ticket.
-            public static let red = Tint(walletStackColor(light: 0x0A0A0A, dark: 0xFAFAFA), ink: walletStackColor(light: 0xFFFFFF, dark: 0x0A0A0A))
+            /// `#FF0000`, the accent red, with dark ink. Keep it for the one pass that matters most right now, such as
+            /// tonight's ticket.
+            public static let red = Tint(Color(red: 1, green: 0, blue: 0))
         }
 
         /// How `code` is drawn. Every kind is generated on the device by Core Image.
