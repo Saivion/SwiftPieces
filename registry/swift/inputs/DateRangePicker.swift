@@ -1151,25 +1151,6 @@ private struct DateRangePickerExample: View {
         .preferredColorScheme(.dark)
 }
 
-// MARK: - Squircle
-
-/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
-/// (Clear glass look), used where a capsule used to be.
-private struct PieceSquircle: InsettableShape {
-    var insetAmount: CGFloat = 0
-
-    nonisolated func path(in rect: CGRect) -> Path {
-        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
-        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
-    }
-
-    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
-        var shape = self
-        shape.insetAmount += amount
-        return shape
-    }
-}
-
 // MARK: - Piece motion
 //
 // The SwiftPieces motion language: shared spring tokens and gesture physics, with the same values in every
