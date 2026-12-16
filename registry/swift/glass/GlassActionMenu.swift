@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Glass Action Menu
-// description: A liquid glass action menu. Hold the ink trigger and its actions bud out of it along a line or an arc, each born inside it and pulling a neck that thins and snaps, with its name budding from its side; slide across them and release to fire. The others melt home first and the fired one last, as the trigger lands a check; a tap toggles and a scrim dismisses.
+// description: A liquid glass action menu. Hold the accent red trigger and its actions bud out of it along a line or an arc, each born inside it and pulling a neck that thins and snaps, with its name budding from its side; slide across them and release to fire. The others melt home first and the fired one last, as the trigger lands a check; a tap toggles and a scrim dismisses.
 // category: glass
 // minIOSVersion: "17.0"
 // version: "2.4.0"
@@ -20,7 +20,7 @@ import SwiftUI
 ///   - items: Actions in emergence order (nearest to the trigger first). Give an item a `tint` to tint its glass.
 ///   - triggerSymbol: SF Symbol on the collapsed trigger. Rotates 45° while open (under Reduce Motion it swaps to a close mark instead).
 ///   - arrangement: `.linear` stacks items upward; `.arc` fans them from up to leading, for a bottom-trailing placement.
-///   - tint: Trigger glass tint. `nil` uses `style.trigger`, the house ink (`.primary`). Items keep their own tints so the trigger reads as the anchor.
+///   - tint: Trigger glass tint. `nil` uses `style.trigger`, the accent red, `#FF0000`. Items keep their own tints so the trigger reads as the anchor.
 ///   - isExpanded: Optional binding to open or close the menu programmatically; it is written back when the user toggles it.
 ///   - style: Trigger tint, inks, sizes, scrim strength and the confirmation check.
 public struct GlassActionMenu: View {
@@ -48,7 +48,7 @@ public struct GlassActionMenu: View {
     public enum Arrangement { case linear, arc }
     public enum Phase { case collapsed, expanding, open, hovering, firing, collapsing }
 
-    /// Visual tuning. `standard` uses the house palette: an ink trigger (`.primary`) with the background colour on it, and neutral glass names.
+    /// Visual tuning. `standard` uses the house palette: an accent red trigger with the background colour on it, and neutral glass names.
     public struct Style: Sendable {
         /// Trigger glass tint when `tint` is `nil`.
         public var trigger: Color
@@ -72,7 +72,7 @@ public struct GlassActionMenu: View {
         public var sounds: Bool
 
         public init(
-            trigger: Color = .primary,
+            trigger: Color = Color(red: 1, green: 0, blue: 0),
             ink: Color = Color(uiColor: .systemBackground),
             labelFill: Color = Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark
                 ? UIColor(red: 0.149, green: 0.149, blue: 0.149, alpha: 1)

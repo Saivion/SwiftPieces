@@ -279,21 +279,27 @@ public struct PromptChips: View {
 public extension PromptChips {
     /// Look of a `PromptChips` row. Start from `.standard` and change what you need.
     struct Style: Sendable {
-        /// Glyph discs, cycled across chips, unless `tint` is passed.
-        /// The house default is one quiet neutral disc (Clear glass: chrome carries no hue).
-        public var blocks: [Color] = [Style.adaptive(0xECECEC, 0x2A2A2A)]
+        /// Glyph discs, cycled across chips, unless `tint` is passed: the accent red, `#FF0000`, then sky, butter, sage
+        /// and lilac.
+        public var blocks: [Color] = [
+            Color(red: 1, green: 0, blue: 0),
+            Color(red: 0.18, green: 0.545, blue: 1),
+            Color(red: 1, green: 0.761, blue: 0.102),
+            Color(red: 0, green: 0.769, blue: 0.655),
+            Color(red: 1, green: 0, blue: 0.361),
+        ]
         /// Unused since the liquid glass refactor: chips are neutral glass. Kept so existing code still compiles.
         public var surface: Color = Style.adaptive(0xFFFFFF, 0x1C1C1C)
         /// Chip titles.
         public var text: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
-        /// The glyph on the discs: ink that follows the appearance.
-        public var ink: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
+        /// Dark ink on the discs, which reads on every one of them in either appearance.
+        public var ink: Color = Color(red: 0.039, green: 0.039, blue: 0.039)
         /// Corner radius of the chips. 22, the default, is the Clear glass squircle at the chip's 52pt height (about 42%).
         public var cornerRadius: CGFloat = 22
 
         public init() {}
 
-        /// The house palette: neutral glass chips keyed by quiet neutral discs with an ink glyph.
+        /// The house palette: neutral glass chips keyed by accent red, sky, butter, sage and lilac discs with a dark glyph.
         public static let standard = Style()
 
         private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {

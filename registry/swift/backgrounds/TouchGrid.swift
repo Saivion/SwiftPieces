@@ -19,7 +19,7 @@ import SwiftUI
 ///   - baseOpacity: Opacity of resting dots on `.primary`.
 ///   - ripples: Whether a tap emits a ripple ring. Under Reduce Motion a tap blooms in place instead of sending a ring out.
 ///   - probe: Optional programmatic touch point for previews and onboarding hints. Setting it back to `nil` triggers the release spring; a probe held under 0.3 s emits a ripple like a tap.
-///   - style: Resting dot color and the block color dots take on under the finger. `.standard` (default) is neutral (Clear glass) and deepens into full ink; `.sky`, `.lilac`, `.sage` and `.butter` keep their names but deepen into ink tints; `.mono` keeps the original single-tone ramp.
+///   - style: Resting dot color and the block color dots take on under the finger. `.standard` (default) warms into the accent red, `#FF0000`; `.sky`, `.lilac`, `.sage` and `.butter` use the other colours; `.mono` keeps the original single-tone ramp.
 public struct TouchGrid: View {
     /// Dot colors.
     public struct Style: Sendable {
@@ -33,16 +33,16 @@ public struct TouchGrid: View {
             self.highlight = highlight
         }
 
-        /// Full ink under the finger: `#0A0A0A` in light, `#FAFAFA` in dark.
-        public static let standard = Style(highlight: touchGridColor(light: 0x0A0A0A, dark: 0xFAFAFA))
-        /// A mid-deep ink tint under the finger.
-        public static let sky = Style(highlight: touchGridColor(light: 0x767674, dark: 0x9A9A9C))
-        /// A deep ink tint under the finger.
-        public static let lilac = Style(highlight: touchGridColor(light: 0x4A4A48, dark: 0xC4C4C6))
-        /// A mid ink tint under the finger.
-        public static let sage = Style(highlight: touchGridColor(light: 0x9A9A98, dark: 0x7A7A7C))
-        /// A light ink tint under the finger.
-        public static let butter = Style(highlight: touchGridColor(light: 0xBCBCBA, dark: 0x5E5E60))
+        /// The accent red, `#FF0000`, under the finger.
+        public static let standard = Style(highlight: touchGridColor(0xFF0000))
+        /// Sky under the finger.
+        public static let sky = Style(highlight: touchGridColor(0x2E8BFF))
+        /// Lilac under the finger.
+        public static let lilac = Style(highlight: touchGridColor(0xFF005C))
+        /// Sage under the finger.
+        public static let sage = Style(highlight: touchGridColor(0x00C4A7))
+        /// Butter under the finger.
+        public static let butter = Style(highlight: touchGridColor(0xFFC21A))
         /// The single-tone ramp on `.primary`.
         public static let mono = Style(highlight: .primary)
     }
@@ -325,7 +325,7 @@ private func touchGridUIColor(_ hex: UInt32) -> UIColor {
 
 // MARK: - Example
 
-/// The grid, full bleed on the house ground, with nothing on top. Touch it: the dots swell and deepen into ink under the finger,
+/// The grid, full bleed on the house ground, with nothing on top. Touch it: the dots swell and warm under the finger,
 /// spring back on release, and a tap sends one ripple out.
 private struct TouchGridExample: View {
     /// A programmatic finger for demos; nil leaves the grid to real touches.

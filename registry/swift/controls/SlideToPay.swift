@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Slide to Pay
-// description: "A slide-to-confirm track for the moment money moves. A soft silver light gathers under your thumb and follows it, growing brighter the further you commit; let go early and the light drains back with the thumb. Reach the end and the light floods the whole track, the track folds into a check and a soft ring of light lets go. For checkout, transfers, bookings and any one-way confirm."
+// description: "A slide-to-confirm track for the moment money moves. A soft house aura gathers under your thumb and follows it, growing brighter the further you commit; let go early and the light drains back with the thumb. Reach the end and the light floods the whole track, the track folds into a red check and a soft ring of light lets go. For checkout, transfers, bookings and any one-way confirm."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -21,9 +21,9 @@ public struct SlideToPayStyle: Sendable {
     public var thumb: Color
     /// The arrow on the thumb.
     public var onThumb: Color
-    /// The folded check's fill: the track's own ink by default.
+    /// The folded check's fill: the accent, `#FF0000`.
     public var accent: Color
-    /// The check mark: the status green, the one place this piece carries a hue.
+    /// The check mark on the red fold: white.
     public var onAccent: Color
 
     public init(
@@ -32,8 +32,8 @@ public struct SlideToPayStyle: Sendable {
         label: Color = SlideToPayStyle.adaptive(light: 0xFAFAFA, dark: 0xFAFAFA),
         thumb: Color = .white,
         onThumb: Color = SlideToPayStyle.adaptive(light: 0x0A0A0A, dark: 0x0A0A0A),
-        accent: Color = SlideToPayStyle.adaptive(light: 0x0A0A0A, dark: 0x1C1C1C),
-        onAccent: Color = SlideToPayStyle.adaptive(light: 0x3CCF6A, dark: 0x3CCF6A)
+        accent: Color = Color(red: 1, green: 0, blue: 0),
+        onAccent: Color = .white
     ) {
         self.track = track
         self.edge = edge
@@ -247,9 +247,9 @@ public struct SlideToPay: View {
     }
 }
 
-/// The light: five soft silver and white lights drifting slowly round the track's edge as one blended gradient (Clear
-/// glass look: no hue in pieces). A wide dim bloom and a faint bright edge, gathered toward `focus`. Still under
-/// Reduce Motion, and a plain light edge under Reduce Transparency.
+/// The house aura: five soft lights, the accent red, coral, hot pink, blush and a deep red, drifting slowly round the
+/// track's edge as one blended gradient. A wide dim bloom and a faint coloured edge, gathered toward `focus`. Still
+/// under Reduce Motion, and a plain red edge under Reduce Transparency.
 private struct SlideToPayAura: View, Animatable {
     var focus: CGPoint
     var gather: Double
@@ -275,7 +275,7 @@ private struct SlideToPayAura: View, Animatable {
     var body: some View {
         if reduceTransparency {
             PieceSquircle()
-                .strokeBorder(Color.white.opacity(0.2 + 0.6 * energy), lineWidth: 1.5)
+                .strokeBorder(Color(red: 1, green: 0, blue: 0).opacity(0.2 + 0.6 * energy), lineWidth: 1.5)
         } else {
             let flowing = PieceMotion(reduceMotion: reduceMotion).allowsAmbient
             TimelineView(.animation(paused: !flowing)) { context in
@@ -313,11 +313,11 @@ private struct SlideToPayAura: View, Animatable {
     /// The five lights at time `t`, their stops drifting a little and the whole ring turning slowly.
     static func glow(at t: TimeInterval) -> AngularGradient {
         let colors: [Color] = [
-            Color(white: 1),
-            Color(white: 0.78),
-            Color(white: 0.94),
-            Color(white: 0.66),
-            Color(white: 0.88),
+            Color(red: 1, green: 0, blue: 0),
+            Color(red: 1, green: 0.54, blue: 0.36),
+            Color(red: 1, green: 0, blue: 0.36),
+            Color(red: 1, green: 0.76, blue: 0.84),
+            Color(red: 0.72, green: 0.04, blue: 0.02),
         ]
         var stops = colors.enumerated().map { index, color in
             Gradient.Stop(color: color, location: Double(index) * 0.2 + 0.05 * sin(t * 0.45 + Double(index) * 1.7))

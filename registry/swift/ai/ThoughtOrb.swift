@@ -13,14 +13,14 @@ import SwiftUI
 ///
 /// - Parameters:
 ///   - size: Diameter of the ball in points. 18–30 inside a pill, 64 at avatar size.
-///   - palette: The kind of work the colour portrays: `.graphite` (the house default), `.siri` (thinking), `.searching`, `.reading` or `.writing`, or your own `Palette(bands:ground:crest:rimCool:rimWarm:)`. A change crossfades calmly, and a quick run of changes glides from colour to colour; the motion never changes.
+///   - palette: The kind of work the colour portrays: `.siri` (thinking, default), `.graphite` (quiet), `.searching`, `.reading` or `.writing`, or your own `Palette(bands:ground:crest:rimCool:rimWarm:)`. A change crossfades calmly, and a quick run of changes glides from colour to colour; the motion never changes.
 public struct ThoughtOrb: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let size: CGFloat
     private let palette: Palette
 
-    public init(size: CGFloat = 24, palette: Palette = .graphite) {
+    public init(size: CGFloat = 24, palette: Palette = .siri) {
         self.size = size
         self.palette = palette
     }
@@ -58,7 +58,7 @@ public struct ThoughtOrb: View {
             rgb = (four + [ground, crest, rimCool, rimWarm]).map(Self.components)
         }
 
-        /// Graphite, the house default (Clear glass): pearl, silver and graphite bands over near black, a chrome rim.
+        /// Graphite, the quiet option: pearl, silver and graphite bands over near black, a chrome rim.
         public static let graphite = Palette(bands: [0xfafafa, 0xc4c4c6, 0x8c8c8c, 0x5e5e60], ground: 0x121212, rimCool: 0xfafafa, rimWarm: 0x9a9a9c)
         /// The Siri Wave colours: electric blue, hot pink, orange and red over deep violet.
         public static let siri = Palette(bands: [0x2b5cff, 0xff4fa3, 0xff6a2b, 0xe3170a], ground: 0x12082e, rimCool: 0x4d8aff, rimWarm: 0xff4a1a)
@@ -170,7 +170,7 @@ public struct ThoughtOrb: View {
         @State private var start = Date()
         @State private var presses = 0
 
-        public init(_ label: String = "Thinking", palette: Palette = .graphite, markSize: CGFloat = 28, showsDots: Bool = true, tint: Color = .primary, action: (() -> Void)? = nil) {
+        public init(_ label: String = "Thinking", palette: Palette = .siri, markSize: CGFloat = 28, showsDots: Bool = true, tint: Color = .primary, action: (() -> Void)? = nil) {
             self.label = label
             self.palette = palette
             self.showsDots = showsDots
@@ -279,7 +279,7 @@ public struct ThoughtOrb: View {
 /// One pill moving through an agent's steps: the capsule reshapes around each verb as the mark's colour follows.
 private struct ThoughtOrbSteps: View {
     private static let steps: [(String, ThoughtOrb.Palette)] = [
-        ("Thinking", .graphite), ("Searching the web", .searching), ("Reading", .reading), ("Drafting a reply", .writing),
+        ("Thinking", .siri), ("Searching the web", .searching), ("Reading", .reading), ("Drafting a reply", .writing),
     ]
     @State private var index = 0
 
