@@ -303,7 +303,8 @@ fileprivate extension EnvironmentValues {
 
 // MARK: - Example
 
-/// Walking routes: each picture is a flat colour composition with a cropped giant word, under a neutral glass caption.
+/// Walking routes: each picture is a flat composition in the subtle palette (pastels in light, deep muted tones in dark)
+/// with a cropped giant word in the appearance's ink, under a neutral glass caption.
 private struct ParallaxCardExample: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var art: [Int: Image] = [:]
@@ -312,23 +313,24 @@ private struct ParallaxCardExample: View {
         let name: String
         let word: String
         let facts: [String]
-        let sky: Color
-        let sun: Color
+        /// The ground and the disc, as indices into the subtle palette.
+        let sky: Int
+        let sun: Int
     }
 
-    private static let ink = Color(red: 0.039, green: 0.039, blue: 0.039)
-    private static let tangerine = Color(red: 1, green: 0, blue: 0)
-    private static let sky = Color(red: 0.18, green: 0.545, blue: 1)
-    private static let butter = Color(red: 1, green: 0.761, blue: 0.102)
-    private static let sage = Color(red: 0, green: 0.769, blue: 0.655)
-    private static let lilac = Color(red: 1, green: 0, blue: 0.361)
-    private static let sand = Color(red: 1, green: 0.541, blue: 0.122)
+    /// The subtle palette: blush, mist, cream, teal, lilac and peach. Pastels in light, deep muted tones in dark.
+    private static let lightPalette: [UInt32] = [0xFFD9DC, 0xD8E4F3, 0xF4EAD2, 0xD3EFE8, 0xEAD8F4, 0xF9DFCF]
+    private static let darkPalette: [UInt32] = [0x4A2326, 0x26303D, 0x3D3625, 0x213A35, 0x362A3E, 0x3F2D24]
+
+    private static func color(_ hex: UInt32) -> Color {
+        Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
+    }
 
     private let walks = [
-        Walk(name: "Alfama at dusk", word: "ALFAMA", facts: ["3.2 km", "1 h 10 min"], sky: sky, sun: tangerine),
-        Walk(name: "River to Belém", word: "BELÉM", facts: ["6.8 km", "2 h"], sky: sage, sun: butter),
-        Walk(name: "Graça viewpoints", word: "GRAÇA", facts: ["2.1 km", "45 min"], sky: lilac, sun: sky),
-        Walk(name: "Chiado bookshops", word: "CHIADO", facts: ["1.6 km", "40 min"], sky: tangerine, sun: sand)
+        Walk(name: "Alfama at dusk", word: "ALFAMA", facts: ["3.2 km", "1 h 10 min"], sky: 1, sun: 0),
+        Walk(name: "River to Belém", word: "BELÉM", facts: ["6.8 km", "2 h"], sky: 3, sun: 2),
+        Walk(name: "Graça viewpoints", word: "GRAÇA", facts: ["2.1 km", "45 min"], sky: 4, sun: 1),
+        Walk(name: "Chiado bookshops", word: "CHIADO", facts: ["1.6 km", "40 min"], sky: 0, sun: 5)
     ]
 
     var body: some View {
@@ -348,19 +350,23 @@ private struct ParallaxCardExample: View {
             .padding(20)
         }
         .background(colorScheme == .dark ? Color(red: 0.071, green: 0.071, blue: 0.071) : Color(red: 0.961, green: 0.961, blue: 0.961))
-        .task { render() }
+        // The art is drawn for the appearance, so it is drawn again when the appearance changes.
+        .task(id: colorScheme) { render() }
     }
 
     @MainActor
     private func render() {
+        let dark = colorScheme == .dark
+        let palette = dark ? Self.darkPalette : Self.lightPalette
+        let ink = Self.color(dark ? 0xFAFAFA : 0x0A0A0A)
         for (index, walk) in walks.enumerated() {
-            let renderer = ImageRenderer(content: Artwork(word: walk.word, sky: walk.sky, sun: walk.sun, ink: Self.ink))
+            let renderer = ImageRenderer(content: Artwork(word: walk.word, sky: Self.color(palette[walk.sky]), sun: Self.color(palette[walk.sun]), ink: ink))
             renderer.scale = 3
             if let image = renderer.uiImage { art[index] = Image(uiImage: image) }
         }
     }
 
-    /// A flat composition: a solid colour ground, one large disc, and a giant word cropped by the bottom edge.
+    /// A flat composition: a soft colour ground, one large disc in another, and a giant word cropped by the bottom edge.
     private struct Artwork: View {
         let word: String
         let sky: Color

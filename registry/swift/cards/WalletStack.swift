@@ -55,7 +55,8 @@ public struct WalletStack: View {
             }
         }
 
-        /// A pass's colour and the ink drawn on it. The presets are neutral (Clear glass): white and ink tints, plus the accent red.
+        /// A pass's colour and the ink drawn on it. The presets are neutral (Clear glass): white and ink tints, plus the quiet
+        /// accent, a soft red wash.
         public struct Tint: Sendable, Equatable {
             /// The pass itself.
             public var fill: Color
@@ -68,7 +69,7 @@ public struct WalletStack: View {
                 self.ink = ink
             }
 
-            /// `#0A0A0A`, the fixed dark ink: the code on its white panel and the text on the red pass.
+            /// `#0A0A0A`, the fixed dark ink, used for the code on its white panel.
             public static let houseInk = Color(red: 0.039, green: 0.039, blue: 0.039)
             /// Ink for the neutral passes: `#0A0A0A` in light, `#FAFAFA` in dark.
             static let neutralInk = walletStackColor(light: 0x0A0A0A, dark: 0xFAFAFA)
@@ -82,9 +83,9 @@ public struct WalletStack: View {
             public static let lilac = Tint(walletStackColor(light: 0xBCBCBA, dark: 0x5E5E60), ink: neutralInk)
             /// The field grey: `#ECECEC` / `#262626`.
             public static let sand = Tint(walletStackColor(light: 0xECECEC, dark: 0x262626), ink: neutralInk)
-            /// `#FF0000`, the accent red, with dark ink. Keep it for the one pass that matters most right now, such as
-            /// tonight's ticket.
-            public static let red = Tint(Color(red: 1, green: 0, blue: 0))
+            /// The quiet accent: `#FF0000` at 9% on white in light (`#FFE8E8`) and at 18% on graphite in dark (`#451717`),
+            /// with the appearance's ink. Keep it for the one pass that matters most right now, such as tonight's ticket.
+            public static let red = Tint(walletStackColor(light: 0xFFE8E8, dark: 0x451717), ink: neutralInk)
         }
 
         /// How `code` is drawn. Every kind is generated on the device by Core Image.
