@@ -58,19 +58,19 @@ public struct ThoughtOrb: View {
             rgb = (four + [ground, crest, rimCool, rimWarm]).map(Self.components)
         }
 
-        /// The house red (Foundation Light family): a blush `#FFC1D6` and accent red `#FF0000` core with a `#FF005C`
-        /// band over a wine-black ground, a blush and red rim. The default.
-        public static let red = Palette(bands: [0xffc1d6, 0xff0000, 0xff005c, 0xff0000], ground: 0x170807, rimCool: 0xffc1d6, rimWarm: 0xff0000)
+        /// The house red (Foundation Light family): accent red `#FF0000`, blush `#FFC1D6`, wine `#4A0A08` and `#FF005C`
+        /// bands over a near-black ground, a blush and `#FF005C` rim. The default.
+        public static let red = Palette(bands: [0xff0000, 0xffc1d6, 0x4a0a08, 0xff005c], ground: 0x140808, rimCool: 0xffc1d6, rimWarm: 0xff005c)
         /// Graphite (Clear glass): pearl, silver and graphite bands over near black, a chrome rim.
         public static let graphite = Palette(bands: [0xfafafa, 0xc4c4c6, 0x8c8c8c, 0x5e5e60], ground: 0x121212, rimCool: 0xfafafa, rimWarm: 0x9a9a9c)
         /// The Siri Wave colours: electric blue, hot pink, orange and red over deep violet.
         public static let siri = Palette(bands: [0x2b5cff, 0xff4fa3, 0xff6a2b, 0xe3170a], ground: 0x12082e, rimCool: 0x4d8aff, rimWarm: 0xff4a1a)
-        /// Searching: a pale scan, pearl and silver with a blush and a `#FF005C` glint over near black.
-        public static let searching = Palette(bands: [0xffc1d6, 0xfafafa, 0xff005c, 0xc4c4c6], ground: 0x121212, rimCool: 0xfafafa, rimWarm: 0xffc1d6)
-        /// Reading: `#FF005C`, blush and a graphite band with the accent red, quiet and inward.
-        public static let reading = Palette(bands: [0xff005c, 0xffc1d6, 0x8c8c8c, 0xff0000], ground: 0x140a0a, rimCool: 0xffc1d6, rimWarm: 0xff005c)
-        /// Writing: the accent red, `#FF005C`, blush and a wine band over wine-black, the warmest of the set.
-        public static let writing = Palette(bands: [0xff0000, 0xff005c, 0xffc1d6, 0x4a0a08], ground: 0x1c0907, rimCool: 0xffc1d6, rimWarm: 0xff0000)
+        /// Searching: a deep red scan, `#A30000`, pink `#FF8FB0`, wine and `#E0004F` over near black.
+        public static let searching = Palette(bands: [0xa30000, 0xff8fb0, 0x3a0806, 0xe0004f], ground: 0x120707, rimCool: 0xff8fb0, rimWarm: 0xe0004f)
+        /// Reading: the brightest of the set, `#FF3B3B`, a pale blush `#FFE0EA`, wine and `#FF4F86`, quiet and inward.
+        public static let reading = Palette(bands: [0xff3b3b, 0xffe0ea, 0x6a100c, 0xff4f86], ground: 0x160909, rimCool: 0xffe0ea, rimWarm: 0xff4f86)
+        /// Writing: the deepest, `#7A0000`, blush `#FF9FBD`, near-black wine and `#B8003F`.
+        public static let writing = Palette(bands: [0x7a0000, 0xff9fbd, 0x2a0504, 0xb8003f], ground: 0x100606, rimCool: 0xff9fbd, rimWarm: 0xb8003f)
 
         private static func components(_ hex: UInt32) -> SIMD3<Float> {
             SIMD3(Float((hex >> 16) & 0xff), Float((hex >> 8) & 0xff), Float(hex & 0xff)) / 255
@@ -159,7 +159,8 @@ public struct ThoughtOrb: View {
     ///   - palette: Colours of the mark. Pass the one that matches the label's kind of work; a change crossfades.
     ///   - markSize: Diameter of the mark. Type, the glass around it and the dots derive from it and scale with Dynamic Type.
     ///   - showsDots: Trailing dots that say the wait is indeterminate.
-    ///   - tint: Color of the label and dots.
+    ///   - tint: Color of the label.
+    ///   - dots: Color of the dots: the accent red `#FF0000` by default.
     ///   - action: Optional tap handler.
     public struct Pill: View {
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -169,15 +170,17 @@ public struct ThoughtOrb: View {
         private let palette: Palette
         private let showsDots: Bool
         private let tint: Color
+        private let dots: Color
         private let action: (() -> Void)?
         @State private var start = Date()
         @State private var presses = 0
 
-        public init(_ label: String = "Thinking", palette: Palette = .red, markSize: CGFloat = 28, showsDots: Bool = true, tint: Color = .primary, action: (() -> Void)? = nil) {
+        public init(_ label: String = "Thinking", palette: Palette = .red, markSize: CGFloat = 28, showsDots: Bool = true, tint: Color = .primary, dots: Color = Color(red: 1, green: 0, blue: 0), action: (() -> Void)? = nil) {
             self.label = label
             self.palette = palette
             self.showsDots = showsDots
             self.tint = tint
+            self.dots = dots
             self.action = action
             _mark = ScaledMetric(wrappedValue: markSize, relativeTo: .subheadline)
         }
@@ -227,7 +230,7 @@ public struct ThoughtOrb: View {
                                 HStack(spacing: font * 0.12) {
                                     ForEach(0..<4, id: \.self) { i in
                                         Circle()
-                                            .fill(tint)
+                                            .fill(dots)
                                             .frame(width: font * 0.16, height: font * 0.16)
                                             .opacity(Self.dotOpacity(t, i))
                                     }

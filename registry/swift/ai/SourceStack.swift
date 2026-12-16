@@ -57,9 +57,9 @@ public struct SourceStack: View {
     public struct Style: Sendable {
         /// The pill and the cards.
         public var surface: Color
-        /// Titles.
+        /// Titles and the count.
         public var text: Color
-        /// Site lines, numbers and the chevron.
+        /// Site lines.
         public var secondary: Color
         /// The initial on each badge.
         public var ink: Color
@@ -67,8 +67,8 @@ public struct SourceStack: View {
         public var blocks: [Color]
         /// Card corner radius.
         public var cornerRadius: CGFloat
-        /// The accent red `#FF0000`: the source count in the pill, and the citation numbers' discs on the cards (with
-        /// white numbers).
+        /// The accent red `#FF0000`: the pill's chevron, and the citation numbers' discs on the cards (with white
+        /// numbers).
         public var count: Color
 
         /// Pass only what you want to change; `nil` keeps the house value.
@@ -156,11 +156,11 @@ public struct SourceStack: View {
                 }
                 Text("^[\(sources.count) source](inflect: true)")
                     .font(.subheadline.weight(.medium))
-                    .foregroundStyle(style.count)
+                    .foregroundStyle(style.text)
                     .lineLimit(1)
                 Image(systemName: "chevron.down")
                     .font(.caption.weight(.medium))
-                    .foregroundStyle(style.secondary)
+                    .foregroundStyle(style.count)
                     .rotationEffect(.degrees(expanded ? 180 : 0))
                     .accessibilityHidden(true)
             }

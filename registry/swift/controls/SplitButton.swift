@@ -30,7 +30,7 @@ public struct SplitButtonStyle: Sendable {
     public var ink: Color
     /// The buttons' height in points.
     public var height: CGFloat
-    /// The Pause and Resume glyph on the glass: the accent red `#FF0000`. Its words stay `label`.
+    /// The flag glyph inside the ink Finish button: the accent red `#FF0000`. Its word stays `ink`.
     public var glyph: Color
 
     /// Pass only what you want to change; `nil` keeps the house value.
@@ -131,7 +131,6 @@ public struct SplitButton: View {
                 Image(systemName: isPaused ? style.resumeImage : style.pauseImage)
                     .font(.system(size: style.height * 0.3, weight: .medium))
                     .contentTransition(.symbolEffect(.replace))
-                    .foregroundStyle(style.glyph)
                 PieceMorphText(text: isPaused ? style.resume : style.pause, font: .system(size: style.height * 0.3, weight: .medium))
             }
             .foregroundStyle(style.label)
@@ -156,6 +155,7 @@ public struct SplitButton: View {
             HStack(spacing: 8) {
                 Image(systemName: style.finishImage)
                     .font(.system(size: style.height * 0.28, weight: .medium))
+                    .foregroundStyle(style.glyph)
                 Text(style.finish)
                     .font(.system(size: style.height * 0.3, weight: .medium))
                     .lineLimit(1)
@@ -197,9 +197,17 @@ private struct SplitButtonExample: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            Text("Outdoor Run")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            // A live dot in the accent red, dimmed while the run is paused.
+            HStack(spacing: 7) {
+                Circle()
+                    .fill(Color(red: 1, green: 0, blue: 0))
+                    .frame(width: 8, height: 8)
+                    .opacity(paused ? 0.35 : 1)
+                    .animation(.easeOut(duration: 0.3), value: paused)
+                Text("Outdoor Run")
+            }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
             Text("\(seconds / 60):\(String(format: "%02d", seconds % 60))")
                 .font(.system(size: 64, weight: .medium).monospacedDigit())
                 .opacity(paused ? 0.45 : 1)

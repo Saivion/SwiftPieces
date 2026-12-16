@@ -56,9 +56,9 @@ public struct AssistantOrb: View {
             rgb = (four + [ground, crest, rimCool, rimWarm]).map(Self.components)
         }
 
-        /// The house red (Foundation Light family): a blush `#FFC1D6` and accent red `#FF0000` core with a `#FF005C`
-        /// band over a wine-black ground, a blush and red rim. The default.
-        public static let red = Palette(bands: [0xffc1d6, 0xff0000, 0xff005c, 0xff0000], ground: 0x170807, rimCool: 0xffc1d6, rimWarm: 0xff0000)
+        /// The house red (Foundation Light family): accent red `#FF0000`, blush `#FFC1D6`, wine `#4A0A08` and `#FF005C`
+        /// bands over a near-black ground, a blush and `#FF005C` rim. The default.
+        public static let red = Palette(bands: [0xff0000, 0xffc1d6, 0x4a0a08, 0xff005c], ground: 0x140808, rimCool: 0xffc1d6, rimWarm: 0xff005c)
         /// Graphite (Clear glass): pearl, silver and graphite bands over near black, a chrome rim.
         public static let graphite = Palette(bands: [0xfafafa, 0xc4c4c6, 0x8c8c8c, 0x5e5e60], ground: 0x121212, rimCool: 0xfafafa, rimWarm: 0x9a9a9c)
         /// The Siri Wave colours: electric blue, hot pink, orange and red over deep violet.
