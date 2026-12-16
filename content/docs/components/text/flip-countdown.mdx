@@ -320,7 +320,7 @@ private struct FlipCountdownExample: View {
                 Text("Launches in")
                     .foregroundStyle(.secondary)
                 Text(launch, format: .dateTime.month(.abbreviated).day())
-                    .foregroundStyle(Color(red: 1, green: 0, blue: 0))
+                    .foregroundStyle(.primary)
             }
             .font(.subheadline)
             FlipCountdown(to: launch)

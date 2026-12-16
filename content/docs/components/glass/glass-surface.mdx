@@ -54,7 +54,7 @@ import SwiftUI
 ///
 /// - Parameters:
 ///   - shape: `.capsule` (the Clear glass control shape: continuous corners about 42% of the height, round when square), `.rect(cornerRadius:)`, `.circle` or `.concentric(minimum:)` (iOS 26 concentric corners, continuous corners earlier).
-///   - tint: Optional glass tint. Glass tints natively; the fallback lays it over its frosted fill at `style.tintAmount`, so it reads as a color block. Tint only to say something: the accent red, `#FF0000`, for the main action, with the background colour as its label.
+///   - tint: Optional glass tint. Glass tints natively; the fallback lays it over its frosted fill at `style.tintAmount`, so it reads as a color block. Tint only to say something: `.primary` (ink) for the main action, with the background colour as its label.
 ///   - interactive: Press response: interactive glass on iOS 26, which swells under the finger; on the fallback the surface sinks to `style.pressedScale` into a closer shadow, light pools under the finger, and a light impact plays as a tap lifts on the surface.
 ///   - style: Fallback tint strength, specular edge, lift shadow, press scale, disabled opacity and the Reduce Transparency fill.
 public extension View {
@@ -305,7 +305,7 @@ fileprivate extension EnvironmentValues {
 
 /// The component alone: three surfaces in one group on a plain stage (Clear glass: nothing behind the glass). Previous
 /// and next rest joined to the play control, so liquid necks hold the three together as one control; play is the main
-/// action, tinted the accent red with the background colour as its label. Each is interactive.
+/// action, ink with the background colour as its label. Each is interactive.
 private struct GlassSurfaceExample: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -330,7 +330,7 @@ private struct GlassSurfaceExample: View {
                             .foregroundStyle(ink)
                             .frame(width: 190, height: 76)
                     }
-                    .glassSurface(.capsule, tint: Color(red: 1, green: 0, blue: 0), interactive: true)
+                    .glassSurface(.capsule, tint: .primary, interactive: true)
                     .accessibilityLabel("Play")
                     Button {} label: {
                         Image(systemName: "chevron.right")
@@ -641,7 +641,7 @@ The SwiftPieces liquid glass, for your own views: Liquid Glass on iOS 26, a laye
 - This is the SwiftPieces liquid glass, for your own views. `.glassSurface` draws the same glass every piece is made of, and `GlassSurface.Group(spacing:)` is the same liquid group: on iOS 26 a `GlassEffectContainer`, so surfaces within `spacing` of each other melt into one shape through a neck that pinches as they separate and snaps when they pass it.
 - Rest the parts of one control 6pt apart, inside the merge distance, so the neck holds (a transport's previous, play and next, as in the example); rest separate actions 26pt apart, so each is its own bubble. Put every surface of one piece of UI in one group, never one group inside another, and never one surface on top of another.
 - On iOS 26 this is real Liquid Glass; `tint` tints it natively. Earlier it is a frosted fill with a light rim, a top light and a specular edge (a bright top highlight plus a faint `.primary` edge); a tint lies over it at `Style.tintAmount`. Under Reduce Transparency it is opaque: `Style.solidFill` (the secondary system background by default) with the tint on top.
-- Tint only to say something: the accent red, `#FF0000`, for the main action, with the background colour as its label (white in light, black in dark). On neutral glass, let the ink follow the appearance.
+- Tint only to say something: `.primary` (ink) for the main action, with the background colour as its label. On neutral glass, let the ink follow the appearance.
 - Text and symbols on a surface take the house weight, medium.
 - `interactive: true` on iOS 26 is the system's interactive glass, which swells under the finger and owns the press; the surface adds no motion or haptic on top of it.
 - On the fallback, `interactive: true` gives the pane a press of its own. It sinks level to `Style.pressedScale` (0.96) on a tight spring with no overshoot, and light pools under the finger and follows it. On lift it springs back up on the shared release spring, passing rest by about 8% of the press depth before it settles, and the shadow swings back out with it. A finger that slides more than 44pt off the edge lets go without the give, and the press returns if the finger comes back.
@@ -665,6 +665,6 @@ GlassSurfaceExample()
 | Parameter | Description |
 | --- | --- |
 | `shape` | `.capsule` (the Clear glass control shape: continuous corners about 42% of the height, round when square), `.rect(cornerRadius:)`, `.circle` or `.concentric(minimum:)` (iOS 26 concentric corners, continuous corners earlier). |
-| `tint` | Optional glass tint. Glass tints natively; the fallback lays it over its frosted fill at `style.tintAmount`, so it reads as a color block. Tint only to say something: the accent red, `#FF0000`, for the main action, with the background colour as its label. |
+| `tint` | Optional glass tint. Glass tints natively; the fallback lays it over its frosted fill at `style.tintAmount`, so it reads as a color block. Tint only to say something: `.primary` (ink) for the main action, with the background colour as its label. |
 | `interactive` | Press response: interactive glass on iOS 26, which swells under the finger; on the fallback the surface sinks to `style.pressedScale` into a closer shadow, light pools under the finger, and a light impact plays as a tap lifts on the surface. |
 | `style` | Fallback tint strength, specular edge, lift shadow, press scale, disabled opacity and the Reduce Transparency fill. |

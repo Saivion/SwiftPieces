@@ -283,7 +283,7 @@ public struct PagedList<Item: Identifiable & Sendable, Cursor: Sendable, Row: Vi
         .padding(.vertical, 8)
     }
 
-    /// The first page failed: a red glass bubble with the warning, the message, and a red glass Try again button.
+    /// The first page failed: a red glass bubble with the warning, the message, and an ink glass Try again button.
     /// The bubble and the button sit far apart by design, so each is its own group and the lift falls on the glass alone.
     private func failure(_ error: any Error) -> some View {
         VStack(spacing: 14) {
@@ -350,7 +350,7 @@ public struct PagedListStyle: Sendable {
     /// The warning disc on a failure pill and the glass tint of the first-page error bubble. Status red by default:
     /// the house colour for an error badge.
     public var error: Color
-    /// The glass tint of the Retry bubble and the Try again button. The accent red by default: the primary action.
+    /// The glass tint of the Retry bubble and the Try again button. Ink by default: the primary action.
     public var retry: Color
     /// The disc behind the check on the end footer. Status green by default: success.
     public var end: Color
@@ -369,9 +369,9 @@ public struct PagedListStyle: Sendable {
         self.secondaryText = secondaryText ?? adaptive(light: 0x404040, dark: 0xA6A49F)
         self.field = field ?? adaptive(light: 0xE9E9E9, dark: 0x262626)
         self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)
-        self.retry = retry ?? Color(red: 1, green: 0, blue: 0)
+        self.retry = retry ?? Color.primary
         self.end = end ?? adaptive(light: 0x1F8F45, dark: 0x3CCF6A)
-        self.ink = ink ?? .white
+        self.ink = ink ?? Color(uiColor: .systemBackground)
         self.rowSpacing = rowSpacing
         self.contentPadding = contentPadding
         self.skeletonRows = max(skeletonRows, 1)
@@ -727,7 +727,7 @@ private struct PagedListStatus: View {
             .background(fill, in: Circle())
     }
 
-    /// Retry: a red glass bubble, the pill's primary action. Its glyph is hidden and its tint drained while it is
+    /// Retry: an ink glass bubble, the pill's primary action. Its glyph is hidden and its tint drained while it is
     /// home, so it melts into the pill as clear glass.
     private func retryBubble(out: Bool) -> some View {
         Button(action: retry) {
@@ -778,7 +778,7 @@ private struct LiquidPress: ButtonStyle {
     }
 }
 
-/// A glass squircle with white text, tinted for the primary action. 44pt tap target.
+/// A glass squircle with ink text, tinted for the primary action. 44pt tap target.
 private struct LiquidButtonStyle: ButtonStyle {
     let tint: Color
     let ink: Color
@@ -867,6 +867,7 @@ nonisolated private struct Receipt: Identifiable, Sendable {
     let detail: String
     let amount: Double
     let block: UInt32
+    let blockDark: UInt32
 }
 
 /// A fake paged API: five pages of 20, a short delay per page, and page 3 fails the first time it is asked for.
@@ -875,7 +876,8 @@ private actor ReceiptsAPI {
     private var failedOnce = false
     private var firstPageRequests = 0
     private static let merchants = ["Juniper Coffee", "Riverside Books", "Northline Transit", "Maison Bakery", "Studio Nine", "Fieldhouse Gym", "Almanac Market", "Sprig Florist", "Harbor Hardware", "Drift Records"]
-    private static let blocks: [UInt32] = [0xFFC21A, 0x2E8BFF, 0x00C4A7, 0xFF005C, 0xFF8A1F, 0xFF0000]
+    /// Merchant tiles in the subtle palette: pastels in light, deep muted tones in dark.
+    private static let blocks: [(light: UInt32, dark: UInt32)] = [(0xF4EAD2, 0x3D3625), (0xD8E4F3, 0x26303D), (0xD3EFE8, 0x213A35), (0xEAD8F4, 0x362A3E), (0xF9DFCF, 0x3F2D24), (0xFFD9DC, 0x4A2326)]
 
     func fetch(page: Int) async throws -> [Receipt] {
         try await Task.sleep(for: .milliseconds(page == 1 ? 1200 : 800))
@@ -891,7 +893,7 @@ private actor ReceiptsAPI {
         guard (1...5).contains(page) else { return [] }
         return (0..<20).map { offset in
             let n = (page - 1) * 20 + offset
-            return Receipt(id: n, merchant: Self.merchants[n % Self.merchants.count], detail: "Receipt \(1040 + n)", amount: Double((n * 37) % 90) + 4.5, block: Self.blocks[n % Self.blocks.count])
+            return Receipt(id: n, merchant: Self.merchants[n % Self.merchants.count], detail: "Receipt \(1040 + n)", amount: Double((n * 37) % 90) + 4.5, block: Self.blocks[n % Self.blocks.count].light, blockDark: Self.blocks[n % Self.blocks.count].dark)
         }
     }
 }
@@ -904,9 +906,9 @@ private struct ReceiptRow: View {
         HStack(spacing: 12) {
             Text(String(receipt.merchant.prefix(1)))
                 .font(.headline.weight(.medium))
-                .foregroundStyle(adaptive(light: 0x141414, dark: 0x141414))
+                .foregroundStyle(adaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
                 .frame(width: tile, height: tile)
-                .background(adaptive(light: receipt.block, dark: receipt.block), in: .rect(cornerRadius: tile * 0.3, style: .continuous))
+                .background(adaptive(light: receipt.block, dark: receipt.blockDark), in: .rect(cornerRadius: tile * 0.3, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(receipt.merchant)
@@ -1439,14 +1441,14 @@ An infinitely scrolling list driven by an async page loader, with every paginati
 - The next page starts when the row `prefetchDistance` (5) rows from the end appears, or when the footer is on screen, so short pages keep loading until the screen fills. Only one load runs at a time; extra triggers are ignored.
 - Items whose `id` has already been seen are dropped, so an API that shifts under you (new items pushing old ones into the next page) never produces duplicate rows. Eight pages in a row that add nothing new end the list, to guard against a cursor that never ends.
 - Every load takes a generation number. A refresh, a retry or leaving the screen cancels the load in flight and starts a new generation, and any response from an older one is dropped, so a slow page can never overwrite fresher rows. A load cancelled by disappearing resumes when the list appears again. Throwing `CancellationError` or `URLError.cancelled` is never shown as an error.
-- States: skeleton rows while the first page loads, with a pulse that travels down them a beat apart (pass `placeholder:` to render your own row redacted instead), and a footer that is one liquid glass bubble: it spins while more loads, widens into a "Couldn't load more" pill with a red warning disc and a red Retry bubble that keeps every loaded row, and becomes a quiet "You're all caught up" pill with a green check at the end (`endMessage: nil` hides it). If the first page fails, a full error view shows a red glass warning bubble and a red glass Try again button.
+- States: skeleton rows while the first page loads, with a pulse that travels down them a beat apart (pass `placeholder:` to render your own row redacted instead), and a footer that is one liquid glass bubble: it spins while more loads, widens into a "Couldn't load more" pill with a red warning disc and an ink Retry bubble that keeps every loaded row, and becomes a quiet "You're all caught up" pill with a green check at the end (`endMessage: nil` hides it). If the first page fails, a full error view shows a red glass warning bubble and an ink glass Try again button.
 - Motion stays out of the data's way: the first page, page appends and refresh replacements are never animated. Only the status around them moves. The footer changes form about its centre on a spring with a slight give, its glyph and label blurring from one state to the next. On a failure the Retry bubble buds out of the pill's trailing end, held to it by a liquid neck, and when Retry is tapped it melts back in, its tint draining, as the pill folds back to the spinner. The error and empty views fade in and out over the list. On iOS 26 Retry and Try again are interactive glass; elsewhere they sink a few points when pressed.
 - Empty: the built-in state is a short message. Pass `empty:` for your own view, for example `ContentUnavailableView("No receipts", systemImage: "doc.text")`.
 - Pull to refresh reloads from the first page and replaces the rows only when it succeeds. If it fails, the old rows stay and a "Couldn't refresh" pill appears above them, and its Retry bubble buds out of it. With `layout: .plain` the pill eases in; a `List` inserts it without animation, so no row slides under a pull that is still held. While a refresh runs, a spinner stands in for Retry's arrow and Retry ignores taps, so it can't restart the refresh it is waiting on; if it fails again, the warning disc gives one short shake.
 - `layout: .list` (default) is a plain `List`, so swipe actions and row modifiers work in your row. `layout: .plain` uses a `LazyVStack` in a `ScrollView` with `Style.rowSpacing` and `Style.contentPadding`. Appending pages never moves the scroll position in either.
 - To restart with new parameters, such as a search query or filter, give the list `.id(query)`.
 - Concurrency: state lives on the main actor; `load` is a `@Sendable` async closure that runs off it. Items must be `Identifiable & Sendable`.
-- `Style` (`PagedListStyle`): `text`, `secondaryText`, `field`, `error`, `retry`, `end`, `ink`, `rowSpacing`, `contentPadding`, `skeletonRows`. Colour follows meaning: `error` (status red) marks errors, `retry` (accent red) tints the primary action, `end` (status green) marks success, and the pill itself is neutral glass (`field` under Reduce Transparency). The pill, discs and Retry scale with Dynamic Type, and at accessibility sizes Retry buds out below the pill instead of beside it. All text is medium.
+- `Style` (`PagedListStyle`): `text`, `secondaryText`, `field`, `error`, `retry`, `end`, `ink`, `rowSpacing`, `contentPadding`, `skeletonRows`. Colour follows meaning: `error` (status red) marks errors, `retry` (ink) tints the primary action, `end` (status green) marks success, and the pill itself is neutral glass (`field` under Reduce Transparency). The pill, discs and Retry scale with Dynamic Type, and at accessibility sizes Retry buds out below the pill instead of beside it. All text is medium.
 - VoiceOver: "Loaded 20 more" is announced when a page appends, and each error is announced. The skeleton reads as a single "Loading" element, the spinner as "Loading more", and Retry is a button with a hint, read as "Retrying" and dimmed while a refresh runs.
 - Reduce Motion: the skeleton rows breathe together instead of the pulse travelling down them, the spinner becomes three fading dots, Retry fades in and out in place instead of budding and melting, glyphs and labels crossfade, the refresh pill fades instead of scaling, Retry dims instead of sinking when pressed where it is not Liquid Glass, and the disc doesn't shake. Reduce Transparency draws the glass as solid shapes. A light haptic plays on Retry; routine loads are silent.
 

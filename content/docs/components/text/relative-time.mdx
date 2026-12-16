@@ -170,9 +170,9 @@ private struct RelativeTimeExample: View {
                 HStack(spacing: 12) {
                     Image(systemName: row.1)
                         .font(.footnote.weight(.medium))
-                        .foregroundStyle(Color(red: 0.078, green: 0.078, blue: 0.078))
+                        .foregroundStyle(.primary)
                         .frame(width: 32, height: 32)
-                        .background(Color(red: 0.18, green: 0.545, blue: 1), in: .circle)
+                        .background(RelativeTimeStyle.adaptive(light: 0xD8E4F3, dark: 0x26303D), in: .circle)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(row.0).fontWeight(.medium)
                         RelativeTime(row.2)
@@ -288,7 +288,7 @@ Colors and type for `RelativeTime`. `.standard` is the house palette.
 
 - Shows "just now" under a minute, then the locale's own wording from `RelativeDateTimeFormatter`, such as "1 min. ago", "3 hr. ago" or "Yesterday".
 - It sleeps until the wording would next change, the next whole minute, hour or day, and then rolls up to the new text. Nothing runs in between, so a long feed of them costs nothing.
-- Tap it to see the exact date and time in red, and tap again to go back. Turn this off with `tapToReveal: false`.
+- Tap it to see the exact date and time in full ink (the relative wording is muted), and tap again to go back. Turn this off with `tapToReveal: false`.
 - VoiceOver reads the full wording, such as "1 minute ago", and hints that a tap shows the exact time.
 - Under Reduce Motion the text changes with a fade instead of rolling.
 

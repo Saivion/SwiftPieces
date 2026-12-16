@@ -664,7 +664,7 @@ private struct FormFieldExample: View {
                 FormField("Bio", text: $bio, prompt: "A line or two about you", limit: 160, axis: .vertical)
                     .focused($focus, equals: .bio)
 
-                // The form's primary action: an accent red glass squircle with a white label.
+                // The form's primary action: an ink glass squircle with the background color as its label.
                 PieceLiquidGroup {
                     Button {
                         attempted = true
@@ -672,10 +672,10 @@ private struct FormFieldExample: View {
                     } label: {
                         Text("Save")
                             .font(.body.weight(.medium))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(adaptive(light: 0xFFFFFF, dark: 0x0A0A0A))
                             .frame(maxWidth: .infinity, minHeight: 52)
                             .contentShape(PieceSquircle())
-                            .pieceLiquid(PieceSquircle(), tint: Color(red: 1, green: 0, blue: 0), interactive: false)
+                            .pieceLiquid(PieceSquircle(), tint: adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), interactive: false)
                     }
                     .buttonStyle(PieceLiquidPressStyle())
                 }

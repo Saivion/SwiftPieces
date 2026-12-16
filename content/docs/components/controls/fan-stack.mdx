@@ -52,7 +52,7 @@ import SwiftUI
 ///
 /// - Parameters:
 ///   - names: Full names, in display order. First name is drawn on top while collapsed.
-///   - images: Optional parallel array of images; `nil` entries fall back to initials on a block color.
+///   - images: Optional parallel array of images; `nil` entries fall back to initials on a soft pastel fill.
 ///   - size: Diameter of each avatar in points.
 ///   - max: Avatars shown while collapsed before the rest fold into "+N". All fan open.
 ///   - overlap: Fraction of `size` each avatar overlaps the previous one while collapsed, 0–1.
@@ -62,7 +62,8 @@ import SwiftUI
 public struct FanStack: View {
     /// Colors for avatars, the overflow bubble and labels. Colors adapt to light and dark.
     public struct Style: Sendable {
-        /// Avatar fills for initials, picked by a stable hash of the name: the accent red and the colour blocks by default.
+        /// Avatar fills for initials, picked by a stable hash of the name: the subtle palette by default (blush, mist, cream,
+        /// teal, lilac and peach; pastels in light, deep muted tones in dark).
         public var colors: [Color]
         /// Initials color on the fills.
         public var ink: Color
@@ -80,8 +81,8 @@ public struct FanStack: View {
         /// The name tag's text on its clear glass.
         public var tagInk: Color
 
-        public init(colors: [Color] = [0xFF0000, 0x2E8BFF, 0xFFC21A, 0x00C4A7, 0xFF005C, 0xFF8A1F].map(House.hex), ink: Color = House.hex(0x0A0A0A), ring: Color = House.adaptive(light: 0xFFFFFF, dark: 0x1C1C1C), overflowFill: Color = House.adaptive(light: 0xEEEEEE, dark: 0x262626), overflowInk: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), caption: Color = House.adaptive(light: 0x404040, dark: 0xA6A49F), tagFill: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), tagInk: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)) {
-            self.colors = colors.isEmpty ? [House.hex(0x2E8BFF)] : colors
+        public init(colors: [Color] = [House.adaptive(light: 0xFFD9DC, dark: 0x4A2326), House.adaptive(light: 0xD8E4F3, dark: 0x26303D), House.adaptive(light: 0xF4EAD2, dark: 0x3D3625), House.adaptive(light: 0xD3EFE8, dark: 0x213A35), House.adaptive(light: 0xEAD8F4, dark: 0x362A3E), House.adaptive(light: 0xF9DFCF, dark: 0x3F2D24)], ink: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), ring: Color = House.adaptive(light: 0xFFFFFF, dark: 0x1C1C1C), overflowFill: Color = House.adaptive(light: 0xEEEEEE, dark: 0x262626), overflowInk: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), caption: Color = House.adaptive(light: 0x404040, dark: 0xA6A49F), tagFill: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), tagInk: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)) {
+            self.colors = colors.isEmpty ? [House.adaptive(light: 0xD8E4F3, dark: 0x26303D)] : colors
             self.ink = ink
             self.ring = ring
             self.overflowFill = overflowFill
@@ -91,7 +92,7 @@ public struct FanStack: View {
             self.tagInk = tagInk
         }
 
-        /// The Free house palette: colour avatars with dark initials (the accent red among them), clear glass.
+        /// The Free house palette: subtle pastel avatars with initials in the appearance's ink, clear glass.
         public static let standard = Style()
 
         /// Builds house colors. Public so `Style` defaults can use it.
@@ -1038,7 +1039,7 @@ Avatar group that expands into a selectable fan of liquid glass bubbles. Collaps
 - Fanned, the avatars are separate choices and rest apart, each its own bubble, so opening pulls them apart through necks that thin and snap. Avatars past `max` wait inside the "+N" bubble, shrunk with their faces hidden; as the fan opens they bud out of it while the "+N" bubble travels out with the first of them and melts into it, its count blurring away. Folding reverses: the hidden avatars melt home into the "+N" bubble as it buds back out.
 - While fanned, the avatar under the finger lifts with a little give (14% larger, a 4pt rise) and the avatars either side rise a little after it on looser springs, so a scrub rolls along the hand instead of hopping. Its full name buds out of it in a clear glass tag that rests a neck's width above it, joined to it, and melts back in when the finger moves on; its first name below turns to the stronger ink, and `.selection` ticks per crossing. The lift is height only, never sideways, so the avatar that looks lifted is the one a release picks.
 - Releasing on an avatar calls `onSelect` at once with a solid impact; the avatar drops back into the hand and the fold follows 100ms later, so the choice reads before the stack closes. Releasing a hold on empty space leaves the fan open; a tap on empty space closes it. A touch the system cancels (a scroll takes over) lets go without picking.
-- Initials sit on solid house blocks with dark ink, picked by a stable FNV-1a hash of the name. `Style` sets the block list, ink, the "+N" text, the captions and the tag's text. `ring`, `overflowFill` and `tagFill` no longer do anything: the cut, the "+N" bubble and the tag are glass.
+- Initials sit on soft pastel fills from the subtle palette (blush, mist, cream, teal, lilac and peach in light, their deep muted tones in dark) in the appearance's ink, picked by a stable FNV-1a hash of the name. `Style` sets the block list, ink, the "+N" text, the captions and the tag's text. `ring`, `overflowFill` and `tagFill` no longer do anything: the cut, the "+N" bubble and the tag are glass.
 - Every name is in the hierarchy at all times. Opening staggers 35ms per avatar: the shown avatars spring apart on an elastic spring, the fan's signature give, firmed up so none swings into its neighbour's merge distance; the hidden ones bud out on the bud's split spring. Closing reverses, last avatar first, the shown ones on a quick spring with no overshoot and the hidden ones melting home with no bounce. Larger groups stagger tighter so the whole cascade stays within 200ms, and the frame moves halfway through it (with a small give opening, firm closing), so the layout around the stack moves with the avatars rather than ahead of them. First names arrive once their avatar has nearly landed.
 - Fanned, the avatars sit 26pt apart, so six at the default 44pt take about 394pt: give a big group the room, or a smaller `size`. The tag draws about 40pt above the avatars and first names 24pt below while fanned (the frame grows for the names only), so leave room above the stack. The tag is centred over its avatar, so on an end avatar a long name reaches past the stack's end by up to half its width: leave room beside the stack too.
 - `images` is a parallel array; it may be shorter than `names`, and `nil` entries fall back to initials.
@@ -1056,7 +1057,7 @@ FanStackExample().preferredColorScheme(.light)
 | Parameter | Description |
 | --- | --- |
 | `names` | Full names, in display order. First name is drawn on top while collapsed. |
-| `images` | Optional parallel array of images; `nil` entries fall back to initials on a block color. |
+| `images` | Optional parallel array of images; `nil` entries fall back to initials on a soft pastel fill. |
 | `size` | Diameter of each avatar in points. |
 | `max` | Avatars shown while collapsed before the rest fold into "+N". All fan open. |
 | `overlap` | Fraction of `size` each avatar overlaps the previous one while collapsed, 0–1. |

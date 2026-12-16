@@ -55,7 +55,7 @@ import SwiftUI
 ///   - items: Actions in emergence order (nearest to the trigger first). Give an item a `tint` to tint its glass.
 ///   - triggerSymbol: SF Symbol on the collapsed trigger. Rotates 45° while open (under Reduce Motion it swaps to a close mark instead).
 ///   - arrangement: `.linear` stacks items upward; `.arc` fans them from up to leading, for a bottom-trailing placement.
-///   - tint: Trigger glass tint. `nil` uses `style.trigger`, the accent red, `#FF0000`. Items keep their own tints so the trigger reads as the anchor.
+///   - tint: Trigger glass tint. `nil` uses `style.trigger`, the house ink (`.primary`). Items keep their own tints so the trigger reads as the anchor.
 ///   - isExpanded: Optional binding to open or close the menu programmatically; it is written back when the user toggles it.
 ///   - style: Trigger tint, inks, sizes, scrim strength and the confirmation check.
 public struct GlassActionMenu: View {
@@ -83,7 +83,7 @@ public struct GlassActionMenu: View {
     public enum Arrangement { case linear, arc }
     public enum Phase { case collapsed, expanding, open, hovering, firing, collapsing }
 
-    /// Visual tuning. `standard` uses the house palette: an accent red trigger with the background colour on it, and neutral glass names.
+    /// Visual tuning. `standard` uses the house palette: an ink trigger (`.primary`) with the background colour on it, and neutral glass names.
     public struct Style: Sendable {
         /// Trigger glass tint when `tint` is `nil`.
         public var trigger: Color
@@ -107,7 +107,7 @@ public struct GlassActionMenu: View {
         public var sounds: Bool
 
         public init(
-            trigger: Color = Color(red: 1, green: 0, blue: 0),
+            trigger: Color = .primary,
             ink: Color = Color(uiColor: .systemBackground),
             labelFill: Color = Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark
                 ? UIColor(red: 0.149, green: 0.149, blue: 0.149, alpha: 1)
@@ -1273,7 +1273,7 @@ Floating liquid glass action menu with a hold-slide-release gesture, a dimming s
 - Phases: `collapsed`, `expanding`, `open`, `hovering`, `firing`, `collapsing`. Reduce Motion fades the actions and names in and out at their places with no stagger or neck, rings the hovered item instead of lifting and leaning it, shades the trigger on press instead of sinking it (darker in light mode, lighter in dark), and swaps the open trigger's symbol for a close mark instead of turning it. Haptics and the checkmark stay. Reduce Transparency draws every bubble as an opaque fill.
 - VoiceOver sees the trigger as a button (double tap toggles) and each item as its own button while the menu is open.
 - Items take an optional `tint` (`Item(symbol:label:tint:action:)`): tinted glass with `Style.ink` on it, for an action that needs to say something. Untinted items are neutral glass with ink that follows the appearance.
-- The trigger is the accent red, `#FF0000`, with the background colour on it by default (white in light, black in dark) (`tint` is optional; `nil` uses `Style.trigger`). All type and symbols are medium weight.
+- The trigger is ink (`.primary`) with the background colour on it by default (`tint` is optional; `nil` uses `Style.trigger`). All type and symbols are medium weight.
 - `Style`: `trigger`, `ink`, `labelInk`, `triggerSize`, `itemSize`, `scrimOpacity`, `confirmsAction`; `labelFill` is kept for existing code but no longer used, since names are neutral glass. In an arc of three or more, the top item's name sits above it.
 - Before iOS 26 the same choreography runs on a frosted fallback, where shapes don't merge into a neck.
 - For a floating pill that morphs into a full toolbar and panel, see the Pro Reader screen (`morph-nav`).
@@ -1292,6 +1292,6 @@ GlassActionMenuExample()
 | `items` | Actions in emergence order (nearest to the trigger first). Give an item a `tint` to tint its glass. |
 | `triggerSymbol` | SF Symbol on the collapsed trigger. Rotates 45° while open (under Reduce Motion it swaps to a close mark instead). |
 | `arrangement` | `.linear` stacks items upward; `.arc` fans them from up to leading, for a bottom-trailing placement. |
-| `tint` | Trigger glass tint. `nil` uses `style.trigger`, the accent red, `#FF0000`. Items keep their own tints so the trigger reads as the anchor. |
+| `tint` | Trigger glass tint. `nil` uses `style.trigger`, the house ink (`.primary`). Items keep their own tints so the trigger reads as the anchor. |
 | `isExpanded` | Optional binding to open or close the menu programmatically; it is written back when the user toggles it. |
 | `style` | Trigger tint, inks, sizes, scrim strength and the confirmation check. |

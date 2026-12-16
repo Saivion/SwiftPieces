@@ -46,9 +46,9 @@ import SwiftUI
 
 /// Colors and type for `UnitToggle`. `.standard` is the house palette.
 public struct UnitToggleStyle: Sendable {
-    /// The pill on the chosen unit: the accent red by default.
+    /// The pill on the chosen unit: a brighter glass lens by default.
     public var accent: Color
-    /// The chosen unit's label on the accent: white by default.
+    /// The chosen unit's label: the accent red by default.
     public var onAccent: Color
     /// The number and the other units.
     public var label: Color
@@ -58,8 +58,8 @@ public struct UnitToggleStyle: Sendable {
     public var valueFont: Font
 
     public init(
-        accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = .white,
+        accent: Color = UnitToggleStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3C),
+        onAccent: Color = Color(red: 1, green: 0, blue: 0),
         label: Color = UnitToggleStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondaryLabel: Color = UnitToggleStyle.adaptive(light: 0x404040, dark: 0xA6A49F),
         valueFont: Font = .system(size: 34, weight: .regular)
@@ -605,7 +605,7 @@ Colors and type for `UnitToggle`. `.standard` is the house palette.
 
 - Built on Foundation's `Measurement`, so any `Dimension` works: mass, temperature, length, speed, volume, energy. Pass the units to switch between, usually two.
 - Tapping the other unit converts the bound measurement with `converted(to:)` and writes it back in the new unit, so your model always holds what is shown.
-- A red lens flows to the chosen unit (white, in medium weight, the others regular) and the number rolls to the converted value with a numeric content transition. Unit symbols come from `MeasurementFormatter`, so they follow the locale.
+- A brighter glass lens flows to the chosen unit (in medium weight, the others regular) and the number rolls to the converted value with a numeric content transition. Unit symbols come from `MeasurementFormatter`, so they follow the locale.
 - `fractionDigits` caps the decimals shown. Turn `showsValue` off to put the toggle beside your own text.
 - VoiceOver reads the value with its full unit name, such as "72.4 kilograms", and each unit by name.
 - Under Reduce Motion the pill slides whole and the number changes without rolling.

@@ -93,15 +93,15 @@ public struct SwatchPicker: View {
         }
     }
 
-    /// The SwiftPieces house blocks: the brand red and five vivid blocks. The swatches are the content here, so they
-    /// keep their full hue; the selection ring around them is the accent red.
+    /// Six subtle tag colors: pastels of the Foundation Light shader's hues in light, deep muted tones in dark. The
+    /// swatches are the content here, so they keep their hue; the ring is the accent red and the check ink or white.
     public static let house: [Swatch] = [
-        Swatch("Red", Color(red: 1, green: 0, blue: 0)),
-        Swatch("Blue", Color(red: 0.18, green: 0.545, blue: 1)),
-        Swatch("Yellow", Color(red: 1, green: 0.761, blue: 0.102)),
-        Swatch("Teal", Color(red: 0, green: 0.769, blue: 0.655)),
-        Swatch("Pink", Color(red: 1, green: 0, blue: 0.361)),
-        Swatch("Orange", Color(red: 1, green: 0.541, blue: 0.122)),
+        Swatch("Blush", SwatchPickerStyle.adaptive(light: 0xFFD9DC, dark: 0x4A2326)),
+        Swatch("Mist", SwatchPickerStyle.adaptive(light: 0xD8E4F3, dark: 0x26303D)),
+        Swatch("Cream", SwatchPickerStyle.adaptive(light: 0xF4EAD2, dark: 0x3D3625)),
+        Swatch("Teal", SwatchPickerStyle.adaptive(light: 0xD3EFE8, dark: 0x213A35)),
+        Swatch("Lilac", SwatchPickerStyle.adaptive(light: 0xEAD8F4, dark: 0x362A3E)),
+        Swatch("Peach", SwatchPickerStyle.adaptive(light: 0xF9DFCF, dark: 0x3F2D24)),
     ]
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -446,7 +446,7 @@ Colors for `SwatchPicker`. `.standard` is the house palette.
 
 ## Notes
 
-- Each swatch is a named color, so VoiceOver reads the name ("Blue, selected") rather than a color value. `SwatchPicker.house` is the SwiftPieces red and five vivid blocks, with the selection ring in the accent red; pass your own `[Swatch]` for a tag or theme palette.
+- Each swatch is a named color, so VoiceOver reads the name ("Mist, selected") rather than a color value. `SwatchPicker.house` is six subtle tag colors (blush, mist, cream, teal, lilac and peach), pastels in light and deep muted tones in dark, with the selection ring in the accent red; pass your own `[Swatch]` for a tag or theme palette.
 - The selection is a ring around the swatch. On a new pick the edge facing the new swatch leads on a tight spring and the far edge follows on a looser one, so the ring stretches into a capsule across the swatches between and gathers in around the new one.
 - A check pops into the picked swatch in ink or white, whichever reads on that color in the current appearance.
 - Swatches are 34pt by default, and the gap around each counts as part of it, so the tap target reaches 44pt. A row wider than its space scrolls sideways.

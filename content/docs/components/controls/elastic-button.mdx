@@ -50,7 +50,7 @@ import SwiftUI
 ///   - squash: Scale while pressed, anchored toward the touch point. Holding 350ms eases 0.03 deeper.
 ///   - bounce: The release's extra give. A tap gets half of it and a press pulled to the edge all of it, so with the default 0.2 a tap lands on the house elastic spring and a full pull on the expressive one.
 ///   - haptics: Plays a solid impact on press, a soft one when the hold deepens, and a soft one when a drag cancels.
-///   - style: The surface drawn behind the label. `.standard` draws nothing and only adds the motion; `.signal`, `.block(_:)` and `.raised` draw a liquid glass squircle (tinted the accent red, tinted with the block, or clear), a soft lift that flattens on press, and a darken under the finger.
+///   - style: The surface drawn behind the label. `.standard` draws nothing and only adds the motion; `.signal`, `.block(_:)` and `.raised` draw a liquid glass squircle (ink, tinted with the block, or clear), a soft lift that flattens on press, and a darken under the finger.
 public struct ElasticButton: ButtonStyle {
     /// Surface, ink and depth for the button. Colors adapt to light and dark.
     public struct Style: Sendable {
@@ -78,23 +78,21 @@ public struct ElasticButton: ButtonStyle {
 
         /// Motion only: no surface, the label keeps its own look.
         public static let standard = Style(depth: false)
-        /// The one primary action: glass tinted the accent red, `#FF0000`, with the background color as its label.
+        /// The one primary action: ink glass with the background color as its label.
         public static let signal = Style(fill: HouseColor.signal, ink: HouseColor.onSignal)
         /// A quiet secondary action: clear glass with ink that follows the appearance.
         public static let raised = Style(fill: .clear, ink: HouseColor.text, depth: false)
         /// Glass tinted with a neutral house block and ink that follows the appearance, for categories and highlights.
-        public static func block(_ block: Block) -> Style { Style(fill: block.color, ink: block == .tangerine ? HouseColor.onSignal : HouseColor.text) }
+        public static func block(_ block: Block) -> Style { Style(fill: block.color, ink: HouseColor.text) }
 
-        /// The house blocks: `.tangerine` is the accent red, `#FF0000`, with the background color as its label; the rest are
-        /// neutral tints of ink (Clear glass look; the names are kept so existing code compiles), each carrying the
-        /// appearance's text at 4.5:1 or better.
+        /// The house blocks: neutral tints of ink (Clear glass look; the names are kept so existing code compiles). Each carries
+        /// the appearance's text at 4.5:1 or better.
         public enum Block: Sendable, CaseIterable {
             case tangerine, sky, butter, sage, lilac, sand
 
             public var color: Color {
                 switch self {
-                case .tangerine: HouseColor.signal
-                case .lilac: HouseColor.adaptive(light: 0xBCBCBA, dark: 0x5E5E60)
+                case .tangerine, .lilac: HouseColor.adaptive(light: 0xBCBCBA, dark: 0x5E5E60)
                 case .sky, .sage: HouseColor.adaptive(light: 0xD4D4D2, dark: 0x4A4A4C)
                 case .butter, .sand: HouseColor.adaptive(light: 0xE4E4E2, dark: 0x3A3A3C)
                 }
@@ -104,9 +102,9 @@ public struct ElasticButton: ButtonStyle {
         /// The Free house palette, adapting to light and dark.
         public enum HouseColor {
             public static let ink = hex(0x0A0A0A)
-            /// The main action: the accent red, `#FF0000`.
-            public static let signal = hex(0xFF0000)
-            /// The label on `signal`: the background color, white in light and black in dark, each reading on the red.
+            /// The main action: ink, black in light mode and white in dark.
+            public static let signal = Color.primary
+            /// The label on `signal`: the background color.
             public static let onSignal = Color(uiColor: .systemBackground)
             public static let text = adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             public static let muted = adaptive(light: 0x404040, dark: 0xA6A49F)
@@ -284,7 +282,7 @@ public extension ButtonStyle where Self == ElasticButton {
 
 // MARK: - Example
 
-/// The style itself: an accent red glass button, a block-tinted one and a disabled clear one. Nothing around them.
+/// The style itself: an ink glass button, a block-tinted one and a disabled clear one. Nothing around them.
 private struct ElasticButtonExample: View {
     private typealias House = ElasticButton.Style.HouseColor
 
@@ -680,7 +678,7 @@ Squash-and-stretch press for any `Button`. Apply with `.buttonStyle(.elastic)`, 
 ## Notes
 
 - It is a `ButtonStyle`, so it works on any `Button`: `.buttonStyle(.elastic)` adds only the motion, `.buttonStyle(.elastic(.signal))` also draws the surface, and `.elastic(squash:bounce:haptics:style:)` tunes both.
-- Drawn surfaces are liquid glass. `Style` presets come from the house palette: `.standard` (motion only, your label keeps its look), `.signal` (glass tinted the accent red, `#FF0000`, with the background color as its label) for the one primary action, `.block(.lilac)` and the other blocks for glass tinted with a neutral grey and ink that follows the appearance (`.block(.tangerine)` is the accent red), `.raised` (clear glass, ink that follows the appearance) for quiet ones. Pass `fill: .clear` for clear glass of your own. `radius`, `height` (never below 44) and `padding` are adjustable.
+- Drawn surfaces are liquid glass. `Style` presets come from the house palette: `.standard` (motion only, your label keeps its look), `.signal` (ink glass with the background color as its label) for the one primary action, `.block(.lilac)` and the other blocks for glass tinted with a neutral grey and ink that follows the appearance, `.raised` (clear glass, ink that follows the appearance) for quiet ones. Pass `fill: .clear` for clear glass of your own. `radius`, `height` (never below 44) and `padding` are adjustable.
 - States: at rest a drawn surface floats on a soft lift; pressed it squashes toward the finger, the glass darkens and the lift flattens; after a 350ms hold it presses 0.03 deeper and darkens further with a soft impact; a drag past 44pt cancels the press with a soft impact; disabled surfaces turn to clear glass with muted ink instead of fading. The glass doesn't swell under the press on its own: the squash is the press.
 - The touch point comes from a simultaneous zero-distance drag. The squash leans 60% of the way toward the finger and keeps that lean through the release, so the button re-expands from where it was pressed. Dragging stretches the shape along the pull and thins it across, keeping its area, with the same rubber-band resistance a scroll view has at its edge; the pull tracks the finger directly, never through an animation.
 - The release springs back past rest with more give the further the press was pulled: a tap gets half of `bounce`, a press pulled to the edge all of it. With the default 0.2, a tap lands on the house elastic spring (passing rest by about 8% of the squash) and a full pull on the expressive one (about 15%), so the button is never firmer than a plain chip's release. Dragging past 44pt cancels the press, and it lets go without overshoot, so tearing off reads differently from a tap.
@@ -699,4 +697,4 @@ ElasticButtonExample().preferredColorScheme(.light)
 | `squash` | Scale while pressed, anchored toward the touch point. Holding 350ms eases 0.03 deeper. |
 | `bounce` | The release's extra give. A tap gets half of it and a press pulled to the edge all of it, so with the default 0.2 a tap lands on the house elastic spring and a full pull on the expressive one. |
 | `haptics` | Plays a solid impact on press, a soft one when the hold deepens, and a soft one when a drag cancels. |
-| `style` | The surface drawn behind the label. `.standard` draws nothing and only adds the motion; `.signal`, `.block(_:)` and `.raised` draw a liquid glass squircle (tinted the accent red, tinted with the block, or clear), a soft lift that flattens on press, and a darken under the finger. |
+| `style` | The surface drawn behind the label. `.standard` draws nothing and only adds the motion; `.signal`, `.block(_:)` and `.raised` draw a liquid glass squircle (ink, tinted with the block, or clear), a soft lift that flattens on press, and a darken under the finger. |

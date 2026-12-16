@@ -98,7 +98,7 @@ public struct SourceStack: View {
         public var secondary: Color
         /// The initial on each badge.
         public var ink: Color
-        /// Badge discs, cycled across sources: sky, butter, sage, lilac, sand and the accent red by default.
+        /// Badge discs, cycled across sources. One neutral fill by default.
         public var blocks: [Color]
         /// Card corner radius.
         public var cornerRadius: CGFloat
@@ -108,7 +108,7 @@ public struct SourceStack: View {
             self.surface = surface ?? adaptiveColor(light: 0xFFFFFF, dark: 0x1C1C1C)
             self.text = text ?? adaptiveColor(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondary = secondary ?? adaptiveColor(light: 0x404040, dark: 0xB8B8B8)
-            self.ink = ink ?? houseColor(0x0A0A0A)
+            self.ink = ink ?? adaptiveColor(light: 0x404040, dark: 0xB8B8B8)
             self.blocks = blocks ?? houseBlocks()
             self.cornerRadius = max(cornerRadius, 0)
         }
@@ -255,7 +255,7 @@ public struct SourceStack: View {
         .accessibilityHint(Text("Opens the source."))
     }
 
-    /// A colour disc with the site's initial, ringed in the surface so overlapping badges stay apart.
+    /// A neutral disc with the site's initial, ringed in the surface so overlapping badges stay apart.
     private func badge(_ source: Source, index: Int, size: CGFloat) -> some View {
         let tint = style.blocks.isEmpty ? Color.accentColor : style.blocks[index % style.blocks.count]
         return Text(String(source.site.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased())
@@ -287,9 +287,10 @@ private func houseColor(_ hex: UInt32) -> Color {
     Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
 }
 
-/// Badge discs, in house order, ending on the accent red. Split out of `Style.init` so that initializer type-checks.
+/// Badge discs. Clear glass: one neutral fill with the initial in Text 2, like an avatar. Split out of `Style.init` so
+/// that initializer type-checks.
 private func houseBlocks() -> [Color] {
-    [0x2E8BFF, 0xFFC21A, 0x00C4A7, 0xFF005C, 0xFF8A1F, 0xFF0000].map { hex in houseColor(hex) }
+    [adaptiveColor(light: 0xECECEC, dark: 0x2A2A2A)]
 }
 
 /// A house-palette colour that follows the interface style.
@@ -528,7 +529,7 @@ The sources behind an AI answer, folded into one pill under the reply and opened
 
 ## Notes
 
-- Closed, the stack is one pill: the first `stacked` sources (3 by default) as overlapping badges, each a colour disc with the site's initial ringed in the surface so they stay apart, then the count ("4 sources", inflected for one) and a chevron. Place it directly under the answer it supports. `alignment` puts the pill at the leading edge (the default, under an answer) or centred when the stack stands on its own; the list always spans the width.
+- Closed, the stack is one pill: the first `stacked` sources (3 by default) as overlapping badges, each a neutral disc with the site's initial ringed in the surface so they stay apart, then the count ("4 sources", inflected for one) and a chevron. Place it directly under the answer it supports. `alignment` puts the pill at the leading edge (the default, under an answer) or centred when the stack stands on its own; the list always spans the width.
 - Tapping the pill opens the list. The pill's badges fly out of the stack into their own cards on the morph spring with a little give, while the cards cascade in under them 40ms apart, rising 10pt as they fade in. Sources past `stacked` arrive with their cards. The pill drops to the count alone and its chevron turns over. Closing reverses it on the quicker dismiss spring: the cards fade together and the badges gather back into the pill.
 - Each card shows its badge, the title (up to two lines), the site and optional `detail` (a date, say), and its citation number, matching the `[1]` markers in your answer text. A tap opens `url` through `openURL`, or calls `onOpen` when you pass one, so you can show the page in-app.
 - Pass `isExpanded` to open the list from your own code, for example when someone taps a `[2]` marker in the answer. A change from outside runs the same flight as a tap.
@@ -536,7 +537,7 @@ The sources behind an AI answer, folded into one pill under the reply and opened
 - VoiceOver reads the pill as "4 sources, collapsed" with a hint, and each card as one link: "Source 2: Tram 28, stop by stop, Tram Notes, Updated May". The badges and numbers are decoration and stay out of the tree.
 - Reduce Motion: the badges move without overshoot on a short spring, the cards fade in without rising, and presses shade instead of sinking. Haptics are unchanged.
 - Dynamic Type: titles and site lines scale freely; badges stop growing at xxxLarge so the stack stays a stack.
-- `Style` sets the surface, text, secondary and ink colours, the badge `blocks` (sky, butter, sage, lilac, sand and the accent red `#FF0000` by default, with a dark initial) and the card corner radius.
+- `Style` sets the surface, text, secondary and ink colours, the badge `blocks` (one neutral fill by default, like an avatar) and the card corner radius.
 
 ## Usage
 

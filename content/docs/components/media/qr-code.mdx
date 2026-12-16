@@ -50,21 +50,21 @@ import SwiftUI
 public struct QRCodeStyle: Sendable {
     /// The dots and the eyes' rings.
     public var dots: Color
-    /// The eyes' centres.
+    /// The eyes' centres: the accent red by default.
     public var accent: Color
     /// The card under the code.
     public var background: Color
     /// The tile under the logo.
     public var logoBackground: Color
-    /// The logo's tint, for template images and symbols.
+    /// The logo's tint, for template images and symbols: the accent red by default.
     public var logoTint: Color
 
     public init(
         dots: Color = Color(red: 0.039, green: 0.039, blue: 0.039),
         accent: Color = Color(red: 1, green: 0, blue: 0),
         background: Color = .white,
-        logoBackground: Color = Color(red: 1, green: 0, blue: 0),
-        logoTint: Color = .white
+        logoBackground: Color = Color(red: 0.039, green: 0.039, blue: 0.039),
+        logoTint: Color = Color(red: 1, green: 0, blue: 0)
     ) {
         self.dots = dots
         self.accent = accent
@@ -83,7 +83,7 @@ public struct QRCodeStyle: Sendable {
 /// - Parameters:
 ///   - content: What the code encodes: a URL, text, or a `WIFI:S:name;T:WPA;P:password;;` login.
 ///   - logo: An image for the middle. Symbols and template images take `style.logoTint`.
-///   - style: Colors. Defaults to ink dots, red eye centres and a white card.
+///   - style: Colors. Defaults to ink dots, red eye centres, a white card and a red logo on an ink tile.
 public struct QRCode: View {
     public typealias Style = QRCodeStyle
 
@@ -352,7 +352,7 @@ Colors for `QRCode`. A code is always dark on light, so it scans in dark mode to
 ## Notes
 
 - Encodes any string with Core Image's own QR generator at the highest error correction, H, so the logo in the middle and the rounded dots still scan. Use it for links, text, `WIFI:` logins and contact cards.
-- Drawn in one `Canvas`: round dots, three finder eyes with soft corners and red centres, and an optional logo on a red tile in a cleared square at the centre. It fills the square it is given and stays crisp at any size.
+- Drawn in one `Canvas`: round dots, three finder eyes with soft corners and red centres, and an optional logo on an ink tile (symbols and template images in red) in a cleared square at the centre. It fills the square it is given and stays crisp at any size.
 - When the content changes, a ring spreads from the centre: dots the new code drops shrink away and dots it adds pop in.
 - A code is always dark on a light card, in dark mode too, so it scans. Recolour the dots, eye centres, card and logo tile through `QRCode.Style`.
 - To share it as an image, render it with `ImageRenderer(content: QRCode(text).frame(width: 600))`.

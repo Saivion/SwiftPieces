@@ -442,13 +442,22 @@ private struct StoryStripExample: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var current = 0
 
-    private let ink = Color(red: 0.039, green: 0.039, blue: 0.039)
+    // Slides in the subtle palette: pastels in light, deep muted tones in dark, with the scheme's ink on them.
+    private let ink = StoryStripExample.tone(0x0A0A0A, 0xFAFAFA)
     private let slides = [
-        Slide(meta: "SATURDAY MARKET", headline: "Out early for the good peaches", figure: nil, fill: Color(red: 1, green: 0, blue: 0)),
-        Slide(meta: "STALLS VISITED", headline: "and one very long queue", figure: "12", fill: Color(red: 1, green: 0.761, blue: 0.102)),
-        Slide(meta: "SPENT", headline: "on bread, figs and flowers", figure: "€18.40", fill: Color(red: 0, green: 0.769, blue: 0.655)),
-        Slide(meta: "NEXT WEEK", headline: "Same time. Bring a bigger bag.", figure: nil, fill: Color(red: 1, green: 0, blue: 0.361))
+        Slide(meta: "SATURDAY MARKET", headline: "Out early for the good peaches", figure: nil, fill: StoryStripExample.tone(0xFFD9DC, 0x4A2326)),
+        Slide(meta: "STALLS VISITED", headline: "and one very long queue", figure: "12", fill: StoryStripExample.tone(0xF4EAD2, 0x3D3625)),
+        Slide(meta: "SPENT", headline: "on bread, figs and flowers", figure: "€18.40", fill: StoryStripExample.tone(0xD3EFE8, 0x213A35)),
+        Slide(meta: "NEXT WEEK", headline: "Same time. Bring a bigger bag.", figure: nil, fill: StoryStripExample.tone(0xEAD8F4, 0x362A3E))
     ]
+
+    /// `light` in light mode, `dark` in dark mode, from two 0xRRGGBB values.
+    private static func tone(_ light: UInt32, _ dark: UInt32) -> Color {
+        Color(UIColor { @Sendable traits in
+            let hex = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+        })
+    }
 
     var body: some View {
         let slide = slides[min(current, slides.count - 1)]
@@ -492,7 +501,7 @@ private struct StoryStripExample: View {
             .padding(.horizontal, 12)
             .padding(.top, 12 + 3 + 12)
             .accessibilityElement(children: .combine)
-            StoryStrip(count: slides.count, current: $current, duration: 4, tint: ink, style: StoryStrip.Style(ink: slide.fill, fill: nil)) {
+            StoryStrip(count: slides.count, current: $current, duration: 4, tint: ink, style: StoryStrip.Style(ink: slide.fill)) {
                 current = 0
             }
         }

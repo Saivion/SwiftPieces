@@ -44,13 +44,13 @@ registryDependencies: []
 
 import SwiftUI
 
-/// Colors and metrics for `InterestChips`. `.standard` is the house palette: ink on neutral glass, with an accent red check.
+/// Colors and metrics for `InterestChips`. `.standard` is the house palette: ink on neutral glass, a brighter glass lens flood and an accent red check.
 public struct InterestChipsStyle: Sendable {
-    /// A picked chip: the accent red by default.
+    /// A picked chip: a brighter glass lens by default.
     public var accent: Color
-    /// The label on a picked chip.
+    /// The label on a picked chip: ink by default.
     public var onAccent: Color
-    /// The check on a picked chip: white by default, on the accent.
+    /// The check on a picked chip: the accent red by default.
     public var check: Color
     /// Labels on unpicked chips.
     public var label: Color
@@ -64,9 +64,9 @@ public struct InterestChipsStyle: Sendable {
     public var spacing: CGFloat
 
     public init(
-        accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = .white,
-        check: Color = .white,
+        accent: Color = InterestChipsStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3C),
+        onAccent: Color = InterestChipsStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        check: Color = Color(red: 1, green: 0, blue: 0),
         label: Color = InterestChipsStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondary: Color = InterestChipsStyle.adaptive(light: 0x737373, dark: 0x9C9C9C),
         dimmed: Color = InterestChipsStyle.adaptive(light: 0xB8B8B8, dark: 0x4F4F4F),
@@ -94,7 +94,7 @@ public struct InterestChipsStyle: Sendable {
     }
 }
 
-/// Wrapping chips for a multiple choice, each flooding with ink when picked, with an optional limit.
+/// Wrapping chips for a multiple choice, each flooding with a brighter glass lens when picked, with an optional limit.
 ///
 /// - Parameters:
 ///   - title: An optional heading above the chips, such as `"Pick up to 4"`. VoiceOver reads it as the group's label.
@@ -217,7 +217,7 @@ private struct InterestChipsChip: View {
             .padding(.trailing, 16)
             .frame(height: height)
             .background(alignment: .leading) {
-                // The flood: a dot of red at the leading end that widens to the whole chip.
+                // The flood: a dot of the lens at the leading end that widens to the whole chip.
                 PieceSquircle()
                     .fill(style.accent)
                     .frame(width: isOn ? max(width, height) : height)
@@ -667,12 +667,12 @@ private struct PieceSquircle: InsettableShape {
 
 <PieceFacts name="InterestChips" />
 
-Colors and metrics for `InterestChips`. `.standard` is the house palette: ink on neutral glass, with an accent red check.
+Colors and metrics for `InterestChips`. `.standard` is the house palette: ink on neutral glass, a brighter glass lens flood and an accent red check.
 
 ## Notes
 
 - For picking several things at once, such as interests in onboarding, dietary needs or topics. Pass strings, or any `Hashable` options with a `label`. Chips wrap to the width and grow with Dynamic Type.
-- Each chip sits on liquid glass. A picked chip floods red from its leading edge, its label turning white, as a white check grows in beside its label, on the morph spring. Tapping it again lets it go.
+- Each chip sits on liquid glass. A picked chip floods with a brighter glass lens from its leading edge, its label staying ink, as a red check grows in beside its label, on the morph spring. Tapping it again lets it go.
 - `limit` caps the picks. A counter keeps score in the header, the unpicked chips dim once it is reached, and tapping one of them shakes it with a firm haptic instead of picking it. Deselect one to free a place.
 - The gap around each chip counts as part of it, so taps between chips still land.
 - One selection haptic fires per change. VoiceOver reads the title as the group's label and each chip as a button, selected when picked, and dimmed chips as Limit reached. `.disabled(true)` dims the chips.

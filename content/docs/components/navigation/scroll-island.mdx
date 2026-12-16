@@ -81,11 +81,11 @@ import SwiftUI
 /// - Parameters:
 ///   - sections: The screen's sections, in page order. Each has the `id` its view carries in the scroll view, a title and an optional short detail shown at the end of its row in the contents, such as a reading time. One section shows its title alone; none draws nothing.
 ///   - selection: The section in view, the same binding as the scroll view's `scrollPosition(id:)`. Scrolling the page updates it; picking a section, scrubbing the island or the back-to-top bubble sets it, which scrolls the page there. `nil` reads as the first section.
-///   - progress: How much of the page has been read, from 0 to 1, drawn as the red arc of the ring and read out as "62% read". Compute it from the scroll offset (on iOS 18, `onScrollGeometryChange`). `nil` estimates it from the section's place in the list.
+///   - progress: How much of the page has been read, from 0 to 1, drawn as the ink arc of the ring and read out as "62% read". Compute it from the scroll offset (on iOS 18, `onScrollGeometryChange`). `nil` estimates it from the section's place in the list.
 ///   - isExpanded: Bind it to open or close the contents from your own controls, such as a toolbar button, or to know when they are open. Omit it and the island keeps this state itself.
 ///   - showsTopButton: Buds a round back-to-top bubble out of the island's leading end while the reader is past the first section. Defaults to `true`.
 ///   - messages: The island's copy. Defaults are localizable through your String Catalog; replace any line, such as `contents` with "On this page".
-///   - style: Colors and the widest the island and its contents may grow. Defaults to the SwiftPieces house palette, adapting to light and dark, with red for the read arc and the contents' selection puck.
+///   - style: Colors and the widest the island and its contents may grow. Defaults to the SwiftPieces house palette, adapting to light and dark, with ink for the read arc and the contents' selection puck.
 public struct ScrollIsland<ID: Hashable & Sendable>: View {
 
     // MARK: Section
@@ -159,7 +159,7 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
     public struct Style: Sendable {
         /// The read arc of the ring: the accent red by default.
         public var accent: Color
-        /// The puck under the current section in the contents: the accent red by default.
+        /// The puck under the current section in the contents. Ink by default.
         public var puck: Color
         /// Text on the puck.
         public var onAccent: Color
@@ -175,8 +175,8 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(accent: Color? = nil, puck: Color? = nil, onAccent: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, track: Color? = nil, maxWidth: CGFloat = 360) {
             self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
-            self.puck = puck ?? Color(red: 1, green: 0, blue: 0)
-            self.onAccent = onAccent ?? .white
+            self.puck = puck ?? .primary
+            self.onAccent = onAccent ?? Color(uiColor: .systemBackground)
             self.label = label ?? scrollIslandAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? scrollIslandAdaptive(light: 0x404040, dark: 0xB8B8B8)
             self.track = track ?? scrollIslandAdaptive(light: 0xD7D7D7, dark: 0x484848)
@@ -517,7 +517,7 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
         .accessibilityAction { setOpen(false) }
     }
 
-    /// The read fraction as a red arc over a quiet track, starting at the top.
+    /// The read fraction as an ink arc over a quiet track, starting at the top.
     private var ring: some View {
         ZStack {
             Circle()
@@ -555,7 +555,7 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
 
     // MARK: Rows
 
-    /// The contents: every section on a row, the current one on the red puck. Laid out at the panel's width whether
+    /// The contents: every section on a row, the current one on the ink puck. Laid out at the panel's width whether
     /// it shows or not, so nothing reflows as the glass grows around it.
     private var rowsArea: some View {
         let open = isOpen
@@ -588,7 +588,7 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
         .accessibilityHidden(!open)
     }
 
-    /// The rows twice, cut by the puck's outline: in their own colors outside it and in white inside it, so a title
+    /// The rows twice, cut by the puck's outline: in their own colors outside it and in ink inside it, so a title
     /// turns exactly under the puck's edge as it passes.
     private func rowList(width: CGFloat) -> some View {
         let open = isOpen
@@ -635,7 +635,7 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
     private func rowFace(_ index: Int, onPuck: Bool) -> some View {
         let section = sections[index]
         let primary = onPuck ? style.onAccent : style.label
-        let secondary = onPuck ? style.onAccent.opacity(0.75) : style.secondaryLabel
+        let secondary = onPuck ? style.onAccent.opacity(0.62) : style.secondaryLabel
         return HStack(spacing: 12) {
             Text(verbatim: (index + 1).formatted())
                 .font(metaFont)
@@ -659,7 +659,7 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
         .contentShape(.rect)
     }
 
-    /// The red puck under the current row, between its live edges. It is painted inside the panel's glass, the way
+    /// The ink puck under the current row, between its live edges. It is painted inside the panel's glass, the way
     /// the foundation paints a tint, rather than being glass of its own: nested glass lags a glass shape that is
     /// changing size, ignores the rows' fade and stays unseen inside a scroll view, so it would flash on the wrong row.
     private var puck: some View {
@@ -1753,7 +1753,7 @@ A floating section island for long scrolling screens: which part am I in, how mu
 - Pass `progress` from the scroll offset for a true reading (the doc comment and the example show the iOS 18 `onScrollGeometryChange` that computes it). `nil` estimates it from the section's place. The arc tracks a scroll as it goes and sweeps without overshoot after a jump.
 - Once the reader is past the first section a round back-to-top bubble buds out of the island's leading end and rests joined to it on a short liquid neck. Tapping it selects the first section; it melts back into the island when the page is back at the top, and while the contents are open. `showsTopButton: false` leaves it out.
 - Tap the island, or swipe up on it, and the same glass grows upward in place into the contents (up to `style.maxWidth`, 360 by default, and about 60% of the space it is given). The bar stays where it was, now reading the contents title and how much has been read; the rows arrive once the glass has grown and leave before it shrinks. Longer lists scroll inside the panel, opened on the current section.
-- In the contents the current section sits on a red puck with its title in white. Press a row, or slide over the rows (a swipe up that carries on onto a row does the same, like a menu), and the puck follows: its leading edge first and the far edge a beat behind, so it stretches toward each row and gathers on it, with a selection tick per row. Let go and the page jumps there as the panel melts back into the pill. Lifting off the rows, or a touch the system takes, picks nothing. When the rows scroll, a tap picks instead.
+- In the contents the current section sits on an ink puck with its title in the background colour. Press a row, or slide over the rows (a swipe up that carries on onto a row does the same, like a menu), and the puck follows: its leading edge first and the far edge a beat behind, so it stretches toward each row and gathers on it, with a selection tick per row. Let go and the page jumps there as the panel melts back into the pill. Lifting off the rows, or a touch the system takes, picks nothing. When the rows scroll, a tap picks instead.
 - Drag the closed island sideways to step through sections live, one per 32 points, with a tick for each; the title morphs as you go, the island gives with rubber-band resistance past the first and last, and letting go commits. The axis is decided after 8 points, so a swipe up opens it rather than scrubbing. Right to left mirrors the drag: later sections lie toward the trailing side.
 - Bind `isExpanded` to open or close the contents from your own controls (a toolbar button, say) or to know when they are open; omit it and the island keeps that state itself. A selection that changes while the contents are open moves the puck.
 - VoiceOver: closed, the island is one adjustable button, "Contents", with a value such as "Method, Section 3 of 6, 62% read" and the hint "Shows every section"; swipe up or down to step sections, double-tap to open. Open, focus moves into the list onto the current section; each row is a button with the selected trait and its reading time as the value, the bar closes the contents, and Escape (the two-finger scrub) closes them too. The bubble reads "Back to top".
@@ -1761,7 +1761,7 @@ A floating section island for long scrolling screens: which part am I in, how mu
 - Reduce Motion: the glass grows and shrinks on a short ease, the puck slides on one short spring without stretching, the title cross-fades instead of morphing, the bubble appears and leaves in place, the scrub has no lift or give, and a press shades instead of sinking. Reduce Transparency draws solid surfaces through the shared foundation.
 - Dynamic Type: the bar, the ring, the rows and the bubble scale. At the accessibility sizes the closed island drops the quiet position (VoiceOver still reads it) so the title keeps its room, and the contents scroll sooner. All text is one weight, medium.
 - Haptics: a selection tick for each section a scrub or the puck crosses, an arrow key or the bubble; a light impact when the contents open and close.
-- The accent red is the read arc and the puck, nothing else. `Style` sets the accent (the read arc), the puck and the ink on it, the label and secondary label colours, the ring's track and `maxWidth`. `Messages` replaces any of the copy: the contents title (such as "On this page"), the bubble's label, the hints, and the position, spoken position and read amount as closures over formatted numbers.
+- The accent red is the read arc; the puck is ink. No other fill. `Style` sets the accent (the read arc), the puck and the ink on it, the label and secondary label colours, the ring's track and `maxWidth`. `Messages` replaces any of the copy: the contents title (such as "On this page"), the bubble's label, the hints, and the position, spoken position and read amount as closures over formatted numbers.
 
 ## Usage
 
@@ -1775,8 +1775,8 @@ ScrollIslandExample()
 | --- | --- |
 | `sections` | The screen's sections, in page order. Each has the `id` its view carries in the scroll view, a title and an optional short detail shown at the end of its row in the contents, such as a reading time. One section shows its title alone; none draws nothing. |
 | `selection` | The section in view, the same binding as the scroll view's `scrollPosition(id:)`. Scrolling the page updates it; picking a section, scrubbing the island or the back-to-top bubble sets it, which scrolls the page there. `nil` reads as the first section. |
-| `progress` | How much of the page has been read, from 0 to 1, drawn as the red arc of the ring and read out as "62% read". Compute it from the scroll offset (on iOS 18, `onScrollGeometryChange`). `nil` estimates it from the section's place in the list. |
+| `progress` | How much of the page has been read, from 0 to 1, drawn as the ink arc of the ring and read out as "62% read". Compute it from the scroll offset (on iOS 18, `onScrollGeometryChange`). `nil` estimates it from the section's place in the list. |
 | `isExpanded` | Bind it to open or close the contents from your own controls, such as a toolbar button, or to know when they are open. Omit it and the island keeps this state itself. |
 | `showsTopButton` | Buds a round back-to-top bubble out of the island's leading end while the reader is past the first section. Defaults to `true`. |
 | `messages` | The island's copy. Defaults are localizable through your String Catalog; replace any line, such as `contents` with "On this page". |
-| `style` | Colors and the widest the island and its contents may grow. Defaults to the SwiftPieces house palette, adapting to light and dark, with red for the read arc and the contents' selection puck. |
+| `style` | Colors and the widest the island and its contents may grow. Defaults to the SwiftPieces house palette, adapting to light and dark, with ink for the read arc and the contents' selection puck. |

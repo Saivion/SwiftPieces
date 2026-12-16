@@ -709,8 +709,8 @@ public extension TaskRow {
         public var snooze: Color = Style.adaptive(0x767674, 0x9A9A9C)
         /// Delete bubble.
         public var delete: Color = Style.adaptive(0xD12F22, 0xE5483A)
-        /// Priority chip tints: the accent red for high, then ink tints.
-        public var high: Color = Color(red: 1, green: 0, blue: 0)
+        /// Priority chip tints: ink, then lighter ink tints.
+        public var high: Color = Color.primary
         public var medium: Color = Style.adaptive(0x4A4A48, 0xC4C4C6)
         public var low: Color = Style.adaptive(0x767674, 0x9A9A9C)
         /// Corner radius of the card. The swipe bubbles are round.
@@ -718,7 +718,7 @@ public extension TaskRow {
 
         public init() {}
 
-        /// The house palette: white or charcoal cards, a green check, grey snooze, red delete, a red high priority, all on glass.
+        /// The house palette: white or charcoal cards, a green check, grey snooze, red delete, ink priorities, all on glass.
         public static let standard = Style()
 
         private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -1304,7 +1304,7 @@ Interactive task row for to-do lists, driven by a bound `Status`. The card stays
 
 ## Notes
 
-- Rows are soft cards (`style.surface`, 22pt radius) with liquid glass chrome. The check is a glass bubble: clear glass with a faint ring while open, the complete tint once done, the snooze tint with a moon while snoozed. Priority sits on a small tinted glass chip (HIGH accent red, MED and LOW ink tints) with background-coloured text; due dates carry a clock glyph; a snoozed task gets a grey glass Snoozed chip. On iOS 26 this is Liquid Glass; before that frosted Material, and under Reduce Transparency solid fills.
+- Rows are soft cards (`style.surface`, 22pt radius) with liquid glass chrome. The check is a glass bubble: clear glass with a faint ring while open, the complete tint once done, the snooze tint with a moon while snoozed. Priority sits on a small tinted glass chip (HIGH ink, MED and LOW lighter ink tints) with background-coloured text; due dates carry a clock glyph; a snoozed task gets a grey glass Snoozed chip. On iOS 26 this is Liquid Glass; before that frosted Material, and under Reduce Transparency solid fills.
 - Completion is a sequence, not a toggle: the card flashes into the solid `tint` block (status green by default) while the check bubble is stamped in ink and pops with a `.success` haptic, the check draws in with a trimmed path, the strike-through grows across the title, then the row settles back and folds down compact with a slight give (smaller padding, type and check), the ink fading to show the tinted glass and the due label and priority folding away together. Setting `status` to `.completed` from outside runs the same sequence; rows that load already completed start settled. `.open` reverses it: the check and strike clear quickly, the bubble's tint drains and the row opens back up. Snoozing morphs the card in place: the check turns grey with a moon, the due label swaps for the Snoozed chip and the priority folds away, staying hidden if the snoozed task is then completed.
 - Swipe right to the 104pt detent to complete (or reopen a completed row). The card stays under the finger, and a round glass bubble buds out from under its leading edge: born there shrunk, drawn out to the middle of the gap by the swipe, its green tint filling in as it clears the card. Its glyph stamps on with a rigid impact as the swipe arms, and past the detent the card moves against rubber-band resistance. Swipe left and Snooze (grey) and Delete (status red) bubbles bud out the same way, only for the callbacks you pass: the outer one leads, the inner one follows a step behind, and they part through a liquid neck to rest apart. Pulled past them, the outer bubble stretches into the pull. Every bubble's label arrives once it is clear of the card and blurs away the moment the card heads home, and its tint drains as it goes back under.
 - On release the card keeps its speed: it settles into the bubbles with a visible give if the flick was heading there, more the harder you flick though never more than about a sixth of its travel past them. Let go on the right, completing or not, it comes home with a small give that stays short of the bubbles on the other side; closed from the left or flicked home fast, it comes home firmly. It springs back with a visible give from a side with nothing to reveal, and a tap on the card or a bubble snaps it home with a small give. Grab it again while it is still settling and it finishes landing under your finger. Bubbles and the check sink slightly when pressed, glass and glyph together.

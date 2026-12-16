@@ -100,15 +100,15 @@ public struct PictureHeadline: View {
         case symbol(String, fill: Color, ink: Color)
     }
 
-    /// Built-in scenes, drawn in the house palette so a headline looks finished before you have artwork.
+    /// Built-in scenes, drawn in soft pastels so a headline looks finished before you have artwork.
     public enum Scene: CaseIterable, Sendable {
-        /// Our red mascot as a sun, settling into sand.
+        /// Our blush mascot as a sun, settling into sand.
         case sun
         /// Bands of sea sliding past each other.
         case waves
         /// A crescent with twinkling stars on a night sky.
         case moon
-        /// Layered green hills in slow parallax.
+        /// Layered hills in slow parallax.
         case hills
         /// A white bloom turning on lilac.
         case bloom
@@ -641,7 +641,7 @@ private struct SceneArt: View {
 
     private func sun(_ c: inout GraphicsContext, _ s: CGSize) {
         c.fill(Path(CGRect(origin: .zero, size: s)), with: .color(Art.butter))
-        // Our red mascot as the sun: it bobs, blinks now and then, and smiles over the sand.
+        // Our mascot as the sun: it bobs, blinks now and then, and smiles over the sand.
         let r = s.height * 0.3
         let center = CGPoint(x: s.width * 0.6, y: s.height * 0.5 + sin(time * 0.7) * s.height * 0.05)
         c.fill(Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2)), with: .color(Art.red))
@@ -733,20 +733,22 @@ private struct SceneArt: View {
     }
 }
 
-/// House palette for the scenes (mirrors the web previews' blocks).
+/// Subtle palette for the scenes: the subtle content pastels plus a few deeper muted tones, and a soft blush mascot
+/// sun with ink features. Pictures look the same in either appearance, like photos.
 private enum Art {
-    static let butter = Color(red: 1, green: 0.761, blue: 0.102)
-    static let sand = Color(red: 1, green: 0.541, blue: 0.122)
-    static let red = Color(red: 1, green: 0.231, blue: 0.188)
-    static let sky = Color(red: 0.18, green: 0.545, blue: 1)
-    static let deepSky = Color(red: 0.31, green: 0.52, blue: 0.95)
-    static let paleSage = Color(red: 0.86, green: 0.95, blue: 0.88)
-    static let sage = Color(red: 0, green: 0.769, blue: 0.655)
-    static let deepSage = Color(red: 0.36, green: 0.66, blue: 0.46)
-    static let lilac = Color(red: 1, green: 0, blue: 0.361)
-    /// The moon's sky: a deep blue, so the frame reads on dark grounds as well as light.
-    static let night = Color(red: 0.149, green: 0.184, blue: 0.369)
-    static let ink = Color(red: 0.078, green: 0.078, blue: 0.078)
+    // The names are kept from the house blocks.
+    static let butter = Color(red: 0.957, green: 0.918, blue: 0.824)
+    static let sand = Color(red: 0.976, green: 0.875, blue: 0.812)
+    static let red = Color(red: 1, green: 0.757, blue: 0.839)
+    static let sky = Color(red: 0.847, green: 0.894, blue: 0.953)
+    static let deepSky = Color(red: 0.663, green: 0.737, blue: 0.839)
+    static let paleSage = Color(red: 0.902, green: 0.957, blue: 0.937)
+    static let sage = Color(red: 0.827, green: 0.937, blue: 0.91)
+    static let deepSage = Color(red: 0.62, green: 0.78, blue: 0.733)
+    static let lilac = Color(red: 0.918, green: 0.847, blue: 0.957)
+    /// The moon's sky: a deep muted violet, so the frame reads on dark grounds as well as light.
+    static let night = Color(red: 0.231, green: 0.212, blue: 0.282)
+    static let ink = Color(red: 0.102, green: 0.102, blue: 0.102)
 }
 
 // MARK: - Layout
@@ -991,7 +993,7 @@ A headline with pictures stuck between its words like stickers, revealed in read
 - Pictures are sized from the font: `Style.pictureHeight` is a fraction of the line height (0.82 by default) and each picture's `width` is in picture heights (2.4 is a wide frame, 1 a square). Set the font with `.font(...)` as usual and the pictures follow it, Dynamic Type included.
 - Words and pictures wrap like text with a private `Layout`, so the headline breaks across rows at any width and a picture never splits from the row it lands on. `alignment` sets each row's alignment.
 - The reveal runs in reading order. Each word slides up from behind its own baseline on a calm spring that never overshoots. Each picture appears as a dot as tall as the frame and widens into the full sticker on the opening spring (`Style.openDuration` and `Style.openBounce`), swelling a little past full width, picture and rim together, before it settles; its tilt lands a beat behind the frame as follow-through, and its contents settle from a slight zoom just after the frame lands. The stagger is sized from the number of items, so a short and a long headline both land in about `duration` (1.2 seconds by default). `delay` holds the start; change `trigger` to replay. The old headline fades out with the words it was showing, and the new one rises a beat behind it, so changing the segments and the trigger together (a pager, say) moves from one headline to the next without a cut.
-- Three kinds of picture: `.art(_:)` draws one of five built-in scenes in the house palette (`.sun` is the red SwiftPieces mascot, bobbing and blinking over the sand; `.waves`, `.moon`, `.hills` and `.bloom`), so a headline looks finished before you have artwork; `.image(_:)` fills the frame with your own `Image`; `.symbol(_:fill:ink:)` sets an SF Symbol on a solid block.
+- Three kinds of picture: `.art(_:)` draws one of five built-in scenes in soft pastels from the subtle content palette (`.sun` is the SwiftPieces mascot, bobbing and blinking over the sand; `.waves`, `.moon`, `.hills` and `.bloom`), so a headline looks finished before you have artwork; `.image(_:)` fills the frame with your own `Image`; `.symbol(_:fill:ink:)` sets an SF Symbol on a solid block.
 - After landing, pictures keep moving: each starts from a still rest pose as it lands and eases into its drift over about a second, each on its own clock. Scenes drift (the sun bobs and blinks, the sea slides, stars twinkle), images pan slowly and symbols bob. Set `Style.drift = false` for still pictures. Drawing uses `Canvas` driven by a `TimelineView` at up to 30 frames a second, paused until the picture lands.
 - `revealOnScroll` waits until the headline scrolls into view with `onScrollVisibilityChange` on iOS 18; on iOS 17 it reveals on appear.
 - Haptics: a light tick as each picture's frame lands, timed from the opening spring and on the beat of its crop marks, and another when a hold lifts one. Under Reduce Motion one tick marks the moment the headline has faded in. A headline fading out for a replay never ticks. Pass `haptics: false` to stay silent.

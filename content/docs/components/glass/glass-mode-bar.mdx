@@ -47,7 +47,7 @@ import UIKit
 
 /// One liquid glass body that becomes the controls of the mode you pick, without leaving its place.
 ///
-/// At rest a capsule spans the width offered, its mode icons spread evenly across it. Tapping a mode buds a red
+/// At rest a capsule spans the width offered, its mode icons spread evenly across it. Tapping a mode buds an ink
 /// anchor out of the capsule's leading end, carrying that mode's icon, while the capsule draws its leading edge back
 /// to make room and trades its icons for the mode's controls, which you build. The two rest joined, one body. Tapping
 /// the anchor melts it home into the capsule as the icons return. The outer edges never move.
@@ -174,7 +174,7 @@ public struct GlassModeBar<Panel: View>: View {
 
     // MARK: Anchor
 
-    /// The red bubble carrying the open mode's icon. Born just inside the capsule's leading end, shrunk, and budded
+    /// The ink bubble carrying the open mode's icon. Born just inside the capsule's leading end, shrunk, and budded
     /// out to rest joined beside it; tapping it closes the mode.
     private func anchor(_ mode: Mode) -> some View {
         let out = buds.isOut("anchor")
@@ -242,7 +242,7 @@ public struct GlassModeBarStyle: Sendable {
     public var label: Color
     /// The glyph on the tinted anchor.
     public var ink: Color
-    /// The anchor's tint: the accent, `#FF0000`, with `ink` (the background colour) on it.
+    /// The anchor's tint: the house ink (`.primary`), with `ink` (the background colour) on it.
     public var anchor: Color
     /// The accent, `#FF0000`, for the one live or picked spot in your panels: a recording waveform, the chosen
     /// duration. The bar itself never draws it.
@@ -255,7 +255,7 @@ public struct GlassModeBarStyle: Sendable {
     public init(label: Color? = nil, ink: Color? = nil, anchor: Color? = nil, sounds: Bool = true, accent: Color? = nil) {
         self.label = label ?? glassModeBarColor(light: 0x0A0A0A, dark: 0xFAFAFA)
         self.ink = ink ?? Color(uiColor: .systemBackground)
-        self.anchor = anchor ?? Color(red: 1, green: 0, blue: 0)
+        self.anchor = anchor ?? .primary
         self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
         self.sounds = sounds
     }
@@ -333,8 +333,9 @@ private struct GlassModeBarExample: View {
             .accessibilityLabel("Recording, 7 seconds")
         case "photo":
             HStack(spacing: 6) {
-                // Neutral placeholders in ink tints, a photo glyph on each (no colour art).
-                ForEach(Array([(0xE4E4E2, 0x3A3A3C), (0xD4D4D2, 0x4A4A4C), (0xBCBCBA, 0x5E5E60), (0xD4D4D2, 0x4A4A4C), (0xE4E4E2, 0x3A3A3C)].enumerated()), id: \.offset) { _, pair in
+                // Photo stand-ins in the subtle palette (mist, cream, teal, lilac, peach; deep muted tones in dark), a photo
+                // glyph on each.
+                ForEach(Array([(0xD8E4F3, 0x26303D), (0xF4EAD2, 0x3D3625), (0xD3EFE8, 0x213A35), (0xEAD8F4, 0x362A3E), (0xF9DFCF, 0x3F2D24)].enumerated()), id: \.offset) { _, pair in
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(glassModeBarColor(light: UInt32(pair.0), dark: UInt32(pair.1)))
                         .overlay { Image(systemName: "photo").font(.footnote).foregroundStyle(ink.opacity(0.45)) }
@@ -1014,19 +1015,19 @@ private struct PieceSynth {
 
 <PieceFacts name="GlassModeBar" />
 
-One liquid glass body that becomes the controls of the mode you pick, without leaving its place. At rest a capsule spans the width offered, its mode icons spread evenly across it. Tapping a mode buds a red anchor out of the capsule's leading end, carrying that mode's icon, while the capsule draws its leading edge back to make room and trades its icons for the mode's controls, which you build. The two rest joined, one body. Tapping the anchor melts it home into the capsule as the icons return. The outer edges never move. ```swift @State private var mode: String? GlassModeBar(modes: [ .init(id: "voice", systemImage: "mic", title: "Voice"), .init(id: "timer", systemImage: "timer", title: "Timer"), ], selection: $mode) { mode in switch mode.id { case "voice": RecordingControls() default: TimerChips() } } ```
+One liquid glass body that becomes the controls of the mode you pick, without leaving its place. At rest a capsule spans the width offered, its mode icons spread evenly across it. Tapping a mode buds an ink anchor out of the capsule's leading end, carrying that mode's icon, while the capsule draws its leading edge back to make room and trades its icons for the mode's controls, which you build. The two rest joined, one body. Tapping the anchor melts it home into the capsule as the icons return. The outer edges never move. ```swift @State private var mode: String? GlassModeBar(modes: [ .init(id: "voice", systemImage: "mic", title: "Voice"), .init(id: "timer", systemImage: "timer", title: "Timer"), ], selection: $mode) { mode in switch mode.id { case "voice": RecordingControls() default: TimerChips() } } ```
 
 ## Notes
 
 - It has sound built in: a ratchet as a mode opens and as it closes. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage("SwiftPiecesSoundsOff")`.
-- One body that keeps its footprint. At rest a liquid glass capsule spans the width offered, its mode icons spread evenly across it. Open a mode and the capsule draws its leading edge back while an accent red anchor carrying that mode's icon buds out of its leading end, born inside it, shrunk, and pulled out through a neck to rest joined beside it. Neither outer edge moves.
-- The capsule trades its icons for the open mode's controls, which you build in `panel`: they blur in where the icons blurred out, on the reveal and dismiss roles. The panel gets the capsule's height (56pt) and the full width beside the anchor, so give its contents `maxWidth: .infinity` to span it, as the example's waveform, photos, chips and format buttons do; keep it plain content, since the capsule is already the glass. The example turns Voice into a live waveform and a running time, Photo into recent shots, Timer into duration chips and Text into format controls.
+- One body that keeps its footprint. At rest a liquid glass capsule spans the width offered, its mode icons spread evenly across it. Open a mode and the capsule draws its leading edge back while an ink anchor carrying that mode's icon buds out of its leading end, born inside it, shrunk, and pulled out through a neck to rest joined beside it. Neither outer edge moves.
+- The capsule trades its icons for the open mode's controls, which you build in `panel`: they blur in where the icons blurred out, on the reveal and dismiss roles. The panel gets the capsule's height (56pt) and the full width beside the anchor, so give its contents `maxWidth: .infinity` to span it, as the example's waveform, photos, chips and format buttons do; keep it plain content, since the capsule is already the glass. The example turns Voice into a live waveform and a running time, Photo into recent shots (soft pastel stand-ins), Timer into duration chips and Text into format controls.
 - Every change overlaps, so the body is never blank: opening, the panel blurs in as the icons blur out while the anchor buds; closing, the anchor melts home on the bounceless home spring and the icons start coming back 160ms in, while the capsule reaches back for it. The anchor keeps its glyph until it is inside. Setting `selection` from your code opens, closes or switches a mode the same way; switching swaps the panel and the anchor's glyph in place.
 - Haptics: a selection tick as a mode opens, a soft impact as it closes.
 - On iOS 26 the capsule and the anchor are Liquid Glass and the neck forms between them; before that they are frosted glass that simply sit side by side, and under Reduce Transparency they are solid.
 - Reduce Motion: the anchor fades in and out where it rests instead of budding, the capsule's edge moves on a short spring with no overshoot, and the icon and panel swaps cross-fade.
 - VoiceOver: each mode icon is a button with its title; the anchor reads "Close" and the mode's title. Panels are your views, so give their controls labels.
-- `Style` (`GlassModeBarStyle`) sets the icons' colour, the anchor's ink and the anchor's tint (the accent red, `#FF0000`, by default), and carries `accent`, the same red, for the one live or picked spot in your panels; the example draws the voice waveform and the chosen duration in it. `Mode` is `GlassModeBarMode`: an `id`, an SF Symbol and a title. All text and symbols are medium weight.
+- `Style` (`GlassModeBarStyle`) sets the icons' colour, the anchor's ink and the anchor's tint (ink, `.primary`, by default), and carries `accent`, the red `#FF0000`, for the one live or picked spot in your panels; the example draws the voice waveform and the chosen duration in it. `Mode` is `GlassModeBarMode`: an `id`, an SF Symbol and a title. All text and symbols are medium weight.
 
 ## Usage
 

@@ -50,9 +50,9 @@ import UIKit.UIGestureRecognizerSubclass
 /// without letting them jump ahead of what they have filled in.
 ///
 /// The stops are liquid glass resting joined, so the whole trail reads as one shape with short necks. Done steps
-/// carry a check, the current step is a red capsule with its number and title, steps people have already reached
+/// carry a check, the current step is a brighter glass lens with its number and title in red, steps people have already reached
 /// beyond the current one show their number in full text, and steps not reached yet show it muted. Moving to another
-/// step stretches the red from one stop to the other, its leading edge first, and gathers it there, while the titles
+/// step stretches the lens from one stop to the other, its leading edge first, and gathers it there, while the titles
 /// and checks blur over.
 ///
 /// Tap a done or reached step to go there. A tap on a step that hasn't been reached shakes that stop and nothing
@@ -69,13 +69,13 @@ import UIKit.UIGestureRecognizerSubclass
 ///   - reached: The furthest step people have filled in, so they can return forward to it after going back. Steps up to it stay tappable and show their number in full text. `nil` (the default) is the selection, so only earlier steps can be revisited. Keep it in your own state, for example `furthest = max(furthest, step)`.
 ///   - showsCaption: Shows a quiet caption under the trail, such as "Step 2 of 4". When the titles don't fit in the trail, the caption names the current step too.
 ///   - messages: The built-in copy: the VoiceOver label ("Progress"), the caption, the spoken value, the finished state and the VoiceOver actions. Defaults are localizable through your String Catalog.
-///   - style: Colors and size. Defaults to the SwiftPieces house palette (a red current step on neutral glass), adapting to light and dark.
+///   - style: Colors and size. Defaults to the SwiftPieces house palette (a brighter glass lens with a red number and title for the current step, on neutral glass), adapting to light and dark.
 public struct StepTrail: View {
     /// Colors and size. `.standard` is the house palette.
     public struct Style: Sendable {
-        /// The current step's capsule, painted inside its glass. The accent red, the trail's one filled shape.
+        /// The current step's capsule, painted inside its glass: a brighter glass lens by default.
         public var accent: Color
-        /// The number and title on the accent.
+        /// The number and title on the accent: the accent red by default.
         public var accentInk: Color
         /// Checks on done steps, numbers of reached steps and the caption's step title.
         public var label: Color
@@ -88,8 +88,8 @@ public struct StepTrail: View {
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(accent: Color? = nil, accentInk: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, height: CGFloat = 34, maximumTitleWidth: CGFloat = 160) {
-            self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
-            self.accentInk = accentInk ?? .white
+            self.accent = accent ?? stepTrailColor(light: 0xFFFFFF, dark: 0x3A3A3C)
+            self.accentInk = accentInk ?? Color(red: 1, green: 0, blue: 0)
             self.label = label ?? stepTrailColor(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? stepTrailColor(light: 0x404040, dark: 0xB8B8B8)
             self.height = max(height, 28)
@@ -155,7 +155,7 @@ public struct StepTrail: View {
     @State private var shown: Int
     /// How open each stop is, 0 a circle and 1 the capsule with its title. Animated on its own spring.
     @State private var open: StepTrailOpenness
-    /// The red puck's two edges as step positions, each sprung on its own so the puck stretches between stops.
+    /// The ink puck's two edges as step positions, each sprung on its own so the puck stretches between stops.
     @State private var lowerEdge: Double
     @State private var upperEdge: Double
     /// How far, in points, a dragging finger pulls the puck's facing edge. Set directly under the finger.
@@ -385,7 +385,7 @@ public struct StepTrail: View {
 
     /// Draws `target` as current. The capsule closes on one stop and opens on the other on the morph spring, while
     /// the puck's edge facing the target leads on the snap spring and the far edge follows a beat later on a looser
-    /// one, so the red stretches toward the target and gathers in on it. Under Reduce Motion the puck stays out of it:
+    /// one, so the ink stretches toward the target and gathers in on it. Under Reduce Motion the puck stays out of it:
     /// the stops carry the tint themselves and it crossfades.
     private func move(to target: Int) {
         let count = steps.count
@@ -404,7 +404,7 @@ public struct StepTrail: View {
             }
         } else {
             let forward = edge >= (lowerEdge + upperEdge) / 2
-            // The far edge waits a beat and follows on a looser spring, so the red reaches across the neck before it
+            // The far edge waits a beat and follows on a looser spring, so the ink reaches across the neck before it
             // lets go of the stop it leaves.
             let lead = motion.snap, trail = motion.follow(PieceMotion.responsive, rank: 4).delay(0.05)
             withAnimation(forward ? lead : trail) { upperEdge = edge }
@@ -667,7 +667,7 @@ private struct StepTrailGeometry {
 
 private enum StepTrailStatus { case done, current, ahead, unreached }
 
-/// The trail itself: glass stops joined by necks, and the red puck over them carrying every face in its ink, cut
+/// The trail itself: glass stops joined by necks, and the ink puck over them carrying every face in its ink, cut
 /// to its outline, while each stop's own face is cut away under it, so a face turns exactly under the puck's edge.
 /// Everything is laid out from three animated values (the openness and the puck's two edges), so the puck stays
 /// glued to the stops while they change width.
@@ -710,7 +710,7 @@ private struct StepTrailTrack: View {
         }
     }
 
-    /// Under Reduce Motion the stops carry the red themselves and it crossfades; the puck stays home.
+    /// Under Reduce Motion the stops carry the ink themselves and it crossfades; the puck stays home.
     private var usesPuck: Bool { !reduceMotion }
     private var complete: Bool { shown >= steps.count }
 
@@ -764,7 +764,7 @@ private struct StepTrailTrack: View {
             .offset(x: left)
     }
 
-    /// The red puck: every face in the accent's ink, laid out exactly as the stops lay theirs out, cut to its outline.
+    /// The ink puck: every face in the accent's ink, laid out exactly as the stops lay theirs out, cut to its outline.
     /// Once every step is done it is neutral glass over the last stop, drawing the same check the stop does.
     private func puckView(geometry: StepTrailGeometry, puck: ClosedRange<CGFloat>) -> some View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
@@ -1114,7 +1114,7 @@ private struct StepTrailExample: View {
                 .frame(maxWidth: 240, alignment: .leading)
             Button("Continue") { checkout = min(checkout + 1, 4) }
                 .fontWeight(.medium)
-                .tint(Color(red: 1, green: 0, blue: 0))
+                .tint(.primary)
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -1668,25 +1668,25 @@ private struct PieceMorphText: View {
 
 <PieceFacts name="StepTrail" />
 
-A step progress indicator for multi-step flows that shows where you are, what is done, and lets people go back without letting them jump ahead of what they have filled in. The stops are liquid glass resting joined, so the whole trail reads as one shape with short necks. Done steps carry a check, the current step is a red capsule with its number and title, steps people have already reached beyond the current one show their number in full text, and steps not reached yet show it muted. Moving to another step stretches the red from one stop to the other, its leading edge first, and gathers it there, while the titles and checks blur over. Tap a done or reached step to go there. A tap on a step that hasn't been reached shakes that stop and nothing moves. Drag sideways along the trail to carry the capsule across the reachable steps, with a tick on each; it gives at the last one it may reach and lands where you let go. Vertical swipes still scroll the screen. When the trail doesn't fit, the capsule drops its title (the caption names the step instead), and then the stops shrink. It never wraps and never clips. The trail hugs its content and starts at the leading edge, keeping the width of its widest step so nothing around it moves.
+A step progress indicator for multi-step flows that shows where you are, what is done, and lets people go back without letting them jump ahead of what they have filled in. The stops are liquid glass resting joined, so the whole trail reads as one shape with short necks. Done steps carry a check, the current step is a brighter glass lens with its number and title in red, steps people have already reached beyond the current one show their number in full text, and steps not reached yet show it muted. Moving to another step stretches the lens from one stop to the other, its leading edge first, and gathers it there, while the titles and checks blur over. Tap a done or reached step to go there. A tap on a step that hasn't been reached shakes that stop and nothing moves. Drag sideways along the trail to carry the capsule across the reachable steps, with a tick on each; it gives at the last one it may reach and lands where you let go. Vertical swipes still scroll the screen. When the trail doesn't fit, the capsule drops its title (the caption names the step instead), and then the stops shrink. It never wraps and never clips. The trail hugs its content and starts at the leading edge, keeping the width of its widest step so nothing around it moves.
 
 ## Notes
 
 - Put it at the top of a checkout, booking, account setup or verification flow and bind `selection` to the step your flow shows: `StepTrail(steps: ["Cart", "Address", "Payment", "Review"], selection: $step)`. Your Continue button moves on with `step += 1`; the trail never changes steps on its own except when a person taps or drags it.
 - To let people return forward after going back, keep the furthest step they have filled in and pass it as `reached`: `.onChange(of: step) { _, value in furthest = max(furthest, value) }`. Without it, only earlier steps can be revisited. Lower `furthest` yourself when an edit invalidates later steps.
-- Every stop is liquid glass, resting joined, so the trail reads as one shape with short necks. Done steps carry a check, the current step is a red capsule with its number and title in white, steps already reached beyond the current one show their number in full text and steps not reached yet show it muted. Ink marks the current step and nothing else.
-- Moving to another step closes one capsule and opens the other while the red stretches across: the edge facing the move leads and the far edge lets go a beat later, so the red reaches over the neck and gathers on the new stop. The old title blurs out as its capsule shrinks into a circle and its check blurs in; the new title blurs in as the capsule opens. A move made while another is still landing picks up from where everything is.
+- Every stop is liquid glass, resting joined, so the trail reads as one shape with short necks. Done steps carry a check, the current step is a brighter glass lens with its number and title in the accent red, steps already reached beyond the current one show their number in full text and steps not reached yet show it muted. Ink marks the current step and nothing else.
+- Moving to another step closes one capsule and opens the other while the lens stretches across: the edge facing the move leads and the far edge lets go a beat later, so the lens reaches over the neck and gathers on the new stop. The old title blurs out as its capsule shrinks into a circle and its check blurs in; the new title blurs in as the capsule opens. A move made while another is still landing picks up from where everything is.
 - Tap a done or reached step to go there, with a selection tick. A tap on a step that hasn't been reached shakes that stop with a firm tick and nothing moves. A tap on the current step does nothing.
 - Drag sideways along the trail to carry the capsule across the reachable steps. It lifts under the finger, moves to a stop once the finger is a little past the midpoint (so it never flickers between two), ticks on each, and between stops its facing edge reaches toward the finger with rubber-band resistance. At the last step it may reach it only gives, with one firm tick, and let go it lands where it is: the binding changes once, on release. The drag starts only when it runs sideways, so vertical swipes that begin on the trail still scroll the screen or move a sheet.
-- Set `selection` to `steps.count` when the flow completes: every stop shows a check, the red drains from the last capsule and the trail lands with one small beat. The caption and VoiceOver read "Complete". Tapping a done step from there goes back to it, like any other done step; disable the trail if the flow is final.
+- Set `selection` to `steps.count` when the flow completes: every stop shows a check, the ink drains from the last capsule and the trail lands with one small beat. The caption and VoiceOver read "Complete". Tapping a done step from there goes back to it, like any other done step; disable the trail if the flow is final.
 - When the titles don't fit, the capsule keeps only its number and the caption names the step ("ID photo Step 4 of 6"); when the numbers don't fit either, the stops shrink to fit. It never wraps and never clips. The trail hugs its content, starts at the leading edge and keeps the width of its widest step, so nothing around it moves as the capsule changes. Whether titles show is decided by the longest title, so the form never flips between steps. Titles longer than `Style.maximumTitleWidth` truncate.
 - An empty `steps` draws nothing; a single step shows its capsule. Values of `selection` outside `0...steps.count` are drawn clamped, and a change to `steps` puts the trail on the selection without motion.
 - VoiceOver reads the trail as one adjustable element: the label "Progress" and a value such as "Step 2 of 4, Address". Swipe up and down to move within the reached steps, or use the Go to actions for each reachable step. With a hardware keyboard, focus the trail and use the left and right arrow keys (mirrored right to left).
-- Reduce Motion: the red stays in the stops and crossfades from one to the other with no stretch, the capsules resize on a short spring with no overshoot, the checks, numbers and titles fade, the shake and the lift stay still, and a press shades instead of sinking.
+- Reduce Motion: the ink stays in the stops and crossfades from one to the other with no stretch, the capsules resize on a short spring with no overshoot, the checks, numbers and titles fade, the shake and the lift stay still, and a press shades instead of sinking.
 - Dynamic Type grows the stops, numbers and titles until they are a little over twice their size, and the caption all the way; when they no longer fit, the title moves to the caption and the stops shrink to fit. Right to left mirrors the trail: it starts at the right, the number sits at the capsule's right end and a drag runs the other way.
 - Haptics: a selection tick when a tap, a key or a drag lands on a step and for each stop a drag crosses, and a firm tick for a refused tap or a drag pushed against its last step. Changes your app makes stay silent, so the trail never doubles your own feedback.
 - On iOS 26 the stops are Liquid Glass and merge through their necks; before that, and under Reduce Transparency, they draw as frosted or solid stops on their own. `.disabled(true)` shows the progress dimmed and ignores touches.
-- `Style` sets the accent (the current capsule) and the ink on it, the label and secondary label colors, the stop height (34 by default, at least 28) and the longest title. `Messages` replaces any line of copy: the VoiceOver label, the caption, the spoken value, the finished state and the Go to action, for example `.init(label: "Checkout progress")`. All of them are localizable through your String Catalog.
+- `Style` sets the accent (the current capsule, a brighter glass lens by default) and the ink on it (the accent red), the label and secondary label colors, the stop height (34 by default, at least 28) and the longest title. `Messages` replaces any line of copy: the VoiceOver label, the caption, the spoken value, the finished state and the Go to action, for example `.init(label: "Checkout progress")`. All of them are localizable through your String Catalog.
 
 ## Usage
 
@@ -1703,4 +1703,4 @@ StepTrailExample()
 | `reached` | The furthest step people have filled in, so they can return forward to it after going back. Steps up to it stay tappable and show their number in full text. `nil` (the default) is the selection, so only earlier steps can be revisited. Keep it in your own state, for example `furthest = max(furthest, step)`. |
 | `showsCaption` | Shows a quiet caption under the trail, such as "Step 2 of 4". When the titles don't fit in the trail, the caption names the current step too. |
 | `messages` | The built-in copy: the VoiceOver label ("Progress"), the caption, the spoken value, the finished state and the VoiceOver actions. Defaults are localizable through your String Catalog. |
-| `style` | Colors and size. Defaults to the SwiftPieces house palette (a red current step on neutral glass), adapting to light and dark. |
+| `style` | Colors and size. Defaults to the SwiftPieces house palette (a brighter glass lens with a red number and title for the current step, on neutral glass), adapting to light and dark. |
