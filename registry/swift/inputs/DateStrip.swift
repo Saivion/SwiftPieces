@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Date Strip
-// description: "A week of dates in a row, built from the user's calendar, locale and first weekday. The ink pill flows to the day you tap like liquid, its leading edge reaching the new day first and the trailing edge following, and when you pick a day in another week it buds in place instead of streaking across. Swipe to page by week with a soft edge at the bounds; today keeps a dot and days out of range dim. Sits well above Time Slot Picker."
+// description: "A week of dates in a row, built from the user's calendar, locale and first weekday. The red pill flows to the day you tap like liquid, its leading edge reaching the new day first and the trailing edge following, and when you pick a day in another week it buds in place instead of streaking across. Swipe to page by week with a soft edge at the bounds; today keeps a dot and days out of range dim. Sits well above Time Slot Picker."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -9,7 +9,7 @@
 
 import SwiftUI
 
-/// Colors and metrics for `DateStrip`. `.standard` is the house palette: ink with the background color on it.
+/// Colors and metrics for `DateStrip`. `.standard` is the house palette: the accent red with white on it.
 public struct DateStripStyle: Sendable {
     /// The selected day's pill, and today's dot.
     public var accent: Color
@@ -27,8 +27,8 @@ public struct DateStripStyle: Sendable {
     public var spacing: CGFloat
 
     public init(
-        accent: Color = .primary,
-        onAccent: Color = Color(uiColor: .systemBackground),
+        accent: Color = Color(red: 1, green: 0, blue: 0),
+        onAccent: Color = .white,
         label: Color = DateStripStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondary: Color = DateStripStyle.adaptive(light: 0x737373, dark: 0x9C9C9C),
         disabled: Color = DateStripStyle.adaptive(light: 0xB8B8B8, dark: 0x4F4F4F),

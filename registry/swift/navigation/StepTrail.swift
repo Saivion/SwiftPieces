@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Step Trail
-// description: "A liquid glass progress trail for checkout, booking, account setup and verification flows: every step a glass stop joined to the next by a short neck, done steps carrying a check, the current step an ink capsule with its number and title, steps people already reached in full text and the rest muted; moving on stretches the ink from one stop to the next and gathers it there while the old title blurs into a check, a tap goes back to any step already reached, a tap ahead of that shakes the stop and nothing moves, a sideways drag carries the capsule stop by stop with a tick each and gives at the last step it may reach, and when the titles don't fit the capsule keeps its number, the caption names the step and the stops shrink rather than wrap or clip."
+// description: "A liquid glass progress trail for checkout, booking, account setup and verification flows: every step a glass stop joined to the next by a short neck, done steps carrying a check, the current step a red capsule with its number and title, steps people already reached in full text and the rest muted; moving on stretches the red from one stop to the next and gathers it there while the old title blurs into a check, a tap goes back to any step already reached, a tap ahead of that shakes the stop and nothing moves, a sideways drag carries the capsule stop by stop with a tick each and gives at the last step it may reach, and when the titles don't fit the capsule keeps its number, the caption names the step and the stops shrink rather than wrap or clip."
 // category: navigation
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -38,7 +38,7 @@ import UIKit.UIGestureRecognizerSubclass
 public struct StepTrail: View {
     /// Colors and size. `.standard` is the house palette.
     public struct Style: Sendable {
-        /// The current step's capsule, painted inside its glass. The house ink (`.primary`), the trail's one filled shape.
+        /// The current step's capsule, painted inside its glass. The accent red, the trail's one filled shape.
         public var accent: Color
         /// The number and title on the accent.
         public var accentInk: Color
@@ -53,8 +53,8 @@ public struct StepTrail: View {
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(accent: Color? = nil, accentInk: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, height: CGFloat = 34, maximumTitleWidth: CGFloat = 160) {
-            self.accent = accent ?? .primary
-            self.accentInk = accentInk ?? Color(uiColor: .systemBackground)
+            self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
+            self.accentInk = accentInk ?? .white
             self.label = label ?? stepTrailColor(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? stepTrailColor(light: 0x404040, dark: 0xB8B8B8)
             self.height = max(height, 28)

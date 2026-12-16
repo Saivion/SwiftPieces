@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Tracking Tabs
-// description: Tabs on a liquid glass track over a paging ScrollView. The indicator is a brighter glass lens in the same liquid as the track, riding the pages through fractional scroll progress and swelling a little while it travels, with title ink that turns exactly under its edge, optional counts, a pressed state that sinks it with the selected title, and a selection tick each time the page changes.
+// description: Tabs on a liquid glass track over a paging ScrollView. The indicator is a brighter glass lens in the same liquid as the track, riding the pages through fractional scroll progress and swelling a little while it travels, with a title that turns red exactly under its edge, optional counts, a pressed state that sinks it with the selected title, and a selection tick each time the page changes.
 // category: navigation
 // version: "2.2.0"
 // pro: lens-tab-bar
@@ -113,14 +113,14 @@ public struct TrackingTabs<Page: View>: View {
         .accessibilityLabel("Tabs")
     }
 
-    /// Two copies of the title cut by the block's outline: muted outside it, ink inside it, so the text turns ink
-    /// exactly under the block's edge as it passes.
+    /// Two copies of the title cut by the block's outline: muted outside it, `selectedTitle` inside it, so the text
+    /// turns exactly under the block's edge as it passes.
     private func label(_ index: Int) -> some View {
         let block = block(over: index)
         return cell(index, color: style.title, countColor: style.title.opacity(0.7))
             .mask { BlockMask(block: block, outside: true).fill(style: FillStyle(eoFill: true)) }
             .overlay {
-                cell(index, color: style.selectedTitle, countColor: style.selectedTitle.opacity(0.62))
+                cell(index, color: style.selectedTitle, countColor: style.selectedCount)
                     .mask { BlockMask(block: block) }
                     .accessibilityHidden(true)
             }
@@ -325,21 +325,25 @@ public struct TrackingTabsStyle: Sendable {
     public var title: Color
     /// Title color on the indicator.
     public var selectedTitle: Color
+    /// Count color on the indicator. `nil` in the initializer gives ink at 62%.
+    public var selectedCount: Color
 
-    public init(track: Color, indicator: Color, title: Color, selectedTitle: Color) {
+    public init(track: Color, indicator: Color, title: Color, selectedTitle: Color, selectedCount: Color? = nil) {
         self.track = track
         self.indicator = indicator
         self.title = title
         self.selectedTitle = selectedTitle
+        self.selectedCount = selectedCount ?? TrackingTabsStyle.adaptive(0x0A0A0A, 0xFAFAFA).opacity(0.62)
     }
 
-    /// Clear glass: a brighter glass lens with the ink title on it, muted titles on the clear track. Copy it and change
-    /// one property to customize (set `indicator` to `.primary` and `selectedTitle` to the background for an ink tab).
+    /// Clear glass: a brighter glass lens with the title on it in the accent red, muted titles on the clear track. Copy
+    /// it and change one property to customize (set `indicator` to `.primary` and `selectedTitle` to the background for
+    /// an ink tab).
     public static let standard = TrackingTabsStyle(
         track: adaptive(0xFFFFFF, 0x1C1C1C),
         indicator: adaptive(0xFFFFFF, 0x3A3A3C),
         title: adaptive(0x404040, 0xB8B8B8),
-        selectedTitle: adaptive(0x0A0A0A, 0xFAFAFA)
+        selectedTitle: Color(red: 1, green: 0, blue: 0)
     )
 
     fileprivate static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {

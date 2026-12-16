@@ -44,7 +44,7 @@ public struct MentionFieldStyle: Sendable {
     public var label: Color
     /// The placeholder.
     public var secondary: Color
-    /// Mentions, the caret and the highlighted row: ink by default.
+    /// Mentions and the caret: the accent red by default. Mentions and the highlighted row sit on a quiet wash of `label`.
     public var accent: Color
 
     /// Pass only what you want to change; `nil` keeps the house value.
@@ -55,7 +55,7 @@ public struct MentionFieldStyle: Sendable {
         self.edge = edge ?? Color(uiColor: .separator)
         self.label = label ?? mentionFieldColor(light: 0x0A0A0A, dark: 0xFAFAFA)
         self.secondary = secondary ?? mentionFieldColor(light: 0x404040, dark: 0xA6A49F)
-        self.accent = accent ?? mentionFieldColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
     }
 
     public static let standard = MentionFieldStyle()
@@ -172,7 +172,7 @@ public struct MentionField: View {
                     .background {
                         if index == 0 {
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(style.accent.opacity(0.12))
+                                .fill(style.label.opacity(0.12))
                         }
                     }
                     .contentShape(Rectangle())
@@ -193,7 +193,7 @@ public struct MentionField: View {
             var searchStart = result.startIndex
             while let range = result[searchStart...].range(of: token) {
                 result[range].foregroundColor = style.accent
-                result[range].backgroundColor = style.accent.opacity(0.12)
+                result[range].backgroundColor = style.label.opacity(0.12)
                 searchStart = range.upperBound
             }
         }

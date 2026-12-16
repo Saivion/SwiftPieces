@@ -11,7 +11,7 @@ import SwiftUI
 
 /// Colors for `ZoomDial`. `.standard` is the house palette.
 public struct ZoomDialStyle: Sendable {
-    /// The disc on the chosen stop, and the dial's needle.
+    /// The disc on the chosen stop.
     public var accent: Color
     /// The value on the disc.
     public var onAccent: Color
@@ -21,19 +21,23 @@ public struct ZoomDialStyle: Sendable {
     public var majorTick: Color
     /// The dial's tenth ticks.
     public var minorTick: Color
+    /// The dial's fixed needle: the accent red by default.
+    public var needle: Color
 
     public init(
         accent: Color = .primary,
         onAccent: Color = Color(uiColor: .systemBackground),
         label: Color = ZoomDialStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         majorTick: Color = ZoomDialStyle.adaptive(light: 0x404040, dark: 0xB8B8B8),
-        minorTick: Color = ZoomDialStyle.adaptive(light: 0xC5C5C5, dark: 0x494949)
+        minorTick: Color = ZoomDialStyle.adaptive(light: 0xC5C5C5, dark: 0x494949),
+        needle: Color = Color(red: 1, green: 0, blue: 0)
     ) {
         self.accent = accent
         self.onAccent = onAccent
         self.label = label
         self.majorTick = majorTick
         self.minorTick = minorTick
+        self.needle = needle
     }
 
     public static let standard = ZoomDialStyle()
@@ -186,7 +190,7 @@ public struct ZoomDial: View {
             }
             context.opacity = 1
             let needle = CGRect(x: center - 2.5, y: 6, width: 5, height: 28)
-            context.fill(Path(roundedRect: needle, cornerRadius: 2.5), with: .color(style.accent))
+            context.fill(Path(roundedRect: needle, cornerRadius: 2.5), with: .color(style.needle))
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)

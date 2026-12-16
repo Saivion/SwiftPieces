@@ -16,7 +16,7 @@ import Accelerate
 /// A voice note player whose waveform is the scrubber, for voice messages, audio notes, journals and podcast clips.
 ///
 /// One liquid glass control: an ink play button joined to a glass capsule that holds the waveform and the time, with an
-/// optional speed chip joined to its far end. Played bars are inked in the text colour and the rest stay muted, cut
+/// optional speed chip joined to its far end. Played bars take the accent red and the rest stay muted, cut
 /// exactly at the playhead, mid-bar. Touch the waveform and the playhead drops under the finger, the bars around it
 /// rise, and a glass bubble with the time buds up out of the capsule and rides the finger; let go and it melts home
 /// and `onSeek` fires once. A tap seeks too. While a finger is down the `time` you pass is ignored, so playback
@@ -112,7 +112,7 @@ public struct WaveformScrub: View {
         public var accent: Color
         /// The glyph on the play button.
         public var accentInk: Color
-        /// Bars already played.
+        /// Bars already played: the accent red by default.
         public var played: Color
         /// Bars still to play, and the loading dots.
         public var unplayed: Color
@@ -131,7 +131,7 @@ public struct WaveformScrub: View {
         public init(accent: Color? = nil, accentInk: Color? = nil, played: Color? = nil, unplayed: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, height: CGFloat = 52, barWidth: CGFloat = 3, barSpacing: CGFloat = 2) {
             self.accent = accent ?? .primary
             self.accentInk = accentInk ?? Color(uiColor: .systemBackground)
-            self.played = played ?? waveformScrubColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.played = played ?? Color(red: 1, green: 0, blue: 0)
             self.unplayed = unplayed ?? waveformScrubColor(light: 0x737373, dark: 0x8C8C8C)
             self.label = label ?? waveformScrubColor(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? waveformScrubColor(light: 0x404040, dark: 0xB8B8B8)

@@ -16,7 +16,7 @@ import SwiftUI
 ///   - progress: Fill of the current segment from 0 to 1, used only when `duration` is nil.
 ///   - duration: Seconds per segment. When set, a `TimelineView` clock fills the segment and advances at the end.
 ///   - isPaused: Optional external pause, for example while a reply sheet is up. Holding the strip pauses on its own.
-///   - tint: Segment color; the track is the same color at low opacity, and the paused badge and tap hints are liquid glass tinted with it.
+///   - tint: The track color at low opacity, and the segment fill when `style.fill` is `nil` (it is the accent red by default). The paused badge and tap hints are liquid glass tinted with it.
 ///   - style: Bar geometry, track strength, and the paused badge and tap hints. `.standard` draws 3 pt bars and shows both.
 ///   - fillsContainer: Expand the gesture surface to the whole container so holds and taps work over the story, with the bars pinned to the top.
 ///   - onFinish: Called when the last segment completes.
@@ -39,8 +39,10 @@ public struct StoryStrip: View {
         public var showsTapHints: Bool
         /// Glyph and text color on the badge and hints, which are glass tinted with the strip's `tint`.
         public var ink: Color
+        /// The filled part of the bars (played and playing): the accent red by default. `nil` fills them with `tint`.
+        public var fill: Color?
 
-        public init(barHeight: CGFloat = 3, spacing: CGFloat = 4, trackOpacity: Double = 0.3, inset: CGFloat = 12, showsPausedBadge: Bool = true, showsTapHints: Bool = true, ink: Color = Color(red: 0.039, green: 0.039, blue: 0.039)) {
+        public init(barHeight: CGFloat = 3, spacing: CGFloat = 4, trackOpacity: Double = 0.3, inset: CGFloat = 12, showsPausedBadge: Bool = true, showsTapHints: Bool = true, ink: Color = Color(red: 0.039, green: 0.039, blue: 0.039), fill: Color? = Color(red: 1, green: 0, blue: 0)) {
             self.barHeight = barHeight
             self.spacing = spacing
             self.trackOpacity = trackOpacity
@@ -48,9 +50,10 @@ public struct StoryStrip: View {
             self.showsPausedBadge = showsPausedBadge
             self.showsTapHints = showsTapHints
             self.ink = ink
+            self.fill = fill
         }
 
-        /// House defaults: 3 pt bars, a 30% track, a paused badge, and tap hints.
+        /// House defaults: 3 pt bars with an accent red fill on a 30% track, a paused badge, and tap hints.
         public static let standard = Style()
         /// Only the bars, as in version 1.
         public static let minimal = Style(barHeight: 3, showsPausedBadge: false, showsTapHints: false)
@@ -198,7 +201,7 @@ public struct StoryStrip: View {
                 GeometryReader { proxy in
                     ZStack(alignment: .leading) {
                         PieceSquircle().fill(tint.opacity(style.trackOpacity))
-                        PieceSquircle().fill(tint).frame(width: proxy.size.width * segmentFill(index, fill: fill))
+                        PieceSquircle().fill(style.fill ?? tint).frame(width: proxy.size.width * segmentFill(index, fill: fill))
                     }
                 }
                 .frame(height: style.barHeight)

@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Split Stepper
-// description: "A bill splitter: the amount each person pays, big, over a row of grey dots for the people and a stepper to change how many. Each tap pulses a soft silver light at the side you pressed and rolls the share to its new figure, a dot pops in or out, and a tap past the limit shakes the stepper. For restaurant bills, shared rides, group gifts and any total split evenly."
+// description: "A bill splitter: the amount each person pays, big, over a row of red dots for the people and a stepper to change how many. Each tap pulses a soft silver light at the side you pressed and rolls the share to its new figure, a dot pops in or out, and a tap past the limit shakes the stepper. For restaurant bills, shared rides, group gifts and any total split evenly."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -21,7 +21,7 @@ public struct SplitStepperStyle: Sendable {
     public var edge: Color
     /// The count and the buttons' symbols on the track.
     public var onTrack: Color
-    /// The people's dots, in order: tints of ink by default. They repeat past the last.
+    /// The people's dots, in order: the accent red by default, one per person. They repeat past the last.
     public var people: [Color]
 
     public init(
@@ -30,13 +30,7 @@ public struct SplitStepperStyle: Sendable {
         track: Color = SplitStepperStyle.adaptive(light: 0x0A0A0A, dark: 0x1C1C1C),
         edge: Color = Color.white.opacity(0.08),
         onTrack: Color = SplitStepperStyle.adaptive(light: 0xFAFAFA, dark: 0xFAFAFA),
-        people: [Color] = [
-            SplitStepperStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
-            SplitStepperStyle.adaptive(light: 0x4A4A48, dark: 0xC4C4C6),
-            SplitStepperStyle.adaptive(light: 0x767674, dark: 0x9A9A9C),
-            SplitStepperStyle.adaptive(light: 0x9A9A98, dark: 0x7A7A7C),
-            SplitStepperStyle.adaptive(light: 0xBCBCBA, dark: 0x5E5E60),
-        ]
+        people: [Color] = [Color(red: 1, green: 0, blue: 0)]
     ) {
         self.label = label
         self.secondaryLabel = secondaryLabel

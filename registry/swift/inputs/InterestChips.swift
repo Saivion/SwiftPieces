@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Interest Chips
-// description: "Wrapping chips on liquid glass for picking several things at once: interests, dietary needs, topics, tags. A picked chip floods with ink from its leading edge as a check grows in beside its label. With a limit, a counter keeps score, the rest dim once it is reached, and tapping one shakes it with a firm tick instead of picking it. Chips wrap to the width and grow with Dynamic Type, and VoiceOver reads each as a selected or unselected button."
+// description: "Wrapping chips on liquid glass for picking several things at once: interests, dietary needs, topics, tags. A picked chip floods with ink from its leading edge as a red check grows in beside its label. With a limit, a counter keeps score, the rest dim once it is reached, and tapping one shakes it with a firm tick instead of picking it. Chips wrap to the width and grow with Dynamic Type, and VoiceOver reads each as a selected or unselected button."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -9,12 +9,14 @@
 
 import SwiftUI
 
-/// Colors and metrics for `InterestChips`. `.standard` is the house palette: ink on neutral glass.
+/// Colors and metrics for `InterestChips`. `.standard` is the house palette: ink on neutral glass, with an accent red check.
 public struct InterestChipsStyle: Sendable {
     /// A picked chip.
     public var accent: Color
-    /// The label and check on a picked chip.
+    /// The label on a picked chip.
     public var onAccent: Color
+    /// The check on a picked chip: the accent red by default.
+    public var check: Color
     /// Labels on unpicked chips.
     public var label: Color
     /// The title and counter.
@@ -29,6 +31,7 @@ public struct InterestChipsStyle: Sendable {
     public init(
         accent: Color = .primary,
         onAccent: Color = Color(uiColor: .systemBackground),
+        check: Color = Color(red: 1, green: 0, blue: 0),
         label: Color = InterestChipsStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondary: Color = InterestChipsStyle.adaptive(light: 0x737373, dark: 0x9C9C9C),
         dimmed: Color = InterestChipsStyle.adaptive(light: 0xB8B8B8, dark: 0x4F4F4F),
@@ -37,6 +40,7 @@ public struct InterestChipsStyle: Sendable {
     ) {
         self.accent = accent
         self.onAccent = onAccent
+        self.check = check
         self.label = label
         self.secondary = secondary
         self.dimmed = dimmed
@@ -165,6 +169,7 @@ private struct InterestChipsChip: View {
             HStack(spacing: 0) {
                 Image(systemName: "checkmark")
                     .font(.system(size: check * 0.85, weight: .medium))
+                    .foregroundStyle(style.check)
                     .frame(width: isOn ? check : 0)
                     .padding(.trailing, isOn ? 6 : 0)
                     .scaleEffect(isOn ? 1 : 0.3, anchor: .leading)

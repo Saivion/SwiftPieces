@@ -24,7 +24,7 @@ import SwiftUI
 ///   - style: Colors and track metrics. Defaults to the SwiftPieces house palette, adapting to light and dark.
 ///   - format: Formats the readout and the VoiceOver value. Defaults to up to two decimals.
 public struct ExpandingTrack: View {
-    /// Colors and metrics for the track. `.standard` is the house palette: an ink fill with the background color on it, in a neutral glass bar.
+    /// Colors and metrics for the track. `.standard` is the house palette: the accent red fill with white on it, in a neutral glass bar.
     public struct Style: Sendable {
         /// The glass tint of the bar. `.clear`, the default, leaves it neutral glass.
         public var trough: Color
@@ -55,8 +55,8 @@ public struct ExpandingTrack: View {
             cornerRadius: CGFloat = 12
         ) {
             self.trough = trough ?? .clear
-            self.fill = fill ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
-            self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
+            self.fill = fill ?? Color(red: 1, green: 0, blue: 0)
+            self.ink = ink ?? .white
             self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xA6A49F)
             self.restHeight = restHeight

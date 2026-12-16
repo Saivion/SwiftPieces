@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Now Playing
-// description: "A mini player that grows into the full player in one continuous liquid glass motion: a glass bar with the artwork, the title over the artist and an ink progress hairline, with an ink play bubble and a forward bubble joined to its end. Tap it or pull it up and the bar stretches with the finger, then settles open with the flick's speed: the same glass grows into a card, the artwork, title and play button fly to their places, and previous and next bud out of play. Scrub the track with a swelling thumb while the times follow, skip with a letter by letter title morph and a blurred artwork swap, and drag the card down to fold it back into the bar. Playback stays the app's: the piece shows the time it is given and reports taps, skips and seeks."
+// description: "A mini player that grows into the full player in one continuous liquid glass motion: a glass bar with the artwork, the title over the artist and a red progress hairline, with an ink play bubble and a forward bubble joined to its end. Tap it or pull it up and the bar stretches with the finger, then settles open with the flick's speed: the same glass grows into a card, the artwork, title and play button fly to their places, and previous and next bud out of play. Scrub the track with a swelling thumb while the times follow, skip with a letter by letter title morph and a blurred artwork swap, and drag the card down to fold it back into the bar. Playback stays the app's: the piece shows the time it is given and reports taps, skips and seeks."
 // category: media
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -137,10 +137,12 @@ public struct NowPlaying: View {
 
     /// Colors. `.standard` is the house palette.
     public struct Style: Sendable {
-        /// The play bubble, the progress hairline and the played part of the track.
+        /// The progress hairline and the played part of the track: the accent red by default.
         public var accent: Color
-        /// The play and pause glyph on `accent`.
+        /// The play and pause glyph on `play`.
         public var accentInk: Color
+        /// The play bubble, the main action. Ink by default.
+        public var play: Color
         /// The title and the glyphs on clear glass.
         public var label: Color
         /// The artist and the times.
@@ -155,8 +157,9 @@ public struct NowPlaying: View {
         public var placeholder: Color
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(accent: Color? = nil, accentInk: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, track: Color? = nil, thumb: Color? = nil, grabber: Color? = nil, placeholder: Color? = nil) {
-            self.accent = accent ?? .primary
+        public init(accent: Color? = nil, accentInk: Color? = nil, play: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, track: Color? = nil, thumb: Color? = nil, grabber: Color? = nil, placeholder: Color? = nil) {
+            self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
+            self.play = play ?? .primary
             self.accentInk = accentInk ?? Color(uiColor: .systemBackground)
             self.label = label ?? nowPlayingAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? nowPlayingAdaptive(light: 0x404040, dark: 0xB8B8B8)
@@ -583,7 +586,7 @@ public struct NowPlaying: View {
             .animation(motion.snap, value: isPlaying)
             .frame(width: side, height: side)
             .contentShape(Circle())
-            .pieceLiquid(Circle(), tint: style.accent, interactive: false)
+            .pieceLiquid(Circle(), tint: style.play, interactive: false)
         }
         .buttonStyle(PieceLiquidPressStyle())
         .offset(x: center.x - side / 2, y: center.y - side / 2 + g.top)

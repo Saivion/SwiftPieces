@@ -22,17 +22,20 @@ public struct PullToSearchStyle: Sendable {
     public var label: Color
     /// The placeholder and the magnifier.
     public var secondary: Color
-    /// The caret and Cancel.
+    /// Cancel.
     public var accent: Color
+    /// The text caret: the accent red by default.
+    public var caret: Color
 
     /// Pass only what you want to change; `nil` keeps the house value.
-    public init(prompt: String = "Search", cancel: String = "Cancel", threshold: CGFloat = 72, label: Color? = nil, secondary: Color? = nil, accent: Color? = nil) {
+    public init(prompt: String = "Search", cancel: String = "Cancel", threshold: CGFloat = 72, label: Color? = nil, secondary: Color? = nil, accent: Color? = nil, caret: Color? = nil) {
         self.prompt = prompt
         self.cancel = cancel
         self.threshold = threshold
         self.label = label ?? pullToSearchColor(light: 0x0A0A0A, dark: 0xFAFAFA)
         self.secondary = secondary ?? pullToSearchColor(light: 0x404040, dark: 0xA6A49F)
         self.accent = accent ?? Color.primary
+        self.caret = caret ?? Color(red: 1, green: 0, blue: 0)
     }
 
     public static let standard = PullToSearchStyle()
@@ -149,7 +152,7 @@ public struct PullToSearch<Content: View>: View {
             TextField(style.prompt, text: $text)
                 .focused($focused)
                 .submitLabel(.search)
-                .tint(style.accent)
+                .tint(style.caret)
                 .foregroundStyle(style.label)
             Button(style.cancel) { setSearching(false) }
                 .foregroundStyle(style.accent)

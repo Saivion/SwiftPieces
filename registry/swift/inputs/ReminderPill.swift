@@ -15,6 +15,8 @@ public struct ReminderPillStyle: Sendable {
     public var accent: Color
     /// A row's text while it sits on the accent.
     public var onAccent: Color
+    /// The chosen row's icon: the accent red by default.
+    public var glyph: Color
     /// The pill's text and the row titles.
     public var label: Color
     /// The bell before a reminder is set, the row icons and the times.
@@ -29,6 +31,7 @@ public struct ReminderPillStyle: Sendable {
     public init(
         accent: Color = .primary,
         onAccent: Color = Color(uiColor: .systemBackground),
+        glyph: Color = Color(red: 1, green: 0, blue: 0),
         label: Color = ReminderPillStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondaryLabel: Color = ReminderPillStyle.adaptive(light: 0x404040, dark: 0xA6A49F),
         destructive: Color = ReminderPillStyle.adaptive(light: 0xD12F22, dark: 0xE5483A),
@@ -36,6 +39,7 @@ public struct ReminderPillStyle: Sendable {
     ) {
         self.accent = accent
         self.onAccent = onAccent
+        self.glyph = glyph
         self.label = label
         self.secondaryLabel = secondaryLabel
         self.destructive = destructive
@@ -184,7 +188,7 @@ public struct ReminderPill: View {
             HStack(spacing: 10) {
                 Image(systemName: option.systemImage)
                     .frame(width: 22)
-                    .foregroundStyle(on ? style.onAccent : style.secondaryLabel)
+                    .foregroundStyle(on ? style.glyph : style.secondaryLabel)
                 Text(option.title)
                     .foregroundStyle(on ? style.onAccent : style.label)
                 Spacer(minLength: 8)

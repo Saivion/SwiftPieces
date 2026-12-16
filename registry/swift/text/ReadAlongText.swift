@@ -235,7 +235,7 @@ private struct ReadAlongTextExample: View {
                 }
                 .buttonStyle(.plain)
                 ProgressView(value: min(time / 9, 1))
-                    .tint(.primary)
+                    .tint(Color(red: 1, green: 0, blue: 0))
                 Text(Duration.seconds(time).formatted(.time(pattern: .minuteSecond)))
                     .font(.footnote)
                     .monospacedDigit()

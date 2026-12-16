@@ -37,6 +37,8 @@ public struct SecureEntry: View {
         public var button: Color
         /// Text and glyphs on tinted glass.
         public var ink: Color
+        /// The text caret on neutral glass: the accent red by default. On tinted glass the caret takes `ink`.
+        public var caret: Color
         /// Strength tints from weak to strong, for the gauge and its chip. Four colors; shorter arrays repeat their last color.
         public var strength: [Color]
         /// The success tint: met requirement chips, and the field once every rule passes.
@@ -49,12 +51,13 @@ public struct SecureEntry: View {
         public var cornerRadius: CGFloat
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(field: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, button: Color? = nil, ink: Color? = nil, strength: [Color]? = nil, success: Color? = nil, error: Color? = nil, height: CGFloat = 56, cornerRadius: CGFloat = 18) {
+        public init(field: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, button: Color? = nil, ink: Color? = nil, caret: Color? = nil, strength: [Color]? = nil, success: Color? = nil, error: Color? = nil, height: CGFloat = 56, cornerRadius: CGFloat = 18) {
             self.field = field ?? .clear
             self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xA6A49F)
             self.button = button ?? .clear
             self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
+            self.caret = caret ?? Color(red: 1, green: 0, blue: 0)
             // Data in ink tints: a mid grey while the password is weak or fair, full ink once it is good.
             self.strength = (strength?.isEmpty == false ? strength : nil) ?? [adaptive(light: 0x737373, dark: 0x8C8C8C), adaptive(light: 0x737373, dark: 0x8C8C8C), adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)]
             self.success = success ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
@@ -209,7 +212,7 @@ public struct SecureEntry: View {
                             }
                             .font(.body.weight(.medium))
                             .foregroundStyle(ink)
-                            .tint(ink)
+                            .tint(fieldTint == nil ? style.caret : ink)
                             .textContentType(.password)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()

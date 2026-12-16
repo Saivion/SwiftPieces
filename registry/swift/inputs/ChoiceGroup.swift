@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Choice Group
-// description: "Radio and checkbox lists in one piece, as rows on a liquid glass card. In a single choice the selection is one ink drop that flows from ring to ring: it stretches toward the row you tap, its leading edge first, and gathers into the ring. In a multiple choice each box floods with ink and draws its check in the background color with a small pop. Each row takes a title and an optional detail on the trailing side, the whole row is the tap target, and VoiceOver reads it as a selected or unselected button."
+// description: "Radio and checkbox lists in one piece, as rows on a liquid glass card. In a single choice the selection is one red drop that flows from ring to ring: it stretches toward the row you tap, its leading edge first, and gathers into the ring. In a multiple choice each box floods red and draws its check in white with a small pop. Each row takes a title and an optional detail on the trailing side, the whole row is the tap target, and VoiceOver reads it as a selected or unselected button."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -9,7 +9,7 @@
 
 import SwiftUI
 
-/// Colors and type for `ChoiceGroup`. `.standard` is the house palette: ink on a neutral glass card.
+/// Colors and type for `ChoiceGroup`. `.standard` is the house palette: the accent red on a neutral glass card.
 public struct ChoiceGroupStyle: Sendable {
     /// The selection: the radio drop and ring, and checked boxes.
     public var accent: Color
@@ -29,8 +29,8 @@ public struct ChoiceGroupStyle: Sendable {
     public var cornerRadius: CGFloat
 
     public init(
-        accent: Color = .primary,
-        check: Color = Color(uiColor: .systemBackground),
+        accent: Color = Color(red: 1, green: 0, blue: 0),
+        check: Color = .white,
         control: Color = ChoiceGroupStyle.adaptive(light: 0xC9C9C9, dark: 0x4A4A4A),
         label: Color = ChoiceGroupStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondaryLabel: Color = ChoiceGroupStyle.adaptive(light: 0x404040, dark: 0xA6A49F),

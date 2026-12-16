@@ -219,6 +219,8 @@ public struct PhotoCropper: View {
         public var accent: Color
         /// Text, glyphs and the spinner on `accent`.
         public var accentInk: Color
+        /// The frame glyph of the selected aspect chip: the accent red by default.
+        public var selectedGlyph: Color
         /// Unused since the liquid glass refactor: the chips, Rotate, Reset and Cancel are neutral liquid glass. Kept so
         /// existing code still compiles.
         public var control: Color
@@ -235,13 +237,14 @@ public struct PhotoCropper: View {
         public var frameInset: CGFloat
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(background: Color? = nil, canvas: Color? = nil, scrim: Color? = nil, edge: Color? = nil, accent: Color? = nil, accentInk: Color? = nil, control: Color? = nil, selectedControl: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, cornerRadius: CGFloat = 26, frameInset: CGFloat = 18) {
+        public init(background: Color? = nil, canvas: Color? = nil, scrim: Color? = nil, edge: Color? = nil, accent: Color? = nil, accentInk: Color? = nil, selectedGlyph: Color? = nil, control: Color? = nil, selectedControl: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, cornerRadius: CGFloat = 26, frameInset: CGFloat = 18) {
             self.background = background ?? adaptive(light: 0xF5F5F5, dark: 0x121212)
             self.canvas = canvas ?? Color(red: 0.071, green: 0.071, blue: 0.071)
             self.scrim = scrim ?? Color(red: 0.071, green: 0.071, blue: 0.071).opacity(0.62)
             self.edge = edge ?? Color(red: 0.98, green: 0.98, blue: 0.98)
             self.accent = accent ?? .primary
             self.accentInk = accentInk ?? Color(uiColor: .systemBackground)
+            self.selectedGlyph = selectedGlyph ?? Color(red: 1, green: 0, blue: 0)
             self.control = control ?? adaptive(light: 0xECECEC, dark: 0x262626)
             self.selectedControl = selectedControl ?? adaptive(light: 0xFFFFFF, dark: 0x262626)
             self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
@@ -675,13 +678,13 @@ public struct PhotoCropper: View {
     }
 
     /// An aspect chip: a small picture of the frame over its name. Selected, the puck slides under it and the picture
-    /// turns solid in `accentInk` on the `accent` glass.
+    /// turns solid in `selectedGlyph` on the `accent` glass.
     private func chip(_ aspect: Aspect, in row: Namespace.ID) -> some View {
         let selected = aspect == framing.aspect
         let lit = selected && !failed
         return Button { select(aspect) } label: {
             VStack(spacing: 4) {
-                CropAspectGlyph(ratio: glyphRatio(aspect), isCircle: aspect.isCircle, filled: selected, color: lit ? style.accentInk : style.secondaryLabel, side: glyphSide)
+                CropAspectGlyph(ratio: glyphRatio(aspect), isCircle: aspect.isCircle, filled: selected, color: lit ? style.selectedGlyph : style.secondaryLabel, side: glyphSide)
                 Text(title(for: aspect))
                     .font(.caption.weight(.medium))
                     .lineLimit(1)

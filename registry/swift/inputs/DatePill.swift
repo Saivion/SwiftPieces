@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Date Pill
-// description: "A glass date pill that grows a month out of itself when you tap it, joined beneath it as one piece of liquid glass. The ink day flows to the one you pick, the month drains back into the pill, and the date in the pill changes letter by letter. Weeks start on the user's first weekday, days outside the range you allow are dimmed, and the chevrons page through months. For check-in dates, due dates, bookings and any one day in a form."
+// description: "A glass date pill that grows a month out of itself when you tap it, joined beneath it as one piece of liquid glass. The red day flows to the one you pick, the month drains back into the pill, and the date in the pill changes letter by letter. Weeks start on the user's first weekday, days outside the range you allow are dimmed, and the chevrons page through months. For check-in dates, due dates, bookings and any one day in a form."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.1.0"
@@ -27,8 +27,8 @@ public struct DatePillStyle: Sendable {
     public var sounds: Bool
 
     public init(
-        accent: Color = .primary,
-        onAccent: Color = Color(uiColor: .systemBackground),
+        accent: Color = Color(red: 1, green: 0, blue: 0),
+        onAccent: Color = .white,
         label: Color = DatePillStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondaryLabel: Color = DatePillStyle.adaptive(light: 0x404040, dark: 0xA6A49F),
         disabledLabel: Color = DatePillStyle.adaptive(light: 0xC4C4C4, dark: 0x4A4A4A),

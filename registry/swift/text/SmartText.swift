@@ -13,14 +13,14 @@ import SwiftUI
 public struct SmartTextStyle: Sendable {
     /// The body text.
     public var text: Color
-    /// Links, dates, phone numbers and addresses, and the underline under mentions and tags.
+    /// Links, dates, phone numbers and addresses, and the underline under mentions and tags: the accent red by default.
     public var accent: Color
     /// The font.
     public var font: Font
 
     public init(
         text: Color = SmartTextStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
-        accent: Color = SmartTextStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        accent: Color = Color(red: 1, green: 0, blue: 0),
         font: Font = .body
     ) {
         self.text = text

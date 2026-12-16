@@ -12,7 +12,7 @@ import UIKit
 
 /// Colors, titles and motion of a `PinToTop` list. `.standard` is the house palette.
 public struct PinToTopStyle: Sendable {
-    /// The pin badge on a pinned row. Ink by default.
+    /// The pin badge on a pinned row. The accent red by default.
     public var accent: Color
     /// The glyph on the pin badge.
     public var ink: Color
@@ -31,8 +31,8 @@ public struct PinToTopStyle: Sendable {
 
     /// Pass only what you want to change; `nil` keeps the house value.
     public init(accent: Color? = nil, ink: Color? = nil, label: Color? = nil, pinnedTitle: String = "Pinned", othersTitle: String? = nil, pressDuration: Double = 0.4, lift: CGFloat = 1.035, stagger: Double = 0.03) {
-        self.accent = accent ?? Color.primary
-        self.ink = ink ?? Color(uiColor: .systemBackground)
+        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
+        self.ink = ink ?? .white
         self.label = label ?? Color.secondary
         self.pinnedTitle = pinnedTitle
         self.othersTitle = othersTitle

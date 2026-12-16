@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Reorder List
-// description: "Rows you reorder by holding the grip and dragging. The row lifts in glass under your finger, its grip darkens to ink, and the other rows part on a spring as it passes, with a tick at each new slot. Let go and it settles into place and writes the new order back to your array. For lists, playlists, priorities and home screen sections. VoiceOver gets Move up and Move down actions on every row."
+// description: "Rows you reorder by holding the grip and dragging. The row lifts in glass under your finger, its grip turns red, and the other rows part on a spring as it passes, with a tick at each new slot. Let go and it settles into place and writes the new order back to your array. For lists, playlists, priorities and home screen sections. VoiceOver gets Move up and Move down actions on every row."
 // category: lists
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -11,7 +11,7 @@ import SwiftUI
 
 /// Colors and spacing for `ReorderList`. `.standard` is the house palette.
 public struct ReorderListStyle: Sendable {
-    /// The grip of the row being dragged.
+    /// The grip of the row being dragged: the accent red by default.
     public var accent: Color
     /// The grip at rest.
     public var grip: Color
@@ -21,7 +21,7 @@ public struct ReorderListStyle: Sendable {
     public var cornerRadius: CGFloat
 
     public init(
-        accent: Color = .primary,
+        accent: Color = Color(red: 1, green: 0, blue: 0),
         grip: Color = ReorderListStyle.adaptive(light: 0x737373, dark: 0x6F6D69),
         spacing: CGFloat = 8,
         cornerRadius: CGFloat = 18
