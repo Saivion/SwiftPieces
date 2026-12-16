@@ -54,7 +54,8 @@ export const paper = {
   subtle: "#737373",
 } as const;
 
-/** Ink: main text, the main action fill and on-states (Clear glass look, 2026-12-16). Follows the theme. */
+/** Ink: main text, the main action fill, on-states and checks (Clear glass look, 2026-12-16). Follows the theme.
+ *  A label sitting on an ink fill uses `signal.on` (the page colour), never `ink`. */
 export const ink = "var(--pv-ink, #fafafa)";
 
 /** Signal: the main action. Clear glass: ink fill with the page colour as its label, never red. */
@@ -72,6 +73,34 @@ export const blocks = {
 } as const;
 export type BlockName = keyof typeof blocks;
 export const blockList: string[] = Object.values(blocks);
+
+/** Status colour, for a glyph or a word only (Clear glass): green for done, red for an error or a destructive word.
+ *  `badFill` is the one filled red, kept for the button inside a delete confirm and a count badge. */
+export const status = {
+  ok: "var(--pv-ok, #3ccf6a)",
+  bad: "var(--pv-bad, #e5483a)",
+  badFill: "var(--pv-bad-fill, #e5483a)",
+} as const;
+
+/** The three Clear glass surfaces as CSS, following the theme (app/globals.css, --pv-glass-bg and friends):
+ *  `glass` for secondary controls and floating panels (one soft shadow), `lens` for the selected item on a fill
+ *  track, `fill` for a quiet chip, input or track, and `badge` for the one outline chip (New, Pro, counts in words). */
+export const surface = {
+  glass: { background: "var(--pv-glass-bg, linear-gradient(180deg,#2a2a2b,#232324))", boxShadow: "var(--pv-glass-ring, inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 .5px rgba(0,0,0,.5), 0 12px 28px -16px rgba(0,0,0,.8))" },
+  lens: { background: "var(--pv-lens-bg, #3a3a3c)", boxShadow: "var(--pv-lens-ring, inset 0 1px 0 rgba(255,255,255,.14), 0 0 0 .5px rgba(0,0,0,.4))" },
+  fill: { background: "var(--pv-fill, rgba(255,255,255,.07))" },
+  /** Opaque versions, for tints inside a liquid glass group: the track a lens melts into, and the lens itself. */
+  trackSolid: "var(--pv-track, #232324)",
+  lensSolid: "var(--pv-lens-solid, #3a3a3c)",
+  badge: { boxShadow: "inset 0 0 0 1px var(--pv-strong, rgba(255,255,255,.2))", background: "transparent" },
+} as const;
+
+/** The one shadow a glass piece casts (no stacks, no offsets). */
+export const glassShadow = "var(--pv-glass-ring, 0 12px 28px -16px rgba(0,0,0,.8))";
+
+/** A squircle corner for a control `h` tall: about 42% of its height, never a full capsule. Pass the preview's own
+ *  stage-unit function (`u`) when `h` is in its units. */
+export const squircle = (h: number, unit?: (n: number) => string) => (unit ? unit(h * 0.42) : `${+(h * 0.42).toFixed(2)}px`);
 
 /** Corner radii (px at the 560 px docs stage; scale with cqw in previews). */
 export const radius = { sm: 12, md: 18, lg: 22, xl: 30 } as const;
