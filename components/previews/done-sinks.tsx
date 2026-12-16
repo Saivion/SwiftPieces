@@ -87,7 +87,7 @@ export function DoneSinksPreview() {
               <span className="absolute inset-0 rounded-full" style={{ background: signal.fill, opacity: on ? 1 : 0, transform: `scale(${on ? 1 : 0.4})`, transition: `opacity 150ms, ${tr(["transform"], "success")}` }} />
               <svg viewBox="0 0 24 24" className="relative" style={{ width: u(14), height: u(14), color: signal.on, opacity: on ? 1 : 0, transform: `scale(${on ? 1 : 0.5})`, transition: `opacity 150ms, ${tr(["transform"], "success")}` }} fill="none" stroke="currentColor" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
             </span>
-            <span style={{ fontSize: u(16), whiteSpace: "nowrap", color: on ? ground.muted : ground.text, textDecoration: on ? "line-through" : "none", textDecorationColor: ground.subtle, transition: "color 200ms" }}>{t}</span>
+            <span style={{ fontSize: u(16), whiteSpace: "nowrap", color: on ? ground.muted : ground.text, textDecorationLine: on ? "line-through" : "none", textDecorationColor: ground.subtle, transition: "color 200ms" }}>{t}</span>
             <span className="absolute rounded-full" style={{
               left: u(14 + 12 - 22), top: u(ROW_H / 2 - 22), width: u(44), height: u(44),
               background: ground.text, opacity: touch === i ? 0.16 : 0, transform: `scale(${touch === i ? 1 : 0.6})`,

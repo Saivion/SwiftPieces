@@ -114,7 +114,7 @@ export function FeatureCard({ tags, title, body, cta, children }: { tags: Tag[];
 
 /** A section's link: words and an arrow that nudges on hover (Graphite never uses a button here). */
 export function RowLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
-  const cls = cn("group inline-flex items-center gap-2 text-[14.5px] font-semibold whitespace-nowrap text-foreground", className);
+  const cls = cn("group inline-flex items-center gap-2 text-[14.5px] font-medium whitespace-nowrap text-foreground", className);
   const inner = <>{children} <Arrow /></>;
   return href.startsWith("http") ? <a href={href} className={cls}>{inner}</a> : <Link href={href} className={cls}>{inner}</Link>;
 }

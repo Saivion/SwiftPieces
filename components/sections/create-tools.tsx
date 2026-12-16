@@ -42,10 +42,10 @@ export function Shelf() {
             <svg aria-hidden viewBox="0 0 24 24" className={cn("size-[22px]", !t.live && "blur-[4px]")} {...stroke}>{GLYPH[t.id]}</svg>
             <span aria-hidden={!t.live || undefined} className={cn("rotate-180 text-[13.5px] whitespace-nowrap [writing-mode:vertical-rl]", !t.live && "blur-[5px] select-none")}>{t.name}</span>
             {!t.live && <span className="sr-only">Unreleased tool</span>}
-            <span className="text-[11px] font-semibold">{t.live ? `$${proPlans.tool}` : "Soon"}</span>
+            <span className="text-[11px] font-medium">{t.live ? `$${proPlans.tool}` : "Soon"}</span>
           </>
         );
-        const cls = cn("flex w-[50px] flex-none flex-col items-center justify-between rounded-t-[16px] rounded-b-[4px] py-3.5 sm:w-[88px]", t.live ? "font-semibold text-[#141414] transition-transform duration-300 hover:-translate-y-1.5" : "border-[1.5px] border-b-0 border-dashed border-[var(--line-strong)] font-medium text-subtle");
+        const cls = cn("flex w-[50px] flex-none flex-col items-center justify-between rounded-t-[16px] rounded-b-[4px] py-3.5 sm:w-[88px]", t.live ? "font-medium text-[#141414] transition-transform duration-300 hover:-translate-y-1.5" : "border-[1.5px] border-b-0 border-dashed border-[var(--line-strong)] font-medium text-subtle");
         return (
           <li key={t.id} style={{ height: HEIGHTS[i % HEIGHTS.length] }} className="flex">
             {t.live ? <a href={t.href} className={cls} style={{ background: PAPER[i % PAPER.length] }} aria-label={`${t.name}, $${proPlans.tool} add-on: open it`}>{body}</a> : <span className={cls}>{body}</span>}
