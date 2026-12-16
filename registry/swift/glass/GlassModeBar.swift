@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Glass Mode Bar
-// description: "One liquid glass body that turns into whatever mode you pick. At rest a capsule of mode icons spans the width; tap one and a signal anchor carrying that mode buds out of the capsule's leading end while the capsule draws back to make room and trades its icons for that mode's own controls, a waveform for voice, thumbnails for photos, chips for a timer. Tap the anchor and it melts home as the icons come back. The body keeps its footprint the whole time."
+// description: "One liquid glass body that turns into whatever mode you pick. At rest a capsule of mode icons spans the width; tap one and an ink anchor carrying that mode buds out of the capsule's leading end while the capsule draws back to make room and trades its icons for that mode's own controls, a waveform for voice, thumbnails for photos, chips for a timer. Tap the anchor and it melts home as the icons come back. The body keeps its footprint the whole time."
 // category: glass
 // minIOSVersion: "17.0"
 // version: "1.1.0"
@@ -12,7 +12,7 @@ import UIKit
 
 /// One liquid glass body that becomes the controls of the mode you pick, without leaving its place.
 ///
-/// At rest a capsule spans the width offered, its mode icons spread evenly across it. Tapping a mode buds a signal
+/// At rest a capsule spans the width offered, its mode icons spread evenly across it. Tapping a mode buds an ink
 /// anchor out of the capsule's leading end, carrying that mode's icon, while the capsule draws its leading edge back
 /// to make room and trades its icons for the mode's controls, which you build. The two rest joined, one body. Tapping
 /// the anchor melts it home into the capsule as the icons return. The outer edges never move.
@@ -88,7 +88,7 @@ public struct GlassModeBar<Panel: View>: View {
                     .padding(.leading, open == nil ? 0 : height + PieceLiquid.joined)
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .animation(motion.morph, value: shown)
         .sensoryFeedback(.selection, trigger: openTick)
         .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.5), trigger: closeTick)
@@ -120,7 +120,7 @@ public struct GlassModeBar<Panel: View>: View {
                     ForEach(modes) { mode in
                         Button { selection.wrappedValue = mode.id } label: {
                             Image(systemName: mode.systemImage)
-                                .font(.title3.weight(.semibold))
+                                .font(.title3.weight(.medium))
                                 .foregroundStyle(style.label)
                                 .frame(maxWidth: .infinity, minHeight: height)
                                 .contentShape(.rect)
@@ -134,18 +134,18 @@ public struct GlassModeBar<Panel: View>: View {
             }
         }
         .frame(maxWidth: .infinity, minHeight: height)
-        .pieceLiquid(Capsule(), interactive: false)
+        .pieceLiquid(PieceSquircle(), interactive: false)
     }
 
     // MARK: Anchor
 
-    /// The signal bubble carrying the open mode's icon. Born just inside the capsule's leading end, shrunk, and budded
+    /// The ink bubble carrying the open mode's icon. Born just inside the capsule's leading end, shrunk, and budded
     /// out to rest joined beside it; tapping it closes the mode.
     private func anchor(_ mode: Mode) -> some View {
         let out = buds.isOut("anchor")
         return Button { selection.wrappedValue = nil } label: {
             Image(systemName: mode.systemImage)
-                .font(.title3.weight(.semibold))
+                .font(.title3.weight(.medium))
                 .foregroundStyle(style.ink)
                 .pieceBudContent(out: out)
                 .frame(width: height, height: height)
@@ -207,7 +207,7 @@ public struct GlassModeBarStyle: Sendable {
     public var label: Color
     /// The glyph on the tinted anchor.
     public var ink: Color
-    /// The anchor's tint: signal, the brand red.
+    /// The anchor's tint: the house ink (`.primary`), with `ink` (the background colour) on it.
     public var anchor: Color
 
     /// Pass only what you want to change; `nil` keeps the house value.
@@ -216,9 +216,9 @@ public struct GlassModeBarStyle: Sendable {
     public var sounds: Bool
 
     public init(label: Color? = nil, ink: Color? = nil, anchor: Color? = nil, sounds: Bool = true) {
-        self.label = label ?? glassModeBarColor(light: 0x141414, dark: 0xF4F3EF)
-        self.ink = ink ?? Color(red: 0x14 / 255, green: 0x14 / 255, blue: 0x14 / 255)
-        self.anchor = anchor ?? Color(red: 1, green: 0, blue: 0)
+        self.label = label ?? glassModeBarColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+        self.ink = ink ?? Color(uiColor: .systemBackground)
+        self.anchor = anchor ?? .primary
         self.sounds = sounds
     }
 
@@ -255,7 +255,7 @@ private struct GlassModeBarExample: View {
         }
         .padding(.horizontal, 20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(glassModeBarColor(light: 0xF3F2EE, dark: 0x121212))
+        .background(glassModeBarColor(light: 0xF5F5F5, dark: 0x121212))
         .task {
             while !Task.isCancelled {
                 for next in ["voice", "timer", "photo", "text"] {
@@ -270,7 +270,7 @@ private struct GlassModeBarExample: View {
 
     /// Each mode's controls span the whole inside of the capsule.
     @ViewBuilder private func panel(_ id: String) -> some View {
-        let ink = glassModeBarColor(light: 0x141414, dark: 0xF4F3EF)
+        let ink = glassModeBarColor(light: 0x0A0A0A, dark: 0xFAFAFA)
         let soft = ink.opacity(0.08)
         switch id {
         case "voice":
@@ -280,8 +280,8 @@ private struct GlassModeBarExample: View {
                     // As many bars as fit, spread across the full width.
                     HStack(spacing: 0) {
                         ForEach(0..<28, id: \.self) { i in
-                            Capsule()
-                                .fill(Color(red: 1, green: 0, blue: 0))
+                            PieceSquircle()
+                                .fill(ink)
                                 .frame(width: 3, height: 6 + 18 * abs(sin(t * 3 + Double(i) * 0.6)))
                                 .frame(maxWidth: .infinity)
                         }
@@ -294,9 +294,11 @@ private struct GlassModeBarExample: View {
             .accessibilityLabel("Recording, 7 seconds")
         case "photo":
             HStack(spacing: 6) {
-                ForEach([0x2E8BFF, 0xFFC21A, 0x00C4A7, 0xFF005C, 0xFF8A1F], id: \.self) { hex in
+                // Neutral placeholders in ink tints, a photo glyph on each (no colour art).
+                ForEach(Array([(0xE4E4E2, 0x3A3A3C), (0xD4D4D2, 0x4A4A4C), (0xBCBCBA, 0x5E5E60), (0xD4D4D2, 0x4A4A4C), (0xE4E4E2, 0x3A3A3C)].enumerated()), id: \.offset) { _, pair in
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(glassModeBarColor(light: UInt32(hex), dark: UInt32(hex)))
+                        .fill(glassModeBarColor(light: UInt32(pair.0), dark: UInt32(pair.1)))
+                        .overlay { Image(systemName: "photo").font(.footnote).foregroundStyle(ink.opacity(0.45)) }
                         .frame(maxWidth: .infinity)
                         .frame(height: 38)
                 }
@@ -309,9 +311,10 @@ private struct GlassModeBarExample: View {
                     Button { minutes = value } label: {
                         Text("\(value)m")
                             .foregroundStyle(ink)
+                            .fontWeight(minutes == value ? .medium : .regular)
                             .frame(maxWidth: .infinity)
                             .frame(height: 34)
-                            .background(minutes == value ? ink.opacity(0.18) : soft, in: .capsule)
+                            .background(minutes == value ? ink.opacity(0.18) : soft, in: PieceSquircle())
                     }
                     .buttonStyle(.plain)
                 }
@@ -322,7 +325,7 @@ private struct GlassModeBarExample: View {
                     Image(systemName: symbol).frame(maxWidth: .infinity)
                 }
             }
-            .font(.body.weight(.semibold))
+            .font(.body.weight(.medium))
             .foregroundStyle(ink)
         }
     }
@@ -434,7 +437,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -474,8 +477,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -492,8 +504,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -536,16 +548,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -572,6 +585,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

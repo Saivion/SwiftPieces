@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Glass Segments
-// description: "A liquid glass segmented control: a signal-tinted glass indicator melted into a glass track as one surface. It moves like liquid, its leading edge reaching the new segment first and the trailing edge following, so it stretches across and gathers in. Grab it to scrub: it lifts under the finger, flattens against the ends and lands where the flick was heading, while the label ink flips exactly under its edge; tap still works."
+// description: "A liquid glass segmented control: a brighter glass lens melted into a glass track as one surface. It moves like liquid, its leading edge reaching the new segment first and the trailing edge following, so it stretches across and gathers in. Grab it to scrub: it lifts under the finger, flattens against the ends and lands where the flick was heading, while the label ink flips exactly under its edge; tap still works."
 // category: glass
 // minIOSVersion: "17.0"
 // version: "2.4.0"
@@ -9,18 +9,18 @@
 
 import SwiftUI
 
-/// Visual tuning for `GlassSegments`. `standard` is a neutral glass track with a signal-tinted glass indicator melted into
-/// it, the house ink on the red; set `indicatorTint` for another tint.
+/// Visual tuning for `GlassSegments`. `standard` is a neutral glass track with a brighter glass lens melted into it, the
+/// selected label in ink at medium weight (Clear glass); set `indicatorTint` for another tint.
 public struct GlassSegmentsStyle: Sendable {
     /// Unused since the liquid glass refactor: the track is neutral glass, and the liquid foundation draws its fallback
     /// and its Reduce Transparency fill. Kept so existing code still compiles.
     public var track: Color
     /// Label color outside the indicator.
     public var ink: Color
-    /// Label color on the indicator. It is masked to the indicator's shape, so it flips mid-drag. The house ink reads on
-    /// signal, sage and butter alike.
+    /// Label color on the indicator, drawn at medium weight. It is masked to the indicator's shape, so it flips mid-drag.
     public var selectedInk: Color
-    /// Glass tint of the indicator. `nil` uses the house signal red, the live selection; `.clear` leaves it neutral glass.
+    /// Glass tint of the indicator. `nil` uses the house lens, a brighter glass (white in light, graphite in dark);
+    /// `.clear` leaves it neutral glass. Pass `.primary` or your accent to fill it, with a matching `selectedInk`.
     public var indicatorTint: Color?
     /// Unused since the liquid glass refactor: the indicator is tinted glass (`indicatorTint`). Kept so existing code
     /// still compiles.
@@ -34,12 +34,12 @@ public struct GlassSegmentsStyle: Sendable {
     public var sounds: Bool
 
     public init(
-        track: Color = GlassSegmentsStyle.adaptive(light: 0xE6E4DF, dark: 0x262626),
-        ink: Color = GlassSegmentsStyle.adaptive(light: 0x5C5A56, dark: 0xA6A49F),
-        selectedInk: Color = GlassSegmentsStyle.adaptive(light: 0x141414, dark: 0x141414),
+        track: Color = GlassSegmentsStyle.adaptive(light: 0xE6E6E6, dark: 0x262626),
+        ink: Color = GlassSegmentsStyle.adaptive(light: 0x404040, dark: 0xB8B8B8),
+        selectedInk: Color = GlassSegmentsStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         indicatorTint: Color? = nil,
         indicatorSurface: Color = GlassSegmentsStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3A),
-        font: Font = .subheadline.weight(.semibold),
+        font: Font = .subheadline,
         disabledOpacity: Double = 0.45,
         sounds: Bool = true
     ) {
@@ -57,11 +57,11 @@ public struct GlassSegmentsStyle: Sendable {
 
     /// A glass indicator tinted `fill`, with the house ink on it.
     public static func block(_ fill: Color) -> GlassSegmentsStyle {
-        GlassSegmentsStyle(selectedInk: Color(red: 0.078, green: 0.078, blue: 0.078), indicatorTint: fill)
+        GlassSegmentsStyle(selectedInk: Color(red: 0.039, green: 0.039, blue: 0.039), indicatorTint: fill)
     }
 
-    /// The house signal red: the indicator's tint when `indicatorTint` is `nil`.
-    fileprivate static let signal = Color(red: 1, green: 0, blue: 0)
+    /// The house lens: the indicator's tint when `indicatorTint` is `nil`, a step brighter than the track.
+    fileprivate static let lens = GlassSegmentsStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3C)
 
     /// A color that follows the appearance, from two 0xRRGGBB values.
     public static func adaptive(light: UInt32, dark: UInt32) -> Color {
@@ -143,13 +143,12 @@ public struct GlassSegments<Option: Hashable>: View {
                 .padding(inset)
                 // The track: one glass capsule under the whole row. It is the row's background, beside the indicator
                 // rather than holding it, so the two are never glass on glass and melt into one surface.
-                .background { Color.clear.pieceLiquid(.capsule, interactive: false) }
+                .background { Color.clear.pieceLiquid(PieceSquircle(), interactive: false) }
         }
         // The labels, the indicator's shadow and the touch layer sit over the group, not in it: iOS 26's glass container
         // composites its glass over the plain views among its shapes, so labels drawn there came out blurred under the
         // track and hidden under the indicator. Same inset, so the row lines up with the glass exactly.
         .overlay { row(motion).padding(inset) }
-        .fontWeight(.semibold)
         .opacity(isEnabled ? 1 : style.disabledOpacity)
         .animation(motion.morph, value: isEnabled)
         .sensoryFeedback(.selection, trigger: crossings)
@@ -176,6 +175,7 @@ public struct GlassSegments<Option: Hashable>: View {
                 labels(segmentWidth: segmentWidth, height: proxy.size.height, color: style.ink, accessible: true)
                 // The same row in the selected ink, cut to the indicator, so the color hands over under its edge.
                 labels(segmentWidth: segmentWidth, height: proxy.size.height, color: style.selectedInk, accessible: false)
+                    .fontWeight(.medium)
                     .mask(alignment: .topLeading) { pill(segmentWidth: segmentWidth, lift: lift) { $0 } }
                     .accessibilityHidden(true)
             }
@@ -267,7 +267,7 @@ public struct GlassSegments<Option: Hashable>: View {
     }
 
     private var indicatorTint: Color? {
-        let tint = style.indicatorTint ?? GlassSegmentsStyle.signal
+        let tint = style.indicatorTint ?? GlassSegmentsStyle.lens
         return tint == .clear ? nil : tint
     }
 
@@ -441,7 +441,7 @@ private struct IndicatorShape: Shape {
     var upper: CGFloat
 
     func path(in rect: CGRect) -> Path {
-        Capsule().path(in: CGRect(x: rect.minX + lower, y: rect.minY, width: max(upper - lower, 0), height: rect.height))
+        PieceSquircle().path(in: CGRect(x: rect.minX + lower, y: rect.minY, width: max(upper - lower, 0), height: rect.height))
     }
 }
 
@@ -457,7 +457,7 @@ private struct GlassSegmentsExample: View {
             .frame(maxWidth: 350)
             .padding(.horizontal, 24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            // Glass shows what is behind it, so the example floats over a few colour blocks, as Glass Surface does.
+            // Clear glass: the control sits on a plain stage, nothing behind it.
             .background { GlassSegmentsBackdrop().ignoresSafeArea() }
             .task {
                 while !Task.isCancelled {
@@ -469,20 +469,11 @@ private struct GlassSegmentsExample: View {
     }
 }
 
-/// The blocks the control floats on.
+/// The plain stage the control stands on (Clear glass: nothing sits behind glass).
 private struct GlassSegmentsBackdrop: View {
     var body: some View {
-        GeometryReader { proxy in
-            let w = proxy.size.width, h = proxy.size.height
-            ZStack {
-                Color(red: 1, green: 0, blue: 0.361)
-                Circle().fill(Color(red: 1, green: 0.761, blue: 0.102)).frame(width: w * 0.8).position(x: w * 0.82, y: h * 0.36)
-                RoundedRectangle(cornerRadius: 40, style: .continuous).fill(Color(red: 0, green: 0.769, blue: 0.655))
-                    .frame(width: w * 0.8, height: h * 0.34).rotationEffect(.degrees(-8)).position(x: w * 0.18, y: h * 0.66)
-                Capsule().fill(Color(red: 0.18, green: 0.545, blue: 1)).frame(width: w * 0.9, height: 64).position(x: w * 0.58, y: h * 0.56)
-            }
-        }
-        .accessibilityHidden(true)
+        GlassSegmentsStyle.adaptive(light: 0xF5F5F5, dark: 0x121212)
+            .accessibilityHidden(true)
     }
 }
 
@@ -679,7 +670,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -719,8 +710,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -737,8 +737,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -781,16 +781,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -817,6 +818,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
