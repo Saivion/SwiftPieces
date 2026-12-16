@@ -10,7 +10,7 @@
 import SwiftUI
 import UIKit
 
-/// A chat message that streams. Assistant replies sit on the ground under a glass header pill; user messages are a signal-tinted glass bubble.
+/// A chat message that streams. Assistant replies sit on the ground under a glass header pill; user messages are an ink glass bubble.
 ///
 /// - Parameters:
 ///   - text: The message body. Append to it as tokens arrive; each new word fades in. Inline markdown is rendered.
@@ -102,7 +102,7 @@ public struct StreamingReply: View {
             // messages never bob. The actions themselves bud out of the message into it.
             Color.clear.frame(height: lifted ? cardInset + PieceLiquid.joined + actionHeight : 0)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .frame(maxWidth: .infinity, alignment: isUser ? .trailing : .leading)
         .sensoryFeedback(.impact(flexibility: .rigid), trigger: liftCount)
         .sensoryFeedback(.success, trigger: actionCount)
@@ -344,19 +344,19 @@ public struct StreamingReply: View {
         let space = Self.space
         return HStack(spacing: 0) {
             Image(systemName: "sparkle")
-                .font(.system(size: 11, weight: .semibold))
+                .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(style.markInk)
                 .frame(width: 24, height: 24)
-                .background(errorMessage == nil ? style.mark : style.signal, in: Circle())
+                .background(errorMessage == nil ? style.mark : streamingReplyErrorRed, in: Circle())
                 .symbolEffect(.pulse, options: .repeating, isActive: phase == .thinking && PieceMotion(reduceMotion: reduceMotion).allowsAmbient)
-                // A reply that stops shakes its head once, small. Under Reduce Motion the signal color says it.
+                // A reply that stops shakes its head once, small. Under Reduce Motion the red mark says it.
                 .pieceShake(trigger: errorCount, distance: 3)
             Text(style.assistantName)
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(style.text)
                 .padding(.leading, 8)
             // THINKING becomes WRITING letter by letter, the letters they share holding still, and clears when done.
-            PieceMorphText(text: phaseLabel.uppercased(), font: .caption2.weight(.semibold))
+            PieceMorphText(text: phaseLabel.uppercased(), font: .caption2.weight(.medium))
                 .tracking(0.8)
                 .foregroundStyle(style.muted)
                 .padding(.leading, phaseLabel.isEmpty ? 0 : 8)
@@ -481,7 +481,7 @@ public struct StreamingReply: View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
         let id = action == .copy ? "copy" : "regenerate"
         let out = buds.isOut(id)
-        // Copied is a success: the glass tints sage, the glyph swaps to a check and the label morphs.
+        // Copied is a success: the glass tints green, the glyph swaps to a check and the label morphs.
         let done = action == .copy && copied
         let title = action == .regenerate ? "Regenerate" : copied ? "Copied" : "Copy"
         let symbol = action == .regenerate ? "arrow.clockwise" : copied ? "checkmark" : "doc.on.doc"
@@ -493,16 +493,16 @@ public struct StreamingReply: View {
                         .id(symbol)
                         .transition(motion.swap)
                 }
-                PieceMorphText(text: title, font: .subheadline.weight(.semibold))
+                PieceMorphText(text: title, font: .subheadline.weight(.medium))
             }
-            .font(.subheadline.weight(.semibold))
+            .font(.subheadline.weight(.medium))
             .foregroundStyle(done ? style.ink : style.actionInk)
             .pieceBudContent(out: out)
             .padding(.horizontal, 14)
             .frame(height: actionHeight)
             // The tint drains as it melts home, so it never sits on the words.
-            .pieceLiquid(Capsule(), tint: out && done ? style.success : nil, interactive: false)
-            .contentShape(Capsule())
+            .pieceLiquid(PieceSquircle(), tint: out && done ? style.success : nil, interactive: false)
+            .contentShape(PieceSquircle())
         }
         .buttonStyle(PieceLiquidPressStyle())
         // Copied lands with a small pop on the success haptic.
@@ -511,7 +511,7 @@ public struct StreamingReply: View {
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(space)) } action: { restFrames[id] = $0 }
     }
 
-    /// Retry, budding out of the end of a stopped reply's header pill and joined to it by a neck. A signal tint: the
+    /// Retry, budding out of the end of a stopped reply's header pill and joined to it by a neck. An ink tint: the
     /// one action that matters now. Its glass is the pill's height; its target is 44pt tall.
     @ViewBuilder
     private var retryBubble: some View {
@@ -520,12 +520,12 @@ public struct StreamingReply: View {
             let space = Self.space
             Button { perform(.regenerate) } label: {
                 Label("Retry", systemImage: "arrow.clockwise")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(style.ink)
                     .pieceBudContent(out: out)
                     .padding(.horizontal, 12)
                     .frame(height: max(headerFrame.height, 32))
-                    .pieceLiquid(Capsule(), tint: out ? style.signal : nil, interactive: false)
+                    .pieceLiquid(PieceSquircle(), tint: out ? style.signal : nil, interactive: false)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -550,11 +550,11 @@ public struct StreamingReply: View {
                 PieceLiquidGroup {
                     Button { perform(.regenerate) } label: {
                         Label("Retry", systemImage: "arrow.clockwise")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.subheadline.weight(.medium))
                             .foregroundStyle(style.ink)
                             .padding(.horizontal, 14)
                             .frame(minHeight: 44)
-                            .pieceLiquid(Capsule(), tint: style.signal, interactive: false)
+                            .pieceLiquid(PieceSquircle(), tint: style.signal, interactive: false)
                     }
                     .buttonStyle(PieceLiquidPressStyle())
                 }
@@ -566,7 +566,7 @@ public struct StreamingReply: View {
     private func perform(_ action: Action) {
         if action == .copy {
             UIPasteboard.general.string = text
-            // The bubble widens to fit Copied as the glyph turns into a check and the glass tints sage. The message
+            // The bubble widens to fit Copied as the glyph turns into a check and the glass tints green. The message
             // is set down after a beat.
             withAnimation(PieceMotion(reduceMotion: reduceMotion).morph) { copied = true }
             copyCount += 1
@@ -645,35 +645,35 @@ public extension StreamingReply {
     /// Look of a `StreamingReply`. Start from `.standard` and change what you need.
     struct Style: Sendable {
         /// Glass tint of user messages, unless `tint` is passed.
-        public var userBlock: Color = Color(red: 1, green: 0, blue: 0)
+        public var userBlock: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
         /// The streaming cursor, unless `tint` is passed.
-        public var cursor: Color = Color(red: 1, green: 0, blue: 0)
+        public var cursor: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
         /// The chip behind inline `code`. `.clear`, the default, leaves it a faint neutral chip in the text colour;
         /// any other colour tints it, with dark ink on top.
         public var code: Color = .clear
         /// The three thinking dots, in order.
-        public var dots: [Color] = [Color(red: 1, green: 0, blue: 0), Color(red: 0.18, green: 0.545, blue: 1), Color(red: 1, green: 0, blue: 0.361)]
-        /// Retry's tint and the mark in the error phase.
-        public var signal: Color = Color(red: 1, green: 0, blue: 0)
-        /// Dark ink used on every tint.
-        public var ink: Color = Color(red: 0.078, green: 0.078, blue: 0.078)
+        public var dots: [Color] = [Style.adaptive(0x0A0A0A, 0xFAFAFA), Style.adaptive(0x737373, 0x8C8C8C), Style.adaptive(0xBCBCBA, 0x5E5E60)]
+        /// Retry's tint: the house ink. (The mark in the error phase turns status red.)
+        public var signal: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
+        /// Ink used on every tint: the background colour, on the ink user block and Retry.
+        public var ink: Color = Style.adaptive(0xFFFFFF, 0x0A0A0A)
         /// Assistant text and name.
-        public var text: Color = Style.adaptive(0x141414, 0xF4F3EF)
+        public var text: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
         /// Phase label and error message.
-        public var muted: Color = Style.adaptive(0x5C5A56, 0xA6A49F)
+        public var muted: Color = Style.adaptive(0x404040, 0xB8B8B8)
         /// Unused since the liquid glass refactor: a lifted reply rests on the glass its header pill swells into.
         /// Kept so existing code still compiles.
         public var surface: Color = Style.adaptive(0xFFFFFF, 0x1C1C1C)
         /// The assistant mark's disc and its glyph.
-        public var mark: Color = Style.adaptive(0x141414, 0xF4F3EF)
-        public var markInk: Color = Style.adaptive(0xF3F2EE, 0x121212)
+        public var mark: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
+        public var markInk: Color = Style.adaptive(0xF5F5F5, 0x121212)
         /// Unused since the liquid glass refactor: Copy and Regenerate are neutral glass. Kept so existing code still
         /// compiles.
-        public var actionFill: Color = Style.adaptive(0x141414, 0xF4F3EF)
+        public var actionFill: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
         /// Labels and glyphs on Copy and Regenerate.
-        public var actionInk: Color = Style.adaptive(0x141414, 0xF4F3EF)
+        public var actionInk: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
         /// Copy's tint once it has copied.
-        public var success: Color = Color(red: 0, green: 0.769, blue: 0.655)
+        public var success: Color = Style.adaptive(0x1F8F45, 0x3CCF6A)
         /// Name shown in the header and read by VoiceOver.
         public var assistantName: String = "Assistant"
         /// Show the mark, name and phase label above assistant replies.
@@ -681,7 +681,7 @@ public extension StreamingReply {
 
         public init() {}
 
-        /// The house palette: signal prompts and cursor, neutral glass actions and code chips.
+        /// The house palette (Clear glass): ink prompts and cursor, neutral glass actions and code chips.
         public static let standard = Style()
 
         private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -767,6 +767,11 @@ private struct TokenFade: TextRenderer {
     }
 }
 
+/// The status red the assistant mark turns in the error phase: the small status glyph, the one place red appears.
+private let streamingReplyErrorRed = Color(uiColor: UIColor { @Sendable traits in
+    traits.userInterfaceStyle == .dark ? UIColor(red: 0.898, green: 0.282, blue: 0.227, alpha: 1) : UIColor(red: 0.82, green: 0.184, blue: 0.133, alpha: 1)
+})
+
 /// A lifted surface's shadow, cast from its outline rather than its glass: the shape filled and shadowed, then cut
 /// away inside the outline, so only the shadow around it shows and nothing sits under the glass.
 private struct OutlineShadow<S: Shape>: View {
@@ -776,7 +781,7 @@ private struct OutlineShadow<S: Shape>: View {
     var body: some View {
         shape
             .fill(.black)
-            .shadow(color: .black.opacity(lifted ? 0.18 : 0), radius: lifted ? 22 : 0, y: lifted ? 10 : 0)
+            .shadow(color: .black.opacity(lifted ? 0.1 : 0), radius: lifted ? 18 : 0, y: lifted ? 8 : 0)
             .mask { Outside(shape: shape).fill(style: FillStyle(eoFill: true)) }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
@@ -845,7 +850,7 @@ private struct StreamingReplyExample: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.953, green: 0.949, blue: 0.933, alpha: 1) }))
+        .background(Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1) }))
         // Keyed on the run, not the phase, so moving to .streaming doesn't cancel the stream.
         .task(id: run) {
             do {
@@ -998,7 +1003,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, liquidPop, bud, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, liquidPop, bud, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -1038,8 +1043,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -1056,8 +1070,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -1100,16 +1114,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1136,6 +1151,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -1353,7 +1388,7 @@ private final class PieceBuds {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
