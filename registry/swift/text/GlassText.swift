@@ -214,7 +214,7 @@ private struct GlassTextExample: View {
     }
 }
 
-/// Plain shapes in neutral ink tints (Clear glass): a pale field, a deep disc, a mid bar and a light slab.
+/// Plain shapes in neutral ink tints (Clear glass) with one red element: a pale field, a red disc, a mid bar and a light slab.
 /// At `t` zero they sit in their rest pose.
 private struct GlassTextBlocks: View {
     let t: TimeInterval
@@ -246,7 +246,8 @@ private struct GlassTextBlocks: View {
 
 private enum GlassTextPalette {
     static let sky = glassTextColor(light: 0xE4E4E2, dark: 0x1C1C1C)
-    static let tangerine = glassTextColor(light: 0x4A4A48, dark: 0xC4C4C6)
+    /// The one hue: the accent red `#FF0000` disc the glass bends.
+    static let tangerine = Color(red: 1, green: 0, blue: 0)
     static let butter = glassTextColor(light: 0x9A9A98, dark: 0x7A7A7C)
     static let lilac = glassTextColor(light: 0xBCBCBA, dark: 0x4A4A4C)
 }

@@ -23,6 +23,9 @@ public struct FlipCountdownStyle: Sendable {
     public var label: Color
     /// How long one flip takes, in seconds.
     public var flipDuration: Double
+    /// The digits of the last, fastest group (usually the seconds): the accent red `#FF0000`, the live count. Set it
+    /// to `ink` for one colour throughout.
+    public var live: Color
 
     public init(
         digitSize: CGFloat = 40,
@@ -30,7 +33,8 @@ public struct FlipCountdownStyle: Sendable {
         ink: Color = Color(UIColor.label),
         edge: Color = Color(UIColor.separator),
         label: Color = Color(UIColor.tertiaryLabel),
-        flipDuration: Double = 0.62
+        flipDuration: Double = 0.62,
+        live: Color = Color(red: 1, green: 0, blue: 0)
     ) {
         self.digitSize = digitSize
         self.card = card
@@ -38,9 +42,17 @@ public struct FlipCountdownStyle: Sendable {
         self.edge = edge
         self.label = label
         self.flipDuration = flipDuration
+        self.live = live
     }
 
     public static let standard = FlipCountdownStyle()
+
+    /// This style with other digits.
+    fileprivate func withInk(_ ink: Color) -> FlipCountdownStyle {
+        var copy = self
+        copy.ink = ink
+        return copy
+    }
 }
 
 /// A split-flap countdown to `date`. It ticks every second on its own and stops at zero.
@@ -109,13 +121,15 @@ public struct FlipCountdown: View {
                 ForEach(units.indices, id: \.self) { position in
                     let unit = units[position]
                     let value = values[position]
+                    // The last group ticks every second, so its digits carry the accent red.
+                    let digitStyle = position == units.count - 1 ? style.withInk(style.live) : style
                     VStack(spacing: style.digitSize * 0.2) {
                         HStack(spacing: style.digitSize * 0.1) {
                             let digits = Array(String(format: "%02d", value))
                             ForEach(digits.indices, id: \.self) { index in
                                 // Keyed from the right, so a third day digit appears on the left without
                                 // the others flipping.
-                                FlipDigit(digit: digits[index], style: style)
+                                FlipDigit(digit: digits[index], style: digitStyle)
                                     .id(digits.count - index)
                             }
                         }

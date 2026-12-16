@@ -12,7 +12,7 @@ import SwiftUI
 /// Staggered text reveal that wraps correctly at any width and Dynamic Type size.
 /// The stagger is derived from the unit count, so a 3-word title and a 60-character sentence both finish in about `duration`.
 /// Phrases listed in `highlights` get a stroke of tinted liquid glass that grows in behind them once they land, with the text
-/// flipping to the house ink under its edge.
+/// flipping to the accent red under its edge.
 ///
 /// - Parameters:
 ///   - text: The string to display. With `.lines`, split lines with `\n`.
@@ -33,7 +33,7 @@ public struct TextReveal: View {
     public struct Style: Sendable {
         /// Glass tint of the highlight.
         public var highlight: Color
-        /// Text color on the highlight. The page colour reads on the default ink highlight.
+        /// Text color on the highlight: the accent red `#FF0000`, the one red phrase, on the default ink highlight.
         public var highlightInk: Color
         /// When true, `.rise` units slide up from behind their own baseline instead of floating up 10pt.
         public var masksRise: Bool
@@ -44,7 +44,7 @@ public struct TextReveal: View {
 
         public init(
             highlight: Color = .primary,
-            highlightInk: Color = Color(uiColor: .systemBackground),
+            highlightInk: Color = Color(red: 1, green: 0, blue: 0),
             masksRise: Bool = true,
             blurRadius: CGFloat = 8,
             highlightDuration: Double = 0.5
@@ -467,7 +467,7 @@ private struct WordFlow: Layout {
 // MARK: - Example
 
 /// The component alone: one headline rising word by word with its key phrase landing on ink-tinted
-/// glass, and the same reveal as `.blur` underneath. Nothing around it.
+/// glass in red, and the same reveal as `.blur` underneath. Nothing around it.
 private struct TextRevealExample: View {
     @State private var replay = 0
 
