@@ -29,6 +29,7 @@
   --pv-glass-bg: linear-gradient(180deg,#2a2a2b,#232324); --pv-glass-ring: inset 0 0 0 .5px rgba(255,255,255,.07), inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 .5px rgba(0,0,0,.5), 0 1px 2px rgba(0,0,0,.2), 0 12px 28px -16px rgba(0,0,0,.8);
   --pv-lens-bg: linear-gradient(180deg,#3c3c3e,#333335); --pv-lens-ring: inset 0 1px 0 rgba(255,255,255,.14), 0 0 0 .5px rgba(0,0,0,.45), 0 4px 10px -6px rgba(0,0,0,.7);
   --pv-fill: rgba(255,255,255,0.07); --pv-strong: rgba(255,255,255,0.2); --pv-lens-solid: #3a3a3c; --pv-track: #232324; --pv-pick: #3a3a3c; --pv-ok: #3ccf6a; --pv-bad: #e5483a; --pv-bad-fill: #e5483a;
+  --scrub-accent: #fafafa; --scrub-chip: #3ccf6a; --scrub-down: #e5483a; /* Scrub Chart (data.tsx): ink accent, status words */
   --footer-word: #1a1a1a;   /* the giant SWIFTPIECES word in the footer: SWIFT in the stage colour */
   --footer-slot: #1a1a1a;    /* the footer wordmark's SWIFT: the same faint fill */
   --footer-dash: transparent; /* ...with no outline */
@@ -400,6 +401,7 @@ html.promo-off .promo-slot { display: none; }
   --pv-glass-bg: linear-gradient(180deg,#2a2a2b,#232324); --pv-glass-ring: inset 0 0 0 .5px rgba(255,255,255,.07), inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 .5px rgba(0,0,0,.5), 0 1px 2px rgba(0,0,0,.2), 0 12px 28px -16px rgba(0,0,0,.8);
   --pv-lens-bg: linear-gradient(180deg,#3c3c3e,#333335); --pv-lens-ring: inset 0 1px 0 rgba(255,255,255,.14), 0 0 0 .5px rgba(0,0,0,.45), 0 4px 10px -6px rgba(0,0,0,.7);
   --pv-fill: rgba(255,255,255,0.07); --pv-strong: rgba(255,255,255,0.2); --pv-lens-solid: #3a3a3c; --pv-track: #232324; --pv-pick: #3a3a3c; --pv-ok: #3ccf6a; --pv-bad: #e5483a; --pv-bad-fill: #e5483a;
+  --scrub-accent: #fafafa; --scrub-chip: #3ccf6a; --scrub-down: #e5483a; /* Scrub Chart (data.tsx): ink accent, status words */
   --scrub-line: #f4f3ef; --scrub-surface: #1c1c1c; --scrub-raised: #262626;
 }
 /* The terminal on the CLI stage: lines land one by one after the command is typed. */
@@ -536,6 +538,7 @@ html.light {
   --pv-glass-bg: linear-gradient(180deg,#fff,#fbfbfb); --pv-glass-ring: inset 0 0 0 .5px rgba(255,255,255,.9), inset 0 1px 0 #fff, 0 0 0 .5px rgba(10,10,10,.1), 0 1px 2px rgba(0,0,0,.04), 0 12px 28px -16px rgba(0,0,0,.22);
   --pv-lens-bg: #ffffff; --pv-lens-ring: 0 0 0 .5px rgba(10,10,10,.08), 0 1px 2px rgba(0,0,0,.06), 0 4px 10px -6px rgba(0,0,0,.18);
   --pv-fill: rgba(10,10,10,0.05); --pv-strong: rgba(10,10,10,0.18); --pv-lens-solid: #ffffff; --pv-track: #e9e9e9; --pv-pick: #ececec; --pv-ok: #1f8f45; --pv-bad: #d12f22; --pv-bad-fill: #e5372b;
+  --scrub-accent: #0a0a0a; --scrub-chip: #1f8f45; --scrub-down: #d12f22;
   /* Scrub Chart's colours are registered properties (initial values are dark), so set them here. */
   --scrub-line: #141414; --scrub-surface: #ffffff; --scrub-raised: #f1efea;
 }

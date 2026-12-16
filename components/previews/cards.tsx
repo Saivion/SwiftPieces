@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { blocks, font, ground, ink, shade } from "./palette";
+import { blocks, font, ground, ink, shade, signal, status, surface } from "./palette";
 import { follow, reduced, roles, springValue, type Role, type Spring } from "./piece-motion";
 import { BudContent, glass, Liquid, LiquidGroup } from "./piece-liquid";
 
@@ -56,8 +56,8 @@ function Stage({ children, style }: { children: ReactNode; style?: CSSProperties
   return <div className="absolute inset-0 flex flex-col items-center justify-center" style={{ background: ground.bg, color: ground.text, fontFamily: font.stack, ...style }}>{children}</div>;
 }
 
-const meta = (u: (n: number) => string = p): CSSProperties => ({ fontSize: u(11), fontWeight: 600, letterSpacing: "0.09em", lineHeight: 1 });
-const mono = (u: (n: number) => string = p): CSSProperties => ({ fontFamily: font.mono, fontSize: u(12), fontWeight: 600, lineHeight: 1 });
+const meta = (u: (n: number) => string = p): CSSProperties => ({ fontSize: u(11), fontWeight: 500, letterSpacing: "0.09em", lineHeight: 1 });
+const mono = (u: (n: number) => string = p): CSSProperties => ({ fontFamily: font.mono, fontSize: u(12), fontWeight: 500, lineHeight: 1 });
 const display = (size: number, tracking: string = font.displayTracking, u: (n: number) => string = p): CSSProperties => ({ fontSize: u(size), fontWeight: font.displayWeight, letterSpacing: tracking, lineHeight: 1.02 });
 const dim: CSSProperties = { opacity: 0.62 };
 /** Light glass over a bright surface, as Liquid Glass reads there in either appearance: mostly white, tinged with what
@@ -65,7 +65,7 @@ const dim: CSSProperties = { opacity: 0.62 };
 const glassOver = (surface: string, white = 60) => `color-mix(in srgb, #fff ${white}%, ${surface})`;
 
 function Glyph({ d, size, fill = false, u = p }: { d: string; size: number; fill?: boolean; u?: (n: number) => string }) {
-  return <svg aria-hidden viewBox="0 0 24 24" style={{ width: u(size), height: u(size) }} fill={fill ? "currentColor" : "none"} stroke={fill ? "none" : "currentColor"} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
+  return <svg aria-hidden viewBox="0 0 24 24" style={{ width: u(size), height: u(size) }} fill={fill ? "currentColor" : "none"} stroke={fill ? "none" : "currentColor"} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 }
 const G = {
   x: "M6 6l12 12M18 6L6 18",
@@ -94,7 +94,7 @@ const scrubbed = (s: number) =>
  *  12pt in and 28pt tall, concentric with the 26pt corners, its text in line with the face's. */
 function FaceChip({ u, children, style }: { u: (n: number) => string; children: ReactNode; style?: CSSProperties }) {
   return (
-    <span className="inline-flex items-center" style={{ height: u(28), paddingInline: u(10), borderRadius: 9999, background: "rgba(255,255,255,.42)", boxShadow: `inset 0 0 0 ${u(0.5)} rgba(255,255,255,.6)`, ...style }}>
+    <span className="inline-flex items-center" style={{ height: u(28), paddingInline: u(10), borderRadius: u(28 * 0.42), background: "transparent", boxShadow: `inset 0 0 0 ${u(1)} var(--pv-strong)`, ...style }}>
       {children}
     </span>
   );
@@ -130,7 +130,7 @@ export function FlipCardPreview() {
     const lean = `perspective(${u(900)}) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale(${(1 + 0.06 * turn) * (1 - 0.03 * press)})`;
     if (lift.current) Object.assign(lift.current.style, {
       transform: lean,
-      filter: `drop-shadow(0 ${u(1)} ${u(2)} ${shade(0.42 * (1 - up * 0.6))}) drop-shadow(${u(-edge * 18)} ${u(12 + up * 10)} ${u(16 + up * 18)} ${shade(0.42)})`,
+      filter: `drop-shadow(0 ${u(1)} ${u(2)} ${shade(0.12 * (1 - up * 0.6))}) drop-shadow(${u(-edge * 18)} ${u(12 + up * 10)} ${u(16 + up * 18)} ${shade(0.22)})`,
     });
     const face = (el: HTMLDivElement | null, isBack: boolean) => el && Object.assign(el.style, {
       transform: `perspective(${u(900)}) rotateY(${isBack ? angle - 180 : angle}deg)`,
@@ -144,7 +144,7 @@ export function FlipCardPreview() {
     const h = hint.current;
     if (h) {
       h.style.transform = lean;
-      h.style.setProperty("--hint-glass", glassOver(showsBack ? blocks.sky : blocks.butter, 66));
+      h.style.setProperty("--hint-glass", surface.lensSolid);
       const side = (1 - Math.cos((angle * Math.PI) / 180)) / 2;
       h.querySelectorAll<HTMLElement>("[data-hint-dot]").forEach((dot) => Object.assign(dot.style, {
         width: u(10 + 10 * turn), height: u(10 - 1.5 * turn),
@@ -152,23 +152,23 @@ export function FlipCardPreview() {
       }));
     }
   }, 0.5);
-  const card: CSSProperties = { position: "absolute", inset: 0, borderRadius: u(26), padding: u(22), color: ink, display: "flex", flexDirection: "column", backfaceVisibility: "hidden" };
+  const card: CSSProperties = { position: "absolute", inset: 0, borderRadius: u(26), padding: u(22), color: ground.text, display: "flex", flexDirection: "column", backfaceVisibility: "hidden" };
   return (
     <Stage>
       <div className="relative" style={{ width: u(300), height: u(200) }}>
         <div ref={lift} data-motion className="absolute inset-0">
-          <div ref={front} data-motion style={{ ...card, background: blocks.butter }}>
+          <div ref={front} data-motion style={{ ...card, background: ground.surface, boxShadow: `inset 0 0 0 ${u(0.5)} var(--pv-glass-edge)` }}>
             <div className="flex items-center justify-between" style={{ margin: `${u(-10)} ${u(-10)} 0` }}>
               <FaceChip u={u}><span style={meta(u)}>PORTUGUESE</span></FaceChip>
               <FaceChip u={u}><span style={mono(u)}>3 / 12</span></FaceChip>
             </div>
             <span style={{ ...display(46, "-0.04em", u), marginTop: "auto" }}>Saudade</span>
-            <span style={{ fontSize: u(15), fontWeight: 600, marginTop: u(6), ...dim }}>noun · sow-DAH-jee</span>
+            <span style={{ fontSize: u(15), fontWeight: 500, marginTop: u(6), ...dim }}>noun · sow-DAH-jee</span>
           </div>
-          <div ref={back} data-motion style={{ ...card, background: blocks.sky, opacity: 0 }}>
+          <div ref={back} data-motion style={{ ...card, background: ground.surface, boxShadow: `inset 0 0 0 ${u(0.5)} var(--pv-glass-edge)`, opacity: 0 }}>
             <FaceChip u={u} style={{ alignSelf: "flex-start", margin: `${u(-10)} 0 0 ${u(-10)}` }}><span style={meta(u)}>MEANING</span></FaceChip>
             <span style={{ ...display(22, "-0.03em", u), marginTop: u(10), lineHeight: 1.12 }}>A deep longing for someone or something far away.</span>
-            <span style={{ fontSize: u(15), fontWeight: 600, marginTop: "auto", ...dim }}>Often heard in fado songs</span>
+            <span style={{ fontSize: u(15), fontWeight: 500, marginTop: "auto", ...dim }}>Often heard in fado songs</span>
           </div>
         </div>
         <div ref={hint} data-motion aria-hidden className="pointer-events-none absolute inset-0">
@@ -176,9 +176,9 @@ export function FlipCardPreview() {
             <LiquidGroup unit={u(1)} lift={false}>
               <Liquid tint="var(--hint-glass)" className="relative" style={{ width: u(52), height: u(28) }}>
                 {[-12, 12].map((x) => (
-                  <span key={x} className="absolute rounded-full" style={{ left: "50%", top: "50%", width: u(6), height: u(6), background: ink, opacity: 0.22, transform: `translate(-50%, -50%) translateX(${u(x)})` }} />
+                  <span key={x} className="absolute rounded-full" style={{ left: "50%", top: "50%", width: u(6), height: u(6), background: ground.text, opacity: 0.22, transform: `translate(-50%, -50%) translateX(${u(x)})` }} />
                 ))}
-                <span data-hint-dot data-motion className="absolute rounded-full" style={{ left: "50%", top: "50%", width: u(10), height: u(10), background: blocks.tangerine, transform: `translate(-50%, -50%) translateX(${u(-12)})` }} />
+                <span data-hint-dot data-motion className="absolute rounded-full" style={{ left: "50%", top: "50%", width: u(10), height: u(10), background: ground.text, transform: `translate(-50%, -50%) translateX(${u(-12)})` }} />
               </Liquid>
             </LiquidGroup>
           </div>
@@ -191,10 +191,10 @@ export function FlipCardPreview() {
 // MARK: Parallax Card
 
 const WALKS = [
-  { name: "Alfama at dusk", word: "ALFAMA", facts: ["3.2 km", "1 h 10 min"], sky: blocks.sky, sun: blocks.tangerine },
-  { name: "River to Belém", word: "BELÉM", facts: ["6.8 km", "2 h"], sky: blocks.sage, sun: blocks.butter },
-  { name: "Graça viewpoints", word: "GRAÇA", facts: ["2.1 km", "45 min"], sky: blocks.lilac, sun: blocks.sky },
-  { name: "Chiado bookshops", word: "CHIADO", facts: ["1.6 km", "40 min"], sky: blocks.tangerine, sun: blocks.sand },
+  { name: "Alfama at dusk", word: "ALFAMA", facts: ["3.2 km", "1 h 10 min"], sky: ground.field, sun: blocks.sand },
+  { name: "River to Belém", word: "BELÉM", facts: ["6.8 km", "2 h"], sky: ground.field, sun: blocks.sand },
+  { name: "Graça viewpoints", word: "GRAÇA", facts: ["2.1 km", "45 min"], sky: ground.field, sun: blocks.sand },
+  { name: "Chiado bookshops", word: "CHIADO", facts: ["1.6 km", "40 min"], sky: ground.field, sun: blocks.sand },
 ];
 
 const PARALLAX_SCALE = 1.28;
@@ -229,7 +229,7 @@ export function ParallaxCardPreview() {
       cap.style.transform = `translateY(${(-progress * TRAVEL * unit) / 3}px)`;
       const l = i === 2 ? press : 0;
       card.style.transform = `scale(${1 + 0.02 * l})`;
-      card.style.boxShadow = `0 ${(10 + 6 * l) * unit}px ${(16 + 10 * l) * unit * 2}px ${shade(0.36 + 0.2 * l)}`;
+      card.style.boxShadow = `0 ${(10 + 6 * l) * unit}px ${(16 + 10 * l) * unit * 2}px ${shade(0.14 + 0.1 * l)}`;
       const n = i === 2 ? nudge : 0;
       // Both copies of the bubble: the glass pass and the content pass move together.
       cap.querySelectorAll<HTMLElement>("[data-arrow]").forEach((arrow) => { arrow.style.transform = `translate(${2 * n * unit}px, ${-2 * n * unit}px)`; });
@@ -242,7 +242,7 @@ export function ParallaxCardPreview() {
           <div key={w.name} data-walk data-motion className="relative shrink-0 overflow-hidden" style={{ height: u(H), borderRadius: u(26) }}>
             <div data-motion aria-hidden className="absolute inset-x-0 overflow-hidden" style={{ top: u(-TRAVEL), height: u(H + TRAVEL * 2), background: w.sky }}>
               <span className="absolute rounded-full" style={{ width: u(190), height: u(190), left: u(186), top: u(36), background: w.sun }} />
-              <span className="absolute whitespace-nowrap" style={{ left: u(-10), top: u(40), fontSize: u(128), fontWeight: 600, letterSpacing: "-0.05em", lineHeight: 1, color: ink }}>{w.word}</span>
+              <span className="absolute whitespace-nowrap" style={{ left: u(-10), top: u(40), fontSize: u(128), fontWeight: 500, letterSpacing: "-0.05em", lineHeight: 1, color: ground.text, opacity: 0.9 }}>{w.word}</span>
             </div>
             <div data-motion className="absolute inset-x-0 bottom-0" style={{ padding: u(10) }}>
               {/* A glass panel, concentric with the card, and the arrow on a glass bubble resting joined to it, so a
@@ -253,7 +253,7 @@ export function ParallaxCardPreview() {
                   <Liquid radius={16} className="min-w-0 flex-1" style={{ padding: u(16) }}>
                     <p style={{ ...meta(u), ...dim }}>WALK 0{i + 1}</p>
                     <p style={{ ...display(22, "-0.03em", u), marginTop: u(4) }}>{w.name}</p>
-                    <p className="flex items-center" style={{ gap: u(6), marginTop: u(4), fontSize: u(15), fontWeight: 600, ...dim }}>{w.facts[0]}<span className="rounded-full" style={{ width: u(3), height: u(3), background: "currentColor" }} />{w.facts[1]}</p>
+                    <p className="flex items-center" style={{ gap: u(6), marginTop: u(4), fontSize: u(15), fontWeight: 500, ...dim }}>{w.facts[0]}<span className="rounded-full" style={{ width: u(3), height: u(3), background: "currentColor" }} />{w.facts[1]}</p>
                   </Liquid>
                   <span data-arrow data-motion className="shrink-0">
                     <Liquid className="grid place-items-center" style={{ width: u(44), height: u(44) }}><Glyph d={G.arrow} size={16} u={u} /></Liquid>
@@ -314,7 +314,7 @@ export function MotionCardPreview() {
     if (card.current) Object.assign(card.current.style, {
       transform: `perspective(${u(700)}) rotateX(${-ty * 10}deg) rotateY(${tx * 10}deg) translate(${ox}, ${oy}) scale(${1 - 0.03 * press}) translate(${u(-ax * TICKET_W)}, ${u(-ay * TICKET_H)})`,
       // A drop shadow rather than a box shadow: it follows the card's alpha, so the notches cast it too.
-      filter: `drop-shadow(0 ${u(1)} ${u(1)} ${shade(0.3)}) drop-shadow(${u(-tx * 14)} ${u(14 - 8 * press + ty * 8)} ${u(20 - 10 * press + mag * 10)} ${shade(0.48)})`,
+      filter: `drop-shadow(0 ${u(1)} ${u(1)} ${shade(0.12)}) drop-shadow(${u(-tx * 14)} ${u(14 - 8 * press + ty * 8)} ${u(20 - 10 * press + mag * 10)} ${shade(0.24)})`,
     });
     if (sheen.current) sheen.current.style.background = `radial-gradient(circle at ${(0.5 - tx * 0.5) * 100}% ${(0.3 - ty * 0.5) * 100}%, rgba(255,255,255,${0.2 + mag * 0.22}), transparent 62%), radial-gradient(circle at ${(0.5 - tx * 0.5) * 100}% ${(0.3 - ty * 0.5) * 100}%, transparent 45%, rgba(0,0,0,${mag * 0.08}))`;
   });
@@ -324,7 +324,7 @@ export function MotionCardPreview() {
   return (
     <Stage>
       <div ref={card} data-motion className="relative" style={{ width: u(TICKET_W), height: u(TICKET_H) }}>
-        <div className="absolute inset-0 overflow-hidden" style={{ borderRadius: u(26), background: blocks.tangerine, color: ink, mask: cut, WebkitMask: cut }}>
+        <div className="absolute inset-0 overflow-hidden" style={{ borderRadius: u(26), background: ground.surface, color: ground.text, mask: cut, WebkitMask: cut }}>
           <div className="flex flex-col" style={{ height: `${TEAR * 100}%`, padding: `${u(22)} ${u(22)} ${u(16)}` }}>
             {/* The caption chips are light glass on the ticket's face: 12pt in and 28pt tall, concentric with the 26pt
                 corners, their text in line with the title. They sit on the card, so they take no lift. */}
@@ -332,15 +332,15 @@ export function MotionCardPreview() {
               <LiquidGroup unit={u(1)} lift={false}>
                 <div className="flex items-center justify-between">
                   {[<span key="a" style={meta(u)}>ADMIT ONE</span>, <span key="n" style={mono(u)}>No. 0418</span>].map((label) => (
-                    <Liquid key={label.key} tint={glassOver(blocks.tangerine)} className="inline-flex items-center" style={{ height: u(28), paddingInline: u(10) }}>{label}</Liquid>
+                    <Liquid key={label.key} tint={surface.lensSolid} className="inline-flex items-center" style={{ height: u(28), paddingInline: u(10) }}>{label}</Liquid>
                   ))}
                 </div>
               </LiquidGroup>
             </div>
             <span style={{ ...display(40, font.displayTracking, u), marginTop: "auto" }}>Late Show</span>
-            <span style={{ fontSize: u(15), fontWeight: 600, marginTop: u(4), ...dim }}>Sat 14 Nov · Screen 3</span>
+            <span style={{ fontSize: u(15), fontWeight: 500, marginTop: u(4), ...dim }}>Sat 14 Nov · Screen 3</span>
           </div>
-          <span aria-hidden className="absolute" style={{ left: u(NOTCH + 8), right: u(NOTCH + 8), top: `calc(${TEAR * 100}% - ${u(0.75)})`, borderTop: `${u(1.5)} dashed ${ink}`, opacity: 0.3 }} />
+          <span aria-hidden className="absolute" style={{ left: u(NOTCH + 8), right: u(NOTCH + 8), top: `calc(${TEAR * 100}% - ${u(0.75)})`, borderTop: `${u(1.5)} dashed ${ground.text}`, opacity: 0.3 }} />
           <div className="flex items-center" style={{ height: `${(1 - TEAR) * 100}%`, gap: u(24), paddingInline: u(22) }}>
             {[["ROW", "F"], ["SEAT", "12"], ["DOORS", "21:40"]].map(([k, v]) => (
               <div key={k} className="flex flex-col" style={{ gap: u(4) }}>
@@ -359,12 +359,12 @@ export function MotionCardPreview() {
 // MARK: Swipe Deck
 
 const RECIPES = [
-  { title: "Miso aubergine", detail: "Vegetarian · Serves 2", minutes: 25, fill: blocks.sky, bowl: blocks.tangerine },
-  { title: "Lemon orzo", detail: "One pot · Serves 4", minutes: 20, fill: blocks.butter, bowl: blocks.sage },
-  { title: "Green curry", detail: "Spicy · Serves 3", minutes: 35, fill: blocks.sage, bowl: blocks.butter },
-  { title: "Harissa chickpeas", detail: "Vegan · Serves 2", minutes: 30, fill: blocks.lilac, bowl: blocks.tangerine },
+  { title: "Miso aubergine", detail: "Vegetarian · Serves 2", minutes: 25, fill: ground.surface, bowl: ground.field },
+  { title: "Lemon orzo", detail: "One pot · Serves 4", minutes: 20, fill: ground.surface, bowl: ground.field },
+  { title: "Green curry", detail: "Spicy · Serves 3", minutes: 35, fill: ground.surface, bowl: ground.field },
+  { title: "Harissa chickpeas", detail: "Vegan · Serves 2", minutes: 30, fill: ground.surface, bowl: ground.field },
 ];
-const BADGES = { trailing: { title: "Keep", d: G.heart, fill: blocks.sage }, leading: { title: "Skip", d: G.x, fill: blocks.tangerine }, top: { title: "Save", d: G.bookmark, fill: blocks.butter } } as const;
+const BADGES = { trailing: { title: "Keep", d: G.heart, fill: status.ok }, leading: { title: "Skip", d: G.x, fill: status.bad }, top: { title: "Save", d: G.bookmark, fill: ground.text } } as const;
 type Dir = keyof typeof BADGES;
 const W = 206, CH = 266, DECK_BEAT = 3, START = 0.6;
 /** A throw's flight in SwipeDeck.swift: no overshoot, leaving at the finger's speed on each axis. */
@@ -495,17 +495,17 @@ export function SwipeDeckPreview() {
           const r = RECIPES[(deck.head + i) % RECIPES.length];
           // Three cards show; a fourth waits invisibly at the back and fades up as the top card leaves.
           return (
-            <div key={`${deck.head + i}`} data-k={deck.head + i} data-motion className="absolute inset-0 flex origin-bottom flex-col overflow-hidden" style={{ zIndex: 4 - i, opacity: i === 3 ? 0 : 1, borderRadius: u(30), background: r.fill, color: ink, padding: u(18), boxShadow: `0 ${u(1)} ${u(2)} ${shade(0.2)}, 0 ${u(12)} ${u(30)} ${shade(0.4)}` }}>
+            <div key={`${deck.head + i}`} data-k={deck.head + i} data-motion className="absolute inset-0 flex origin-bottom flex-col overflow-hidden" style={{ zIndex: 4 - i, opacity: i === 3 ? 0 : 1, borderRadius: u(30), background: r.fill, color: ground.text, padding: u(18), boxShadow: `inset 0 0 0 ${u(0.5)} var(--pv-glass-edge), 0 ${u(1)} ${u(2)} ${shade(0.08)}, 0 ${u(12)} ${u(28)} ${u(-16)} ${shade(0.3)}` }}>
               {/* A plate of colour cropped by the corner: the card's one shape. */}
               <span aria-hidden className="absolute rounded-full" style={{ width: u(152), height: u(152), right: u(-44), top: u(-48), background: r.bowl }} />
               <span className="relative" style={meta(u)}>TONIGHT</span>
               <span className="relative flex items-baseline" style={{ marginTop: "auto", gap: u(5) }}>
                 <span style={{ fontSize: u(92), fontWeight: font.numeralWeight, letterSpacing: "-0.06em", lineHeight: 0.8, fontVariantNumeric: "tabular-nums" }}>{r.minutes}</span>
-                <span style={{ fontSize: u(12), fontWeight: 600 }}>min</span>
+                <span style={{ fontSize: u(12), fontWeight: 500 }}>min</span>
               </span>
-              <span aria-hidden style={{ height: u(1), marginTop: u(12), background: ink, opacity: 0.18 }} />
+              <span aria-hidden style={{ height: u(1), marginTop: u(12), background: ground.text, opacity: 0.18 }} />
               <span className="whitespace-nowrap" style={{ ...display(20, "-0.035em", u), marginTop: u(11) }}>{r.title}</span>
-              <span style={{ fontSize: u(11.5), fontWeight: 600, marginTop: u(3), ...dim }}>{r.detail}</span>
+              <span style={{ fontSize: u(11.5), fontWeight: 500, marginTop: u(3), ...dim }}>{r.detail}</span>
               {i === 0 ? (
                 // The outcome badges: tinted glass budding in through the card's edge and melting back out, Keep and
                 // Skip at the top centre, Save at the bottom centre. The card's rounded edge clips them while home.
@@ -516,7 +516,7 @@ export function SwipeDeckPreview() {
                       return (
                         <div key={k} className="absolute inset-x-0 flex justify-center" style={k === "top" ? { top: u(CH - BADGE_INSET - BADGE_H) } : { top: u(BADGE_INSET) }}>
                           <span data-badge-scale={k} data-motion style={{ transform: "scale(0.92)" }}>
-                            <Liquid tint={out ? b.fill : undefined} bud={{ out, home: badgeHome(k) }} className="flex items-center" style={{ height: u(BADGE_H), paddingInline: u(16), color: ink }}>
+                            <Liquid bud={{ out, home: badgeHome(k) }} className="flex items-center" style={{ height: u(BADGE_H), paddingInline: u(16), color: b.fill }}>
                               <BudContent out={out}>
                                 <span className="flex items-center whitespace-nowrap" style={{ gap: u(6), ...display(17, "-0.02em", u) }}><Glyph d={b.d} size={13} fill={k !== "leading"} u={u} />{b.title}</span>
                               </BudContent>

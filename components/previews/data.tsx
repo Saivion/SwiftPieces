@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { blocks, font, ground, ink } from "./palette";
+import { blocks, font, ground, ink, signal, status, surface } from "./palette";
 import { cascade, curve, follow, ms, pop, pressScale, reduced, roles, t, type Role, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, glass, liquid } from "./piece-liquid";
 
@@ -8,7 +8,7 @@ import { BudContent, Liquid, LiquidGroup, MorphText, glass, liquid } from "./pie
 // Nothing that is not the component: no headings, no dashboard cards, no action buttons.
 // Sizes are iOS points mapped to container width (P cqw per point), so the stage scales from the grid card to the docs header.
 // The charts, the ring and the digits are content; their chips, flags, pills and pickers are liquid glass drawn with
-// piece-liquid.tsx, on the same rest gaps and bud springs as the Swift pieces. Text is one weight, 600.
+// piece-liquid.tsx, on the same rest gaps and bud springs as the Swift pieces. Text is 400 or 500 (Clear glass).
 
 const P = 0.25;
 /** iOS points to container units. */
@@ -225,7 +225,7 @@ function Numeral({ text, size, value = 0, beat, color = ground.text, dim = groun
 
 function Arrow({ up, size = 10 }: { up: boolean; size?: number }) {
   return (
-    <svg viewBox="0 0 24 24" style={{ width: pt(size), height: pt(size), flexShrink: 0 }} fill="none" stroke="currentColor" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg viewBox="0 0 24 24" style={{ width: pt(size), height: pt(size), flexShrink: 0 }} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d={up ? "M7 17L17 7M9 7h8v8" : "M7 7l10 10M17 9v8H9"} />
     </svg>
   );
@@ -237,18 +237,21 @@ function Arrow({ up, size = 10 }: { up: boolean; size?: number }) {
  * A change of direction recolors it on `motion`, or at once with `null`. Figures leaving or arriving while it resizes
  * stay inside its sides; they still roll past its top and bottom.
  */
-function DeltaChip({ up, children, fill, color = ink, motion = "snap", glassy = false }: { up: boolean; children: ReactNode; fill?: string | null; color?: string; motion?: Role | null; glassy?: boolean }) {
-  const tint = fill === undefined ? (up ? blocks.sage : blocks.tangerine) : fill;
-  const box: CSSProperties = { gap: pt(3), height: pt(22), paddingInline: pt(8), color, fontSize: pt(11), fontWeight: 600, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", clipPath: "inset(-1em 0)", transition: motion ? t(["background-color", "color"], motion) : "none" };
-  if (glassy) return <Liquid tint={tint ?? undefined} className="inline-flex shrink-0 items-center" style={box}><Arrow up={up} />{children}</Liquid>;
-  return <span className="inline-flex shrink-0 items-center rounded-full" style={{ ...box, background: tint ?? undefined }}><Arrow up={up} />{children}</span>;
+function DeltaChip({ up, children, fill, color, motion = "snap", glassy = false }: { up: boolean; children: ReactNode; fill?: string | null; color?: string; motion?: Role | null; glassy?: boolean }) {
+  // Clear glass: the chip is clear glass (or the quiet fill off glass); the direction reads in the word, green up and
+  // red down. `fill`, when a host passes one, is the word's colour.
+  const tint = glassy ? undefined : surface.fill.background;
+  color = color ?? fill ?? (up ? status.ok : status.bad);
+  const box: CSSProperties = { gap: pt(3), height: pt(22), paddingInline: pt(8), color, fontSize: pt(11), fontWeight: 500, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", clipPath: "inset(-1em 0)", transition: motion ? t(["background-color", "color"], motion) : "none" };
+  if (glassy) return <Liquid tint={tint} className="inline-flex shrink-0 items-center" style={box}><Arrow up={up} />{children}</Liquid>;
+  return <span className="inline-flex shrink-0 items-center" style={{ ...box, borderRadius: pt(22 * 0.42), background: tint }}><Arrow up={up} />{children}</span>;
 }
 
 function Stage({ children }: { children: ReactNode }) {
   return <div className="absolute inset-0 flex items-center justify-center overflow-hidden" style={{ background: ground.bg, color: ground.text, fontFamily: font.stack }}>{children}</div>;
 }
 
-const meta: CSSProperties = { fontSize: pt(10), fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: ground.muted };
+const meta: CSSProperties = { fontSize: pt(10), fontWeight: 500, letterSpacing: "0.1em", textTransform: "uppercase", color: ground.muted };
 const card = (extra?: CSSProperties): CSSProperties => ({ background: ground.surface, borderRadius: pt(30), ...extra });
 
 type Pt = readonly [number, number];
@@ -289,12 +292,13 @@ const stamp = (i: number) => { const days = ["WED", "THU", "FRI", "MON", "TUE"],
  * raised (held band), chip and down (the rising and falling delta glass), and `--scrub-radius` for the card. The glass
  * itself follows the site theme (`--pv-glass`).
  */
-const SCRUB_ACCENT = `var(--scrub-accent, ${blocks.butter})`;
+const SCRUB_ACCENT = `var(--scrub-accent, ${ink})`;
 const SCRUB_LINE = `var(--scrub-line, ${ground.text})`;
 const SCRUB_SURFACE = `var(--scrub-surface, ${ground.surface})`;
 const SCRUB_RAISED = `var(--scrub-raised, ${ground.raised})`;
-const SCRUB_CHIP = `var(--scrub-chip, ${blocks.sage})`;
-const SCRUB_DOWN = `var(--scrub-down, ${blocks.tangerine})`;
+/** The rising and falling delta words (Clear glass: green and red as a word on clear glass, not a tinted chip). */
+const SCRUB_CHIP = `var(--scrub-chip, ${status.ok})`;
+const SCRUB_DOWN = `var(--scrub-down, ${status.bad})`;
 
 /**
  * The finger on the chart: where it is, the point a hold last pinned, whether that pin holds now, and whether the last
@@ -327,11 +331,11 @@ function ScrubFlag({ x, label, shown, moving, change }: { x: number; label: stri
       }}>
         {/* Its own glass shape beside the flag, so the two melt through a neck; first, so it slips under the date going home. */}
         <span style={{ position: "absolute", top: 0, left: "100%", marginLeft: pt(liquid.joined), ...budBeside(out) }}>
-          <Liquid tint={out && !c.flat ? (c.up ? SCRUB_CHIP : SCRUB_DOWN) : undefined} className="flex items-center justify-center" style={{ width: pt(FLAG.bubble), height: pt(FLAG.h), gap: pt(2), fontSize: pt(9.5), fontWeight: 600, color: c.flat ? ground.muted : ink, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", transition: t("background-color", out ? "snap" : liquid.home) }}>
+          <Liquid className="flex items-center justify-center" style={{ width: pt(FLAG.bubble), height: pt(FLAG.h), gap: pt(2), fontSize: pt(9.5), fontWeight: 500, color: c.flat ? ground.muted : c.up ? SCRUB_CHIP : SCRUB_DOWN, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
             <BudContent out={out}><Arrow up={c.up} size={8} /><span style={{ marginLeft: pt(2) }}>{c.pct.toFixed(1)}%</span></BudContent>
           </Liquid>
         </span>
-        <Liquid className="relative flex items-center justify-center" style={{ width: pt(FLAG.w), height: pt(FLAG.h), fontSize: pt(8.5), fontWeight: 600, fontFamily: font.mono, color: SCRUB_LINE, whiteSpace: "nowrap" }}>{label}</Liquid>
+        <Liquid className="relative flex items-center justify-center" style={{ width: pt(FLAG.w), height: pt(FLAG.h), fontSize: pt(8.5), fontWeight: 500, fontFamily: font.mono, color: SCRUB_LINE, whiteSpace: "nowrap" }}>{label}</Liquid>
       </span>
     </LiquidGroup>
   );
@@ -401,7 +405,7 @@ export function ScrubChartPreview() {
           {/* The figure's width springs with the phase, so the chip beside it glides instead of jumping. */}
           <Numeral text={(band ? (shown < 0 ? "−" : "+") : "") + usd(Math.abs(shown))} value={shown} beat={beat} size={32} morph={head} />
           <LiquidGroup unit={U} className="shrink-0">
-            <DeltaChip glassy up={up} fill={flat ? null : up ? SCRUB_CHIP : SCRUB_DOWN} color={flat ? ground.muted : ink} motion={f.moving ? null : head}>
+            <DeltaChip glassy up={up} color={flat ? ground.muted : up ? SCRUB_CHIP : SCRUB_DOWN} motion={f.moving ? null : head}>
               {/* The amount stays mounted: a held range fades it while its slot closes, so the glass resizes with the snap's give. */}
               <span className="inline-flex">
                 <Roll text={band ? "" : `${up ? "+" : "−"}${usd(Math.abs(change))}`} value={change} beat={beat} morph={head} />
@@ -435,7 +439,7 @@ export function ScrubChartPreview() {
         <LiquidGroup unit={U} style={{ marginTop: pt(10) }}>
           <div className="flex" style={{ gap: pt(liquid.joined) }}>
             {RANGES.map(([l], i) => (
-              <Liquid key={l} tint={i === range ? SCRUB_ACCENT : undefined} className="flex items-center justify-center" style={{ flexGrow: i === range ? 1.28 : 1, flexBasis: 0, height: pt(32), fontSize: pt(12), fontWeight: 600, color: i === range ? ink : ground.muted, transition: t(["flex-grow", "background-color", "color"], "snap") }}>{l}</Liquid>
+              <Liquid key={l} tint={i === range ? SCRUB_ACCENT : undefined} className="flex items-center justify-center" style={{ flexGrow: i === range ? 1.28 : 1, flexBasis: 0, height: pt(32), fontSize: pt(12), fontWeight: i === range ? 500 : 400, color: i === range ? signal.on : ground.muted, transition: t(["flex-grow", "background-color", "color"], "snap") }}>{l}</Liquid>
             ))}
           </div>
         </LiquidGroup>
@@ -447,7 +451,8 @@ export function ScrubChartPreview() {
 // MARK: Ring Breakdown
 
 const SLICES = [["Housing", 1450], ["Food", 620], ["Transport", 310], ["Leisure", 270], ["Other", 150]] as const;
-const SLICE_COLORS = [blocks.tangerine, blocks.sky, blocks.butter, blocks.sage, blocks.lilac];
+/** A ramp of ink tints, deepest first (Clear glass: data in tints of ink, no category colours). */
+const SLICE_COLORS = [ink, blocks.tangerine, blocks.sage, blocks.sky, blocks.lilac];
 const TOTAL = SLICES.reduce((s, [, v]) => s + v, 0);
 /** The ring's entrance: slower than `reveal` so a full turn reads as a sweep, and no bounce, so it never passes a full turn. */
 const SWEEP: Spring = { duration: 0.7, bounce: 0 };
@@ -504,7 +509,7 @@ export function RingBreakdownPreview() {
                 // The lift and its shadow lead with visible give and drop back on the snap; only the colour steps back, a beat behind.
                 return (
                   <path key={label} data-motion d={sector(a0, a1, R0 + 3, R1 - 3, SEAM / 2 + 3)} strokeWidth={6} strokeLinejoin="round"
-                    style={{ fill, stroke: fill, transform: `translate(${(Math.cos(mid) * lift).toFixed(1)}px, ${(Math.sin(mid) * lift).toFixed(1)}px)`, filter: `drop-shadow(0 6px 10px rgba(0,0,0,${hot ? 0.4 : 0}))`, transition: `${t(["transform", "filter"], hot ? follow("release", 0) : "snap")}, ${t(["fill", "stroke"], stepped ? STEP_BACK : "snap")}` }} />
+                    style={{ fill, stroke: fill, transform: `translate(${(Math.cos(mid) * lift).toFixed(1)}px, ${(Math.sin(mid) * lift).toFixed(1)}px)`, filter: `drop-shadow(0 6px 10px rgba(0,0,0,calc(${hot ? 0.35 : 0} * var(--pv-shadow, 1))))`, transition: `${t(["transform", "filter"], hot ? follow("release", 0) : "snap")}, ${t(["fill", "stroke"], stepped ? STEP_BACK : "snap")}` }} />
                 );
               })}
             </g>
@@ -516,7 +521,7 @@ export function RingBreakdownPreview() {
               <span data-motion className="relative flex" style={{ transform: `translateX(${pt(out ? -(liquid.joined + PILL.share) / 2 : 0)})`, transition: t("transform", out ? liquid.split : liquid.home) }}>
                 {/* Its own glass shape past the pill's end, joined by a neck; first, so it slips under the name going home. */}
                 <span style={{ position: "absolute", top: 0, left: "100%", marginLeft: pt(liquid.joined), ...budBeside(out) }}>
-                  <Liquid tint={out ? SLICE_COLORS[last.current] : undefined} className="flex items-center justify-center" style={{ width: pt(PILL.share), height: pt(PILL.h), fontSize: pt(9.5), fontWeight: 600, color: ink, fontVariantNumeric: "tabular-nums", transition: t("background-color", out ? "snap" : liquid.home) }}>
+                  <Liquid className="flex items-center justify-center" style={{ width: pt(PILL.share), height: pt(PILL.h), fontSize: pt(9.5), fontWeight: 500, color: ground.text, fontVariantNumeric: "tabular-nums" }}>
                     <BudContent out={out}><Roll text={`${share}%`} value={share} beat={sel} anchor="center" /></BudContent>
                   </Liquid>
                 </span>
@@ -535,11 +540,11 @@ export function RingBreakdownPreview() {
               const hot = sel === i, stepped = sel !== null && !hot;
               const motion = stepped ? STEP_BACK : "snap";
               return (
-                <Liquid key={label} tint={hot ? SLICE_COLORS[i] : undefined} className="flex items-center" style={{ height: pt(26), paddingInline: pt(10), color: hot ? ink : ground.text, transition: t(["background-color", "color"], motion) }}>
+                <Liquid key={label} tint={hot ? surface.pickSolid : undefined} className="flex items-center" style={{ height: pt(26), paddingInline: pt(10), color: ground.text, transition: t("background-color", motion) }}>
                   <span data-motion className="flex min-w-0 flex-1 items-center" style={{ gap: pt(8), opacity: stepped ? 0.62 : 1, transition: t("opacity", motion) }}>
-                    <span style={{ width: pt(10), height: pt(10), borderRadius: pt(3), background: hot ? ink : SLICE_COLORS[i], flexShrink: 0, transition: t("background-color", motion) }} />
-                    <span className="flex-1 truncate" style={{ fontSize: pt(12), fontWeight: 600 }}>{label}</span>
-                    <span style={{ fontSize: pt(12), fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{usd(v, 0)}</span>
+                    <span style={{ width: pt(10), height: pt(10), borderRadius: pt(3), background: SLICE_COLORS[i], flexShrink: 0 }} />
+                    <span className="flex-1 truncate" style={{ fontSize: pt(12), fontWeight: hot ? 500 : 400 }}>{label}</span>
+                    <span style={{ fontSize: pt(12), fontWeight: 400, fontVariantNumeric: "tabular-nums" }}>{usd(v, 0)}</span>
                   </span>
                 </Liquid>
               );
@@ -577,8 +582,8 @@ function Spark({ values, w, h, scrub, cursor, bead, beadRole, drawn, detail }: {
       {/* The scrub's start lands on the snap; a lift fades the rule and the scrub bead on the release that grows the resting one back. */}
       <line data-motion x1={at[0]} x2={at[0]} y1={0} y2={h} stroke={ground.text} strokeWidth={1.5} style={{ opacity: scrub === null ? 0 : 1, transition: t("opacity", scrub === null ? beadRole : "snap") }} />
       <path d={linear(p)} fill="none" stroke={ground.text} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" style={{ strokeWidth: detail ? 3 : 2.5, transition: t("stroke-width", detail ? "reveal" : "dismiss") }} />
-      <circle data-motion cx={tip[0]} cy={tip[1]} r={6} fill={blocks.butter} stroke={glass.solid} strokeWidth={3} style={{ ...ownCenter, opacity: bead ? 1 : 0, transform: `scale(${bead ? 1 : 0.4})`, transition: drawn ? t(["opacity", "transform"], beadRole) : "none" }} />
-      <circle ref={caught} data-motion cx={at[0]} cy={at[1]} r={6} fill={blocks.butter} stroke={glass.solid} strokeWidth={3} style={{ ...ownCenter, transform: "scale(1.15)", filter: "drop-shadow(0 1.5px 1.5px rgba(0,0,0,.2))", opacity: scrub === null ? 0 : 1, transition: scrub === null ? t("opacity", beadRole) : "none" }} />
+      <circle data-motion cx={tip[0]} cy={tip[1]} r={6} fill={ink} stroke={glass.solid} strokeWidth={3} style={{ ...ownCenter, opacity: bead ? 1 : 0, transform: `scale(${bead ? 1 : 0.4})`, transition: drawn ? t(["opacity", "transform"], beadRole) : "none" }} />
+      <circle ref={caught} data-motion cx={at[0]} cy={at[1]} r={6} fill={ink} stroke={glass.solid} strokeWidth={3} style={{ ...ownCenter, transform: "scale(1.15)", filter: "drop-shadow(0 1.5px 1.5px rgba(0,0,0,.2))", opacity: scrub === null ? 0 : 1, transition: scrub === null ? t("opacity", beadRole) : "none" }} />
     </svg>
   );
 }
@@ -608,7 +613,7 @@ function StatFlag({ index }: { index: number | null }) {
   return (
     // Along the edge it tracks the finger directly; only the bud springs.
     <span aria-hidden style={{ position: "absolute", top: 0, left: pt(left), zIndex: 1 }}>
-      <Liquid tint={out && !flat ? (up ? blocks.sage : blocks.tangerine) : undefined} bud={bud} className="flex items-center justify-center" style={{ width: pt(TILE.flagW), height: pt(TILE.flagH), gap: pt(2), fontSize: pt(9.5), fontWeight: 600, color: flat ? ground.muted : ink, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
+      <Liquid bud={bud} className="flex items-center justify-center" style={{ width: pt(TILE.flagW), height: pt(TILE.flagH), gap: pt(2), fontSize: pt(9.5), fontWeight: 500, color: flat ? ground.muted : up ? status.ok : status.bad, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
         <BudContent out={out}><Arrow up={up} size={8} /><span style={{ marginLeft: pt(2) }}>{`${(Math.abs(change) * 100).toFixed(1)}%`}</span></BudContent>
       </Liquid>
     </span>
