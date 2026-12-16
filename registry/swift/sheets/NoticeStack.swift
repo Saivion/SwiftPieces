@@ -65,8 +65,8 @@ public struct NoticeStack: View {
 
     // MARK: Tint
 
-    /// A notice's tile: a solid block with ink on it. The house blocks are quiet ink tints (Clear glass: no candy
-    /// colours) whose names are kept so existing code compiles, `.red` marks the one notice that can't wait, and
+    /// A notice's tile: a solid block with ink on it. The house blocks are the subtle palette, pastels in light and
+    /// deep muted tones in dark, under the house block names, `.red` marks the one notice that can't wait, and
     /// `.neutral` suits system messages. Pass your own `Tint(color)` for a brand tile.
     public struct Tint: Hashable, Sendable {
         /// The tile's color.
@@ -79,11 +79,11 @@ public struct NoticeStack: View {
             self.ink = ink
         }
 
-        public static let sky = Tint(noticeStackAdaptive(light: 0xD4D4D2, dark: 0x4A4A4C), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
-        public static let butter = Tint(noticeStackAdaptive(light: 0xE4E4E2, dark: 0x3A3A3C), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
-        public static let sage = Tint(noticeStackAdaptive(light: 0xDADAD8, dark: 0x444446), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
-        public static let lilac = Tint(noticeStackAdaptive(light: 0xCACAC8, dark: 0x525254), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
-        public static let sand = Tint(noticeStackAdaptive(light: 0xE0E0DE, dark: 0x3E3E40), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
+        public static let sky = Tint(noticeStackAdaptive(light: 0xD8E4F3, dark: 0x26303D), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
+        public static let butter = Tint(noticeStackAdaptive(light: 0xF4EAD2, dark: 0x3D3625), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
+        public static let sage = Tint(noticeStackAdaptive(light: 0xD3EFE8, dark: 0x213A35), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
+        public static let lilac = Tint(noticeStackAdaptive(light: 0xEAD8F4, dark: 0x362A3E), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
+        public static let sand = Tint(noticeStackAdaptive(light: 0xF9DFCF, dark: 0x3F2D24), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
         /// The status red, for an urgent notice, with a white symbol.
         public static let red = Tint(noticeStackAdaptive(light: 0xE5372B, dark: 0xFF6A55), ink: .white)
         /// A quiet tile in the ground's own tones, with the text color for its symbol.
