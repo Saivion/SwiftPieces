@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { accent, font, ground } from "./palette";
+import { accent, font, ground, signal } from "./palette";
 import { curve, follow, pressScale, reduced, roles, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -301,7 +301,7 @@ function Callout({ stop, press, phase, pairOut }: { stop: Stop; press?: Beat["pr
         </span>
         <span data-motion style={{ position: "absolute", left: u(CARD_W - NEXT_W), top: u(pairTop), width: u(NEXT_W), height: u(PAIR_H), zIndex: 1, transition: flow }}>
           <span data-motion className="flex h-full w-full" style={{ transform: press ? `scale(${NEXT_PRESS})` : "none", transition: t("transform", press ? "press" : "release") }}>
-            <Liquid radius={PAIR_H * 0.42} tint={pairOut && !flowing ? accent.main : undefined} bud={{ out: pairOut, home: fromPanel }} className="flex h-full w-full items-center justify-center" style={{ fontSize: u(13.5), fontWeight: 500, color: accent.on }}>
+            <Liquid radius={PAIR_H * 0.42} tint={pairOut && !flowing ? signal.fill : undefined} bud={{ out: pairOut, home: fromPanel }} className="flex h-full w-full items-center justify-center" style={{ fontSize: u(13.5), fontWeight: 500, color: signal.on }}>
               <BudContent out={pairOut && !flowing}><MorphText text={last ? "Done" : "Next"} /></BudContent>
             </Liquid>
           </span>

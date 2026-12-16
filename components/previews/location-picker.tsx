@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { accent, colorful, font, ground, ink } from "./palette";
+import { accent, signal, subtle, font, ground, ink } from "./palette";
 import { pressScale, roles, springValue, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -105,8 +105,8 @@ const BUILDING = step(9);
 const CASING = step(16);
 const ROAD = ground.raised;
 // The map is content, so park and water keep prod's colourful tints (accent pass 2).
-const PARK = `color-mix(in srgb, ${colorful.sage} 50%, ${ground.bg})`;
-const WATER = `color-mix(in srgb, ${colorful.sky} 55%, ${ground.bg})`;
+const PARK = `color-mix(in srgb, ${subtle.sage} 50%, ${ground.bg})`;
+const WATER = `color-mix(in srgb, ${subtle.sky} 55%, ${ground.bg})`;
 
 const ROADS_X = [40, 150, 260, 370, 480, 590, 700];
 const ROADS_Y = [70, 180, 300, 410, 520, 630];
@@ -187,8 +187,8 @@ function MapArt() {
       <text transform="translate(263 372) rotate(-90)" textAnchor="middle" style={label}>BIRCH ST</text>
       <text x={425} y={262} textAnchor="middle" style={{ ...label, fontSize: 8, stroke: PARK }}>JUNIPER PARK</text>
       {/* The person's location. */}
-      <circle cx={USER.x} cy={USER.y} r={17} fill={`color-mix(in srgb, ${colorful.sky} 28%, transparent)`} />
-      <circle cx={USER.x} cy={USER.y} r={7} fill={colorful.sky} stroke={ground.bg} strokeWidth={1.7} />
+      <circle cx={USER.x} cy={USER.y} r={17} fill={`color-mix(in srgb, ${ground.text} 14%, transparent)`} />
+      <circle cx={USER.x} cy={USER.y} r={7} fill={ground.text} stroke={ground.bg} strokeWidth={1.7} />
     </svg>
   );
 }
@@ -307,7 +307,7 @@ function Card({ s }: { s: Step }) {
           </div>
           <span data-motion className="flex" style={{ transform: pressed ? `scale(${CONFIRM_PRESS})` : "none", transition: t("transform", pressed ? "press" : "release") }}>
             {/* Its red drains as it melts home, so it never sits over the address. */}
-            <Liquid radius={CONFIRM_H * 0.42} tint={confirmOut ? accent.main : undefined} bud={{ out: confirmOut, home: CONFIRM_HOME }} className="grid place-items-center" style={{ width: "100%", height: u(CONFIRM_H), color: accent.on, fontSize: u(17), fontWeight: 500 }}>
+            <Liquid radius={CONFIRM_H * 0.42} tint={confirmOut ? signal.fill : undefined} bud={{ out: confirmOut, home: CONFIRM_HOME }} className="grid place-items-center" style={{ width: "100%", height: u(CONFIRM_H), color: signal.on, fontSize: u(17), fontWeight: 500 }}>
               <BudContent out={confirmOut}>Confirm location</BudContent>
             </Liquid>
           </span>

@@ -12,9 +12,10 @@ const UNIT = "0.16cqw";
 const u = (n: number) => `${+(n * 0.16).toFixed(3)}cqw`;
 
 /* Clear glass, local to this preview (skill §4): one glass body with a hairline ring, a top light and one soft
-   shadow; an accent glass lens marks the selection, as on prod (accent pass 2). */
+   shadow; a brighter glass lens marks the selection. */
 const GLASS = "linear-gradient(180deg, var(--pv-glass-solid, #2a2a2d), color-mix(in srgb, var(--pv-glass-solid, #2a2a2d) 70%, var(--pv-bg, #121212)))";
 const glassShadow = (lift = false) => `inset 0 1px 0 var(--pv-glass-rim, rgba(255,255,255,.12)), 0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(2)} ${shade(0.1)}, 0 ${u(lift ? 18 : 12)} ${u(lift ? 34 : 28)} -${u(16)} ${shade(lift ? 0.8 : 0.6)}`;
+const LENS = "var(--pv-glass-light, #3a3a3a)";
 const lensShadow = () => `0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(3)} ${shade(0.3)}`;
 /** A quiet fill (chips, icon tiles, tracks) and the strong hairline (outline badges), both tints of ink. */
 const FILL = "color-mix(in srgb, var(--pv-ink, #fafafa) 7%, transparent)";
@@ -108,12 +109,12 @@ export function SortReflowPreview() {
       <LiquidGroup unit={UNIT} axis="x" className="absolute" style={{ left: u(left), top: u(56), width: u(W), height: u(PICK_H) }}>
         <div className="relative" style={{ width: u(W), height: u(PICK_H) }}>
           <Liquid radius={19} tint={ground.field} className="absolute inset-0" />
-          <Liquid radius={16} tint={accent.main} className="absolute" style={{ boxShadow: lensShadow(),  left: u(4 + sort * SEG), top: u(4), width: u(SEG), height: u(PICK_H - 8), transition: tr(["left"], "snap") }} />
+          <Liquid radius={16} tint={LENS} className="absolute" style={{ boxShadow: lensShadow(),  left: u(4 + sort * SEG), top: u(4), width: u(SEG), height: u(PICK_H - 8), transition: tr(["left"], "snap") }} />
         </div>
       </LiquidGroup>
       <div className="absolute flex" style={{ left: u(left), top: u(56), width: u(W), height: u(PICK_H), zIndex: 2 }}>
         {SORTS.map((s, i) => (
-          <span key={s} className="flex flex-1 items-center justify-center" style={{ fontSize: u(16), color: i === sort ? accent.on : ground.muted, fontWeight: i === sort ? 500 : 400, transition: "color 200ms" }}>{s}</span>
+          <span key={s} className="flex flex-1 items-center justify-center" style={{ fontSize: u(16), color: i === sort ? accent.main : ground.muted, fontWeight: i === sort ? 500 : 400, transition: "color 200ms" }}>{s}</span>
         ))}
       </div>
       {FILES.map((f, i) => {

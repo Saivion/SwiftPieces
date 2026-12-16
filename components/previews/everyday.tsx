@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
-import { accent, blocks, font, ground, status, surface } from "./palette";
+import { accent, accentQuiet, blocks, font, ground, ink, signal, status, surface } from "./palette";
 import { shake, t, tiers, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 
@@ -117,11 +117,11 @@ export function SelectMenuPreview() {
             </div>
             <div style={{ margin: `0 ${u(16)} ${u(4)}`, height: 1, background: ground.line }} />
             <div className="relative" style={{ padding: `0 ${u(6)}`, opacity: step.open ? 1 : 0, transition: `opacity ${step.open ? "250ms 120ms" : "150ms"}` }}>
-              <span className="absolute" style={{ left: u(6), right: u(6), height: u(SM_ROW), top: u(step.sel * SM_ROW), borderRadius: u(SM_ROW * 0.42), ...surface.lens, background: accent.main, transition: t("top", "snap") }} />
+              <span className="absolute" style={{ left: u(6), right: u(6), height: u(SM_ROW), top: u(step.sel * SM_ROW), borderRadius: u(SM_ROW * 0.42), ...surface.lens, transition: t("top", "snap") }} />
               {SORTS.map((name, i) => (
-                <div key={name} className="relative flex items-center justify-between" style={{ height: u(SM_ROW), padding: `0 ${u(14)}`, fontSize: u(15), color: i === step.sel ? accent.on : ground.text, fontWeight: i === step.sel ? 500 : 400, transition: "color .2s" }}>
+                <div key={name} className="relative flex items-center justify-between" style={{ height: u(SM_ROW), padding: `0 ${u(14)}`, fontSize: u(15), color: ground.text, fontWeight: i === step.sel ? 500 : 400 }}>
                   {name}
-                  <Icon d={CHECK} size={15} style={{ color: accent.on, opacity: i === step.sel ? 1 : 0, transition: "opacity .2s" }} />
+                  <Icon d={CHECK} size={15} style={{ color: accent.main, opacity: i === step.sel ? 1 : 0, transition: "opacity .2s" }} />
                 </div>
               ))}
             </div>
@@ -165,10 +165,10 @@ export function ZoomDialPreview() {
         <div className="relative overflow-hidden" style={{ width: u(step.dial ? dialW : stopsW), height: u(ZD_DISC + ZD_IN * 2), borderRadius: u((ZD_DISC + ZD_IN * 2) * 0.42), transition: t("width", "morph") }}>
           <FillBack radius={(ZD_DISC + ZD_IN * 2) * 0.42} />
           <div className="absolute" style={{ inset: u(ZD_IN), opacity: step.dial ? 0 : 1, transition: "opacity .2s" }}>
-            <span className="absolute" style={{ top: 0, height: u(ZD_DISC), borderRadius: u(ZD_DISC * 0.42), ...surface.lens, background: accent.main, left: u(sel * pitch), right: u((STOPS.length - 1 - sel) * pitch), transition: edges("left", "right", sel > was) }} />
+            <span className="absolute" style={{ top: 0, height: u(ZD_DISC), borderRadius: u(ZD_DISC * 0.42), ...surface.lens, left: u(sel * pitch), right: u((STOPS.length - 1 - sel) * pitch), transition: edges("left", "right", sel > was) }} />
             <div className="relative flex" style={{ gap: u(ZD_GAP) }}>
               {STOPS.map((s, i) => (
-                <span key={s} className="grid place-items-center" style={{ width: u(ZD_DISC), height: u(ZD_DISC), fontSize: u(i === sel ? 15 : 13), color: i === sel ? accent.on : ground.text, fontWeight: i === sel ? 500 : 400 }}>
+                <span key={s} className="grid place-items-center" style={{ width: u(ZD_DISC), height: u(ZD_DISC), fontSize: u(i === sel ? 15 : 13), color: ground.text, fontWeight: i === sel ? 500 : 400 }}>
                   {i === sel ? `${zfmt(step.v)}×` : zfmt(s)}
                 </span>
               ))}
@@ -266,10 +266,10 @@ export function SizePickerPreview() {
         </div>
         <div ref={row} className="relative" style={{ padding: u(SZ_IN) }}>
           <FillBack radius={(SZ_CELL + SZ_IN * 2) * 0.42} />
-          <span className="absolute" style={{ top: u(SZ_IN), height: u(SZ_CELL), borderRadius: u(SZ_CELL * 0.42), ...surface.lens, background: accent.main, left: u(SZ_IN + step.sel * pitch), right: u(SZ_IN + (SIZES.length - 1 - step.sel) * pitch), transition: edges("left", "right", step.sel > was) }} />
+          <span className="absolute" style={{ top: u(SZ_IN), height: u(SZ_CELL), borderRadius: u(SZ_CELL * 0.42), ...surface.lens, left: u(SZ_IN + step.sel * pitch), right: u(SZ_IN + (SIZES.length - 1 - step.sel) * pitch), transition: edges("left", "right", step.sel > was) }} />
           <div className="relative flex" style={{ gap: u(SZ_GAP) }}>
             {SIZES.map((s, i) => (
-              <span key={s} className="relative grid place-items-center" style={{ width: u(SZ_CELL), height: u(SZ_CELL), color: SOLD.has(s) ? SUBTLE : i === step.sel ? accent.on : ground.text, fontWeight: i === step.sel ? 500 : 400 }}>
+              <span key={s} className="relative grid place-items-center" style={{ width: u(SZ_CELL), height: u(SZ_CELL), color: SOLD.has(s) ? SUBTLE : i === step.sel ? accent.main : ground.text, fontWeight: i === step.sel ? 500 : 400 }}>
                 {s}
                 {SOLD.has(s) ? <span className="absolute" style={{ width: u(SZ_CELL * 0.62), height: u(1.5), borderRadius: 9, background: SUBTLE, transform: "rotate(-35deg)" }} /> : null}
               </span>
@@ -295,9 +295,9 @@ function Units({ units, sel }: { units: readonly string[]; sel: number }) {
   return (
     <div className="relative" style={{ padding: u(UT_IN) }}>
       <FillBack radius={(UT_CELL + UT_IN * 2) * 0.42} />
-      <span className="absolute" style={{ top: u(UT_IN), height: u(UT_CELL), borderRadius: u(UT_CELL * 0.42), ...surface.lens, background: accent.main, left: u(UT_IN + sel * pitch), right: u(UT_IN + (units.length - 1 - sel) * pitch), transition: edges("left", "right", sel > was) }} />
+      <span className="absolute" style={{ top: u(UT_IN), height: u(UT_CELL), borderRadius: u(UT_CELL * 0.42), ...surface.lens, left: u(UT_IN + sel * pitch), right: u(UT_IN + (units.length - 1 - sel) * pitch), transition: edges("left", "right", sel > was) }} />
       <div className="relative flex" style={{ gap: u(UT_GAP), fontSize: u(14) }}>
-        {units.map((name, i) => <span key={name} className="grid place-items-center" style={{ width: u(UT_W), height: u(UT_CELL), color: i === sel ? accent.on : ground.text, fontWeight: i === sel ? 500 : 400, transition: "color .2s" }}>{name}</span>)}
+        {units.map((name, i) => <span key={name} className="grid place-items-center" style={{ width: u(UT_W), height: u(UT_CELL), color: i === sel ? accent.main : ground.text, fontWeight: i === sel ? 500 : 400, transition: "color .2s" }}>{name}</span>)}
       </div>
     </div>
   );
@@ -341,10 +341,10 @@ export function ViewTogglePreview() {
       <div className="flex flex-col items-center" style={{ gap: u(22) }}>
         <div className="relative" style={{ padding: u(4) }}>
           <FillBack radius={48 * 0.42} />
-          <span className="absolute" style={{ top: u(4), height: u(40), borderRadius: u(40 * 0.42), ...surface.lens, background: accent.main, left: u(4 + sel * pitch), right: u(4 + (1 - sel) * pitch), transition: edges("left", "right", sel > was) }} />
+          <span className="absolute" style={{ top: u(4), height: u(40), borderRadius: u(40 * 0.42), ...surface.lens, left: u(4 + sel * pitch), right: u(4 + (1 - sel) * pitch), transition: edges("left", "right", sel > was) }} />
           <div className="relative flex" style={{ gap: u(2) }}>
             {["M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01", "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"].map((d, i) => (
-              <span key={d} className="grid place-items-center" style={{ width: u(50), height: u(40), color: i === sel ? accent.on : ground.muted, transition: "color .2s" }}><Icon d={d} size={18} /></span>
+              <span key={d} className="grid place-items-center" style={{ width: u(50), height: u(40), color: i === sel ? accent.main : ground.muted, transition: "color .2s" }}><Icon d={d} size={18} /></span>
             ))}
           </div>
         </div>
@@ -434,7 +434,7 @@ export function MatchHighlightPreview() {
               return (
                 <span key={i}>
                   {i ? " " : ""}
-                  {m ? <span style={{ background: accent.main, color: accent.on, fontWeight: 500, borderRadius: u(4), padding: `0 ${u(1.5)}`, margin: `0 ${u(-1.5)}` }}>{w.slice(0, q.length)}</span> : null}
+                  {m ? <span style={{ background: accentQuiet.bg, fontWeight: 500, borderRadius: u(4), padding: `0 ${u(1.5)}`, margin: `0 ${u(-1.5)}` }}>{w.slice(0, q.length)}</span> : null}
                   {m ? w.slice(q.length) : w}
                 </span>
               );
@@ -487,7 +487,7 @@ export function TextDiffPreview() {
           <span className="relative flex" style={{ padding: u(3), gap: u(2) }}>
             <FillBack radius={34 * 0.42} />
             {(["changes", "clean"] as const).map((k) => (
-              <span key={k} className="relative" style={{ height: u(28), padding: `0 ${u(11)}`, display: "grid", placeItems: "center", borderRadius: u(28 * 0.42), ...((m === "original" ? "changes" : m) === k ? { ...surface.lens, background: accent.main } : { background: "transparent" }), color: (m === "original" ? "changes" : m) === k ? accent.on : ground.text, fontWeight: (m === "original" ? "changes" : m) === k ? 500 : 400 }}>
+              <span key={k} className="relative" style={{ height: u(28), padding: `0 ${u(11)}`, display: "grid", placeItems: "center", borderRadius: u(28 * 0.42), ...((m === "original" ? "changes" : m) === k ? surface.lens : { background: "transparent" }), color: ground.text, fontWeight: (m === "original" ? "changes" : m) === k ? 500 : 400 }}>
                 {k === "changes" ? "Changes" : "Clean"}
               </span>
             ))}
@@ -531,7 +531,7 @@ export function QRCodePreview() {
               return <circle key={i} cx={x + 0.5} cy={y + 0.5} r={0.43} fill="#141414" style={{ transformBox: "fill-box", transformOrigin: "center", transform: `scale(${bits[i] ? 1 : 0})`, transition: `transform .45s cubic-bezier(.3,1.5,.5,1) ${Math.round(d * 22)}ms` }} />;
             })}
           </svg>
-          <span className="absolute grid place-items-center" style={{ left: "50%", top: "50%", width: u(38), height: u(38), margin: u(-19), borderRadius: u(11), background: accent.main, color: accent.on, boxShadow: `0 0 0 ${u(5)} #fff` }}>
+          <span className="absolute grid place-items-center" style={{ left: "50%", top: "50%", width: u(38), height: u(38), margin: u(-19), borderRadius: u(11), background: "#0a0a0a", color: accent.main, boxShadow: `0 0 0 ${u(5)} #fff` }}>
             <Icon d="M15 5H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H8" size={20} />
           </span>
         </div>
@@ -576,11 +576,11 @@ export function ReadAlongTextPreview() {
       <div className="flex flex-col" style={{ width: u(280), gap: u(22) }}>
         <div ref={box} className="relative" style={{ fontSize: u(20), lineHeight: 1.6 }}>
           <span className="absolute" style={{
-            left: pill?.l ?? 0, top: pill?.t ?? 0, width: pill?.w ?? 0, height: pill?.h ?? 0, borderRadius: u(7), background: accent.main,
+            left: pill?.l ?? 0, top: pill?.t ?? 0, width: pill?.w ?? 0, height: pill?.h ?? 0, borderRadius: u(7), background: accentQuiet.bg,
             opacity: live && pill ? 1 : 0, transition: [t(["left", "top", "width", "height"], "snap"), "opacity .2s"].join(", "),
           }} />
           {RA_WORDS.map((w, i) => (
-            <span key={i} className="relative" style={{ display: "inline-block", marginRight: u(8.4), color: i === at ? accent.on : i < at ? ground.text : SUBTLE, transition: "color .2s" }}>{w}</span>
+            <span key={i} className="relative" style={{ display: "inline-block", marginRight: u(8.4), color: i <= at ? ground.text : SUBTLE, transition: "color .2s" }}>{w}</span>
           ))}
         </div>
         <div className="flex items-center" style={{ gap: u(12) }}>
@@ -671,7 +671,7 @@ export function TranslateTogglePreview() {
             return <span key={`${w}-${i}`} style={{ display: "inline-block", marginRight: u(5.5), opacity: on ? 1 : 0, filter: on ? "none" : `blur(${u(5)})`, transform: on ? "none" : `translateY(${u(6)})`, transition: "opacity .25s, filter .25s, transform .3s" }}>{w}</span>;
           })}
         </div>
-        <span className="relative flex items-center self-start" style={{ gap: u(8), height: u(40), padding: `0 ${u(16)}`, borderRadius: u(40 * 0.42), fontSize: u(14), fontWeight: 500, background: step.on ? accent.main : ground.trough, color: step.on ? accent.on : ground.text, transition: "background-color .25s, color .25s" }}>
+        <span className="relative flex items-center self-start" style={{ gap: u(8), height: u(40), padding: `0 ${u(16)}`, borderRadius: u(40 * 0.42), fontSize: u(14), fontWeight: 500, background: step.on ? signal.fill : ground.trough, color: step.on ? signal.on : ground.text, transition: "background-color .25s, color .25s" }}>
           <Icon d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c0 4-3 7-6 8M13 21l4-9 4 9M14.5 18h5" size={16} />
           {step.on ? "Original" : "Translate"}
         </span>

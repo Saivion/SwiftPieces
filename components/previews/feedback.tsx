@@ -580,9 +580,8 @@ function Morph({ state, size, lw }: { state: Status; size: number; lw: number })
   const settled = state === "success" || state === "failure";
   const before = useRef<Status>(state), was = before.current;
   const wasSettled = was === "success" || was === "failure";
-  // Success closes as an ink block with a page-colour mark; failure closes as the accent red with a white mark, as on prod
-  // (accent pass 2). The caption word keeps its status colour.
-  const block = state === "failure" ? accent.main : signal.fill;
+  // Clear glass: either outcome closes as one ink block with a page-colour mark; the caption word carries the colour.
+  const block = signal.fill;
   // A draining block keeps its own colour; only the arc turns back to ink.
   const filled = useRef<string>(signal.fill);
   if (settled) filled.current = block;
@@ -635,7 +634,7 @@ function Morph({ state, size, lw }: { state: Status; size: number; lw: number })
         {/* A beat after the flood the mark draws; the one that no longer applies un-draws first, quickly. */}
         <g mask={settled ? undefined : `url(#${mask})`}>
           <Strokes d={mark(size * 0.29, false)} on={state === "success"} color={signal.on} width={mw} delay={2 * STATUS_BEAT} />
-          <Strokes d={mark(size * 0.33, true)} on={state === "failure"} color={accent.on} width={mw} delay={2 * STATUS_BEAT} />
+          <Strokes d={mark(size * 0.33, true)} on={state === "failure"} color={accent.main} width={mw} delay={2 * STATUS_BEAT} />
         </g>
       </svg>
     </span>
@@ -864,7 +863,7 @@ function PrimaryRow({ label, pressed, retrying }: { label: string; pressed: bool
       <span data-motion className="relative block" style={{ flex: "1 1 auto", marginRight: retrying ? u(ACTION_H + liquid.joined) : 0, transition: t("margin-right", retrying ? liquid.split : liquid.home) }}>
         {/* Sinks a few points while pressed and springs back with a little give. */}
         <span data-motion className="block" style={{ transform: `scale(${pressed ? pressScale(320, ACTION_H) : 1})`, transition: t("transform", pressed ? "press" : "release") }}>
-          <Liquid tint={accent.main} className="grid w-full place-items-center" style={{ height: u(ACTION_H), color: accent.on, fontSize: u(18), fontWeight: 500 }}>
+          <Liquid tint={signal.fill} className="grid w-full place-items-center" style={{ height: u(ACTION_H), color: signal.on, fontSize: u(18), fontWeight: 500 }}>
             <MorphText text={label} />
           </Liquid>
         </span>

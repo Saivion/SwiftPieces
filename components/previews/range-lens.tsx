@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { accent, font, ground } from "./palette";
+import { accent, font, ground, ink, signal } from "./palette";
 import { curve, ms, reduced, t } from "./piece-motion";
 import { Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
@@ -352,10 +352,10 @@ export function RangeLensPreview() {
           const x = side === "lower" ? lens.left - liquid.joined - HANDLE : lens.left + lens.width + liquid.joined;
           return (
             <span key={side} data-motion className="absolute top-0" style={{ left: u(x), width: u(HANDLE), height: u(ROW), transition: move(["left"]) }}>
-              <Liquid tint={on ? accent.main : undefined} className="flex h-full w-full items-center justify-center" style={{
+              <Liquid tint={on ? signal.fill : undefined} className="flex h-full w-full items-center justify-center" style={{
                 transform: `scale(${on ? 1.12 : 1})`, transition: [t("transform", on ? "press" : "release"), t("background-color", on ? "press" : "release")].join(", "),
               }}>
-                <span data-motion style={{ width: u(3), height: u(16), borderRadius: 999, background: on ? accent.on : ground.muted, transition: t("background-color", on ? "press" : "release") }} />
+                <span data-motion style={{ width: u(3), height: u(16), borderRadius: 999, background: on ? signal.on : ground.muted, transition: t("background-color", on ? "press" : "release") }} />
               </Liquid>
             </span>
           );

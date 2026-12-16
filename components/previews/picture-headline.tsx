@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useInView } from "@/lib/use-in-view";
-import { colorful, colorfulInk, font, ground, paper } from "./palette";
+import { subtleHex, font, ground, paper } from "./palette";
 import { follow, ms, springValue, t as tr, tiers, type Spring } from "./piece-motion";
 
 /*
@@ -47,10 +47,10 @@ const MARKS_HOLD = 550;
 /** A replay's new headline rises this many seconds behind the old one's fade. */
 const REPLAY_BEAT = 0.15;
 
-/** The scene colours the Swift piece's `Art` uses: prod's colourful house blocks plus the deeper tones it adds, with the
- *  red mascot sun (the pictures are content; accent pass 2). */
+/** The scene colours: the subtle pastels (Foundation Light hues, subtle pass) plus a few deeper muted tones, fixed like a
+ *  photo's so a sticker reads the same in both themes. The mascot sun is a soft blush with ink features. */
 const art = {
-  ...colorful, red: "#ff3b30", deepSky: "#4f85f2", paleSage: "#dbf2e0", deepSage: "#5ca875", night: "#262f5e", moon: colorful.butter, face: colorfulInk,
+  ...subtleHex, red: "#ffc1d6", deepSky: "#a9bcd6", paleSage: "#e6f4ef", deepSage: "#9ec7bb", night: "#3b3648", moon: subtleHex.butter, face: "#1a1a1a",
 } as const;
 
 export type Scene = "sun" | "waves" | "moon" | "hills" | "bloom";

@@ -70,7 +70,8 @@ const lines = (x, arr, X, Y, step, px, col, al = "left") => arr.forEach((s, i) =
 
 /* ---------- house sample art: flat Pop prints ---------- */
 // The photos are content, so they keep prod's colourful blocks (accent pass 2).
-const POP = { blue: "#2e8bff", yellow: "#ffc21a", teal: "#00c4a7", pink: "#ff005c", orange: "#ff8a1f", red: "#ff0000", ink: "#141414", paper: "#f4f3ef" };
+// Sample photos: the subtle pastels (palette.ts subtleHex, subtle pass), fixed like a print; red only for one tiny sun.
+const POP = { blue: "#d8e4f3", yellow: "#f4ead2", teal: "#d3efe8", pink: "#ffd9dc", orange: "#f9dfcf", red: "#ff0000", ink: "#141414", paper: "#f4f3ef", lilac: "#ead8f4" };
 const PRINTS = ["Sunrise", "Lake", "Pines", "Waves", "Dunes", "Night", "Bloom", "Kite"];
 const PH = new Map();
 function photo(w, h, seed) {
@@ -122,7 +123,7 @@ SK.MapExpand = [7.6, ({ x, S, u, lt, c, touch, mem }) => {
   // Closed: a place card in a list with a map thumbnail. Open: the map fills the stage, the card floats down onto
   // it as liquid glass, and the actions bud out of the card into a joined glass bar, with a neck while they leave.
   const key = c.glass + c.page + S; if (mem.key !== key) { mem.key = key; const L = c.dark;
-    const M = 36 * u, [mc, m] = mkc(M, M), R = mulberry(7), pal = L ? { land: "#1c1c1c", park: "#0f3a33", water: "#12305a", road: "#343434", edge: "#262626", minor: "#2a2a2a" } : { land: "#f4f3ef", park: "#bfeee6", water: "#b3d6ff", road: "#ffffff", edge: "#e3e1db", minor: "#fbfaf7" };
+    const M = 36 * u, [mc, m] = mkc(M, M), R = mulberry(7), pal = L ? { land: "#1c1c1c", park: "#213a35", water: "#26303d", road: "#343434", edge: "#262626", minor: "#2a2a2a" } : { land: "#f4f3ef", park: "#d3efe8", water: "#d8e4f3", road: "#ffffff", edge: "#e3e1db", minor: "#fbfaf7" };
     m.fillStyle = pal.land; m.fillRect(0, 0, M, M); m.fillStyle = pal.water; m.beginPath(); m.moveTo(0, M * .62); m.bezierCurveTo(M * .3, M * .55, M * .45, M * .8, M * .7, M * .74); m.bezierCurveTo(M * .85, M * .7, M, M * .78, M, M * .8); m.lineTo(M, M); m.lineTo(0, M); m.fill();
     m.fillStyle = pal.park; [[.2, .25, .12], [.78, .3, .09], [.55, .5, .06]].forEach(([a, b, r]) => { m.beginPath(); m.ellipse(a * M, b * M, r * M * 1.3, r * M, .3, 0, 7); m.fill(); });
     const road = (pts, w, col, ec) => { m.lineCap = m.lineJoin = "round"; m.strokeStyle = ec; m.lineWidth = w + .25 * u; m.beginPath(); pts.forEach(([a, b], i) => i ? m.lineTo(a * M, b * M) : m.moveTo(a * M, b * M)); m.stroke(); m.strokeStyle = col; m.lineWidth = w; m.stroke(); };
@@ -155,7 +156,7 @@ SK.MapExpand = [7.6, ({ x, S, u, lt, c, touch, mem }) => {
       x.save(); x.globalAlpha = ec; x.shadowColor = c.dark ? "rgba(0,0,0,0.5)" : "rgba(0,0,0,0.14)"; x.shadowBlur = 1.8 * u; x.shadowOffsetY = .7 * u; x.drawImage(mem.go, 0, 0); x.restore(); }
     x.save(); x.globalAlpha = ec; x.strokeStyle = c.dark ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.95)"; x.lineWidth = .1 * u; rr(x, card[0] + .05 * u, card[1] + .05 * u, card[2] - .1 * u, card[3] - .1 * u, 1.75 * u); x.stroke(); x.restore();
     acts.forEach(([ax, ay, aw, ah, b], k) => { if (b <= .45) return; x.save(); x.globalAlpha = ec * clamp((b - .45) * 2.6); const mid = [ax + aw / 2, ay + ah / 2];
-      if (k === 0) { x.fillStyle = c.accent; rr(x, ax + .12 * u, ay + .12 * u, aw - .24 * u, ah - .24 * u, ah * .42 - .12 * u); x.fill(); const s = aw / pw; x.translate(mid[0], mid[1]); x.scale(s, s); icon(x, "M12 2.8l9.2 9.2-9.2 9.2-9.2-9.2z M9 14.5v-3h5M12.5 9l2 2-2 2", -4.2 * u, 0, 1.6 * u, c.accentOn, { lw: 2 }); txt(x, "Directions", .9 * u, 0, 1.1 * u, c.accentOn); }
+      if (k === 0) { x.fillStyle = c.signal; rr(x, ax + .12 * u, ay + .12 * u, aw - .24 * u, ah - .24 * u, ah * .42 - .12 * u); x.fill(); const s = aw / pw; x.translate(mid[0], mid[1]); x.scale(s, s); icon(x, "M12 2.8l9.2 9.2-9.2 9.2-9.2-9.2z M9 14.5v-3h5M12.5 9l2 2-2 2", -4.2 * u, 0, 1.6 * u, c.accent, { lw: 2 }); txt(x, "Directions", .9 * u, 0, 1.1 * u, c.on); }
       else { x.strokeStyle = c.dark ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.95)"; x.lineWidth = .1 * u; rr(x, ax + .05 * u, ay + .05 * u, aw - .1 * u, ah - .1 * u, ah * .42); x.stroke(); icon(x, k === 1 ? IC.phone : "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c2.6 2.6 3.6 5.6 3.6 9s-1 6.4-3.6 9c-2.6-2.6-3.6-5.6-3.6-9s1-6.4 3.6-9z", mid[0], mid[1], 1.55 * u * (aw / bh), c.text, { lw: 2 }); }
       x.restore(); });
     x.save(); x.globalAlpha = clamp(ec * 1.4 - .4); liquid(x, c, u, MO[0] + 1 * u, MO[1] + 1 * u, 3.2 * u, 3.2 * u, 1.6 * u); icon(x, IC.back, MO[0] + 2.55 * u, MO[1] + 2.6 * u, 1.5 * u, c.text, { lw: 2.4 }); x.restore();

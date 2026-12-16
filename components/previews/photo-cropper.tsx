@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { accent, blocks, colorful, font, ground, groundHex, ink, shade } from "./palette";
+import { accent, blocks, subtle, font, ground, groundHex, ink, signal, shade } from "./palette";
 import { follow, ms, pressScale, roles, rubberBand, settleTime, springValue, t, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
@@ -56,9 +56,10 @@ const REST: Framing = { aspect: "square", zoom: 1, cx: 0.5, cy: 0.5, turns: 0 };
 const u = (px: number) => `${(px / 5.6).toFixed(3)}cqw`;
 
 /* Clear glass, local to this preview (skill §4): one glass body with a hairline ring, a top light and one soft
-   shadow; an accent glass lens marks the selection (accent pass 2). */
+   shadow; a brighter glass lens marks the selection. */
 const GLASS = "linear-gradient(180deg, var(--pv-glass-solid, #2a2a2d), color-mix(in srgb, var(--pv-glass-solid, #2a2a2d) 70%, var(--pv-bg, #121212)))";
 const glassShadow = (lift = false) => `inset 0 1px 0 var(--pv-glass-rim, rgba(255,255,255,.12)), 0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(2)} ${shade(0.1)}, 0 ${u(lift ? 18 : 12)} ${u(lift ? 34 : 28)} -${u(16)} ${shade(lift ? 0.8 : 0.6)}`;
+const LENS = "var(--pv-glass-light, #3a3a3a)";
 const lensShadow = () => `0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(3)} ${shade(0.3)}`;
 /** A quiet fill (chips, icon tiles, tracks) and the strong hairline (outline badges), both tints of ink. */
 const FILL = "color-mix(in srgb, var(--pv-ink, #fafafa) 7%, transparent)";
@@ -307,13 +308,12 @@ function useChipSlots() {
   return { row, slots };
 }
 
-/** The photo the Swift example draws: sky, sun, clouds, layered hills, cypresses and a red tram under its wire. The photo
- *  is content, so it keeps prod's colourful blocks and the accent red tram (accent pass 2). */
+/** The photo the Swift example draws: sky, sun, clouds, layered hills, cypresses and a red tram under its wire. */
 function Scene() {
   return (
     <svg aria-hidden viewBox="0 0 1600 1200" preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block" }}>
-      <rect width="1600" height="1200" fill={colorful.sky} />
-      <circle cx="1215" cy="285" r="105" fill={colorful.butter} />
+      <rect width="1600" height="1200" fill={subtle.sky} />
+      <circle cx="1215" cy="285" r="105" fill={subtle.butter} />
       <g fill={PAPER}>
         <rect x="262" y="300" width="268" height="56" rx="28" />
         <circle cx="352" cy="300" r="50" />
@@ -322,20 +322,20 @@ function Scene() {
         <circle cx="990" cy="212" r="32" />
         <circle cx="1046" cy="204" r="40" />
       </g>
-      <path d="M0 690 C180 560 380 560 560 650 C720 730 860 560 1060 590 C1260 620 1380 540 1600 600 L1600 1200 L0 1200 Z" fill={colorful.lilac} />
-      <path d="M0 840 C260 720 520 760 760 820 C1000 880 1260 760 1600 790 L1600 1200 L0 1200 Z" fill={colorful.sage} />
+      <path d="M0 690 C180 560 380 560 560 650 C720 730 860 560 1060 590 C1260 620 1380 540 1600 600 L1600 1200 L0 1200 Z" fill={subtle.lilac} />
+      <path d="M0 840 C260 720 520 760 760 820 C1000 880 1260 760 1600 790 L1600 1200 L0 1200 Z" fill={subtle.sage} />
       <g fill={ink}>
         <ellipse cx="196" cy="770" rx="16" ry="48" />
         <ellipse cx="236" cy="784" rx="12" ry="36" />
         <ellipse cx="1372" cy="752" rx="15" ry="46" />
         <ellipse cx="1408" cy="766" rx="11" ry="32" />
       </g>
-      <path d="M0 980 C400 900 1000 930 1600 960 L1600 1200 L0 1200 Z" fill={colorful.sand} />
+      <path d="M0 980 C400 900 1000 930 1600 960 L1600 1200 L0 1200 Z" fill={subtle.sand} />
       <rect y="1048" width="1600" height="7" fill={ink} />
       <rect y="1070" width="1600" height="7" fill={ink} />
       <path d="M0 790 C540 812 1060 812 1600 786" fill="none" stroke={ink} strokeWidth="5" />
       <path d="M748 838 L790 806 L832 838" fill="none" stroke={ink} strokeWidth="5" strokeLinejoin="round" />
-      <rect x="560" y="858" width="440" height="170" rx="34" fill={accent.main} />
+      <rect x="560" y="858" width="440" height="170" rx="34" fill={subtle.tangerine} />
       <rect x="588" y="838" width="384" height="30" rx="15" fill={PAPER} />
       <g fill={ink}>
         {[592, 680, 768, 856].map((x) => <rect key={x} x={x} y="888" width="70" height="58" rx="12" />)}
@@ -344,7 +344,7 @@ function Scene() {
         <circle cx="920" cy="1030" r="24" />
       </g>
       <rect x="560" y="964" width="440" height="12" fill={PAPER} />
-      <circle cx="986" cy="996" r="9" fill={colorful.butter} />
+      <circle cx="986" cy="996" r="9" fill={subtle.butter} />
     </svg>
   );
 }
@@ -357,7 +357,7 @@ function AspectGlyph({ aspect, selected, turns, cut }: { aspect: AspectId; selec
   const long = side * (ratio === 1 ? 0.86 : 1);
   const w = ratio >= 1 ? long : long * ratio;
   const h = ratio >= 1 ? long / ratio : long;
-  const color = selected ? accent.on : ground.muted;
+  const color = selected ? accent.main : ground.muted;
   return (
     <span className="grid place-items-center" style={{ width: u(side), height: u(side) }}>
       <span
@@ -375,7 +375,7 @@ function Spinner() {
     <span data-motion className="block" style={{ width: u(18), height: u(18), animation: "pc-spin .9s steps(8) infinite" }}>
       <svg aria-hidden viewBox="0 0 24 24" style={{ width: "100%", height: "100%" }}>
         {Array.from({ length: 8 }, (_, k) => (
-          <line key={k} x1="12" y1="3" x2="12" y2="7.5" stroke={accent.on} strokeWidth={1.7} strokeLinecap="round" opacity={0.25 + (k / 7) * 0.75} transform={`rotate(${k * 45} 12 12)`} />
+          <line key={k} x1="12" y1="3" x2="12" y2="7.5" stroke={signal.on} strokeWidth={1.7} strokeLinecap="round" opacity={0.25 + (k / 7) * 0.75} transform={`rotate(${k * 45} 12 12)`} />
         ))}
       </svg>
     </span>
@@ -532,7 +532,7 @@ export function PhotoCropperPreview() {
                   <Liquid
                     key={k}
                     radius={18}
-                    tint={accent.main}
+                    tint={LENS}
                     style={{ boxShadow: lensShadow(),
                       position: "absolute", top: 0, bottom: 0, left: `${slot[0].toFixed(3)}%`, right: `${slot[1].toFixed(3)}%`,
                       transition: cut ? "none" : t(["left", "right"], k === 0 ? "snap" : PUCK_TRAIL),
@@ -549,7 +549,7 @@ export function PhotoCropperPreview() {
                       className="relative flex flex-col items-center"
                       style={{
                         minWidth: u(58), padding: `${u(7)} ${u(10)}`, boxSizing: "border-box", gap: u(4),
-                        color: selected ? accent.on : ground.muted,
+                        color: selected ? ground.text : ground.muted,
                         transform: s.press === id ? `scale(${CHIP_PRESS})` : "none",
                         transition: `${t("transform", s.press === id ? "press" : "release")}, ${cut ? "color 0s" : t("color", "snap")}`,
                       }}
@@ -582,9 +582,9 @@ export function PhotoCropperPreview() {
             </div>
             <span className="flex-1" style={{ minWidth: u(liquid.merge) }} />
             <Liquid radius={18.5}
-              tint={accent.main}
+              tint={signal.fill}
               className="grid place-items-center"
-              style={{ height: u(44), padding: `0 ${u(18)}`, color: accent.on, fontSize: u(17), fontWeight: 500, ...sink(s.press === "choose", CHOOSE_PRESS) }}
+              style={{ height: u(44), padding: `0 ${u(18)}`, color: signal.on, fontSize: u(17), fontWeight: 500, ...sink(s.press === "choose", CHOOSE_PRESS) }}
             >
               {/* The label blurs out as the spinner arrives at once with the render; the check blurs in on success, and a
                   beat later the label blurs back in on dismiss. The capsule holds its width throughout. */}

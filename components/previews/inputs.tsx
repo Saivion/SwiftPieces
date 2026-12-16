@@ -287,12 +287,11 @@ const stepperSteps: readonly StepperState[] = [
 ];
 
 /**
- * The liquid stepper, as the Swift piece: accent glass minus and plus bubbles joined to a glass numeral pill by liquid necks.
+ * The liquid stepper, as the Swift piece: clear glass minus and plus bubbles joined to a glass numeral pill by liquid necks.
  * At a bound that button melts into the pill (its tint draining as it goes) and buds back out the moment it can act;
  * its slot keeps its width, so the stepper never changes size.
  */
-/** Ink on clear glass for the numeral pill. The minus and plus keys are accent glass with white glyphs while they can act,
- *  as on prod (accent pass 2). */
+/** Ink on clear glass (Clear glass D1: the stepper's keys are glass, their glyphs ink). */
 const inkOnTint = ground.text;
 
 function Stepper({ value, min, max, block, press, tap, tapKey, scrub, ruler = 0, past = 0, track, stepMs }: { value: number; min: number; max: number; block?: string; press?: Key; tap?: Key; tapKey?: object; scrub?: boolean; ruler?: number; past?: number; track?: boolean; stepMs: number }) {
@@ -315,7 +314,7 @@ function Stepper({ value, min, max, block, press, tap, tapKey, scrub, ruler = 0,
     return (
       <span className="flex items-center justify-center" style={{ width: u(H), height: u(H) }}>
         <span data-motion className="flex" style={{ transform: `scale(${down ? 0.9 : 1})`, transition: t("transform", down ? "press" : "release") }}>
-          <Liquid tint={out ? accent.main : undefined} bud={{ out, home: [name === "minus" ? home : -home, 0] }} className="flex items-center justify-center" style={{ width: u(H), height: u(H), color: accent.on }}>
+          <Liquid bud={{ out, home: [name === "minus" ? home : -home, 0] }} className="flex items-center justify-center" style={{ width: u(H), height: u(H), color: inkOnTint }}>
             <BudContent out={out}><span ref={name === "plus" ? plusRef : minusRef} data-motion style={{ display: "flex" }}><Glyph name={name} size={17} stroke={2} /></span></BudContent>
           </Liquid>
         </span>
@@ -453,9 +452,9 @@ function Rail({ options, selected, from, multi, counts, pressed }: { options: st
               <span key={o} data-motion className="absolute" style={{ left: 0, top: u(TOP), width: u(p.w), height: u(H), zIndex: multi ? (picked ? options.length - i : options.length + 1) : undefined, transform: `translateX(${u(p.x)})`, transition: [t("transform", follow("snap", picked ? 0 : 2)), t("width", "morph")].join(", ") }}>
                 {/* The shared press sinks with no bounce and springs back through rest; a pick's tint comes on with it. */}
                 <span data-motion className="block h-full w-full" style={{ transform: `scale(${down ? pressScale(p.w, H) : 1})`, transition: t("transform", down ? "press" : "release") }}>
-                  <Liquid tint={picked ? accent.main : surface.trackSolid} className="flex h-full w-full items-center justify-center whitespace-nowrap" style={{ ...label, gap: u(6), color: picked ? accent.on : ground.text, fontWeight: picked ? 500 : 400, transition: t(["background-color", "color"], "snap") }}>
+                  <Liquid tint={picked ? surface.lensSolid : surface.trackSolid} className="flex h-full w-full items-center justify-center whitespace-nowrap" style={{ ...label, gap: u(6), color: ground.text, fontWeight: picked ? 500 : 400, transition: t(["background-color", "color"], "snap") }}>
                     {/* A glyph arriving inside the glass blurs in. */}
-                    {picked ? <span data-motion style={{ display: "flex", color: accent.on, animation: `fr-swap ${curve("snap").ms}ms ${curve("snap").easing} both` }}><Glyph name="check" size={12} stroke={2.2} /></span> : null}
+                    {picked ? <span data-motion style={{ display: "flex", color: accent.main, animation: `fr-swap ${curve("snap").ms}ms ${curve("snap").easing} both` }}><Glyph name="check" size={12} stroke={2.2} /></span> : null}
                     {o}
                     {counts ? <span className="tabular-nums" style={{ fontSize: u(12), fontWeight: 500, color: ground.muted, transition: t("color", "snap") }}>{counts[o]}</span> : null}
                   </Liquid>
@@ -467,16 +466,16 @@ function Rail({ options, selected, from, multi, counts, pressed }: { options: st
             // Single-select: one brighter glass lens between its live edges, melting into each chip it crosses. Inside it
             // every label is drawn in its ink, cut to the same outline, so a label turns exactly under the puck's
             // edge as it passes instead of crossfading.
-            <Liquid tint={accent.main} className="absolute overflow-hidden" style={{
+            <Liquid tint={surface.lensSolid} className="absolute overflow-hidden" style={{
               top: u(TOP), height: u(H), left: "var(--fr-lo)", width: "calc(var(--fr-hi) - var(--fr-lo))",
               "--fr-lo": u(sel.x), "--fr-hi": u(sel.x + sel.w),
               transition: [t("--fr-hi", rightward ? "snap" : trail), t("--fr-lo", rightward ? trail : "snap")].join(", "),
             } as CSSProperties}>
               {/* The puck's own face over the chips' labels, as the glass hides what is under it. */}
-              <span className="absolute inset-0" style={{ background: accent.main }} />
+              <span className="absolute inset-0" style={{ background: surface.lensSolid }} />
               <span className="absolute top-0" style={{ left: "calc(var(--fr-lo) * -1)", width: u(contentW), height: u(H) }}>
                 {pos.map((p) => (
-                  <span key={p.o} className="absolute flex items-center justify-center whitespace-nowrap" style={{ ...label, left: u(p.x), top: 0, width: u(p.w), height: u(H), color: accent.on, fontWeight: 500 }}>{p.o}</span>
+                  <span key={p.o} className="absolute flex items-center justify-center whitespace-nowrap" style={{ ...label, left: u(p.x), top: 0, width: u(p.w), height: u(H), color: accent.main, fontWeight: 500 }}>{p.o}</span>
                 ))}
               </span>
             </Liquid>

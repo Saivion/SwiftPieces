@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { accent, font, ground, ink } from "./palette";
+import { accent, font, ground, ink, signal } from "./palette";
 import { curve, pressScale, t } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -240,7 +240,7 @@ export function WaveformScrubPreview() {
           <div className="flex items-center" style={{ height: u(H), gap: u(J) }}>
             {/* Play: red, the one signal on the control. It sinks under the finger, and its glyph blurs to pause. */}
             <span data-motion className="flex" style={{ transform: `scale(${s.press === "play" ? pressScale(H, H) : 1})`, transition: t("transform", s.press === "play" ? "press" : "release") }}>
-              <Liquid radius={H * 0.42} tint={accent.main} className="relative grid place-items-center" style={{ width: u(H), height: u(H), color: accent.on }}>
+              <Liquid radius={H * 0.42} tint={signal.fill} className="relative grid place-items-center" style={{ width: u(H), height: u(H), color: signal.on }}>
                 {(["play", "pause"] as const).map((name) => (
                   <span
                     key={name}

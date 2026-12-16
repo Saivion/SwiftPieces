@@ -187,7 +187,7 @@ export function GuestsPillPreview() {
                 const enabled = delta < 0 ? counts[i] > row.min : true;
                 const button = (
                   <span key={delta} className="grid place-items-center" style={{
-                    width: u(36), height: u(36), borderRadius: u(36 * 0.42), ...(lit ? { ...surface.lens, background: accent.main } : surface.fill), color: lit ? accent.on : ground.text, opacity: enabled ? 1 : 0.35,
+                    width: u(36), height: u(36), borderRadius: u(36 * 0.42), ...(lit ? surface.lens : surface.fill), color: ground.text, opacity: enabled ? 1 : 0.35,
                     transform: `scale(${lit ? 1.1 : 1})`, transition: "background-color 200ms ease-out, color 200ms ease-out, transform 180ms cubic-bezier(.3,1.6,.5,1), opacity 200ms ease-out",
                   }}>
                     <Glyph d={delta > 0 ? ICON.plus : ICON.minus} size={14} stroke={2} />
@@ -238,16 +238,16 @@ export function ReminderPillPreview() {
       <PillShell open={open} width={shown === null ? 146 : 186} panel={[280, REMINDERS.length * REMIND_ROW + 12]} lead={<Glyph d={ICON.bell} size={18} color={bell} />} label={label}>
         <div className="relative" style={{ paddingBlock: u(6) }}>
           <span className="absolute" style={{
-            left: u(6), right: u(6), height: u(REMIND_ROW - 4), top: u(6 + (picked ?? 0) * REMIND_ROW + 2), borderRadius: u((REMIND_ROW - 4) * 0.42), ...surface.lens, background: accent.main,
+            left: u(6), right: u(6), height: u(REMIND_ROW - 4), top: u(6 + (picked ?? 0) * REMIND_ROW + 2), borderRadius: u((REMIND_ROW - 4) * 0.42), ...surface.lens,
             opacity: picked === null ? 0 : 1, transition: `${tr("top", "snap")}, opacity 160ms ease-out`,
           }} />
           {REMINDERS.map((r, i) => {
             const on = picked === i;
             return (
-              <div key={r.title} className="relative flex items-center" style={{ height: u(REMIND_ROW), paddingInline: u(16), gap: u(10), fontSize: u(17), color: on ? accent.on : ground.text, fontWeight: on ? 500 : 400, transition: "color 200ms ease-out" } as CSSProperties}>
-                <span className="grid place-items-center" style={{ width: u(22), color: on ? accent.on : ground.muted }}><Glyph d={r.icon} size={18} /></span>
+              <div key={r.title} className="relative flex items-center" style={{ height: u(REMIND_ROW), paddingInline: u(16), gap: u(10), fontSize: u(17), color: ground.text, fontWeight: on ? 500 : 400 } as CSSProperties}>
+                <span className="grid place-items-center" style={{ width: u(22), color: on ? accent.main : ground.muted }}><Glyph d={r.icon} size={18} /></span>
                 {r.title}
-                <span className="ml-auto tabular-nums" style={{ fontSize: u(13), color: on ? accent.on : ground.muted, opacity: on ? 0.8 : 1 }}>{r.detail}</span>
+                <span className="ml-auto tabular-nums" style={{ fontSize: u(13), color: ground.muted }}>{r.detail}</span>
               </div>
             );
           })}

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { accent, font, ground, ink } from "./palette";
+import { accent, font, ground, ink, signal } from "./palette";
 import { curve, pressScale, rubberBand, t } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
@@ -400,9 +400,9 @@ export function VoiceRecorderPreview() {
           {/* The mic: neutral glass at rest, red while recording, the red send button while hands-free. */}
           <span data-motion className="absolute" style={{ left: u(W - SIDE), top: u(ABOVE), width: u(SIDE), height: u(SIDE), translate: `${u(-s.slide)} 0`, scale: String(micScale), transition: micMotion }}>
             <Liquid radius={SIDE * 0.42}
-              tint={recording ? accent.main : undefined}
+              tint={recording ? signal.fill : undefined}
               className="grid h-full w-full place-items-center"
-              style={{ color: recording ? accent.on : ground.text, transition: `background-color ${recording ? 140 : 160}ms ease-out, color 160ms` }}
+              style={{ color: recording ? signal.on : ground.text, transition: `background-color ${recording ? 140 : 160}ms ease-out, color 160ms` }}
             >
               <Swap shown={locked ? "arrowUp" : "mic"} names={["mic", "arrowUp"]} size={22} stroke={locked ? 2.6 : 2} />
             </Liquid>

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { accent, blocks, colorful, colorfulInk, font, ground, paper, surface } from "./palette";
+import { accent, blocks, subtle, font, ground, ink, paper, signal } from "./palette";
 import { pressScale, rubberBand, t } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -190,23 +190,23 @@ function Glyph({ name, size, flip, style }: { name: keyof typeof glyphs; size: s
   );
 }
 
-/** The two covers, block art as the Swift example draws it, in prod's colourful blocks (content; accent pass 2): a butter sun over a sage hill on sky; lilac with lanterns. */
+/** The two covers, block art as the Swift example draws it: a butter sun over a sage hill on sky; lilac with lanterns. */
 function Cover({ track }: { track: 0 | 1 }) {
   return (
     <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block" }}>
       {track === 0 ? (
         <>
-          <rect width="100" height="100" fill={colorful.sky} />
-          <circle cx="67" cy="31" r="15" fill={colorful.butter} />
-          <path d="M0 70 C30 48 62 50 100 62 L100 100 L0 100Z" fill={colorful.sage} />
-          <path d="M0 86 C36 74 70 80 100 84 L100 100 L0 100Z" fill={colorful.sand} />
+          <rect width="100" height="100" fill={subtle.sky} />
+          <circle cx="67" cy="31" r="15" fill={subtle.butter} />
+          <path d="M0 70 C30 48 62 50 100 62 L100 100 L0 100Z" fill={subtle.sage} />
+          <path d="M0 86 C36 74 70 80 100 84 L100 100 L0 100Z" fill={subtle.sand} />
         </>
       ) : (
         <>
-          <rect width="100" height="100" fill={colorful.lilac} />
-          {([[26, 50, 15, colorful.butter], [56, 36, 12, colorful.sand], [78, 60, 10, colorful.sky]] as const).map(([x, y, r, fill]) => (
+          <rect width="100" height="100" fill={subtle.lilac} />
+          {([[26, 50, 15, subtle.butter], [56, 36, 12, subtle.sand], [78, 60, 10, subtle.sky]] as const).map(([x, y, r, fill]) => (
             <g key={x}>
-              <rect x={x - 0.4} y={0} width={0.8} height={y - r} fill={colorfulInk} />
+              <rect x={x - 0.4} y={0} width={0.8} height={y - r} fill={ink} />
               <circle cx={x} cy={y} r={r} fill={fill} />
             </g>
           ))}
@@ -342,7 +342,7 @@ export function NowPlayingPreview() {
             {/* The red play bubble: it flies from the bar's end to the middle of the transport and swells. */}
             <div data-motion style={{ position: "absolute", left: u(play.x - play.side / 2), top: u(play.y - play.side / 2), width: u(play.side), height: u(play.side), transition: geo(["left", "top", "width", "height"]) }}>
               <div data-motion style={{ width: "100%", height: "100%", ...sink(s.press === "play", play.side, play.side) }}>
-                <Liquid radius={play.side * 0.42} tint={accent.main} className="flex items-center justify-center" style={{ width: "100%", height: "100%", color: accent.on }}>
+                <Liquid radius={play.side * 0.42} tint={signal.fill} className="flex items-center justify-center" style={{ width: "100%", height: "100%", color: signal.on }}>
                   <span key={s.playing ? "pause" : "play"} data-motion style={{ display: "flex", width: "42%", height: "42%", animation: prev.playing !== s.playing ? "np-swap 320ms ease-out both" : undefined }}>
                     <Glyph name={s.playing ? "pause" : "play"} size="100%" style={{ transform: s.playing ? undefined : "translateX(4%)" }} />
                   </span>

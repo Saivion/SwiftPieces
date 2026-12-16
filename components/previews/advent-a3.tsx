@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { accent, font, ground, shade, signal } from "./palette";
+import { accent, accentQuiet, font, ground, shade, signal } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText } from "./piece-liquid";
 
@@ -151,7 +151,7 @@ export function RescheduleDragPreview() {
       <div className="absolute" style={{ left: u(RD_X), width: u(RD_W), top: u(y(30)), height: u(RD_HOUR - 4), borderRadius: u(14), border: `1.5px dashed ${STRONG}`, opacity: lifted || top !== 30 ? 0.8 : 0, transition: "opacity 240ms" }} />
       <div className="absolute" style={{
         left: u(RD_X), width: u(RD_W), top: u(y(top)), height: u(RD_HOUR - 4), borderRadius: u(14), padding: `${u(7)} ${u(12)}`, lineHeight: 1.25, zIndex: 2,
-        background: lifted ? accent.main : GLASS, color: lifted ? accent.on : ground.text, boxShadow: glassShadow(lifted),
+        background: lifted ? `linear-gradient(${accentQuiet.bg}, ${accentQuiet.bg}), ${GLASS}` : GLASS, color: ground.text, boxShadow: lifted ? `inset ${u(3)} 0 0 ${accentQuiet.mark}, ${glassShadow(lifted)}` : glassShadow(lifted),
         transform: `scale(${lifted ? 1.03 : 1})`,
         transition: `${tr("top", "snap")}, ${tr("transform", lifted ? "press" : "success")}, background 200ms, color 200ms, box-shadow 240ms`,
       }}>

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties } from "react";
-import { accent, blocks, colorful, font, ground, status } from "./palette";
+import { accent, blocks, subtle, font, ground, signal } from "./palette";
 import { curve, pressScale, t, tiers, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, budStyle } from "./piece-liquid";
 
@@ -55,13 +55,13 @@ function useSteps<T extends { ms: number }>(steps: readonly T[]) {
   return steps[i];
 }
 
-/** The same flat scenes the Swift example draws: sky, sun, land, in prod's colourful blocks (content; accent pass 2). */
+/** The same flat scenes the Swift example draws: sky, sun, land. */
 const SCENES: Array<[string, string, string]> = [
-  [colorful.sky, colorful.butter, colorful.sage],
-  [colorful.sand, colorful.tangerine, colorful.lilac],
-  [colorful.sage, PAPER, colorful.sky],
-  [colorful.lilac, colorful.butter, colorful.sky],
-  [colorful.butter, PAPER, colorful.sand],
+  [subtle.sky, subtle.butter, subtle.sage],
+  [subtle.sand, subtle.tangerine, subtle.lilac],
+  [subtle.sage, PAPER, subtle.sky],
+  [subtle.lilac, subtle.butter, subtle.sky],
+  [subtle.butter, PAPER, subtle.sand],
 ];
 
 type Phase = "spin" | "ring" | "loaded" | "failed";
@@ -230,7 +230,7 @@ function PhotoTile({ tile, x, glide, press }: { tile: Tile; x: number; glide: bo
               {/* The bud moves a wrapper, so the glass can flood red and drain on its own beat as the Swift tint does. */}
               <div data-motion style={{ position: "absolute", left: "50%", top: "50%", width: u(BUBBLE), height: u(BUBBLE), margin: `${u(-BUBBLE / 2)} 0 0 ${u(-BUBBLE / 2)}`, ...budStyle({ out: status, home: REMOVE_AT }, u(1)) }}>
                 <Liquid radius={BUBBLE * 0.42}
-                  tint={status && failed ? accent.main : undefined}
+                  tint={status && failed ? signal.fill : undefined}
                   className="grid place-items-center"
                   style={{ width: u(BUBBLE), height: u(BUBBLE), transition: t("background-color", failed ? "error" : "snap") }}
                 >
@@ -240,7 +240,7 @@ function PhotoTile({ tile, x, glide, press }: { tile: Tile; x: number; glide: bo
                       <span data-motion style={{ gridArea: "1 / 1", display: "grid", placeItems: "center", ...swap(face !== "retry"), transition: t(["opacity", "filter", "transform"], face === "retry" ? "error" : "snap") }}>
                         <Ring p={ringP} color={accent.main} />
                       </span>
-                      <span data-motion style={{ gridArea: "1 / 1", display: "grid", placeItems: "center", color: accent.on, ...swap(face === "retry"), transition: t(["opacity", "filter", "transform"], face === "retry" ? "error" : "snap") }}>
+                      <span data-motion style={{ gridArea: "1 / 1", display: "grid", placeItems: "center", color: accent.main, ...swap(face === "retry"), transition: t(["opacity", "filter", "transform"], face === "retry" ? "error" : "snap") }}>
                         <Glyph d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5" size={13} width={3} />
                       </span>
                     </span>
@@ -289,7 +289,7 @@ export function AttachmentTrayPreview() {
           <div data-motion style={{ position: "absolute", inset: 0, ...pressed(s.press === "add", TILE_PRESS) }}>
             <LiquidGroup unit={u(1)} axis="both" lift={false}>
               <Liquid radius={18} className="flex flex-col items-center justify-center" style={{ width: u(SIDE), height: u(SIDE), gap: u(5) }}>
-                <span className="grid place-items-center" style={{ width: u(SIDE * 0.4), height: u(SIDE * 0.4), borderRadius: u(SIDE * 0.4 * 0.42), background: accent.main, color: accent.on, opacity: full ? 0.25 : 1, transition: t("opacity", "snap") }}>
+                <span className="grid place-items-center" style={{ width: u(SIDE * 0.4), height: u(SIDE * 0.4), borderRadius: u(SIDE * 0.4 * 0.42), background: signal.fill, color: signal.on, opacity: full ? 0.25 : 1, transition: t("opacity", "snap") }}>
                   <Glyph d="M12 6v12M6 12h12" size={SIDE * 0.2} width={2} />
                 </span>
                 <span style={{ fontSize: u(12), fontWeight: 500, fontVariantNumeric: "tabular-nums", color: full ? ground.text : ground.muted, transition: t("color", "snap") }}>

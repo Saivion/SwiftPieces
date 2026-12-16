@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { accent, font, ground, ink, shade } from "./palette";
+import { accent, font, ground, ink, shade, signal } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -133,7 +133,7 @@ export function StepTrayPreview() {
             {node}
           </div>
         ))}
-        <div className="absolute flex items-center justify-center" style={{ left: u(18), right: u(18), bottom: u(18), height: u(54), borderRadius: u(22), background: accent.main, color: accent.on, fontSize: u(17) }}>
+        <div className="absolute flex items-center justify-center" style={{ left: u(18), right: u(18), bottom: u(18), height: u(54), borderRadius: u(22), background: signal.fill, color: signal.on, fontSize: u(17) }}>
           <MorphText text={["Continue", "Send $40", "Done"][step]} />
         </div>
       </div>
@@ -169,7 +169,7 @@ export function SplitButtonPreview() {
       <span style={{ fontSize: u(15), lineHeight: 1.3, color: ground.muted }}>2.14 km · 5&apos;58&quot; /km</span>
       <LiquidGroup unit={UNIT} axis="x" style={{ marginTop: u(56), width: u(440), height: u(SB_H) }}>
         <div className="relative" style={{ width: u(440), height: u(SB_H) }}>
-          <Liquid radius={SB_H * 0.42} tint={accent.main} bud={{ out: paused, rest: [finRest, 0], home: [0, 0] }} className="absolute flex items-center justify-center" style={{ left: `calc(50% - ${u(finW / 2)})`, top: 0, width: u(finW), height: u(SB_H), gap: u(8), fontSize: u(17), color: accent.on, opacity: paused ? 1 : 0, transition: paused ? "opacity 120ms" : "opacity 200ms ease-in 60ms" }}>
+          <Liquid radius={SB_H * 0.42} tint={signal.fill} bud={{ out: paused, rest: [finRest, 0], home: [0, 0] }} className="absolute flex items-center justify-center" style={{ left: `calc(50% - ${u(finW / 2)})`, top: 0, width: u(finW), height: u(SB_H), gap: u(8), fontSize: u(17), color: signal.on, opacity: paused ? 1 : 0, transition: paused ? "opacity 120ms" : "opacity 200ms ease-in 60ms" }}>
             <span className="flex items-center" style={{ gap: u(8), opacity: paused ? 1 : 0, filter: `blur(${paused ? 0 : 6}px)`, transition: paused ? "opacity 300ms ease-out 100ms, filter 300ms ease-out 100ms" : "opacity 140ms, filter 140ms" }}>
               <Glyph d={ICON.flag} size={16} />Finish
             </span>
@@ -187,7 +187,7 @@ export function SplitButtonPreview() {
 // MARK: Pull to Search
 
 /** Each list keeps prod's colour on its glyph (content; accent pass 2): Side projects is the accent red. */
-const LISTS: [string, number, string][] = [["Groceries", 12, "#ff8a5c"], ["Side projects", 7, accent.main], ["Trip to Lisbon", 4, "#ffc1d6"], ["Reading list", 9, ground.subtle], ["Workouts", 3, "#f2361c"]];
+const LISTS: [string, number, string][] = [["Groceries", 12, ground.subtle], ["Side projects", 7, accent.main], ["Trip to Lisbon", 4, ground.subtle], ["Reading list", 9, ground.subtle], ["Workouts", 3, ground.subtle]];
 const PS_W = 380, PS_TH = 72;
 
 export function PullToSearchPreview() {
