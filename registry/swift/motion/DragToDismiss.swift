@@ -24,7 +24,7 @@ import SwiftUI
 ///   - progress: Optional binding that receives the dismiss progress (0 at rest, 1 armed) so the presenter can scale its background from 0.94 back to 1.
 ///   - scrollOffset: Vertical offset of a scroll view inside the content. The drag is only captured at 0. On iOS 18 the modifier observes the inner scroll view itself.
 ///   - phase: Optional binding that receives the current phase (idle, dragging, armed, returning, committing), to dim chrome while dragging or drive a hint of your own (set `style.hint` to `nil` then).
-///   - style: Scrim color and opacity at rest, how much the view shrinks at full progress, and the hint's words. `.standard` is a near-black `#141414` scrim at 0.5 with a 0.15 shrink and a "Release to close" hint.
+///   - style: Scrim color and opacity at rest, how much the view shrinks at full progress, and the hint's words. `.standard` is a near-black `#0A0A0A` scrim at 0.5 with a 0.15 shrink and a "Release to close" hint.
 ///   - onDismiss: Called once the view has flown off (faded, under Reduce Motion); end the presentation here.
 public extension View {
     func dragToDismiss(
@@ -64,7 +64,7 @@ public struct DragToDismiss: ViewModifier {
             self.hint = hint
         }
 
-        /// Near-black `#141414` scrim at 0.5, 0.15 shrink, "Release to close" hint.
+        /// Near-black `#0A0A0A` scrim at 0.5, 0.15 shrink, "Release to close" hint.
         public static let standard = Style()
         /// No scrim, for cards that sit over live content.
         public static let clear = Style(scrimOpacity: 0)
