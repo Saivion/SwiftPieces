@@ -11,7 +11,7 @@ const u = (n: number) => `${+(n * 0.16).toFixed(3)}cqw`;
 
 function Stage({ children }: { children: ReactNode }) {
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, color: ground.text, fontFamily: font.stack, fontWeight: 600 }}>
+    <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, color: ground.text, fontFamily: font.stack, fontWeight: 400 }}>
       {children}
     </div>
   );
