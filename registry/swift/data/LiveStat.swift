@@ -697,7 +697,7 @@ public struct LiveStatStyle: Sendable {
     public var muted: Color
     /// Sparkline color when no `tint` is passed.
     public var line: Color
-    /// Dot marking the latest or scrubbed value.
+    /// Dot marking the latest or scrubbed value: the accent, `#FF0000`, the live data point.
     public var accent: Color
     /// Chip fill for a rise, and the scrub flag's glass tint when the line has risen since the scrubbed point.
     public var up: Color
@@ -720,14 +720,14 @@ public struct LiveStatStyle: Sendable {
         self.numeralSize = numeralSize
     }
 
-    /// A neutral glass tile with house text, an ink line and dot, and neutral chips whose arrow says the direction
-    /// (Clear glass: no green or red for data). Copy it and change one property to customize.
+    /// A neutral glass tile with house text, an ink line, the latest value's dot in the accent red, `#FF0000`, and neutral
+    /// chips whose arrow says the direction (no green or red for data). Copy it and change one property to customize.
     public static let standard = LiveStatStyle(
         background: .clear,
         text: adaptive(0x0A0A0A, 0xFAFAFA),
         muted: adaptive(0x404040, 0xB8B8B8),
         line: adaptive(0x0A0A0A, 0xFAFAFA),
-        accent: adaptive(0x0A0A0A, 0xFAFAFA),
+        accent: Color(red: 1, green: 0, blue: 0),
         up: adaptive(0xECECEC, 0x2A2A2A),
         down: adaptive(0xECECEC, 0x2A2A2A),
         chipInk: adaptive(0x0A0A0A, 0xFAFAFA)

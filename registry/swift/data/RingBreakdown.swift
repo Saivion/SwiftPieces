@@ -219,7 +219,7 @@ public struct RingBreakdown<Format: FormatStyle>: View where Format.FormatInput 
                     let stepped = anySelected && !isSelected
                     let mid = (arc.start.radians + arc.end.radians) / 2
                     let lift: CGFloat = isSelected && !reduceMotion ? 6 : 0
-                    let fill = stepped ? style.rest : color(for: index)
+                    let fill = stepped ? style.rest : (isSelected ? style.selected ?? color(for: index) : color(for: index))
                     // Where that seam falls within this wedge: where the slices before it end without it.
                     let others = total - arc.slice.value
                     let pivot = others > 0 ? min((arc.start.degrees + 90) / 360 * total / others, 1) : 0
@@ -367,7 +367,7 @@ public struct RingBreakdown<Format: FormatStyle>: View where Format.FormatInput 
                     } label: {
                         HStack(spacing: 12) {
                             RoundedRectangle(cornerRadius: 5, style: .continuous)
-                                .fill(color(for: index))
+                                .fill(isSelected ? style.selected ?? color(for: index) : color(for: index))
                                 .frame(width: 14, height: 14)
                             Text(slice.label).font(.body.weight(isSelected ? .medium : .regular))
                             Spacer(minLength: 8)
@@ -504,8 +504,11 @@ public struct RingBreakdownStyle: Sendable {
     public var gap: CGFloat
     /// Corner radius of each slice's ends in points.
     public var cornerRadius: CGFloat
+    /// The selected slice's fill, while the rest step back, and its legend swatch: the accent, `#FF0000`, on `.standard`.
+    /// `nil` keeps the slice's own block.
+    public var selected: Color?
 
-    public init(blocks: [Color], rest: Color, ink: Color, text: Color, muted: Color, gap: CGFloat = 4, cornerRadius: CGFloat = 5) {
+    public init(blocks: [Color], rest: Color, ink: Color, text: Color, muted: Color, gap: CGFloat = 4, cornerRadius: CGFloat = 5, selected: Color? = nil) {
         self.blocks = blocks
         self.rest = rest
         self.ink = ink
@@ -513,17 +516,19 @@ public struct RingBreakdownStyle: Sendable {
         self.muted = muted
         self.gap = gap
         self.cornerRadius = cornerRadius
+        self.selected = selected
     }
 
-    /// Six tints of ink, the first slice in full ink (Clear glass: data carries no hue), on white or charcoal. Copy it
-    /// and change one property to customize.
+    /// Six tints of ink, the first slice in full ink, on white or charcoal, and the selected slice in the accent red,
+    /// `#FF0000`. Copy it and change one property to customize.
     public static let standard = RingBreakdownStyle(
         blocks: zip([0x0A0A0A, 0x4A4A48, 0x767674, 0x9A9A98, 0xBCBCBA, 0xD4D4D2] as [UInt32],
                     [0xFAFAFA, 0xC4C4C6, 0x9A9A9C, 0x7A7A7C, 0x5E5E60, 0x4A4A4C] as [UInt32]).map { adaptive($0, $1) },
         rest: adaptive(0xECECEC, 0x2E2E2E),
         ink: adaptive(0x0A0A0A, 0xFAFAFA),
         text: adaptive(0x0A0A0A, 0xFAFAFA),
-        muted: adaptive(0x404040, 0xB8B8B8)
+        muted: adaptive(0x404040, 0xB8B8B8),
+        selected: Color(red: 1, green: 0, blue: 0)
     )
 
     /// The picked chip's glass: a step brighter than the glass around it.

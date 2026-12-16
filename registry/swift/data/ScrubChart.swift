@@ -864,7 +864,8 @@ public struct ScrubChart<Format: FormatStyle>: View where Format.FormatInput == 
 public struct ScrubChartStyle: Sendable {
     /// Line and bar color when no `tint` is passed, and the date on the scrub flag.
     public var line: Color
-    /// Block for the latest point, the scrub dot and the active bar. (The picked range segment is a brighter glass lens.)
+    /// Block for the latest point, the scrub dot and the active bar: the accent, `#FF0000`. (The picked range segment is a
+    /// brighter glass lens.)
     public var accent: Color
     /// Glass tint of a rising delta.
     public var up: Color
@@ -893,11 +894,11 @@ public struct ScrubChartStyle: Sendable {
         self.numeralSize = numeralSize
     }
 
-    /// House text line on a white or charcoal card, the current value in full ink, neutral up and down chips whose
-    /// arrow gives the direction (Clear glass: data in ink tints). Copy it and change one property to customize.
+    /// House text line on a white or charcoal card, the latest point, scrub dot and active bar in the accent red,
+    /// `#FF0000`, neutral up and down chips whose arrow gives the direction (no green or red for data). Copy it and change one property to customize.
     public static let standard = ScrubChartStyle(
         line: adaptive(0x0A0A0A, 0xFAFAFA),
-        accent: adaptive(0x0A0A0A, 0xFAFAFA),
+        accent: Color(red: 1, green: 0, blue: 0),
         up: adaptive(0xECECEC, 0x2A2A2A),
         down: adaptive(0xECECEC, 0x2A2A2A),
         ink: adaptive(0x0A0A0A, 0xFAFAFA),

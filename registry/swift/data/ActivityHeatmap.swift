@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Activity Heatmap
-// description: "A liquid glass streak calendar for habit, fitness, study and journaling apps: weeks of days drawn in one Canvas as rounded cells in solid steps from a pale ink tint up to full ink, laid out by the locale's first weekday with month labels on their week columns, a semibold streak numeral under a glass streak chip that stays alive until midnight beside the longest run and active days, a scrub that lifts the day under your finger as a tinted glass tile with a glass callout budding out of it on a liquid neck and a haptic tick per day, a glass legend chip, sideways scrolling that opens on today when the weeks outgrow the width, and VoiceOver that steps day by day or plays the weeks as an audio graph."
+// description: "A liquid glass streak calendar for habit, fitness, study and journaling apps: weeks of days drawn in one Canvas as rounded cells in solid steps from a pale red tint up to the full red accent, laid out by the locale's first weekday with month labels on their week columns, a semibold streak numeral under a glass streak chip that stays alive until midnight beside the longest run and active days, a scrub that lifts the day under your finger as a tinted glass tile with a glass callout budding out of it on a liquid neck and a haptic tick per day, a glass legend chip, sideways scrolling that opens on today when the weeks outgrow the width, and VoiceOver that steps day by day or plays the weeks as an audio graph."
 // category: data
 // minIOSVersion: "17.0"
 // version: "1.3.0"
@@ -34,7 +34,7 @@ import UIKit
 ///   - showsSummary: Shows the current streak, the longest streak and the number of active days above the grid.
 ///   - selection: The selected day, as the start of that day. Tapping a day selects it and tapping it again clears it; with a binding, a scrub moves it live and release keeps it. Without a binding, a scrub shows the callout only while the finger is down. Setting it from outside selects that day and scrolls it into view.
 ///   - messages: Built-in copy. Defaults are localizable through your String Catalog; replace any line, for example `title` with "Workouts".
-///   - style: Colors and cell metrics. Defaults to the SwiftPieces house palette with an ink accent, adapting to light and dark.
+///   - style: Colors and cell metrics. Defaults to the SwiftPieces house palette with the red accent, `#FF0000`, adapting to light and dark.
 ///   - valueLabel: How a day's value reads in the callout and to VoiceOver, for example minutes formatted as a `Measurement`. Defaults to the plain number. Days with no activity read `messages.noActivity`.
 public struct ActivityHeatmap: View {
 
@@ -127,7 +127,7 @@ public struct ActivityHeatmap: View {
         public static var standard: Messages { Messages() }
     }
 
-    /// Colors and cell metrics. `.standard` is the house palette with the ink accent.
+    /// Colors and cell metrics. `.standard` is the house palette with the red accent, `#FF0000`.
     public struct Style: Sendable, Equatable {
         /// The top level, the streak glyph and the color the lower levels are mixed from.
         public var accent: Color
@@ -156,7 +156,7 @@ public struct ActivityHeatmap: View {
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(accent: Color? = nil, ground: Color? = nil, empty: Color? = nil, text: Color? = nil, secondary: Color? = nil, callout: Color? = nil, calloutText: Color? = nil, cornerRadius: CGFloat = 4, spacing: CGFloat = 3, minimumCellSize: CGFloat = 13, maximumCellSize: CGFloat = 24, numeralSize: CGFloat = 44) {
-            self.accent = accent ?? HeatmapPalette.ink
+            self.accent = accent ?? HeatmapPalette.red
             self.ground = ground ?? HeatmapPalette.ground
             self.empty = empty ?? HeatmapPalette.field
             self.text = text ?? HeatmapPalette.text
@@ -1591,8 +1591,8 @@ private struct HeatmapChart: AXChartDescriptorRepresentable {
 // MARK: - Palette
 
 private enum HeatmapPalette {
-    /// The house ink (Clear glass): levels are tints of it, the fullest day in full ink.
-    static let ink = adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+    /// The accent, `#FF0000`, the same red in every piece: levels are solid tints of it, the fullest day in full red.
+    static let red = Color(red: 1, green: 0, blue: 0)
     static let ground = adaptive(light: 0xF5F5F5, dark: 0x121212)
     static let field = adaptive(light: 0xECECEC, dark: 0x262626)
     static let text = adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
