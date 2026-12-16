@@ -17,12 +17,12 @@ export type Tag = { label: string; icon: ReactNode };
 export const sectionTitle = "text-[26px] leading-[1.2] font-normal tracking-[-0.02em] text-balance sm:text-[30px] lg:text-[32px] lg:tracking-[-0.025em]";
 export const sectionBody = "text-[15px] leading-[24px] text-pretty text-muted";
 /** A card's title inside a tray (the two-up feature cards, tiles with a caption). */
-export const cardTitle = "text-[22px] leading-[1.15] font-normal tracking-[-0.025em] sm:text-[26px] sm:tracking-[-0.03em]";
+export const cardTitle = "text-[19px] leading-[1.2] font-normal tracking-[-0.015em] sm:text-[20px]";
 /**
  * The landing page's vertical rhythm. Every section carries half the gap above and below, so any
  * two neighbours sit one gap apart (96 on phones, 136 from sm up), measured content to content.
  */
-export const band = "py-10 sm:py-14";
+export const band = "pt-20 sm:pt-[104px]";
 /** The heading column of a 1:2 section: from lg up it stays in view while the longer column beside it scrolls. */
 export const stickyColumn = "lg:sticky lg:top-24 lg:self-start";
 export const heroTitle = sectionTitle;
@@ -32,7 +32,7 @@ export function Tags({ tags, className }: { tags: Tag[]; className?: string }) {
   return (
     <ul className={cn("flex flex-wrap gap-1.5", className)}>
       {tags.map((t) => (
-        <li key={t.label} className="inline-flex h-[26px] items-center rounded-full border border-[var(--line-strong)] px-2.5 text-[12.5px] text-muted">
+        <li key={t.label} className="chip-outline text-muted">
           {t.label}
         </li>
       ))}
@@ -63,7 +63,7 @@ export function SectionHead({ tags, title, body, action, id, centered, className
       <Reveal className={cn("mx-auto mb-10 flex max-w-[640px] flex-col items-center text-center", className)}>
         {tags ? <Tags tags={tags} className="mb-5 justify-center" /> : null}
         <h2 id={id} className={sectionTitle}>{title}</h2>
-        {body ? <p className={cn("mt-4 max-w-[540px]", sectionBody)}>{body}</p> : null}
+        {body ? <p className={cn("mt-3.5 max-w-[520px]", sectionBody)}>{body}</p> : null}
       </Reveal>
     );
   }
@@ -140,7 +140,7 @@ export function Panel({ children, className }: { children: ReactNode; className?
 }
 
 /** A floating card's surface: the raised layer, a hairline and the float shadow. */
-export const floatCard = "rounded-[16px] border border-[var(--line-strong)] bg-surface-3 shadow-[var(--shadow-float)]";
+export const floatCard = "glass rounded-[16px]";
 
 /**
  * A card that floats over a panel's corner. In flow below the panel on small screens, where there

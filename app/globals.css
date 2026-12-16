@@ -1130,10 +1130,10 @@ html.light .aura { --aura-o: 0.34; }
   .landing-frame::before {
     content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
     background:
-      linear-gradient(var(--line), var(--line)) calc(var(--lf-l) - 48px) 0 / 1px 100% no-repeat,
-      linear-gradient(var(--line-strong), var(--line-strong)) var(--lf-l) 0 / 1px 100% no-repeat,
-      linear-gradient(var(--line-strong), var(--line-strong)) var(--lf-r) 0 / 1px 100% no-repeat,
-      linear-gradient(var(--line), var(--line)) calc(var(--lf-r) + 48px) 0 / 1px 100% no-repeat;
+      linear-gradient(var(--line), var(--line)) calc(var(--lf-l) - 72px) 0 / 1px 100% no-repeat,
+      linear-gradient(var(--line-strong), var(--line-strong)) calc(var(--lf-l) - 24px) 0 / 1px 100% no-repeat,
+      linear-gradient(var(--line-strong), var(--line-strong)) calc(var(--lf-r) + 24px) 0 / 1px 100% no-repeat,
+      linear-gradient(var(--line), var(--line)) calc(var(--lf-r) + 72px) 0 / 1px 100% no-repeat;
   }
 }
 /* A landing tile: the tray, no ring and no shadow (Clear glass). */
