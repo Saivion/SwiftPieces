@@ -56,12 +56,14 @@ public struct OutcomeScreen: View {
         public var signal: Color
         /// Primary button text.
         public var signalInk: Color
-        /// Headline, drawing ring, progress bubble and details text color.
+        /// Headline, drawing ring and details text color.
         public var text: Color
         /// Message, eyebrow and secondary action color.
         public var muted: Color
         /// The glass tint of the details block. `.clear`, the default, leaves it neutral glass.
         public var raised: Color
+        /// The accent red `#FF0000`: the empty tray's mark and the retry spinner in the progress bubble.
+        public var highlight: Color
 
         public init(
             success: Color = Style.sage,
@@ -72,7 +74,8 @@ public struct OutcomeScreen: View {
             signalInk: Color = Color(uiColor: .systemBackground),
             text: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA),
             muted: Color = Style.adaptive(0x404040, 0xB8B8B8),
-            raised: Color = .clear
+            raised: Color = .clear,
+            highlight: Color = Color(red: 1, green: 0, blue: 0)
         ) {
             self.success = success
             self.failure = failure
@@ -83,6 +86,7 @@ public struct OutcomeScreen: View {
             self.text = text
             self.muted = muted
             self.raised = raised
+            self.highlight = highlight
         }
 
         public static let standard = Style()
@@ -290,8 +294,9 @@ public struct OutcomeScreen: View {
                     .rotationEffect(.degrees(-90))
                     .padding(line / 2)
                 ForEach(Self.kinds, id: \.self) { kind in
+                    // The empty tray is drawn in the accent red; the check and cross stay ink.
                     Glyph(outcome: kind, progress: drawn[kind] ?? 0, lineWidth: markSize * 0.075)
-                        .fill(style.ink)
+                        .fill(kind == .empty ? style.highlight : style.ink)
                         .padding(markSize * (kind == .failure ? 0.34 : 0.3))
                 }
             }
@@ -342,7 +347,7 @@ public struct OutcomeScreen: View {
     private func progressBubble(out: Bool) -> some View {
         let home = buttonHeight / 2 + PieceLiquid.joined + buttonHeight * PieceLiquid.homeScale / 2
         return ProgressView()
-            .tint(style.text)
+            .tint(style.highlight)
             .pieceBudContent(out: out)
             .frame(width: buttonHeight, height: buttonHeight)
             .pieceLiquid(.circle, interactive: false)

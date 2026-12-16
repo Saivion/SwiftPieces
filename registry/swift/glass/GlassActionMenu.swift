@@ -48,12 +48,14 @@ public struct GlassActionMenu: View {
     public enum Arrangement { case linear, arc }
     public enum Phase { case collapsed, expanding, open, hovering, firing, collapsing }
 
-    /// Visual tuning. `standard` uses the house palette: an ink trigger (`.primary`) with the background colour on it, and neutral glass names.
+    /// Visual tuning. `standard` uses the house palette: an ink trigger (`.primary`) with its glyph in the accent red, and neutral glass names.
     public struct Style: Sendable {
         /// Trigger glass tint when `tint` is `nil`.
         public var trigger: Color
-        /// Symbol color on the trigger and on tinted items.
+        /// Symbol color on tinted items.
         public var ink: Color
+        /// The trigger's glyph (the plus, the close mark and the check) inside the ink trigger: the accent red `#FF0000`.
+        public var triggerInk: Color
         /// Unused since the liquid glass refactor: names are neutral glass that bud from their actions. Kept so
         /// existing code still compiles.
         public var labelFill: Color
@@ -84,7 +86,8 @@ public struct GlassActionMenu: View {
             itemSize: CGFloat = 60,
             scrimOpacity: Double = 0.28,
             confirmsAction: Bool = true,
-            sounds: Bool = true
+            sounds: Bool = true,
+            triggerInk: Color = Color(red: 1, green: 0, blue: 0)
         ) {
             self.trigger = trigger
             self.ink = ink
@@ -95,6 +98,7 @@ public struct GlassActionMenu: View {
             self.scrimOpacity = scrimOpacity
             self.confirmsAction = confirmsAction
             self.sounds = sounds
+            self.triggerInk = triggerInk
         }
 
         public static let standard = Style()
@@ -297,7 +301,7 @@ public struct GlassActionMenu: View {
             // A new symbol blurs in as the old one blurs out. The open turn is a rotation of the same symbol.
             Image(systemName: symbol)
                 .font(.title2.weight(.medium))
-                .foregroundStyle(style.ink)
+                .foregroundStyle(style.triggerInk)
                 .id(symbol)
                 .transition(motion.swap)
         }

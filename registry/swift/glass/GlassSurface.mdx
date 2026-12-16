@@ -1,7 +1,7 @@
 ## Notes
 
 - This is the SwiftPieces liquid glass, for your own views. `.glassSurface` draws the same glass every piece is made of, and `GlassSurface.Group(spacing:)` is the same liquid group: on iOS 26 a `GlassEffectContainer`, so surfaces within `spacing` of each other melt into one shape through a neck that pinches as they separate and snaps when they pass it.
-- Rest the parts of one control 6pt apart, inside the merge distance, so the neck holds (a transport's previous, play and next, as in the example); rest separate actions 26pt apart, so each is its own bubble. Put every surface of one piece of UI in one group, never one group inside another, and never one surface on top of another.
+- Rest the parts of one control 6pt apart, inside the merge distance, so the neck holds (a transport's previous, play and next, as in the example, where play is the ink main action with its glyph in the accent red `#FF0000`, the one red spot); rest separate actions 26pt apart, so each is its own bubble. Put every surface of one piece of UI in one group, never one group inside another, and never one surface on top of another.
 - On iOS 26 this is real Liquid Glass; `tint` tints it natively. Earlier it is a frosted fill with a light rim, a top light and a specular edge (a bright top highlight plus a faint `.primary` edge); a tint lies over it at `Style.tintAmount`. Under Reduce Transparency it is opaque: `Style.solidFill` (the secondary system background by default) with the tint on top.
 - Tint only to say something: `.primary` (ink) for the main action, with the background colour as its label. On neutral glass, let the ink follow the appearance.
 - Text and symbols on a surface take the house weight, medium.
