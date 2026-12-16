@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Page Dots
-// description: "A page control where the current page is a red capsule that flows into the next dot: the new dot stretches open first and the old one gathers in a beat later, so the red pours from one to the other. Tap a dot to jump, or scrub along the row with a tick for every page you cross. Autoplay fills the capsule as a timer and turns the page when it is full, pausing while a finger is down. Optionally on a liquid glass capsule, for dots over photos."
+// description: "A page control where the current page is an ink capsule that flows into the next dot: the new dot stretches open first and the old one gathers in a beat later, so the ink pours from one to the other. Tap a dot to jump, or scrub along the row with a tick for every page you cross. Autoplay fills the capsule as a timer and turns the page when it is full, pausing while a finger is down. Optionally on a liquid glass capsule, for dots over photos."
 // category: navigation
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -9,7 +9,7 @@
 
 import SwiftUI
 
-/// Colors and size for `PageDots`. `.standard` is the house palette: a red current page among quiet dots.
+/// Colors and size for `PageDots`. `.standard` is the house palette: an ink current page among quiet dots.
 public struct PageDotsStyle: Sendable {
     /// The current page's capsule.
     public var current: Color
@@ -25,9 +25,9 @@ public struct PageDotsStyle: Sendable {
     public var spacing: CGFloat
 
     public init(
-        current: Color = PageDotsStyle.adaptive(light: 0xFF0000, dark: 0xFF0000),
-        dot: Color = PageDotsStyle.adaptive(light: 0xC9C7C1, dark: 0x4A4A48),
-        timerTrack: Color = PageDotsStyle.adaptive(light: 0xF2B8B0, dark: 0x6B2A26),
+        current: Color = PageDotsStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        dot: Color = PageDotsStyle.adaptive(light: 0xC6C6C6, dark: 0x494949),
+        timerTrack: Color = PageDotsStyle.adaptive(light: 0xBCBCBA, dark: 0x5E5E60),
         dotSize: CGFloat = 8,
         currentWidth: CGFloat = 24,
         spacing: CGFloat = 8
@@ -97,7 +97,7 @@ public struct PageDots: View {
                 .padding(.horizontal, glass ? 14 : 0)
                 .padding(.vertical, glass ? 12 : 0)
                 .background {
-                    if glass { PieceLiquidGroup { Color.clear.pieceLiquid(.capsule, interactive: false) } }
+                    if glass { PieceLiquidGroup { Color.clear.pieceLiquid(PieceSquircle(), interactive: false) } }
                 }
                 .frame(minHeight: 44)
                 .contentShape(.rect)
@@ -123,19 +123,19 @@ public struct PageDots: View {
         HStack(spacing: style.spacing) {
             ForEach(0..<count, id: \.self) { index in
                 let open = index == leading || index == trailing
-                Capsule()
+                PieceSquircle()
                     .fill(open ? (autoplay == nil ? style.current : style.timerTrack) : style.dot)
                     .overlay(alignment: .leading) {
                         // The timer fills the current capsule from its leading end.
                         if autoplay != nil, index == leading {
                             GeometryReader { proxy in
-                                Capsule()
+                                PieceSquircle()
                                     .fill(style.current)
                                     .frame(width: max(proxy.size.width * timer, proxy.size.height))
                             }
                         }
                     }
-                    .clipShape(.capsule)
+                    .clipShape(PieceSquircle())
                     .frame(width: open ? style.currentWidth : style.dotSize, height: style.dotSize)
             }
         }
@@ -176,7 +176,7 @@ public struct PageDots: View {
         move(to: index)
     }
 
-    /// The new dot opens on the tight spring, the old one closes on the responsive one, so the red pours across.
+    /// The new dot opens on the tight spring, the old one closes on the responsive one, so the ink pours across.
     /// Under Reduce Motion both change on one short spring, so the capsule swaps without the stretch.
     private func move(to index: Int) {
         guard index != leading || index != trailing else { return }
@@ -220,18 +220,24 @@ public struct PageDots: View {
 
 // MARK: - Example
 
-/// Pages of colour blocks with the dots under them, and the same dots on glass with autoplay.
+/// Pages of neutral placeholder cards with the dots under them, and the same dots on glass with autoplay.
 private struct PageDotsExample: View {
     @State private var page = 0
     @State private var featured = 0
-    private let blocks: [UInt32] = [0x2E8BFF, 0xFFC21A, 0x00C4A7, 0xFF005C, 0xFF8A1F]
+    /// Ink tints, light and dark: neutral placeholders, no colour art (Clear glass).
+    private let blocks: [(light: UInt32, dark: UInt32)] = [(0xFFFFFF, 0x1C1C1C), (0xE4E4E2, 0x262626), (0xFFFFFF, 0x1C1C1C), (0xE4E4E2, 0x262626), (0xFFFFFF, 0x1C1C1C)]
 
     var body: some View {
         VStack(spacing: 28) {
             TabView(selection: $page) {
                 ForEach(blocks.indices, id: \.self) { index in
                     RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .fill(PageDotsStyle.adaptive(light: blocks[index], dark: blocks[index]))
+                        .fill(PageDotsStyle.adaptive(light: blocks[index].light, dark: blocks[index].dark))
+                        .overlay {
+                            Image(systemName: "photo")
+                                .font(.title2)
+                                .foregroundStyle(PageDotsStyle.adaptive(light: 0x737373, dark: 0x8C8C8C))
+                        }
                         .padding(.horizontal, 24)
                         .tag(index)
                 }
@@ -242,7 +248,7 @@ private struct PageDotsExample: View {
             PageDots(count: 4, page: $featured, autoplay: .seconds(3), glass: true)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(PageDotsStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(PageDotsStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
         .animation(.spring(duration: 0.4, bounce: 0.1), value: page)
     }
 }
@@ -337,7 +343,7 @@ private struct PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -377,8 +383,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -395,8 +410,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -439,16 +454,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -475,6 +491,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

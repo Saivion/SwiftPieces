@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Spotlight Tour
-// description: "A first-run feature tour for any screen: mark controls with .spotlightAnchor and .spotlightTour dims everything else through a cutout that springs from stop to stop as a red ring draws around it, and sets a liquid glass callout with step progress below or above the target inside the safe area, its glass nub pointing at it. Skip and a red Next are a liquid glass pair that bud out of the callout on the far side from the target; on the last stop Skip melts into Next as Next morphs to Done. Taps reach the real control (which can also advance the tour), stops that aren't on screen are skipped, the cutout follows its target through scrolling, rotation and the keyboard, the tour can show itself only once, and VoiceOver, hardware keyboards and Reduce Motion stay in step."
+// description: "A first-run feature tour for any screen: mark controls with .spotlightAnchor and .spotlightTour dims everything else through a cutout that springs from stop to stop as an ink ring draws around it, and sets a liquid glass callout with step progress below or above the target inside the safe area, its glass nub pointing at it. Skip and an ink Next are a liquid glass pair that bud out of the callout on the far side from the target; on the last stop Skip melts into Next as Next morphs to Done. Taps reach the real control (which can also advance the tour), stops that aren't on screen are skipped, the cutout follows its target through scrolling, rotation and the keyboard, the tour can show itself only once, and VoiceOver, hardware keyboards and Reduce Motion stay in step."
 // category: sheets
 // minIOSVersion: "17.0"
 // version: "1.2.0"
@@ -11,7 +11,7 @@
 import SwiftUI
 
 /// Walks people through the controls on a screen, one stop at a time: everything but the current stop
-/// is dimmed, a red ring draws around it, and a liquid glass callout explains it, with Skip and Next as a liquid pair.
+/// is dimmed, an ink ring draws around it, and a liquid glass callout explains it, with Skip and Next as a liquid pair.
 ///
 /// Mark each control with `.spotlightAnchor("compose")`, then apply `.spotlightTour` once, high in the
 /// hierarchy: on the `NavigationStack` or `TabView`, so the scrim covers the bars too, or on a sheet's
@@ -25,7 +25,7 @@ import SwiftUI
 ///   - showOnceKey: A `UserDefaults` key. When set, the tour presents itself (by setting `isPresented`) the first time the view appears, once the screen has settled, and records under this key when it is finished or skipped, so it never presents itself again. Setting `isPresented` yourself always presents it. Reset with `SpotlightTour.resetShowOnce(_:)`.
 ///   - advancesOnTargetTap: Tapping the highlighted control also moves the tour on, as well as running the control's own action. Defaults to `true`.
 ///   - messages: The built-in copy: Next, Done, Skip and the step count. Defaults are localizable through your String Catalog.
-///   - style: Colors and metrics. Defaults to the SwiftPieces house palette, adapting to light and dark, with the red ring, current step and Next bubble.
+///   - style: Colors and metrics. Defaults to the SwiftPieces house palette, adapting to light and dark, with the ink ring, current step and Next bubble.
 ///   - onFinish: Called when the tour ends with Done (`.completed`) or Skip (`.skipped`), for analytics or to save that it was seen. Not called when you set `isPresented` to `false` yourself.
 public extension View {
     /// Marks this view as a stop a spotlight tour can point at.
@@ -159,7 +159,7 @@ public struct SpotlightTour: ViewModifier {
     }
 
     /// Colors and metrics. `.standard` is the house palette: a dark scrim in both appearances, a neutral
-    /// liquid glass callout, and red for the ring, the current step and the Next bubble.
+    /// liquid glass callout, and ink for the ring, the current step and the Next bubble.
     public struct Style: Sendable {
         /// The dim over everything but the cutout.
         public var scrim: Color
@@ -185,12 +185,12 @@ public struct SpotlightTour: ViewModifier {
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(scrim: Color? = nil, accent: Color? = nil, accentInk: Color? = nil, surface: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, track: Color? = nil, cornerRadius: CGFloat = 26, ringWidth: CGFloat = 2, maxWidth: CGFloat = 360) {
             self.scrim = scrim ?? Color(uiColor: UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(white: 0, alpha: 0.58) : UIColor(white: 0.04, alpha: 0.46) })
-            self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
-            self.accentInk = accentInk ?? adaptive(light: 0x141414, dark: 0x141414)
+            self.accent = accent ?? .primary
+            self.accentInk = accentInk ?? Color(uiColor: .systemBackground)
             self.surface = surface ?? .clear
-            self.label = label ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
-            self.track = track ?? adaptive(light: 0xDEDBD4, dark: 0x3A3A3A)
+            self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xB8B8B8)
+            self.track = track ?? adaptive(light: 0xDADADA, dark: 0x3A3A3A)
             self.cornerRadius = cornerRadius
             self.ringWidth = max(ringWidth, 0)
             self.maxWidth = max(maxWidth, 240)
@@ -945,7 +945,7 @@ private struct SpotlightFade: ViewModifier {
     }
 }
 
-/// The red ring just outside the cutout. It draws itself in from the top once the cutout has landed, or is simply
+/// The ink ring just outside the cutout. It draws itself in from the top once the cutout has landed, or is simply
 /// there under Reduce Motion.
 private struct SpotlightRing: View {
     let hole: SpotlightHole
@@ -1162,7 +1162,7 @@ private struct SpotlightCallout: View {
             }
         }
         .coordinateSpace(.named("spotlight.callout"))
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .accessibilityElement(children: .contain)
         .onChange(of: content, initial: true) { old, new in
             guard old.key != new.key, !reduceMotion else {
@@ -1266,7 +1266,7 @@ private struct SpotlightCallout: View {
             // Decoration: at accessibility sizes the text gets the whole width instead.
             if let symbol = step.systemImage, !typeSize.isAccessibilitySize {
                 Image(systemName: symbol)
-                    .font(.body.weight(.semibold))
+                    .font(.body.weight(.medium))
                     .foregroundStyle(style.label)
                     .frame(width: tileSide, height: tileSide)
                     .background(style.track, in: .rect(cornerRadius: 12, style: .continuous))
@@ -1277,18 +1277,18 @@ private struct SpotlightCallout: View {
             VStack(alignment: .leading, spacing: 4) {
                 if content.count > 1 {
                     Text(messages.progress(content.position, content.count))
-                        .font(.caption.weight(.semibold))
+                        .font(.caption.weight(.medium))
                         .textCase(.uppercase)
                         .tracking(0.6)
                         .monospacedDigit()
                         .foregroundStyle(style.secondaryLabel)
                 }
                 Text(step.title)
-                    .font(.title3.weight(.semibold))
+                    .font(.title3.weight(.medium))
                     .tracking(-0.3)
                     .foregroundStyle(style.label)
                 Text(step.message)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(style.secondaryLabel)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -1321,7 +1321,7 @@ private struct SpotlightCallout: View {
     private var progress: some View {
         HStack(spacing: 5) {
             ForEach(0..<count, id: \.self) { i in
-                Capsule()
+                PieceSquircle()
                     .fill(i == position - 1 ? style.accent : style.track)
                     .frame(width: i == position - 1 ? dot * 3 : dot, height: dot)
             }
@@ -1347,18 +1347,18 @@ private struct SpotlightCallout: View {
         return CGSize(width: skip.width / 2 + PieceLiquid.apart + skip.width * PieceLiquid.homeScale / 2, height: 0)
     }
 
-    /// Next, on red glass. Its label morphs letter by letter into Done on the last stop.
+    /// Next, on ink glass. Its label morphs letter by letter into Done on the last stop.
     private func primary(fullWidth: Bool) -> some View {
         let out = buds.isOut("next")
         return Button(action: next) {
-            SpotlightLabel(text: isLast ? messages.done : messages.next, font: .subheadline.weight(.semibold))
+            SpotlightLabel(text: isLast ? messages.done : messages.next, font: .subheadline.weight(.medium))
                 .foregroundStyle(style.accentInk)
                 .pieceBudContent(out: out && !flowing)
                 .padding(.horizontal, 20)
                 .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 44)
-                .contentShape(.capsule)
-                // Its tint drains as it melts or flows through the panel, so it never sits red over the panel's words.
-                .pieceLiquid(.capsule, tint: out && !flowing ? style.accent : nil, interactive: false)
+                .contentShape(PieceSquircle())
+                // Its tint drains as it melts or flows through the panel, so it never sits ink over the panel's words.
+                .pieceLiquid(PieceSquircle(), tint: out && !flowing ? style.accent : nil, interactive: false)
         }
         // The liquid press, so the label sinks with its glass.
         .buttonStyle(PieceLiquidPressStyle())
@@ -1371,13 +1371,13 @@ private struct SpotlightCallout: View {
         let out = buds.isOut("skip")
         return Button(action: skip) {
             Text(messages.skip)
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(style.secondaryLabel)
                 .pieceBudContent(out: out && !flowing)
                 .padding(.horizontal, 16)
                 .frame(minWidth: 44, maxWidth: fullWidth ? .infinity : nil, minHeight: 44)
-                .contentShape(.capsule)
-                .pieceLiquid(.capsule, interactive: false)
+                .contentShape(PieceSquircle())
+                .pieceLiquid(PieceSquircle(), interactive: false)
         }
         .buttonStyle(PieceLiquidPressStyle())
         .pieceBud(out: out, home: skipIntoNext ? homeInNext(fullWidth: fullWidth) : homeInPanel("skip"))
@@ -1466,16 +1466,16 @@ private struct SpotlightTourExample: View {
         VStack(spacing: 14) {
             HStack(spacing: 10) {
                 Image(systemName: "magnifyingglass")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(adaptive(light: 0x5C5A56, dark: 0xA6A49F))
-                Capsule()
-                    .fill(adaptive(light: 0xD9D6CF, dark: 0x3A3A3A))
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(adaptive(light: 0x404040, dark: 0xB8B8B8))
+                PieceSquircle()
+                    .fill(adaptive(light: 0xD5D5D5, dark: 0x3A3A3A))
                     .frame(width: 96, height: 8)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 16)
             .frame(height: 46)
-            .background(adaptive(light: 0xE9E7E1, dark: 0x262626), in: .capsule)
+            .background(adaptive(light: 0xECECEC, dark: 0x262626), in: PieceSquircle())
             .spotlightAnchor("search")
 
             ForEach(0..<3, id: \.self) { row in
@@ -1485,16 +1485,16 @@ private struct SpotlightTourExample: View {
             Spacer(minLength: 0)
 
             Image(systemName: "plus")
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(adaptive(light: 0xF4F3EF, dark: 0x141414))
+                .font(.title3.weight(.medium))
+                .foregroundStyle(adaptive(light: 0xFAFAFA, dark: 0x0A0A0A))
                 .frame(width: 56, height: 56)
-                .background(adaptive(light: 0x141414, dark: 0xF4F3EF), in: .circle)
+                .background(adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), in: .circle)
                 .spotlightAnchor("add")
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
         .spotlightTour(isPresented: $touring, steps: [
             .init("add", title: "Start a note", message: "Tap here to write something new.", systemImage: "square.and.pencil"),
             .init("search", title: "Find it fast", message: "Search every note by title, tag or person."),
@@ -1518,18 +1518,18 @@ private struct SpotlightTourExampleRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Circle()
-                .fill(adaptive(light: 0xE9E7E1, dark: 0x2A2A2A))
+                .fill(adaptive(light: 0xECECEC, dark: 0x2A2A2A))
                 .frame(width: 40, height: 40)
             VStack(alignment: .leading, spacing: 7) {
-                Capsule().fill(adaptive(light: 0xD9D6CF, dark: 0x3A3A3A)).frame(width: 128, height: 8)
-                Capsule().fill(adaptive(light: 0xE9E7E1, dark: 0x2E2E2E)).frame(width: 84, height: 8)
+                PieceSquircle().fill(adaptive(light: 0xD5D5D5, dark: 0x3A3A3A)).frame(width: 128, height: 8)
+                PieceSquircle().fill(adaptive(light: 0xECECEC, dark: 0x2E2E2E)).frame(width: 84, height: 8)
             }
             Spacer(minLength: 0)
             Image(systemName: "pin")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(adaptive(light: 0x5C5A56, dark: 0xA6A49F))
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(adaptive(light: 0x404040, dark: 0xB8B8B8))
                 .frame(width: 36, height: 36)
-                .background(adaptive(light: 0xE9E7E1, dark: 0x2A2A2A), in: .circle)
+                .background(adaptive(light: 0xECECEC, dark: 0x2A2A2A), in: .circle)
                 .spotlightAnchor(isFirst ? "pin" : "pin.other")
         }
         .padding(12)
@@ -1700,7 +1700,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, bud, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -1740,8 +1740,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -1758,8 +1767,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -1802,16 +1811,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1838,6 +1848,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -2018,7 +2048,7 @@ private final class PieceBuds {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

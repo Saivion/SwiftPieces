@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Activity Heatmap
-// description: "A liquid glass streak calendar for habit, fitness, study and journaling apps: weeks of days drawn in one Canvas as rounded cells in solid steps from a pale red mix up to pure red, laid out by the locale's first weekday with month labels on their week columns, a semibold streak numeral under a glass streak chip that stays alive until midnight beside the longest run and active days, a scrub that lifts the day under your finger as a tinted glass tile with a glass callout budding out of it on a liquid neck and a haptic tick per day, a glass legend chip, sideways scrolling that opens on today when the weeks outgrow the width, and VoiceOver that steps day by day or plays the weeks as an audio graph."
+// description: "A liquid glass streak calendar for habit, fitness, study and journaling apps: weeks of days drawn in one Canvas as rounded cells in solid steps from a pale ink tint up to full ink, laid out by the locale's first weekday with month labels on their week columns, a semibold streak numeral under a glass streak chip that stays alive until midnight beside the longest run and active days, a scrub that lifts the day under your finger as a tinted glass tile with a glass callout budding out of it on a liquid neck and a haptic tick per day, a glass legend chip, sideways scrolling that opens on today when the weeks outgrow the width, and VoiceOver that steps day by day or plays the weeks as an audio graph."
 // category: data
 // minIOSVersion: "17.0"
 // version: "1.3.0"
@@ -34,7 +34,7 @@ import UIKit
 ///   - showsSummary: Shows the current streak, the longest streak and the number of active days above the grid.
 ///   - selection: The selected day, as the start of that day. Tapping a day selects it and tapping it again clears it; with a binding, a scrub moves it live and release keeps it. Without a binding, a scrub shows the callout only while the finger is down. Setting it from outside selects that day and scrolls it into view.
 ///   - messages: Built-in copy. Defaults are localizable through your String Catalog; replace any line, for example `title` with "Workouts".
-///   - style: Colors and cell metrics. Defaults to the SwiftPieces house palette with a red accent, adapting to light and dark.
+///   - style: Colors and cell metrics. Defaults to the SwiftPieces house palette with an ink accent, adapting to light and dark.
 ///   - valueLabel: How a day's value reads in the callout and to VoiceOver, for example minutes formatted as a `Measurement`. Defaults to the plain number. Days with no activity read `messages.noActivity`.
 public struct ActivityHeatmap: View {
 
@@ -127,7 +127,7 @@ public struct ActivityHeatmap: View {
         public static var standard: Messages { Messages() }
     }
 
-    /// Colors and cell metrics. `.standard` is the house palette with the red accent.
+    /// Colors and cell metrics. `.standard` is the house palette with the ink accent.
     public struct Style: Sendable, Equatable {
         /// The top level, the streak glyph and the color the lower levels are mixed from.
         public var accent: Color
@@ -156,7 +156,7 @@ public struct ActivityHeatmap: View {
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(accent: Color? = nil, ground: Color? = nil, empty: Color? = nil, text: Color? = nil, secondary: Color? = nil, callout: Color? = nil, calloutText: Color? = nil, cornerRadius: CGFloat = 4, spacing: CGFloat = 3, minimumCellSize: CGFloat = 13, maximumCellSize: CGFloat = 24, numeralSize: CGFloat = 44) {
-            self.accent = accent ?? HeatmapPalette.red
+            self.accent = accent ?? HeatmapPalette.ink
             self.ground = ground ?? HeatmapPalette.ground
             self.empty = empty ?? HeatmapPalette.field
             self.text = text ?? HeatmapPalette.text
@@ -318,7 +318,7 @@ public struct ActivityHeatmap: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel(model))
         .accessibilityValue(selected.map { spokenDay($0, in: model) } ?? "")
@@ -417,20 +417,20 @@ public struct ActivityHeatmap: View {
             PieceLiquidGroup {
                 HStack(spacing: 5) {
                     Image(systemName: alive ? "flame.fill" : "flame")
-                        .font(.system(size: metaSize, weight: .semibold))
+                        .font(.system(size: metaSize, weight: .medium))
                         .foregroundStyle(alive && !redactionReasons.contains(.placeholder) ? style.accent : style.secondary)
                         .symbolEffect(.bounce, value: reduceMotion ? 0 : summary.currentStreak)
                         // Lit and unlit blur across.
                         .id(alive)
                         .transition(PieceMotion(reduceMotion: reduceMotion).swap)
                     Text(messages.currentStreak)
-                        .font(.system(size: metaSize + 1, weight: .semibold))
+                        .font(.system(size: metaSize + 1, weight: .medium))
                         .foregroundStyle(style.secondary)
                         .lineLimit(1)
                 }
                 .padding(.horizontal, 11)
                 .frame(minHeight: 28)
-                .pieceLiquid(Capsule(), interactive: false)
+                .pieceLiquid(PieceSquircle(), interactive: false)
                 // A streak lit or put out by new data swaps its flame on the snap, whether or not the data was animated.
                 .animation(PieceMotion(reduceMotion: reduceMotion).snap, value: alive)
             }
@@ -438,7 +438,7 @@ public struct ActivityHeatmap: View {
                 streakNumeral(summary.currentStreak)
             } else {
                 Text(messages.empty)
-                    .font(.title3.weight(.semibold))
+                    .font(.title3.weight(.medium))
                     .foregroundStyle(style.secondary)
                     .padding(.top, 6)
             }
@@ -453,17 +453,17 @@ public struct ActivityHeatmap: View {
         for run in text.runs {
             if run.measurement == .value {
                 hasNumber = true
-                text[run.range].swiftUI.font = .system(size: style.numeralSize * numeralScale, weight: .semibold)
+                text[run.range].swiftUI.font = .system(size: style.numeralSize * numeralScale, weight: .regular)
                 text[run.range].swiftUI.foregroundColor = style.text
             } else {
-                text[run.range].swiftUI.font = .system(size: unitScale, weight: .semibold)
+                text[run.range].swiftUI.font = .system(size: unitScale, weight: .medium)
                 text[run.range].swiftUI.foregroundColor = style.secondary
             }
         }
         if !hasNumber {
             // A language that spells out one day without a figure still gets the numeral.
             var number = AttributedString(days.formatted(.number.locale(locale)) + " ")
-            number.swiftUI.font = .system(size: style.numeralSize * numeralScale, weight: .semibold)
+            number.swiftUI.font = .system(size: style.numeralSize * numeralScale, weight: .regular)
             number.swiftUI.foregroundColor = style.text
             text = number + text
         }
@@ -493,13 +493,13 @@ public struct ActivityHeatmap: View {
     private func figure(_ label: String, days: Int) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(dayCount(days))
-                .font(.system(size: unitScale, weight: .semibold))
+                .font(.system(size: unitScale, weight: .medium))
                 .monospacedDigit()
                 .foregroundStyle(style.text)
                 .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(days)))
                 .animation(PieceMotion(reduceMotion: reduceMotion).value, value: days)
             Text(label)
-                .font(.system(size: metaSize, weight: .semibold))
+                .font(.system(size: metaSize, weight: .medium))
                 .foregroundStyle(style.secondary)
         }
         .accessibilityElement(children: .combine)
@@ -520,7 +520,7 @@ public struct ActivityHeatmap: View {
         return HeatmapGridLayout(weeks: model.weeks, style: style, header: header, scale: displayScale, labelSpacing: 7, rtl: rtl) {
             ForEach(model.rowLabels) { label in
                 Text(label.text)
-                    .font(.system(size: axisSize, weight: .semibold))
+                    .font(.system(size: axisSize, weight: .medium))
                     .foregroundStyle(style.secondary)
                     .lineLimit(1)
                     .fixedSize()
@@ -677,14 +677,14 @@ public struct ActivityHeatmap: View {
         let shrink = min(1, fits * 0.7 / (max(calloutSize.width, 1) * PieceLiquid.homeScale))
         return VStack(alignment: .leading, spacing: 3) {
             Text(calloutDate(index, in: model))
-                .font(.system(size: calloutMetaSize, weight: .semibold))
+                .font(.system(size: calloutMetaSize, weight: .medium))
                 .opacity(0.6)
             HStack(spacing: 6) {
                 RoundedRectangle(cornerRadius: 3, style: .continuous)
                     .fill(style.fill(level: level))
                     .frame(width: 10, height: 10)
                 Text(valueText(index, in: model))
-                    .font(.system(size: calloutValueSize, weight: .semibold))
+                    .font(.system(size: calloutValueSize, weight: .medium))
                     .monospacedDigit()
             }
         }
@@ -719,12 +719,12 @@ public struct ActivityHeatmap: View {
                 }
                 Text(messages.more)
             }
-            .font(.system(size: axisSize, weight: .semibold))
+            .font(.system(size: axisSize, weight: .medium))
             .foregroundStyle(style.secondary)
             .lineLimit(1)
             .padding(.horizontal, 11)
             .frame(minHeight: 26)
-            .pieceLiquid(Capsule(), interactive: false)
+            .pieceLiquid(PieceSquircle(), interactive: false)
         }
         .accessibilityHidden(true)
     }
@@ -1494,7 +1494,7 @@ private enum HeatmapPainter {
         for label in input.model.monthLabels {
             let text = context.resolve(
                 Text(label.text)
-                    .font(.system(size: input.axisSize, weight: .semibold))
+                    .font(.system(size: input.axisSize, weight: .medium))
                     .foregroundStyle(input.label)
             )
             let size = text.measure(in: CGSize(width: 240, height: 80))
@@ -1591,11 +1591,12 @@ private struct HeatmapChart: AXChartDescriptorRepresentable {
 // MARK: - Palette
 
 private enum HeatmapPalette {
-    static let red = Color(red: 1, green: 0, blue: 0)
-    static let ground = adaptive(light: 0xF3F2EE, dark: 0x121212)
-    static let field = adaptive(light: 0xE9E7E1, dark: 0x262626)
-    static let text = adaptive(light: 0x141414, dark: 0xF4F3EF)
-    static let secondary = adaptive(light: 0x5C5A56, dark: 0xA6A49F)
+    /// The house ink (Clear glass): levels are tints of it, the fullest day in full ink.
+    static let ink = adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+    static let ground = adaptive(light: 0xF5F5F5, dark: 0x121212)
+    static let field = adaptive(light: 0xECECEC, dark: 0x262626)
+    static let text = adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+    static let secondary = adaptive(light: 0x404040, dark: 0xB8B8B8)
 
     /// A solid mix of the accent into the ground for levels 1 to 3, resolved per appearance: pale steps on
     /// light ground, deep steps on dark, spaced further apart when Increase Contrast is on.
@@ -1806,7 +1807,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -1846,8 +1847,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -1864,8 +1874,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -1908,16 +1918,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1944,6 +1955,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

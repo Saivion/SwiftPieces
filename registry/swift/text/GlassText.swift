@@ -41,7 +41,7 @@ public struct GlassText: View {
             alignment: TextAlignment = .center,
             leading: CGFloat = 0.86,
             specular: Double = 0.7,
-            shadow: Double = 0.16,
+            shadow: Double = 0.08,
             fallbackTintAmount: Double = 0.35,
             solidFill: Color? = nil
         ) {
@@ -67,7 +67,7 @@ public struct GlassText: View {
 
     public init(
         _ text: String,
-        font: UIFont = .systemFont(ofSize: 64, weight: .semibold),
+        font: UIFont = .systemFont(ofSize: 64, weight: .medium),
         tint: Color? = nil,
         scalesWithDynamicType: Bool = true,
         style: Style = .standard
@@ -96,7 +96,7 @@ public struct GlassText: View {
         .frame(width: shape.size.width, height: shape.size.height)
         // The glyphs come from `font` (the house semibold by default), not from the environment. The root still states
         // the house weight, as every piece that sets type does.
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .accessibilityElement()
         .accessibilityLabel(text.replacingOccurrences(of: "\n", with: " "))
         .accessibilityAddTraits(.isStaticText)
@@ -108,7 +108,7 @@ public struct GlassText: View {
         if #available(iOS 26, *) {
             Color.clear
                 .glassEffect(tint.map { Glass.regular.tint($0) } ?? .regular, in: shape) // liquid: native
-                .shadow(color: .black.opacity(style.shadow), radius: 18, y: 10)
+                .shadow(color: .black.opacity(style.shadow), radius: 14, y: 8)
         } else {
             fallback(shape)
         }
@@ -134,7 +134,7 @@ public struct GlassText: View {
                 .clipShape(shape)
         }
         .compositingGroup()
-        .shadow(color: .black.opacity(style.shadow), radius: 18, y: 10)
+        .shadow(color: .black.opacity(style.shadow), radius: 14, y: 8)
     }
 }
 
@@ -200,7 +200,7 @@ private struct GlassTextExample: View {
 
     var body: some View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
-        GlassText("07:30", font: .systemFont(ofSize: 120, weight: .semibold), scalesWithDynamicType: false)
+        GlassText("07:30", font: .systemFont(ofSize: 120, weight: .medium), scalesWithDynamicType: false)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
                 TimelineView(.animation(paused: !motion.allowsAmbient)) { context in
@@ -214,7 +214,7 @@ private struct GlassTextExample: View {
     }
 }
 
-/// Plain shapes in the house blocks: a sky field, a tangerine sun, a butter bar and a lilac slab.
+/// Plain shapes in neutral ink tints (Clear glass): a pale field, a deep disc, a mid bar and a light slab.
 /// At `t` zero they sit in their rest pose.
 private struct GlassTextBlocks: View {
     let t: TimeInterval
@@ -231,7 +231,7 @@ private struct GlassTextBlocks: View {
                 .fill(GlassTextPalette.tangerine)
                 .frame(width: 190)
                 .offset(x: -70 + drift * 46, y: 8 + CGFloat(cos(t * 0.35)) * 14)
-            Capsule()
+            PieceSquircle()
                 .fill(GlassTextPalette.butter)
                 .frame(width: 240, height: 64)
                 .rotationEffect(.degrees(-12))
@@ -245,10 +245,18 @@ private struct GlassTextBlocks: View {
 }
 
 private enum GlassTextPalette {
-    static let sky = Color(red: 0.18, green: 0.545, blue: 1)
-    static let tangerine = Color(red: 1, green: 0, blue: 0)
-    static let butter = Color(red: 1, green: 0.761, blue: 0.102)
-    static let lilac = Color(red: 1, green: 0, blue: 0.361)
+    static let sky = glassTextColor(light: 0xE4E4E2, dark: 0x1C1C1C)
+    static let tangerine = glassTextColor(light: 0x4A4A48, dark: 0xC4C4C6)
+    static let butter = glassTextColor(light: 0x9A9A98, dark: 0x7A7A7C)
+    static let lilac = glassTextColor(light: 0xBCBCBA, dark: 0x4A4A4C)
+}
+
+/// A colour that resolves to `light` or `dark` with the current appearance.
+private func glassTextColor(light: UInt32, dark: UInt32) -> Color {
+    Color(uiColor: UIColor { @Sendable traits in
+        let hex = traits.userInterfaceStyle == .dark ? dark : light
+        return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+    })
 }
 
 #Preview("Light") {
@@ -335,3 +343,33 @@ private struct PieceMotion {
 }
 
 // swiftpieces-motion: end
+
+// MARK: - Piece liquid
+//
+// The SwiftPieces liquid glass language: glass shapes that merge through a neck, bubbles that bud out of
+// and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
+// the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
+// SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
+// swiftpieces-liquid: 1.9.0 (squircle)
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
+    }
+}
+
+// swiftpieces-liquid: end

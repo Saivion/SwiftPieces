@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Match Highlight
-// description: "Search results that show why they matched. Give it a result and the query, and the matching part of each word sits on a red mark that grows as the person types. It ignores case and accents, so pate finds Pâté, and every word of the query is matched on its own, at the start of any word. A matching test filters your list with the same rules, so the marks and the results never disagree. VoiceOver reads the plain text. For search results, filters, pickers and command menus."
+// description: "Search results that show why they matched. Give it a result and the query, and the matching part of each word sits on a soft ink-tint mark that grows as the person types. It ignores case and accents, so pate finds Pâté, and every word of the query is matched on its own, at the start of any word. A matching test filters your list with the same rules, so the marks and the results never disagree. VoiceOver reads the plain text. For search results, filters, pickers and command menus."
 // category: text
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -21,9 +21,9 @@ public struct MatchHighlightStyle: Sendable {
     public var font: Font
 
     public init(
-        text: Color = MatchHighlightStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        mark: Color = MatchHighlightStyle.adaptive(light: 0xFF0000, dark: 0xFF0000),
-        onMark: Color = MatchHighlightStyle.adaptive(light: 0x141414, dark: 0x141414),
+        text: Color = MatchHighlightStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        mark: Color = MatchHighlightStyle.adaptive(light: 0xD4D4D2, dark: 0x4A4A4C),
+        onMark: Color = MatchHighlightStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         font: Font = .body
     ) {
         self.text = text
@@ -51,7 +51,7 @@ public enum MatchHighlightMode: Sendable {
     case anywhere
 }
 
-/// Text with the parts that match a search query on a red mark.
+/// Text with the parts that match a search query on a soft ink-tint mark.
 ///
 /// - Parameters:
 ///   - text: The result to show, such as a title.
@@ -81,7 +81,7 @@ public struct MatchHighlight: View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
         Text(attributed)
             .font(style.font)
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
             .foregroundStyle(style.text)
             .animation(motion.value, value: query)
             .accessibilityLabel(text)
@@ -174,10 +174,10 @@ private struct MatchHighlightExample: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             TextField("Search recipes", text: $query)
-                .fontWeight(.semibold)
+                .fontWeight(.medium)
                 .padding(.horizontal, 16)
                 .frame(height: 46)
-                .background(.background, in: .capsule)
+                .background(.background, in: PieceSquircle())
             ForEach(recipes, id: \.self) { recipe in
                 MatchHighlight(recipe, query: query)
                     .padding(.horizontal, 8)
@@ -186,7 +186,7 @@ private struct MatchHighlightExample: View {
         }
         .frame(width: 300)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(MatchHighlightStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(MatchHighlightStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -273,3 +273,33 @@ private struct PieceMotion {
 }
 
 // swiftpieces-motion: end
+
+// MARK: - Piece liquid
+//
+// The SwiftPieces liquid glass language: glass shapes that merge through a neck, bubbles that bud out of
+// and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
+// the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
+// SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
+// swiftpieces-liquid: 1.9.0 (squircle)
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
+    }
+}
+
+// swiftpieces-liquid: end

@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Motion Card
-// description: A solid color card that tilts with the device's attitude through an exponential filter, easing into its limit and leveling out when the grip changes, with a fixed-light sheen and a layered shadow that slide as it turns. Its content takes semibold type, and liquid glass chips laid on its face tilt and catch the same light. Press settles it toward flat, tips it down under the finger and sinks it with a light impact, and Core Motion stops whenever the scene is not active.
+// description: A solid card (white by default) that tilts with the device's attitude through an exponential filter, easing into its limit and leveling out when the grip changes, with a fixed-light sheen and one soft shadow that slide as it turns. Its content takes regular and medium type, and liquid glass chips laid on its face tilt and catch the same light. Press settles it toward flat, tips it down under the finger and sinks it with a light impact, and Core Motion stops whenever the scene is not active.
 // category: cards
 // minIOSVersion: "17.0"
 // version: "2.3.0"
@@ -17,9 +17,9 @@ import CoreMotion
 ///   - maxAngle: Maximum tilt in degrees on each axis.
 ///   - cornerRadius: Corner radius of the card surface (continuous).
 ///   - attitude: Optional fixed tilt, -1...1 on each axis, that replaces device motion. Useful for previews, tests, and the simulator.
-///   - style: The card's fill, ink, sheen, shadow, and press. `.standard` is a red block with dark ink.
+///   - style: The card's fill, ink, sheen, shadow, and press. `.standard` is a white card with ink.
 ///   - action: Optional tap handler. The card always scales on press; this runs on a clean tap.
-///   - content: Card content, laid over the card's own surface. It inherits `style.foreground` and semibold type.
+///   - content: Card content, laid over the card's own surface. It inherits `style.foreground` and medium type.
 ///     Caption chips on it read best as light liquid glass, as in the ticket example.
 public struct MotionCard<Content: View>: View {
     /// Surface and depth for the card.
@@ -40,7 +40,7 @@ public struct MotionCard<Content: View>: View {
         /// Where the notches sit, from 0 (top edge) to 1 (bottom edge).
         public var notchPosition: CGFloat
 
-        public init(fill: Color = Color(red: 1, green: 0, blue: 0), foreground: Color = Color(red: 0.078, green: 0.078, blue: 0.078), sheen: Double = 0.5, shadowOpacity: Double = 0.16, pressScale: CGFloat = 0.97, notchRadius: CGFloat = 0, notchPosition: CGFloat = 0.5) {
+        public init(fill: Color = .white, foreground: Color = Color(red: 0.039, green: 0.039, blue: 0.039), sheen: Double = 0.5, shadowOpacity: Double = 0.1, pressScale: CGFloat = 0.97, notchRadius: CGFloat = 0, notchPosition: CGFloat = 0.5) {
             self.fill = fill
             self.foreground = foreground
             self.sheen = sheen
@@ -50,7 +50,7 @@ public struct MotionCard<Content: View>: View {
             self.notchPosition = min(max(notchPosition, 0), 1)
         }
 
-        /// House default: a red block with dark ink.
+        /// House default (Clear glass): a white card with ink, white in both appearances like a printed ticket.
         public static var standard: Style { Style() }
     }
 
@@ -101,7 +101,7 @@ public struct MotionCard<Content: View>: View {
         let shadow = min(style.shadowOpacity * (colorScheme == .dark ? 3 : 1), 1)
 
         content
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
             .foregroundStyle(style.foreground)
             .background(style.fill)
             .overlay {
@@ -132,8 +132,8 @@ public struct MotionCard<Content: View>: View {
             .background {
                 shape
                     .fill(style.fill)
-                    .shadow(color: .black.opacity(shadow * 0.6), radius: 2, y: 1)
-                    .shadow(color: .black.opacity(shadow), radius: (pressed ? 10 : 20) + magnitude * 10, x: -tilt.width * 14, y: (pressed ? 6 : 14) + tilt.height * 8)
+                    // One soft shadow (Clear glass) that still tracks the tilt and closes in under a press.
+                    .shadow(color: .black.opacity(shadow), radius: (pressed ? 8 : 14) + magnitude * 8, x: -tilt.width * 12, y: (pressed ? 4 : 8) + tilt.height * 8)
             }
             .scaleEffect(pressed && !reduceMotion ? style.pressScale : 1, anchor: anchor)
             .rotation3DEffect(.degrees(-tilt.height * maxAngle), axis: (x: 1, y: 0, z: 0), perspective: 0.6)
@@ -267,7 +267,7 @@ private struct CardShape: Shape {
 
 // MARK: - Example
 
-/// A film ticket: a red block with a large title, seat numerals, liquid glass caption chips, and a tear line between
+/// A film ticket: a white card with a large title, seat numerals, liquid glass caption chips, and a tear line between
 /// two notches cut clean through the card.
 private struct MotionCardExample: View {
     @Environment(\.colorScheme) private var colorScheme
@@ -278,7 +278,7 @@ private struct MotionCardExample: View {
     private let size = CGSize(width: 330, height: 244)
 
     private var ground: Color {
-        colorScheme == .dark ? Color(red: 0.071, green: 0.071, blue: 0.071) : Color(red: 0.953, green: 0.949, blue: 0.933)
+        colorScheme == .dark ? Color(red: 0.071, green: 0.071, blue: 0.071) : Color(red: 0.961, green: 0.961, blue: 0.961)
     }
 
     var body: some View {
@@ -290,9 +290,9 @@ private struct MotionCardExample: View {
                     // On the card's face rather than floating off it, so they take no lift shadow.
                     PieceLiquidGroup(lift: false) {
                         HStack {
-                            chip(Text("ADMIT ONE").font(.caption2.weight(.semibold)).tracking(1.2))
+                            chip(Text("ADMIT ONE").font(.caption2.weight(.medium)).tracking(1.2))
                             Spacer()
-                            chip(Text("No. 0418").font(.system(.caption, design: .monospaced).weight(.semibold)))
+                            chip(Text("No. 0418").font(.system(.caption, design: .monospaced).weight(.medium)))
                         }
                     }
                     // Light glass, so the ticket's dark ink reads on the bright card in either appearance.
@@ -300,12 +300,12 @@ private struct MotionCardExample: View {
                     .padding([.horizontal, .top], -10)
                     Spacer(minLength: 8)
                     Text("Late Show")
-                        .font(.system(size: 40, weight: .semibold))
+                        .font(.system(size: 40, weight: .regular))
                         .tracking(-1.6)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                     Text("Sat 14 Nov  ·  Screen 3")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                         .opacity(0.62)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -351,11 +351,11 @@ private struct MotionCardExample: View {
     private func seat(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label)
-                .font(.caption2.weight(.semibold))
+                .font(.caption2.weight(.medium))
                 .tracking(1)
                 .opacity(0.62)
             Text(value)
-                .font(.system(size: 30, weight: .semibold))
+                .font(.system(size: 30, weight: .medium))
                 .monospacedDigit()
         }
         .accessibilityElement(children: .combine)
@@ -366,7 +366,7 @@ private struct MotionCardExample: View {
         label
             .padding(.horizontal, 10)
             .frame(height: 28)
-            .pieceLiquid(Capsule(), interactive: false)
+            .pieceLiquid(PieceSquircle(), interactive: false)
     }
 
     private struct TearLine: Shape {
@@ -500,7 +500,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -540,8 +540,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -558,8 +567,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -602,16 +611,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -638,6 +648,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

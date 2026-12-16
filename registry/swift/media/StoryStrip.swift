@@ -40,7 +40,7 @@ public struct StoryStrip: View {
         /// Glyph and text color on the badge and hints, which are glass tinted with the strip's `tint`.
         public var ink: Color
 
-        public init(barHeight: CGFloat = 3, spacing: CGFloat = 4, trackOpacity: Double = 0.3, inset: CGFloat = 12, showsPausedBadge: Bool = true, showsTapHints: Bool = true, ink: Color = Color(red: 0.078, green: 0.078, blue: 0.078)) {
+        public init(barHeight: CGFloat = 3, spacing: CGFloat = 4, trackOpacity: Double = 0.3, inset: CGFloat = 12, showsPausedBadge: Bool = true, showsTapHints: Bool = true, ink: Color = Color(red: 0.039, green: 0.039, blue: 0.039)) {
             self.barHeight = barHeight
             self.spacing = spacing
             self.trackOpacity = trackOpacity
@@ -142,7 +142,7 @@ public struct StoryStrip: View {
             .gesture(surface(width: proxy.size.width))
         }
         .frame(minHeight: 44)
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .sensoryFeedback(.impact(flexibility: .soft), trigger: held) { _, new in new }
         .sensoryFeedback(.selection, trigger: stepTick)
         .task(id: driverKey) { await drive() }
@@ -197,8 +197,8 @@ public struct StoryStrip: View {
             ForEach(0..<count, id: \.self) { index in
                 GeometryReader { proxy in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(tint.opacity(style.trackOpacity))
-                        Capsule().fill(tint).frame(width: proxy.size.width * segmentFill(index, fill: fill))
+                        PieceSquircle().fill(tint.opacity(style.trackOpacity))
+                        PieceSquircle().fill(tint).frame(width: proxy.size.width * segmentFill(index, fill: fill))
                     }
                 }
                 .frame(height: style.barHeight)
@@ -235,15 +235,15 @@ public struct StoryStrip: View {
                     PieceLiquidGroup(lift: false) {
                         HStack(spacing: 6) {
                             Image(systemName: "pause.fill")
-                                .font(.caption.weight(.semibold))
+                                .font(.caption.weight(.medium))
                             Text("Paused")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.subheadline.weight(.medium))
                         }
                         .foregroundStyle(style.ink)
                         .pieceBudContent(out: out)
                         .padding(.horizontal, 12)
                         .frame(height: badgeHeight)
-                        .pieceLiquid(.capsule, tint: out ? tint : nil, interactive: false)
+                        .pieceLiquid(PieceSquircle(), tint: out ? tint : nil, interactive: false)
                     }
                     // The bars are not glass, so there is nothing for the badge to melt into: it thins away on its way
                     // home and is gone by the time it gets there, rather than leaving a bead of glass on the strip.
@@ -265,7 +265,7 @@ public struct StoryStrip: View {
         let travel: CGFloat = hint.forward ? 8 : -8
         return PieceLiquidGroup(lift: false) {
             Image(systemName: hint.forward ? "chevron.right" : "chevron.left")
-                .font(.title3.weight(.semibold))
+                .font(.title3.weight(.medium))
                 .foregroundStyle(style.ink)
                 .frame(width: side, height: side)
                 .pieceLiquid(.circle, tint: tint, interactive: false)
@@ -403,12 +403,12 @@ private struct StoryStripExample: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var current = 0
 
-    private let ink = Color(red: 0.078, green: 0.078, blue: 0.078)
+    private let ink = Color(red: 0.039, green: 0.039, blue: 0.039)
     private let slides = [
-        Slide(meta: "SATURDAY MARKET", headline: "Out early for the good peaches", figure: nil, fill: Color(red: 1, green: 0, blue: 0)),
-        Slide(meta: "STALLS VISITED", headline: "and one very long queue", figure: "12", fill: Color(red: 1, green: 0.761, blue: 0.102)),
-        Slide(meta: "SPENT", headline: "on bread, figs and flowers", figure: "€18.40", fill: Color(red: 0, green: 0.769, blue: 0.655)),
-        Slide(meta: "NEXT WEEK", headline: "Same time. Bring a bigger bag.", figure: nil, fill: Color(red: 1, green: 0, blue: 0.361))
+        Slide(meta: "SATURDAY MARKET", headline: "Out early for the good peaches", figure: nil, fill: Color(red: 0.831, green: 0.831, blue: 0.824)),
+        Slide(meta: "STALLS VISITED", headline: "and one very long queue", figure: "12", fill: Color(red: 0.894, green: 0.894, blue: 0.886)),
+        Slide(meta: "SPENT", headline: "on bread, figs and flowers", figure: "€18.40", fill: Color(red: 0.737, green: 0.737, blue: 0.729)),
+        Slide(meta: "NEXT WEEK", headline: "Same time. Bring a bigger bag.", figure: nil, fill: Color(red: 0.925, green: 0.925, blue: 0.925))
     ]
 
     var body: some View {
@@ -419,17 +419,17 @@ private struct StoryStripExample: View {
             VStack(alignment: .leading, spacing: 10) {
                 Spacer()
                 Text(slide.meta)
-                    .font(.caption.weight(.semibold))
+                    .font(.caption.weight(.medium))
                     .tracking(1.2)
                 if let figure = slide.figure {
                     Text(figure)
-                        .font(.system(size: 96, weight: .semibold))
+                        .font(.system(size: 96, weight: .regular))
                         .tracking(-4)
                         .minimumScaleFactor(0.5)
                         .lineLimit(1)
                 }
                 Text(slide.headline)
-                    .font(.system(size: slide.figure == nil ? 34 : 26, weight: .semibold))
+                    .font(.system(size: slide.figure == nil ? 34 : 26, weight: .medium))
                     .tracking(slide.figure == nil ? -1.2 : -0.8)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -441,14 +441,14 @@ private struct StoryStripExample: View {
             // Who posted it and when, lined up with the bars. The trailing end stays clear for the Paused badge.
             HStack(spacing: 8) {
                 Text("MA")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(slide.fill)
                     .frame(width: 28, height: 28)
                     .background(ink, in: Circle())
                 Text("Mara")
                 Text("2h").opacity(0.55)
             }
-            .font(.subheadline.weight(.semibold))
+            .font(.subheadline.weight(.medium))
             .foregroundStyle(ink)
             .padding(.horizontal, 12)
             .padding(.top, 12 + 3 + 12)
@@ -459,7 +459,7 @@ private struct StoryStripExample: View {
         }
         .clipShape(.rect(cornerRadius: 20, style: .continuous))
         .padding(16)
-        .background(colorScheme == .dark ? Color(red: 0.071, green: 0.071, blue: 0.071) : Color(red: 0.953, green: 0.949, blue: 0.933))
+        .background(colorScheme == .dark ? Color(red: 0.071, green: 0.071, blue: 0.071) : Color(red: 0.961, green: 0.961, blue: 0.961))
     }
 }
 
@@ -569,7 +569,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -609,8 +609,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -627,8 +636,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -671,16 +680,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -707,6 +717,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

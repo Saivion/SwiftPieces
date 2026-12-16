@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Range Lens
-// description: "An overview and detail chart for long series like a year of daily steps, revenue, sleep or prices: a semibold readout of the window's average (or total, highest or lowest) with its dates, a detail chart of the window's bars that pans and rescales without overshooting under a red dashed average rule, and a strip of the whole series underneath with a liquid glass lens you drag to move and pull by its joined glass handles to resize, which swell and flood red while held, settle with the flick, rubber-band at the ends, tick at each week and never invert, plus tap to centre, double-tap to show everything, keyboard arrows and VoiceOver that steps the lens a week at a time."
+// description: "An overview and detail chart for long series like a year of daily steps, revenue, sleep or prices: a light readout of the window's average (or total, highest or lowest) with its dates, a detail chart of the window's bars that pans and rescales without overshooting under an ink dashed average rule, and a strip of the whole series underneath with a liquid glass lens you drag to move and pull by its joined glass handles to resize, which swell and flood ink while held, settle with the flick, rubber-band at the ends, tick at each week and never invert, plus tap to centre, double-tap to show everything, keyboard arrows and VoiceOver that steps the lens a week at a time."
 // category: data
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -15,7 +15,7 @@ import UIKit
 /// under it with a glass lens you drag and resize to choose that window.
 ///
 /// The readout names the window's summary (the average by default) in a large numeral over its dates. The detail
-/// chart draws the window's samples as bars in the text color, with the window's average as a red dashed rule and
+/// chart draws the window's samples as bars in the text color, with the window's average as an ink dashed rule and
 /// an "avg" chip on the value axis; it pans with the lens and rescales without overshooting. The strip draws every
 /// sample in one `Canvas`, bright inside the window and dim outside, over the lens: a liquid glass slab with a glass
 /// handle joined to each end. Drag the slab to move the window, drag a handle (or within about 22 points of an
@@ -30,9 +30,9 @@ import UIKit
 ///   - summary: The figure the readout shows for the window: `.average` (the default), `.total`, `.maximum` or `.minimum`.
 ///   - unit: What the numbers count, shown after the numeral and read by VoiceOver, such as "steps a day". `nil` shows the numeral alone.
 ///   - minimumSpan: The fewest samples the window may cover. Resizing stops firmly there and the window never inverts. Defaults to 7, a week of daily samples.
-///   - showsAverage: Draws the window's average as a red dashed rule across the detail chart with an "avg" chip on its value axis.
+///   - showsAverage: Draws the window's average as an ink dashed rule across the detail chart with an "avg" chip on its value axis.
 ///   - messages: Built-in copy. Defaults are localizable through your String Catalog; replace any line, for example `average: "Daily average"`.
-///   - style: Colors and sizes. Defaults to the SwiftPieces house palette with the red accent, adapting to light and dark.
+///   - style: Colors and sizes. Defaults to the SwiftPieces house palette with the ink accent, adapting to light and dark.
 ///   - valueLabel: How a value reads in the readout and to VoiceOver, for example `{ $0.formatted(.currency(code: "EUR")) }`. Defaults to whole numbers from 100 up and one decimal below that.
 public struct RangeLens: View {
 
@@ -129,7 +129,7 @@ public struct RangeLens: View {
         public static var standard: Messages { Messages() }
     }
 
-    /// Colors and sizes. `.standard` is the house palette with the red accent.
+    /// Colors and sizes. `.standard` is the house palette with the ink accent.
     public struct Style: Sendable {
         /// The average rule, its chip and a held handle.
         public var accent: Color
@@ -154,7 +154,7 @@ public struct RangeLens: View {
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(accent: Color? = nil, accentInk: Color? = nil, text: Color? = nil, secondary: Color? = nil, tertiary: Color? = nil, dim: Color? = nil, grid: Color? = nil, track: Color? = nil, chartHeight: CGFloat = 160, numeralSize: CGFloat = 32) {
-            self.accent = accent ?? RangeLensPalette.red
+            self.accent = accent ?? RangeLensPalette.accent
             self.accentInk = accentInk ?? RangeLensPalette.ink
             self.text = text ?? RangeLensPalette.text
             self.secondary = secondary ?? RangeLensPalette.secondary
@@ -278,7 +278,7 @@ public struct RangeLens: View {
             strip(model, shown, window)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .saturation(isEnabled ? 1 : 0)
         .onAppear {
             guard !hasSpan else { return }
@@ -326,7 +326,7 @@ public struct RangeLens: View {
     private func readout(_ model: RangeLensModel, _ window: ClosedRange<Int>?) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(summaryTitle)
-                .font(.system(size: captionSize, weight: .semibold))
+                .font(.system(size: captionSize, weight: .medium))
                 .foregroundStyle(style.secondary)
             if let window {
                 let value = model.value(summary, in: window)
@@ -343,14 +343,14 @@ public struct RangeLens: View {
                 let dates = model.dateRange(window, calendar: calendar, locale: locale)
                 // Under the finger the dates change at once, so a fast drag never ghosts; a programmatic change rolls.
                 Text(dates)
-                    .font(.system(size: captionSize, weight: .semibold))
+                    .font(.system(size: captionSize, weight: .medium))
                     .monospacedDigit()
                     .foregroundStyle(style.secondary)
                     .contentTransition(grab != nil ? .identity : reduceMotion ? .opacity : .numericText())
                     .animation(grab == nil ? motion.value : nil, value: dates)
             } else {
                 Text(messages.empty)
-                    .font(.system(size: unitSize + 2, weight: .semibold))
+                    .font(.system(size: unitSize + 2, weight: .medium))
                     .foregroundStyle(style.secondary)
                     .padding(.vertical, 6)
             }
@@ -362,7 +362,7 @@ public struct RangeLens: View {
 
     private func numeral(_ value: Double) -> some View {
         Text(valueLabel(value))
-            .font(.system(size: numeralSize, weight: .semibold))
+            .font(.system(size: numeralSize, weight: .regular))
             .monospacedDigit()
             .tracking(-0.4)
             .foregroundStyle(style.text)
@@ -376,7 +376,7 @@ public struct RangeLens: View {
     @ViewBuilder private var unitLabel: some View {
         if let unit, !unit.isEmpty {
             Text(unit)
-                .font(.system(size: unitSize, weight: .semibold))
+                .font(.system(size: unitSize, weight: .medium))
                 .foregroundStyle(style.secondary)
         }
     }
@@ -484,7 +484,7 @@ public struct RangeLens: View {
     }
 
     /// The lens: a glass slab over the window with a glass handle joined to each end. Held, the slab swells a little;
-    /// a held handle swells and floods red. The swell and the tint move on their own clock (press and release), so
+    /// a held handle swells and floods ink. The swell and the tint move on their own clock (press and release), so
     /// they never ride the spring the lens lands on.
     private func lens(_ geometry: RangeLensGeometry, _ shown: RangeLensSpan) -> some View {
         let frame = geometry.lens(shown)
@@ -510,11 +510,11 @@ public struct RangeLens: View {
     }
 
     private func grip(_ held: Bool) -> some View {
-        Capsule()
+        PieceSquircle()
             .fill(held ? style.accentInk : style.secondary)
             .frame(width: 3, height: 16)
             .frame(width: Self.handleWidth, height: Self.lensHeight)
-            .pieceLiquid(Capsule(), tint: held ? style.accent : nil, interactive: false)
+            .pieceLiquid(PieceSquircle(), tint: held ? style.accent : nil, interactive: false)
             .pieceLiquidScale(held && !reduceMotion ? 1.12 : 1)
     }
 
@@ -1120,7 +1120,7 @@ private enum RangeLensPainter {
 
         // The average and its chip, placed first so the gridline value under the chip can step aside.
         let average = model.count > 0 && input.showsAverage ? model.mean(from: start, to: end) : nil
-        let chipText = context.resolve(Text(input.averageMark).font(.system(size: input.axisSize, weight: .semibold)).foregroundStyle(input.accentInk))
+        let chipText = context.resolve(Text(input.averageMark).font(.system(size: input.axisSize, weight: .medium)).foregroundStyle(input.accentInk))
         let chipSize = chipText.measure(in: CGSize(width: 200, height: 100))
         let chipWidth = max(ceil(chipSize.width) + 12, input.chipHeight)
         var chipY: CGFloat?
@@ -1138,7 +1138,7 @@ private enum RangeLensPainter {
                     lines.addRect(mirror(CGRect(x: 0, y: snap(y) - hairline / 2, width: plotWidth, height: hairline)))
                 }
                 if y >= plot.minY - 0.5, !input.redacted, chipY.map({ abs($0 - y) > input.chipHeight * 0.8 }) ?? true {
-                    let label = context.resolve(Text(tick.formatted(.number.notation(.compactName))).font(.system(size: input.axisSize, weight: .semibold)).monospacedDigit().foregroundStyle(input.label))
+                    let label = context.resolve(Text(tick.formatted(.number.notation(.compactName))).font(.system(size: input.axisSize, weight: .medium)).monospacedDigit().foregroundStyle(input.label))
                     let x = plotWidth + 8
                     context.draw(label, at: CGPoint(x: input.rtl ? size.width - x : x, y: y), anchor: input.rtl ? .trailing : .leading)
                 }
@@ -1147,7 +1147,7 @@ private enum RangeLensPainter {
         }
         if input.step <= 0, !input.redacted {
             // Nothing above zero: the baseline still names its value.
-            let zero = context.resolve(Text(0.0.formatted(.number)).font(.system(size: input.axisSize, weight: .semibold)).monospacedDigit().foregroundStyle(input.label))
+            let zero = context.resolve(Text(0.0.formatted(.number)).font(.system(size: input.axisSize, weight: .medium)).monospacedDigit().foregroundStyle(input.label))
             let x = plotWidth + 8
             context.draw(zero, at: CGPoint(x: input.rtl ? size.width - x : x, y: plot.maxY), anchor: input.rtl ? .trailing : .leading)
         }
@@ -1185,7 +1185,7 @@ private enum RangeLensPainter {
             layer.fill(bars, with: .color(input.redacted ? input.grid : input.text))
         }
 
-        // The average: a red dashed rule across the plot and its chip on the axis.
+        // The average: an ink dashed rule across the plot and its chip on the axis.
         if let average, average > 0, let chipY {
             let y = snap(yOf(average))
             var rule = Path()
@@ -1259,7 +1259,7 @@ private enum RangeLensPainter {
         // so they stay evenly spaced; the stride keeps the mark that names a new year.
         guard !input.redacted, !model.marks.isEmpty else { return }
         let labels = model.marks.map { mark in
-            let text = context.resolve(Text(mark.text).font(.system(size: input.axisSize, weight: .semibold)).foregroundStyle(input.label))
+            let text = context.resolve(Text(mark.text).font(.system(size: input.axisSize, weight: .medium)).foregroundStyle(input.label))
             return (x: g.x(Double(mark.index)), width: text.measure(in: CGSize(width: 200, height: 60)).width, text: text)
         }
         let anchor = model.marks.firstIndex { $0.isYear } ?? 0
@@ -1431,15 +1431,17 @@ private struct RangeLensChart: AXChartDescriptorRepresentable {
 // MARK: - Palette
 
 private enum RangeLensPalette {
-    static let red = Color(red: 1, green: 0, blue: 0)
-    static let ink = adaptive(light: 0x141414, dark: 0x141414)
-    static let ground = adaptive(light: 0xF3F2EE, dark: 0x121212)
-    static let text = adaptive(light: 0x141414, dark: 0xF4F3EF)
-    static let secondary = adaptive(light: 0x5C5A56, dark: 0xA6A49F)
-    static let tertiary = adaptive(light: 0x8B8984, dark: 0x6F6D69)
-    static let dim = adaptive(light: 0xB7B5B1, dark: 0x4D4C4A)
-    static let grid = adaptive(light: 0xE3E1DB, dark: 0x2A2A2A)
-    static let track = adaptive(light: 0xEFEDE8, dark: 0x1C1C1C)
+    /// The house ink (Clear glass): the window's bars, the held handles and the average chip.
+    static let accent = adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+    /// Text and grips on the ink.
+    static let ink = adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
+    static let ground = adaptive(light: 0xF5F5F5, dark: 0x121212)
+    static let text = adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+    static let secondary = adaptive(light: 0x404040, dark: 0xB8B8B8)
+    static let tertiary = adaptive(light: 0x737373, dark: 0x8C8C8C)
+    static let dim = adaptive(light: 0xB4B4B4, dark: 0x4C4C4C)
+    static let grid = adaptive(light: 0xE0E0E0, dark: 0x2A2A2A)
+    static let track = adaptive(light: 0xECECEC, dark: 0x1C1C1C)
 
     static func adaptive(light: UInt32, dark: UInt32) -> Color {
         Color(uiColor: UIColor { @Sendable traits in
@@ -1643,7 +1645,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -1683,8 +1685,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -1701,8 +1712,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -1745,16 +1756,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1781,6 +1793,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

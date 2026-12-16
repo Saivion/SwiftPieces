@@ -14,7 +14,7 @@ import Charts
 ///
 /// The chart is content; its chrome is liquid glass. A glass flag rides the scrub rule, and while a range is held the
 /// range's change buds out of the flag and rests joined to it. The range picker is a row of glass segments joined by
-/// liquid necks: the one you pick swells and takes the accent tint, which flows to it through the necks.
+/// liquid necks: the one you pick swells into a brighter glass lens, which flows to it through the necks.
 ///
 /// - Parameters:
 ///   - series: One dataset per range button, in display order. A single entry hides the picker.
@@ -22,7 +22,7 @@ import Charts
 ///   - tint: Line and bar color. Defaults to the style's `line`, the house text color.
 ///   - format: Number format for readouts, for example `.number` or `.currency(code: "USD")`. Defaults to `.number`.
 ///   - range: Optional binding to the selected series index, for driving the picker from outside.
-///   - style: Accent, delta, band, and numeral settings. Defaults to `.standard`: a butter accent, sage for up, red for down.
+///   - style: Accent, delta, band, and numeral settings. Defaults to `.standard`: an ink accent for the current value, neutral chips for up and down.
 public struct ScrubChart<Format: FormatStyle>: View where Format.FormatInput == Double, Format.FormatOutput == String {
     /// Colors and type for the chart. See `ScrubChartStyle`.
     public typealias Style = ScrubChartStyle
@@ -205,7 +205,7 @@ public struct ScrubChart<Format: FormatStyle>: View where Format.FormatInput == 
             }
             if series.count > 1 { picker }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         // One haptic per event: a tick for each point reached (never for a release or a reset), a rigid tap when a
         // hold pins the anchor, and a tick for each range switch.
         .sensoryFeedback(.selection, trigger: activeIndex) { _, new in new != nil }
@@ -308,7 +308,7 @@ public struct ScrubChart<Format: FormatStyle>: View where Format.FormatInput == 
                 AxisValueLabel(anchor: value.index == 0 ? .topLeading : value.index == value.count - 1 ? .topTrailing : .top) {
                     if let x = value.as(Double.self) {
                         Text(axisLabel(atChartX: x).uppercased())
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: 11, weight: .medium))
                             .tracking(0.6)
                             .foregroundStyle(style.muted)
                     }
@@ -338,7 +338,7 @@ public struct ScrubChart<Format: FormatStyle>: View where Format.FormatInput == 
                 }
                 if isEmpty {
                     Text("No data yet")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(style.muted)
                         .position(x: plot.midX, y: plot.midY - 14)
                 }
@@ -372,14 +372,14 @@ public struct ScrubChart<Format: FormatStyle>: View where Format.FormatInput == 
         let base = UnitPoint(x: flagX / max(bounds.width, 1), y: (plot.minY + 24) / max(bounds.height, 1))
         return PieceLiquidGroup {
             Text(dateLabel(points[index].date, precise: true))
-                .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                .font(.system(size: 11, weight: .medium, design: .monospaced))
                 .foregroundStyle(style.line)
                 .lineLimit(1)
                 .fixedSize()
                 .padding(.horizontal, 9)
                 .frame(height: 24)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { flagWidth = $0 }
-                .pieceLiquid(Capsule(), interactive: false)
+                .pieceLiquid(PieceSquircle(), interactive: false)
                 // Its own glass shape beside the flag, not the flag's content, so the two melt through a neck. Behind,
                 // so a bubble melting home slips under the date.
                 .background(alignment: trailing ? .trailing : .leading) {
@@ -408,11 +408,11 @@ public struct ScrubChart<Format: FormatStyle>: View where Format.FormatInput == 
         let home = -bubbleSide * (gap + bubbleWidth * (1 + PieceLiquid.homeScale) / 2)
         return HStack(spacing: 3) {
             Image(systemName: rising ? "arrow.up.right" : "arrow.down.right")
-                .font(.system(size: 10, weight: .semibold))
+                .font(.system(size: 10, weight: .medium))
                 .id(rising)
                 .transition(PieceMotion(reduceMotion: reduceMotion).swap)
             Text(abs(change.percent), format: .percent.precision(.fractionLength(1)))
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(size: 12, weight: .medium))
                 .monospacedDigit()
         }
         .foregroundStyle(change.delta == 0 ? style.muted : style.ink)
@@ -422,7 +422,7 @@ public struct ScrubChart<Format: FormatStyle>: View where Format.FormatInput == 
         .padding(.horizontal, 9)
         .frame(height: 24)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { bubbleWidth = $0 }
-        .pieceLiquid(Capsule(), tint: tint, interactive: false)
+        .pieceLiquid(PieceSquircle(), tint: tint, interactive: false)
         .pieceBud(out: out, home: CGSize(width: home, height: 0))
     }
 
@@ -444,7 +444,7 @@ public struct ScrubChart<Format: FormatStyle>: View where Format.FormatInput == 
 
     private func marker(_ value: Double) -> some View {
         Text(value, format: format)
-            .font(.system(size: 11, weight: .semibold, design: .monospaced))
+            .font(.system(size: 11, weight: .medium, design: .monospaced))
             .foregroundStyle(style.muted)
             .transition(.opacity)
     }
@@ -455,7 +455,7 @@ public struct ScrubChart<Format: FormatStyle>: View where Format.FormatInput == 
         let motion = PieceMotion(reduceMotion: reduceMotion)
         return VStack(alignment: .leading, spacing: 8) {
             Text(metaLine.uppercased())
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(size: 12, weight: .medium))
                 .tracking(1.2)
                 .foregroundStyle(style.muted)
                 .lineLimit(1)
@@ -517,7 +517,7 @@ public struct ScrubChart<Format: FormatStyle>: View where Format.FormatInput == 
         )
     }
 
-    private var numeralFont: Font { .system(size: style.numeralSize * numeralScale, weight: .semibold) }
+    private var numeralFont: Font { .system(size: style.numeralSize * numeralScale, weight: .regular) }
     private var numeralTracking: CGFloat { -style.numeralSize * 0.02 }
 
     /// The space between the figure and the chip beside it.
@@ -595,8 +595,8 @@ public struct ScrubChart<Format: FormatStyle>: View where Format.FormatInput == 
         return (to - from, from == 0 ? 0 : (to - from) / abs(from))
     }
 
-    /// Up and down arrive as tinted glass with ink, never as colored text: sage for up, red for down, clear glass with
-    /// muted figures when there is no change.
+    /// Up and down arrive as tinted glass with ink, never as colored text: neutral glass for both, the arrow giving the
+    /// direction, clear glass with muted figures when there is no change.
     private func deltaChip(delta: Double, percent: Double, showsAmount: Bool) -> some View {
         let tint: Color? = delta > 0 ? style.up : delta < 0 ? style.down : nil
         let figures = PieceMotion(reduceMotion: reduceMotion).value
@@ -612,7 +612,7 @@ public struct ScrubChart<Format: FormatStyle>: View where Format.FormatInput == 
         .transaction { if $0.animation != nil { $0.animation = figures } }
         .foregroundStyle(delta == 0 ? style.muted : style.ink)
         .frame(minHeight: 28)
-        .pieceLiquid(Capsule(), tint: tint, interactive: false)
+        .pieceLiquid(PieceSquircle(), tint: tint, interactive: false)
     }
 
     /// The chip's arrow and figures with their padding. The chip and the readout's probe share it, so the probe
@@ -621,12 +621,12 @@ public struct ScrubChart<Format: FormatStyle>: View where Format.FormatInput == 
         HStack(spacing: 4) {
             // A turn of direction on a phase change blurs the arrow across; under the finger it changes at once.
             Image(systemName: rising ? "arrow.up.right" : "arrow.down.right")
-                .font(.system(size: 11, weight: .semibold))
+                .font(.system(size: 11, weight: .medium))
                 .id(rising)
                 .transition(PieceMotion(reduceMotion: reduceMotion).swap)
             figures()
         }
-        .font(.system(size: 13, weight: .semibold))
+        .font(.system(size: 13, weight: .medium))
         .lineLimit(1)
         .fixedSize()
         .padding(.horizontal, 10)
@@ -642,7 +642,7 @@ public struct ScrubChart<Format: FormatStyle>: View where Format.FormatInput == 
 
     // MARK: Picker
 
-    /// Liquid segments: one glass capsule per range, joined by necks. The picked one swells and takes the accent
+    /// Liquid segments: one glass capsule per range, joined by necks. The picked one swells and takes the lens
     /// tint, which flows to it through the necks while the one it leaves drains back to clear glass and narrows.
     /// Segments press in lightly. Under Reduce Motion the tint crossfades and the widths settle on a short spring.
     private var picker: some View {
@@ -659,15 +659,16 @@ public struct ScrubChart<Format: FormatStyle>: View where Format.FormatInput == 
                         withAnimation(motion.snap) { setRange(index) }
                     } label: {
                         Text(item.label)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.subheadline.weight(on ? .medium : .regular))
                             .foregroundStyle(on ? style.ink : style.muted)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                             .padding(.horizontal, 6)
                             .frame(width: unit > 0 ? unit * (on ? swell : 1) : nil)
                             .frame(maxWidth: unit > 0 ? nil : .infinity, minHeight: 44)
-                            .contentShape(Capsule())
-                            .pieceLiquid(Capsule(), tint: on ? style.accent : nil, interactive: false)
+                            .contentShape(PieceSquircle())
+                            // The pick is a brighter glass lens (Clear glass), not a coloured fill.
+                            .pieceLiquid(PieceSquircle(), tint: on ? ScrubChartStyle.lens : nil, interactive: false)
                     }
                     .buttonStyle(PieceLiquidPressStyle(depth: 1.5))
                     .accessibilityAddTraits(on ? .isSelected : [])
@@ -863,7 +864,7 @@ public struct ScrubChart<Format: FormatStyle>: View where Format.FormatInput == 
 public struct ScrubChartStyle: Sendable {
     /// Line and bar color when no `tint` is passed, and the date on the scrub flag.
     public var line: Color
-    /// Block for the latest point, the scrub dot and the active bar, and the glass tint of the picked range segment.
+    /// Block for the latest point, the scrub dot and the active bar. (The picked range segment is a brighter glass lens.)
     public var accent: Color
     /// Glass tint of a rising delta.
     public var up: Color
@@ -892,17 +893,21 @@ public struct ScrubChartStyle: Sendable {
         self.numeralSize = numeralSize
     }
 
-    /// House text line on a white or charcoal card, butter accent, sage up, red down. Copy it and change one property to customize.
+    /// House text line on a white or charcoal card, the current value in full ink, neutral up and down chips whose
+    /// arrow gives the direction (Clear glass: data in ink tints). Copy it and change one property to customize.
     public static let standard = ScrubChartStyle(
-        line: adaptive(0x141414, 0xF4F3EF),
-        accent: adaptive(0xFFC21A, 0xFFC21A),
-        up: adaptive(0x00C4A7, 0x00C4A7),
-        down: adaptive(0xFF0000, 0xFF0000),
-        ink: adaptive(0x141414, 0x141414),
-        muted: adaptive(0x5C5A56, 0xA6A49F),
-        band: adaptive(0xF3F2EE, 0x262626),
+        line: adaptive(0x0A0A0A, 0xFAFAFA),
+        accent: adaptive(0x0A0A0A, 0xFAFAFA),
+        up: adaptive(0xECECEC, 0x2A2A2A),
+        down: adaptive(0xECECEC, 0x2A2A2A),
+        ink: adaptive(0x0A0A0A, 0xFAFAFA),
+        muted: adaptive(0x404040, 0xB8B8B8),
+        band: adaptive(0xF5F5F5, 0x262626),
         ground: adaptive(0xFFFFFF, 0x1C1C1C)
     )
+
+    /// The selected range's glass: a step brighter than the glass around it.
+    fileprivate static let lens = adaptive(0xFFFFFF, 0x3A3A3C)
 
     fileprivate static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { @Sendable traits in
@@ -1010,7 +1015,7 @@ private struct ScrubChartExample: View {
         .background(ScrubChartStyle.standard.ground, in: .rect(cornerRadius: 34, style: .continuous))
         .padding(16)
         .frame(maxHeight: .infinity)
-        .background(ScrubChartStyle.adaptive(0xF3F2EE, 0x121212))
+        .background(ScrubChartStyle.adaptive(0xF5F5F5, 0x121212))
     }
 }
 
@@ -1147,7 +1152,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -1187,8 +1192,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -1205,8 +1219,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -1249,16 +1263,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1285,6 +1300,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

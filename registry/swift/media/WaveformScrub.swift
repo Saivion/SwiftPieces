@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Waveform Scrub
-// description: "A voice note player whose waveform is the scrubber: a red play button joined to a glass capsule of bars resampled from any number of samples to the width it gets, inked crisply mid-bar as your app's playback moves, a touch that drops the playhead under the finger, lifts the bars around it and buds a glass time bubble up out of the capsule that rides the finger and melts home as one seek is sent on release, a speed chip that morphs through 1×, 1.5× and 2×, quiet shimmering dots while the waveform loads, and a helper that reads the peaks of an audio file off the main thread."
+// description: "A voice note player whose waveform is the scrubber: an ink play button joined to a glass capsule of bars resampled from any number of samples to the width it gets, inked crisply mid-bar as your app's playback moves, a touch that drops the playhead under the finger, lifts the bars around it and buds a glass time bubble up out of the capsule that rides the finger and melts home as one seek is sent on release, a speed chip that morphs through 1×, 1.5× and 2×, quiet shimmering dots while the waveform loads, and a helper that reads the peaks of an audio file off the main thread."
 // category: media
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -15,7 +15,7 @@ import Accelerate
 
 /// A voice note player whose waveform is the scrubber, for voice messages, audio notes, journals and podcast clips.
 ///
-/// One liquid glass control: a red play button joined to a glass capsule that holds the waveform and the time, with an
+/// One liquid glass control: an ink play button joined to a glass capsule that holds the waveform and the time, with an
 /// optional speed chip joined to its far end. Played bars are inked in the text colour and the rest stay muted, cut
 /// exactly at the playhead, mid-bar. Touch the waveform and the playhead drops under the finger, the bars around it
 /// rise, and a glass bubble with the time buds up out of the capsule and rides the finger; let go and it melts home
@@ -45,7 +45,7 @@ import Accelerate
 ///   - rate: The playback speed. Shows a speed chip joined to the end of the capsule that cycles through `rates` on each tap; set your player's rate from it. `nil`, the default, hides the chip.
 ///   - rates: The speeds the chip cycles through, in order. Defaults to 1×, 1.5× and 2×.
 ///   - messages: The piece's copy: VoiceOver labels and the speed label. Defaults are localizable through your String Catalog; replace any line, for example `title` with "Message from Ines".
-///   - style: Colours, the control's height and the bars' width and spacing. Defaults to the SwiftPieces house palette, adapting to light and dark, with red for the play button.
+///   - style: Colours, the control's height and the bars' width and spacing. Defaults to the SwiftPieces house palette, adapting to light and dark, with ink for the play button.
 ///   - onPlayPause: Called when play or pause is tapped (and on Space or a two-finger double tap in VoiceOver). Start or pause your player. When the note has finished (`time` at `duration`, not playing), the button shows replay and `onSeek(0)` is called first.
 ///   - onSeek: Called once when a scrub or tap ends, for each VoiceOver or arrow key step of 5 seconds, and with 0 before a replay, with the time in seconds to move your player to.
 public struct WaveformScrub: View {
@@ -108,7 +108,7 @@ public struct WaveformScrub: View {
 
     /// Colours and metrics. `.standard` is the house palette.
     public struct Style: Sendable {
-        /// The play button's glass tint. Red, the one signal on the control.
+        /// The play button's glass tint. Ink (`.primary`) by default, the one signal on the control.
         public var accent: Color
         /// The glyph on the play button.
         public var accentInk: Color
@@ -129,12 +129,12 @@ public struct WaveformScrub: View {
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(accent: Color? = nil, accentInk: Color? = nil, played: Color? = nil, unplayed: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, height: CGFloat = 52, barWidth: CGFloat = 3, barSpacing: CGFloat = 2) {
-            self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
-            self.accentInk = accentInk ?? Color(red: 0.078, green: 0.078, blue: 0.078)
-            self.played = played ?? waveformScrubColor(light: 0x141414, dark: 0xF4F3EF)
-            self.unplayed = unplayed ?? waveformScrubColor(light: 0x8B8984, dark: 0x6F6D69)
-            self.label = label ?? waveformScrubColor(light: 0x141414, dark: 0xF4F3EF)
-            self.secondaryLabel = secondaryLabel ?? waveformScrubColor(light: 0x5C5A56, dark: 0xA6A49F)
+            self.accent = accent ?? .primary
+            self.accentInk = accentInk ?? Color(uiColor: .systemBackground)
+            self.played = played ?? waveformScrubColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.unplayed = unplayed ?? waveformScrubColor(light: 0x737373, dark: 0x8C8C8C)
+            self.label = label ?? waveformScrubColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondaryLabel = secondaryLabel ?? waveformScrubColor(light: 0x404040, dark: 0xB8B8B8)
             self.height = max(height, 44)
             self.barWidth = max(barWidth, 1)
             self.barSpacing = max(barSpacing, 0)
@@ -260,9 +260,9 @@ public struct WaveformScrub: View {
                 if let rate { speedChip(rate) }
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        // Disabled, the red goes grey with the rest rather than washing out to pink.
+        // Disabled, the ink goes grey with the rest rather than washing out.
         .saturation(isEnabled ? 1 : 0)
         .opacity(isEnabled ? 1 : 0.45)
         .sensoryFeedback(.impact(weight: .light), trigger: playTick)
@@ -295,12 +295,12 @@ public struct WaveformScrub: View {
 
     private var glyph: String { isPlaying ? "pause.fill" : finished ? "arrow.counterclockwise" : "play.fill" }
 
-    /// The red play button, joined to the capsule. Its glyph blurs from play to pause and back.
+    /// The ink play button, joined to the capsule. Its glyph blurs from play to pause and back.
     private var playButton: some View {
         Button(action: togglePlay) {
             ZStack {
                 Image(systemName: glyph)
-                    .font(.system(size: 18 * grow, weight: .semibold))
+                    .font(.system(size: 18 * grow, weight: .medium))
                     // The play triangle's weight sits left of its box; nudged so it reads centred.
                     .offset(x: glyph == "play.fill" ? 1.5 * grow : 0)
                     .id(glyph)
@@ -360,7 +360,7 @@ public struct WaveformScrub: View {
                 .accessibilityHidden(true)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { capsuleWidth = $0 }
-        .pieceLiquid(Capsule(), interactive: false)
+        .pieceLiquid(PieceSquircle(), interactive: false)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(messages.title)
         .accessibilityValue(spokenPosition)
@@ -440,7 +440,7 @@ public struct WaveformScrub: View {
                 .contentTransition(reduceMotion ? .opacity : .numericText(value: shown))
                 .animation(scrub == nil ? motion.value : nil, value: text)
         }
-        .font(.footnote.weight(.semibold).monospacedDigit())
+        .font(.footnote.weight(.medium).monospacedDigit())
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .foregroundStyle(style.secondaryLabel)
         .lineLimit(1)
@@ -462,7 +462,7 @@ public struct WaveformScrub: View {
             Text(clock(duration, rounding: true)).hidden()
             Text(clock(bubbleSeconds))
         }
-        .font(.subheadline.weight(.semibold).monospacedDigit())
+        .font(.subheadline.weight(.medium).monospacedDigit())
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .foregroundStyle(style.label)
         .lineLimit(1)
@@ -471,7 +471,7 @@ public struct WaveformScrub: View {
         .frame(height: bubbleHeight)
         .fixedSize()
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { bubbleWidth = $0 }
-        .pieceLiquid(.capsule, interactive: false)
+        .pieceLiquid(PieceSquircle(), interactive: false)
         .pieceLiquidScale(present ? 1 : 0.001)
         .pieceBud(out: out, rest: CGSize(width: 0, height: -rise), home: .zero)
         .offset(x: center - half)
@@ -487,7 +487,7 @@ public struct WaveformScrub: View {
         Button { cycle(rate) } label: {
             ZStack {
                 ForEach(rates, id: \.self) { Text(messages.rate($0)).hidden() }
-                PieceMorphText(text: messages.rate(rate.wrappedValue), font: .subheadline.weight(.semibold).monospacedDigit())
+                PieceMorphText(text: messages.rate(rate.wrappedValue), font: .subheadline.weight(.medium).monospacedDigit())
             }
             // A speed reads the same in every language ("1.5×"), and the morph lays its letters out one by one.
             .environment(\.layoutDirection, .leftToRight)
@@ -497,7 +497,7 @@ public struct WaveformScrub: View {
             .lineLimit(1)
             .padding(.horizontal, 12 * grow)
             .frame(height: chipHeight)
-            .pieceLiquid(.capsule, interactive: false)
+            .pieceLiquid(PieceSquircle(), interactive: false)
             // A 44 point target around the smaller chip.
             .frame(minHeight: 44)
             .contentShape(.rect)
@@ -963,7 +963,7 @@ private struct WaveformScrubExample: View {
             .padding(.horizontal, 20)
             .frame(maxWidth: 440)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(waveformScrubColor(light: 0xF3F2EE, dark: 0x121212))
+            .background(waveformScrubColor(light: 0xF5F5F5, dark: 0x121212))
             .task(id: isPlaying) {
                 while isPlaying, !Task.isCancelled {
                     try? await Task.sleep(for: .milliseconds(250))
@@ -1089,7 +1089,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, bud, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -1129,8 +1129,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -1147,8 +1156,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -1191,16 +1200,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1227,6 +1237,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -1407,7 +1437,7 @@ private final class PieceBuds {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

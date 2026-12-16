@@ -13,14 +13,14 @@ import SwiftUI
 ///
 /// - Parameters:
 ///   - size: Diameter of the ball in points. 18–30 inside a pill, 64 at avatar size.
-///   - palette: The kind of work the colour portrays: `.siri` (thinking, default), `.searching`, `.reading` or `.writing`, or your own `Palette(bands:ground:crest:rimCool:rimWarm:)`. A change crossfades calmly, and a quick run of changes glides from colour to colour; the motion never changes.
+///   - palette: The kind of work the colour portrays: `.graphite` (the house default), `.siri` (thinking), `.searching`, `.reading` or `.writing`, or your own `Palette(bands:ground:crest:rimCool:rimWarm:)`. A change crossfades calmly, and a quick run of changes glides from colour to colour; the motion never changes.
 public struct ThoughtOrb: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let size: CGFloat
     private let palette: Palette
 
-    public init(size: CGFloat = 24, palette: Palette = .siri) {
+    public init(size: CGFloat = 24, palette: Palette = .graphite) {
         self.size = size
         self.palette = palette
     }
@@ -58,6 +58,8 @@ public struct ThoughtOrb: View {
             rgb = (four + [ground, crest, rimCool, rimWarm]).map(Self.components)
         }
 
+        /// Graphite, the house default (Clear glass): pearl, silver and graphite bands over near black, a chrome rim.
+        public static let graphite = Palette(bands: [0xfafafa, 0xc4c4c6, 0x8c8c8c, 0x5e5e60], ground: 0x121212, rimCool: 0xfafafa, rimWarm: 0x9a9a9c)
         /// The Siri Wave colours: electric blue, hot pink, orange and red over deep violet.
         public static let siri = Palette(bands: [0x2b5cff, 0xff4fa3, 0xff6a2b, 0xe3170a], ground: 0x12082e, rimCool: 0x4d8aff, rimWarm: 0xff4a1a)
         /// Searching: electric blue, aqua and mint with a violet rim, a cool scan through sources.
@@ -168,7 +170,7 @@ public struct ThoughtOrb: View {
         @State private var start = Date()
         @State private var presses = 0
 
-        public init(_ label: String = "Thinking", palette: Palette = .siri, markSize: CGFloat = 28, showsDots: Bool = true, tint: Color = .primary, action: (() -> Void)? = nil) {
+        public init(_ label: String = "Thinking", palette: Palette = .graphite, markSize: CGFloat = 28, showsDots: Bool = true, tint: Color = .primary, action: (() -> Void)? = nil) {
             self.label = label
             self.palette = palette
             self.showsDots = showsDots
@@ -211,7 +213,7 @@ public struct ThoughtOrb: View {
                         // Letters both verbs share hold still while the rest blur through; under Reduce Motion the
                         // words crossfade. Grouped, so the letters ride the capsule's beat instead of jumping to
                         // their new places.
-                        PieceMorphText(text: label, font: .system(size: font, weight: .semibold))
+                        PieceMorphText(text: label, font: .system(size: font, weight: .medium))
                             .foregroundStyle(tint.opacity(0.85))
                             .geometryGroup()
                         if showsDots {
@@ -239,10 +241,10 @@ public struct ThoughtOrb: View {
                     .padding(.leading, mark * 0.5)
                     .padding(.trailing, mark * 0.55)
                     .frame(height: height)
-                    .pieceLiquid(Capsule(), interactive: false)
+                    .pieceLiquid(PieceSquircle(), interactive: false)
                 }
             }
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
             // A new verb reshapes the capsule in one beat: the letters, the capsule's width and the dots riding its
             // end, with `morph`'s little give at the end, held by the gap before the dots. 0.3s rather than `morph`'s
             // 0.4s: the pill sits in dense toolbars, so a label change lands quickly and ahead of the mark's slower
@@ -277,7 +279,7 @@ public struct ThoughtOrb: View {
 /// One pill moving through an agent's steps: the capsule reshapes around each verb as the mark's colour follows.
 private struct ThoughtOrbSteps: View {
     private static let steps: [(String, ThoughtOrb.Palette)] = [
-        ("Thinking", .siri), ("Searching the web", .searching), ("Reading", .reading), ("Drafting a reply", .writing),
+        ("Thinking", .graphite), ("Searching the web", .searching), ("Reading", .reading), ("Drafting a reply", .writing),
     ]
     @State private var index = 0
 
@@ -393,7 +395,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -433,8 +435,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -451,8 +462,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -495,16 +506,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -531,6 +543,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -593,7 +625,7 @@ private extension View {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

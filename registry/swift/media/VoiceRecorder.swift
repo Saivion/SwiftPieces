@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Voice Recorder
-// description: "The hold-to-record voice message button for chat, notes, journaling and support composers: press and hold the glass mic beside your field and it swells red as a glass recording capsule buds out of it over the field, with a live clock and speech bars scrolling toward the edge and a lock lane budding up above it; slide toward the leading edge and a glass bin buds out to take the recording, which tips closed and melts away, slide up the lane to lock for hands-free recording with a red send button and a trash bubble, or simply let go to send an .m4a with its duration and waveform samples ready for Waveform Scrub, with the microphone permission flow, a teaching hint for taps that are too short, a red countdown over the last ten seconds, interruptions and a simulated source for previews all handled."
+// description: "The hold-to-record voice message button for chat, notes, journaling and support composers: press and hold the glass mic beside your field and it swells ink as a glass recording capsule buds out of it over the field, with a live clock and speech bars scrolling toward the edge and a lock lane budding up above it; slide toward the leading edge and a glass bin buds out to take the recording, which tips closed and melts away, slide up the lane to lock for hands-free recording with an ink send button and a trash bubble, or simply let go to send an .m4a with its duration and waveform samples ready for Waveform Scrub, with the microphone permission flow, a teaching hint for taps that are too short, an ink countdown over the last ten seconds, interruptions and a simulated source for previews all handled."
 // category: media
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -16,19 +16,19 @@ import AVFoundation
 /// The hold-to-record voice message button for a chat, notes, journaling or support composer.
 ///
 /// Your field sits at rest with a glass mic beside it. Press and hold the mic: after a short beat (so taps and
-/// scrolls never record) it swells red and a glass capsule buds out of it over your field, with the elapsed time and
+/// scrolls never record) it swells ink and a glass capsule buds out of it over your field, with the elapsed time and
 /// live speech bars scrolling toward the leading edge, while a lock lane buds up above it. Then one of three things:
 ///
 /// - Let go to send. The capsule melts back into the mic and `onSend` gets a ``Recording``: an `.m4a` in the
 ///   temporary directory, its duration, and loudness samples that drop straight into `WaveformScrub(samples:)`.
 /// - Slide toward the leading edge to discard. A glass bin buds out at the threshold; let go there (or keep going)
 ///   and the capsule gathers into it, it tips closed and melts away, the file is deleted and `onCancel` runs.
-/// - Slide up the lane to lock. The recorder goes hands-free: the mic turns into a red send button and a trash bubble
+/// - Slide up the lane to lock. The recorder goes hands-free: the mic turns into an ink send button and a trash bubble
 ///   buds out of the capsule. Tap send to finish or trash to discard.
 ///
 /// Holds shorter than `minimumDuration` and plain taps are discarded with a small hint that teaches the gesture. The
 /// first press asks for the microphone (add `NSMicrophoneUsageDescription` to your Info.plist); when access is off
-/// the hint offers Settings. Over the last ten seconds before `maximumDuration` the time counts down on red, and at
+/// the hint offers Settings. Over the last ten seconds before `maximumDuration` the time counts down on ink, and at
 /// the maximum the take is sent. A call, Siri, an alarm, a lost route, the app going to the background or the view
 /// going away discards a held take and stops a locked one, keeping it so Send and Delete still work.
 ///
@@ -48,10 +48,10 @@ import AVFoundation
 ///
 /// - Parameters:
 ///   - session: The recorder's state and audio. Pass your own to drive it from code or read its phase and level, or a `Session(source: .simulated)` for previews and the simulator. `nil`, the default, keeps one inside the view that records from the microphone.
-///   - maximumDuration: The longest take, in seconds. Over the last ten seconds the time counts down on red, and at the maximum the take is sent, held or locked. Defaults to 5 minutes.
+///   - maximumDuration: The longest take, in seconds. Over the last ten seconds the time counts down on ink, and at the maximum the take is sent, held or locked. Defaults to 5 minutes.
 ///   - minimumDuration: The shortest take that is sent, in seconds. Anything shorter, and any tap on the mic, is discarded with a hint that teaches the gesture. Defaults to 0.6 seconds.
 ///   - messages: The piece's copy: the hints, "Slide to cancel" and the VoiceOver labels. Defaults are localizable through your String Catalog; replace any line.
-///   - style: Colours, the control's height and the bars. Defaults to the SwiftPieces house palette, adapting to light and dark, with red for the recording mic, the send button and the countdown.
+///   - style: Colours, the control's height and the bars. Defaults to the SwiftPieces house palette, adapting to light and dark, with ink for the recording mic, the send button and the countdown.
 ///   - onSend: Called with each finished take. The file is yours: upload it, move it out of the temporary directory, or delete it once sent.
 ///   - onCancel: Called when a take is discarded: slid away, deleted, or stopped by an interruption while held. The file is already deleted. Not called for takes that are too short.
 ///   - content: Your composer, usually a text field. It fills the leading space at rest and hides under the recording capsule while recording.
@@ -151,7 +151,7 @@ public struct VoiceRecorder: View {
 
     /// Colours and metrics. `.standard` is the house palette.
     public struct Style: Sendable {
-        /// The mic while recording, the send button and the countdown. Red, the one signal.
+        /// The mic while recording, the send button and the countdown. Ink (`.primary`) by default, the one signal.
         public var accent: Color
         /// Glyphs and digits drawn on `accent`.
         public var accentInk: Color
@@ -170,11 +170,11 @@ public struct VoiceRecorder: View {
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(accent: Color? = nil, accentInk: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, bars: Color? = nil, height: CGFloat = 52, barWidth: CGFloat = 3, barSpacing: CGFloat = 2) {
-            self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
-            self.accentInk = accentInk ?? Color(red: 0.078, green: 0.078, blue: 0.078)
-            self.label = label ?? voiceRecorderColor(light: 0x141414, dark: 0xF4F3EF)
-            self.secondaryLabel = secondaryLabel ?? voiceRecorderColor(light: 0x5C5A56, dark: 0xA6A49F)
-            self.bars = bars ?? voiceRecorderColor(light: 0x141414, dark: 0xF4F3EF)
+            self.accent = accent ?? .primary
+            self.accentInk = accentInk ?? Color(uiColor: .systemBackground)
+            self.label = label ?? voiceRecorderColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondaryLabel = secondaryLabel ?? voiceRecorderColor(light: 0x404040, dark: 0xB8B8B8)
+            self.bars = bars ?? voiceRecorderColor(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.height = max(height, 44)
             self.barWidth = max(barWidth, 1)
             self.barSpacing = max(barSpacing, 0)
@@ -317,8 +317,8 @@ public struct VoiceRecorder: View {
             row
             band
         }
-        .fontWeight(.semibold)
-        // Disabled, the red goes grey with the rest rather than washing out to pink.
+        .fontWeight(.medium)
+        // Disabled, the ink goes grey with the rest rather than washing out.
         .saturation(isEnabled ? 1 : 0)
         .sensoryFeedback(.impact(weight: .medium), trigger: startTick)
         .sensoryFeedback(.selection, trigger: armTick)
@@ -403,14 +403,14 @@ public struct VoiceRecorder: View {
         phase == .locked || phase == .stopped ? "arrow.up" : "mic.fill"
     }
 
-    /// The mic: neutral glass at rest, swollen and red while held, the red send button while locked. It follows the
+    /// The mic: neutral glass at rest, swollen and ink while held, the ink send button while locked. It follows the
     /// finger toward the leading edge while a discard is being dragged.
     private var mic: some View {
         let red = recording
         let scale: CGFloat = pressed && !reduceMotion ? 0.92 : swell
         return ZStack {
             Image(systemName: micGlyph)
-                .font(.system(size: 20 * grow, weight: .semibold))
+                .font(.system(size: 20 * grow, weight: .medium))
                 .id(micGlyph)
                 .transition(motion.swap)
         }
@@ -485,8 +485,8 @@ public struct VoiceRecorder: View {
         .pieceBudContent(out: out && !collapse)
         .frame(width: max(full.lead - full.trail, side), height: side)
         .frame(width: max(span.lead - span.trail, 0), height: side, alignment: anchor)
-        .clipShape(Capsule())
-        .pieceLiquid(Capsule(), interactive: false)
+        .clipShape(PieceSquircle())
+        .pieceLiquid(PieceSquircle(), interactive: false)
         .pieceLiquidScale(present ? span.scale : 0.001)
         .position(x: x((span.lead + span.trail) / 2), y: side / 2)
         .allowsHitTesting(false)
@@ -525,12 +525,12 @@ public struct VoiceRecorder: View {
                     .id(glyph)
                     .transition(motion.swap)
             }
-            .font(.system(size: 15 * grow, weight: .semibold))
+            .font(.system(size: 15 * grow, weight: .medium))
             .foregroundStyle(lockShut ? style.label : style.secondaryLabel)
             .animation(motion.snap, value: glyph)
             VoiceRecorderDrift(axis: .vertical, distance: -3 * grow, active: out && !lockShut && !reduceMotion) {
                 Image(systemName: "chevron.up")
-                    .font(.system(size: 11 * grow, weight: .semibold))
+                    .font(.system(size: 11 * grow, weight: .medium))
                     .foregroundStyle(style.secondaryLabel)
             }
             .opacity(Double(max(0, 1 - stretch / (lockReach * 0.6))))
@@ -538,8 +538,8 @@ public struct VoiceRecorder: View {
         .padding(.top, 13 * grow)
         .pieceBudContent(out: out)
         .frame(width: laneWidth, height: max(height, laneWidth), alignment: .top)
-        .clipShape(Capsule())
-        .pieceLiquid(Capsule(), interactive: false)
+        .clipShape(PieceSquircle())
+        .pieceLiquid(PieceSquircle(), interactive: false)
         .pieceLiquidScale(budScale(present: present, out: out))
         .offset(x: rtl ? slide : -slide)
         .position(x: x(side / 2), y: centerY)
@@ -561,7 +561,7 @@ public struct VoiceRecorder: View {
         let usable = phase == .locked || phase == .stopped
         return Button { session.cancel() } label: {
             Image(systemName: "trash")
-                .font(.system(size: 18 * grow, weight: .semibold))
+                .font(.system(size: 18 * grow, weight: .medium))
                 .foregroundStyle(style.label)
                 .keyframeAnimator(initialValue: 0.0, trigger: tips) { glyph, angle in
                     glyph.rotationEffect(.degrees(angle), anchor: .bottom)
@@ -643,7 +643,7 @@ public struct VoiceRecorder: View {
                     .foregroundStyle(style.label)
             }
         }
-        .font(.subheadline.weight(.semibold))
+        .font(.subheadline.weight(.medium))
         .multilineTextAlignment(rtl ? .trailing : .leading)
         // The words in the reading direction of the language, inside a band laid out left to right.
         .environment(\.layoutDirection, layoutDirection)
@@ -1278,7 +1278,7 @@ extension VoiceRecorder {
 
 // MARK: - Capsule content
 
-/// Inside the capsule: the time (with a breathing red dot, or counting down on red over the last ten seconds), the
+/// Inside the capsule: the time (with a breathing ink dot, or counting down on ink over the last ten seconds), the
 /// live bars, and "Slide to cancel" while a take is held. Its own view, so the clock and the bars update without the
 /// rest of the recorder. It is the capsule's VoiceOver element: "Recording", with the time as its value.
 private struct VoiceRecorderCapsuleContent: View {
@@ -1332,7 +1332,7 @@ private struct VoiceRecorderCapsuleContent: View {
         let long = maximum >= 3600
         let text = counting ? Self.format(max(maximum - elapsed, 0).rounded(.up), long: long) : Self.format(elapsed, long: long)
         return HStack(spacing: 6 * grow) {
-            // Ink on the red block over the last ten seconds.
+            // `accentInk` on the `accent` block over the last ten seconds.
             VoiceRecorderDot(color: counting ? style.accentInk : live ? style.accent : style.secondaryLabel, breathing: live && !reduceMotion, size: 8 * grow)
             ZStack(alignment: .leading) {
                 Text(Self.format(maximum, long: long)).hidden()
@@ -1340,13 +1340,13 @@ private struct VoiceRecorderCapsuleContent: View {
                     .contentTransition(reduceMotion ? .opacity : .numericText(countsDown: counting))
                     .animation(PieceMotion(reduceMotion: reduceMotion).value, value: text)
             }
-            .font(.footnote.weight(.semibold).monospacedDigit())
+            .font(.footnote.weight(.medium).monospacedDigit())
             .foregroundStyle(counting ? style.accentInk : style.label)
         }
         .padding(.horizontal, 7 * grow)
         .padding(.vertical, 3 * grow)
-        // The last ten seconds: the time on a red block, with ink digits, so it reads in both appearances.
-        .background { Capsule().fill(style.accent).opacity(counting ? 1 : 0) }
+        // The last ten seconds: the time on an ink block, with page-colour digits, so it reads in both appearances.
+        .background { PieceSquircle().fill(style.accent).opacity(counting ? 1 : 0) }
         .animation(PieceMotion(reduceMotion: reduceMotion).snap, value: counting)
         .lineLimit(1)
         .fixedSize()
@@ -1369,7 +1369,7 @@ private struct VoiceRecorderCapsuleContent: View {
             if rtl && !compact { label }
             VoiceRecorderDrift(axis: .horizontal, distance: (rtl ? 3 : -3) * grow, active: hintVisible && !reduceMotion) {
                 Image(systemName: rtl ? "chevron.right" : "chevron.left")
-                    .font(.system(size: 11 * grow, weight: .semibold))
+                    .font(.system(size: 11 * grow, weight: .medium))
             }
             if !rtl && !compact { label }
         }
@@ -1387,11 +1387,11 @@ private struct VoiceRecorderCapsuleContent: View {
 
     private var label: some View {
         Text(messages.slideToCancel)
-            .font(.footnote.weight(.semibold))
+            .font(.footnote.weight(.medium))
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .background {
                 // Measured even when compact, so the capsule knows whether the words would fit.
-                Text(messages.slideToCancel).font(.footnote.weight(.semibold)).fixedSize().hidden()
+                Text(messages.slideToCancel).font(.footnote.weight(.medium)).fixedSize().hidden()
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { hintTextWidth = $0 }
             }
     }
@@ -1407,7 +1407,7 @@ private struct VoiceRecorderCapsuleContent: View {
     }
 }
 
-/// The recording dot: red and breathing once a second while recording, still and muted once stopped.
+/// The recording dot: ink and breathing once a second while recording, still and muted once stopped.
 private struct VoiceRecorderDot: View {
     let color: Color
     let breathing: Bool
@@ -1892,13 +1892,13 @@ private struct VoiceRecorderExample: View {
             TextField("Message", text: $draft)
                 .padding(.horizontal, 18)
                 .frame(height: 52)
-                .background(Capsule().fill(voiceRecorderColor(light: 0xEBE9E3, dark: 0x262626)))
+                .background(PieceSquircle().fill(voiceRecorderColor(light: 0xE8E8E8, dark: 0x262626)))
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 24)
         .frame(maxWidth: 520)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-        .background(voiceRecorderColor(light: 0xF3F2EE, dark: 0x121212))
+        .background(voiceRecorderColor(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -2050,7 +2050,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -2090,8 +2090,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -2108,8 +2117,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -2152,16 +2161,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -2188,6 +2198,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

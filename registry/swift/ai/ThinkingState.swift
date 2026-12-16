@@ -55,7 +55,7 @@ public struct ThinkingState: View {
                 content(time: t, pass: pass, moving: moving)
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .padding(.vertical, 4)
         .padding(.trailing, 24)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -82,7 +82,7 @@ public struct ThinkingState: View {
                         .fill(tint ?? style.mark)
                         .scaleEffect(1 - 0.16 * breath)
                     Image(systemName: "sparkle")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(tint == nil ? style.markInk : style.ink)
                         .rotationEffect(.degrees(breath * 45))
                 }
@@ -91,23 +91,23 @@ public struct ThinkingState: View {
                 // frame a second ticks over never springs the mark.
                 .animation(nil, value: breath)
                 Text(style.assistantName)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(style.text)
                 // Each second the count morphs: digits it shares with the last one hold still and the new ones blur in,
                 // in tabular figures so the pill only grows when the count gains a digit. Only the count morphs, so its
                 // letters start at once rather than queueing behind the word. Under Reduce Motion they crossfade.
                 HStack(spacing: 0) {
                     Text("THINKING · ")
-                    PieceMorphText(text: "\(elapsed)S", font: .caption2.weight(.semibold).monospacedDigit())
+                    PieceMorphText(text: "\(elapsed)S", font: .caption2.weight(.medium).monospacedDigit())
                 }
-                .font(.caption2.weight(.semibold))
+                .font(.caption2.weight(.medium))
                 .tracking(0.8)
                 .foregroundStyle(style.muted)
             }
             .padding(.leading, 4)
             .padding(.trailing, 12)
             .frame(minHeight: 32)
-            .pieceLiquid(Capsule(), interactive: false)
+            .pieceLiquid(PieceSquircle(), interactive: false)
             // A count that gains a digit widens the pill with a little give. Timeline ticks are not animated, so it
             // needs its own animation.
             .animation(motion.morph, value: elapsed)
@@ -154,7 +154,7 @@ public struct ThinkingState: View {
     private var bars: some View {
         VStack(alignment: .leading, spacing: 9) {
             ForEach(0..<lineCount, id: \.self) { index in
-                Capsule()
+                PieceSquircle()
                     .fill(style.bar)
                     .frame(height: lineHeight * 0.6)
                     .padding(.trailing, index == lineCount - 1 ? 110 : (index.isMultiple(of: 2) ? 0 : 32))
@@ -170,20 +170,20 @@ public extension ThinkingState {
     /// Look of a `ThinkingState`. Start from `.standard` and change what you need.
     struct Style: Sendable {
         /// The three dots, in order, unless `tint` is passed.
-        public var dots: [Color] = [Color(red: 1, green: 0, blue: 0), Color(red: 0.18, green: 0.545, blue: 1), Color(red: 1, green: 0, blue: 0.361)]
+        public var dots: [Color] = [Style.adaptive(0x0A0A0A, 0xFAFAFA), Style.adaptive(0x737373, 0x8C8C8C), Style.adaptive(0xBCBCBA, 0x5E5E60)]
         /// Placeholder bar fill.
-        public var bar: Color = Style.adaptive(0xE4E2DC, 0x262626)
+        public var bar: Color = Style.adaptive(0xE1E1E1, 0x262626)
         /// The band that sweeps the bars.
-        public var sheen: Color = Style.adaptive(0xFFFFFF, 0x3A3937)
+        public var sheen: Color = Style.adaptive(0xFFFFFF, 0x393939)
         /// Mark disc and its glyph.
-        public var mark: Color = Style.adaptive(0x141414, 0xF4F3EF)
-        public var markInk: Color = Style.adaptive(0xF3F2EE, 0x121212)
+        public var mark: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
+        public var markInk: Color = Style.adaptive(0xF5F5F5, 0x121212)
         /// Dark ink on a tinted mark.
-        public var ink: Color = Color(red: 0.078, green: 0.078, blue: 0.078)
+        public var ink: Color = Color(red: 0.039, green: 0.039, blue: 0.039)
         /// Name and the swept label's highlight.
-        public var text: Color = Style.adaptive(0x141414, 0xF4F3EF)
+        public var text: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
         /// Elapsed label and the resting label text.
-        public var muted: Color = Style.adaptive(0x5C5A56, 0xA6A49F)
+        public var muted: Color = Style.adaptive(0x404040, 0xB8B8B8)
         /// Name shown in the header.
         public var assistantName: String = "Assistant"
         /// Show the mark, name and elapsed seconds above the content.
@@ -191,7 +191,7 @@ public extension ThinkingState {
 
         public init() {}
 
-        /// The house palette: tangerine, sky and lilac dots over quiet bars.
+        /// The house palette (Clear glass): dots in ink and two tints of it over quiet bars.
         public static let standard = Style()
 
         private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -299,17 +299,17 @@ private struct ThinkingStateExample: View {
             // The modifier on a glass status pill: the sweep follows the label's glyphs, so the glass stays clear.
             PieceLiquidGroup {
                 Label("Drafting reply", systemImage: "sparkle")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .thinkingState()
                     .padding(.horizontal, 16)
                     .frame(height: 44)
-                    .pieceLiquid(Capsule(), interactive: false)
+                    .pieceLiquid(PieceSquircle(), interactive: false)
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.953, green: 0.949, blue: 0.933, alpha: 1) }))
+        .background(Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1) }))
     }
 }
 
@@ -402,7 +402,7 @@ private struct PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -442,8 +442,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -460,8 +469,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -504,16 +513,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -543,6 +553,26 @@ private extension View {
     }
 }
 
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
+    }
+}
+
 /// A label that changes letter by letter: letters both strings share hold still, the rest blur out and the new ones
 /// blur in a few milliseconds apart. Under Reduce Motion it cross-fades. VoiceOver reads the whole string.
 ///
@@ -553,7 +583,7 @@ private extension View {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
