@@ -23,7 +23,7 @@ export function LinkCells({ links, className }: { links: ReadonlyArray<{ title: 
                 ember ? "relative isolate overflow-hidden text-[#fff] [text-shadow:0_1px_8px_rgb(0_0_0/0.22)]" : "bg-surface hover:bg-surface-3",
               )}
             >
-              {ember ? <EmberStage seed={l.seed ?? `link-${l.href}`} core="column" eager /> : null}
+              {ember ? <EmberStage seed={l.seed ?? `link-${l.href}`} /> : null}
               <span className="min-w-0 flex-1">
                 <span className={cn("flex items-center gap-2 text-[14.5px] font-medium", ember ? "text-[#fff]" : "text-foreground")}>
                   {l.title}

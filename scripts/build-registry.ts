@@ -15,7 +15,6 @@
  *   public/schema/registry-item.json   JSON schema for the registry protocol
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { isLocked } from "../lib/advent";
 import { basename, join, relative } from "node:path";
 import { structure } from "fumadocs-core/mdx-plugins";
 import { findPath, type Root } from "fumadocs-core/page-tree";
@@ -112,17 +111,19 @@ const headerSchema = z.object({
 const blockHeaderSchema = headerSchema.extend({ category: z.enum(blockCategoryIds) });
 
 /**
- * The "New" badge marks only the latest wave: pieces sharing the most recent `added` date, and only for
- * this many days after it (measured at registry build time). An earlier wave loses it when the next ships.
+ * The "New" badge marks every piece added in the last this-many days (measured at registry build time),
+ * so a run of drops (the advent doors, the list pieces before them) all wear it together and lead
+ * /components, newest first. Each piece loses it on its own once it is older than this.
  */
 const NEW_FOR_DAYS = 30;
 const isRecent = (added: string) => Date.now() - Date.parse(`${added}T00:00:00Z`) < NEW_FOR_DAYS * 86_400_000;
 /**
- * Piece waves added on or before this date never show New, whatever NEW_FOR_DAYS says: the owner retired
- * the 2026-10-12 wave early, on 2026-10-19, so its pieces sit with the rest of the library. The next wave
- * (a later `added`) is New as usual. Blocks follow their own rule below.
+ * Pieces added on or before this date never show New, whatever NEW_FOR_DAYS says. The owner retired the
+ * 2026-10-12 wave early (2026-10-19); on 2026-12-15 New moved to everything from the advent run on
+ * (the 2026-11-30 list pieces and the doors), so the 2026-11-24 wave sits with the rest of the library.
+ * Blocks follow their own rule below.
  */
-const PIECES_NEW_RETIRED_THROUGH = "2026-10-12";
+const PIECES_NEW_RETIRED_THROUGH = "2026-11-24";
 
 // Docs live under the single "components" root section: /docs/components/<category slug>/<piece slug>.
 export const docsPath = (category: Category, slug: string) => `/docs/components/${categories[category].slug}/${slug}`;
@@ -254,9 +255,9 @@ function build() {
       items.push(item);
     }
   }
-  // An advent piece still behind its door (lib/advent.ts) never sets the wave, so it can't take New off the rest.
-  const latestWave = items.filter((i) => !isLocked(i.added)).reduce((max, i) => (i.added && i.added > max ? i.added : max), "");
-  for (const i of items) i.isNew = Boolean(i.added) && i.added === latestWave && isRecent(latestWave) && latestWave > PIECES_NEW_RETIRED_THROUGH;
+  // Advent pieces still behind their door get New too: the pages hide them until it opens (lib/advent.ts),
+  // so each one shows up already badged and leading the grid on its day, with no rebuild needed.
+  for (const i of items) i.isNew = Boolean(i.added) && isRecent(i.added!) && i.added! > PIECES_NEW_RETIRED_THROUGH;
 
   const names = new Set(items.map((i) => i.name));
   for (const item of items) {

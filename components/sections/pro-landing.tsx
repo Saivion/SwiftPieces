@@ -5,11 +5,11 @@ import { Button, Arrow } from "@/components/ui/button";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { SectionHead, Tags, Glyph, band, cardTitle, heroTitle, sectionTitle, sectionBody } from "@/components/sections/feature-row";
 import { CountUp } from "@/components/ui/stat";
-import { GrainStage } from "@/components/visual/grain-stage";
+import { FoundationLight } from "@/components/visual/foundation-light";
 import { Reveal, RevealGroup, RevealItem } from "@/components/effects/reveal";
 import { cn } from "@/lib/cn";
 import { pro } from "@/lib/site";
-import { namesWithMore, proCatalog, proCountsLabel, proGames, proGamesPricingList, proPlans, remixingPoint } from "@/lib/pro-catalog";
+import { namesWithMore, proCatalog, proCountsLabel, proGames, proPlans, remixingPoint } from "@/lib/pro-catalog";
 import { getRegistryIndex } from "@/lib/registry";
 
 // Marketing copy only. Counts and names come from lib/pro-catalog.ts, the one hand-maintained copy of Pro's catalog.
@@ -116,7 +116,7 @@ function FlowMock({ i }: { i: number }) {
       {[1, Math.max(2, 4 + (i % 3)), 9 + (i % 4)].map((n, k) => (
         <div key={k} className="flex flex-col items-center gap-1.5" style={{ transform: `translateY(${k * -6}px)` }}>
           <div className="origin-top scale-[0.82]"><Mock kind={k === 1 ? "screen" : "flow"} i={i + k} /></div>
-          <span className="-mt-6 rounded-[6px] bg-foreground/[.12] px-1.5 text-[9.5px] font-semibold tabular-nums text-muted">{String(n).padStart(2, "0")}</span>
+          <span className="-mt-6 rounded-[6px] bg-[#000]/55 px-1.5 py-px text-[10.5px] font-semibold tabular-nums text-[#fff] backdrop-blur-sm">{String(n).padStart(2, "0")}</span>
         </div>
       ))}
     </div>
@@ -150,7 +150,9 @@ export function ProGallery() {
   ];
   return (
     <section className="relative pb-12 sm:pb-[68px]">
-      <div className="marquee-pause space-y-3 overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+      {/* The wall stays inside the content edges, as every landing visual does (the frame's lines). */}
+      <Container>
+      <div className="marquee-pause space-y-3 overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
         <div className="marquee flex w-max gap-3" style={{ ["--marquee-duration" as string]: "70s" }}>
           {[...a, ...a].map((item, i) => <Tile key={`${item.name}-${i}`} item={item} i={i} />)}
         </div>
@@ -158,6 +160,7 @@ export function ProGallery() {
           {[...b, ...b].map((item, i) => <Tile key={`${item.name}-${i}`} item={item} i={i + 9} />)}
         </div>
       </div>
+      </Container>
       <Container>
         <Reveal className="mt-8 flex flex-wrap justify-center gap-2">
           {tabs.map((t) => (
@@ -185,6 +188,7 @@ export function WhatYouGet() {
     <section className={band}>
       <Container>
         <SectionHead
+          centered
           tags={[{ label: "Screens", icon: <Glyph.phone /> }, { label: "Flows", icon: <Glyph.flow /> }, { label: "App templates", icon: <Glyph.grid /> }, { label: "Build Kit", icon: <Glyph.wand /> }, { label: "Remixing", icon: <Glyph.split /> }]}
           title="What you get"
         />
@@ -192,10 +196,10 @@ export function WhatYouGet() {
           {items.map((s) => (
             <RevealItem key={s.label}>
               <a href={buy} className="group flex h-full flex-col rounded-[26px] bg-surface p-1.5 transition-colors duration-200 hover:bg-surface-3">
-                {/* Free shows Pro's work on the signature grain, seeded per card, on the inset panel, its wine core under the count.
+                {/* Free shows Pro's work on Foundation Light, seeded per card, on the inset panel, under the count.
                     The count is white on it in both themes, as on the covers, so it is a fixed colour. */}
                 <div className="relative isolate flex h-[168px] flex-col justify-end overflow-hidden rounded-[20px] p-5 text-[#fff]">
-                  <GrainStage seed={`pro-page-${s.label}`} core={[0.5, 0.95, 0.9, 0.85]} className="-z-10 transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+                  <FoundationLight seed={`pro-page-${s.label}`} className="-z-10 transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
                   <CountUp value={s.value} className="text-[56px] leading-[0.9] font-normal tracking-[-0.045em] tabular-nums" />
                 </div>
                 <div className="px-3.5 pt-5 pb-4">
@@ -227,7 +231,7 @@ function Check({ strong }: { strong?: boolean }) {
 function PlanCard({ tag, title, body, points, cta, href = buy, badge, tone = "pro" }: { tag: string; title: string; body: string; points: string[]; cta: string; href?: string; badge?: string; tone?: "pro" | "games" | "addon" }) {
   const paid = Boolean(badge);
   return (
-    <div className={cn("relative flex flex-col rounded-[23px] p-7 md:p-9 lg:row-span-5 lg:grid lg:grid-rows-subgrid lg:gap-y-0", paid && "bg-surface-2")}>
+    <div className={cn("relative flex flex-col rounded-[23px] p-7 md:p-9", paid && "bg-surface-2")}>
       <div className="flex h-[26px] items-center justify-between">
         <span className={cn("text-[13px] font-medium", paid ? "text-foreground" : "text-subtle")}>{tag}</span>
         {badge ? <ProBadge label={badge} tone={tone} /> : null}
@@ -242,23 +246,44 @@ function PlanCard({ tag, title, body, points, cta, href = buy, badge, tone = "pr
   );
 }
 
+/** The free library as one strip across the tray: what it is, what it promises, and the step up. */
+function FreeStrip() {
+  const points = ["MIT + Commons Clause, forever", "Single-file pieces", "CLI, MCP or copy-paste"];
+  return (
+    <div className="flex flex-col gap-5 px-7 py-6 md:px-9 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+      <div className="min-w-0">
+        <span className="text-[13px] font-medium text-subtle">Free library</span>
+        <p className="mt-1.5 text-[20px] leading-tight tracking-[-0.02em]">A curated taste. <span className="text-muted">{freeCount} animated pieces, free to ship.</span></p>
+      </div>
+      <ul className="flex flex-wrap items-center gap-2">
+        {points.map((pt) => <li key={pt} className="inline-flex h-[30px] items-center rounded-[12px] border border-[var(--line-strong)] px-3 text-[13px] text-muted">{pt}</li>)}
+        <li><a href={buy} className="group ml-1 inline-flex items-center gap-2 text-[14px] font-semibold text-muted transition-colors hover:text-foreground">See what Pro adds<Arrow /></a></li>
+      </ul>
+    </div>
+  );
+}
+
 export function Compare() {
   return (
     <section className={band}>
       <Container>
         <SectionHead
+          centered
           tags={[{ label: "Free", icon: <Glyph.gift /> }, { label: "Pro", icon: <Glyph.split /> }, { label: "Games", icon: <Glyph.gamepad /> }, { label: "Creative Suite", icon: <Glyph.palette /> }]}
           title="Free to start, Pro to finish"
           body="The libraries are plain SwiftUI in your project, and the creative tools run in your browser, so you can mix them freely."
         />
-        {/* Four cards: two by two on laptops, one row from xl, each row sharing its subgrid rows. */}
-        <Reveal className="tray grid gap-2 lg:grid-cols-2 lg:gap-y-2 xl:grid-cols-4 xl:gap-y-0">
-          <PlanCard tag="Free library" title="A curated taste." body={`${freeCount} animated pieces, free to ship.`} points={["MIT + Commons Clause, forever", "Single-file pieces, and blocks built from them", "Install by CLI, MCP or copy-paste"]} cta="See what Pro adds" />
-          <PlanCard tag="SwiftPieces Pro" title="The complete library." body="Screens, flows and full app templates, plus a Build Kit for your agent." points={[proCountsLabel, remixingPoint, "Full SwiftUI source that lives in your project", "Lifetime access, everything added later included"]} cta="Get SwiftPieces Pro" badge="Pro" />
-          <PlanCard tag="SwiftPieces Games" title="Complete games." body="Finished iOS games in SwiftUI and Metal, and the engine they run on." points={[`${proGames.list.length} games: ${proGamesPricingList}`, "Real levels, Game Center and a StoreKit shop", "Full Xcode projects you rename and ship", "Lifetime access, every new game included"]} cta="Get SwiftPieces Games" href={pro.gamesPricing} badge="Games" tone="games" />
-          {/* The Create suite as Pro lib/product.ts sells it: Pro includes every tool; without Pro, the
-              Creative Suite add-on is every tool, later ones too (comingTools). No price, as on the other cards. */}
-          <PlanCard tag="Creative Suite" title="Every creative tool." body="The tools around your app, from App Store screenshots to remixes, in the browser." points={["Screenshot Studio, App Icon Studio and the Playground today", "Shader Lab and Motion Lab as they land", "Screenshot Studio exports in every size and language", "Included with Pro, or an add-on of its own for life"]} cta="See the Creative Suite" href={pro.create} badge="Every Tool" tone="addon" />
+        {/* Free as one strip across the tray, then the three paid products with room to breathe:
+            three across from lg, sharing subgrid rows (Saivion, 2026-12-15: four in a row felt squeezed). */}
+        <Reveal className="tray flex flex-col gap-2">
+          <FreeStrip />
+          <div className="grid gap-2 lg:grid-cols-3">
+            <PlanCard tag="SwiftPieces Pro" title="The complete library." body="Screens, flows and full app templates, plus a Build Kit for your agent." points={[proCountsLabel, remixingPoint, "Full SwiftUI source that lives in your project", "Lifetime access, everything added later included"]} cta="Get SwiftPieces Pro" badge="Pro" />
+            <PlanCard tag="SwiftPieces Games" title="Complete games." body="Finished iOS games in SwiftUI and Metal, and the engine they run on." points={[`${proGames.list.length} complete games, new ones included`, "Real levels, Game Center and a StoreKit shop", "Full Xcode projects you rename and ship", "Lifetime access, every new game included"]} cta="Get SwiftPieces Games" href={pro.gamesPricing} badge="Games" tone="games" />
+            {/* The Create suite as Pro lib/product.ts sells it: Pro includes every tool; without Pro, the
+                Creative Suite add-on is every tool, later ones too (comingTools). No price, as on the other cards. */}
+            <PlanCard tag="Creative Suite" title="Every creative tool." body="The tools around your app, from App Store screenshots to remixes, in the browser." points={["Screenshot Studio, App Icon Studio and the Playground today", "Shader Lab and Motion Lab as they land", "Screenshot Studio exports in every size and language", "Included with Pro, or an add-on of its own for life"]} cta="See the Creative Suite" href={pro.create} badge="Every Tool" tone="addon" />
+          </div>
         </Reveal>
       </Container>
     </section>
@@ -287,6 +312,7 @@ export function TryFirst() {
     <section className={band}>
       <Container>
         <SectionHead
+          centered
           tags={[{ label: "Look before you buy", icon: <Glyph.eye /> }]}
           title="See the whole library first"
           body="Every screen, flow, template, pattern and game has its own public page with a live preview."
@@ -294,11 +320,11 @@ export function TryFirst() {
         <RevealGroup className="grid gap-3 lg:grid-cols-3" stagger={0.1}>
           {cards.map((c, i) => (
             <RevealItem key={c.title} className="h-full">
-              {/* Graphite's library card: the signature grain ground as Pro's library cards on a panel inset in
+              {/* Graphite's library card: Foundation Light as the ground, as Pro's library cards on a panel inset in
                   a tray, the device rising out of its bottom edge, the words under it. */}
               <div className="group flex h-full flex-col rounded-[26px] bg-surface p-1.5">
                 <a href={c.href} className="relative isolate block h-[260px] overflow-hidden rounded-[20px]" aria-label={`${c.title} in SwiftPieces Pro`}>
-                  <GrainStage seed={c.seed} className="-z-10 transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+                  <FoundationLight seed={c.seed} className="-z-10 transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
                   {c.kind === "flow" ? (
                     <div className="absolute inset-x-0 top-10 origin-top scale-[1.35] transition-transform duration-500 ease-out group-hover:-translate-y-1">
                       <FlowMock i={i + 2} />
@@ -345,7 +371,7 @@ export function TryFirst() {
             </RevealItem>
           ))}
         </RevealGroup>
-        <Reveal className="mt-8 flex flex-wrap items-center gap-2">
+        <Reveal className="mt-8 flex flex-wrap items-center justify-center gap-2">
           <span className="mr-1 text-[13.5px] text-subtle">Also in the library</span>
           {more.map((m) => (
             <a key={m.label} href={m.href} className={cn(chip, "gap-2.5 transition-colors duration-200 hover:bg-surface-3 hover:text-foreground")}>
@@ -394,9 +420,8 @@ export function ProCTA({ className }: { className?: string }) {
       <Container>
         <Reveal className="tray grid gap-2 lg:grid-cols-[5fr_7fr]">
           <div className="panel grain-ink relative isolate flex flex-col p-7 md:p-10">
-            {/* The Signature grain, its wine core rising from low in the panel, as on Pro's closing card; white
-                type on top (.grain-ink, app/globals.css). */}
-            <GrainStage seed="pro-offer" core={[0.45, 0.72, 0.95, 0.8]} className="-z-10" />
+            {/* Foundation Light, as on Pro's closing card; white type on top (.grain-ink, app/globals.css). */}
+            <FoundationLight seed="pro-offer" className="-z-10" />
             <Tags tags={[{ label: "One purchase", icon: <Glyph.tag /> }]} className="mb-5" />
             <h2 className={cn("max-w-md", sectionTitle)}>One Payment. Lifetime Access.</h2>
             <p className={cn("mt-4 max-w-md", sectionBody)}>The complete library as Swift you keep, with Pro remixing in the Playground.</p>

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { isLite, onScrollState } from "@/lib/scroll-idle";
 import { createRibbon, HERO_VEIL, TAIL, type RibbonMessage, type RibbonShape, type RibbonVeil } from "@/components/visual/hero-ribbon";
 
 /** Where the ribbon clears for the copy: an ellipse's centre and radii, as shares of the canvas. */
@@ -28,14 +29,17 @@ export type HeroLinesVeil = RibbonVeil;
  *
  * `tail`, `veil` and `className` let a framed panel use the same ribbon (the sign-in page's,
  * components/auth/auth-shell.tsx): no tail past its edge, the clearing where its copy sits, and the
- * panel's own box. Left out, they are the hero's.
+ * panel's own box. Left out, they are the hero's. `tide` lays the ribbon flat across the box (the
+ * Games hero, games-hero-tide.tsx).
  */
-export function HeroLines({ tail = TAIL, veil = HERO_VEIL, className }: { tail?: number; veil?: HeroLinesVeil; className?: string } = {}) {
+export function HeroLines({ tail = TAIL, veil = HERO_VEIL, tide, className }: { tail?: number; veil?: HeroLinesVeil; tide?: number; className?: string } = {}) {
   const ref = useRef<HTMLDivElement>(null);
   const { x: vx, y: vy, rx: vrx, ry: vry } = veil;
 
   useEffect(() => {
-    const shape: RibbonShape = { tail, veil: { x: vx, y: vy, rx: vrx, ry: vry } };
+    // Phones draw at 2x and 30fps, and hold still while the page scrolls (lib/scroll-idle.ts).
+    const lite = isLite();
+    const shape: RibbonShape = { tail, veil: { x: vx, y: vy, rx: vrx, ry: vry }, lite, tide };
     const host = ref.current;
     if (!host) return;
     // The aura behind, a sixth of the hero's size and scaled up by the browser; the threads in front.
@@ -72,12 +76,22 @@ export function HeroLines({ tail = TAIL, veil = HERO_VEIL, className }: { tail?:
     window.addEventListener("pointermove", onPointer, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
 
+    // On a phone a scroll in progress pauses the ribbon, so the scroll gets the GPU to itself (and the
+    // glass navbar has nothing moving to re-blur); it picks up where it was once the scroll settles.
+    let scrolling = false;
+    const show = () => engine?.post({ type: "visible", visible: onScreen && !document.hidden && !scrolling });
     const io = new IntersectionObserver(([e]) => {
       onScreen = e.isIntersecting;
-      engine?.post({ type: "visible", visible: onScreen && !document.hidden });
+      show();
     });
     io.observe(canvas);
-    const onVisibility = () => engine?.post({ type: "visible", visible: onScreen && !document.hidden });
+    const offScroll = lite
+      ? onScrollState((s) => {
+          scrolling = s;
+          show();
+        })
+      : null;
+    const onVisibility = show;
     document.addEventListener("visibilitychange", onVisibility);
     let dark = isDark();
     const theme = new MutationObserver(() => {
@@ -90,6 +104,7 @@ export function HeroLines({ tail = TAIL, veil = HERO_VEIL, className }: { tail?:
     return () => {
       io.disconnect();
       ro.disconnect();
+      offScroll?.();
       theme.disconnect();
       window.removeEventListener("pointermove", onPointer);
       document.documentElement.removeEventListener("pointerleave", onLeave);
@@ -98,7 +113,7 @@ export function HeroLines({ tail = TAIL, veil = HERO_VEIL, className }: { tail?:
       backdrop.remove();
       canvas.remove();
     };
-  }, [tail, vx, vy, vrx, vry]);
+  }, [tail, vx, vy, vrx, vry, tide]);
 
   return (
     <div

@@ -1,3 +1,4 @@
+import { isLocked } from "./advent";
 // Reads of the generated registry. `index.json` never contains file contents;
 // `items.json` (with contents) is only read through lib/registry-items.ts, by the Route Handlers.
 import index from "@/registry/__registry__/index.json";
@@ -52,7 +53,7 @@ export function getProBlock(id: string): ListedProBlock | null {
 
 
 
-/** How many pieces carry the New badge right now: the latest wave, while it is recent (scripts/build-registry.ts). */
+/** How many pieces carry the New badge right now (scripts/build-registry.ts), leaving out advent doors still shut. */
 export function freshCount(): number {
-  return getRegistryIndex().filter((e) => e.isNew).length;
+  return getRegistryIndex().filter((e) => e.isNew && !isLocked(e.added)).length;
 }

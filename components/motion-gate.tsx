@@ -1,7 +1,14 @@
 "use client";
 import { useEffect } from "react";
+import { isLite, isScrolling, onScrollState } from "@/lib/scroll-idle";
 
 const EVENTS = ["pointerdown", "pointermove", "keydown", "touchstart", "scroll", "wheel"] as const;
+/**
+ * Phones (lib/scroll-idle.ts) open only on the idle path below, never on the first touch or scroll:
+ * that started every loop on the page at the same moment as the visitor's first swipe, the moment
+ * the scroll most needs the device to itself.
+ */
+const LITE_EVENTS = ["keydown"] as const;
 
 /**
  * How long after the page has loaded the gate opens on its own, if nobody has interacted yet. Then
@@ -25,29 +32,41 @@ export function MotionGate() {
   useEffect(() => {
     const root = document.documentElement;
     if (root.dataset.motion) return;
+    const events: readonly string[] = isLite() ? LITE_EVENTS : EVENTS;
     const go = () => {
       if (root.dataset.motion) return;
       root.dataset.motion = "on";
-      EVENTS.forEach((e) => window.removeEventListener(e, go));
+      events.forEach((e) => window.removeEventListener(e, go));
       window.dispatchEvent(new Event("sp:motion"));
     };
-    EVENTS.forEach((e) => window.addEventListener(e, go, { passive: true }));
+    events.forEach((e) => window.addEventListener(e, go, { passive: true }));
     // Open by itself once the page has loaded and gone idle, so a refresh or a typed URL never
     // leaves the hero frozen until the pointer moves.
     let timer: ReturnType<typeof setTimeout> | undefined;
     let idle: number | undefined;
+    let offScroll: (() => void) | undefined;
+    // On a phone, a scroll still in progress when the moment comes gets to finish first.
+    const settledGo = () => {
+      if (!isLite() || !isScrolling()) return go();
+      offScroll = onScrollState((scrolling) => {
+        if (scrolling) return;
+        offScroll?.();
+        go();
+      });
+    };
     const soon = () => {
       timer = setTimeout(() => {
-        if ("requestIdleCallback" in window) idle = window.requestIdleCallback(go, { timeout: AUTO_IDLE_MS });
-        else go();
+        if ("requestIdleCallback" in window) idle = window.requestIdleCallback(settledGo, { timeout: AUTO_IDLE_MS });
+        else settledGo();
       }, AUTO_OPEN_MS);
     };
     if (document.readyState === "complete") soon();
     else window.addEventListener("load", soon, { once: true });
     return () => {
-      EVENTS.forEach((e) => window.removeEventListener(e, go));
+      events.forEach((e) => window.removeEventListener(e, go));
       window.removeEventListener("load", soon);
       clearTimeout(timer);
+      offScroll?.();
       if (idle !== undefined && "cancelIdleCallback" in window) window.cancelIdleCallback(idle);
     };
   }, []);
