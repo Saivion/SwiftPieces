@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties } from "react";
-import { accent, blocks, font, ground, ink, signal } from "./palette";
+import { colorful, colorfulInk, font, ground, ink, signal } from "./palette";
 import { curve, follow, ms, reduced, roles, rubberBand, settleTime, springValue, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, budStyle } from "./piece-liquid";
 
@@ -51,18 +51,19 @@ function thrown(s: Spring, v: number): { easing: string; ms: number; near: numbe
 // MARK: Photo Viewer
 
 const PRINTS = [
-  { title: "Noon", ground: blocks.sand, shape: blocks.lilac },
-  { title: "Tide", ground: blocks.butter, shape: blocks.sand },
-  { title: "Dusk", ground: blocks.lilac, shape: blocks.butter },
+  // The prints are content, so they keep prod's colourful blocks with prod's ink (accent pass 2).
+  { title: "Noon", ground: colorful.tangerine, shape: colorful.butter },
+  { title: "Tide", ground: colorful.sky, shape: colorful.sage },
+  { title: "Dusk", ground: colorful.lilac, shape: colorful.tangerine },
 ];
 
 /** A flat poster: a solid ground, one disc, a bar, and the title set large. Sized by its container width (`w` in points). */
 function Print({ i, w }: { i: number; w: number }) {
   const x = PRINTS[i], u = (f: number) => p(w * f);
   return (
-    <div className="relative overflow-hidden" style={{ width: p(w), height: p(w * 4 / 3), background: x.ground, color: ink, borderRadius: p(Math.max(6, w * 0.04)) }}>
+    <div className="relative overflow-hidden" style={{ width: p(w), height: p(w * 4 / 3), background: x.ground, color: colorfulInk, borderRadius: p(Math.max(6, w * 0.04)) }}>
       <span className="absolute rounded-full" style={{ width: u(0.62), height: u(0.62), left: u(0.3), top: u(0.16), background: x.shape }} />
-      <span className="absolute" style={{ width: u(0.46), height: u(0.1), left: u(0.08), top: u(0.62), background: ink }} />
+      <span className="absolute" style={{ width: u(0.46), height: u(0.1), left: u(0.08), top: u(0.62), background: colorfulInk }} />
       <span className="absolute" style={{ left: u(0.07), top: u(0.07), fontFamily: font.mono, fontWeight: 500, fontSize: u(0.05) }}>No. 0{i + 1}</span>
       <span className="absolute whitespace-nowrap" style={{ left: u(0.07), bottom: u(0.05), fontWeight: 500, fontSize: u(0.26), letterSpacing: "-0.05em", lineHeight: 1 }}>{x.title}</span>
     </div>
@@ -224,10 +225,11 @@ export function PhotoViewerPreview() {
 // MARK: Story Strip
 
 const SLIDES = [
-  { meta: "SATURDAY MARKET", headline: "Out early for the good peaches", figure: null, fill: blocks.sand },
-  { meta: "STALLS VISITED", headline: "and one very long queue", figure: "12", fill: blocks.butter },
-  { meta: "SPENT", headline: "on bread, figs and flowers", figure: "€18.40", fill: blocks.sand },
-  { meta: "NEXT WEEK", headline: "Same time. Bring a bigger bag.", figure: null, fill: blocks.lilac },
+  // The slides are content, so they keep prod's colourful fills with prod's ink (accent pass 2).
+  { meta: "SATURDAY MARKET", headline: "Out early for the good peaches", figure: null, fill: colorful.tangerine },
+  { meta: "STALLS VISITED", headline: "and one very long queue", figure: "12", fill: colorful.butter },
+  { meta: "SPENT", headline: "on bread, figs and flowers", figure: "€18.40", fill: colorful.sage },
+  { meta: "NEXT WEEK", headline: "Same time. Bring a bigger bag.", figure: null, fill: colorful.lilac },
 ];
 /** Seconds per segment, as in the Swift demo, and the loop's beats: slide 2 is held for 1.2s (the strip pins 200ms after
  *  the finger lands, so the fill runs on until then), slide 3 is tapped forward early, and the story starts over 0.6s
@@ -262,11 +264,11 @@ export function StoryStripPreview() {
   return (
     <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack }}>
       <style>{KEYFRAMES}</style>
-      <div data-motion className="relative overflow-hidden" style={{ height: "71cqw", aspectRatio: "330 / 560", borderRadius: p(20), background: slide.fill, color: ink, transition: t("background-color", "value") }}>
+      <div data-motion className="relative overflow-hidden" style={{ height: "71cqw", aspectRatio: "330 / 560", borderRadius: p(20), background: slide.fill, color: colorfulInk, transition: t("background-color", "value") }}>
         {/* Who posted it and when, lined up with the bars, as in the Swift demo. The trailing end stays clear for the
             Paused badge. */}
         <div className="absolute left-0 top-0 flex items-center" style={{ padding: `${p(12 + BAR + 12)} ${p(12)} 0`, gap: p(8), fontSize: p(15), fontWeight: 500 }}>
-          <span className="grid place-items-center rounded-full" style={{ width: p(28), height: p(28), background: ground.field, color: ground.muted, fontSize: p(11) }}>MA</span>
+          <span className="grid place-items-center rounded-full" style={{ width: p(28), height: p(28), background: colorfulInk, color: slide.fill, fontSize: p(11), transition: t("color", "value") }}>MA</span>
           <span>Mara</span>
           <span style={{ opacity: 0.55 }}>2h</span>
         </div>
@@ -275,8 +277,9 @@ export function StoryStripPreview() {
           {/* Pinned, the bars dim at once; they lift with the finger. Over the badge, so it is born under them. */}
           <div data-motion className="relative flex self-stretch" style={{ zIndex: 1, gap: p(4), opacity: s.held ? 0.55 : 1, transition: t("opacity", s.held ? "press" : "release") }}>
             {s.bars.map((b, i) => (
-              <span key={i} className="relative flex-1 overflow-hidden rounded-full" style={{ height: p(BAR), background: `color-mix(in srgb, ${ink} 22%, transparent)` }}>
-                <span data-motion className="absolute inset-0 rounded-[inherit]" style={{ background: accent.main, transform: `translateX(${((b - 1) * 100).toFixed(2)}%)` }} />
+              <span key={i} className="relative flex-1 overflow-hidden rounded-full" style={{ height: p(BAR), background: `color-mix(in srgb, ${colorfulInk} 22%, transparent)` }}>
+                {/* On the colourful slides (the first is the accent red) the played bars are prod's ink, so they read. */}
+                <span data-motion className="absolute inset-0 rounded-[inherit]" style={{ background: colorfulInk, transform: `translateX(${((b - 1) * 100).toFixed(2)}%)` }} />
               </span>
             ))}
           </div>

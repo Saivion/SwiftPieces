@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { font, ground } from "./palette";
+import { accent, font, ground } from "./palette";
 import { roles, t, type Role, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText } from "./piece-liquid";
 
@@ -22,8 +22,8 @@ const unfurl: Spring = { duration: roles.reveal.duration, bounce: 0 };
 const tuckIn: Role = "dismiss";
 /** The fade waits until the fold has passed most of the lines below it (about 2/3 into dismiss). */
 const RETURN_DELAY = 100;
-/** The link reads in ink on its glass pill (Clear glass: no red links). */
-const link = ground.text;
+/** The link reads in the accent red on its glass pill, as prod's red link (accent pass 2). */
+const link = accent.main;
 /** The pill, in px: one line of 17px at 1.2 plus 1.5 above and below, 10 either side, at least 44 wide; 4 under the open text. */
 const PILL_H = 17 * 1.2 + 3, PILL_GAP = 4;
 const LINES = 3;

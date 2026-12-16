@@ -18,7 +18,6 @@ const u = (px: number) => `${(px / 5.6).toFixed(3)}cqw`;
    shadow; a brighter glass lens marks the selection. */
 const GLASS = "linear-gradient(180deg, var(--pv-glass-solid, #2a2a2d), color-mix(in srgb, var(--pv-glass-solid, #2a2a2d) 70%, var(--pv-bg, #121212)))";
 const glassShadow = (lift = false) => `inset 0 1px 0 var(--pv-glass-rim, rgba(255,255,255,.12)), 0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(2)} ${shade(0.1)}, 0 ${u(lift ? 18 : 12)} ${u(lift ? 34 : 28)} -${u(16)} ${shade(lift ? 0.8 : 0.6)}`;
-const LENS = "var(--pv-glass-light, #3a3a3a)";
 const lensShadow = () => `0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(3)} ${shade(0.3)}`;
 /** A quiet fill (chips, icon tiles, tracks) and the strong hairline (outline badges), both tints of ink. */
 const FILL = "color-mix(in srgb, var(--pv-ink, #fafafa) 7%, transparent)";
@@ -137,8 +136,8 @@ const percent = (f: number) => `${Math.round(f * 100)}% read`;
 
 /** The contents' rows in one ink: the page's colours on the glass, or the puck's ink on red. */
 function Rows({ onPuck }: { onPuck: boolean }) {
-  const primary = ground.text;
-  const secondary = ground.muted;
+  const primary = onPuck ? accent.on : ground.text;
+  const secondary = onPuck ? "rgba(255,255,255,.75)" : ground.muted;
   return (
     <>
       {SECTIONS.map((s, i) => (
@@ -259,10 +258,10 @@ export function ScrollIslandPreview() {
               {/* The contents, laid out at the panel's width whatever the island's, so nothing reflows as it grows. */}
               <span className="absolute left-1/2" style={{ bottom: u(BAR + GAP_ROWS), width: u(PANEL_W - INSET * 2), height: u(rowsH), marginLeft: u(-(PANEL_W - INSET * 2) / 2), opacity: open ? 1 : 0, transition: rowsT }}>
                 <span className="absolute inset-0 flex flex-col"><Rows onPuck={false} /></span>
-                {/* The glass lens puck, with the rows in weight 500 cut to its outline, so a title turns exactly under its edge. */}
+                {/* The accent lens puck (prod's red puck, accent pass 2), with the rows in white weight 500 cut to its outline, so a title turns exactly under its edge. */}
                 <span data-motion className="absolute left-0 right-0 overflow-hidden" style={{
                   ["--si-top" as string]: u(puck * ROW), ["--si-bot" as string]: u((puck + 1) * ROW),
-                  top: "var(--si-top)", height: "calc(var(--si-bot) - var(--si-top))", borderRadius: u(ROW * 0.42), background: LENS, boxShadow: lensShadow(), transition: puckT,
+                  top: "var(--si-top)", height: "calc(var(--si-bot) - var(--si-top))", borderRadius: u(ROW * 0.42), background: accent.main, boxShadow: lensShadow(), transition: puckT,
                 } as CSSProperties}>
                   <span className="absolute left-0 right-0 flex flex-col" style={{ top: "calc(var(--si-top) * -1)" }}><Rows onPuck /></span>
                 </span>

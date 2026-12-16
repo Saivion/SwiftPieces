@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import { font, ground, shade } from "./palette";
+import { accent, font, ground, shade } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 
 /* Section Fold. The loop does what the Swift piece does: a tap on a section title folds its rows into a stack of
@@ -17,7 +17,6 @@ const LENS = "var(--pv-glass-light, #3a3a3a)";
 const lensShadow = () => `0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(3)} ${shade(0.3)}`;
 /** A quiet fill (chips, icon tiles, tracks) and the strong hairline (outline badges), both tints of ink. */
 const FILL = "color-mix(in srgb, var(--pv-ink, #fafafa) 7%, transparent)";
-const STRONG = "color-mix(in srgb, var(--pv-ink, #fafafa) 18%, transparent)";
 
 function Stage({ children }: { children: ReactNode }) {
   return (
@@ -94,7 +93,7 @@ function Header({ left, top, title, folded, count }: { left: number; top: number
     <div className="absolute flex items-center" style={{ left: u(left + 4), top: u(top), width: u(W - 8), height: u(22), gap: u(6), fontSize: u(14), color: ground.muted, transition: tr(["top"], FOLD) }}>
       <svg viewBox="0 0 24 24" style={{ width: u(15), height: u(15), transform: `rotate(${folded ? -90 : 0}deg)`, transition: tr(["transform"], FOLD) }} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"><path d="M7 10l5 5 5-5" /></svg>
       {title}
-      <span style={{ marginLeft: "auto", boxShadow: `inset 0 0 0 1px ${STRONG}`, color: ground.text, borderRadius: u(8), padding: `0 ${u(7)}`, fontSize: u(11), fontWeight: 500, lineHeight: 1.8, fontVariantNumeric: "tabular-nums", opacity: folded ? 1 : 0, transform: `scale(${folded ? 1 : 0.5})`, transition: `opacity 200ms, ${tr(["transform"], "success")}` }}>{count}</span>
+      <span style={{ marginLeft: "auto", background: accent.main, color: accent.on, borderRadius: u(8), padding: `0 ${u(7)}`, fontSize: u(11), fontWeight: 500, lineHeight: 1.8, fontVariantNumeric: "tabular-nums", opacity: folded ? 1 : 0, transform: `scale(${folded ? 1 : 0.5})`, transition: `opacity 200ms, ${tr(["transform"], "success")}` }}>{count}</span>
     </div>
   );
 }

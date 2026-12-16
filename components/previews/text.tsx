@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { blocks, font, ground, ink, surface } from "./palette";
+import { colorful, font, ground, ink, surface } from "./palette";
 import { roles, springValue, t as tr, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 
@@ -175,15 +175,15 @@ const swayPhase = (t: number) => {
   return t < 2 ? ramp * ramp * ramp * (2 - ramp) : t - 1;
 };
 
-/** The blocks the glass bends, in stage points (400 x 300). `lens` draws the refracted copy seen through the glyphs. At `t` zero they sit in their rest pose. */
+/** The blocks the glass bends (content: prod's colourful blocks with the accent red disc, accent pass 2), in stage points (400 x 300). `lens` draws the refracted copy seen through the glyphs. At `t` zero they sit in their rest pose. */
 function AlarmBlocks({ t, lens = false }: { t: number; lens?: boolean }) {
   const drift = Math.sin(swayPhase(t) * 0.5);
   return (
     <g filter={lens ? "url(#sp-gt-lens)" : undefined}>
-      <rect width="400" height="300" fill={ground.field} />
-      <circle cx={200 - 70 + drift * 46} cy={158 + Math.cos(t * 0.35) * 14} r="95" fill={blocks.sky} />
-      <rect x={200 + 110 - drift * 60 - 120} y={88} width="240" height="64" rx="32" fill={blocks.lilac} transform={`rotate(-12 ${200 + 110 - drift * 60} 120)`} />
-      <rect x={200 + 90 + drift * 30 - 100} y={225} width="200" height="110" rx="26" fill={blocks.butter} />
+      <rect width="400" height="300" fill={colorful.sky} />
+      <circle cx={200 - 70 + drift * 46} cy={158 + Math.cos(t * 0.35) * 14} r="95" fill={colorful.tangerine} />
+      <rect x={200 + 110 - drift * 60 - 120} y={88} width="240" height="64" rx="32" fill={colorful.butter} transform={`rotate(-12 ${200 + 110 - drift * 60} 120)`} />
+      <rect x={200 + 90 + drift * 30 - 100} y={225} width="200" height="110" rx="26" fill={colorful.lilac} />
     </g>
   );
 }

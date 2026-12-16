@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { font, ground, ink, signal, shade } from "./palette";
+import { accent, font, ground, ink, shade } from "./palette";
 import { pressScale, roles, settleTime, springValue, t as tr, type Role } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
@@ -370,7 +370,7 @@ export function SignaturePadPreview() {
           </span>
           <span style={{ flex: 1 }} />
         </div>
-        <svg aria-hidden viewBox="0 0 12 12" style={{ position: "absolute", left: u(22), bottom: u(46 + 9), width: u(11), height: u(11), color: signal.fill }} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round">
+        <svg aria-hidden viewBox="0 0 12 12" style={{ position: "absolute", left: u(22), bottom: u(46 + 9), width: u(11), height: u(11), color: accent.main }} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round">
           <path d="M2 2l8 8M10 2l-8 8" />
         </svg>
         {/* Signed, on sage glass, in the paper's top trailing corner, clear of the ink, as in Swift. */}

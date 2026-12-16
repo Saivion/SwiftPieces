@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties } from "react";
-import { accent, font, ground, ink, signal } from "./palette";
+import { accent, font, ground, ink } from "./palette";
 import { curve, follow, rubberBand, t, tiers } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, budStyle, liquid } from "./piece-liquid";
 
@@ -217,10 +217,10 @@ export function IndexScrubberPreview() {
               <div data-motion className="absolute inset-0" style={{ transform: `translateY(${u(pull)})`, transition: touching ? fingerMove : t("transform", "dismiss") }}>
                 {/* The bud's own transform with one more shrink on the way home, to a drop the rail can hold, so this
                     bubble places itself rather than through `bud`. */}
-                <Liquid radius={BUBBLE * 0.42} tint={out ? signal.fill : undefined} className="absolute inset-0 flex items-center justify-center overflow-hidden" style={{
+                <Liquid radius={BUBBLE * 0.42} tint={out ? accent.main : undefined} className="absolute inset-0 flex items-center justify-center overflow-hidden" style={{
                   ...bubble, transform: `${bubble.transform}${drop}`,
                   transition: [bubble.transition, t("background-color", out ? liquid.split : liquid.home)].join(", "),
-                  color: signal.on, fontSize: u(32), fontWeight: 400, letterSpacing: "-0.01em",
+                  color: accent.on, fontSize: u(32), fontWeight: 400, letterSpacing: "-0.01em",
                 }}>
                   <BudContent out={out}>
                     <span className="relative block" style={{ lineHeight: 1.2 }}>

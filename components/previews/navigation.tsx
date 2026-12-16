@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { accent, blocks, font, ground, ink, paper, signal, surface } from "./palette";
+import { accent, colorful, colorfulInk, font, ground, ink, paper, surface } from "./palette";
 import { curve, follow, ms, pop, pressScale, reduced, roles, rubberBand, springValue, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -133,11 +133,11 @@ export function StretchHeaderPreview() {
       {/* The scroll viewport the header lives in: a clip, nothing more. */}
       <div className="absolute left-1/2 top-1/2 overflow-hidden" style={{ width: pt(292), height: pt(288), transform: "translate(-50%,-50%)", borderRadius: pt(26), background: ground.bg }}>
         {/* The hero's slot: its lower edge rides the scroll and stays joined to the row below, and a pull grows it upward. */}
-        <div data-motion className="absolute inset-x-0 overflow-hidden" style={{ top: pt(-ABOVE), height: pt(H + ABOVE), background: blocks.sand, transform: `translateY(${pt(y)})` }}>
+        <div data-motion className="absolute inset-x-0 overflow-hidden" style={{ top: pt(-ABOVE), height: pt(H + ABOVE), background: colorful.sage, transform: `translateY(${pt(y)})` }}>
           {/* Pinned to the viewport top on a pull; on a scroll it lags at 70% speed, inside the slot. */}
-          <span className="absolute rounded-full" style={{ width: pt(128), height: pt(128), right: pt(-32), top: pt(ABOVE - 32), background: blocks.lilac, transform: `translateY(${pt(stretch > 0 ? -stretch : lag)})` }} />
+          <span className="absolute rounded-full" style={{ width: pt(128), height: pt(128), right: pt(-32), top: pt(ABOVE - 32), background: colorful.butter, transform: `translateY(${pt(stretch > 0 ? -stretch : lag)})` }} />
           {/* The title lags further and shrinks, sinking behind the slot's lower edge as the header leaves. */}
-          <div data-motion className="absolute" style={{ left: pt(18), bottom: pt(16), color: ground.text, transformOrigin: "left bottom", transform: `translateY(${pt(lag + sink)}) scale(${1 - 0.3 * collapse})`, opacity: 1 - ramp(collapse, 0.5, 0.85) }}>
+          <div data-motion className="absolute" style={{ left: pt(18), bottom: pt(16), color: colorfulInk, transformOrigin: "left bottom", transform: `translateY(${pt(lag + sink)}) scale(${1 - 0.3 * collapse})`, opacity: 1 - ramp(collapse, 0.5, 0.85) }}>
             <p style={{ fontSize: pt(9), fontWeight: 500, letterSpacing: "0.12em", opacity: 0.72 * (1 - ramp(collapse, 0.2, 0.5)) }}>YOSEMITE · HIKE 04</p>
             <p style={{ fontSize: pt(32), fontWeight: 400, letterSpacing: "-0.025em", lineHeight: 1.05, transformOrigin: "left bottom", transform: `scale(${grow})` }}>Mist Trail</p>
           </div>
@@ -276,17 +276,17 @@ export function TrackingTabsPreview() {
                 </span>
               ))}
             </Liquid>
-            {/* The indicator: a brighter glass lens in the same liquid, swelling a little while it travels. It carries the ink copy
+            {/* The indicator: accent glass in the same liquid, as on prod (accent pass 2), swelling a little while it travels. It carries the ink copy
                 of the titles inside its own outline, so the ink turns exactly at its edge. */}
             <span data-motion className="absolute" style={{ top: pt(PAD), left: pt(PAD), width: pt(TAB), height: pt(CELL), transform: `translateX(${pt(at * TAB + lean)})` }}>
               <span className="absolute inset-0" style={press(sunk)}>
-                <Liquid tint={surface.lensSolid} className="absolute overflow-hidden" style={{ top: pt(-sy), bottom: pt(-sy), left: pt(-sx), right: pt(-sx) }}>
-                  <span className="absolute inset-0" style={{ background: surface.lensSolid }} />
+                <Liquid tint={accent.main} className="absolute overflow-hidden" style={{ top: pt(-sy), bottom: pt(-sy), left: pt(-sx), right: pt(-sx) }}>
+                  <span className="absolute inset-0" style={{ background: accent.main }} />
                   <span className="absolute" style={{ top: pt(sy), left: pt(sx), width: pt(TAB * TABS.length), height: pt(CELL), transform: `translateX(${pt(-at * TAB - lean)})` }}>
                     <span className="absolute inset-0 flex">
                       {TABS.map(([title, count], i) => (
                         <span key={title} className="relative flex-1" style={press(pressed === i && !sunk)}>
-                          {label(title, count, accent.main, ground.muted, 500)}
+                          {label(title, count, accent.on, "rgba(255,255,255,.75)", 500)}
                         </span>
                       ))}
                     </span>
@@ -480,7 +480,7 @@ export function FloatingDockPreview() {
                           </span>
                         </span>
                       ) : null}
-                      <Liquid tint={on ? surface.pickSolid : undefined} className="absolute inset-0 grid place-items-center" style={{ color: on ? accent.main : ground.muted, transition: t(["background-color", "color"], "snap") }}>
+                      <Liquid tint={on ? accent.main : undefined} className="absolute inset-0 grid place-items-center" style={{ color: on ? accent.on : ground.muted, transition: t(["background-color", "color"], "snap") }}>
                         <span ref={(el) => { icons.current[i] = el; }} className="relative grid place-items-center" style={{ width: pt(ICON + 2), height: pt(ICON + 2) }}>
                           {/* The symbol swaps with a blur: outline away, filled in, as the tint lands. */}
                           {[false, true].map((filled) => (

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { accent, font, ground, signal } from "./palette";
+import { accent, font, ground } from "./palette";
 import { curve, ms, pressScale, t, type Role } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
@@ -153,7 +153,7 @@ function Chip({ text, box, selected, home, melt }: { text: string; box: Box; sel
   const tinted = selected && out;
   const style: CSSProperties = {
     width: u(box.w), height: u(PILL_H), paddingLeft: u(14), paddingRight: u(4),
-    color: tinted ? signal.on : ground.text, fontSize: u(15), fontWeight: 500, whiteSpace: "nowrap",
+    color: tinted ? accent.on : ground.text, fontSize: u(15), fontWeight: 500, whiteSpace: "nowrap",
     ...(home ? { "--tf-hx": u(home[0]), "--tf-hy": u(home[1]), animation: budKeyframes.bud } as CSSProperties : null),
     transform: melt ? `translate(${u(melt[0])}, ${u(melt[1])}) scale(${liquid.homeScale})` : undefined,
     transition: [melt ? t("transform", liquid.home) : null, t(["background-color", "color"], "snap")].filter(Boolean).join(", "),
@@ -162,7 +162,7 @@ function Chip({ text, box, selected, home, melt }: { text: string; box: Box; sel
     // A highlighted chip lifts 4% and snaps, as it answers a key.
     <span data-motion className="absolute left-0 top-0 block" style={{ transform: `translate(${u(box.x)}, ${u(box.y)})`, transition: melt ? undefined : t("transform", "snap") }}>
       <span data-motion className="block" style={{ transform: `scale(${selected && out ? 1.04 : 1})`, transition: t("transform", "snap") }}>
-        <Liquid radius={PILL_H * 0.42} tint={tinted ? signal.fill : undefined} className="flex items-center" style={style}>
+        <Liquid radius={PILL_H * 0.42} tint={tinted ? accent.main : undefined} className="flex items-center" style={style}>
           <BudContent out={out}>
             <span className="flex items-center" style={{ animation: home ? budKeyframes.label : undefined }}>
               {text}<span className="flex justify-center" style={{ width: u(28) }}><Cross size={11} /></span>

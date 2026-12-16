@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { blocks, font, ground, ink, signal } from "./palette";
+import { accent, blocks, font, ground, ink } from "./palette";
 import { pressScale, t, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -241,8 +241,8 @@ export function NoticeStackPreview() {
             </Liquid>
           </span>
           <span data-motion className="absolute right-0" style={{ top: u((ROW - GLASS) / 2), transform: `scale(${s.press ? pressScale(lit ? CLEAR_W : GLASS, GLASS) : 1})`, transformOrigin: "right center", transition: t("transform", s.press ? "press" : "release") }}>
-            <Liquid radius={GLASS * 0.42} tint={lit ? signal.fill : undefined} bud={{ out: headerOut, home: [0, home] }} className="relative flex items-center justify-center whitespace-nowrap" style={{
-              width: u(s.armed ? CLEAR_W : GLASS), height: u(GLASS), marginLeft: "auto", fontSize: u(13), fontWeight: 500, color: signal.on,
+            <Liquid radius={GLASS * 0.42} tint={lit ? accent.main : undefined} bud={{ out: headerOut, home: [0, home] }} className="relative flex items-center justify-center whitespace-nowrap" style={{
+              width: u(s.armed ? CLEAR_W : GLASS), height: u(GLASS), marginLeft: "auto", fontSize: u(13), fontWeight: 500, color: accent.on,
               transition: t("width", "morph"),
             }}>
               <span data-motion className="absolute inset-0 grid place-items-center" style={{ color: ground.text, opacity: s.armed || !headerOut ? 0 : 1, filter: `blur(${s.armed ? 4 : 0}px)`, transition: t(["opacity", "filter"], "snap") }}>
