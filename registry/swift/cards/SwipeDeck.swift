@@ -54,7 +54,7 @@ public struct SwipeDeck<Item: Identifiable, Card: View>: View {
         public var emptyMessage: String?
 
         public init(
-            leading: Badge? = Badge(title: "Skip", symbol: "xmark", fill: .clear, ink: .primary),
+            leading: Badge? = Badge(title: "Skip", symbol: "xmark", fill: .clear, ink: Color(red: 1, green: 0, blue: 0)),
             trailing: Badge? = Badge(title: "Keep", symbol: "heart.fill", fill: .primary, ink: Color(uiColor: .systemBackground)),
             top: Badge? = Badge(title: "Save", symbol: "bookmark.fill", fill: .clear, ink: .primary),
             cornerRadius: CGFloat = 34,
@@ -69,7 +69,8 @@ public struct SwipeDeck<Item: Identifiable, Card: View>: View {
             self.emptyMessage = emptyMessage
         }
 
-        /// House defaults (Clear glass): Skip and Save on clear glass with ink, Keep on ink glass, and an "All caught up" slot.
+        /// House defaults (Clear glass): Skip on clear glass with its glyph and word in the accent red, Save on clear glass with
+        /// ink, Keep on ink glass, and an "All caught up" slot.
         public static var standard: Style { Style() }
         /// No badges and no empty slot: only the stack.
         public static var plain: Style { Style(leading: nil, trailing: nil, top: nil, emptyMessage: nil) }
