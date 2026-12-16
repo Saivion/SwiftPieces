@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Tracking Tabs
-// description: Tabs on a liquid glass track over a paging ScrollView. The indicator is a signal-tinted glass capsule in the same liquid as the track, riding the pages through fractional scroll progress and swelling a little while it travels, with title ink that turns exactly under its edge, optional counts, a pressed state that sinks it with the selected title, and a selection tick each time the page changes.
+// description: Tabs on a liquid glass track over a paging ScrollView. The indicator is a brighter glass lens in the same liquid as the track, riding the pages through fractional scroll progress and swelling a little while it travels, with title ink that turns exactly under its edge, optional counts, a pressed state that sinks it with the selected title, and a selection tick each time the page changes.
 // category: navigation
 // version: "2.2.0"
 // pro: lens-tab-bar
@@ -18,7 +18,7 @@ import SwiftUI
 ///   - titles: One title per page, in order.
 ///   - selection: Index of the settled page. Tapping a title and swiping the pages both update it.
 ///   - counts: Optional count per page shown after its title, such as open tasks. Pass an empty array to hide counts. Defaults to none.
-///   - style: Indicator and title colors. Defaults to `.standard`, the house palette with a signal indicator.
+///   - style: Indicator and title colors. Defaults to `.standard`, the house palette with a glass lens indicator.
 ///   - page: Builds the page for a given index. Pages fill the container width.
 public struct TrackingTabs<Page: View>: View {
     /// Colors for the track, indicator, and titles. See `TrackingTabsStyle`.
@@ -60,7 +60,7 @@ public struct TrackingTabs<Page: View>: View {
             bar
             pager
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .onAppear { position = selection }
         .onChange(of: selection) { old, index in
             guard position != index else { return }
@@ -89,7 +89,7 @@ public struct TrackingTabs<Page: View>: View {
                     ForEach(titles.indices, id: \.self) { index in
                         Button { selection = index } label: {
                             label(index)
-                                .contentShape(Capsule())
+                                .contentShape(PieceSquircle())
                         }
                         // Decided at touch-down, so a tap that moves the selection never sinks the block on its way out.
                         .buttonStyle(TabPress { isPressed in blockPressed = isPressed && index == selection })
@@ -107,7 +107,7 @@ public struct TrackingTabs<Page: View>: View {
             .padding(5)
             // The track: clear glass carrying the titles and the block as its content, so the titles draw crisp on
             // top. Glass laid behind them as a background would draw over them inside the group and blur them.
-            .pieceLiquid(.capsule, interactive: false)
+            .pieceLiquid(PieceSquircle(), interactive: false)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Tabs")
@@ -135,11 +135,11 @@ public struct TrackingTabs<Page: View>: View {
     private func titleRow(_ index: Int, color: Color, countColor: Color) -> some View {
         HStack(spacing: 6) {
             Text(titles[index])
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(color)
             if counts.indices.contains(index) {
                 Text("\(counts[index])")
-                    .font(.system(.caption, design: .monospaced).weight(.semibold))
+                    .font(.system(.caption, design: .monospaced).weight(.medium))
                     .foregroundStyle(countColor)
                     .contentTransition(.numericText(value: Double(counts[index])))
             }
@@ -162,7 +162,7 @@ public struct TrackingTabs<Page: View>: View {
         let carry: CGFloat = reduceMotion ? 0 : 4 * heading
         return Color.clear
             .frame(width: rect.width, height: rect.height)
-            .pieceLiquid(.capsule, tint: style.indicator, interactive: false)
+            .pieceLiquid(PieceSquircle(), tint: style.indicator, interactive: false)
             // The same depth as the title's press, so the ink cut stays on the block's edge. Through the liquid scale,
             // as every scale on glass is.
             .pieceLiquidScale(sunk ? PieceMotion.pressScale(for: rect.size) : 1)
@@ -309,7 +309,7 @@ private struct BlockMask: Shape {
     var outside = false
 
     func path(in rect: CGRect) -> Path {
-        var path = Capsule().path(in: block)
+        var path = PieceSquircle().path(in: block)
         if outside { path.addRect(rect.insetBy(dx: -8, dy: -8)) }
         return path
     }
@@ -323,7 +323,7 @@ public struct TrackingTabsStyle: Sendable {
     public var indicator: Color
     /// Title color away from the indicator, on the clear glass track.
     public var title: Color
-    /// Title color on the indicator; the house ink reads on every tint.
+    /// Title color on the indicator.
     public var selectedTitle: Color
 
     public init(track: Color, indicator: Color, title: Color, selectedTitle: Color) {
@@ -333,12 +333,13 @@ public struct TrackingTabsStyle: Sendable {
         self.selectedTitle = selectedTitle
     }
 
-    /// Signal glass indicator with ink on it, muted titles on the clear track. Copy it and change one property to customize.
+    /// Clear glass: a brighter glass lens with the ink title on it, muted titles on the clear track. Copy it and change
+    /// one property to customize (set `indicator` to `.primary` and `selectedTitle` to the background for an ink tab).
     public static let standard = TrackingTabsStyle(
         track: adaptive(0xFFFFFF, 0x1C1C1C),
-        indicator: adaptive(0xFF0000, 0xFF0000),
-        title: adaptive(0x5C5A56, 0xA6A49F),
-        selectedTitle: adaptive(0x141414, 0x141414)
+        indicator: adaptive(0xFFFFFF, 0x3A3A3C),
+        title: adaptive(0x404040, 0xB8B8B8),
+        selectedTitle: adaptive(0x0A0A0A, 0xFAFAFA)
     )
 
     fileprivate static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -371,7 +372,7 @@ private struct TrackingTabsExample: View {
         }
         .padding(.horizontal, 20)
         .padding(.top, 20)
-        .background(TrackingTabsStyle.adaptive(0xF3F2EE, 0x121212))
+        .background(TrackingTabsStyle.adaptive(0xF5F5F5, 0x121212))
     }
 }
 
@@ -515,7 +516,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -555,8 +556,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -573,8 +583,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -617,16 +627,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -653,6 +664,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

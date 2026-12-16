@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Floating Dock
-// description: "A floating liquid glass dock: every item is its own glass bubble, resting apart, and the selected one floods with the signal tint. A drag across the dock lifts each item under the finger like a key while one glass name bubble buds out above it on a liquid neck, glides with the finger and morphs its name, then melts back in as the release commits; badges are signal bubbles joined to their items, and the whole dock tucks away on scroll."
+// description: "A floating liquid glass dock: every item is its own glass bubble, resting apart, and the selected one turns into a brighter glass lens. A drag across the dock lifts each item under the finger like a key while one glass name bubble buds out above it on a liquid neck, glides with the finger and morphs its name, then melts back in as the release commits; badges are small red count bubbles joined to their items, and the whole dock tucks away on scroll."
 // category: navigation
 // version: "2.2.0"
 // pro: lens-tab-bar
@@ -12,13 +12,13 @@ import SwiftUI
 /// Floating bottom dock of 4–5 items, each its own liquid glass bubble, with a tinted selection and a scrub-to-pick gesture.
 ///
 /// The items rest apart, as separate bubbles. A finger scrubbing across the dock buds a name bubble out of the item
-/// under it, joined to that item by a liquid neck, and melts it back in on release. Badges are small signal bubbles
+/// under it, joined to that item by a liquid neck, and melts it back in on release. Badges are small red count bubbles
 /// joined to their items.
 ///
 /// - Parameters:
 ///   - items: Dock items in order. Four or five work best.
 ///   - selection: Index of the selected item.
-///   - tint: Glass tint of the selected item. Defaults to the style's indicator, the signal red.
+///   - tint: Glass tint of the selected item. Defaults to the style's indicator, the house lens (a brighter glass).
 ///   - scrollProgress: 0 keeps the dock in place, 1 tucks it below the screen. Feed it a value derived from scroll direction to hide the dock while scrolling down.
 ///   - style: Tints and ink. Defaults to `.standard`, the house palette.
 public struct FloatingDock: View {
@@ -42,7 +42,7 @@ public struct FloatingDock: View {
         public var surface: Color
         /// Glass tint of the selected item.
         public var indicator: Color
-        /// Icon color on the selected item, and a badge's count while it is tinted.
+        /// Icon color on the selected item. A tinted badge's count is white.
         public var selectedInk: Color
         /// Icon color for unselected items.
         public var inactive: Color
@@ -60,13 +60,14 @@ public struct FloatingDock: View {
             self.usesGlass = usesGlass
         }
 
-        /// Signal selection with ink on it, muted icons on clear glass, signal badges.
+        /// Clear glass: the selected item is a brighter glass lens with ink on it, muted icons on clear glass, red
+        /// count badges (the one place red appears).
         public static let standard = Style(
             surface: adaptive(0xFFFFFF, 0x1C1C1C),
-            indicator: adaptive(0xFF0000, 0xFF0000),
-            selectedInk: adaptive(0x141414, 0x141414),
-            inactive: adaptive(0x5C5A56, 0xA6A49F),
-            badge: adaptive(0xFF0000, 0xFF0000)
+            indicator: adaptive(0xFFFFFF, 0x3A3A3C),
+            selectedInk: adaptive(0x0A0A0A, 0xFAFAFA),
+            inactive: adaptive(0x737373, 0x8C8C8C),
+            badge: adaptive(0xE5372B, 0xFF6A55)
         )
 
         fileprivate static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -85,7 +86,7 @@ public struct FloatingDock: View {
     private static let rise: CGFloat = 5
     private static let swell: CGFloat = 1.14
     /// Text on clear glass follows the appearance: dark ink in light mode, near white in dark.
-    private static let ink = Style.adaptive(0x141414, 0xF4F3EF)
+    private static let ink = Style.adaptive(0x0A0A0A, 0xFAFAFA)
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.layoutDirection) private var layoutDirection
@@ -132,7 +133,7 @@ public struct FloatingDock: View {
             // Under the items, so the name bubble melting home slips in behind its item's icon instead of over it.
             .background { nameBubble }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .contentShape(.rect)
         .gesture(scrub)
         // A tap, a scrub's release, VoiceOver and the binding all move the tint the same way: the old bubble drains
@@ -186,14 +187,14 @@ public struct FloatingDock: View {
         let home = PieceLiquid.joined + nameHeight / 2 + frame.height / 2
         return BubblePlacement(point: CGPoint(x: frame.midX, y: frame.minY - PieceLiquid.joined), mirrored: layoutDirection == .rightToLeft) {
             if buds.contains("name"), items.indices.contains(named), frames[named] != nil {
-                PieceMorphText(text: items[named].title, font: .footnote.weight(.semibold))
+                PieceMorphText(text: items[named].title, font: .footnote.weight(.medium))
                     .foregroundStyle(Self.ink)
                     .pieceBudContent(out: out)
                     .padding(.horizontal, 12)
                     // Out, it fits its name; home, it is a round drop, so it melts into the item without spilling past it.
                     .frame(width: out || reduceMotion ? nil : nameHeight, height: nameHeight)
-                    .clipShape(.capsule)
-                    .pieceLiquid(.capsule, interactive: false)
+                    .clipShape(PieceSquircle())
+                    .pieceLiquid(PieceSquircle(), interactive: false)
                     .pieceBud(out: out, rest: CGSize(width: 0, height: -lift), home: CGSize(width: 0, height: home))
             }
         }
@@ -327,7 +328,7 @@ public struct FloatingDock: View {
         private func bubble(_ motion: PieceMotion) -> some View {
             ZStack {
                 Image(systemName: item.systemImage)
-                    .font(.system(size: 19, weight: .semibold))
+                    .font(.system(size: 19, weight: .medium))
                     .symbolVariant(selected ? .fill : .none)
                     .symbolEffect(.bounce, value: bounce)
                     .id(selected)
@@ -338,7 +339,7 @@ public struct FloatingDock: View {
             .pieceLiquid(.circle, tint: selected ? tint : nil, interactive: false)
         }
 
-        /// A signal bubble joined to the item by a liquid neck. It buds out of the item's centre when a count arrives
+        /// A red count bubble joined to the item by a liquid neck. It buds out of the item's centre when a count arrives
         /// and melts back in when it clears.
         private func badge(_ motion: PieceMotion) -> some View {
             let out = buds.isOut("badge")
@@ -351,16 +352,16 @@ public struct FloatingDock: View {
             let reach = FloatingDock.itemSize / 2 + PieceLiquid.joined + height / 2
             let rest = CGSize(width: reach * 0.5 + (badgeWidth - height) / 2, height: -reach * 0.866)
             return Text(count > 99 ? "99+" : "\(count)")
-                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .font(.system(size: 11, weight: .medium, design: .rounded))
                 .monospacedDigit()
                 .contentTransition(rolling(count))
-                .foregroundStyle(tinted ? style.selectedInk : FloatingDock.ink)
+                .foregroundStyle(tinted ? Color.white : FloatingDock.ink)
                 .padding(.horizontal, 5)
                 .frame(minWidth: height, minHeight: height)
                 .fixedSize()
                 .pieceBudContent(out: out)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { badgeWidth = $0 }
-                .pieceLiquid(.capsule, tint: tinted ? style.badge : nil, interactive: false)
+                .pieceLiquid(PieceSquircle(), tint: tinted ? style.badge : nil, interactive: false)
                 // A count is read, so it rolls to its new value without overshoot.
                 .animation(motion.value, value: count)
                 .pieceBud(out: out, rest: rest, home: .zero)
@@ -394,7 +395,7 @@ private struct FloatingDockExample: View {
                 .padding(.bottom, 100)
                 .accessibilityHidden(true)
             }
-            .background(FloatingDock.Style.adaptive(0xF3F2EE, 0x121212))
+            .background(FloatingDock.Style.adaptive(0xF5F5F5, 0x121212))
             FloatingDock(items: [
                 .init("Home", systemImage: "house"),
                 .init("Search", systemImage: "magnifyingglass"),
@@ -526,7 +527,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, bud, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -566,8 +567,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -584,8 +594,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -628,16 +638,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -664,6 +675,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -844,7 +875,7 @@ private final class PieceBuds {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
