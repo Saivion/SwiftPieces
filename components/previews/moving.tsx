@@ -14,7 +14,7 @@ function readColors(el: HTMLElement) {
     dark,
     page: v("--pv-bg", "#121212"),
     stage: v("--pv-bg", "#121212"),
-    glass: dark ? "#2a2a2a" : "#ffffff",
+    glass: dark ? "#262627" : "#ffffff",
     glasshi: dark ? "rgba(255,255,255,0.10)" : "#ffffff",
     trough: v("--pv-trough", dark ? "#3a3a3a" : "#e2e1dc"),
     dot: v("--pv-control", dark ? "#4a4a48" : "#c9c7c1"),
@@ -23,7 +23,9 @@ function readColors(el: HTMLElement) {
     subtle: v("--pv-subtle", "#6f6d69"),
     line: v("--pv-line", "rgba(255,255,255,0.08)"),
     shadow: dark ? "rgba(0,0,0,0.5)" : "rgba(0,0,0,0.10)",
-    signal: "#ff0000",
+    // Clear glass: the action colour is ink, with the page colour on it.
+    signal: text,
+    on: dark ? "#0a0a0a" : "#ffffff",
   };
 }
 
