@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Spotlight Tour
-// description: "A first-run feature tour for any screen: mark controls with .spotlightAnchor and .spotlightTour dims everything else through a cutout that springs from stop to stop as a red ring draws around it, and sets a liquid glass callout with step progress below or above the target inside the safe area, its glass nub pointing at it. Skip and a red Next are a liquid glass pair that bud out of the callout on the far side from the target; on the last stop Skip melts into Next as Next morphs to Done. Taps reach the real control (which can also advance the tour), stops that aren't on screen are skipped, the cutout follows its target through scrolling, rotation and the keyboard, the tour can show itself only once, and VoiceOver, hardware keyboards and Reduce Motion stay in step."
+// description: "A first-run feature tour for any screen: mark controls with .spotlightAnchor and .spotlightTour dims everything else through a cutout that springs from stop to stop as a red ring draws around it, and sets a liquid glass callout with step progress below or above the target inside the safe area, its glass nub pointing at it. Skip and an ink Next are a liquid glass pair that bud out of the callout on the far side from the target; on the last stop Skip melts into Next as Next morphs to Done. Taps reach the real control (which can also advance the tour), stops that aren't on screen are skipped, the cutout follows its target through scrolling, rotation and the keyboard, the tour can show itself only once, and VoiceOver, hardware keyboards and Reduce Motion stay in step."
 // category: sheets
 // minIOSVersion: "17.0"
 // version: "1.2.0"
@@ -11,7 +11,7 @@
 import SwiftUI
 
 /// Walks people through the controls on a screen, one stop at a time: everything but the current stop
-/// is dimmed, a red ring draws around it, and a liquid glass callout explains it, with Skip and Next as a liquid pair.
+/// is dimmed, an ink ring draws around it, and a liquid glass callout explains it, with Skip and Next as a liquid pair.
 ///
 /// Mark each control with `.spotlightAnchor("compose")`, then apply `.spotlightTour` once, high in the
 /// hierarchy: on the `NavigationStack` or `TabView`, so the scrim covers the bars too, or on a sheet's
@@ -25,7 +25,7 @@ import SwiftUI
 ///   - showOnceKey: A `UserDefaults` key. When set, the tour presents itself (by setting `isPresented`) the first time the view appears, once the screen has settled, and records under this key when it is finished or skipped, so it never presents itself again. Setting `isPresented` yourself always presents it. Reset with `SpotlightTour.resetShowOnce(_:)`.
 ///   - advancesOnTargetTap: Tapping the highlighted control also moves the tour on, as well as running the control's own action. Defaults to `true`.
 ///   - messages: The built-in copy: Next, Done, Skip and the step count. Defaults are localizable through your String Catalog.
-///   - style: Colors and metrics. Defaults to the SwiftPieces house palette, adapting to light and dark, with the red ring, current step and Next bubble.
+///   - style: Colors and metrics. Defaults to the SwiftPieces house palette, adapting to light and dark, with the ink ring, current step and Next bubble.
 ///   - onFinish: Called when the tour ends with Done (`.completed`) or Skip (`.skipped`), for analytics or to save that it was seen. Not called when you set `isPresented` to `false` yourself.
 public extension View {
     /// Marks this view as a stop a spotlight tour can point at.
@@ -159,7 +159,7 @@ public struct SpotlightTour: ViewModifier {
     }
 
     /// Colors and metrics. `.standard` is the house palette: a dark scrim in both appearances, a neutral
-    /// liquid glass callout, and the accent red for the ring, the current step and the Next bubble.
+    /// liquid glass callout, the accent red for the ring and the current step, and ink for the Next bubble.
     public struct Style: Sendable {
         /// The dim over everything but the cutout.
         public var scrim: Color
@@ -167,7 +167,7 @@ public struct SpotlightTour: ViewModifier {
         public var accent: Color
         /// Text on the Next bubble.
         public var accentInk: Color
-        /// The Next bubble's glass tint, the main action: the accent red by default.
+        /// The Next bubble's glass tint, the main action. Ink by default.
         public var action: Color
         /// The glass tint of the callout and its nub. `.clear`, the default, leaves them neutral glass.
         public var surface: Color
@@ -188,8 +188,8 @@ public struct SpotlightTour: ViewModifier {
         public init(scrim: Color? = nil, accent: Color? = nil, accentInk: Color? = nil, action: Color? = nil, surface: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, track: Color? = nil, cornerRadius: CGFloat = 26, ringWidth: CGFloat = 2, maxWidth: CGFloat = 360) {
             self.scrim = scrim ?? Color(uiColor: UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(white: 0, alpha: 0.58) : UIColor(white: 0.04, alpha: 0.46) })
             self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
-            self.action = action ?? Color(red: 1, green: 0, blue: 0)
-            self.accentInk = accentInk ?? .white
+            self.action = action ?? .primary
+            self.accentInk = accentInk ?? Color(uiColor: .systemBackground)
             self.surface = surface ?? .clear
             self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xB8B8B8)
@@ -948,7 +948,7 @@ private struct SpotlightFade: ViewModifier {
     }
 }
 
-/// The red ring just outside the cutout. It draws itself in from the top once the cutout has landed, or is simply
+/// The ink ring just outside the cutout. It draws itself in from the top once the cutout has landed, or is simply
 /// there under Reduce Motion.
 private struct SpotlightRing: View {
     let hole: SpotlightHole
@@ -1350,7 +1350,7 @@ private struct SpotlightCallout: View {
         return CGSize(width: skip.width / 2 + PieceLiquid.apart + skip.width * PieceLiquid.homeScale / 2, height: 0)
     }
 
-    /// Next, on red glass. Its label morphs letter by letter into Done on the last stop.
+    /// Next, on ink glass. Its label morphs letter by letter into Done on the last stop.
     private func primary(fullWidth: Bool) -> some View {
         let out = buds.isOut("next")
         return Button(action: next) {

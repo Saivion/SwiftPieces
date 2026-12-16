@@ -532,9 +532,9 @@ public struct SwipeActionRowStyle: Sendable {
 private struct SwipeActionRowExample: View {
     @State private var open: AnyHashable? = nil
     @State private var messages: [(String, String, String, String, Color)] = [
-        ("MA", "Mara Lindqvist", "Final cut of the launch film", "9:41", Color(red: 1, green: 0.541, blue: 0.122)),
-        ("JO", "Jonas Okafor", "Studio booking for Thursday", "8:12", Color(red: 0, green: 0.769, blue: 0.655)),
-        ("PR", "Priya Raman", "Notes from the pricing review", "Mon", Color(red: 1, green: 0, blue: 0.361)),
+        ("MA", "Mara Lindqvist", "Final cut of the launch film", "9:41", Color(uiColor: .systemGray5)),
+        ("JO", "Jonas Okafor", "Studio booking for Thursday", "8:12", Color(uiColor: .systemGray4)),
+        ("PR", "Priya Raman", "Notes from the pricing review", "Mon", Color(uiColor: .systemGray6)),
     ]
 
     var body: some View {
@@ -554,7 +554,7 @@ private struct SwipeActionRowExample: View {
                     HStack(spacing: 14) {
                         Text(initials)
                             .font(.system(size: 15, weight: .medium, design: .rounded))
-                            .foregroundStyle(Color(red: 0.078, green: 0.078, blue: 0.078))
+                            .foregroundStyle(ExampleInk.muted)
                             .frame(width: 46, height: 46)
                             .background(color, in: Circle())
                         VStack(alignment: .leading, spacing: 3) {

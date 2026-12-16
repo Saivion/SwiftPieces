@@ -55,7 +55,7 @@ public struct IndexScrubber: View {
         public var bubble: Color
         /// The active entry's letter on the bead.
         public var ink: Color
-        /// The glass tint of the large letter bubble: the accent red by default.
+        /// The glass tint of the large letter bubble. Ink by default.
         public var preview: Color
         /// The letter on the large letter bubble.
         public var previewInk: Color
@@ -67,8 +67,8 @@ public struct IndexScrubber: View {
             self.track = track ?? adaptive(light: 0xECECEC, dark: 0x262626)
             self.bubble = bubble ?? Color(red: 1, green: 0, blue: 0)
             self.ink = ink ?? .white
-            self.preview = preview ?? Color(red: 1, green: 0, blue: 0)
-            self.previewInk = previewInk ?? .white
+            self.preview = preview ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.previewInk = previewInk ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
         }
 
         public static let standard = Style()
@@ -433,7 +433,7 @@ private struct IndexRail: View {
         }
     }
 
-    /// The active entry's bead: a red drop in the rail. It buds out of the rail under the entry the finger
+    /// The active entry's bead: an ink drop in the rail. It buds out of the rail under the entry the finger
     /// lands on, glides from row to row on the snap spring with a small give, and melts back into the rail on release,
     /// its tint draining as it goes. Over a dot of a collapsed rail it shrinks to stand for that dot.
     private func beadView(_ column: Column, entry: Int) -> some View {

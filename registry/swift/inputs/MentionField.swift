@@ -15,10 +15,10 @@ public struct MentionPerson: Identifiable, Hashable, Sendable {
     public var id: String
     /// The name as it appears in the text after the @.
     public var name: String
-    /// The avatar's fill behind the initials. A soft pink by default.
+    /// The avatar's fill behind the initials. A neutral grey by default.
     public var color: Color
 
-    public init(id: String? = nil, name: String, color: Color = Color(red: 1, green: 0.757, blue: 0.839)) {
+    public init(id: String? = nil, name: String, color: Color = Color(uiColor: .systemGray5)) {
         self.id = id ?? name
         self.name = name
         self.color = color
@@ -44,7 +44,7 @@ public struct MentionFieldStyle: Sendable {
     public var label: Color
     /// The placeholder.
     public var secondary: Color
-    /// Mentions and the caret: the accent red by default. Mentions and the highlighted row sit on a soft wash of it (12%).
+    /// Mentions and the caret: the accent red by default. Mentions and the highlighted row sit on a quiet wash of `label`.
     public var accent: Color
 
     /// Pass only what you want to change; `nil` keeps the house value.
@@ -159,7 +159,7 @@ public struct MentionField: View {
                     HStack(spacing: 10) {
                         Text(person.initials)
                             .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(Color(red: 0x14 / 255, green: 0x14 / 255, blue: 0x14 / 255))
+                            .foregroundStyle(style.label)
                             .frame(width: 28, height: 28)
                             .background(person.color, in: Circle())
                         Text(person.name)
@@ -172,7 +172,7 @@ public struct MentionField: View {
                     .background {
                         if index == 0 {
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(style.accent.opacity(0.12))
+                                .fill(style.label.opacity(0.12))
                         }
                     }
                     .contentShape(Rectangle())
@@ -193,7 +193,7 @@ public struct MentionField: View {
             var searchStart = result.startIndex
             while let range = result[searchStart...].range(of: token) {
                 result[range].foregroundColor = style.accent
-                result[range].backgroundColor = style.accent.opacity(0.12)
+                result[range].backgroundColor = style.label.opacity(0.12)
                 searchStart = range.upperBound
             }
         }
@@ -281,10 +281,11 @@ private struct MentionFieldExample: View {
     @State private var tagged: [MentionPerson] = []
 
     private let team = [
-        MentionPerson(name: "Maya Chen", color: Color(red: 1, green: 0.757, blue: 0.839)),
-        MentionPerson(name: "Marco Ruiz", color: Color(red: 1, green: 0.541, blue: 0.361)),
-        MentionPerson(name: "Mei Tanaka", color: Color(red: 0.949, green: 0.212, blue: 0.11)),
-        MentionPerson(name: "Ari Novak", color: Color(red: 0.545, green: 0.537, blue: 0.518)),
+        // Avatars in the subtle palette: pastels in light, deep muted tones in dark.
+        MentionPerson(name: "Maya Chen", color: mentionFieldColor(light: 0xFFD9DC, dark: 0x4A2326)),
+        MentionPerson(name: "Marco Ruiz", color: mentionFieldColor(light: 0xD8E4F3, dark: 0x26303D)),
+        MentionPerson(name: "Mei Tanaka", color: mentionFieldColor(light: 0xD3EFE8, dark: 0x213A35)),
+        MentionPerson(name: "Ari Novak", color: mentionFieldColor(light: 0xEAD8F4, dark: 0x362A3E)),
     ]
 
     var body: some View {

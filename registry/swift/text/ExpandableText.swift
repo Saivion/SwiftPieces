@@ -36,7 +36,7 @@ import SwiftUI
 public struct ExpandableText: View {
     /// The pill's label color and weight, and how the last line fades. `.standard` is the house palette.
     public struct Style: Sendable {
-        /// The label on the "more" and "less" pill: the accent red by default.
+        /// The label on the "more" and "less" pill.
         public var link: Color
         /// Weight of the pill's label, applied on top of the environment font. Semibold, the house weight, by default.
         public var linkWeight: Font.Weight
@@ -48,7 +48,7 @@ public struct ExpandableText: View {
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(link: Color? = nil, linkWeight: Font.Weight = .medium, fadeWidth: CGFloat = 40, fade: Color? = nil) {
-            self.link = link ?? Color(red: 1, green: 0, blue: 0)
+            self.link = link ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.linkWeight = linkWeight
             self.fadeWidth = max(fadeWidth, 0)
             self.fade = fade

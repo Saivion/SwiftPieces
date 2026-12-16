@@ -719,10 +719,10 @@ private struct SampleThumbnail: View {
         Color(red: Double((value >> 16) & 0xFF) / 255, green: Double((value >> 8) & 0xFF) / 255, blue: Double(value & 0xFF) / 255)
     }
 
-    // Flat scenes in the house blocks, standing in for photos: the prints are the content, so they keep full colour.
-    private static let red = hex(0xFF0000), sky = hex(0x2E8BFF), butter = hex(0xFFC21A), sage = hex(0x00C4A7)
-    private static let lilac = hex(0xFF005C), sand = hex(0xFF8A1F), ink = hex(0x141414), dusk = hex(0x262626)
-    private static let night = hex(0x1C1C1C), star = hex(0xF4F3EF)
+    // Black and white stand-ins for photos: tints of ink under the old block names (Clear glass look: no poster colours).
+    private static let red = hex(0x5E5E60), sky = hex(0xBCBCBA), butter = hex(0xE4E4E2), sage = hex(0x9A9A98)
+    private static let lilac = hex(0x767674), sand = hex(0xD4D4D2), ink = hex(0x0A0A0A), dusk = hex(0x262626)
+    private static let night = hex(0x1C1C1C), star = hex(0xFAFAFA)
 
     var body: some View {
         Canvas { context, size in
@@ -806,8 +806,8 @@ private struct DragSelectGridExample: View {
     @State private var doneWidth: CGFloat = 0
     @State private var countWidth: CGFloat = 0
 
-    private static let ink = Color.white
-    private static let signal = Color(red: 1, green: 0, blue: 0)
+    private static let ink = Color(uiColor: .systemBackground)
+    private static let signal = Color.primary
     private var motion: PieceMotion { PieceMotion(reduceMotion: reduceMotion) }
     private var counts: Bool { isSelecting && !selection.isEmpty }
 
@@ -836,7 +836,7 @@ private struct DragSelectGridExample: View {
         }
     }
 
-    /// The selection toolbar: Done (Select outside selection mode) in accent red glass, and the live count in a glass pill
+    /// The selection toolbar: Done (Select outside selection mode) in ink glass, and the live count in a glass pill
     /// joined to it. The count buds out of Done with the first pick and melts back into it when the selection empties
     /// or selection mode ends. It is round while home, so it hides inside Done, and opens to its full width as it
     /// leaves.

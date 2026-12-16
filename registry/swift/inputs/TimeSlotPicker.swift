@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Time Slot Picker
-// description: "Bookable times as a grid of liquid glass pills, formatted in the user's locale and clock. The red selection flows to the time you tap like liquid, along a row or across rows: the edges facing the new slot lead and the far edges follow, so it stretches toward the pick and gathers in, while the label under it turns to the background color. Taken times are outlined and struck through, and a tap on one shakes it with a firm tick instead of selecting it. For appointments, tables, classes and deliveries."
+// description: "Bookable times as a grid of liquid glass pills, formatted in the user's locale and clock. The soft red selection flows to the time you tap like liquid, along a row or across rows: the edges facing the new slot lead and the far edges follow, so it stretches toward the pick and gathers in, while the label under it stays ink. Taken times are outlined and struck through, and a tap on one shakes it with a firm tick instead of selecting it. For appointments, tables, classes and deliveries."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -9,11 +9,11 @@
 
 import SwiftUI
 
-/// Colors and metrics for `TimeSlotPicker`. `.standard` is the house palette: the accent red on neutral glass.
+/// Colors and metrics for `TimeSlotPicker`. `.standard` is the house palette: a soft red selection with an ink time on neutral glass.
 public struct TimeSlotPickerStyle: Sendable {
-    /// The selection.
+    /// The selection: the quiet accent by default, the accent red at 9% in light and 18% in dark.
     public var accent: Color
-    /// The time on the selection.
+    /// The time on the selection: ink by default.
     public var onAccent: Color
     /// Open times.
     public var label: Color
@@ -25,8 +25,8 @@ public struct TimeSlotPickerStyle: Sendable {
     public var spacing: CGFloat
 
     public init(
-        accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = .white,
+        accent: Color = Color(uiColor: UIColor { @Sendable traits in UIColor(red: 1, green: 0, blue: 0, alpha: traits.userInterfaceStyle == .dark ? 0.18 : 0.09) }),
+        onAccent: Color = TimeSlotPickerStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         label: Color = TimeSlotPickerStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         unavailable: Color = TimeSlotPickerStyle.adaptive(light: 0x737373, dark: 0x6F6D69),
         slotHeight: CGFloat = 44,

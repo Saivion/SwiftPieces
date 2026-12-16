@@ -315,18 +315,22 @@ private extension EnvironmentValues {
 
 private struct StretchHeaderExample: View {
     @State private var progress: CGFloat = 0
-    // The hero is content: a solid block in the house colours, with a dark title over it in both appearances.
-    private let sage = StretchHeaderStyle.adaptive(0x00C4A7, 0x00C4A7)
-    private let butter = StretchHeaderStyle.adaptive(0xFFC21A, 0xFFC21A)
+    // A neutral hero: ink tints and a symbol, no colour art (Clear glass).
+    private let heroFill = StretchHeaderStyle.adaptive(0xE4E4E2, 0x262626)
+    private let heroDisc = StretchHeaderStyle.adaptive(0xD4D4D2, 0x3A3A3C)
     private let placeholder = StretchHeaderStyle.adaptive(0xFFFFFF, 0x1C1C1C)
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                StretchHeader(title: "Mist Trail", height: 300, progress: $progress, eyebrow: "Yosemite · Hike 04", style: StretchHeaderStyle(titleColor: StretchHeaderStyle.adaptive(0x0A0A0A, 0x0A0A0A))) {
+                StretchHeader(title: "Mist Trail", height: 300, progress: $progress, eyebrow: "Yosemite · Hike 04") {
                     ZStack(alignment: .topTrailing) {
-                        sage
-                        Circle().fill(butter).frame(width: 190).offset(x: 50, y: -40)
+                        heroFill
+                        Circle().fill(heroDisc).frame(width: 190).offset(x: 50, y: -40)
+                        Image(systemName: "mountain.2")
+                            .font(.system(size: 56, weight: .regular))
+                            .foregroundStyle(StretchHeaderStyle.adaptive(0x9A9A98, 0x7A7A7C))
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 } subtitle: {
                     // The pinning row: the hike's stats on glass pills that stay under the bar.

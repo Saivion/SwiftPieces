@@ -12,7 +12,7 @@ import UIKit
 
 /// Colors and shape of an `InlineAddRow`. `.standard` is the house palette.
 public struct InlineAddStyle: Sendable {
-    /// The plus: the accent red by default.
+    /// The plus.
     public var accent: Color
     /// The prompt while the row is idle.
     public var prompt: Color
@@ -23,7 +23,7 @@ public struct InlineAddStyle: Sendable {
 
     /// Pass only what you want to change; `nil` keeps the house value.
     public init(accent: Color? = nil, prompt: Color? = nil, caret: Color? = nil, cornerRadius: CGFloat = 16) {
-        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
+        self.accent = accent ?? Color.primary
         self.prompt = prompt ?? Color.secondary
         self.caret = caret ?? Color(red: 1, green: 0, blue: 0)
         self.cornerRadius = cornerRadius

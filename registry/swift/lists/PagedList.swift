@@ -248,7 +248,7 @@ public struct PagedList<Item: Identifiable & Sendable, Cursor: Sendable, Row: Vi
         .padding(.vertical, 8)
     }
 
-    /// The first page failed: a red glass bubble with the warning, the message, and a red glass Try again button.
+    /// The first page failed: a red glass bubble with the warning, the message, and an ink glass Try again button.
     /// The bubble and the button sit far apart by design, so each is its own group and the lift falls on the glass alone.
     private func failure(_ error: any Error) -> some View {
         VStack(spacing: 14) {
@@ -315,7 +315,7 @@ public struct PagedListStyle: Sendable {
     /// The warning disc on a failure pill and the glass tint of the first-page error bubble. Status red by default:
     /// the house colour for an error badge.
     public var error: Color
-    /// The glass tint of the Retry bubble and the Try again button. The accent red by default: the primary action.
+    /// The glass tint of the Retry bubble and the Try again button. Ink by default: the primary action.
     public var retry: Color
     /// The disc behind the check on the end footer. Status green by default: success.
     public var end: Color
@@ -334,9 +334,9 @@ public struct PagedListStyle: Sendable {
         self.secondaryText = secondaryText ?? adaptive(light: 0x404040, dark: 0xA6A49F)
         self.field = field ?? adaptive(light: 0xE9E9E9, dark: 0x262626)
         self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)
-        self.retry = retry ?? Color(red: 1, green: 0, blue: 0)
+        self.retry = retry ?? Color.primary
         self.end = end ?? adaptive(light: 0x1F8F45, dark: 0x3CCF6A)
-        self.ink = ink ?? .white
+        self.ink = ink ?? Color(uiColor: .systemBackground)
         self.rowSpacing = rowSpacing
         self.contentPadding = contentPadding
         self.skeletonRows = max(skeletonRows, 1)
@@ -692,7 +692,7 @@ private struct PagedListStatus: View {
             .background(fill, in: Circle())
     }
 
-    /// Retry: a red glass bubble, the pill's primary action. Its glyph is hidden and its tint drained while it is
+    /// Retry: an ink glass bubble, the pill's primary action. Its glyph is hidden and its tint drained while it is
     /// home, so it melts into the pill as clear glass.
     private func retryBubble(out: Bool) -> some View {
         Button(action: retry) {
@@ -743,7 +743,7 @@ private struct LiquidPress: ButtonStyle {
     }
 }
 
-/// A glass squircle with white text, tinted for the primary action. 44pt tap target.
+/// A glass squircle with ink text, tinted for the primary action. 44pt tap target.
 private struct LiquidButtonStyle: ButtonStyle {
     let tint: Color
     let ink: Color
@@ -840,7 +840,7 @@ private actor ReceiptsAPI {
     private var failedOnce = false
     private var firstPageRequests = 0
     private static let merchants = ["Juniper Coffee", "Riverside Books", "Northline Transit", "Maison Bakery", "Studio Nine", "Fieldhouse Gym", "Almanac Market", "Sprig Florist", "Harbor Hardware", "Drift Records"]
-    private static let blocks: [UInt32] = [0xFFC21A, 0x2E8BFF, 0x00C4A7, 0xFF005C, 0xFF8A1F, 0xFF0000]
+    private static let blocks: [UInt32] = [0xE4E4E2, 0xD4D4D2, 0xBCBCBA, 0xECECEC, 0xDCDCDA, 0xC8C8C6]
 
     func fetch(page: Int) async throws -> [Receipt] {
         try await Task.sleep(for: .milliseconds(page == 1 ? 1200 : 800))
@@ -869,9 +869,9 @@ private struct ReceiptRow: View {
         HStack(spacing: 12) {
             Text(String(receipt.merchant.prefix(1)))
                 .font(.headline.weight(.medium))
-                .foregroundStyle(adaptive(light: 0x141414, dark: 0x141414))
+                .foregroundStyle(adaptive(light: 0x404040, dark: 0xD4D4D4))
                 .frame(width: tile, height: tile)
-                .background(adaptive(light: receipt.block, dark: receipt.block), in: .rect(cornerRadius: tile * 0.3, style: .continuous))
+                .background(adaptive(light: receipt.block, dark: 0x3A3A3C), in: .rect(cornerRadius: tile * 0.3, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(receipt.merchant)

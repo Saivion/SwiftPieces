@@ -24,7 +24,7 @@ public struct MapExpandStyle: Sendable {
     public var card: Color
     /// The pin: the accent red by default.
     public var pin: Color
-    /// The primary action's pill: the accent red by default, like the pin.
+    /// The primary action's pill. Ink by default.
     public var action: Color
     /// The title and the details line.
     public var label: Color
@@ -37,7 +37,7 @@ public struct MapExpandStyle: Sendable {
         cornerRadius: CGFloat = 24,
         card: Color = Color(UIColor.secondarySystemGroupedBackground),
         pin: Color = Color(red: 1, green: 0, blue: 0),
-        action: Color = Color(red: 1, green: 0, blue: 0),
+        action: Color = .primary,
         label: Color = Color(UIColor.label),
         secondary: Color = Color(UIColor.secondaryLabel)
     ) {
@@ -62,7 +62,7 @@ public struct MapExpandAction: Identifiable {
     public var title: String
     /// An SF Symbol.
     public var systemImage: String
-    /// The primary action is a wide red pill (`Style.action`); the rest are round glass buttons beside it.
+    /// The primary action is a wide ink pill (`Style.action`); the rest are round glass buttons beside it.
     public var isPrimary: Bool
     public var action: () -> Void
 
@@ -270,7 +270,7 @@ public struct MapExpand<Content: View>: View {
             Group {
                 if item.isPrimary {
                     Label(item.title, systemImage: item.systemImage)
-                        .foregroundStyle(Color.white)
+                        .foregroundStyle(Color(uiColor: .systemBackground))
                 } else {
                     Image(systemName: item.systemImage)
                         .foregroundStyle(style.label)

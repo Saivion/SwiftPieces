@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Scroll Island
-// description: "A floating liquid glass island for long screens such as articles, recipes, docs, settings and product pages: it names the section in view and rings it in red with how much of the page has been read, morphs the title letter by letter as the page scrolls, buds a joined back-to-top bubble once the reader leaves the first section, scrubs sections under a sideways drag with a tick for each, and on a tap or a swipe up grows the same glass into a contents panel where a red puck stretches from row to row under the finger and the pick scrolls the page straight there."
+// description: "A floating liquid glass island for long screens such as articles, recipes, docs, settings and product pages: it names the section in view and rings it in red with how much of the page has been read, morphs the title letter by letter as the page scrolls, buds a joined back-to-top bubble once the reader leaves the first section, scrubs sections under a sideways drag with a tick for each, and on a tap or a swipe up grows the same glass into a contents panel where an ink puck stretches from row to row under the finger and the pick scrolls the page straight there."
 // category: navigation
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -46,11 +46,11 @@ import SwiftUI
 /// - Parameters:
 ///   - sections: The screen's sections, in page order. Each has the `id` its view carries in the scroll view, a title and an optional short detail shown at the end of its row in the contents, such as a reading time. One section shows its title alone; none draws nothing.
 ///   - selection: The section in view, the same binding as the scroll view's `scrollPosition(id:)`. Scrolling the page updates it; picking a section, scrubbing the island or the back-to-top bubble sets it, which scrolls the page there. `nil` reads as the first section.
-///   - progress: How much of the page has been read, from 0 to 1, drawn as the red arc of the ring and read out as "62% read". Compute it from the scroll offset (on iOS 18, `onScrollGeometryChange`). `nil` estimates it from the section's place in the list.
+///   - progress: How much of the page has been read, from 0 to 1, drawn as the ink arc of the ring and read out as "62% read". Compute it from the scroll offset (on iOS 18, `onScrollGeometryChange`). `nil` estimates it from the section's place in the list.
 ///   - isExpanded: Bind it to open or close the contents from your own controls, such as a toolbar button, or to know when they are open. Omit it and the island keeps this state itself.
 ///   - showsTopButton: Buds a round back-to-top bubble out of the island's leading end while the reader is past the first section. Defaults to `true`.
 ///   - messages: The island's copy. Defaults are localizable through your String Catalog; replace any line, such as `contents` with "On this page".
-///   - style: Colors and the widest the island and its contents may grow. Defaults to the SwiftPieces house palette, adapting to light and dark, with red for the read arc and the contents' selection puck.
+///   - style: Colors and the widest the island and its contents may grow. Defaults to the SwiftPieces house palette, adapting to light and dark, with ink for the read arc and the contents' selection puck.
 public struct ScrollIsland<ID: Hashable & Sendable>: View {
 
     // MARK: Section
@@ -124,7 +124,7 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
     public struct Style: Sendable {
         /// The read arc of the ring: the accent red by default.
         public var accent: Color
-        /// The puck under the current section in the contents: the accent red by default.
+        /// The puck under the current section in the contents. Ink by default.
         public var puck: Color
         /// Text on the puck.
         public var onAccent: Color
@@ -140,8 +140,8 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(accent: Color? = nil, puck: Color? = nil, onAccent: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, track: Color? = nil, maxWidth: CGFloat = 360) {
             self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
-            self.puck = puck ?? Color(red: 1, green: 0, blue: 0)
-            self.onAccent = onAccent ?? .white
+            self.puck = puck ?? .primary
+            self.onAccent = onAccent ?? Color(uiColor: .systemBackground)
             self.label = label ?? scrollIslandAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? scrollIslandAdaptive(light: 0x404040, dark: 0xB8B8B8)
             self.track = track ?? scrollIslandAdaptive(light: 0xD7D7D7, dark: 0x484848)
@@ -482,7 +482,7 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
         .accessibilityAction { setOpen(false) }
     }
 
-    /// The read fraction as a red arc over a quiet track, starting at the top.
+    /// The read fraction as an ink arc over a quiet track, starting at the top.
     private var ring: some View {
         ZStack {
             Circle()
@@ -520,7 +520,7 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
 
     // MARK: Rows
 
-    /// The contents: every section on a row, the current one on the red puck. Laid out at the panel's width whether
+    /// The contents: every section on a row, the current one on the ink puck. Laid out at the panel's width whether
     /// it shows or not, so nothing reflows as the glass grows around it.
     private var rowsArea: some View {
         let open = isOpen
@@ -553,7 +553,7 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
         .accessibilityHidden(!open)
     }
 
-    /// The rows twice, cut by the puck's outline: in their own colors outside it and in white inside it, so a title
+    /// The rows twice, cut by the puck's outline: in their own colors outside it and in ink inside it, so a title
     /// turns exactly under the puck's edge as it passes.
     private func rowList(width: CGFloat) -> some View {
         let open = isOpen
@@ -600,7 +600,7 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
     private func rowFace(_ index: Int, onPuck: Bool) -> some View {
         let section = sections[index]
         let primary = onPuck ? style.onAccent : style.label
-        let secondary = onPuck ? style.onAccent.opacity(0.75) : style.secondaryLabel
+        let secondary = onPuck ? style.onAccent.opacity(0.62) : style.secondaryLabel
         return HStack(spacing: 12) {
             Text(verbatim: (index + 1).formatted())
                 .font(metaFont)
@@ -624,7 +624,7 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
         .contentShape(.rect)
     }
 
-    /// The red puck under the current row, between its live edges. It is painted inside the panel's glass, the way
+    /// The ink puck under the current row, between its live edges. It is painted inside the panel's glass, the way
     /// the foundation paints a tint, rather than being glass of its own: nested glass lags a glass shape that is
     /// changing size, ignores the rows' fade and stays unseen inside a scroll view, so it would flash on the wrong row.
     private var puck: some View {

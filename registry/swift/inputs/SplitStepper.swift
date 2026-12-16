@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Split Stepper
-// description: "A bill splitter: the amount each person pays, big, over a row of coloured dots for the people and a stepper to change how many. Each tap pulses the house aura at the side you pressed and rolls the share to its new figure, a dot pops in or out, and a tap past the limit shakes the stepper. For restaurant bills, shared rides, group gifts and any total split evenly."
+// description: "A bill splitter: the amount each person pays, big, over a row of red dots for the people and a stepper to change how many. Each tap pulses a soft pastel light at the side you pressed and rolls the share to its new figure, a dot pops in or out, and a tap past the limit shakes the stepper. For restaurant bills, shared rides, group gifts and any total split evenly."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -21,7 +21,7 @@ public struct SplitStepperStyle: Sendable {
     public var edge: Color
     /// The count and the buttons' symbols on the track.
     public var onTrack: Color
-    /// The people's dots, in order. They repeat past the last.
+    /// The people's dots, in order: the accent red by default, one per person. They repeat past the last.
     public var people: [Color]
 
     public init(
@@ -30,7 +30,7 @@ public struct SplitStepperStyle: Sendable {
         track: Color = SplitStepperStyle.adaptive(light: 0x0A0A0A, dark: 0x1C1C1C),
         edge: Color = Color.white.opacity(0.08),
         onTrack: Color = SplitStepperStyle.adaptive(light: 0xFAFAFA, dark: 0xFAFAFA),
-        people: [Color] = [0xFF8A1F, 0x2E8BFF, 0xFF005C, 0x00C4A7, 0xFFC21A, 0xA970FF, 0x16B2FF, 0xFF3D8B].map { SplitStepperStyle.adaptive(light: $0, dark: $0) }
+        people: [Color] = [Color(red: 1, green: 0, blue: 0)]
     ) {
         self.label = label
         self.secondaryLabel = secondaryLabel
@@ -238,9 +238,9 @@ public struct SplitStepper: View {
     }
 }
 
-/// The house aura: five soft lights, red, coral, hot pink, blush and a deep red, drifting slowly round the stepper's
-/// edge as one blended gradient. A wide dim bloom and a faint coloured edge, gathered toward `focus`. Still under
-/// Reduce Motion, and a plain red edge under Reduce Transparency.
+/// The light: five soft lights from the Foundation Light shader (blush, lilac, pearl, teal and a little red) drifting
+/// slowly round the stepper's edge as one blended gradient. A wide dim bloom and a faint edge, gathered toward `focus`.
+/// Still under Reduce Motion, and a thin red edge under Reduce Transparency.
 private struct SplitStepperAura: View, Animatable {
     var focus: CGPoint
     var gather: Double
@@ -266,7 +266,7 @@ private struct SplitStepperAura: View, Animatable {
     var body: some View {
         if reduceTransparency {
             PieceSquircle()
-                .strokeBorder(Color(red: 1, green: 0, blue: 0).opacity(0.2 + 0.6 * energy), lineWidth: 1.5)
+                .strokeBorder(Color(red: 1, green: 0, blue: 0).opacity(0.15 + 0.45 * energy), lineWidth: 1.5)
         } else {
             let flowing = PieceMotion(reduceMotion: reduceMotion).allowsAmbient
             TimelineView(.animation(paused: !flowing)) { context in
@@ -304,11 +304,11 @@ private struct SplitStepperAura: View, Animatable {
     /// The five lights at time `t`, their stops drifting a little and the whole ring turning slowly.
     static func glow(at t: TimeInterval) -> AngularGradient {
         let colors: [Color] = [
-            Color(red: 1, green: 0, blue: 0),
-            Color(red: 1, green: 0.54, blue: 0.36),
-            Color(red: 1, green: 0, blue: 0.36),
-            Color(red: 1, green: 0.76, blue: 0.84),
-            Color(red: 0.72, green: 0.04, blue: 0.02),
+            Color(red: 1, green: 0.757, blue: 0.839),
+            Color(red: 0.831, green: 0.627, blue: 0.902),
+            Color(red: 1, green: 0.945, blue: 0.961),
+            Color(red: 0.769, green: 0.965, blue: 0.933),
+            Color(red: 1, green: 0, blue: 0).opacity(0.55),
         ]
         var stops = colors.enumerated().map { index, color in
             Gradient.Stop(color: color, location: Double(index) * 0.2 + 0.05 * sin(t * 0.45 + Double(index) * 1.7))

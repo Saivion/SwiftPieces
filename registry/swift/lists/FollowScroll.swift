@@ -751,10 +751,10 @@ private struct FollowScrollExample: View {
         FollowScroll(messages, alwaysFollow: \.isMine) { message in
             Text(message.text)
                 .font(.body)
-                .foregroundStyle(message.isMine ? Color.white : Color.primary)
+                .foregroundStyle(message.isMine ? Color(uiColor: .systemBackground) : Color.primary)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
-                .background(message.isMine ? Color(red: 1, green: 0, blue: 0) : adaptive(light: 0xFFFFFF, dark: 0x3A3A3C), in: .rect(cornerRadius: 18, style: .continuous))
+                .background(message.isMine ? Color.primary : adaptive(light: 0xFFFFFF, dark: 0x3A3A3C), in: .rect(cornerRadius: 18, style: .continuous))
                 .frame(maxWidth: .infinity, alignment: message.isMine ? .trailing : .leading)
         }
         // The house type: one weight for every string. The piece sets it on its own pill; rows are yours.

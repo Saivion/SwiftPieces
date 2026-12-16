@@ -405,7 +405,7 @@ public struct DepthCarouselStyle: Sendable {
 
 // MARK: - Example
 
-/// The carousel alone: trip cards as solid blocks, a cropped ink disc drifting with the phase.
+/// The carousel alone: trip cards in quiet greys, a cropped ink disc drifting with the phase.
 private struct DepthCarouselExample: View {
     private struct Trip: Identifiable {
         let id: String
@@ -416,12 +416,12 @@ private struct DepthCarouselExample: View {
     }
 
     private let trips = [
-        Trip(id: "Lisbon", country: "Portugal", dates: "Oct 12 – 16", nights: 4, block: Color(red: 1, green: 0, blue: 0)),
-        Trip(id: "Kyoto", country: "Japan", dates: "Nov 3 – 10", nights: 7, block: Color(red: 0.18, green: 0.545, blue: 1)),
-        Trip(id: "Oaxaca", country: "Mexico", dates: "Dec 1 – 6", nights: 5, block: Color(red: 1, green: 0.761, blue: 0.102)),
-        Trip(id: "Bergen", country: "Norway", dates: "Jan 18 – 21", nights: 3, block: Color(red: 1, green: 0, blue: 0.361)),
+        Trip(id: "Lisbon", country: "Portugal", dates: "Oct 12 – 16", nights: 4, block: Color(uiColor: .systemGray5)),
+        Trip(id: "Kyoto", country: "Japan", dates: "Nov 3 – 10", nights: 7, block: Color(uiColor: .systemGray4)),
+        Trip(id: "Oaxaca", country: "Mexico", dates: "Dec 1 – 6", nights: 5, block: Color(uiColor: .systemGray6)),
+        Trip(id: "Bergen", country: "Norway", dates: "Jan 18 – 21", nights: 3, block: Color(uiColor: .systemGray3)),
     ]
-    private let ink = Color(red: 0.078, green: 0.078, blue: 0.078)
+    private let ink = Color.primary
 
     var body: some View {
         DepthCarousel(trips, itemWidth: 270) { trip, phase in

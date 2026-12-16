@@ -29,8 +29,8 @@ public struct GuestsPillStyle: Sendable {
     public var sounds: Bool
 
     public init(
-        accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = .white,
+        accent: Color = .primary,
+        onAccent: Color = Color(uiColor: .systemBackground),
         label: Color = GuestsPillStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondaryLabel: Color = GuestsPillStyle.adaptive(light: 0x404040, dark: 0xA6A49F),
         control: Color = GuestsPillStyle.adaptive(light: 0xEBEBEB, dark: 0x2E2E2E),

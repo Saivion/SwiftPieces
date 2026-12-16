@@ -628,9 +628,10 @@ private struct PhotoViewerExample: View {
 
     private static let ink = Color(red: 0.039, green: 0.039, blue: 0.039)
     private let prints = [
-        Print(id: 0, title: "Noon", ground: Color(red: 1, green: 0, blue: 0), shape: Color(red: 1, green: 0.761, blue: 0.102)),
-        Print(id: 1, title: "Tide", ground: Color(red: 0.18, green: 0.545, blue: 1), shape: Color(red: 0, green: 0.769, blue: 0.655)),
-        Print(id: 2, title: "Dusk", ground: Color(red: 1, green: 0, blue: 0.361), shape: Color(red: 1, green: 0, blue: 0))
+        // Neutral prints (Clear glass): ink tints, no hue.
+        Print(id: 0, title: "Noon", ground: Color(red: 0.831, green: 0.831, blue: 0.824), shape: Color(red: 0.949, green: 0.949, blue: 0.941)),
+        Print(id: 1, title: "Tide", ground: Color(red: 0.737, green: 0.737, blue: 0.729), shape: Color(red: 0.463, green: 0.463, blue: 0.455)),
+        Print(id: 2, title: "Dusk", ground: Color(red: 0.604, green: 0.604, blue: 0.596), shape: Color(red: 0.894, green: 0.894, blue: 0.886))
     ]
 
     var body: some View {
@@ -655,7 +656,7 @@ private struct PhotoViewerExample: View {
         }
     }
 
-    /// A flat poster: a solid ground, one disc, a bar, and the title set large.
+    /// A flat neutral poster: a grey ground, one disc, a bar, and the title set large.
     struct PrintArt: View {
         let print: Print
         let ink: Color
