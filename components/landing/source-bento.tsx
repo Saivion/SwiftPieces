@@ -904,7 +904,7 @@ const GLASS_STAYS = [{ name: "Hotel Alma", where: "Lisbon · 2 nights", price: "
 /** The phone: a booking screen with Date Strip picking Thursday, cut by the tile's foot. */
 function GlassPhone({ className }: { className?: string }) {
   return (
-    <div className={cn("flex h-[420px] w-[236px] flex-col overflow-hidden rounded-t-[36px] border-[5px] border-b-0 border-foreground bg-background px-3.5 pt-7 [&>*]:shrink-0", className)}>
+    <div className={cn("flex h-[300px] w-[236px] flex-col overflow-hidden rounded-t-[36px] md:h-[420px] border-[5px] border-b-0 border-foreground bg-background px-3.5 pt-7 [&>*]:shrink-0", className)}>
       <p className="text-[20px] tracking-[-0.02em]">Bookings</p>
       <p className="mt-1 text-[11px] text-subtle">November 2026</p>
       <div className="mt-3 grid grid-cols-7 gap-1 text-center">
@@ -944,7 +944,7 @@ function VariantE() {
           <p>{"}"}</p>
         </CodeCard>
       </WellTile>
-      <WellTile href="/components" className="h-[440px] md:col-span-4">
+      <WellTile href="/components" className="h-[260px] md:col-span-4 md:h-[440px]">
         <GlassWords {...T.count} />
         <div className="relative mt-auto flex items-baseline gap-3 px-[22px] pb-[22px]">
           <span className="text-[72px] leading-none tracking-[-0.05em] tabular-nums">{total}</span>
