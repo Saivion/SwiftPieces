@@ -283,7 +283,7 @@ export function Panel({ studio, pro, tab, onTab, foot }: { studio: Studio; pro: 
                 <span aria-hidden className={cn("absolute rounded-full bg-foreground transition-opacity max-lg:bottom-0 max-lg:left-1/2 max-lg:h-[3px] max-lg:w-6 max-lg:-translate-x-1/2 lg:top-1/2 lg:-right-px lg:h-7 lg:w-[3px] lg:-translate-y-1/2 lg:rounded-r-none", on ? "opacity-100" : "opacity-0")} />
                 <span className="relative">
                   <DuoIcon name={t.icon} className="size-[22px]" />
-                  {n ? <span aria-label={t.id === "elements" ? `${n} on this shot` : `${n} languages`} className="absolute -top-1.5 -right-2.5 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-foreground px-1 text-[9px] font-semibold text-background tabular-nums">{n}</span> : null}
+                  {n ? <span aria-label={t.id === "elements" ? `${n} on this shot` : `${n} languages`} className="absolute -top-1.5 -right-2.5 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-foreground px-1 text-[9px] font-medium text-background tabular-nums">{n}</span> : null}
                 </span>
                 {t.label}
               </button>

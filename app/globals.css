@@ -754,11 +754,11 @@ html:has(#nd-docs-layout), html:has(#nd-docs-layout) body { overscroll-behavior-
 .spa ul { display: flex; flex-direction: column; gap: 1px; }
 .spa-app { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 7px 8px; border-radius: 14px; color: inherit; text-decoration: none; transition: background-color .15s; }
 .spa-app:hover { background: var(--spp-fill, rgb(127 127 127 / .08)); }
-.spa-app.is-here { background: var(--surface-3, var(--spp-fill-2)); }
-.spa-app:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.spa-app.is-here { background: var(--glass-lens); box-shadow: var(--glass-shadow-sm); }
+.spa-app:focus-visible { outline: 2px solid var(--foreground); outline-offset: -2px; }
 .spa-icon { flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--spp-fill, rgb(127 127 127 / .1)); }
 .spa-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.spa-name { font-size: 13px; font-weight: 600; line-height: 1.25; color: var(--foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spa-name { font-size: 13px; font-weight: 500; line-height: 1.25; color: var(--foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .spa-sub { font-size: 11.5px; line-height: 1.3; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .spa-count { flex: none; min-width: 18px; font-size: 11px; color: var(--spp-subtle, var(--text-muted)); text-align: right; font-variant-numeric: tabular-nums; }
 .spa-lock { flex: none; display: grid; place-items: center; width: 18px; color: var(--spp-subtle, var(--text-muted)); }
@@ -767,7 +767,7 @@ html:has(#nd-docs-layout), html:has(#nd-docs-layout) body { overscroll-behavior-
 .spa-badge { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; height: 34px; padding: 0 12px 0 6px; border-radius: calc(34px * var(--pill-k));
   background: color-mix(in srgb, var(--background) 82%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1px var(--spp-line); }
 .spa-badge-icon { flex: none; width: 22px; height: 22px; border-radius: 9999px; }
-.spa-badge-name { flex: none; font-size: 12.5px; font-weight: 600; color: var(--foreground); white-space: nowrap; }
+.spa-badge-name { flex: none; font-size: 12.5px; font-weight: 500; color: var(--foreground); white-space: nowrap; }
 .spa-badge-sub { min-width: 0; font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .spa-badge .spa-pro { flex: none; margin: 0; }
 /* With the Pro tag at its end, the badge closes on the same 6px it opens with. */

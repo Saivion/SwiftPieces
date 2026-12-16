@@ -53,24 +53,24 @@ html.spb-app, html.spb-app body { overflow: hidden; overscroll-behavior: none; }
    weight matches the site's Get Pro button (semibold, 12.5). */
 .spp .spp-btn, .spp-dialog .spp-btn { font-size: 12.5px; font-weight: 500; }
 .spp .spp-btn-sm, .spp-dialog .spp-btn-sm { font-size: 12px; }
-.spp .spp-btn-primary, .spp-dialog .spp-btn-primary { font-size: 12.5px; font-weight: 600; }
+.spp .spp-btn-primary, .spp-dialog .spp-btn-primary { font-size: 12.5px; font-weight: 500; }
 .spp :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
 .spp h1, .spp h2, .spp h3, .spp p, .spp ol, .spp ul, .spp dl, .spp dd { margin: 0; }
 .spp ul, .spp ol { padding: 0; list-style: none; }
 .spp code, .spp kbd, .spp pre { font-family: var(--spp-mono); }
 
 /* ---------------------------------------------------------------- Shared type */
-.spp-label, .spp-eyebrow { display: flex; align-items: center; gap: 8px; font-size: 10.5px; line-height: 1.3; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--spp-subtle); }
+.spp-label, .spp-eyebrow { display: flex; align-items: center; gap: 8px; font-size: 10.5px; line-height: 1.3; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--spp-subtle); }
 .spp-label-note { margin-left: auto; letter-spacing: .02em; text-transform: none; font-weight: 500; color: var(--text-muted); }
 .spp-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .spp-muted { color: var(--text-muted); }
 .spp-hint { color: var(--text-muted); font-size: 12px; line-height: 1.55; }
 .spp-link { padding: 0; border: 0; background: none; color: var(--foreground); font-size: 12.5px; font-weight: 500; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--foreground) 28%, transparent); text-underline-offset: 3px; transition: text-decoration-color .15s; }
 .spp-link:hover { text-decoration-color: currentColor; }
-.spp-pro-tag { display: inline-flex; align-items: center; height: 16px; padding: 0 5px; margin-left: 6px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-size: 9.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; vertical-align: 1px; }
-.spp-sp-tag, .spp-native-tag { flex: none; height: 17px; padding: 0 5px; display: inline-flex; align-items: center; border-radius: 3px; font-size: 9.5px; font-weight: 700; letter-spacing: .05em; }
+.spp-pro-tag { display: inline-flex; align-items: center; height: 16px; padding: 0 5px; margin-left: 6px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-size: 9.5px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; vertical-align: 1px; }
+.spp-sp-tag, .spp-native-tag { flex: none; height: 17px; padding: 0 5px; display: inline-flex; align-items: center; border-radius: 3px; font-size: 9.5px; font-weight: 500; letter-spacing: .05em; }
 .spp-sp-tag { background: var(--foreground); color: var(--background); }
-.spp-native-tag { box-shadow: inset 0 0 0 1px var(--spp-line-strong); color: var(--text-muted); font-weight: 600; letter-spacing: .02em; }
+.spp-native-tag { box-shadow: inset 0 0 0 1px var(--spp-line-strong); color: var(--text-muted); font-weight: 500; letter-spacing: .02em; }
 /* "Remixed": a quiet status, an accent dot and muted text, the height of the controls beside it. */
 .spp-remix-tag { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px; border-radius: var(--spp-r); box-shadow: inset 0 0 0 1px var(--spp-line-strong); color: var(--text-muted); font-size: 12px; font-weight: 500; white-space: nowrap; }
 /* Beside the app's name, the status and Save are one outlined control: "● Remixed | Save". The two
@@ -100,7 +100,7 @@ html.spb-app, html.spb-app body { overflow: hidden; overscroll-behavior: none; }
 .spp-btn:hover:not(:disabled) { background: var(--spp-fill); border-color: color-mix(in srgb, var(--foreground) 24%, transparent); }
 .spp-btn:active:not(:disabled) { transform: scale(.98); }
 /* The primary action: the site's Get Pro button (the brand's .btn-solid), so both read with one weight. */
-.spp-btn-primary { background: var(--accent); border-color: rgb(0 0 0 / .25); color: var(--accent-foreground, #000) !important; font-weight: 600;
+.spp-btn-primary { background: var(--accent); border-color: rgb(0 0 0 / .25); color: var(--accent-foreground, #000) !important; font-weight: 500;
   box-shadow: 0 1px 0 rgb(255 255 255 / .15) inset, 0 10px 28px -12px color-mix(in srgb, var(--accent) 60%, transparent);
   transition: transform .3s var(--spp-ease), box-shadow .3s var(--spp-ease), filter .3s var(--spp-ease); }
 @media (hover: hover) { .spp-btn-primary:hover:not(:disabled) { background: var(--accent); border-color: rgb(0 0 0 / .25); transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 1px 0 rgb(255 255 255 / .15) inset, 0 16px 36px -14px color-mix(in srgb, var(--accent) 75%, transparent); } }
@@ -163,7 +163,7 @@ kbd { font-size: 10.5px; padding: 1px 5px; border-radius: 7px; box-shadow: inset
 .spp-crumbs a, .spp-crumbs button { padding: 0; border: 0; background: none; color: var(--text-muted); text-decoration: none; transition: color .15s; }
 .spp-crumbs a:hover, .spp-crumbs button:hover { color: var(--foreground); }
 .spp-crumbs span { color: var(--spp-subtle); }
-.spp-crumbs strong { overflow: hidden; text-overflow: ellipsis; color: var(--foreground); font-weight: 600; }
+.spp-crumbs strong { overflow: hidden; text-overflow: ellipsis; color: var(--foreground); font-weight: 500; }
 .spp-top-actions { display: flex; align-items: center; gap: 4px; flex: none; }
 .spp-top-sep { width: 1px; height: 20px; margin: 0 6px; background: var(--spp-line); }
 
@@ -244,7 +244,7 @@ html.light .spp-device { box-shadow: inset 0 0 0 1.5px #2b2b2e, inset 0 0 0 5px 
 
 /* Try line and flow steps under the device. */
 .spp-try { display: flex; align-items: center; gap: 10px; max-width: 460px; font-size: 12.5px; color: var(--text-muted); }
-.spp-try-k { flex: none; height: 20px; padding: 0 7px; display: inline-flex; align-items: center; border-radius: 3px; background: var(--foreground); color: var(--background); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.spp-try-k { flex: none; height: 20px; padding: 0 7px; display: inline-flex; align-items: center; border-radius: 3px; background: var(--foreground); color: var(--background); font-size: 10px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
 .spp-try-text { animation: spp-rise .45s var(--spp-ease) both; }
 .spp-stage-foot { min-width: 0; }
 .spp-flow { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 100%; min-width: 0; }
@@ -254,10 +254,10 @@ html.light .spp-device { box-shadow: inset 0 0 0 1.5px #2b2b2e, inset 0 0 0 5px 
 .spp-step-edge { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 52px; margin: 0 2px; }
 .spp-step-line { width: 100%; height: 1px; background: var(--spp-line-strong); }
 .spp-step[data-state="done"] .spp-step-line, .spp-step[data-state="current"] .spp-step-line { background: var(--foreground); }
-.spp-step-how { font-size: 9.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--spp-subtle); }
+.spp-step-how { font-size: 9.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--spp-subtle); }
 .spp-step-dot { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 10px 0 5px; border: 0; border-radius: 13px; background: color-mix(in srgb, var(--background) 70%, transparent); box-shadow: inset 0 0 0 1px var(--spp-line-strong); color: var(--text-muted); font-size: 12px; font-weight: 500; white-space: nowrap; transition: color .15s, background-color .2s, box-shadow .2s; }
 .spp-step-dot:hover { color: var(--foreground); }
-.spp-step-n { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--spp-fill-2); font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.spp-step-n { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--spp-fill-2); font-size: 10.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .spp-step[data-state="done"] .spp-step-dot { color: var(--foreground); }
 .spp-step[data-state="done"] .spp-step-n { background: var(--foreground); color: var(--background); }
 .spp-step[data-state="current"] .spp-step-dot { color: var(--foreground); background: var(--spp-fill-2); box-shadow: inset 0 0 0 1px var(--foreground); }
@@ -277,15 +277,15 @@ html.light .spp-device { box-shadow: inset 0 0 0 1.5px #2b2b2e, inset 0 0 0 5px 
 .spp-inspector-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .spp-about, .spp-node { padding: 8px 18px 32px; display: flex; flex-direction: column; gap: 24px; }
 .spp-about-head { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; }
-.spp-about-title { font-size: 24px; line-height: 1.15; font-weight: 600; letter-spacing: -.02em; }
+.spp-about-title { font-size: 24px; line-height: 1.15; font-weight: 500; letter-spacing: -.02em; }
 .spp-about-lede { color: var(--text-muted); font-size: 13.5px; line-height: 1.6; }
 .spp-try-list { counter-reset: t; display: flex; flex-direction: column; gap: 8px; }
 .spp-try-list li { counter-increment: t; display: flex; gap: 10px; font-size: 13px; line-height: 1.45; }
-.spp-try-list li::before { content: counter(t); flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--spp-line-strong); font-size: 10.5px; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.spp-try-list li::before { content: counter(t); flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--spp-line-strong); font-size: 10.5px; font-weight: 500; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .spp-behaviours { display: flex; flex-direction: column; }
 .spp-behaviours li { display: grid; grid-template-columns: 76px 1fr; gap: 2px 12px; padding: 9px 0; border-top: 1px solid var(--spp-line); }
 .spp-behaviours li:first-child { border-top: 0; padding-top: 2px; }
-.spp-behaviours strong { grid-row: span 2; font-size: 12.5px; font-weight: 600; }
+.spp-behaviours strong { grid-row: span 2; font-size: 12.5px; font-weight: 500; }
 .spp-behaviours span { font-size: 12.5px; line-height: 1.45; color: var(--text-muted); }
 .spp-behaviours code { font-size: 11px; color: var(--foreground); opacity: .8; }
 .spp-parts { display: flex; flex-direction: column; gap: 1px; }
@@ -314,11 +314,11 @@ html.light .spp-device { box-shadow: inset 0 0 0 1.5px #2b2b2e, inset 0 0 0 5px 
 .spp-path-item { display: inline-flex; align-items: center; gap: 4px; }
 .spp-path-item button { padding: 0; border: 0; background: none; color: var(--text-muted); transition: color .15s; }
 .spp-path-item button:hover { color: var(--foreground); }
-.spp-path-item strong { color: var(--foreground); font-weight: 600; }
+.spp-path-item strong { color: var(--foreground); font-weight: 500; }
 .spp-path-close { position: absolute; right: 12px; top: 7px; }
 .spp-node-head { display: flex; align-items: center; gap: 12px; }
 .spp-node-tile { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--spp-r); background: var(--foreground); color: var(--background); }
-.spp-node-title { display: flex; align-items: center; font-size: 19px; line-height: 1.2; font-weight: 600; letter-spacing: -.015em; }
+.spp-node-title { display: flex; align-items: center; font-size: 19px; line-height: 1.2; font-weight: 500; letter-spacing: -.015em; }
 .spp-node-kind { margin-top: 2px; font-family: var(--spp-mono); font-size: 11.5px; color: var(--text-muted); }
 .spp-node-desc { margin-top: -12px; color: var(--text-muted); font-size: 13px; line-height: 1.55; }
 /* Anatomy: the component as a small tree, each part a filter for the properties below. */
@@ -326,7 +326,7 @@ html.light .spp-device { box-shadow: inset 0 0 0 1.5px #2b2b2e, inset 0 0 0 5px 
 .spp-anatomy button { padding: 3px 7px; border: 0; border-radius: 3px; background: transparent; color: var(--text-muted); font-family: inherit; font-size: inherit; transition: background-color .15s, color .15s; }
 .spp-anatomy button:hover { color: var(--foreground); background: var(--spp-fill); }
 .spp-anatomy button[aria-pressed="true"] { color: var(--background); background: var(--foreground); }
-.spp-anatomy-root { margin-left: -7px; font-weight: 600; }
+.spp-anatomy-root { margin-left: -7px; font-weight: 500; }
 .spp-anatomy-root[aria-pressed="true"] { color: var(--foreground) !important; background: transparent !important; }
 .spp-anatomy ul { margin: 2px 0 0 4px; }
 .spp-anatomy li { position: relative; padding-left: 18px; }
@@ -335,7 +335,7 @@ html.light .spp-device { box-shadow: inset 0 0 0 1.5px #2b2b2e, inset 0 0 0 5px 
 .spp-anatomy li::after { content: ""; position: absolute; left: 0; top: 50%; width: 12px; border-top: 1px solid var(--spp-line-strong); }
 .spp-props .spp-label { padding-bottom: 2px; }
 .spp-concepts { display: flex; flex-direction: column; gap: 12px; }
-.spp-concepts dt code { font-size: 12px; font-weight: 600; }
+.spp-concepts dt code { font-size: 12px; font-weight: 500; }
 .spp-concepts dd { margin-top: 3px; font-size: 12.5px; line-height: 1.5; color: var(--text-muted); }
 .spp-web { display: block; margin-top: 4px; font-size: 11.5px; color: var(--spp-subtle); }
 .spp-web code { font-size: 11px; color: var(--text-muted); }
@@ -373,14 +373,14 @@ button.spp-tree-row:hover { background: var(--spp-fill); }
 .spp-tree-row.is-screen { padding-left: 4px; margin-top: 4px; }
 .spp-tree-row.is-toggle { cursor: pointer; }
 .spp-tree-row.is-screen::before { content: ""; position: absolute; left: -1px; top: 50%; width: 10px; border-top: 1px solid var(--spp-line-strong); }
-.spp-tree-row.is-current .spp-tree-name { font-weight: 600; }
+.spp-tree-row.is-current .spp-tree-name { font-weight: 500; }
 .spp-tree-row.is-current::after { content: ""; position: absolute; left: -4px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--accent); }
 .spp-tree-row.is-selected { background: var(--spp-fill-2); box-shadow: inset 2px 0 0 var(--accent); }
 .spp-tree-row.is-structure .spp-tree-label { color: var(--text-muted); font-weight: 400; }
 .spp-tree-caret { display: grid; place-items: center; width: 20px; height: 20px; margin-left: 6px; padding: 0; border: 0; background: none; color: var(--spp-subtle); }
 .spp-tree-name { display: flex; align-items: baseline; gap: 8px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font-size: 13px; font-weight: 500; text-align: left; }
 .spp-tree-type { font-family: var(--spp-mono); font-size: 11px; color: var(--spp-subtle); font-weight: 400; }
-.spp-tree-how { margin-left: auto; height: 18px; padding: 0 6px; display: inline-flex; align-items: center; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--spp-line-strong); font-size: 9.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+.spp-tree-how { margin-left: auto; height: 18px; padding: 0 6px; display: inline-flex; align-items: center; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--spp-line-strong); font-size: 9.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
 .spp-tree-icon { flex: none; display: grid; place-items: center; color: var(--spp-subtle); }
 .spp-tree-label { flex: none; font-weight: 500; }
 .spp-tree-sum { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; font-size: 11.5px; color: var(--spp-subtle); }
@@ -393,7 +393,7 @@ button.spp-tree-row:hover { background: var(--spp-fill); }
 .spp-locked-block { flex: 1; border-radius: 18px; background: linear-gradient(160deg, #232326, #161618); }
 .spp-locked-cta { height: 40px; border-radius: 20px; background: color-mix(in srgb, var(--accent) 55%, #1b1b1b); }
 .spp-locked-text { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
-.spp-locked-text h2 { font-size: 26px; line-height: 1.15; font-weight: 600; letter-spacing: -.02em; }
+.spp-locked-text h2 { font-size: 26px; line-height: 1.15; font-weight: 500; letter-spacing: -.02em; }
 .spp-locked-text > p { color: var(--text-muted); font-size: 13.5px; line-height: 1.6; }
 .spp-locked-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .spp-locked-tags li { height: 24px; padding: 0 9px; display: inline-flex; align-items: center; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--spp-line-strong); font-size: 11.5px; color: var(--text-muted); }
@@ -410,10 +410,10 @@ button.spp-tree-row:hover { background: var(--spp-fill); }
 .spp-build-art { position: relative; isolation: isolate; overflow: hidden; min-height: 320px; padding: 20px; background: #070708; }
 .spp-build-canvas { position: absolute; inset: 0; z-index: -1; }
 .spp-build-canvas > * { position: absolute; inset: 0; width: 100%; height: 100%; }
-.spp-build-fallback { background: radial-gradient(120% 90% at 100% 100%, #ff0000 0%, #ff7a3c 28%, #ff8fb8 52%, #4d8dff 74%, #070708 100%); }
+.spp-build-fallback { background: var(--stage, #f5f5f5); }
 .spp-build-main { display: flex; flex-direction: column; gap: 20px; padding: 24px 24px 24px 28px; min-width: 0; }
 .spp-build-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.spp-build-head h2 { margin: 6px 0 0; font-size: 21px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; }
+.spp-build-head h2 { margin: 6px 0 0; font-size: 21px; line-height: 1.2; font-weight: 500; letter-spacing: -.02em; }
 .spp-build-meta { margin-top: 6px !important; font-size: 12.5px; line-height: 1.5; color: var(--text-muted); }
 .spp-build-lead { display: flex; align-items: center; gap: 14px; }
 .spp-build-lead .spp-btn { flex: none; }
@@ -476,7 +476,7 @@ button.spp-tree-row:hover { background: var(--spp-fill); }
 }
 .spp-build-icon { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; background: var(--spp-fill); color: var(--foreground); }
 .spp-build-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.spp-build-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spp-build-title { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .spp-build-desc { font-size: 12px; line-height: 1.4; min-height: 2.8em; color: var(--text-muted); }
 @media (max-width: 760px) {
   .spp-build { grid-template-columns: 1fr; }
@@ -571,7 +571,7 @@ button.spp-tree-row:hover { background: var(--spp-fill); }
 /* The Floating Dock as the tab bar: the piece's capsule, the current tab as an accent block. */
 .spp-dock { position: absolute; z-index: 20; left: 0; right: 0; bottom: 0; height: 96px; padding-bottom: 30px; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
 .spp-dock-inner { pointer-events: auto; display: flex; gap: 6px; padding: 8px; border-radius: var(--spb-pill, 999px); background: var(--h-surface, #1c1c1c); box-shadow: 0 10px 30px rgb(0 0 0 / .35), inset 0 0 0 .5px rgb(255 255 255 / .08); }
-.spp-dock-item { height: 48px; min-width: 48px; padding: 0; border: 0; border-radius: min(24px, var(--spb-pill, 999px)); display: flex; align-items: center; justify-content: center; gap: 6px; background: transparent; color: var(--h-muted, var(--ios-label2)); font-size: 15px; font-weight: 600; cursor: pointer; transition: padding .45s cubic-bezier(.34,1.56,.64,1), background-color .35s ease, color .25s; }
+.spp-dock-item { height: 48px; min-width: 48px; padding: 0; border: 0; border-radius: min(24px, var(--spb-pill, 999px)); display: flex; align-items: center; justify-content: center; gap: 6px; background: transparent; color: var(--h-muted, var(--ios-label2)); font-size: 15px; font-weight: 500; cursor: pointer; transition: padding .45s cubic-bezier(.34,1.56,.64,1), background-color .35s ease, color .25s; }
 .spp-dock-item[aria-selected="true"] { padding: 0 16px; background: var(--spb-accent, #ffc21a); color: var(--spb-accent-ink, #141414); }
 .spp-dock-item:active { transform: scale(.92); }
 .spp-dock-label { white-space: nowrap; animation: spp-dock-in .35s cubic-bezier(.22,1,.36,1) both; }
@@ -649,7 +649,7 @@ html[data-spp-dragging] .spp-selbar { opacity: 0 !important; pointer-events: non
 .spp-piecemenu-search { display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 9px; border-radius: 8px; background: var(--spp-fill); color: var(--text-muted); }
 .spp-piecemenu-search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: 12.5px; outline: none; }
 .spp-piecemenu-list { max-height: 300px; margin-top: 6px; overflow-y: auto; }
-.spp-piecemenu-label { margin: 8px 6px 4px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+.spp-piecemenu-label { margin: 8px 6px 4px; font-size: 10.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
 .spp-piecemenu-item { display: flex; align-items: center; gap: 9px; width: 100%; height: 32px; padding: 0 8px; border: 0; border-radius: 7px; background: transparent; color: inherit; font: inherit; font-size: 12.5px; text-align: left; cursor: pointer; }
 .spp-piecemenu-item span:first-of-type { flex: 1; }
 .spp-piecemenu-item[data-active] { background: var(--spp-fill); }
@@ -802,9 +802,9 @@ html[data-spp-dragging] .spp-selbar { opacity: 0 !important; pointer-events: non
 .spp-compose-source { display: flex; align-items: center; gap: 10px; }
 .spp-compose-icon { width: 24px; height: 24px; flex: none; border-radius: 6px; background: var(--spp-fill); }
 .spp-compose-source-text { min-width: 0; display: flex; flex-direction: column; }
-.spp-compose-source-title { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; }
+.spp-compose-source-title { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; }
 .spp-compose-source-sub { font-size: 11px; color: var(--spp-subtle); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.spp-compose-here { height: 16px; padding: 0 5px; display: inline-flex; align-items: center; border-radius: 3px; background: var(--spp-fill-2); font-size: 9.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
+.spp-compose-here { height: 16px; padding: 0 5px; display: inline-flex; align-items: center; border-radius: 3px; background: var(--spp-fill-2); font-size: 9.5px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
 .spp-compose-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .spp-compose-card { display: flex; flex-direction: column; gap: 8px; padding: 6px 6px 8px; border-radius: var(--spp-r); background: var(--spp-fill); box-shadow: inset 0 0 0 1px transparent; cursor: grab; transition: background-color .15s, box-shadow .15s, opacity .2s; }
 .spp-compose-card:hover { background: var(--spp-fill-2); box-shadow: inset 0 0 0 1px var(--spp-line-strong); }
@@ -812,7 +812,7 @@ html[data-spp-dragging] .spp-selbar { opacity: 0 !important; pointer-events: non
 .spp-compose-card[data-busy] { opacity: .5; pointer-events: none; }
 .spp-compose-art { display: grid; place-items: center; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 3px; background: var(--spp-fill-2); }
 .spp-compose-art img { width: 100%; height: 100%; object-fit: cover; object-position: top; pointer-events: none; }
-.spp-compose-art-n { font-size: 18px; font-weight: 700; color: var(--spp-subtle); font-variant-numeric: tabular-nums; }
+.spp-compose-art-n { font-size: 18px; font-weight: 500; color: var(--spp-subtle); font-variant-numeric: tabular-nums; }
 .spp-compose-title { padding: 0 2px; font-size: 12px; line-height: 1.3; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .spp-compose-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
 .spp-compose-actions .spp-btn { height: 26px; padding: 0 6px; gap: 4px; font-size: 11.5px; border-color: var(--spp-line); background: color-mix(in srgb, var(--background) 40%, transparent); }
@@ -834,7 +834,7 @@ html[data-spp-dragging] .spp-selbar { opacity: 0 !important; pointer-events: non
 .spp-strip[data-picking] :is(.spp-rail-x, .spp-rail-tab, .spp-rail-add) { display: none; }
 .spp-strip[data-picking] .spp-rail-chip { cursor: pointer; }
 .spp-strip-hint { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 10px; margin: 0; height: 30px; padding: 0 6px 0 12px; border-radius: var(--spp-r); background: var(--foreground); color: var(--background); font-size: 12px; white-space: nowrap; animation: spp-thumb-in .2s var(--spp-ease) both; }
-.spp-strip-hint strong { font-weight: 600; }
+.spp-strip-hint strong { font-weight: 500; }
 .spp-strip-hint-x { height: 22px; padding: 0 8px; border: 0; border-radius: 3px; background: color-mix(in srgb, var(--background) 16%, transparent); color: inherit; font-size: 11.5px; font-weight: 500; cursor: pointer; }
 .spp-strip-hint-x:hover { background: color-mix(in srgb, var(--background) 26%, transparent); }
 .spp-rail { display: flex; align-items: center; gap: 2px; max-width: 100%; height: 48px; padding: 0 6px; border-radius: var(--spp-r); background: color-mix(in srgb, var(--background) 70%, transparent); box-shadow: inset 0 0 0 1px var(--spp-line); backdrop-filter: blur(6px) saturate(180%); -webkit-backdrop-filter: blur(6px) saturate(180%); }
@@ -877,7 +877,7 @@ html[data-spp-dragging] .spp-selbar { opacity: 0 !important; pointer-events: non
 /* The drag image: a solid chip, lifted, instead of the browser's see-through snapshot. It lives
    off-screen for the instant the drag starts (see setGhost in Compose.tsx). */
 .spp-drag-ghost { position: fixed; top: -200px; left: -400px; z-index: 9999; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 10px; border-radius: var(--spp-r); background: var(--foreground); color: var(--background); font: 600 12.5px/1 var(--font-sans, system-ui), system-ui, sans-serif; white-space: nowrap; box-shadow: 0 10px 24px -8px rgb(0 0 0 / .45), 0 2px 6px rgb(0 0 0 / .2); pointer-events: none; }
-.spp-drag-ghost-mark { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 3px; background: var(--accent); color: var(--accent-foreground, #fff); font-size: 12px; font-weight: 700; line-height: 1; }
+.spp-drag-ghost-mark { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 3px; background: var(--accent); color: var(--accent-foreground, #fff); font-size: 12px; font-weight: 500; line-height: 1; }
 .spp-drag-ghost-sub { margin-left: 2px; font-weight: 500; opacity: .55; }
 
 /* The phone as a drop target: a library screen over it offers to replace the screen showing. */
@@ -945,7 +945,7 @@ html[data-spp-dragging] .spp-selbar { opacity: 0 !important; pointer-events: non
 .spp-screens-tab .spp-compose-library-in > .spp-compose { flex: 1; padding-top: 18px; }
 .spp-compose-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .spp-compose-section { display: flex; flex-direction: column; gap: 12px; }
-.spp-compose-section-title { font-size: 11.5px; font-weight: 600; color: var(--foreground); }
+.spp-compose-section-title { font-size: 11.5px; font-weight: 500; color: var(--foreground); }
 .spp-compose-section .spp-compose-group { padding-top: 0; border-top: 0; }
 .spp-compose-section > .spp-compose-group + .spp-compose-group { padding-top: 14px; border-top: 1px solid var(--spp-line); }
 .spp-compose-source { display: flex; align-items: center; gap: 10px; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
@@ -961,7 +961,7 @@ button.spp-compose-source:hover { background: var(--spp-fill); }
 .spp-compose-rows > .spp-compose-collapsible > .spp-compose-grid { padding-bottom: 12px; }
 /* Replace is the main action; add is a small + beside it. */
 .spp-compose-actions { grid-template-columns: 1fr auto; }
-.spp-compose-actions .spp-compose-replace { background: var(--foreground); border-color: transparent; color: var(--background); font-weight: 600; }
+.spp-compose-actions .spp-compose-replace { background: var(--foreground); border-color: transparent; color: var(--background); font-weight: 500; }
 .spp-compose-actions .spp-compose-replace:hover:not(:disabled) { background: var(--foreground); filter: brightness(1.15); }
 .spp-compose-actions .spp-compose-add { width: 26px; padding: 0; }
 /* Inspect: Properties and SwiftUI as a small switch at the top. */
@@ -1029,7 +1029,7 @@ a.spp-compose-locked > svg { flex: none; color: var(--spp-subtle); }
 .spp-compose-card { position: relative; }
 .spp-compose-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .spp-compose-name .spp-compose-title { flex: 1 1 auto; min-width: 0; }
-.spp-compose-badge { flex: none; height: 16px; padding: 0 5px; display: inline-flex; align-items: center; border-radius: 3px; background: var(--spp-fill-2); color: var(--text-muted); font-size: 9.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; pointer-events: none; }
+.spp-compose-badge { flex: none; height: 16px; padding: 0 5px; display: inline-flex; align-items: center; border-radius: 3px; background: var(--spp-fill-2); color: var(--text-muted); font-size: 9.5px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; pointer-events: none; }
 .spp-compose-badge[data-kind="showing"] { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
 
 /* ---------------------------------------------------------------- Canvas: one or all, and the inspiration */
@@ -1083,7 +1083,7 @@ a.spp-compose-locked > svg { flex: none; color: var(--spp-subtle); }
 .spp-wall-device { display: block; }
 /* The label keeps its size on screen at any zoom. */
 .spp-wall-label { cursor: pointer; display: flex; align-items: center; gap: calc(8px / var(--z)); min-width: 0; height: calc(22px / var(--z)); padding: 0 calc(4px / var(--z)); font-size: calc(12.5px / var(--z)); color: var(--text-muted); }
-.spp-wall-n { flex: none; min-width: calc(18px / var(--z)); height: calc(18px / var(--z)); display: grid; place-items: center; border-radius: calc(4px / var(--z)); background: var(--spp-fill); font-size: calc(10.5px / var(--z)); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+.spp-wall-n { flex: none; min-width: calc(18px / var(--z)); height: calc(18px / var(--z)); display: grid; place-items: center; border-radius: calc(4px / var(--z)); background: var(--spp-fill); font-size: calc(10.5px / var(--z)); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text-muted); }
 .spp-wall-item[data-current] .spp-wall-n { background: var(--accent); color: #fff; }
 .spp-wall-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--foreground); font-weight: 500; }
 .spp-wall-tab { flex: none; display: grid; color: var(--accent); }
@@ -1134,8 +1134,8 @@ a.spp-compose-locked > svg { flex: none; color: var(--spp-subtle); }
 .spp-shuffle { display: flex; flex-direction: column; gap: 10px; }
 .spp-shuffle-head { display: flex; align-items: center; gap: 2px; min-width: 0; }
 .spp-shuffle-name { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.spp-shuffle-eyebrow { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--spp-subtle); }
-.spp-shuffle-name strong { font-size: 15px; line-height: 1.2; font-weight: 600; letter-spacing: -.01em; color: var(--foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: spp-name-in .35s var(--spp-ease) both; }
+.spp-shuffle-eyebrow { font-size: 10px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--spp-subtle); }
+.spp-shuffle-name strong { font-size: 15px; line-height: 1.2; font-weight: 500; letter-spacing: -.01em; color: var(--foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: spp-name-in .35s var(--spp-ease) both; }
 @keyframes spp-name-in { from { opacity: 0; transform: translateY(4px); } }
 /* An open artboard: a fine 4px dash that stops short of each corner, a cross on each corner; both
    turn accent on hover (the site's dashed frames, drawn here so every host gets them). */
@@ -1178,7 +1178,7 @@ html.light .spp-shuffle-go:hover .spp-shuffle-wash, html.light .spp-shuffle-go:f
 
 /* Below it: two labelled rows, what to keep and the style's code. */
 .spp-shuffle-section { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
-.spp-shuffle-label { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--spp-subtle); }
+.spp-shuffle-label { font-size: 10px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--spp-subtle); }
 .spp-shuffle-locks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; padding: 2px; border-radius: calc(var(--spp-r) + 2px); background: var(--spp-fill); }
 .spp-lock-chip { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; height: 28px; padding: 0 6px; border: 0; border-radius: var(--spp-r); background: transparent; color: var(--text-muted); font-size: 11.5px; font-weight: 500; white-space: nowrap; transition: color .15s, background-color .15s, box-shadow .15s; }
 .spp-lock-chip svg { flex: none; opacity: .7; }
@@ -1408,7 +1408,7 @@ html.light .spp-shuffle-go:hover .spp-shuffle-wash, html.light .spp-shuffle-go:f
 .spp[data-layout="docked"] .spp-panel-brand { flex: none; display: flex; align-items: center; gap: 10px; height: 58px; padding: 0 14px 0 20px; }
 .spp-panel-mark { flex: none; display: grid; place-items: center; }
 .spp-panel-mark img, .spp-panel-mark svg { width: 22px; height: 22px; }
-.spp-panel-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15.5px; font-weight: 600; letter-spacing: -.03em; }
+.spp-panel-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15.5px; font-weight: 500; letter-spacing: -.03em; }
 
 /* Filled tabs, as the studios' segmented control: a tray with the open tab raised on it. */
 .spp[data-layout="docked"] .spp-left .spp-panel-head { padding: 0 14px 6px; border-bottom: 0; }
@@ -1499,3 +1499,34 @@ html.light .spp-shuffle-go:hover .spp-shuffle-wash, html.light .spp-shuffle-go:f
 @media (max-width: 1100px) { .spp[data-layout="docked"]:not([data-drawer]) .spp-left { box-shadow: none !important; } }
 @media (max-width: 1240px) { .spp[data-layout="docked"] .spp-crumbs > span:last-child > span[aria-hidden] { display: none; } }
 @media (min-width: 761px) and (max-width: 1100px) { .spp[data-layout="docked"]:not([data-drawer="explore"]) .spp-left { transform: translateX(calc(-100% - 24px)); } }
+
+/* ---------------------------------------------------------------- Clear glass (2026-12-16)
+   The sites' Clear glass on the Playground's chrome, last so it wins at equal strength: squircle corners
+   (about 42% of a control's height) instead of capsules, the floating bar groups, strip and badges as
+   clear glass, the selected segment as the glass lens, tags as the one outline chip, ink for the primary
+   and the locked call to action. The phone and its screens (.spb-*) keep their own values. */
+.spp-btn, .spp-icon-btn, .spp-exit, .spp-seg, .spp-chip, .spp-select, .spp-input:not(.spp-textarea), .spp-search,
+.spp-kinds, .spp-remix-tag, .spp-save-group, .spp-subtabs, .spp-lock-chip, .spp-rail-arrow, .spp-rail-add,
+.spp-part-filter > button, .spp-drill-back, .spp-mobilebar button, .spp-compose-here, .spp-compose-badge, .spp-frame { border-radius: 13px; }
+.spp-seg > button, .spp-kinds > *, .spp-subtabs > * { border-radius: 11px; }
+.spp-btn-lg, .spp-locked-cta { border-radius: 17px; }
+.spp-btn-sm { border-radius: 12px; }
+.spp-sp-tag, .spp-native-tag, .spp-try-k, .spp-tree-how { border-radius: 7px; font-weight: 500; letter-spacing: 0; }
+.spp-pro-tag { height: 20px; padding: 0 7px; border-radius: 8px; background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong, var(--spp-line-strong)); color: var(--foreground); font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.spp-locked-cta { background: var(--foreground); color: var(--background); }
+.spp-seg { background: var(--fill, var(--spp-fill)); }
+.spp-seg > button[aria-checked="true"], .spp-seg > button[aria-selected="true"],
+.spp[data-layout="docked"] .spp-left .spp-panel-head > .spp-seg > button[aria-selected="true"],
+.spp[data-layout="docked"] .spp-dock-mode > button[aria-checked="true"],
+.spp[data-layout="docked"] .spp-canvas-switch > button[aria-checked="true"] { background: var(--glass-lens, var(--background)); box-shadow: var(--glass-shadow-sm, 0 1px 2px rgb(0 0 0 / .15)); color: var(--foreground); font-weight: 500; }
+.spp[data-layout="docked"] .spp-left .spp-panel-head > .spp-seg { background: var(--fill, var(--spp-fill)); border-radius: 15px; }
+.spp[data-layout="docked"] .spp-dock-mode,
+.spp[data-layout="docked"] .spp-canvas-switch { background: var(--fill, var(--spp-fill)) !important; box-shadow: none !important; }
+.spp[data-layout="docked"] :is(.spp-top-lead, .spp-top-actions, .spa-badge),
+.spp[data-layout="docked"] .spp-ref { background: var(--glass, var(--background)); box-shadow: var(--glass-shadow, var(--spp-raise)); }
+.spp[data-layout="docked"] .spp-rail { background: var(--glass, var(--background)) !important; box-shadow: var(--glass-shadow, var(--spp-raise)) !important; }
+.spp[data-layout="docked"] .spp-mobilebar button { background: var(--glass, var(--background)); box-shadow: var(--glass-shadow-sm, var(--spp-raise)); }
+.spp[data-layout="docked"] :is(.spp-back, .spp-top-actions .spp-icon-btn):hover:not(:disabled) { background: var(--fill, var(--spp-fill)); }
+.spp[data-layout="docked"] .spp-save-group { background: var(--fill, var(--spp-fill)); }
+.spp-tree-row.is-current::after { background: var(--foreground); }
+.spp-dialog, .spp-build-dialog { box-shadow: var(--glass-shadow, 0 0 0 1px var(--spp-line)); }

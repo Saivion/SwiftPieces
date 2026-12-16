@@ -163,7 +163,7 @@ export default function PlaygroundApp({ page, project, onReady }: Props) {
       track,
       storageKey: "sp:play",
       back: { href: `/apps/${current.slug}`, label: current.name },
-      brand: { href: "/", name: "SwiftPieces", mark: <LogoMark /> },
+      brand: { href: "/", name: "SwiftPieces", mark: <span className="logo-ink contents"><LogoMark /></span> },
       // The Build sheet shows the app itself, its screens in its own style, over a grain stage seeded by the app.
       art: <BuildArt backdrop={<GrainStage seed={`build-${current.slug}`} />} />,
       crumbs: [{ label: "Apps", href: "/apps" }, { label: current.name, href: `/apps/${current.slug}` }, { label: current.pattern.title }],
