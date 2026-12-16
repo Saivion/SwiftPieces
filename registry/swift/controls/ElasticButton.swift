@@ -75,6 +75,8 @@ public struct ElasticButton: ButtonStyle {
             public static let ground = adaptive(light: 0xF5F5F5, dark: 0x121212)
             public static let surface = adaptive(light: 0xFFFFFF, dark: 0x1C1C1C)
             public static let raised = adaptive(light: 0xEEEEEE, dark: 0x262626)
+            /// The accent red `#FF0000`, for one small spot inside a button, such as its trailing glyph. Never the fill.
+            public static let accent = Color(red: 1, green: 0, blue: 0)
 
             static func hex(_ value: UInt32) -> Color {
                 Color(red: Double((value >> 16) & 0xFF) / 255, green: Double((value >> 8) & 0xFF) / 255, blue: Double(value & 0xFF) / 255)
@@ -246,14 +248,19 @@ public extension ButtonStyle where Self == ElasticButton {
 
 // MARK: - Example
 
-/// The style itself: an ink glass button, a block-tinted one and a disabled clear one. Nothing around them.
+/// The style itself: an ink glass button with a red arrow, a block-tinted one and a disabled clear one. Nothing around them.
 private struct ElasticButtonExample: View {
     private typealias House = ElasticButton.Style.HouseColor
 
     var body: some View {
         VStack(spacing: 12) {
             Button {} label: {
-                Label("Reserve table", systemImage: "arrow.right")
+                // The ink button keeps its label in the background colour; the arrow inside it carries the accent red.
+                Label {
+                    Text("Reserve table")
+                } icon: {
+                    Image(systemName: "arrow.right").foregroundStyle(House.accent)
+                }
                     .labelStyle(TrailingIcon())
                     .frame(maxWidth: .infinity)
             }

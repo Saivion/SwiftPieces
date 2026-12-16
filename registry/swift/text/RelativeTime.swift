@@ -17,15 +17,19 @@ public struct RelativeTimeStyle: Sendable {
     public var accent: Color
     /// The font.
     public var font: Font
+    /// "just now", while the moment is under a minute old: the accent red `#FF0000`, a live mark.
+    public var fresh: Color
 
     public init(
         label: Color = RelativeTimeStyle.adaptive(light: 0x404040, dark: 0xB8B8B8),
         accent: Color = RelativeTimeStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
-        font: Font = .subheadline
+        font: Font = .subheadline,
+        fresh: Color = Color(red: 1, green: 0, blue: 0)
     ) {
         self.label = label
         self.accent = accent
         self.font = font
+        self.fresh = fresh
     }
 
     public static let standard = RelativeTimeStyle()
@@ -71,7 +75,7 @@ public struct RelativeTime: View {
             .fontWeight(.medium)
             .monospacedDigit()
             .lineLimit(1)
-            .foregroundStyle(showsExact ? style.accent : style.label)
+            .foregroundStyle(showsExact ? style.accent : isFresh ? style.fresh : style.label)
             .id(text)
             .transition(motion.transition(.push(from: showsExact ? .bottom : .top)))
             .frame(alignment: .leading)
@@ -93,6 +97,9 @@ public struct RelativeTime: View {
             .accessibilityAddTraits(tapToReveal ? .isButton : [])
             .accessibilityHint(tapToReveal ? (showsExact ? "Shows how long ago" : "Shows the exact time") : "")
     }
+
+    /// Under a minute old, while the wording reads "just now".
+    private var isFresh: Bool { abs(now.timeIntervalSince(date)) < 60 }
 
     /// "just now" under a minute; after that the locale's own wording, such as "1 min. ago" or "Yesterday".
     private func relative(_ units: RelativeDateTimeFormatter.UnitsStyle) -> String {

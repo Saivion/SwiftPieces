@@ -13,14 +13,14 @@ import SwiftUI
 ///
 /// - Parameters:
 ///   - size: Diameter of the ball in points. 160 by default; the view is always a square of this side.
-///   - palette: The eight colours of the wave, ground, crest and rim. `.graphite` by default (Clear glass), `.siri` for the full colour wave; build your own with `Palette(bands:ground:crest:rimCool:rimWarm:)` from hex or `Color`. A change crossfades on a calm spring.
+///   - palette: The eight colours of the wave, ground, crest and rim. `.red` by default (a blush and red core on the dark ball, the house accent), `.graphite` for neutral chrome, `.siri` for the full colour wave; build your own with `Palette(bands:ground:crest:rimCool:rimWarm:)` from hex or `Color`. A change crossfades on a calm spring.
 public struct AssistantOrb: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let size: CGFloat
     private let palette: Palette
 
-    public init(size: CGFloat = 160, palette: Palette = .graphite) {
+    public init(size: CGFloat = 160, palette: Palette = .red) {
         self.size = size
         self.palette = palette
     }
@@ -56,7 +56,10 @@ public struct AssistantOrb: View {
             rgb = (four + [ground, crest, rimCool, rimWarm]).map(Self.components)
         }
 
-        /// Graphite, the house default (Clear glass): pearl, silver and graphite bands over near black, a chrome rim.
+        /// The house red (Foundation Light family): accent red `#FF0000`, blush `#FFC1D6`, wine `#4A0A08` and `#FF005C`
+        /// bands over a near-black ground, a blush and `#FF005C` rim. The default.
+        public static let red = Palette(bands: [0xff0000, 0xffc1d6, 0x4a0a08, 0xff005c], ground: 0x140808, rimCool: 0xffc1d6, rimWarm: 0xff005c)
+        /// Graphite (Clear glass): pearl, silver and graphite bands over near black, a chrome rim.
         public static let graphite = Palette(bands: [0xfafafa, 0xc4c4c6, 0x8c8c8c, 0x5e5e60], ground: 0x121212, rimCool: 0xfafafa, rimWarm: 0x9a9a9c)
         /// The Siri Wave colours: electric blue, hot pink, orange and red over deep violet.
         public static let siri = Palette(bands: [0x2b5cff, 0xff4fa3, 0xff6a2b, 0xe3170a], ground: 0x12082e, rimCool: 0x4d8aff, rimWarm: 0xff4a1a)

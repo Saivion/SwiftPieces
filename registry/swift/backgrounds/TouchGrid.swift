@@ -19,7 +19,7 @@ import SwiftUI
 ///   - baseOpacity: Opacity of resting dots on `.primary`.
 ///   - ripples: Whether a tap emits a ripple ring. Under Reduce Motion a tap blooms in place instead of sending a ring out.
 ///   - probe: Optional programmatic touch point for previews and onboarding hints. Setting it back to `nil` triggers the release spring; a probe held under 0.3 s emits a ripple like a tap.
-///   - style: Resting dot color and the block color dots take on under the finger. `.standard` (default) is neutral (Clear glass) and deepens into full ink; `.sky`, `.lilac`, `.sage` and `.butter` keep their names but deepen into ink tints; `.mono` keeps the original single-tone ramp.
+///   - style: Resting dot color and the block color dots take on under the finger. `.standard` (default) lifts the dots to the accent red `#FF0000`; `.ink` deepens into full ink; `.sky`, `.lilac`, `.sage` and `.butter` keep their names but deepen into ink tints; `.mono` keeps the original single-tone ramp.
 public struct TouchGrid: View {
     /// Dot colors.
     public struct Style: Sendable {
@@ -33,8 +33,10 @@ public struct TouchGrid: View {
             self.highlight = highlight
         }
 
+        /// The accent red `#FF0000` under the finger: resting dots stay ink and lift to red. The default.
+        public static let standard = Style(highlight: Color(red: 1, green: 0, blue: 0))
         /// Full ink under the finger: `#0A0A0A` in light, `#FAFAFA` in dark.
-        public static let standard = Style(highlight: touchGridColor(light: 0x0A0A0A, dark: 0xFAFAFA))
+        public static let ink = Style(highlight: touchGridColor(light: 0x0A0A0A, dark: 0xFAFAFA))
         /// A mid-deep ink tint under the finger.
         public static let sky = Style(highlight: touchGridColor(light: 0x767674, dark: 0x9A9A9C))
         /// A deep ink tint under the finger.
@@ -325,7 +327,7 @@ private func touchGridUIColor(_ hex: UInt32) -> UIColor {
 
 // MARK: - Example
 
-/// The grid, full bleed on the house ground, with nothing on top. Touch it: the dots swell and deepen into ink under the finger,
+/// The grid, full bleed on the house ground, with nothing on top. Touch it: the dots swell and lift to red under the finger,
 /// spring back on release, and a tap sends one ripple out.
 private struct TouchGridExample: View {
     /// A programmatic finger for demos; nil leaves the grid to real touches.

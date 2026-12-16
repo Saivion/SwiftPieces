@@ -294,10 +294,11 @@ private struct SkeletonLoaderExample: View {
             ForEach(items.indices, id: \.self) { index in
                 let item = items[index]
                 HStack(spacing: 18) {
+                    // The next-up time carries the accent red; the others stay ink.
                     Text(item.0)
-                        .font(.system(size: 21, weight: .regular, design: .rounded))
+                        .font(.system(size: 21, weight: index == 0 ? .medium : .regular, design: .rounded))
                         .monospacedDigit()
-                        .foregroundStyle(SkeletonLoader.Style.adaptive(0x0A0A0A, 0xFAFAFA))
+                        .foregroundStyle(index == 0 ? Color(red: 1, green: 0, blue: 0) : SkeletonLoader.Style.adaptive(0x0A0A0A, 0xFAFAFA))
                         .frame(width: 92, height: 76)
                         .background(item.3, in: .rect(cornerRadius: 24, style: .continuous))
                     VStack(alignment: .leading, spacing: 4) {

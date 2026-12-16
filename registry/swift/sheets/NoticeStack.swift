@@ -66,7 +66,7 @@ public struct NoticeStack: View {
     // MARK: Tint
 
     /// A notice's tile: a solid block with ink on it. The house blocks are quiet ink tints (Clear glass: no candy
-    /// colours) whose names are kept so existing code compiles, `.red` marks the one notice that can't wait, and
+    /// colours) whose names are kept so existing code compiles, `.alert` (a neutral tile with a red symbol) marks the one notice that can't wait, `.red` is the status red, and
     /// `.neutral` suits system messages. Pass your own `Tint(color)` for a brand tile.
     public struct Tint: Hashable, Sendable {
         /// The tile's color.
@@ -86,6 +86,8 @@ public struct NoticeStack: View {
         public static let sand = Tint(noticeStackAdaptive(light: 0xE0E0DE, dark: 0x3E3E40), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
         /// The status red, for an urgent notice, with a white symbol.
         public static let red = Tint(noticeStackAdaptive(light: 0xE5372B, dark: 0xFF6A55), ink: .white)
+        /// The quiet neutral tile with its symbol in the accent red `#FF0000`, for the one notice that can't wait.
+        public static let alert = Tint(noticeStackAdaptive(light: 0xE1E1E1, dark: 0x393939), ink: Color(red: 1, green: 0, blue: 0))
         /// A quiet tile in the ground's own tones, with the text color for its symbol.
         public static let neutral = Tint(noticeStackAdaptive(light: 0xE1E1E1, dark: 0x393939), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
     }
@@ -94,7 +96,7 @@ public struct NoticeStack: View {
 
     /// Colors, the cards' corner radius and the list's gap. `.standard` is the house palette.
     public struct Style: Sendable {
-        /// Titles, Show less and the clear button's glyph.
+        /// Titles and Show less.
         public var label: Color
         /// Messages and times.
         public var secondaryLabel: Color
@@ -106,15 +108,18 @@ public struct NoticeStack: View {
         public var cornerRadius: CGFloat
         /// The gap between cards in the list, at least 10 points so separate cards never neck.
         public var spacing: CGFloat
+        /// The xmark in the header's clear bubble: the accent red `#FF0000`.
+        public var close: Color
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(label: Color? = nil, secondaryLabel: Color? = nil, accent: Color? = nil, accentInk: Color? = nil, cornerRadius: CGFloat = 22, spacing: CGFloat = 12) {
+        public init(label: Color? = nil, secondaryLabel: Color? = nil, accent: Color? = nil, accentInk: Color? = nil, cornerRadius: CGFloat = 22, spacing: CGFloat = 12, close: Color? = nil) {
             self.label = label ?? noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? noticeStackAdaptive(light: 0x404040, dark: 0xB8B8B8)
             self.accent = accent ?? .primary
             self.accentInk = accentInk ?? Color(uiColor: .systemBackground)
             self.cornerRadius = max(cornerRadius, 0)
             self.spacing = max(spacing, 10)
+            self.close = close ?? Color(red: 1, green: 0, blue: 0)
         }
 
         public static let standard = Style()
@@ -433,7 +438,7 @@ public struct NoticeStack: View {
                 if !armed {
                     Image(systemName: "xmark")
                         .font(.system(size: headerGlass * 0.4, weight: .medium))
-                        .foregroundStyle(style.label)
+                        .foregroundStyle(style.close)
                         .transition(motion.swap)
                 }
                 PieceMorphText(text: armed ? messages.clearAll : "", font: .footnote.weight(.medium))
@@ -897,7 +902,7 @@ private struct NoticeStackExample: View {
 
     static var pile: [NoticeStack.Notice] {
         [
-            .init(id: "gate", title: "Gate changed", message: "Boarding is now B12, ten minutes earlier.", symbol: "airplane", tint: .sky, date: .now.addingTimeInterval(-120)),
+            .init(id: "gate", title: "Gate changed", message: "Boarding is now B12, ten minutes earlier.", symbol: "airplane", tint: .alert, date: .now.addingTimeInterval(-120)),
             .init(id: "rain", title: "Rain at four", message: "The river walk is still fine if you leave now.", symbol: "cloud.rain.fill", tint: .lilac, date: .now.addingTimeInterval(-1_080)),
             .init(id: "table", title: "Table held", message: "Under the lanterns, for two, at 19:30.", symbol: "fork.knife", tint: .butter, date: .now.addingTimeInterval(-3_600)),
         ]

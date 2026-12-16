@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Step Tray
-// description: "One tray that carries a short flow, like send, review and done, instead of three sheets. Each step resizes the same surface on a spring while the old step blurs out and the new one blurs in, and the red button stays where your thumb is and changes its words letter by letter. Place it at the bottom of a screen; it grows and shrinks upward from there."
+// description: "One tray that carries a short flow, like send, review and done, instead of three sheets. Each step resizes the same surface on a spring while the old step blurs out and the new one blurs in, and the ink button stays where your thumb is and changes its words letter by letter. Place it at the bottom of a screen; it grows and shrinks upward from there."
 // category: sheets
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -22,14 +22,17 @@ public struct StepTrayStyle: Sendable {
     public var ink: Color
     /// The tray's corner radius.
     public var cornerRadius: CGFloat
+    /// The accent red `#FF0000`, for the one spot inside a step that matters, such as the example's "Sent" check.
+    public var accent: Color
 
     /// Pass only what you want to change; `nil` keeps the house value.
-    public init(surface: Color? = nil, edge: Color? = nil, action: Color? = nil, ink: Color? = nil, cornerRadius: CGFloat = 30) {
+    public init(surface: Color? = nil, edge: Color? = nil, action: Color? = nil, ink: Color? = nil, cornerRadius: CGFloat = 30, accent: Color? = nil) {
         self.surface = surface ?? stepTrayColor(light: 0xFFFFFF, dark: 0x1C1C1C)
         self.edge = edge ?? stepTrayColor(light: 0xE8E8E8, dark: 0x2E2E2E)
         self.action = action ?? .primary
         self.ink = ink ?? Color(uiColor: .systemBackground)
         self.cornerRadius = cornerRadius
+        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
     }
 
     public static let standard = StepTrayStyle()
@@ -190,7 +193,7 @@ private struct StepTrayExample: View {
                 VStack(spacing: 8) {
                     Image(systemName: "checkmark.circle")
                         .font(.system(size: 48, weight: .regular))
-                        .foregroundStyle(stepTrayColor(light: 0x1F8F45, dark: 0x3CCF6A))
+                        .foregroundStyle(StepTrayStyle.standard.accent)
                         .symbolEffect(.bounce, value: step)
                     Text("Sent")
                         .font(.title2)

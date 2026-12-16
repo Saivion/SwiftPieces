@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Silk
-// description: A slowly folding silk surface lit by a movable light and shaded from a real gradient normal in a Metal shader, in house block fabrics (the brand red among them) and an adaptive standard style, with optional device-tilt lighting. Content only, so it carries no glass.
+// description: A slowly folding silk surface lit by a movable light and shaded from a real gradient normal in a Metal shader, in a red standard fabric (the accent #FF0000 with a blush sheen) and neutral house block fabrics, with optional device-tilt lighting. Content only, so it carries no glass.
 // category: backgrounds
 // pro: onboarding-stack
 // minIOSVersion: "17.0"
@@ -17,7 +17,7 @@ import CoreMotion
 /// It is a surface for content and glass controls to sit on, so it draws no glass and no text of its own.
 ///
 /// - Parameters:
-///   - style: Fabric color, sheen color, fold contrast and highlight tightness. `.standard` (default) is neutral (Clear glass): stone in light, graphite in dark, with a white or pale grey sheen. `.tangerine`, `.sky`, `.butter`, `.sage`, `.lilac` and `.sand` keep their names but are now neutral ink-tint fabrics for panels and cards. `.ink`, `.graphite`, `.paper` and `.indigo` remain available.
+///   - style: Fabric color, sheen color, fold contrast and highlight tightness. `.standard` (default) is the house red fabric: accent red `#FF0000` (`#E00000` in dark) with a blush sheen. `.stone` is the neutral fabric: stone in light, graphite in dark, with a white or pale grey sheen. `.tangerine`, `.sky`, `.butter`, `.sage`, `.lilac` and `.sand` keep their names but are now neutral ink-tint fabrics for panels and cards. `.ink`, `.graphite`, `.paper` and `.indigo` remain available.
 ///   - light: Where the light comes from, in unit coordinates of the view. Top-left by default.
 ///   - tiltLight: When true, the device's attitude moves the light. Uses Core Motion and stops whenever the scene is not active.
 ///   - scale: Pattern zoom; larger is finer folds.
@@ -41,8 +41,11 @@ public struct Silk: View {
 
         // MARK: House styles
 
+        /// The house red fabric, in the Foundation Light shader's family: accent red `#FF0000` with a blush `#FFC1D6`
+        /// sheen, its folds shading down toward wine. A touch deeper, `#E00000`, in dark so it sits on a dark page. The default.
+        public static let standard = Style(tint: silkColor(light: 0xFF0000, dark: 0xE00000), sheen: silkColor(light: 0xFFC1D6, dark: 0xFF8FB0), depth: 0.55, shine: 26)
         /// Neutral (Clear glass): stone fabric with a white sheen in light; graphite with a pale grey sheen in dark.
-        public static let standard = Style(tint: silkColor(light: 0xE2E2E2, dark: 0x1C1C1C), sheen: silkColor(light: 0xFFFFFF, dark: 0xC4C4C6), depth: 0.42, shine: 26)
+        public static let stone = Style(tint: silkColor(light: 0xE2E2E2, dark: 0x1C1C1C), sheen: silkColor(light: 0xFFFFFF, dark: 0xC4C4C6), depth: 0.42, shine: 26)
         /// The deepest ink tint, `#4A4A48` in light and `#C4C4C6` in dark. Put white ink on it in light, `#0A0A0A` in dark.
         public static let tangerine = Style.block(light: 0x4A4A48, dark: 0xC4C4C6)
         /// A mid-deep ink tint, `#9A9A98` / `#7A7A7C`.
@@ -237,8 +240,7 @@ private func silkUIColor(_ hex: UInt32) -> UIColor {
 
 // MARK: - Example
 
-/// The fabric, full bleed, with nothing on top of it, in the neutral `.standard` style (Clear glass): stone in light,
-/// graphite in dark.
+/// The fabric, full bleed, with nothing on top of it, in the `.standard` style: the house red fabric with a blush sheen.
 private struct SilkExample: View {
     var body: some View {
         Silk(style: .standard, scale: 2.6)

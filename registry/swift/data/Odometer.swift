@@ -70,7 +70,7 @@ public struct Odometer<Format: FormatStyle>: View where Format.FormatInput == Do
         let motion = PieceMotion(reduceMotion: reduceMotion)
         let gap = PieceLiquid.joined
         HStack(alignment: .center, spacing: 0) {
-            Tape(scaled: animated, template: template, slot: slotSize, loading: isLoading, tint: rollingTint, dim: style.dimsFraction ? style.muted : nil, reduceMotion: reduceMotion)
+            Tape(scaled: animated, template: template, slot: slotSize, loading: isLoading, tint: rollingTint, dim: style.dimsFraction ? style.muted : nil, symbol: style.symbol, reduceMotion: reduceMotion)
                 // The number never gives up width to the chip; separators and symbols would truncate first.
                 .layoutPriority(1)
                 // Behind the figure, so the chip comes out from behind its last digit and melts back there.
@@ -272,6 +272,7 @@ public struct Odometer<Format: FormatStyle>: View where Format.FormatInput == Do
         let loading: Bool
         let tint: Color?
         let dim: Color?
+        let symbol: Color?
         let reduceMotion: Bool
 
         /// Under Reduce Motion nothing is interpolated: the tape lands on the new value at once and each changed digit
@@ -308,7 +309,7 @@ public struct Odometer<Format: FormatStyle>: View where Format.FormatInput == Do
                         RevealWidth(fraction: reveal) {
                             Text(text).fixedSize()
                         }
-                        .foregroundStyle(dimmed(glyph.id == 1000))
+                        .foregroundStyle(glyph.id >= 3000 && glyph.id < 4000 ? leading() : dimmed(glyph.id == 1000))
                         .opacity(reveal)
                         .transition(.opacity)
                     }
@@ -326,6 +327,14 @@ public struct Odometer<Format: FormatStyle>: View where Format.FormatInput == Do
             if loading { return AnyShapeStyle(.tertiary) }
             if let tint { return AnyShapeStyle(tint) }
             if isFraction, let dim { return AnyShapeStyle(dim) }
+            return AnyShapeStyle(.primary)
+        }
+
+        /// A leading symbol such as the currency sign takes the accent red unless the roll is tinted or loading.
+        private func leading() -> AnyShapeStyle {
+            if loading { return AnyShapeStyle(.tertiary) }
+            if let tint { return AnyShapeStyle(tint) }
+            if let symbol { return AnyShapeStyle(symbol) }
             return AnyShapeStyle(.primary)
         }
 
@@ -428,18 +437,21 @@ public struct OdometerStyle: Sendable {
     public var dimsFraction: Bool
     /// Tints the digits with `up` or `down` until a roll settles; best on dark grounds.
     public var tintsWhileRolling: Bool
+    /// A leading symbol such as the currency sign: the accent red `#FF0000`. `nil` draws it like the digits.
+    public var symbol: Color?
 
-    public init(up: Color, down: Color, ink: Color, muted: Color, dimsFraction: Bool = true, tintsWhileRolling: Bool = false) {
+    public init(up: Color, down: Color, ink: Color, muted: Color, dimsFraction: Bool = true, tintsWhileRolling: Bool = false, symbol: Color? = Color(red: 1, green: 0, blue: 0)) {
         self.up = up
         self.down = down
         self.ink = ink
         self.muted = muted
         self.dimsFraction = dimsFraction
         self.tintsWhileRolling = tintsWhileRolling
+        self.symbol = symbol
     }
 
     /// Neutral delta chips with ink, the arrow giving the direction (Clear glass: no green or red for data), dimmed
-    /// decimals, untinted digits. Copy it and change one property to customize.
+    /// decimals, untinted digits and a red currency sign. Copy it and change one property to customize.
     public static let standard = OdometerStyle(
         up: adaptive(0xECECEC, 0x2A2A2A),
         down: adaptive(0xECECEC, 0x2A2A2A),

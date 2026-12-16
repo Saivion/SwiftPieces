@@ -270,12 +270,13 @@ fileprivate extension EnvironmentValues {
 
 /// The component alone: three surfaces in one group on a plain stage (Clear glass: nothing behind the glass). Previous
 /// and next rest joined to the play control, so liquid necks hold the three together as one control; play is the main
-/// action, ink with the background colour as its label. Each is interactive.
+/// action, ink with the play glyph inside it in the accent red. Each is interactive.
 private struct GlassSurfaceExample: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let ink = Color(uiColor: .systemBackground)
+        // The one red spot: the play glyph inside the ink capsule. The capsule itself stays ink.
+        let accent = Color(red: 1, green: 0, blue: 0)
         // Under Reduce Motion the cover rests in its centered pose instead of freezing mid-drift.
         let drifting = PieceMotion(reduceMotion: reduceMotion).allowsAmbient
         TimelineView(.animation(paused: !drifting)) { context in
@@ -292,7 +293,7 @@ private struct GlassSurfaceExample: View {
                     Button {} label: {
                         Image(systemName: "play.fill")
                             .font(.title.weight(.medium))
-                            .foregroundStyle(ink)
+                            .foregroundStyle(accent)
                             .frame(width: 190, height: 76)
                     }
                     .glassSurface(.capsule, tint: .primary, interactive: true)

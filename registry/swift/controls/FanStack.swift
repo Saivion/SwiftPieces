@@ -43,8 +43,10 @@ public struct FanStack: View {
         public var tagFill: Color
         /// The name tag's text on its clear glass.
         public var tagInk: Color
+        /// A 2pt ring inside the top (first) avatar's face: the accent red `#FF0000`. `.clear` leaves it out.
+        public var accent: Color
 
-        public init(colors: [Color] = [House.adaptive(light: 0xE4E4E2, dark: 0x3A3A3C), House.adaptive(light: 0xECECEC, dark: 0x2E2E2E), House.adaptive(light: 0xD4D4D2, dark: 0x4A4A4C)], ink: Color = House.adaptive(light: 0x404040, dark: 0xD4D4D4), ring: Color = House.adaptive(light: 0xFFFFFF, dark: 0x1C1C1C), overflowFill: Color = House.adaptive(light: 0xEEEEEE, dark: 0x262626), overflowInk: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), caption: Color = House.adaptive(light: 0x404040, dark: 0xA6A49F), tagFill: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), tagInk: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)) {
+        public init(colors: [Color] = [House.adaptive(light: 0xE4E4E2, dark: 0x3A3A3C), House.adaptive(light: 0xECECEC, dark: 0x2E2E2E), House.adaptive(light: 0xD4D4D2, dark: 0x4A4A4C)], ink: Color = House.adaptive(light: 0x404040, dark: 0xD4D4D4), ring: Color = House.adaptive(light: 0xFFFFFF, dark: 0x1C1C1C), overflowFill: Color = House.adaptive(light: 0xEEEEEE, dark: 0x262626), overflowInk: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), caption: Color = House.adaptive(light: 0x404040, dark: 0xA6A49F), tagFill: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), tagInk: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), accent: Color = Color(red: 1, green: 0, blue: 0)) {
             self.colors = colors.isEmpty ? [House.adaptive(light: 0xE4E4E2, dark: 0x3A3A3C)] : colors
             self.ink = ink
             self.ring = ring
@@ -53,6 +55,7 @@ public struct FanStack: View {
             self.caption = caption
             self.tagFill = tagFill
             self.tagInk = tagInk
+            self.accent = accent
         }
 
         /// The Free house palette: neutral avatars with initials, clear glass.
@@ -197,9 +200,12 @@ public struct FanStack: View {
         let grow = reduceMotion ? 1 : (1 + liftScale * rise) * (hidden ? PieceLiquid.homeScale : 1)
         return Face(name: name, image: images?[safe: index] ?? nil, size: size - rim * 2, style: style)
             .overlay {
-                // Reduce Motion doesn't lift, so the avatar under the finger shows a ring instead.
+                // Reduce Motion doesn't lift, so the avatar under the finger shows a ring instead. The top avatar
+                // otherwise carries the accent ring.
                 if reduceMotion, lifted {
                     Circle().strokeBorder(style.overflowInk, lineWidth: 2)
+                } else if index == 0 {
+                    Circle().strokeBorder(style.accent, lineWidth: 2)
                 }
             }
             .padding(rim)

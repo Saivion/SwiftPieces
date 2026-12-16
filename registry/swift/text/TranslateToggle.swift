@@ -27,6 +27,8 @@ public struct TranslateToggleStyle: Sendable {
     public var secondaryLabel: Color
     /// The text's font.
     public var font: Font
+    /// The translate glyph on the button, and its spinner while it waits: the accent red `#FF0000`.
+    public var glyph: Color
 
     public init(
         accent: Color = .primary,
@@ -34,8 +36,10 @@ public struct TranslateToggleStyle: Sendable {
         button: Color = TranslateToggleStyle.adaptive(light: 0xE6E6E6, dark: 0x2A2A2A),
         label: Color = TranslateToggleStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondaryLabel: Color = TranslateToggleStyle.adaptive(light: 0x404040, dark: 0xB8B8B8),
-        font: Font = .title3
+        font: Font = .title3,
+        glyph: Color = Color(red: 1, green: 0, blue: 0)
     ) {
+        self.glyph = glyph
         self.accent = accent
         self.onAccent = onAccent
         self.button = button
@@ -178,9 +182,10 @@ public struct TranslateToggle: View {
         Button(action: toggle) {
             HStack(spacing: 8) {
                 if waiting {
-                    ProgressView().controlSize(.small).tint(style.onAccent)
+                    ProgressView().controlSize(.small).tint(style.glyph)
                 } else {
                     Image(systemName: "translate")
+                        .foregroundStyle(style.glyph)
                 }
                 Text(translating ? "Original" : "Translate")
                     .contentTransition(.interpolate)

@@ -448,7 +448,8 @@ private struct DragToDismissExample: View {
         }
     }
 
-    /// A white (graphite in dark) boarding pass with the route as a large headline and the times as numerals.
+    /// A white (graphite in dark) boarding pass with the route as a large headline and the times as numerals; the gate
+    /// is the one red number.
     static var pass: some View {
         let ink = dragColor(light: 0x0A0A0A, dark: 0xFAFAFA)
         return VStack(alignment: .leading, spacing: 0) {
@@ -470,7 +471,7 @@ private struct DragToDismissExample: View {
                 .padding(.top, 28)
             HStack(alignment: .firstTextBaseline, spacing: 28) {
                 field("DEPARTS", "07:45")
-                field("GATE", "B12")
+                field("GATE", "B12", accent: true)
                 field("SEAT", "14A")
             }
             .padding(.top, 28)
@@ -503,10 +504,12 @@ private struct DragToDismissExample: View {
         .accessibilityHint("Drag or use the escape gesture to close")
     }
 
-    private static func field(_ label: String, _ value: String) -> some View {
+    /// A label over a value. `accent` sets the value in the accent red #FF0000: the gate, the one number to look for.
+    private static func field(_ label: String, _ value: String, accent: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label).font(.caption2.weight(.medium)).tracking(1).opacity(0.6)
             Text(value).font(.system(size: 30, weight: .regular)).monospacedDigit().tracking(-0.8)
+                .foregroundStyle(accent ? AnyShapeStyle(Color(red: 1, green: 0, blue: 0)) : AnyShapeStyle(.foreground))
         }
     }
 }

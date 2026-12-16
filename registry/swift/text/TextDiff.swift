@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Text Diff
-// description: "Shows what changed between two versions of a text, word by word. Removed words are struck through in grey and new words are underlined, and switching to Clean folds the removed words away so it reads as the final text. Original shows the text as it was. It counts the changes for a caption such as 3 changes, and VoiceOver reads each change as removed or added. For AI rewrites, edit history, suggestions and review screens."
+// description: "Shows what changed between two versions of a text, word by word. Removed words are struck through in grey and new words are red and underlined, and switching to Clean folds the removed words away so it reads as the final text. Original shows the text as it was. It counts the changes for a caption such as 3 changes, and VoiceOver reads each change as removed or added. For AI rewrites, edit history, suggestions and review screens."
 // category: text
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -11,11 +11,11 @@ import SwiftUI
 
 /// Colors and type for `TextDiff`. `.standard` is the house palette.
 public struct TextDiffStyle: Sendable {
-    /// Words that are in both versions, and the new words.
+    /// Words that are in both versions.
     public var text: Color
     /// Removed words, struck through.
     public var removed: Color
-    /// The underline under new words.
+    /// New words and their underline: the accent red `#FF0000`.
     public var added: Color
     /// The font.
     public var font: Font
@@ -23,7 +23,7 @@ public struct TextDiffStyle: Sendable {
     public init(
         text: Color = TextDiffStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         removed: Color = TextDiffStyle.adaptive(light: 0x737373, dark: 0x8C8C8C),
-        added: Color = TextDiffStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        added: Color = Color(red: 1, green: 0, blue: 0),
         font: Font = .body
     ) {
         self.text = text
@@ -120,6 +120,7 @@ public struct TextDiff: View {
                 if let first = run.text.firstIndex(where: { !$0.isWhitespace }), let last = run.text.lastIndex(where: { !$0.isWhitespace }) {
                     let lead = AttributedString(String(run.text[..<first]))
                     var words = AttributedString(String(run.text[first...last]))
+                    words.foregroundColor = style.added
                     words.underlineStyle = Text.LineStyle(pattern: .solid, color: style.added)
                     let trail = AttributedString(String(run.text[run.text.index(after: last)...]))
                     piece = lead + words + trail

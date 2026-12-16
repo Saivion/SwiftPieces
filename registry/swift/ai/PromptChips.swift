@@ -286,14 +286,14 @@ public extension PromptChips {
         public var surface: Color = Style.adaptive(0xFFFFFF, 0x1C1C1C)
         /// Chip titles.
         public var text: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
-        /// The glyph on the discs: ink that follows the appearance.
-        public var ink: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
+        /// The glyph on the discs: the accent red `#FF0000`, the one red spot on each chip.
+        public var ink: Color = Color(red: 1, green: 0, blue: 0)
         /// Corner radius of the chips. 22, the default, is the Clear glass squircle at the chip's 52pt height (about 42%).
         public var cornerRadius: CGFloat = 22
 
         public init() {}
 
-        /// The house palette: neutral glass chips keyed by quiet neutral discs with an ink glyph.
+        /// The house palette: neutral glass chips keyed by quiet neutral discs with a red glyph.
         public static let standard = Style()
 
         private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {

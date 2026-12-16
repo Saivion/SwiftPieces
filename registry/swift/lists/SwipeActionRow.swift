@@ -266,7 +266,8 @@ public struct SwipeActionRow<Content: View>: View {
                     .font(.caption.weight(.medium))
                     .lineLimit(1)
             }
-            .foregroundStyle(style.tileInk)
+            // White on the accent red, the background colour on any other tint.
+            .foregroundStyle(action.tint == style.destructive ? style.destructiveInk : style.tileInk)
             .pieceBudContent(out: out)
             .frame(width: style.tileWidth)
             .frame(width: place.width)
@@ -512,6 +513,11 @@ public struct SwipeActionRowStyle: Sendable {
     /// Gap between the card and the bubbles, and between bubbles. The default, 6, sits inside the liquid merge
     /// distance, so necks hold the open row together as one surface.
     public var tileGap: CGFloat = 6
+    /// A tint for a destructive action such as delete: the accent red `#FF0000`, the SwiftPieces red, with the white
+    /// glyph and label `destructiveInk`. Pass it as that action's `tint`.
+    public var destructive: Color = Color(red: 1, green: 0, blue: 0)
+    /// Glyph and label on `destructive`: white.
+    public var destructiveInk: Color = .white
 
     public init() {}
 
@@ -544,7 +550,7 @@ private struct SwipeActionRowExample: View {
                     id: name,
                     leading: [.init("Read", systemImage: "envelope.open") {}],
                     trailing: [
-                        .init("Delete", systemImage: "trash", tint: Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.898, green: 0.282, blue: 0.227, alpha: 1) : UIColor(red: 0.820, green: 0.184, blue: 0.133, alpha: 1) }), role: .destructive) {
+                        .init("Delete", systemImage: "trash", tint: SwipeActionRowStyle.standard.destructive, role: .destructive) {
                             withAnimation { messages.removeAll { $0.1 == name } }
                         },
                         .init("Snooze", systemImage: "moon.zzz", tint: Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.769, green: 0.769, blue: 0.776, alpha: 1) : UIColor(red: 0.290, green: 0.290, blue: 0.282, alpha: 1) })) {},

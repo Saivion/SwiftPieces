@@ -12,11 +12,11 @@ import UIKit
 
 /// Colors and spacing of a `SectionFold`. `.standard` is the house palette.
 public struct SectionFoldStyle: Sendable {
-    /// The count badge on a folded section.
+    /// The count badge on a folded section and the title's chevron: the accent red `#FF0000`.
     public var accent: Color
-    /// The text on the count badge.
+    /// The text on the count badge: white.
     public var ink: Color
-    /// The section title and its chevron.
+    /// The section title.
     public var label: Color
     /// The gap between rows when the section is open.
     public var spacing: CGFloat
@@ -27,8 +27,8 @@ public struct SectionFoldStyle: Sendable {
 
     /// Pass only what you want to change; `nil` keeps the house value.
     public init(accent: Color? = nil, ink: Color? = nil, label: Color? = nil, spacing: CGFloat = 8, peek: CGFloat = 6, stagger: Double = 0.035) {
-        self.accent = accent ?? Color.primary
-        self.ink = ink ?? Color(uiColor: .systemBackground)
+        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
+        self.ink = ink ?? .white
         self.label = label ?? Color.secondary
         self.spacing = spacing
         self.peek = peek
@@ -112,6 +112,7 @@ public struct SectionFold<Data: RandomAccessCollection, Row: View>: View where D
                 Image(systemName: "chevron.down")
                     .font(.system(size: 12, weight: .medium))
                     .rotationEffect(.degrees(folded ? -90 : 0))
+                    .foregroundStyle(style.accent)
                 Text(title)
                 Spacer(minLength: 0)
                 if folded {

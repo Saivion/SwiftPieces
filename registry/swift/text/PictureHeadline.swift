@@ -627,7 +627,7 @@ private struct SceneArt: View {
             let w = s.width * (0.18 - Double(k) * 0.04)
             let x = (s.width * (0.15 + Double(k) * 0.3) + time * 6).truncatingRemainder(dividingBy: s.width + w) - w
             let y = horizon + s.height * (0.07 + Double(k) * 0.05)
-            c.fill(Path(roundedRect: CGRect(x: x, y: y, width: w, height: max(1, s.height * 0.03)), cornerRadius: s.height * 0.015), with: .color(Art.red.opacity(0.35)))
+            c.fill(Path(roundedRect: CGRect(x: x, y: y, width: w, height: max(1, s.height * 0.03)), cornerRadius: s.height * 0.015), with: .color(Art.glint.opacity(0.35)))
         }
     }
 
@@ -700,10 +700,12 @@ private struct SceneArt: View {
 
 /// Neutral palette for the scenes (mirrors the web previews' ink-tint blocks).
 private enum Art {
-    // Clear glass: the scenes are drawn in neutral ink tints, no hue. The names are kept from the house blocks.
+    // Clear glass: the scenes are drawn in neutral ink tints with one hue, the accent red #FF0000: the mascot sun. Its
+    // glints on the sand stay grey. The other names are kept from the house blocks.
     static let butter = Color(red: 0.894, green: 0.894, blue: 0.886)
     static let sand = Color(red: 0.737, green: 0.737, blue: 0.729)
-    static let red = Color(red: 0.604, green: 0.604, blue: 0.596)
+    static let red = Color(red: 1, green: 0, blue: 0)
+    static let glint = Color(red: 0.604, green: 0.604, blue: 0.596)
     static let sky = Color(red: 0.831, green: 0.831, blue: 0.824)
     static let deepSky = Color(red: 0.463, green: 0.463, blue: 0.455)
     static let paleSage = Color(red: 0.812, green: 0.812, blue: 0.804)

@@ -405,7 +405,7 @@ public struct DepthCarouselStyle: Sendable {
 
 // MARK: - Example
 
-/// The carousel alone: trip cards in quiet greys, a cropped ink disc drifting with the phase.
+/// The carousel alone: trip cards in quiet greys, a cropped ink disc drifting with the phase (red on Kyoto).
 private struct DepthCarouselExample: View {
     private struct Trip: Identifiable {
         let id: String
@@ -427,8 +427,9 @@ private struct DepthCarouselExample: View {
         DepthCarousel(trips, itemWidth: 270) { trip, phase in
             ZStack(alignment: .topLeading) {
                 trip.block
+                // Kyoto's disc is the one red element, in the accent red; the others stay ink.
                 Circle()
-                    .fill(ink)
+                    .fill(trip.id == "Kyoto" ? Color(red: 1, green: 0, blue: 0) : ink)
                     .frame(width: 180, height: 180)
                     .offset(x: 150 + phase * 40, y: 64)
                 VStack(alignment: .leading, spacing: 0) {

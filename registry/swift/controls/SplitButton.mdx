@@ -1,6 +1,7 @@
 ## Notes
 
 - `SplitButton(isPaused:onFinish:)` is one liquid glass Pause button for a run, a recording or a timer. Tap it and it splits in two. The glass slides left and becomes Resume, and an ink Finish buds off its right side, held by a neck of glass until the two part.
+- The flag glyph inside the ink Finish button is the accent red `#FF0000` (`style.glyph`); Pause and Resume stay clear glass with ink. The example adds a red live dot before "Outdoor Run" that dims while paused.
 - Tap Resume and Finish melts back into it at the centre, leaving one Pause button. The label changes letter by letter, and the glyph swaps with a symbol transition.
 - `isPaused` is a binding, so your own code (a lock-screen control, a timer running out) can pause or resume it, and the button follows.
 - Finish calls `onFinish` and leaves the button paused. End the session there and replace the button however suits your screen.
