@@ -31,19 +31,22 @@ public struct ScrubStepper: View {
         public var glyph: Color
         /// The glass tint of the numeral pill. `.clear`, the default, leaves it neutral glass.
         public var block: Color
-        /// Numeral and ruler on the pill.
+        /// The ruler on the pill.
         public var ink: Color
         /// Height of the pill and diameter of the buttons.
         public var height: CGFloat
+        /// The numeral on the pill: the accent red `#FF0000`, the value that matters.
+        public var numeral: Color
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(trough: Color? = nil, button: Color? = nil, glyph: Color? = nil, block: Color? = nil, ink: Color? = nil, height: CGFloat = 52) {
+        public init(trough: Color? = nil, button: Color? = nil, glyph: Color? = nil, block: Color? = nil, ink: Color? = nil, height: CGFloat = 52, numeral: Color? = nil) {
             self.trough = trough ?? adaptive(light: 0xE6E6E6, dark: 0x262626)
             self.button = button ?? .clear
             self.glyph = glyph ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.block = block ?? .clear
             self.ink = ink ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.height = max(height, 44)
+            self.numeral = numeral ?? Color(red: 1, green: 0, blue: 0)
         }
 
         public static let standard = Style()
@@ -162,7 +165,7 @@ public struct ScrubStepper: View {
         return Text("\(value)")
             .font(.system(size: numeralSize, weight: .regular, design: .rounded).monospacedDigit())
             .fontWeight(.regular)
-            .foregroundStyle(style.ink)
+            .foregroundStyle(style.numeral)
             .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(value)))
             .lineLimit(1)
             .padding(.horizontal, 18)

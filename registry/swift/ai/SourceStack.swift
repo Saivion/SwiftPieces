@@ -57,7 +57,7 @@ public struct SourceStack: View {
     public struct Style: Sendable {
         /// The pill and the cards.
         public var surface: Color
-        /// Titles and the count.
+        /// Titles.
         public var text: Color
         /// Site lines, numbers and the chevron.
         public var secondary: Color
@@ -67,15 +67,19 @@ public struct SourceStack: View {
         public var blocks: [Color]
         /// Card corner radius.
         public var cornerRadius: CGFloat
+        /// The accent red `#FF0000`: the source count in the pill, and the citation numbers' discs on the cards (with
+        /// white numbers).
+        public var count: Color
 
         /// Pass only what you want to change; `nil` keeps the house value.
-        public init(surface: Color? = nil, text: Color? = nil, secondary: Color? = nil, ink: Color? = nil, blocks: [Color]? = nil, cornerRadius: CGFloat = 18) {
+        public init(surface: Color? = nil, text: Color? = nil, secondary: Color? = nil, ink: Color? = nil, blocks: [Color]? = nil, cornerRadius: CGFloat = 18, count: Color? = nil) {
             self.surface = surface ?? adaptiveColor(light: 0xFFFFFF, dark: 0x1C1C1C)
             self.text = text ?? adaptiveColor(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondary = secondary ?? adaptiveColor(light: 0x404040, dark: 0xB8B8B8)
             self.ink = ink ?? adaptiveColor(light: 0x404040, dark: 0xB8B8B8)
             self.blocks = blocks ?? houseBlocks()
             self.cornerRadius = max(cornerRadius, 0)
+            self.count = count ?? Color(red: 1, green: 0, blue: 0)
         }
 
         public static let standard = Style()
@@ -152,7 +156,7 @@ public struct SourceStack: View {
                 }
                 Text("^[\(sources.count) source](inflect: true)")
                     .font(.subheadline.weight(.medium))
-                    .foregroundStyle(style.text)
+                    .foregroundStyle(style.count)
                     .lineLimit(1)
                 Image(systemName: "chevron.down")
                     .font(.caption.weight(.medium))
@@ -203,9 +207,9 @@ public struct SourceStack: View {
                 Text("\(index + 1)")
                     .font(.caption.weight(.medium))
                     .monospacedDigit()
-                    .foregroundStyle(style.secondary)
+                    .foregroundStyle(.white)
                     .frame(minWidth: 24, minHeight: 24)
-                    .background(style.secondary.opacity(0.12), in: .circle)
+                    .background(style.count, in: .circle)
                     .accessibilityHidden(true)
             }
             .padding(12)

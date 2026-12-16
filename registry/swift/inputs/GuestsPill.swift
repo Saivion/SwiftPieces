@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Guests Pill
-// description: "A glass guests pill that grows a panel of steppers out of itself, joined beneath it as one piece of liquid glass: adults, children and, if you want them, pets. Each tap flashes its button ink and rolls the count, a count at its limit dims its button, and when the panel drains back in the pill reads the party in words and resizes to fit. For bookings, reservations, tickets and any headcount in a form."
+// description: "A glass guests pill that grows a panel of steppers out of itself, joined beneath it as one piece of liquid glass: adults, children and, if you want them, pets. Each tap flashes its button red and rolls the count, a count at its limit dims its button, and when the panel drains back in the pill reads the party in words and resizes to fit. For bookings, reservations, tickets and any headcount in a form."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.1.0"
@@ -11,14 +11,16 @@ import SwiftUI
 
 /// Colors for `GuestsPill`. `.standard` is the house palette.
 public struct GuestsPillStyle: Sendable {
-    /// The flash on a stepper button as it is tapped.
+    /// The flash on a stepper button as it is tapped: the accent red `#FF0000`.
     public var accent: Color
-    /// The button's symbol during the flash.
+    /// The button's symbol during the flash: white.
     public var onAccent: Color
     /// The summary in the pill, the row titles and the counts.
     public var label: Color
-    /// The icon and the row details.
+    /// The row details.
     public var secondaryLabel: Color
+    /// The person glyph in the pill: the accent red `#FF0000`.
+    public var glyph: Color
     /// The stepper buttons' fill.
     public var control: Color
     /// The hairline between rows.
@@ -29,14 +31,16 @@ public struct GuestsPillStyle: Sendable {
     public var sounds: Bool
 
     public init(
-        accent: Color = .primary,
-        onAccent: Color = Color(uiColor: .systemBackground),
+        accent: Color = Color(red: 1, green: 0, blue: 0),
+        onAccent: Color = .white,
         label: Color = GuestsPillStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondaryLabel: Color = GuestsPillStyle.adaptive(light: 0x404040, dark: 0xA6A49F),
         control: Color = GuestsPillStyle.adaptive(light: 0xEBEBEB, dark: 0x2E2E2E),
         divider: Color = GuestsPillStyle.adaptive(light: 0xE3E3E3, dark: 0x2E2E2E),
-        sounds: Bool = true
+        sounds: Bool = true,
+        glyph: Color = Color(red: 1, green: 0, blue: 0)
     ) {
+        self.glyph = glyph
         self.accent = accent
         self.onAccent = onAccent
         self.label = label
@@ -143,7 +147,7 @@ public struct GuestsPill: View {
         GuestsPillShell(isOpen: isOpen, panelSize: CGSize(width: Self.width, height: CGFloat(rows.count) * Self.rowHeight + 12), toggle: toggle) {
             HStack(spacing: 8) {
                 Image(systemName: "person")
-                    .foregroundStyle(style.secondaryLabel)
+                    .foregroundStyle(style.glyph)
                 PieceMorphText(text: shown, font: .body.weight(.medium))
                     .foregroundStyle(style.label)
             }
