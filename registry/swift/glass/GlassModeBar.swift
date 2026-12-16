@@ -298,8 +298,9 @@ private struct GlassModeBarExample: View {
             .accessibilityLabel("Recording, 7 seconds")
         case "photo":
             HStack(spacing: 6) {
-                // Neutral placeholders in ink tints, a photo glyph on each (no colour art).
-                ForEach(Array([(0xE4E4E2, 0x3A3A3C), (0xD4D4D2, 0x4A4A4C), (0xBCBCBA, 0x5E5E60), (0xD4D4D2, 0x4A4A4C), (0xE4E4E2, 0x3A3A3C)].enumerated()), id: \.offset) { _, pair in
+                // Photo stand-ins in the subtle palette (mist, cream, teal, lilac, peach; deep muted tones in dark), a photo
+                // glyph on each.
+                ForEach(Array([(0xD8E4F3, 0x26303D), (0xF4EAD2, 0x3D3625), (0xD3EFE8, 0x213A35), (0xEAD8F4, 0x362A3E), (0xF9DFCF, 0x3F2D24)].enumerated()), id: \.offset) { _, pair in
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(glassModeBarColor(light: UInt32(pair.0), dark: UInt32(pair.1)))
                         .overlay { Image(systemName: "photo").font(.footnote).foregroundStyle(ink.opacity(0.45)) }
