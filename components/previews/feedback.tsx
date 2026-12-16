@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { blocks, font, ground, ink, radius, signal } from "./palette";
+import { font, ground, ink, radius, signal, status, surface } from "./palette";
 import { cascade, curve, follow, ms, pop, pressScale, reduced, roles, rubberBand, settleTime, shake, springValue, t, type Role } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -53,7 +53,7 @@ function useReduced() {
   return still;
 }
 
-const display = (size: number): CSSProperties => ({ fontSize: u(size), fontWeight: font.displayWeight, letterSpacing: "-0.03em", lineHeight: 1.12 });
+const display = (size: number): CSSProperties => ({ fontSize: u(size), fontWeight: 400, letterSpacing: "-0.025em", lineHeight: 1.15 });
 
 const shapes = new Map<string, string>();
 /**
@@ -169,7 +169,9 @@ const PILL_H = 30;
  * symbol blurs to its filled form and squashes, and the count rolls. With `pill`, a glass pill buds out of the top of
  * the capsule once the glass has the tint, rests joined to it by a neck, and melts back in 1.3s after the tap.
  */
-function Reaction({ on, pressed, d, fill, count, pill, k }: { on: boolean; pressed: boolean; d: string; fill: string; count?: number; pill?: string; k: number }) {
+function Reaction({ on, pressed, d, fill: mark, count, pill, k }: { on: boolean; pressed: boolean; d: string; fill: string; count?: number; pill?: string; k: number }) {
+  // Clear glass: the mark takes the colour (red heart, ink bookmark); the glass floods with only a faint wash of it.
+  const fill = `color-mix(in srgb, ${mark} 8%, ${surface.lensSolid})`;
   const [burst, setBurst] = useState(0);
   const [tinted, setTinted] = useState(false);
   // The pill exists only from its bloom until it has melted home, as `PieceBuds` keeps it.
@@ -200,7 +202,7 @@ function Reaction({ on, pressed, d, fill, count, pill, k }: { on: boolean; press
     const box = el?.closest<HTMLElement>("[data-pill]");
     if (el && box?.offsetHeight) setPillW((el.offsetWidth / box.offsetHeight) * PILL_H);
   }, [pillPresent]);
-  const H = 48 * k, box = 31 * k, lead = (H - box) / 2 + 2 * k, color = on ? ink : ground.text;
+  const H = 48 * k, box = 31 * k, lead = (H - box) / 2 + 2 * k, color = on ? mark : ground.text;
   // Sinks about 2.5 pt per edge (sized from the Swift capsule, in points) and springs back; centred, as it sits in feeds.
   const sink = pressScale(count === undefined ? 48 : 100, 48);
   // The flood's full radius is Swift's `hypot(width, height) * 1.05` of this capsule (about 100k wide with a count),
@@ -219,10 +221,10 @@ function Reaction({ on, pressed, d, fill, count, pill, k }: { on: boolean; press
           // round, inside the capsule, and widens to its words as it springs out.
           <span className="pointer-events-none absolute left-1/2 top-0 flex justify-center" style={{ width: 0 }}>
             <Liquid bud={{ out: pillOut, rest: [0, -(PILL_H + liquid.joined)], home: [0, home] }} className="flex">
-              <span data-motion data-pill className="flex items-center justify-center overflow-hidden whitespace-nowrap" style={{ width: u((pillOut ? pillW : PILL_H) * k), height: u(PILL_H * k), fontSize: u(13 * k), fontWeight: 600, color: ground.text, transition: t("width", pillOut ? liquid.split : liquid.home) }}>
+              <span data-motion data-pill className="flex items-center justify-center overflow-hidden whitespace-nowrap" style={{ width: u((pillOut ? pillW : PILL_H) * k), height: u(PILL_H * k), fontSize: u(13 * k), fontWeight: 500, color: ground.text, transition: t("width", pillOut ? liquid.split : liquid.home) }}>
                 <BudContent out={pillOut}>
                   <span ref={pillText} className="flex items-center" style={{ gap: u(5 * k), paddingInline: u(12 * k) }}>
-                    <svg viewBox="0 0 24 24" style={{ width: u(11 * k), height: u(11 * k) }} fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                    <svg viewBox="0 0 24 24" style={{ width: u(11 * k), height: u(11 * k) }} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                     {pill}
                   </span>
                 </BudContent>
@@ -238,11 +240,11 @@ function Reaction({ on, pressed, d, fill, count, pill, k }: { on: boolean; press
             <span data-motion className="absolute rounded-full" style={{ width: u(2 * reach), height: u(2 * reach), left: u(lead + box / 2 - reach), top: `calc(50% - ${u(reach)})`, background: fill, transform: `scale(${on ? 1 : 0})`, opacity: on && tinted ? 0 : 1, transition: on ? `${tShaped("transform", "morph", "out94", floodOut(0.94))}, ${t("opacity", "dismiss")}` : tShaped("transform", "dismiss", "in94", floodIn(0.94)) }} />
             <span ref={symbol} data-motion className="relative grid place-items-center" style={{ width: u(box), height: u(box) }}>
               <span data-motion className="absolute" style={{ ...glyph(!on), transition: on ? swapOut : swapIn }}><Glyph24 d={d} filled={false} color={color} size={24 * k} /></span>
-              <span data-motion className="absolute" style={{ ...glyph(on), transition: on ? swapIn : swapOut }}><Glyph24 d={d} filled color={ink} size={24 * k} /></span>
+              <span data-motion className="absolute" style={{ ...glyph(on), transition: on ? swapIn : swapOut }}><Glyph24 d={d} filled color={mark} size={24 * k} /></span>
             </span>
             {count !== undefined && (
               // Data: the count rolls with the toggle, never a beat behind, and never past its number.
-              <span className="relative overflow-hidden tabular-nums" style={{ height: u(20 * k), lineHeight: u(20 * k), fontSize: u(17 * k), fontWeight: 600, fontFamily: font.rounded, color, transition: t("color", "value") }}>
+              <span className="relative overflow-hidden tabular-nums" style={{ height: u(20 * k), lineHeight: u(20 * k), fontSize: u(17 * k), fontWeight: 400, fontFamily: font.stack, color, transition: t("color", "value") }}>
                 <span data-motion className="block" style={{ transform: `translateY(${on ? `-${u(20 * k)}` : 0})`, transition: t("transform", "value") }}>
                   <span className="block">{count}</span>
                   <span className="block">{count + 1}</span>
@@ -256,7 +258,7 @@ function Reaction({ on, pressed, d, fill, count, pill, k }: { on: boolean; press
   );
 }
 
-/** Bare variant: a butter star that sits under an ink outline, like a sticker. No glass to flood, so it keeps its halo. */
+/** Bare variant: an ink star that fills under its outline. No glass to flood, so it keeps its halo. */
 function Sticker({ on, pressed, k }: { on: boolean; pressed: boolean; k: number }) {
   const [burst, setBurst] = useState(0);
   const symbol = useSquash(burst);
@@ -266,11 +268,11 @@ function Sticker({ on, pressed, k }: { on: boolean; pressed: boolean; k: number 
       {/* The ring grows 0.7 to 1.8 times the symbol and thins as it goes (Swift `Ripple`: line (2.5 - 2p) times scale). */}
       {burst > 0 && on && (
         <svg key={burst} data-motion viewBox="0 0 32 32" className="absolute" style={{ left: u(8 * k), top: u(8 * k), width: u(32 * k), height: u(32 * k), overflow: "visible", opacity: 0, animation: `fb-ring ${ms("reveal")}ms ${curve("reveal").easing} ${BEAT}ms forwards` }} aria-hidden>
-          <circle data-motion cx={16} cy={16} r={15} fill="none" stroke={blocks.butter} style={{ strokeWidth: 2.5, animation: `fb-thin ${ms("reveal")}ms ${curve("reveal").easing} ${BEAT}ms both` }} />
+          <circle data-motion cx={16} cy={16} r={15} fill="none" stroke={ink} style={{ strokeWidth: 2, animation: `fb-thin ${ms("reveal")}ms ${curve("reveal").easing} ${BEAT}ms both` }} />
         </svg>
       )}
       <span ref={symbol} data-motion className="relative grid place-items-center" style={{ width: u(31 * k), height: u(31 * k) }}>
-        <span data-motion className="absolute" style={{ transform: `scale(${on ? 1 : 0})`, opacity: on ? 1 : 0, transition: t(["transform", "opacity"], on ? "morph" : "dismiss") }}><Glyph24 d={STAR} filled color={blocks.butter} size={24 * k} /></span>
+        <span data-motion className="absolute" style={{ transform: `scale(${on ? 1 : 0})`, opacity: on ? 1 : 0, transition: t(["transform", "opacity"], on ? "morph" : "dismiss") }}><Glyph24 d={STAR} filled color={ink} size={24 * k} /></span>
         <span className="absolute"><Glyph24 d={STAR} filled={false} color={ground.text} size={24 * k} /></span>
       </span>
     </div>
@@ -287,8 +289,8 @@ export function ReactionTogglePreview() {
   return (
     <Stage>
       <div className="flex items-center" style={{ gap: u(26) }}>
-        <Reaction k={k} on={liked} pressed={press === "like" || press === "all"} d={HEART} fill={blocks.tangerine} count={128} />
-        <Reaction k={k} on={saved} pressed={press === "save" || press === "all"} d={BOOKMARK} fill={blocks.sky} pill="Saved" />
+        <Reaction k={k} on={liked} pressed={press === "like" || press === "all"} d={HEART} fill={status.bad} count={128} />
+        <Reaction k={k} on={saved} pressed={press === "save" || press === "all"} d={BOOKMARK} fill={ink} pill="Saved" />
         <Sticker k={k} on={starred} pressed={press === "star" || press === "all"} />
       </div>
     </Stage>
@@ -314,7 +316,8 @@ const SOFT_STAR = (() => {
   return `${d}Z`;
 })();
 
-const LEVELS = [blocks.tangerine, blocks.sand, blocks.butter, blocks.sage, blocks.sky];
+/** Every score fills its stars in ink (Clear glass: no score colours); the word carries the score. */
+const LEVELS = [ink, ink, ink, ink, ink];
 const LABELS = ["Poor", "Fair", "Good", "Very good", "Great"];
 /** The empty star: the track token, so it reads on both stage themes. */
 const EMPTY = ground.trough;
@@ -419,8 +422,8 @@ export function RatingScrubPreview() {
   // Liquid lengths are in the piece's points: one point is `size / STAR_PT` stage px.
   const k = size / STAR_PT, P = (pt: number) => u(pt * k);
   const pillH = Math.max(32, STAR_PT * 0.9), pad = pillH * 0.42;
-  const wordFont: CSSProperties = { fontSize: P(Math.max(13, STAR_PT * 0.36)), fontWeight: 600 };
-  const figureFont: CSSProperties = { fontSize: P(Math.max(13, STAR_PT * 0.4)), fontWeight: 600, fontFamily: font.rounded };
+  const wordFont: CSSProperties = { fontSize: P(Math.max(13, STAR_PT * 0.36)), fontWeight: 500 };
+  const figureFont: CSSProperties = { fontSize: P(Math.max(13, STAR_PT * 0.4)), fontWeight: 400, fontFamily: font.stack };
   const [words, sizer] = useWidths([...LABELS, "Tap or slide"], wordFont, u(k));
   const [figure, figureSizer] = useWidths(["4"], figureFont, u(k));
   const label = rating > 0 ? LABELS[Math.ceil(rating) - 1] : null;
@@ -463,8 +466,8 @@ export function RatingScrubPreview() {
           <span data-motion className="absolute left-0 flex items-center justify-center" style={{ top: P(above + rowH / 2), width: 0, height: 0, transform: `translateX(${u(star * (cell + gap) + cell / 2)})`, transition: t("transform", "press") }}>
             {/* Home is behind a star, with no glass to melt into, so it thins away on its way there and is gone by the
                 time it lands, as Swift removes it; it shows again the moment it buds. */}
-            <Liquid tint={out ? level : undefined} bud={{ out, rest: [0, rest], home: [0, 0] }} className="flex shrink-0" style={{ opacity: out ? 1 : 0, transition: out ? "opacity 0ms" : `opacity ${Math.round(ms(liquid.home) * 0.6)}ms ease-in` }}>
-              <span data-motion className="flex items-center justify-center overflow-hidden whitespace-nowrap" style={{ width: P(out || still ? readoutW : pillH), height: P(pillH), color: ink, transition: t("width", out ? (riding ? "press" : liquid.split) : liquid.home) }}>
+            <Liquid bud={{ out, rest: [0, rest], home: [0, 0] }} className="flex shrink-0" style={{ opacity: out ? 1 : 0, transition: out ? "opacity 0ms" : `opacity ${Math.round(ms(liquid.home) * 0.6)}ms ease-in` }}>
+              <span data-motion className="flex items-center justify-center overflow-hidden whitespace-nowrap" style={{ width: P(out || still ? readoutW : pillH), height: P(pillH), color: ground.text, transition: t("width", out ? (riding ? "press" : liquid.split) : liquid.home) }}>
                 <BudContent out={out}>
                   <span className="flex items-baseline" style={{ gap: P(6) }}>
                     <span className="tabular-nums" style={figureFont}>{rating}</span>
@@ -478,18 +481,18 @@ export function RatingScrubPreview() {
         <div className="relative">
           <Stars value={rating} size={size} active={down ? index : null} band={band} still={still} />
         </div>
-        <span data-motion aria-hidden className="pointer-events-none absolute rounded-full" style={{ width: u(40 * f), height: u(40 * f), top: u(cell / 2 - 20 * f + 26 * f), left: 0, background: "rgba(255,255,255,.28)", transform: `translateX(${u(finger - 20 * f)})`, opacity: down ? 1 : 0, transition: `${t("transform", "press")}, ${t("opacity", "dismiss")}` }} />
+        <span data-motion aria-hidden className="pointer-events-none absolute rounded-full" style={{ width: u(40 * f), height: u(40 * f), top: u(cell / 2 - 20 * f + 26 * f), left: 0, background: `color-mix(in srgb, ${ground.text} 14%, transparent)`, transform: `translateX(${u(finger - 20 * f)})`, opacity: down ? 1 : 0, transition: `${t("transform", "press")}, ${t("opacity", "dismiss")}` }} />
         {/* The caption: a glass numeral pill joined by a neck to a chip tinted with the score. */}
         <div className="flex justify-center" style={{ marginTop: u(size * 0.5) }}>
           <LiquidGroup unit={u(k)}>
             <span className="flex items-center" style={{ gap: P(liquid.joined) }}>
-              <Liquid className="flex items-center tabular-nums" style={{ height: P(pillH), paddingInline: P(pad), fontFamily: font.rounded, fontSize: P(Math.max(16, STAR_PT * 0.5)), fontWeight: 600, lineHeight: 1 }}>
+              <Liquid className="flex items-center tabular-nums" style={{ height: P(pillH), paddingInline: P(pad), fontFamily: font.stack, fontSize: P(Math.max(16, STAR_PT * 0.5)), fontWeight: 400, lineHeight: 1 }}>
                 <span className="flex items-baseline">
                   <Digit value={Math.floor(rating)} pace={pace} /><span style={{ color: ground.muted }}>.{rating % 1 ? 5 : 0}</span><span style={{ fontSize: P(Math.max(16, STAR_PT * 0.5) * 0.62), color: ground.muted }}> / 5</span>
                 </span>
               </Liquid>
-              <Liquid tint={label ? level : undefined}>
-                <span data-motion className="flex items-center justify-center overflow-hidden whitespace-nowrap" style={{ width: P(chipW), height: P(pillH), color: label ? ink : ground.muted, transition: t("width", down ? "press" : "morph") }}>
+              <Liquid>
+                <span data-motion className="flex items-center justify-center overflow-hidden whitespace-nowrap" style={{ width: P(chipW), height: P(pillH), color: label ? ground.text : ground.muted, fontWeight: label ? 500 : 400, transition: t("width", down ? "press" : "morph") }}>
                   <MorphText text={label ?? "Tap or slide"} style={wordFont} />
                 </span>
               </Liquid>
@@ -577,9 +580,10 @@ function Morph({ state, size, lw }: { state: Status; size: number; lw: number })
   const settled = state === "success" || state === "failure";
   const before = useRef<Status>(state), was = before.current;
   const wasSettled = was === "success" || was === "failure";
-  const block = state === "failure" ? blocks.tangerine : blocks.sage;
+  // Clear glass: either outcome closes as one ink block with a page-colour mark; the caption word carries the colour.
+  const block = signal.fill;
   // A draining block keeps its own colour; only the arc turns back to ink.
-  const filled = useRef<string>(blocks.sage);
+  const filled = useRef<string>(signal.fill);
   if (settled) filled.current = block;
   const arc = useSpin(state === "loading");
   const still = useReduced();
@@ -629,8 +633,8 @@ function Morph({ state, size, lw }: { state: Status; size: number; lw: number })
         {/* Draining, the marks show only through what is left of the block; drawing in, they see all of it. */}
         {/* A beat after the flood the mark draws; the one that no longer applies un-draws first, quickly. */}
         <g mask={settled ? undefined : `url(#${mask})`}>
-          <Strokes d={mark(size * 0.29, false)} on={state === "success"} color={ink} width={mw} delay={2 * STATUS_BEAT} />
-          <Strokes d={mark(size * 0.33, true)} on={state === "failure"} color={ink} width={mw} delay={2 * STATUS_BEAT} />
+          <Strokes d={mark(size * 0.29, false)} on={state === "success"} color={signal.on} width={mw} delay={2 * STATUS_BEAT} />
+          <Strokes d={mark(size * 0.33, true)} on={state === "failure"} color={signal.on} width={mw} delay={2 * STATUS_BEAT} />
         </g>
       </svg>
     </span>
@@ -660,7 +664,7 @@ export function StatusMorphPreview() {
     return () => clearTimeout(timer);
   }, [state]);
   if (caption.text) last.current = caption.text;
-  const font: CSSProperties = { fontSize: u(CAPTION), fontWeight: 600, letterSpacing: "-0.01em" };
+  const font: CSSProperties = { fontSize: u(CAPTION), fontWeight: 500, letterSpacing: "-0.01em" };
   const [widths, sizer] = useWidths(["Saving", "Saved", "Failed"], font, u(1));
   const shown = caption.text !== null;
   const word = last.current, padX = CAPTION * 0.75, height = CAPTION * 1.2 + CAPTION * 0.72;
@@ -674,7 +678,7 @@ export function StatusMorphPreview() {
           <span data-motion className="block" style={{ opacity: shown ? 1 : 0, transform: `translateY(${shown ? 0 : u(CAPTION * 0.5)})`, transition: t(["opacity", "transform"], shown ? "reveal" : "dismiss") }}>
             <LiquidGroup unit={u(1)}>
               <Liquid>
-                <span data-motion className="flex items-center justify-center overflow-hidden whitespace-nowrap" style={{ width: u(padX * 2 + widths[["Saving", "Saved", "Failed"].indexOf(word)]), height: u(height), color: caption.settled ? ground.text : ground.muted, transition: `${t("width", "morph")}, ${t("color", "morph")}` }}>
+                <span data-motion className="flex items-center justify-center overflow-hidden whitespace-nowrap" style={{ width: u(padX * 2 + widths[["Saving", "Saved", "Failed"].indexOf(word)]), height: u(height), color: caption.settled ? (word === "Failed" ? status.bad : status.ok) : ground.muted, transition: `${t("width", "morph")}, ${t("color", "morph")}` }}>
                   <MorphText text={word} style={font} />
                 </span>
               </Liquid>
@@ -697,9 +701,9 @@ const SWEEP_PERIOD = 1600;
 /** The breath's ease in and out: close to Swift's cosine. */
 const SINE = "cubic-bezier(0.37, 0, 0.63, 1)";
 const AGENDA = [
-  { time: "9:30", title: "Design review", sub: "Studio B · 45 min", block: blocks.butter },
-  { time: "11:00", title: "Lunch with Priya", sub: "Ferro Kitchen · 1 h", block: blocks.sage },
-  { time: "16:15", title: "Ship build 4.2", sub: "Release room · 30 min", block: blocks.sky },
+  { time: "9:30", title: "Design review", sub: "Studio B · 45 min", block: ground.field },
+  { time: "11:00", title: "Lunch with Priya", sub: "Ferro Kitchen · 1 h", block: ground.field },
+  { time: "16:15", title: "Ship build 4.2", sub: "Release room · 30 min", block: ground.field },
 ];
 /** The redacted row every bone sits in: Swift sweeps the whole row, so one band crosses it left to right. */
 type Row = { w: number; h: number };
@@ -776,10 +780,10 @@ export function SkeletonLoaderPreview() {
             </div>
           }>
             <div className="flex items-center" style={{ gap: u(14 * S) }}>
-              <span className="grid shrink-0 place-items-center tabular-nums" style={{ width: u(64 * S), height: u(52 * S), borderRadius: u(radius.md * S), background: row.block, color: ink, fontFamily: font.rounded, fontSize: u(15 * S), fontWeight: 600 }}>{row.time}</span>
+              <span className="grid shrink-0 place-items-center tabular-nums" style={{ width: u(64 * S), height: u(52 * S), borderRadius: u(radius.md * S), background: row.block, color: ground.text, fontFamily: font.stack, fontSize: u(15 * S), fontWeight: 400 }}>{row.time}</span>
               <div>
-                <p style={{ fontSize: u(16 * S), fontWeight: 600 }}>{row.title}</p>
-                <p style={{ fontSize: u(14 * S), fontWeight: 600, color: ground.muted, marginTop: u(3 * S) }}>{row.sub}</p>
+                <p style={{ fontSize: u(16 * S), fontWeight: 500 }}>{row.title}</p>
+                <p style={{ fontSize: u(14 * S), fontWeight: 400, color: ground.muted, marginTop: u(3 * S) }}>{row.sub}</p>
               </div>
             </div>
           </Redacted>
@@ -793,9 +797,9 @@ export function SkeletonLoaderPreview() {
 
 type Outcome = "success" | "failure" | "empty";
 const OUTCOMES: { kind: Outcome; eyebrow?: string; title: string; message: string; primary: string; secondary?: string; details?: boolean; block: string }[] = [
-  { kind: "success", eyebrow: "Synced 10:42", title: "Backup complete", message: "2,418 photos and 36 videos are safe in your library.", primary: "Done", block: blocks.sage },
-  { kind: "failure", title: "Couldn't sync", message: "Check your connection and try again.", primary: "Try again", secondary: "Not now", details: true, block: blocks.butter },
-  { kind: "empty", eyebrow: "Invoices", title: "No invoices yet", message: "Invoices you send to clients show up here.", primary: "New invoice", block: blocks.sky },
+  { kind: "success", eyebrow: "Synced 10:42", title: "Backup complete", message: "2,418 photos and 36 videos are safe in your library.", primary: "Done", block: status.ok },
+  { kind: "failure", title: "Couldn't sync", message: "Check your connection and try again.", primary: "Try again", secondary: "Not now", details: true, block: status.bad },
+  { kind: "empty", eyebrow: "Invoices", title: "No invoices yet", message: "Invoices you send to clients show up here.", primary: "New invoice", block: ground.text },
 ];
 
 /** Glyph paths in a unit box, matching the Swift `Glyph` shape. */
@@ -814,9 +818,9 @@ function Copy({ o, hold }: { o: (typeof OUTCOMES)[number]; hold?: string }) {
   const eyebrow = o.eyebrow ?? hold;
   return (
     <>
-      {eyebrow && <p style={{ fontSize: u(12), fontWeight: 600, letterSpacing: "0.1em", color: ground.muted, textTransform: "uppercase", visibility: o.eyebrow ? "visible" : "hidden" }}>{eyebrow}</p>}
-      <p style={{ ...display(34), letterSpacing: "-0.04em", marginTop: eyebrow ? u(8) : 0 }}>{o.title}</p>
-      <p style={{ fontSize: u(17), fontWeight: 600, lineHeight: 1.35, color: ground.muted, marginTop: u(8) }}>{o.message}</p>
+      {eyebrow && <p style={{ fontSize: u(12), fontWeight: 500, letterSpacing: "0.1em", color: ground.muted, textTransform: "uppercase", visibility: o.eyebrow ? "visible" : "hidden" }}>{eyebrow}</p>}
+      <p style={{ ...display(32), marginTop: eyebrow ? u(8) : 0 }}>{o.title}</p>
+      <p style={{ fontSize: u(17), fontWeight: 400, lineHeight: 1.4, color: ground.muted, marginTop: u(8) }}>{o.message}</p>
     </>
   );
 }
@@ -825,11 +829,11 @@ function Copy({ o, hold }: { o: (typeof OUTCOMES)[number]; hold?: string }) {
 function Extras({ o }: { o: (typeof OUTCOMES)[number] }) {
   return (
     <>
-      {o.secondary && <span className="grid place-items-center" style={{ height: u(42), fontSize: u(17), fontWeight: 600, color: ground.muted }}>{o.secondary}</span>}
+      {o.secondary && <span className="grid place-items-center" style={{ height: u(42), fontSize: u(17), fontWeight: 500, color: ground.muted }}>{o.secondary}</span>}
       {o.details && (
-        <Liquid radius={20} className="flex w-full items-center justify-between" style={{ height: u(44), marginTop: u(o.secondary ? 8 : liquid.apart), paddingInline: u(16), fontSize: u(15), fontWeight: 600, color: ground.text }}>
+        <Liquid radius={20} className="flex w-full items-center justify-between" style={{ height: u(44), marginTop: u(o.secondary ? 8 : liquid.apart), paddingInline: u(16), fontSize: u(15), fontWeight: 500, color: ground.text }}>
           Details
-          <svg viewBox="0 0 24 24" style={{ width: u(15), height: u(15) }} fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 9l6 6 6-6" /></svg>
+          <svg viewBox="0 0 24 24" style={{ width: u(15), height: u(15) }} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 9l6 6 6-6" /></svg>
         </Liquid>
       )}
     </>
@@ -852,14 +856,14 @@ function PrimaryRow({ label, pressed, retrying }: { label: string; pressed: bool
       <span className="absolute right-0 top-0">
         <Liquid bud={{ out: retrying, home: [BUBBLE_HOME, 0] }} className="grid place-items-center" style={{ width: u(ACTION_H), height: u(ACTION_H) }}>
           <BudContent out={retrying}>
-            <span data-motion className="block rounded-full" style={{ width: u(22), height: u(22), border: `${u(3)} solid ${ground.subtle}`, borderTopColor: ground.text, animation: "fb-spin .8s linear infinite" }} />
+            <span data-motion className="block rounded-full" style={{ width: u(22), height: u(22), border: `${u(2.2)} solid color-mix(in srgb, ${ground.text} 18%, transparent)`, borderTopColor: ground.text, animation: "fb-spin .8s linear infinite" }} />
           </BudContent>
         </Liquid>
       </span>
       <span data-motion className="relative block" style={{ flex: "1 1 auto", marginRight: retrying ? u(ACTION_H + liquid.joined) : 0, transition: t("margin-right", retrying ? liquid.split : liquid.home) }}>
         {/* Sinks a few points while pressed and springs back with a little give. */}
         <span data-motion className="block" style={{ transform: `scale(${pressed ? pressScale(320, ACTION_H) : 1})`, transition: t("transform", pressed ? "press" : "release") }}>
-          <Liquid tint={signal.fill} className="grid w-full place-items-center" style={{ height: u(ACTION_H), color: signal.on, fontSize: u(18), fontWeight: 600 }}>
+          <Liquid tint={signal.fill} className="grid w-full place-items-center" style={{ height: u(ACTION_H), color: signal.on, fontSize: u(18), fontWeight: 500 }}>
             <MorphText text={label} />
           </Liquid>
         </span>
@@ -924,7 +928,7 @@ export function OutcomeScreenPreview() {
     <Stage>
       <div ref={column} className="flex w-full flex-col items-center text-center" style={{ paddingInline: u(76) }}>
         <div className="relative" style={{ width: u(S), height: u(S) }}>
-          {stage >= 4 && <span key={stage >= 7 ? "again" : "first"} data-motion className="absolute inset-0 rounded-full" style={{ border: `${u(3)} solid ${now.block}`, opacity: 0, animation: `fb-pulse 700ms ${curve("reveal").easing} forwards` }} />}
+          {stage >= 4 && <span key={stage >= 7 ? "again" : "first"} data-motion className="absolute inset-0 rounded-full" style={{ border: `${u(2)} solid ${ground.line}`, opacity: 0, animation: `fb-pulse 700ms ${curve("reveal").easing} forwards` }} />}
           <svg ref={stamp} data-motion viewBox={`0 0 ${S} ${S}`} className="absolute inset-0" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <defs>
               <mask id={mask} maskUnits="userSpaceOnUse" x={0} y={0} width={S} height={S}>
@@ -934,13 +938,13 @@ export function OutcomeScreenPreview() {
               </mask>
             </defs>
             {/* A restamp keeps the block in place and recolours it. */}
-            <circle cx={c} cy={c} r={c} mask={`url(#${mask})`} style={{ fill: now.block, transition: t("fill", "morph") }} />
+            <circle cx={c} cy={c} r={c} mask={`url(#${mask})`} style={{ fill: ground.field }} />
             {/* Drawn in ink, it takes the block's colour as the colour pools, so the ring becomes the block. */}
-            <circle data-motion cx={c} cy={c} r={c - lw / 2} pathLength={1} strokeWidth={lw} transform={`rotate(-90 ${c} ${c})`} style={{ stroke: pooled ? now.block : ground.text, strokeDasharray: "1 2", strokeDashoffset: stage >= 1 ? 0 : 1.02, transition: stage >= 1 ? `${tShaped("stroke-dashoffset", "reveal", "clamp", clamp1)}, ${t("stroke", "morph")}` : "none" }} />
+            <circle data-motion cx={c} cy={c} r={c - lw / 2} pathLength={1} strokeWidth={lw} transform={`rotate(-90 ${c} ${c})`} style={{ stroke: pooled ? ground.field : ground.text, strokeDasharray: "1 2", strokeDashoffset: stage >= 1 ? 0 : 1.02, transition: stage >= 1 ? `${tShaped("stroke-dashoffset", "reveal", "clamp", clamp1)}, ${t("stroke", "morph")}` : "none" }} />
             {/* The mark that no longer applies lifts first, quickly; the new one is pressed in a beat later. */}
             {(retries ? [o.kind, SYNCED.kind] : [o.kind]).map((kind) => {
               const pad = S * (kind === "failure" ? 0.34 : 0.3);
-              return <Strokes key={`${n}-${kind}`} d={glyph(kind, pad, pad, S - pad * 2)} on={kind === now.kind && stage >= (synced ? 6 : 3)} color={ink} width={S * 0.075} />;
+              return <Strokes key={`${n}-${kind}`} d={glyph(kind, pad, pad, S - pad * 2)} on={kind === now.kind && stage >= (synced ? 6 : 3)} color={OUTCOMES.find((x) => x.kind === kind)!.block} width={S * 0.06} />;
             })}
           </svg>
         </div>

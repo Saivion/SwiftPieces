@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { blocks, font, ground, ink, signal } from "./palette";
+import { font, ground, ink, signal, status, surface } from "./palette";
 import { cascade, curve, ms, pop, pressScale, reduced, rubberBand, settleTime, t, type Role, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -112,7 +112,7 @@ const G = {
   moon: "M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z",
 } as const;
 
-function Glyph({ d, size, stroke = 2.4, style }: { d: string; size: number; stroke?: number; style?: CSSProperties }) {
+function Glyph({ d, size, stroke = 2, style }: { d: string; size: number; stroke?: number; style?: CSSProperties }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" style={{ width: u(size), height: u(size), flexShrink: 0, ...style }}>
       <path d={d} />
@@ -125,7 +125,7 @@ function Ground({ children }: { children: ReactNode }) {
 }
 
 const Spinner = ({ color }: { color: string }) => (
-  <span data-motion className="rounded-full" style={{ width: u(18), height: u(18), borderWidth: u(2.4), borderStyle: "solid", borderColor: `${color}40`, borderTopColor: color, animation: "sh-spin .8s linear infinite" }} />
+  <span data-motion className="rounded-full" style={{ width: u(18), height: u(18), borderWidth: u(2.2), borderStyle: "solid", borderColor: `color-mix(in srgb, ${color} 25%, transparent)`, borderTopColor: color, animation: "sh-spin .8s linear infinite" }} />
 );
 
 /**
@@ -211,32 +211,32 @@ export function ToastPreview() {
           <LiquidGroup unit={u(1)} axis="x">
             <div className="flex items-center" style={{ gap: u(liquid.joined) }}>
               <span className="relative shrink-0" style={{ width: u(BUBBLE), height: u(BUBBLE) }}>
-                <Liquid tint={tileOut ? blocks.sage : undefined} bud={{ out: tileOut, home: [tileHome, 0] }} className="absolute inset-0 flex items-center justify-center" style={{ color: ink }}>
+                <Liquid bud={{ out: tileOut, home: [tileHome, 0] }} className="absolute inset-0 flex items-center justify-center" style={{ color: status.ok }}>
                   <BudContent out={tileOut}>
                     <span className="relative grid place-items-center" style={{ width: u(BUBBLE), height: u(BUBBLE) }}>
                       {/* The time left: a ring around the glyph that drains clockwise from the top, holding while touched
                           and once Undo has run, as Swift's TimelineView does. A clock, so it runs under Reduce Motion. */}
                       <svg aria-hidden viewBox="0 0 42 42" className="absolute" style={{ inset: u(5), width: `calc(100% - ${u(10)})`, height: `calc(100% - ${u(10)})`, transform: "rotate(-90deg)" }} fill="none">
-                        <circle cx="21" cy="21" r="19.75" stroke={ink} strokeOpacity={0.14} strokeWidth={2.5} />
-                        <circle data-motion cx="21" cy="21" r="19.75" stroke={ink} strokeOpacity={0.62} strokeWidth={2.5} strokeLinecap="round" pathLength={100} strokeDasharray="100 100" style={{
+                        <circle cx="21" cy="21" r="19.75" stroke={ink} strokeOpacity={0.1} strokeWidth={2} />
+                        <circle data-motion cx="21" cy="21" r="19.75" stroke={ink} strokeOpacity={0.5} strokeWidth={2.5} strokeLinecap="round" pathLength={100} strokeDasharray="100 100" style={{
                           animationName: hidden ? "none" : "sh-drain", animationDuration: "4200ms", animationTimingFunction: "linear", animationFillMode: "both", animationPlayState: running ? "running" : "paused",
                         }} />
                       </svg>
-                      <Glyph d={G.check} size={19} stroke={3} />
+                      <Glyph d={G.check} size={19} stroke={2.2} />
                     </span>
                   </BudContent>
                 </Liquid>
               </span>
               {/* Above the bubbles, so one at home sits under the card. */}
-              <Liquid radius={22} className="relative flex min-w-0 flex-1 flex-col justify-center" style={{ zIndex: 1, minHeight: u(BUBBLE), padding: `${u(6)} ${u(16)}` }}>
-                <span className="block" style={{ fontSize: u(16), fontWeight: 600, lineHeight: 1.25 }}>Conversation archived</span>
-                <span className="block truncate" style={{ fontSize: u(13.5), fontWeight: 600, color: ground.muted, lineHeight: 1.3 }}>Mira Reyes · Invoice 2291</span>
+              <Liquid radius={20} className="relative flex min-w-0 flex-1 flex-col justify-center" style={{ zIndex: 1, minHeight: u(BUBBLE), padding: `${u(6)} ${u(16)}` }}>
+                <span className="block" style={{ fontSize: u(16), fontWeight: 500, lineHeight: 1.25 }}>Conversation archived</span>
+                <span className="block truncate" style={{ fontSize: u(13.5), fontWeight: 400, color: ground.muted, lineHeight: 1.3 }}>Mira Reyes · Invoice 2291</span>
               </Liquid>
               <span className="relative shrink-0" style={{ width: u(ACTION_W), height: u(BUBBLE) }}>
                 {/* The action pops as its check lands; the pop is CSS so the glass and its label pop together. */}
-                <Liquid tint={actionOut ? signal.fill : undefined} bud={{ out: actionOut, home: [-actionHome, 0] }} className="absolute inset-0 flex items-center justify-center" style={{ color: signal.on, fontSize: u(16), fontWeight: 600, animation: phase === "undo" ? popCss.animation : undefined }}>
+                <Liquid bud={{ out: actionOut, home: [-actionHome, 0] }} className="absolute inset-0 flex items-center justify-center" style={{ color: ground.text, fontSize: u(16), fontWeight: 500, animation: phase === "undo" ? popCss.animation : undefined }}>
                   <BudContent out={actionOut}>
-                    <Swap first={<span>Undo</span>} second={<Glyph d={G.check} size={18} stroke={3} />} showSecond={phase === "undo" || leaving} role="snap" blur />
+                    <Swap first={<span>Undo</span>} second={<Glyph d={G.check} size={18} stroke={2.2} />} showSecond={phase === "undo" || leaving} role="snap" blur />
                   </BudContent>
                 </Liquid>
               </span>
@@ -314,27 +314,27 @@ export function ConfirmSheetPreview() {
       <div data-motion className="absolute inset-0" style={{ background: "rgba(0,0,0,.45)", opacity: scrim, transition: move(["opacity"], flickTray) }} />
 
       <div data-motion className="absolute inset-x-0 flex justify-center" style={{ bottom: u(28), paddingInline: u(10), transform: `translateY(${u(offset)})`, transition: move(["transform"], flickCard) }}>
-        <div className="flex w-full flex-col" style={{ maxWidth: u(476), padding: `${u(12)} ${u(24)} ${u(22)}`, borderRadius: u(34), background: ground.surface, boxShadow: `0 ${u(14)} ${u(34)} rgba(0,0,0,.5)` }}>
+        <div className="flex w-full flex-col" style={{ maxWidth: u(476), padding: `${u(12)} ${u(24)} ${u(22)}`, borderRadius: u(30), ...surface.glass }}>
           <span className="self-center rounded-full" style={{ width: u(38), height: u(5), background: quiet }} />
-          <span ref={tile} data-motion className="flex items-center justify-center" style={{ marginTop: u(14), width: u(56), height: u(56), borderRadius: u(18), background: tileDone ? blocks.sage : blocks.tangerine, color: ink, transition: t("background-color", "morph") }}>
+          <span ref={tile} data-motion className="flex items-center justify-center" style={{ marginTop: u(14), width: u(56), height: u(56), borderRadius: u(18), background: ground.field, color: tileDone ? status.ok : status.bad, transition: t("color", "morph") }}>
             <span ref={glyph} data-motion className="flex">
-              <Swap first={<Glyph d={G.trash} size={24} stroke={2.4} />} second={<Glyph d={G.check} size={24} stroke={3.2} />} showSecond={tileDone} role="morph" />
+              <Swap first={<Glyph d={G.trash} size={24} stroke={2} />} second={<Glyph d={G.check} size={24} stroke={2.2} />} showSecond={tileDone} role="morph" />
             </span>
           </span>
-          <p style={{ fontSize: u(26), fontWeight: font.displayWeight, letterSpacing: "-0.03em", marginTop: u(16), lineHeight: 1.1 }}>Delete this note?</p>
-          <p style={{ fontSize: u(15), fontWeight: 600, color: ground.muted, marginTop: u(6), lineHeight: 1.35 }}>It will be removed from your iPhone, iPad and Mac.</p>
+          <p style={{ fontSize: u(24), fontWeight: 400, letterSpacing: "-0.025em", marginTop: u(16), lineHeight: 1.15 }}>Delete this note?</p>
+          <p style={{ fontSize: u(15), fontWeight: 400, color: ground.muted, marginTop: u(6), lineHeight: 1.35 }}>It will be removed from your iPhone, iPad and Mac.</p>
           {/* Two separate actions rest apart, each its own glass capsule, gooey only while cancel buds or melts. */}
           <LiquidGroup unit={u(1)} axis="y" style={{ marginTop: u(20) }}>
             <div className="flex flex-col" style={{ gap: u(liquid.apart) }}>
-              {/* Above cancel, so cancel at home sits under it. The label morphs letter by letter; done, the glass turns sage. */}
-              <Liquid tint={done ? blocks.sage : signal.fill} className="relative flex items-center justify-center" style={{
-                zIndex: 1, height: u(ACTION_H), gap: u(8), color: ink, fontSize: u(17), fontWeight: 600,
+              {/* Above cancel, so cancel at home sits under it. The label morphs letter by letter; the delete confirm is the one filled red, and done it turns ink. */}
+              <Liquid tint={done ? signal.fill : status.badFill} className="relative flex items-center justify-center" style={{
+                zIndex: 1, height: u(ACTION_H), gap: u(8), color: done ? signal.on : "#fff", fontSize: u(17), fontWeight: 500,
                 transform: `scale(${phase === "press" ? confirmPress : 1})`, transition: `${t("transform", phase === "press" ? "press" : "release")}, ${t("background-color", "snap")}`,
               }}>
-                {phase === "busy" ? <Arrive key="spin"><Spinner color={ink} /></Arrive> : done ? <Arrive key="check"><Glyph d={G.check} size={19} stroke={3.2} /></Arrive> : null}
+                {phase === "busy" ? <Arrive key="spin"><Spinner color="#fff" /></Arrive> : done ? <Arrive key="check"><Glyph d={G.check} size={19} stroke={2.2} /></Arrive> : null}
                 <MorphText text={label} />
               </Liquid>
-              <Liquid bud={{ out: cancelOut, home: [0, -cancelHome] }} className="flex items-center justify-center" style={{ height: u(ACTION_H), color: ground.text, fontSize: u(17), fontWeight: 600 }}>
+              <Liquid bud={{ out: cancelOut, home: [0, -cancelHome] }} className="flex items-center justify-center" style={{ height: u(ACTION_H), color: ground.text, fontSize: u(17), fontWeight: 500 }}>
                 <BudContent out={cancelOut}>Cancel</BudContent>
               </Liquid>
             </div>
@@ -365,9 +365,9 @@ const BUTTON_H = 50;
 const skipHome = BUTTON_H / 2 + liquid.apart + (BUTTON_H * liquid.homeScale) / 2;
 /** The banners: Swift's example benefits, as notifications. Each is 60pt tall; the two behind fan 11pt lower. */
 const BANNERS = [
-  [G.clock, "Design review in 30 minutes", blocks.butter],
-  [G.people, "Mara replied to Groceries", blocks.sage],
-  [G.moon, "Quiet hours from 10 PM to 7 AM", blocks.lilac],
+  [G.clock, "Design review in 30 minutes", ground.field],
+  [G.people, "Mara replied to Groceries", ground.field],
+  [G.moon, "Quiet hours from 10 PM to 7 AM", ground.field],
 ] as const;
 const BANNER_H = 60, FAN = 11;
 /** A banner's card: a step off the sheet's surface, solid, so the ones behind never show through. */
@@ -404,7 +404,7 @@ export function PermissionSheetPreview() {
   });
   // The button's look follows the stack two beats later; the spinner answers a tap at once.
   const look = busy ? 0 : cascade(2, beat);
-  const buttonTint = granted ? blocks.sage : denied ? ground.text : signal.fill;
+  const buttonTint = signal.fill;
   const buttonLabel = granted ? "Allowed" : denied ? "Open Settings" : busy ? "Requesting" : "Allow notifications";
   return (
     <Ground>
@@ -412,7 +412,7 @@ export function PermissionSheetPreview() {
       <div data-motion className="absolute inset-0" style={{ background: "rgba(0,0,0,.4)", opacity: up ? 1 : 0, transition: t("opacity", up ? "reveal" : "dismiss") }} />
 
       <div data-motion className="absolute inset-x-0 flex justify-center" style={{ bottom: u(20), paddingInline: u(10), transform: up ? "translateY(0)" : `translateY(${u(440)})`, transition: t("transform", up ? "reveal" : "dismiss") }}>
-        <div key={round} className="flex w-full flex-col items-center" style={{ maxWidth: u(476), padding: `${u(12)} ${u(22)} ${u(20)}`, borderRadius: u(34), background: ground.surface, boxShadow: `0 ${u(14)} ${u(34)} rgba(0,0,0,.45)` }}>
+        <div key={round} className="flex w-full flex-col items-center" style={{ maxWidth: u(476), padding: `${u(12)} ${u(22)} ${u(20)}`, borderRadius: u(30), ...surface.glass }}>
           <span className="rounded-full" style={{ width: u(38), height: u(5), background: quiet }} />
           {/* A preview of what the permission brings: the benefits as a fanned stack of notification banners. They drop
               in one after another, the next is dealt to the front, a grant pops the stack and a denial greys it out. */}
@@ -435,21 +435,21 @@ export function PermissionSheetPreview() {
                   // little give.
                   transition: phase === "rest" ? "none" : phase === "deal" ? t(["transform", "filter"], "settle") : t(["transform", "opacity", "filter"], "reveal", 90 * rank),
                 }}>
-                  <span className="grid shrink-0 place-items-center" style={{ width: u(36), height: u(36), borderRadius: u(10), background: tint, color: ink }}><Glyph d={d} size={17} stroke={2.4} /></span>
-                  <span className="min-w-0 flex-1 truncate" style={{ fontSize: u(15), fontWeight: 600 }}>{text}</span>
-                  <span style={{ fontSize: u(12), fontWeight: 600, color: ground.muted }}>now</span>
+                  <span className="grid shrink-0 place-items-center" style={{ width: u(36), height: u(36), borderRadius: u(36 * 0.42), background: tint, color: ground.text }}><Glyph d={d} size={17} stroke={2} /></span>
+                  <span className="min-w-0 flex-1 truncate" style={{ fontSize: u(15), fontWeight: 500 }}>{text}</span>
+                  <span style={{ fontSize: u(12), fontWeight: 400, color: ground.muted }}>now</span>
                 </div>
               );
             })}
           </div>
           <div className="grid w-full text-center" style={{ marginTop: u(16) }}>
             <div data-motion style={copy(!denied, -6)}>
-              <p style={{ fontSize: u(25), fontWeight: font.displayWeight, letterSpacing: "-0.03em", lineHeight: 1.1 }}>Turn on notifications</p>
-              <p className="mx-auto" style={{ maxWidth: u(360), fontSize: u(14.5), fontWeight: 600, color: ground.muted, marginTop: u(6), lineHeight: 1.35 }}>We only send what matters, and you can change this any time.</p>
+              <p style={{ fontSize: u(24), fontWeight: 400, letterSpacing: "-0.025em", lineHeight: 1.15 }}>Turn on notifications</p>
+              <p className="mx-auto" style={{ maxWidth: u(360), fontSize: u(14.5), fontWeight: 400, color: ground.muted, marginTop: u(6), lineHeight: 1.35 }}>We only send what matters, and you can change this any time.</p>
             </div>
             <div data-motion style={copy(denied, 6)}>
-              <p style={{ fontSize: u(25), fontWeight: font.displayWeight, letterSpacing: "-0.03em", lineHeight: 1.1 }}>Notifications are off</p>
-              <p className="mx-auto" style={{ maxWidth: u(360), fontSize: u(14.5), fontWeight: 600, color: ground.muted, marginTop: u(6), lineHeight: 1.35 }}>Turn them on in Settings whenever you&apos;re ready.</p>
+              <p style={{ fontSize: u(24), fontWeight: 400, letterSpacing: "-0.025em", lineHeight: 1.15 }}>Notifications are off</p>
+              <p className="mx-auto" style={{ maxWidth: u(360), fontSize: u(14.5), fontWeight: 400, color: ground.muted, marginTop: u(6), lineHeight: 1.35 }}>Turn them on in Settings whenever you&apos;re ready.</p>
             </div>
           </div>
           {/* Two separate actions rest apart: Not now melts up into the request button on a grant. */}
@@ -457,13 +457,13 @@ export function PermissionSheetPreview() {
             <LiquidGroup unit={u(1)} axis="y">
               <div className="flex flex-col" style={{ gap: u(liquid.apart) }}>
                 <Liquid tint={buttonTint} className="relative flex items-center justify-center" style={{
-                  zIndex: 1, height: u(BUTTON_H), gap: u(8), color: denied ? ground.bg : ink, fontSize: u(17), fontWeight: 600,
+                  zIndex: 1, height: u(BUTTON_H), gap: u(8), color: signal.on, fontSize: u(17), fontWeight: 500,
                   transform: `scale(${pressed ? permissionPress : 1})`, transition: `${t("transform", pressed ? "press" : "release")}, ${t(["background-color", "color"], "morph", look)}`,
                 }}>
-                  {busy ? <Arrive key="spin"><Spinner color={ink} /></Arrive> : granted ? <Arrive key="check"><Glyph d={G.check} size={19} stroke={3.2} /></Arrive> : null}
+                  {busy ? <Arrive key="spin"><Spinner color={signal.on} /></Arrive> : granted ? <Arrive key="check"><Glyph d={G.check} size={19} stroke={2.2} /></Arrive> : null}
                   <MorphText text={buttonLabel} />
                 </Liquid>
-                <Liquid bud={{ out: !granted, home: [0, -skipHome] }} className="flex items-center justify-center" style={{ height: u(BUTTON_H), fontSize: u(17), fontWeight: 600, color: ground.text }}>
+                <Liquid bud={{ out: !granted, home: [0, -skipHome] }} className="flex items-center justify-center" style={{ height: u(BUTTON_H), fontSize: u(17), fontWeight: 500, color: ground.text }}>
                   <BudContent out={!granted}>Not now</BudContent>
                 </Liquid>
               </div>

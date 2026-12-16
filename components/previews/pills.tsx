@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { font, ground, signal } from "./palette";
+import { font, ground, signal, surface } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 import { usePieceSound } from "./piece-sound";
@@ -16,13 +16,13 @@ const PILL_H = 44;
 
 function Stage({ children }: { children: ReactNode }) {
   return (
-    <div className="absolute inset-0 flex justify-center overflow-hidden" style={{ background: ground.bg, color: ground.text, fontFamily: font.stack, fontWeight: 600, paddingTop: u(46) }}>
+    <div className="absolute inset-0 flex justify-center overflow-hidden" style={{ background: ground.bg, color: ground.text, fontFamily: font.stack, fontWeight: 400, paddingTop: u(46) }}>
       {children}
     </div>
   );
 }
 
-function Glyph({ d, size, color, stroke = 2.2 }: { d: string; size: number; color?: string; stroke?: number }) {
+function Glyph({ d, size, color, stroke = 2 }: { d: string; size: number; color?: string; stroke?: number }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" style={{ width: u(size), height: u(size), flexShrink: 0, color, transition: "color 200ms ease-out" }} fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round">
       <path d={d} />
@@ -77,7 +77,7 @@ function PillShell({ open, width, panel, lead, label, children }: {
           {lead}
           <MorphText text={label} />
         </Liquid>
-        <Liquid radius={open ? 28 : PILL_H / 2} className="absolute overflow-hidden" style={{
+        <Liquid radius={open ? 22 : PILL_H * 0.42} className="absolute overflow-hidden" style={{
           top: u(open ? PILL_H + liquid.joined : 0), left: `calc(50% - ${u(w / 2)})`, width: u(w), height: u(h),
           transition: tr(["top", "left", "width", "height", "border-top-left-radius", "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius"], spring),
         }}>
@@ -126,12 +126,12 @@ export function DatePillPreview() {
           {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => <span key={i} className="text-center" style={{ width: u(cell) }}>{d}</span>)}
         </div>
         <div className="relative" style={{ marginInline: u(12), height: u(rows * DATE_ROW) }}>
-          <span className="absolute rounded-full" style={{ width: u(34), height: u(34), background: signal.fill, left: u((at % 7) * cell + (cell - 34) / 2), top: u(Math.floor(at / 7) * DATE_ROW + 2), transition: tr(["left", "top"], "snap") }} />
+          <span className="absolute" style={{ width: u(34), height: u(34), borderRadius: u(34 * 0.42), background: signal.fill, left: u((at % 7) * cell + (cell - 34) / 2), top: u(Math.floor(at / 7) * DATE_ROW + 2), transition: tr(["left", "top"], "snap") }} />
           {Array.from({ length: MONTH.days }, (_, i) => {
             const n = MONTH.lead + i;
-            const color = i + 1 === day ? signal.on : i + 1 === MONTH.today ? signal.fill : i + 1 < MONTH.today ? ground.subtle : ground.text;
+            const color = i + 1 === day ? signal.on : i + 1 < MONTH.today ? ground.subtle : ground.text;
             return (
-              <span key={i} className="absolute grid place-items-center" style={{ left: u((n % 7) * cell), top: u(Math.floor(n / 7) * DATE_ROW), width: u(cell), height: u(DATE_ROW), fontSize: u(16), color, transition: "color 200ms ease-out" }}>
+              <span key={i} className="absolute grid place-items-center" style={{ left: u((n % 7) * cell), top: u(Math.floor(n / 7) * DATE_ROW), width: u(cell), height: u(DATE_ROW), fontSize: u(16), color, fontWeight: i + 1 === MONTH.today || i + 1 === day ? 500 : 400, transition: "color 200ms ease-out" }}>
                 {i + 1}
               </span>
             );
@@ -186,11 +186,11 @@ export function GuestsPillPreview() {
                 const lit = flash === `${i}${delta}`;
                 const enabled = delta < 0 ? counts[i] > row.min : true;
                 const button = (
-                  <span key={delta} className="grid place-items-center rounded-full" style={{
-                    width: u(36), height: u(36), background: lit ? signal.fill : ground.control, color: lit ? signal.on : ground.text, opacity: enabled ? 1 : 0.35,
+                  <span key={delta} className="grid place-items-center" style={{
+                    width: u(36), height: u(36), borderRadius: u(36 * 0.42), ...(lit ? surface.lens : surface.fill), color: ground.text, opacity: enabled ? 1 : 0.35,
                     transform: `scale(${lit ? 1.1 : 1})`, transition: "background-color 200ms ease-out, color 200ms ease-out, transform 180ms cubic-bezier(.3,1.6,.5,1), opacity 200ms ease-out",
                   }}>
-                    <Glyph d={delta > 0 ? ICON.plus : ICON.minus} size={14} stroke={2.6} />
+                    <Glyph d={delta > 0 ? ICON.plus : ICON.minus} size={14} stroke={2} />
                   </span>
                 );
                 return delta < 0 ? button : [
@@ -232,22 +232,22 @@ export function ReminderPillPreview() {
     }
   });
   const label = shown === null ? "Remind me" : REMINDERS[shown].label;
-  const bell = shown === null ? ground.muted : signal.fill;
+  const bell = shown === null ? ground.muted : ground.text;
   return (
     <Stage>
       <PillShell open={open} width={shown === null ? 146 : 186} panel={[280, REMINDERS.length * REMIND_ROW + 12]} lead={<Glyph d={ICON.bell} size={18} color={bell} />} label={label}>
         <div className="relative" style={{ paddingBlock: u(6) }}>
           <span className="absolute" style={{
-            left: u(6), right: u(6), height: u(REMIND_ROW - 4), top: u(6 + (picked ?? 0) * REMIND_ROW + 2), borderRadius: u(16), background: signal.fill,
+            left: u(6), right: u(6), height: u(REMIND_ROW - 4), top: u(6 + (picked ?? 0) * REMIND_ROW + 2), borderRadius: u((REMIND_ROW - 4) * 0.42), ...surface.lens,
             opacity: picked === null ? 0 : 1, transition: `${tr("top", "snap")}, opacity 160ms ease-out`,
           }} />
           {REMINDERS.map((r, i) => {
             const on = picked === i;
             return (
-              <div key={r.title} className="relative flex items-center" style={{ height: u(REMIND_ROW), paddingInline: u(16), gap: u(10), fontSize: u(17), color: on ? signal.on : ground.text, transition: "color 200ms ease-out" } as CSSProperties}>
-                <span className="grid place-items-center" style={{ width: u(22), color: on ? signal.on : ground.muted }}><Glyph d={r.icon} size={18} /></span>
+              <div key={r.title} className="relative flex items-center" style={{ height: u(REMIND_ROW), paddingInline: u(16), gap: u(10), fontSize: u(17), color: ground.text, fontWeight: on ? 500 : 400 } as CSSProperties}>
+                <span className="grid place-items-center" style={{ width: u(22), color: on ? ground.text : ground.muted }}><Glyph d={r.icon} size={18} /></span>
                 {r.title}
-                <span className="ml-auto tabular-nums" style={{ fontSize: u(13), opacity: on ? 0.75 : 1, color: on ? signal.on : ground.muted }}>{r.detail}</span>
+                <span className="ml-auto tabular-nums" style={{ fontSize: u(13), color: ground.muted }}>{r.detail}</span>
               </div>
             );
           })}
