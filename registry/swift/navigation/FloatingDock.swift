@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Floating Dock
-// description: "A floating liquid glass dock: every item is its own glass bubble, resting apart, and the selected one turns into a brighter glass lens. A drag across the dock lifts each item under the finger like a key while one glass name bubble buds out above it on a liquid neck, glides with the finger and morphs its name, then melts back in as the release commits; badges are small red count bubbles joined to their items, and the whole dock tucks away on scroll."
+// description: "A floating liquid glass dock: every item is its own glass bubble, resting apart, and the selected one turns into accent red glass with a white symbol. A drag across the dock lifts each item under the finger like a key while one glass name bubble buds out above it on a liquid neck, glides with the finger and morphs its name, then melts back in as the release commits; badges are small red count bubbles joined to their items, and the whole dock tucks away on scroll."
 // category: navigation
 // version: "2.2.0"
 // pro: lens-tab-bar
@@ -18,7 +18,7 @@ import SwiftUI
 /// - Parameters:
 ///   - items: Dock items in order. Four or five work best.
 ///   - selection: Index of the selected item.
-///   - tint: Glass tint of the selected item. Defaults to the style's indicator, the house lens (a brighter glass).
+///   - tint: Glass tint of the selected item. Defaults to the style's indicator, the accent red.
 ///   - scrollProgress: 0 keeps the dock in place, 1 tucks it below the screen. Feed it a value derived from scroll direction to hide the dock while scrolling down.
 ///   - style: Tints and ink. Defaults to `.standard`, the house palette.
 public struct FloatingDock: View {
@@ -60,12 +60,12 @@ public struct FloatingDock: View {
             self.usesGlass = usesGlass
         }
 
-        /// Clear glass: the selected item is a brighter glass lens with its icon in the accent red, muted icons on
-        /// clear glass, and accent red count badges with white counts.
+        /// Clear glass: the selected item is an accent red glass bubble with a white icon, muted icons on clear glass,
+        /// and accent red count badges with white counts.
         public static let standard = Style(
             surface: adaptive(0xFFFFFF, 0x1C1C1C),
-            indicator: adaptive(0xFFFFFF, 0x3A3A3C),
-            selectedInk: Color(red: 1, green: 0, blue: 0),
+            indicator: Color(red: 1, green: 0, blue: 0),
+            selectedInk: .white,
             inactive: adaptive(0x737373, 0x8C8C8C),
             badge: Color(red: 1, green: 0, blue: 0)
         )
