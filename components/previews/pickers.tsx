@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
-import { accent, blocks, font, ground, ink, surface } from "./palette";
+import { accent, colorful, font, ground, ink, surface } from "./palette";
 import { curve, shake, t, tiers, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 import { usePieceSound } from "./piece-sound";
@@ -270,9 +270,9 @@ export function ChoiceGroupPreview() {
 // MARK: - Swatch Picker
 
 const SWATCH = 34, SWATCH_GAP = 14, RING_GAP = 3, RING_W = 2.5;
-/** A ramp of neutral tints, light to deep (Clear glass: no candy swatches as content); the check takes the colour that
- *  reads on its swatch: ink on the quiet half, the page colour on the deep half. */
-const SWATCHES = [blocks.sand, blocks.butter, blocks.lilac, blocks.sky, blocks.sage, blocks.tangerine];
+/** The swatches are the content, so they keep prod's colourful palette (`colorful`, accent pass 2); the check is white on
+ *  every swatch, as it reads on all six. */
+const SWATCHES = [colorful.tangerine, colorful.sky, colorful.butter, colorful.sage, colorful.lilac, colorful.sand];
 const SWATCH_STEPS = [1, 4, 2, 0, 5].map((pick) => ({ ms: 900, pick }));
 
 export function SwatchPickerPreview() {
@@ -285,7 +285,7 @@ export function SwatchPickerPreview() {
       <div className="relative flex" style={{ gap: u(SWATCH_GAP), padding: `0 ${u(out)}` }}>
         {SWATCHES.map((color, i) => (
           <span key={color} className="grid place-items-center" style={{ width: u(SWATCH), height: u(SWATCH), borderRadius: 9999, background: color }}>
-            <Check size={14} color={i < 3 ? ground.text : ground.bg} style={{ opacity: i === step.pick ? 1 : 0, transform: `scale(${i === step.pick ? 1 : 0.3})`, transition: t(["opacity", "transform"], "success") }} />
+            <Check size={14} color={accent.on} style={{ opacity: i === step.pick ? 1 : 0, transform: `scale(${i === step.pick ? 1 : 0.3})`, transition: t(["opacity", "transform"], "success") }} />
           </span>
         ))}
         <span className="pointer-events-none absolute" style={{
@@ -378,7 +378,7 @@ export function LevelPickerPreview() {
             <span key={i} className="absolute" style={{ left: u(x(i) + KNOB_W / 2 - 2.5), top: u(TRACK_H / 2 - 2.5), width: u(5), height: u(5), borderRadius: 9999, background: CONTROL }} />
           ))}
           <span className="absolute" style={{
-            top: u(TRACK_IN), bottom: u(TRACK_IN), borderRadius: u((TRACK_H - TRACK_IN * 2) * 0.42), ...surface.lens,
+            top: u(TRACK_IN), bottom: u(TRACK_IN), borderRadius: u((TRACK_H - TRACK_IN * 2) * 0.42), ...surface.lens, background: accent.main,
             left: u(x(step.level)), right: u(TRACK_W - x(step.level) - KNOB_W),
             transition: edges("left", "right", step.level > was),
           }} />
@@ -489,12 +489,12 @@ function Chip({ text, on, dimmed, shakeKey }: { text: string; on: boolean; dimme
   return (
     <span ref={ref} className="relative flex items-center" style={{
       height: u(CHIP_H), paddingLeft: u(on ? 12 : 16), paddingRight: u(16), whiteSpace: "nowrap",
-      color: dimmed && !on ? ground.subtle : ground.text, fontWeight: on ? 500 : 400, borderRadius: u(CHIP_H * 0.42), ...surface.fill,
+      color: on ? accent.on : dimmed ? ground.subtle : ground.text, fontWeight: on ? 500 : 400, borderRadius: u(CHIP_H * 0.42), ...surface.fill,
       transition: [t("padding-left", "morph"), "color 200ms ease-out"].join(", "),
     }}>
-      {/* The flood: a bright glass lens from the leading end that widens to the whole chip. */}
-      <span className="absolute inset-y-0 left-0" style={{ borderRadius: u(CHIP_H * 0.42), ...surface.lens, width: on ? "100%" : u(CHIP_H), opacity: on ? 1 : 0, transition: t(["width", "opacity"], "morph") }} />
-      <Check size={14} color={accent.main} style={{ position: "relative", width: on ? u(14) : 0, marginRight: on ? u(6) : 0, opacity: on ? 1 : 0, transition: t(["width", "margin-right", "opacity"], "morph") }} />
+      {/* The flood: an accent lens from the leading end that widens to the whole chip (prod's red flood, accent pass 2). */}
+      <span className="absolute inset-y-0 left-0" style={{ borderRadius: u(CHIP_H * 0.42), ...surface.lens, background: accent.main, width: on ? "100%" : u(CHIP_H), opacity: on ? 1 : 0, transition: t(["width", "opacity"], "morph") }} />
+      <Check size={14} color={accent.on} style={{ position: "relative", width: on ? u(14) : 0, marginRight: on ? u(6) : 0, opacity: on ? 1 : 0, transition: t(["width", "margin-right", "opacity"], "morph") }} />
       <span className="relative">{text}</span>
     </span>
   );

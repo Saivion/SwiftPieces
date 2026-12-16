@@ -84,6 +84,21 @@ export const blocks = {
   lilac: "var(--pv-tint-3, #5e5e60)",
   sand: "var(--pv-tint-1, #3a3a3c)",
 } as const;
+/** Colorful: the colourful block palette prod shipped before the Clear glass pass (origin/main `blocks`), for pieces whose
+ *  colour IS the content (swatches, card art, pile colours, orb and shader palettes). Plain hex so canvas and colour
+ *  maths can use it. `tangerine` is the accent red. Do not use these for chrome; neutral `blocks` stay as they are. */
+export const colorful = {
+  tangerine: "#ff0000",
+  sky: "#2e8bff",
+  butter: "#ffc21a",
+  sage: "#00c4a7",
+  lilac: "#ff005c",
+  sand: "#ff8a1f",
+} as const;
+export const colorfulList: string[] = Object.values(colorful);
+/** Prod's ink (#141414): the dark label, glyph or shape that sits on a `colorful` fill, in both themes. */
+export const colorfulInk = "#141414";
+
 export type BlockName = keyof typeof blocks;
 export const blockList: string[] = Object.values(blocks);
 

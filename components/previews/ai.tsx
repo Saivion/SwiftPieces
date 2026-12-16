@@ -1,10 +1,10 @@
 "use client";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Center } from "./frame";
-import { accent, blocks, font, ground, ink, groundHex, signal, status, surface } from "./palette";
+import { accent, blocks, colorful, colorfulInk, font, ground, ink, groundHex, signal, status, surface } from "./palette";
 import { curve, pop, pressScale, reduced, roles, settleTime, springValue, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, glass, liquid } from "./piece-liquid";
-import { SIRI, SiriWaveOrb, type OrbPalette } from "./siri-wave-orb";
+import { SIRI_COLOR, SiriWaveOrb, type OrbPalette } from "./siri-wave-orb";
 
 /** iOS points to container units. `s` is cqw per point for the vignette. */
 const pt = (n: number, s: number) => `${+(n * s).toFixed(3)}cqw`;
@@ -256,9 +256,9 @@ export function StreamingReplyPreview() {
     <Stage>
       <span aria-hidden className="pointer-events-none absolute" style={{ fontSize: pt(15, s), fontWeight: 500 }}>{measure}</span>
       <div ref={column} className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col" style={{ width: pt(COLUMN, s), gap: pt(24, s), fontSize: pt(17, s), lineHeight: 1.4, fontWeight: 500 }}>
-        {/* The prompt: a signal-tinted glass bubble with house ink. It steps back while the reply is lifted. */}
+        {/* The prompt: an accent-tinted glass bubble with a white label (prod's red bubble, accent pass 2). It steps back while the reply is lifted. */}
         <LiquidGroup unit={U} className="self-end" style={{ marginLeft: pt(48, s), opacity: lifted ? 0.35 : 1, transition: t("opacity", lifted ? "reveal" : "dismiss") }}>
-          <Liquid tint={signal.fill} style={{ paddingInline: pt(16, s), paddingBlock: pt(11, s), color: signal.on, borderRadius: `${pt(22, s)} ${pt(22, s)} ${pt(6, s)} ${pt(22, s)}` }}>
+          <Liquid tint={accent.main} style={{ paddingInline: pt(16, s), paddingBlock: pt(11, s), color: accent.on, borderRadius: `${pt(22, s)} ${pt(22, s)} ${pt(6, s)} ${pt(22, s)}` }}>
             Summarize the Q3 report in two lines.
           </Liquid>
         </LiquidGroup>
@@ -403,12 +403,12 @@ export function ThinkingStatePreview() {
 // MARK: Prompt Chips
 
 const CHIPS: [string, string, string][] = [
-  ["Summarize", blocks.tangerine, "M4 6h16M4 10h16M4 14h10M4 18h13"],
-  ["Draft a reply", blocks.sky, "M9 14L4 9l5-5M4 9h10a6 6 0 0 1 6 6v4"],
-  ["Action items", blocks.butter, "M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6h9M11 12h9M11 18h9"],
-  ["Plan my week", blocks.sage, "M4 6h16v14H4zM4 10h16M9 3v4M15 3v4"],
-  ["Translate", blocks.lilac, "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"],
-  ["Make it shorter", blocks.tangerine, "M14 10l6-6M20 9V4h-5M10 14l-6 6M4 15v5h5"],
+  ["Summarize", colorful.tangerine, "M4 6h16M4 10h16M4 14h10M4 18h13"],
+  ["Draft a reply", colorful.sky, "M9 14L4 9l5-5M4 9h10a6 6 0 0 1 6 6v4"],
+  ["Action items", colorful.butter, "M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6h9M11 12h9M11 18h9"],
+  ["Plan my week", colorful.sage, "M4 6h16v14H4zM4 10h16M9 3v4M15 3v4"],
+  ["Translate", colorful.lilac, "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"],
+  ["Make it shorter", colorful.tangerine, "M14 10l6-6M20 9V4h-5M10 14l-6 6M4 15v5h5"],
 ];
 /** Swift's example: `.grid(columns: 2)`, 12pt apart both ways. They melt into each other inside 10pt, under that gap,
  *  so they rest as their own bubbles and only join while one flows into another. */
@@ -476,7 +476,7 @@ export function PromptChipsPreview() {
                       opacity: gone ? 0 : 1, filter: `blur(${gone ? pt(6, s) : "0px"})`,
                       transition: step === 0 ? "none" : gone ? "opacity 140ms ease-out, filter 140ms ease-out" : "opacity 300ms ease-out 100ms, filter 300ms ease-out 100ms",
                     }}>
-                      <span ref={me ? disc : undefined} className="grid shrink-0 place-items-center rounded-full" style={{ width: pt(32, s), height: pt(32, s), background: ground.field, color: ground.text }}><Icon d={d} size={pt(14, s)} stroke={2} /></span>
+                      <span ref={me ? disc : undefined} className="grid shrink-0 place-items-center rounded-full" style={{ width: pt(32, s), height: pt(32, s), background: block, color: colorfulInk }}><Icon d={d} size={pt(14, s)} stroke={2} /></span>
                       <span className="truncate">{c}</span>
                     </span>
                   </Liquid>
@@ -667,7 +667,7 @@ export function AssistantOrbPreview() {
   return (
     <Stage>
       <Center className="flex-col gap-[4cqw]">
-        <SiriWaveOrb size="min(46cqw, 60cqh)" palette={CHROME} />
+        <SiriWaveOrb size="min(46cqw, 60cqh)" palette={SIRI_COLOR} />
         <span className="text-[13px]" style={{ color: ground.muted, fontWeight: 500 }}>Thinking</span>
       </Center>
     </Stage>
@@ -677,13 +677,12 @@ export function AssistantOrbPreview() {
 // MARK: Thought Orb
 
 /** The Swift `ThoughtOrb.Palette` presets, same hex values: the mark's colour is the kind of work. */
-/* Clear glass keeps the orb's kernel but in neutral chrome (silver, pale grey, graphite on near black): no hue in a
-   piece. The steps differ only in how bright the bands run, so the fade between them still shows. */
-const CHROME: OrbPalette = { bands: ["#8e8e93", "#e5e5ea", "#48484a", "#c7c7cc"], ground: "#141414", crest: "#ffffff", cool: "#d1d1d6", warm: "#aeaeb2" };
-const SEARCHING: OrbPalette = { bands: ["#636366", "#d1d1d6", "#3a3a3c", "#aeaeb2"], ground: "#121212", cool: "#e5e5ea", warm: "#8e8e93" };
-const READING: OrbPalette = { bands: ["#aeaeb2", "#f2f2f7", "#636366", "#d1d1d6"], ground: "#161616", cool: "#f2f2f7", warm: "#c7c7cc" };
-const WRITING: OrbPalette = { bands: ["#48484a", "#c7c7cc", "#2c2c2e", "#8e8e93"], ground: "#101010", cool: "#d1d1d6", warm: "#757578" };
-const STEPS: [string, OrbPalette][] = [["Thinking", CHROME], ["Searching sources", SEARCHING], ["Reading the thread", READING], ["Drafting a reply", WRITING]];
+/* Accent pass 2: the orb's colour is the content, so the hero and the steps are back on prod's palettes (the Siri Wave
+   colours for Thinking, and the Swift presets for the rest). */
+const SEARCHING: OrbPalette = { bands: ["#2b5cff", "#22d3ee", "#34d399", "#7c3aed"], ground: "#06122a", cool: "#67e8f9", warm: "#a78bfa" };
+const READING: OrbPalette = { bands: ["#4c1dff", "#a855f7", "#14b8a6", "#818cf8"], ground: "#0b0724", cool: "#c7d2fe", warm: "#99f6e4" };
+const WRITING: OrbPalette = { bands: ["#e3170a", "#ffb020", "#ff4f8a", "#8b5cf6"], ground: "#1c0907", cool: "#ffcf7a", warm: "#ff5a3c" };
+const STEPS: [string, OrbPalette][] = [["Thinking", SIRI_COLOR], ["Searching sources", SEARCHING], ["Reading the thread", READING], ["Drafting a reply", WRITING]];
 /** Swift's label beat: the letters, the capsule and the dots reshape together, quicker than morph for a toolbar pill. */
 const PILL_BEAT: Spring = { duration: 0.3, bounce: 0.2 };
 /** Swift's demo steps every 1.8s. */

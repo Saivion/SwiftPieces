@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { ground, groundHex } from "./palette";
+import { colorful, ground, groundHex } from "./palette";
 
-/** Clear glass keeps both fields as shaders but neutral: Silk is a graphite silk with a white sheen in either theme, and
- *  Touch Grid lifts its dots into the theme's ink instead of the brand red. */
-const SILK = "#6e6e73";
+/** Accent pass 2: both fields are colour content, so they are back on prod's red: Silk is the red fabric with a white
+ *  sheen, and Touch Grid lifts its theme-ink dots into the accent red under the finger. */
+const SILK = colorful.tangerine;
 import { reduced, roles, type Spring } from "./piece-motion";
 
 /* Backgrounds. Each preview is the field itself, full bleed, with nothing on top of it: these pieces are surfaces,
@@ -75,7 +75,7 @@ function silkShade(tint: number[], sheen: number[], depth: number, shine: number
   };
 }
 
-/** Silk, in graphite: a neutral fabric with a white sheen, filling the stage. The fabric is the piece, so the folds
+/** Silk, `.tangerine`: the accent red fabric with a white sheen, filling the stage. The fabric is the piece, so the folds
     and the sheen are the whole preview. Like the piece, the folds ease up from rest each time the stage appears. */
 export function SilkPreview() {
   const ref = useShader(silkShade(hexRgb(SILK), [1, 1, 1], 0.3, 22, 2.6, { x: 0.25, y: 0.15 }), 128, 96);
@@ -97,7 +97,7 @@ function springAt(s: Spring, target: number, v0: number, t: number): [number, nu
   return [target + e * (a * c + b * sn), e * ((b * wd - z * w * a) * c - (a * wd + z * w * b) * sn)];
 }
 
-/** Touch Grid, `.standard` style: resting dots are the text color at 0.18 and lift into full ink under the finger,
+/** Touch Grid, `.standard` style: resting dots are the text color at 0.18 and lift into the accent red under the finger,
     swelling 3.2x with a smoothstep falloff. As in the piece, the field swells in on the press spring, springs back on
     the release spring with a slight dip below rest, coasts on along a flick, and a tap sends one ripple out (under
     Reduce Motion it glows in place). A lifted field plays out where it was let go while a new touch swells. The grid
@@ -148,12 +148,13 @@ export function TouchGridPreview() {
       else lift();
     };
     // The dots follow the theme's text colour; a change of theme forces one redraw.
-    let tan = "", dot = "", frame = 0;
+    const tan = hexRgb(colorful.tangerine).map((c) => Math.round(c * 255)).join(",");
+    let dot = "", frame = 0;
     const ink = () => {
       if ((frame++ & 31) && dot) return;
       const v = getComputedStyle(canvas).getPropertyValue("--pv-text").trim();
       const rgb = hexRgb(/^#[0-9a-f]{6}$/i.test(v) ? v : groundHex.text).map((c) => Math.round(c * 255)).join(",");
-      if (rgb !== dot) { dot = tan = rgb; drewIdle = false; }
+      if (rgb !== dot) { dot = rgb; drewIdle = false; }
     };
     const draw = (now: number) => {
       if (!pointer && now > hold && !reduce) probe(now);
