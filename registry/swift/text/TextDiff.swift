@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Text Diff
-// description: "Shows what changed between two versions of a text, word by word. Removed words are struck through in red and new words are underlined, and switching to Clean folds the removed words away so it reads as the final text. Original shows the text as it was. It counts the changes for a caption such as 3 changes, and VoiceOver reads each change as removed or added. For AI rewrites, edit history, suggestions and review screens."
+// description: "Shows what changed between two versions of a text, word by word. Removed words are struck through in grey and new words are underlined, and switching to Clean folds the removed words away so it reads as the final text. Original shows the text as it was. It counts the changes for a caption such as 3 changes, and VoiceOver reads each change as removed or added. For AI rewrites, edit history, suggestions and review screens."
 // category: text
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -21,9 +21,9 @@ public struct TextDiffStyle: Sendable {
     public var font: Font
 
     public init(
-        text: Color = TextDiffStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        removed: Color = TextDiffStyle.adaptive(light: 0xE00000, dark: 0xFF3B30),
-        added: Color = TextDiffStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
+        text: Color = TextDiffStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        removed: Color = TextDiffStyle.adaptive(light: 0x737373, dark: 0x8C8C8C),
+        added: Color = TextDiffStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         font: Font = .body
     ) {
         self.text = text
@@ -80,7 +80,7 @@ public struct TextDiff: View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
         Text(attributed)
             .font(style.font)
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
             .foregroundStyle(style.text)
             .contentTransition(.interpolate)
             .animation(motion.morph, value: mode)
@@ -225,7 +225,7 @@ private struct TextDiffExample: View {
             HStack {
                 Text("Edited by AI · \(TextDiff.changeCount(from: draft, to: rewrite)) changes")
                     .font(.footnote)
-                    .fontWeight(.semibold)
+                    .fontWeight(.medium)
                     .foregroundStyle(.secondary)
                 Spacer()
                 Picker("Show", selection: $mode) {
@@ -238,7 +238,7 @@ private struct TextDiffExample: View {
         }
         .frame(width: 310)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(TextDiffStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(TextDiffStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 

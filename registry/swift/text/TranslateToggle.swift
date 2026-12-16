@@ -29,11 +29,11 @@ public struct TranslateToggleStyle: Sendable {
     public var font: Font
 
     public init(
-        accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = TranslateToggleStyle.adaptive(light: 0x141414, dark: 0x141414),
-        button: Color = TranslateToggleStyle.adaptive(light: 0xE6E4DF, dark: 0x2A2A2A),
-        label: Color = TranslateToggleStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        secondaryLabel: Color = TranslateToggleStyle.adaptive(light: 0x5C5A56, dark: 0xA6A49F),
+        accent: Color = .primary,
+        onAccent: Color = Color(uiColor: .systemBackground),
+        button: Color = TranslateToggleStyle.adaptive(light: 0xE6E6E6, dark: 0x2A2A2A),
+        label: Color = TranslateToggleStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        secondaryLabel: Color = TranslateToggleStyle.adaptive(light: 0x404040, dark: 0xB8B8B8),
         font: Font = .title3
     ) {
         self.accent = accent
@@ -144,7 +144,7 @@ public struct TranslateToggle: View {
                 button
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .background {
             #if canImport(Translation)
             if #available(iOS 18, *) {
@@ -185,12 +185,12 @@ public struct TranslateToggle: View {
                 Text(translating ? "Original" : "Translate")
                     .contentTransition(.interpolate)
             }
-            .font(.subheadline.weight(.semibold))
+            .font(.subheadline.weight(.medium))
             .foregroundStyle(translating ? style.onAccent : style.label)
             .padding(.horizontal, 16)
             .frame(minHeight: 40)
-            .background(translating ? style.accent : style.button, in: .capsule)
-            .contentShape(.capsule)
+            .background(translating ? style.accent : style.button, in: PieceSquircle())
+            .contentShape(PieceSquircle())
         }
         .buttonStyle(PiecePressStyle(depth: 2))
         .animation(.easeOut(duration: 0.25), value: translating)
@@ -343,7 +343,7 @@ private struct TranslateToggleExample: View {
             .frame(width: 300, alignment: .leading)
             .background(.background, in: .rect(cornerRadius: 26, style: .continuous))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(TranslateToggleStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+            .background(TranslateToggleStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -490,3 +490,33 @@ private struct PiecePressStyle: ButtonStyle {
 }
 
 // swiftpieces-motion: end
+
+// MARK: - Piece liquid
+//
+// The SwiftPieces liquid glass language: glass shapes that merge through a neck, bubbles that bud out of
+// and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
+// the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
+// SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
+// swiftpieces-liquid: 1.9.0 (squircle)
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
+    }
+}
+
+// swiftpieces-liquid: end

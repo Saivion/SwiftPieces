@@ -11,7 +11,7 @@
 - `AttributedString` keeps bold, italics and links. With `togglesOnTap`, tapping the body toggles too; a tap that opens a link does not toggle, and lines hidden below the fold have no hit area. Links open through your `openURL` environment action.
 - `isExpanded` lets you drive or observe the state, for example to keep one review open at a time.
 - RTL: the fade and the pill sit on the trailing side, which is the left in right-to-left languages.
-- `Style` sets the pill's label color and weight (semibold, the house weight, by default), fade width (scaled with Dynamic Type) and the optional solid fade color. `.disabled(true)` dims the pill's label and stops toggling. All of the piece's type is semibold.
+- `Style` sets the pill's label color and weight (ink and medium, the house weight, by default), fade width (scaled with Dynamic Type) and the optional solid fade color. `.disabled(true)` dims the pill's label and stops toggling. All of the piece's type is medium.
 - Reduce Motion: the text opens in a 0.2 second ease and closes in 0.18 seconds, with no spring. The pill still moves with the bottom edge of the text and its label cross-fades; the fade waits until the collapse is landing.
 - VoiceOver reads the full text in both states, with links in the rotor. "Show more" and "Show less" actions resize the paragraph for sighted VoiceOver users; the visual pill is hidden from VoiceOver.
 - The pill draws at one line tall but has a hit area of at least 44 by 44 points. There are no haptics: this is reading content.

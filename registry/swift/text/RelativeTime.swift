@@ -19,8 +19,8 @@ public struct RelativeTimeStyle: Sendable {
     public var font: Font
 
     public init(
-        label: Color = RelativeTimeStyle.adaptive(light: 0x5C5A56, dark: 0xA6A49F),
-        accent: Color = RelativeTimeStyle.adaptive(light: 0xE00000, dark: 0xFF3B30),
+        label: Color = RelativeTimeStyle.adaptive(light: 0x404040, dark: 0xB8B8B8),
+        accent: Color = RelativeTimeStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         font: Font = .subheadline
     ) {
         self.label = label
@@ -68,7 +68,7 @@ public struct RelativeTime: View {
         let text = showsExact ? exact : relative(.short)
         Text(text)
             .font(style.font)
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
             .monospacedDigit()
             .lineLimit(1)
             .foregroundStyle(showsExact ? style.accent : style.label)
@@ -134,12 +134,12 @@ private struct RelativeTimeExample: View {
             ForEach(rows, id: \.0) { row in
                 HStack(spacing: 12) {
                     Image(systemName: row.1)
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color(red: 0.078, green: 0.078, blue: 0.078))
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(.primary)
                         .frame(width: 32, height: 32)
-                        .background(Color(red: 0.18, green: 0.545, blue: 1), in: .circle)
+                        .background(Color(uiColor: .tertiarySystemFill), in: .circle)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(row.0).fontWeight(.semibold)
+                        Text(row.0).fontWeight(.medium)
                         RelativeTime(row.2)
                     }
                     Spacer()
@@ -151,7 +151,7 @@ private struct RelativeTimeExample: View {
         }
         .frame(width: 280)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(RelativeTimeStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(RelativeTimeStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
