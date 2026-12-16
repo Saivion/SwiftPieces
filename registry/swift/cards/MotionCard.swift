@@ -296,8 +296,8 @@ private struct MotionCardExample: View {
                             chip(Text("No. 0418").font(.system(.caption, design: .monospaced).weight(.medium)))
                         }
                     }
-                    // Light glass with ink labels, so the chips read on the red card in either appearance.
-                    .environment(\.colorScheme, .light)
+                    // Glass with a faint white tint and white labels, on the red card in either appearance.
+                    .environment(\.colorScheme, .dark)
                     .padding([.horizontal, .top], -10)
                     Spacer(minLength: 8)
                     Text("Late Show")
@@ -327,7 +327,7 @@ private struct MotionCardExample: View {
             .overlay(alignment: .top) {
                 TearLine()
                     .stroke(style: StrokeStyle(lineWidth: 1.5, dash: [4, 5]))
-                    .opacity(0.3)
+                    .opacity(0.5)
                     .frame(height: 1.5)
                     .padding(.horizontal, 19)
                     .offset(y: size.height * tear - 0.75)
@@ -362,13 +362,13 @@ private struct MotionCardExample: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// A caption chip: a small capsule of glass on the ticket, with ink labels. Nothing presses it on its own, so it never swells.
+    /// A caption chip: a small capsule of white-tinted glass on the ticket, with the ticket's white labels. Nothing
+    /// presses it on its own, so it never swells.
     private func chip(_ label: some View) -> some View {
         label
-            .foregroundStyle(Color(red: 0.039, green: 0.039, blue: 0.039))
             .padding(.horizontal, 10)
             .frame(height: 28)
-            .pieceLiquid(PieceSquircle(), interactive: false)
+            .pieceLiquid(PieceSquircle(), tint: .white.opacity(0.2), interactive: false)
     }
 
     private struct TearLine: Shape {

@@ -304,7 +304,7 @@ fileprivate extension EnvironmentValues {
 // MARK: - Example
 
 /// Walking routes: each picture is a neutral placeholder in quiet greys with a cropped giant word (Clear glass: no
-/// colour poster art), under a neutral glass caption. One red element: the first walk's sun, in the accent red.
+/// colour poster art), under a neutral glass caption. One red element in each: the sun, in the accent red.
 private struct ParallaxCardExample: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var art: [Int: Image] = [:]
@@ -321,16 +321,14 @@ private struct ParallaxCardExample: View {
     private static let mist = Color(red: 0.894, green: 0.894, blue: 0.886)
     private static let fog = Color(red: 0.831, green: 0.831, blue: 0.824)
     private static let stone = Color(red: 0.737, green: 0.737, blue: 0.729)
-    private static let paper = Color(red: 0.961, green: 0.961, blue: 0.961)
-    private static let white = Color.white
-    /// The accent red `#FF0000`: the one red element, the first walk's sun.
+    /// The accent red `#FF0000`: the one red element in each picture, its sun.
     private static let red = Color(red: 1, green: 0, blue: 0)
 
     private let walks = [
         Walk(name: "Alfama at dusk", word: "ALFAMA", facts: ["3.2 km", "1 h 10 min"], sky: fog, sun: red),
-        Walk(name: "River to Belém", word: "BELÉM", facts: ["6.8 km", "2 h"], sky: mist, sun: paper),
-        Walk(name: "Graça viewpoints", word: "GRAÇA", facts: ["2.1 km", "45 min"], sky: stone, sun: mist),
-        Walk(name: "Chiado bookshops", word: "CHIADO", facts: ["1.6 km", "40 min"], sky: mist, sun: white)
+        Walk(name: "River to Belém", word: "BELÉM", facts: ["6.8 km", "2 h"], sky: mist, sun: red),
+        Walk(name: "Graça viewpoints", word: "GRAÇA", facts: ["2.1 km", "45 min"], sky: stone, sun: red),
+        Walk(name: "Chiado bookshops", word: "CHIADO", facts: ["1.6 km", "40 min"], sky: mist, sun: red)
     ]
 
     var body: some View {
