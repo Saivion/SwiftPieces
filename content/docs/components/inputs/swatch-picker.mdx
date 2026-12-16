@@ -46,14 +46,14 @@ import SwiftUI
 
 /// Colors for `SwatchPicker`. `.standard` is the house palette.
 public struct SwatchPickerStyle: Sendable {
-    /// The selection ring.
+    /// The selection ring: the accent red by default.
     public var ring: Color
     /// The ring's line width.
     public var ringWidth: CGFloat
     /// The gap between the ring and its swatch.
     public var ringGap: CGFloat
 
-    public init(ring: Color = SwatchPickerStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), ringWidth: CGFloat = 2.5, ringGap: CGFloat = 3) {
+    public init(ring: Color = Color(red: 1, green: 0, blue: 0), ringWidth: CGFloat = 2.5, ringGap: CGFloat = 3) {
         self.ring = ring
         self.ringWidth = ringWidth
         self.ringGap = ringGap

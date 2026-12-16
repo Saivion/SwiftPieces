@@ -178,7 +178,7 @@ public struct AttachmentTray: View {
     public struct Style: Sendable {
         /// The placeholder under a tile while it loads, or after it fails. The add tile is liquid glass.
         public var tile: Color
-        /// Progress rings, the add tile's title and the Retry label.
+        /// The add tile's title and the Retry label.
         public var label: Color
         /// The count on the add tile and the empty-state subtitle.
         public var secondary: Color
@@ -192,6 +192,8 @@ public struct AttachmentTray: View {
         public var signalInk: Color
         /// The glass tint of the check bubble a tile shows once `uploadProgress` reaches 1.
         public var uploaded: Color
+        /// Loading and upload progress rings: the accent red by default.
+        public var progress: Color
         /// Tile corner radius.
         public var cornerRadius: CGFloat
         /// Tile side at the default text size. Tiles grow with Dynamic Type, up to 1.5 times this.
@@ -200,7 +202,7 @@ public struct AttachmentTray: View {
         public var spacing: CGFloat
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(tile: Color? = nil, label: Color? = nil, secondary: Color? = nil, badge: Color? = nil, badgeInk: Color? = nil, signal: Color? = nil, signalInk: Color? = nil, uploaded: Color? = nil, cornerRadius: CGFloat = 18, tileSize: CGFloat = 76, spacing: CGFloat = 10) {
+        public init(tile: Color? = nil, label: Color? = nil, secondary: Color? = nil, badge: Color? = nil, badgeInk: Color? = nil, signal: Color? = nil, signalInk: Color? = nil, uploaded: Color? = nil, progress: Color? = nil, cornerRadius: CGFloat = 18, tileSize: CGFloat = 76, spacing: CGFloat = 10) {
             self.tile = tile ?? adaptive(light: 0xECECEC, dark: 0x262626)
             self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondary = secondary ?? adaptive(light: 0x404040, dark: 0xB8B8B8)
@@ -209,6 +211,7 @@ public struct AttachmentTray: View {
             self.signal = signal ?? .primary
             self.signalInk = signalInk ?? Color(uiColor: .systemBackground)
             self.uploaded = uploaded ?? adaptive(light: 0x1F8F45, dark: 0x3CCF6A)
+            self.progress = progress ?? Color(red: 1, green: 0, blue: 0)
             self.cornerRadius = cornerRadius
             self.tileSize = max(tileSize, 56)
             self.spacing = spacing
@@ -840,10 +843,10 @@ private struct TileView: View {
         let swap = motion.swap.animation(motion.snap)
         switch status {
         case .ring(let progress):
-            LoadingRing(progress: progress, color: style.label, diameter: ringSide)
+            LoadingRing(progress: progress, color: style.progress, diameter: ringSide)
                 .transition(swap)
         case .upload(let progress):
-            LoadingRing(progress: progress, color: style.label, diameter: ringSide)
+            LoadingRing(progress: progress, color: style.progress, diameter: ringSide)
                 .transition(swap)
         case .retry:
             Image(systemName: "arrow.clockwise")

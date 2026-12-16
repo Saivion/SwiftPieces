@@ -44,9 +44,9 @@ registryDependencies: []
 
 import SwiftUI
 
-/// Colors and size for `PageDots`. `.standard` is the house palette: an ink current page among quiet dots.
+/// Colors and size for `PageDots`. `.standard` is the house palette: an accent red current page among quiet dots.
 public struct PageDotsStyle: Sendable {
-    /// The current page's capsule.
+    /// The current page's capsule, and its timer fill while autoplay runs: the accent red by default.
     public var current: Color
     /// The other dots.
     public var dot: Color
@@ -60,7 +60,7 @@ public struct PageDotsStyle: Sendable {
     public var spacing: CGFloat
 
     public init(
-        current: Color = PageDotsStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        current: Color = Color(red: 1, green: 0, blue: 0),
         dot: Color = PageDotsStyle.adaptive(light: 0xC6C6C6, dark: 0x494949),
         timerTrack: Color = PageDotsStyle.adaptive(light: 0xBCBCBA, dark: 0x5E5E60),
         dotSize: CGFloat = 8,
@@ -559,12 +559,12 @@ private struct PieceSquircle: InsettableShape {
 
 <PieceFacts name="PageDots" />
 
-Colors and size for `PageDots`. `.standard` is the house palette: an ink current page among quiet dots.
+Colors and size for `PageDots`. `.standard` is the house palette: an accent red current page among quiet dots.
 
 ## Notes
 
 - Bind `page` to the same index as your `TabView` or paging `ScrollView`. The dots follow it, and a tap or a scrub writes it back.
-- The current page is an ink capsule. On a change the new dot stretches open on a tight spring and the old one closes on a looser one a beat later, so the ink pours from one to the other instead of jumping.
+- The current page is a red capsule. On a change the new dot stretches open on a tight spring and the old one closes on a looser one a beat later, so the red pours from one to the other instead of jumping.
 - Tap a dot to jump to it, or drag along the row to scrub through the pages with a selection tick for each one you cross. The whole row is a 44pt touch target.
 - `autoplay` turns the page after the given time and wraps from the last page to the first. The capsule fills from its leading end as a timer, restarts when the page changes, and pauses while a finger is on the dots.
 - `glass: true` sets the dots on a liquid glass capsule, for dots over photos or busy content.

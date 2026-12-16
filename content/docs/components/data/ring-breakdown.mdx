@@ -254,7 +254,7 @@ public struct RingBreakdown<Format: FormatStyle>: View where Format.FormatInput 
                     let stepped = anySelected && !isSelected
                     let mid = (arc.start.radians + arc.end.radians) / 2
                     let lift: CGFloat = isSelected && !reduceMotion ? 6 : 0
-                    let fill = stepped ? style.rest : color(for: index)
+                    let fill = stepped ? style.rest : (isSelected ? style.selected ?? color(for: index) : color(for: index))
                     // Where that seam falls within this wedge: where the slices before it end without it.
                     let others = total - arc.slice.value
                     let pivot = others > 0 ? min((arc.start.degrees + 90) / 360 * total / others, 1) : 0
@@ -402,7 +402,7 @@ public struct RingBreakdown<Format: FormatStyle>: View where Format.FormatInput 
                     } label: {
                         HStack(spacing: 12) {
                             RoundedRectangle(cornerRadius: 5, style: .continuous)
-                                .fill(color(for: index))
+                                .fill(isSelected ? style.selected ?? color(for: index) : color(for: index))
                                 .frame(width: 14, height: 14)
                             Text(slice.label).font(.body.weight(isSelected ? .medium : .regular))
                             Spacer(minLength: 8)
@@ -539,8 +539,11 @@ public struct RingBreakdownStyle: Sendable {
     public var gap: CGFloat
     /// Corner radius of each slice's ends in points.
     public var cornerRadius: CGFloat
+    /// The selected slice's fill, while the rest step back, and its legend swatch: the accent, `#FF0000`, on `.standard`.
+    /// `nil` keeps the slice's own block.
+    public var selected: Color?
 
-    public init(blocks: [Color], rest: Color, ink: Color, text: Color, muted: Color, gap: CGFloat = 4, cornerRadius: CGFloat = 5) {
+    public init(blocks: [Color], rest: Color, ink: Color, text: Color, muted: Color, gap: CGFloat = 4, cornerRadius: CGFloat = 5, selected: Color? = nil) {
         self.blocks = blocks
         self.rest = rest
         self.ink = ink
@@ -548,17 +551,19 @@ public struct RingBreakdownStyle: Sendable {
         self.muted = muted
         self.gap = gap
         self.cornerRadius = cornerRadius
+        self.selected = selected
     }
 
-    /// Six tints of ink, the first slice in full ink (Clear glass: data carries no hue), on white or charcoal. Copy it
-    /// and change one property to customize.
+    /// Six tints of ink, the first slice in full ink, on white or charcoal, and the selected slice in the accent red,
+    /// `#FF0000`. Copy it and change one property to customize.
     public static let standard = RingBreakdownStyle(
         blocks: zip([0x0A0A0A, 0x4A4A48, 0x767674, 0x9A9A98, 0xBCBCBA, 0xD4D4D2] as [UInt32],
                     [0xFAFAFA, 0xC4C4C6, 0x9A9A9C, 0x7A7A7C, 0x5E5E60, 0x4A4A4C] as [UInt32]).map { adaptive($0, $1) },
         rest: adaptive(0xECECEC, 0x2E2E2E),
         ink: adaptive(0x0A0A0A, 0xFAFAFA),
         text: adaptive(0x0A0A0A, 0xFAFAFA),
-        muted: adaptive(0x404040, 0xB8B8B8)
+        muted: adaptive(0x404040, 0xB8B8B8),
+        selected: Color(red: 1, green: 0, blue: 0)
     )
 
     /// The picked chip's glass: a step brighter than the glass around it.
@@ -1185,7 +1190,7 @@ Ring chart with scrub-to-select, a lifted slice, and a built-in legend. The ring
 
 - Slices are solid blocks in six tints of ink, the first slice in full ink (Clear glass: data carries no hue), separated by a 4 pt gap with rounded ends. Each slice is filled and stroked with a round join, so the corners stay soft at any size.
 - Drag anywhere on the ring and the selection follows your finger around it, with a `.selection` tick at every slice boundary. Release keeps the selection; tap the hole or the selected legend chip to clear it. Only changes made on the ring, the legend or with VoiceOver tick: a parent setting `selection`, or new data clearing it, stays silent.
-- The selected slice pulls 6 pt outward along its mid-angle with visible give and lifts a soft shadow, and drops back firmly when it lets go. The others step back to a solid resting color a beat later on a calmer spring, never a faded wash, so a selection reads as one wedge pulling out; clearing brings everything back together. The center is liquid glass over a regular figure with dimmed decimals: a glass pill names the selection ("Total" when nothing is picked), morphing letter by letter, and the selected slice's share buds out of the pill's end as a chip tinted with the slice's color, resting joined to the pill by a liquid neck while the pair slides over to stay centered. Moving to another slice keeps the chip out: its share rolls and its tint changes in place. Clearing the selection drains its tint and melts it back into the pill. The figure and the share roll without overshoot. The legend is a stack of glass chips resting apart; the picked chip takes its slice's tint with ink text on the slice's beat, the other chips' text steps back on the same follow-through while their glass stays whole, and chips sink slightly when pressed.
+- The selected slice fills with the red accent, `#FF0000` (`Style.selected`; `nil` keeps its own block), pulls 6 pt outward along its mid-angle with visible give and lifts a soft shadow, and drops back firmly when it lets go. The others step back to a solid resting color a beat later on a calmer spring, never a faded wash, so a selection reads as one wedge pulling out; clearing brings everything back together. The center is liquid glass over a regular figure with dimmed decimals: a glass pill names the selection ("Total" when nothing is picked), morphing letter by letter, and the selected slice's share buds out of the pill's end as a chip tinted with the slice's color, resting joined to the pill by a liquid neck while the pair slides over to stay centered. Moving to another slice keeps the chip out: its share rolls and its tint changes in place. Clearing the selection drains its tint and melts it back into the pill. The figure and the share roll without overshoot. The legend is a stack of glass chips resting apart; the picked chip takes its slice's tint with ink text on the slice's beat, the other chips' text steps back on the same follow-through while their glass stays whole, and chips sink slightly when pressed.
 - The ring sweeps in clockwise from the top on first appearance, and again only when data lands in an empty ring, while the center pill and figure are there from the start. New values after that slide the seams to their new angles with no overshoot, even when the selection changes with them, the center figure rolls to its new value, and the selection stays while its label is still there. A slice that arrives opens from the seam between its neighbors as they make room, and one that leaves folds back into it, so the ring never shows more than the whole.
 - `tint` overrides the first slice; `color` on a slice overrides any slice. `Style` sets `blocks`, `rest`, `ink`, `text`, `muted`, `gap`, and `cornerRadius`. The default thickness is 34 pt. Strings are regular, the picked legend row medium; size sets the hierarchy.
 - The ring is one VoiceOver element: it reads the selected slice or the total, and swiping up or down moves the selection. Legend chips are 44 pt buttons with their value. Reduce Motion drops the lift, the share chip's bud (it fades in and out in place beside the pill), the letter morph (the name crossfades) and the press scale (a pressed chip dims instead), fades the ring in instead of sweeping it, and crossfades digits instead of rolling them. New values still slide the seams, and slices still open and fold, on a shorter spring with no overshoot. Colors, the shadow and the haptics stay. Under Reduce Transparency the glass draws solid.

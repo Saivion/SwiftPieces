@@ -67,24 +67,27 @@ public struct FilterRail: View {
         public var secondaryLabel: Color
         /// The glass tint of the single-select puck that travels between chips.
         public var indicator: Color
-        /// Text on the single-select puck.
+        /// Text on the single-select puck: the accent red by default.
         public var onIndicator: Color
         /// Glass tints of multi-select picks, assigned by option position so a chip keeps its color. The house palette is ink: a pick is a selection.
         public var blocks: [Color]
         /// Text on multi-select picks.
         public var ink: Color
+        /// The check on multi-select picks: the accent red by default.
+        public var check: Color
         /// Visible chip height. The tap target stays at least 44pt.
         public var chipHeight: CGFloat
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(chip: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, indicator: Color? = nil, onIndicator: Color? = nil, blocks: [Color]? = nil, ink: Color? = nil, chipHeight: CGFloat = 40) {
+        public init(chip: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, indicator: Color? = nil, onIndicator: Color? = nil, blocks: [Color]? = nil, ink: Color? = nil, check: Color? = nil, chipHeight: CGFloat = 40) {
             self.chip = chip ?? .clear
             self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xA6A49F)
             self.indicator = indicator ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
-            self.onIndicator = onIndicator ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
+            self.onIndicator = onIndicator ?? Color(red: 1, green: 0, blue: 0)
             self.blocks = (blocks?.isEmpty == false ? blocks : nil) ?? [adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)]
             self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
+            self.check = check ?? Color(red: 1, green: 0, blue: 0)
             self.chipHeight = chipHeight
         }
 
@@ -346,7 +349,7 @@ public struct FilterRail: View {
     private func labelRow(color: Color, countColor: Color) -> some View {
         HStack(spacing: spacing) {
             ForEach(options, id: \.self) { option in
-                ChipFace(title: option, count: counts[option], check: false, color: color, countColor: countColor, height: style.chipHeight)
+                ChipFace(title: option, count: counts[option], check: false, checkColor: style.check, color: color, countColor: countColor, height: style.chipHeight)
             }
         }
         .fixedSize()
@@ -449,7 +452,7 @@ public struct FilterRail: View {
             // Glass tinted only with meaning: the puck's ink where it rests, a pick's tint, neutral otherwise.
             let tint: Color? = holdsPuck ? style.indicator : picked ? fill : style.chip == .clear ? nil : style.chip
             Button(action: action) {
-                ChipFace(title: title, count: count, check: picked, color: ink ?? style.label, countColor: ink?.opacity(0.62) ?? style.secondaryLabel, height: style.chipHeight)
+                ChipFace(title: title, count: count, check: picked, checkColor: style.check, color: ink ?? style.label, countColor: ink?.opacity(0.62) ?? style.secondaryLabel, height: style.chipHeight)
                     .mask {
                         if let cut {
                             PuckShape(lower: cut.lowerBound, upper: cut.upperBound, height: style.chipHeight, inverted: true).fill(style: FillStyle(eoFill: true))
@@ -476,6 +479,7 @@ public struct FilterRail: View {
         let title: String
         let count: Int?
         let check: Bool
+        let checkColor: Color
         let color: Color
         let countColor: Color
         let height: CGFloat
@@ -485,6 +489,7 @@ public struct FilterRail: View {
                 if check {
                     Image(systemName: "checkmark")
                         .font(.caption.weight(.medium))
+                        .foregroundStyle(checkColor)
                         // A glyph arriving inside the glass blurs in, and blurs out as the pick lets go.
                         .transition(PieceMotion(reduceMotion: reduceMotion).swap)
                 }
@@ -1046,9 +1051,9 @@ Horizontal rail of liquid glass chips bound to a `Set` of selected titles. The c
 ## Notes
 
 - Every chip is a liquid glass capsule. Chips are separate choices, so they rest apart, outside the distance at which glass melts together, and only goo while something crosses or buds from them.
-- Single-select marks the pick with one glass puck tinted `Style.indicator`, ink by default, with labels in the background color. At rest the selected chip carries the tint itself, so it moves with the chip through any layout change, such as counts refreshing. On a new pick the puck lifts off and travels edge by edge: the edge facing the new chip leads on a snap spring and the far edge follows a beat later on a slightly looser one, so the puck stretches toward the pick (by about an eighth of the jump) and gathers in on it, melting into each chip it crosses on the way. The edges move in points, so the pace stays even across chips of different widths. It lands with a little give, each edge a few percent of the jump past its mark, and settles without wobbling, and a pick made while it is still landing retargets it smoothly. At the first or last chip the rail's end stops the leading edge, so the puck squashes against the end with its squircle cap intact. Once the far edge settles, the new chip takes the tint back. Tapping the selected chip again keeps it selected, so include an "All" option if you need a neutral state.
+- Single-select marks the pick with one glass puck tinted `Style.indicator`, ink by default, with labels in the accent red (`Style.onIndicator`). At rest the selected chip carries the tint itself, so it moves with the chip through any layout change, such as counts refreshing. On a new pick the puck lifts off and travels edge by edge: the edge facing the new chip leads on a snap spring and the far edge follows a beat later on a slightly looser one, so the puck stretches toward the pick (by about an eighth of the jump) and gathers in on it, melting into each chip it crosses on the way. The edges move in points, so the pace stays even across chips of different widths. It lands with a little give, each edge a few percent of the jump past its mark, and settles without wobbling, and a pick made while it is still landing retargets it smoothly. At the first or last chip the rail's end stops the leading edge, so the puck squashes against the end with its squircle cap intact. Once the far edge settles, the new chip takes the tint back. Tapping the selected chip again keeps it selected, so include an "All" option if you need a neutral state.
 - While the puck travels, every label is drawn twice, in the chip's ink outside the puck and in `Style.onIndicator` inside it, so a label turns exactly under the puck's edge as it passes instead of crossfading. If a `Set` with several titles reaches a single-select rail, the puck sits on the first of them in `options` order.
-- Multi-select tints each picked chip's glass and blurs a check into it. The tint comes on as the press springs back, so a pick clicks on in one motion. Tints come from `Style.blocks` by option position, so a chip keeps its color wherever it moves; the house palette is ink, since a pick is a selection. Picks file to the leading edge first and the rest of the chips make room a beat after. A chip that travels far can carry its give a little into the gap as it lands, and slips under its neighbor rather than over: a new pick under the chip before it, a deselected chip under the chip after it.
+- Multi-select tints each picked chip's glass and blurs a red check into it. The tint comes on as the press springs back, so a pick clicks on in one motion. Tints come from `Style.blocks` by option position, so a chip keeps its color wherever it moves; the house palette is ink, since a pick is a selection. Picks file to the leading edge first and the rest of the chips make room a beat after. A chip that travels far can carry its give a little into the gap as it lands, and slips under its neighbor rather than over: a new pick under the chip before it, a deselected chip under the chip after it.
 - The first pick buds a glass Clear chip out of the leading end of the first chip, into room the rail opens for it, with a count of the picks that rolls as it changes. Clearing lets every pick go together and the Clear chip melts back into the chip that slides to the front as the room closes.
 - `counts` adds a result count after each title; VoiceOver reads it as the chip's value.
 - Selection changes set `scrollPosition(id:)`, so the chosen chip centers itself (single) or the rail returns to its leading edge (multi). The scroll follows a beat behind on a calmer spring, so it never stacks with the puck into one lurch.

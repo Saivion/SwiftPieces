@@ -46,7 +46,7 @@ import SwiftUI
 
 /// Colors and spacing for `ReorderList`. `.standard` is the house palette.
 public struct ReorderListStyle: Sendable {
-    /// The grip of the row being dragged.
+    /// The grip of the row being dragged: the accent red by default.
     public var accent: Color
     /// The grip at rest.
     public var grip: Color
@@ -56,7 +56,7 @@ public struct ReorderListStyle: Sendable {
     public var cornerRadius: CGFloat
 
     public init(
-        accent: Color = .primary,
+        accent: Color = Color(red: 1, green: 0, blue: 0),
         grip: Color = ReorderListStyle.adaptive(light: 0x737373, dark: 0x6F6D69),
         spacing: CGFloat = 8,
         cornerRadius: CGFloat = 18
@@ -525,7 +525,7 @@ Colors and spacing for `ReorderList`. `.standard` is the house palette.
 ## Notes
 
 - Give it a binding to an array of `Identifiable` items and a row builder. A glass grip is added at the end of each row; the drop writes the new order back to the array.
-- Hold the grip briefly and the row lifts: a slight scale, a soft shadow and an ink grip, with a medium haptic. It follows the finger exactly while the rows it passes spring aside, with a selection tick at each new slot.
+- Hold the grip briefly and the row lifts: a slight scale, a soft shadow and a red grip, with a medium haptic. It follows the finger exactly while the rows it passes spring aside, with a selection tick at each new slot.
 - On release the move is written in the same frame the rows settle, so nothing jumps, and the dropped row springs the last few points into its slot with a success haptic.
 - Rows are spaced by the height of the first row, so keep them one height. It is a plain stack, not a `List`, for the short lists people arrange by hand.
 - VoiceOver gets Move up and Move down actions on every row, so it can be reordered without dragging.

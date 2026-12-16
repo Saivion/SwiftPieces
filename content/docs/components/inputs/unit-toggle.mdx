@@ -48,7 +48,7 @@ import SwiftUI
 public struct UnitToggleStyle: Sendable {
     /// The pill on the chosen unit: a brighter glass lens by default.
     public var accent: Color
-    /// The chosen unit's label.
+    /// The chosen unit's label: the accent red by default.
     public var onAccent: Color
     /// The number and the other units.
     public var label: Color
@@ -59,7 +59,7 @@ public struct UnitToggleStyle: Sendable {
 
     public init(
         accent: Color = UnitToggleStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3C),
-        onAccent: Color = UnitToggleStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        onAccent: Color = Color(red: 1, green: 0, blue: 0),
         label: Color = UnitToggleStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondaryLabel: Color = UnitToggleStyle.adaptive(light: 0x404040, dark: 0xA6A49F),
         valueFont: Font = .system(size: 34, weight: .regular)

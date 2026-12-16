@@ -51,13 +51,16 @@ public struct InlineAddStyle: Sendable {
     public var accent: Color
     /// The prompt while the row is idle.
     public var prompt: Color
+    /// The text caret while you type: the accent red by default.
+    public var caret: Color
     /// The row's corner radius. Match your rows.
     public var cornerRadius: CGFloat
 
     /// Pass only what you want to change; `nil` keeps the house value.
-    public init(accent: Color? = nil, prompt: Color? = nil, cornerRadius: CGFloat = 16) {
+    public init(accent: Color? = nil, prompt: Color? = nil, caret: Color? = nil, cornerRadius: CGFloat = 16) {
         self.accent = accent ?? Color.primary
         self.prompt = prompt ?? Color.secondary
+        self.caret = caret ?? Color(red: 1, green: 0, blue: 0)
         self.cornerRadius = cornerRadius
     }
 
@@ -110,6 +113,7 @@ public struct InlineAddRow: View {
             ZStack(alignment: .leading) {
                 if editing {
                     TextField(prompt, text: $text)
+                        .tint(style.caret)
                         .focused($focused)
                         .submitLabel(.next)
                         .onSubmit(commit)

@@ -87,7 +87,7 @@ public struct TokenField: View {
         public var chips: [Color]
         /// Text and the remove glyph on tinted glass.
         public var ink: Color
-        /// Typed text, suggestions, chip text on neutral glass and the focus ring.
+        /// Typed text, suggestions and chip text on neutral glass.
         public var label: Color
         /// Placeholder, the limit count and the unmatched part of a suggestion.
         public var placeholder: Color
@@ -95,13 +95,15 @@ public struct TokenField: View {
         public var error: Color
         /// The tint of a highlighted chip, armed for removal.
         public var selection: Color
+        /// The text caret and the focus ring on neutral glass: the accent red by default. On tinted glass they take `ink`.
+        public var focus: Color
         /// Corner radius of the suggestion list. The chips and the input are squircles, their corners 42% of their height.
         public var cornerRadius: CGFloat
         /// Minimum height of the field. Its chips and input are centred in it.
         public var minHeight: CGFloat
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(field: Color? = nil, chips: [Color]? = nil, ink: Color? = nil, label: Color? = nil, placeholder: Color? = nil, error: Color? = nil, selection: Color? = nil, cornerRadius: CGFloat = 18, minHeight: CGFloat = 56) {
+        public init(field: Color? = nil, chips: [Color]? = nil, ink: Color? = nil, label: Color? = nil, placeholder: Color? = nil, error: Color? = nil, selection: Color? = nil, focus: Color? = nil, cornerRadius: CGFloat = 18, minHeight: CGFloat = 56) {
             self.field = field ?? .clear
             self.chips = (chips?.isEmpty == false ? chips : nil) ?? [.clear]
             self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
@@ -109,6 +111,7 @@ public struct TokenField: View {
             self.placeholder = placeholder ?? adaptive(light: 0x404040, dark: 0xA6A49F)
             self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)
             self.selection = selection ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.focus = focus ?? Color(red: 1, green: 0, blue: 0)
             self.cornerRadius = cornerRadius
             self.minHeight = max(minHeight, 44)
         }
@@ -470,7 +473,7 @@ public struct TokenField: View {
                         .font(.body.weight(.medium))
                         .lineLimit(1...4)
                         .foregroundStyle(ink)
-                        .tint(ink)
+                        .tint(tint == nil ? style.focus : ink)
                         .focused($isFocused)
                         .onSubmit(commitTyped)
                         .accessibilityLabel(inputLabel)
@@ -481,7 +484,7 @@ public struct TokenField: View {
             // points in from the edge, so chips budding from the field meet clean glass and their necks never cut it.
             .overlay {
                 RoundedRectangle(cornerRadius: max(chipHeight * 0.42 - 3, 0), style: .continuous)
-                    .strokeBorder(ink, lineWidth: 2)
+                    .strokeBorder(tint == nil ? style.focus : ink, lineWidth: 2)
                     .padding(3)
                     .opacity(isFocused || isInvalid ? 1 : 0)
                     // A refusal with nothing else on screen dims the ring for a beat, even when it was already showing:

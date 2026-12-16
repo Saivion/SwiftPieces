@@ -49,7 +49,7 @@ import UIKit
 ///
 /// - Parameters:
 ///   - presentation: `.dots`, `.sheen` (reply-shaped bars), or `.text(label)`.
-///   - tint: Optional single color for the dots, mark and sheen. `nil` uses the house blocks for the dots and a neutral sheen.
+///   - tint: Optional single color for the dots, mark and sheen. `nil` uses the accent red for the dots and a neutral sheen.
 ///   - lineCount: Number of placeholder bars in the `.sheen` presentation.
 ///   - duration: Seconds per sheen sweep; the dots and mark breathe on the same clock.
 ///   - style: Colors, the assistant name and whether the header with elapsed seconds shows. Defaults to the house palette.
@@ -204,8 +204,8 @@ public struct ThinkingState: View {
 public extension ThinkingState {
     /// Look of a `ThinkingState`. Start from `.standard` and change what you need.
     struct Style: Sendable {
-        /// The three dots, in order, unless `tint` is passed.
-        public var dots: [Color] = [Style.adaptive(0x0A0A0A, 0xFAFAFA), Style.adaptive(0x737373, 0x8C8C8C), Style.adaptive(0xBCBCBA, 0x5E5E60)]
+        /// The three dots, in order, unless `tint` is passed: the accent, `#FF0000`, all three.
+        public var dots: [Color] = Array(repeating: Color(red: 1, green: 0, blue: 0), count: 3)
         /// Placeholder bar fill.
         public var bar: Color = Style.adaptive(0xE1E1E1, 0x262626)
         /// The band that sweeps the bars.
@@ -226,7 +226,7 @@ public extension ThinkingState {
 
         public init() {}
 
-        /// The house palette (Clear glass): dots in ink and two tints of it over quiet bars.
+        /// The house palette (Clear glass): dots in the accent red, `#FF0000`, over quiet bars.
         public static let standard = Style()
 
         private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -709,7 +709,7 @@ Placeholder for a reply that has not started. Every presentation mirrors the `St
 ## Notes
 
 - Every presentation shares the `StreamingReply` layout: a liquid glass header pill (breathing ink mark, name and a THINKING · 3S elapsed label that counts up) and then content sized to a body line, so swapping `ThinkingState` for a `StreamingReply` lands on the same pill and does not shift anything. Set `style.showsHeader = false` for content only.
-- `.dots` rises three dots (ink and two tints of it by default), `.sheen` sweeps a band across reply-shaped bars, and `.text(label)` sweeps the band through the label's glyphs.
+- `.dots` rises three dots (in the red accent, `#FF0000`, by default), `.sheen` sweeps a band across reply-shaped bars, and `.text(label)` sweeps the band through the label's glyphs.
 - One `TimelineView` drives the mark's breath, the dots and the sheen, so they stay phase-locked. It starts when the placeholder appears: the first pass enters from the leading edge and the dots rise from rest. `duration` sets the period of one pass.
 - Each pass eases the band across over the first 80% of `duration`, then rests just clear of the view before the next. The band slides whole, so it keeps its width as it enters and leaves. The mark draws in and turns on the same beat and is back to full size and upright between passes, which is the `StreamingReply` mark's pose. Each dot eases out of rest and back, as in `StreamingReply`.
 - Each second the count morphs: the digits it shares with the last one hold still and the new ones blur in, in tabular figures, so the pill only widens (with a little give) when the count gains a digit. THINKING · holds still.
@@ -730,7 +730,7 @@ ThinkingStateExample().preferredColorScheme(.light)
 | Parameter | Description |
 | --- | --- |
 | `presentation` | `.dots`, `.sheen` (reply-shaped bars), or `.text(label)`. |
-| `tint` | Optional single color for the dots, mark and sheen. `nil` uses the house blocks for the dots and a neutral sheen. |
+| `tint` | Optional single color for the dots, mark and sheen. `nil` uses the accent red for the dots and a neutral sheen. |
 | `lineCount` | Number of placeholder bars in the `.sheen` presentation. |
 | `duration` | Seconds per sheen sweep; the dots and mark breathe on the same clock. |
 | `style` | Colors, the assistant name and whether the header with elapsed seconds shows. Defaults to the house palette. |

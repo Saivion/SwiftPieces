@@ -216,7 +216,7 @@ private struct DoneSinksExample: View {
                         } label: {
                             Image(systemName: task.isDone ? "checkmark.circle.fill" : "circle")
                                 .font(.title2)
-                                .foregroundStyle(task.isDone ? Color.primary : Color.secondary)
+                                .foregroundStyle(task.isDone ? Color(red: 1, green: 0, blue: 0) : Color.secondary)
                         }
                         .buttonStyle(.plain)
                         .sensoryFeedback(.impact(weight: .light), trigger: task.isDone)

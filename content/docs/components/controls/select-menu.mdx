@@ -48,7 +48,7 @@ import SwiftUI
 public struct SelectMenuStyle: Sendable {
     /// The selected row's fill: a brighter glass lens by default.
     public var accent: Color
-    /// Text and check on the selected row.
+    /// Text on the selected row.
     public var onAccent: Color
     /// The value in the pill and the option titles.
     public var label: Color
@@ -56,19 +56,23 @@ public struct SelectMenuStyle: Sendable {
     public var secondaryLabel: Color
     /// The hairline between the pill's value and the list.
     public var divider: Color
+    /// The check on the selected row: the accent, `#FF0000`.
+    public var check: Color
 
     public init(
         accent: Color = SelectMenuStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3C),
         onAccent: Color = SelectMenuStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         label: Color = SelectMenuStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondaryLabel: Color = SelectMenuStyle.adaptive(light: 0x404040, dark: 0xA6A49F),
-        divider: Color = SelectMenuStyle.adaptive(light: 0xE3E3E3, dark: 0x2E2E2E)
+        divider: Color = SelectMenuStyle.adaptive(light: 0xE3E3E3, dark: 0x2E2E2E),
+        check: Color = Color(red: 1, green: 0, blue: 0)
     ) {
         self.accent = accent
         self.onAccent = onAccent
         self.label = label
         self.secondaryLabel = secondaryLabel
         self.divider = divider
+        self.check = check
     }
 
     public static let standard = SelectMenuStyle()
@@ -206,6 +210,7 @@ public struct SelectMenu<Option: Hashable>: View {
                 Spacer(minLength: 0)
                 Image(systemName: "checkmark")
                     .font(.footnote.weight(.medium))
+                    .foregroundStyle(style.check)
                     .opacity(chosen ? 1 : 0)
                     .scaleEffect(chosen ? 1 : 0.4)
                     .animation(motion.success, value: chosen)
@@ -610,7 +615,7 @@ Colors for `SelectMenu`. `.standard` is the house palette.
 
 - Takes any `Hashable` options with a `label` closure for their text, so an enum of sort orders, currencies or units drops straight in.
 - The closed pill shows the current value. Tapping it opens the glass in place into the list, a little slower than it closes, and the chevron turns over.
-- The selected row sits on a brighter glass lens and reads in medium weight. A new pick flows the lens to it and the check follows, then the glass closes a beat later so the move reads, and the new value blurs into the pill.
+- The selected row sits on a brighter glass lens and reads in medium weight. A new pick flows the lens to it and the red accent check follows, then the glass closes a beat later so the move reads, and the new value blurs into the pill.
 - The pill keeps its own height in your layout and the list opens over the views below it. If a later sibling draws on top, give the menu a higher `zIndex`.
 - One selection haptic fires per pick. VoiceOver reads the title and current value on the pill, and marks the selected row. `.disabled(true)` dims it.
 - Under Reduce Motion the glass opens and closes with short fades and the lens slides without overshoot.

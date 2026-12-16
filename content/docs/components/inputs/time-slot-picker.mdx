@@ -44,7 +44,7 @@ registryDependencies: []
 
 import SwiftUI
 
-/// Colors and metrics for `TimeSlotPicker`. `.standard` is the house palette: ink on neutral glass.
+/// Colors and metrics for `TimeSlotPicker`. `.standard` is the house palette: the accent red on neutral glass.
 public struct TimeSlotPickerStyle: Sendable {
     /// The selection.
     public var accent: Color
@@ -60,8 +60,8 @@ public struct TimeSlotPickerStyle: Sendable {
     public var spacing: CGFloat
 
     public init(
-        accent: Color = .primary,
-        onAccent: Color = Color(uiColor: .systemBackground),
+        accent: Color = Color(red: 1, green: 0, blue: 0),
+        onAccent: Color = .white,
         label: Color = TimeSlotPickerStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         unavailable: Color = TimeSlotPickerStyle.adaptive(light: 0x737373, dark: 0x6F6D69),
         slotHeight: CGFloat = 44,
@@ -697,12 +697,12 @@ private struct PieceSquircle: InsettableShape {
 
 <PieceFacts name="TimeSlotPicker" />
 
-Colors and metrics for `TimeSlotPicker`. `.standard` is the house palette: ink on neutral glass.
+Colors and metrics for `TimeSlotPicker`. `.standard` is the house palette: the accent red on neutral glass.
 
 ## Notes
 
 - Build `slots` from your availability. Each `Slot` is a start time and whether it is open; times are formatted in the user's locale and 12 or 24 hour clock.
-- Open times sit on liquid glass squircles in a grid of `columns` (three by default, two at accessibility text sizes). The ink selection flows to the time you tap, along a row or across rows: the edges facing the new slot lead on a tight spring and the far edges follow on a looser one, so it stretches toward the pick and gathers in. The label under it turns to the background color.
+- Open times sit on liquid glass squircles in a grid of `columns` (three by default, two at accessibility text sizes). The red selection flows to the time you tap, along a row or across rows: the edges facing the new slot lead on a tight spring and the far edges follow on a looser one, so it stretches toward the pick and gathers in. The label under it turns to the background color.
 - The first pick grows the selection in place on its slot. Slot frames are measured, so it lines up at any text size.
 - Taken times are outlined and struck through. Tapping one shakes it with a firm haptic instead of selecting it, and VoiceOver reads it as Unavailable.
 - One selection haptic fires per pick. Setting `selection` to `nil` from outside fades the selection away. `.disabled(true)` dims the grid.

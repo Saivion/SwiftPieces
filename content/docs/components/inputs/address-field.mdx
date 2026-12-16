@@ -206,7 +206,7 @@ public struct AddressField: View {
         public var label: Color
         /// Placeholder, icons, the locality line and suggestion subtitles.
         public var secondaryLabel: Color
-        /// The 2pt ring while focused.
+        /// The 2pt ring while focused, and the caret: the accent red by default.
         public var focusRing: Color
         /// The highlighted and pressed suggestion row, a quiet wash inside the glass list.
         public var highlight: Color
@@ -233,7 +233,7 @@ public struct AddressField: View {
             self.field = field ?? .clear
             self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xA6A49F)
-            self.focusRing = focusRing ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.focusRing = focusRing ?? Color(red: 1, green: 0, blue: 0)
             self.highlight = highlight ?? Color.primary.opacity(0.08)
             self.success = success ?? adaptive(light: 0x1F8F45, dark: 0x3CCF6A)
             self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)
@@ -484,7 +484,7 @@ public struct AddressField: View {
                     .font(.body)
                     .lineLimit(1...3)
                     .foregroundStyle(style.label)
-                    .tint(style.label)
+                    .tint(style.focusRing)
                     .focused($isFocused)
                     .textContentType(.fullStreetAddress)
                     .textInputAutocapitalization(.words)

@@ -57,8 +57,10 @@ public struct MapExpandStyle: Sendable {
     public var cornerRadius: CGFloat
     /// The card.
     public var card: Color
-    /// The pin.
+    /// The pin: the accent red by default.
     public var pin: Color
+    /// The primary action's pill. Ink by default.
+    public var action: Color
     /// The title and the details line.
     public var label: Color
     public var secondary: Color
@@ -69,7 +71,8 @@ public struct MapExpandStyle: Sendable {
         span: CLLocationDistance = 1200,
         cornerRadius: CGFloat = 24,
         card: Color = Color(UIColor.secondarySystemGroupedBackground),
-        pin: Color = .primary,
+        pin: Color = Color(red: 1, green: 0, blue: 0),
+        action: Color = .primary,
         label: Color = Color(UIColor.label),
         secondary: Color = Color(UIColor.secondaryLabel)
     ) {
@@ -79,6 +82,7 @@ public struct MapExpandStyle: Sendable {
         self.cornerRadius = cornerRadius
         self.card = card
         self.pin = pin
+        self.action = action
         self.label = label
         self.secondary = secondary
     }
@@ -93,7 +97,7 @@ public struct MapExpandAction: Identifiable {
     public var title: String
     /// An SF Symbol.
     public var systemImage: String
-    /// The primary action is a wide pill in the pin's colour; the rest are round glass buttons beside it.
+    /// The primary action is a wide ink pill (`Style.action`); the rest are round glass buttons beside it.
     public var isPrimary: Bool
     public var action: () -> Void
 
@@ -309,7 +313,7 @@ public struct MapExpand<Content: View>: View {
             }
             .font(.body.weight(.medium))
             .frame(width: width, height: actionHeight)
-            .pieceLiquid(RoundedRectangle(cornerRadius: actionHeight * 0.42, style: .continuous), tint: item.isPrimary ? style.pin : nil)
+            .pieceLiquid(RoundedRectangle(cornerRadius: actionHeight * 0.42, style: .continuous), tint: item.isPrimary ? style.action : nil)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(item.title)
@@ -353,7 +357,7 @@ private struct MapExpandPin: View {
                 .fill(color)
                 .overlay { MapExpandDrop().stroke(Color(uiColor: .systemBackground), lineWidth: 2) }
                 .overlay(alignment: .top) {
-                    Circle().fill(Color(uiColor: .systemBackground)).frame(width: 9, height: 9).padding(.top, 7.5)
+                    Circle().fill(.white).frame(width: 9, height: 9).padding(.top, 7.5)
                 }
                 .frame(width: 26, height: 34)
         }
@@ -673,9 +677,9 @@ Sizes and colors for `MapExpand`.
 
 - Uses MapKit, so the map is real at every size: a thumbnail in the card, then a live, draggable map that fills the space once it opens.
 - Tap the card to open it. The pin drops into place with a bounce, the card floats down onto the map as liquid glass, and your `actions` bud out of it one after another into a joined glass bar. Back, a glass button on the map, draws them in and folds it all into the card again.
-- Pass actions as `MapExpandAction`s. Mark one `isPrimary`, such as Directions: it is the wide pill in the pin's colour, and the rest are square glass buttons that use their title as the VoiceOver label.
+- Pass actions as `MapExpandAction`s. Mark one `isPrimary`, such as Directions: it is the wide ink pill (`style.action`), and the rest are square glass buttons that use their title as the VoiceOver label.
 - It fills the space it is given, with the card at the top and your `content` under it; the page fades while the map is open.
-- `style.span` sets how far the map is zoomed out, in meters across. Points of interest and map controls are hidden, so the pin reads first.
+- `style.span` sets how far the map is zoomed out, in meters across. Points of interest and map controls are hidden, so the red pin reads first.
 - On iOS 26 the card and actions are Liquid Glass and merge as they move; before that they are frosted and don't merge. Under Reduce Transparency they are solid.
 - VoiceOver gets Open map and Close map actions. Under Reduce Motion the pin appears without dropping and nothing bounces.
 

@@ -195,6 +195,8 @@ public struct VoiceRecorder: View {
         public var secondaryLabel: Color
         /// The live level bars.
         public var bars: Color
+        /// The breathing dot beside the time while recording: the accent red by default.
+        public var recording: Color
         /// The height of the capsule and the diameter of the mic, before Dynamic Type. At least 44.
         public var height: CGFloat
         /// The width of one bar. At least 1.
@@ -203,12 +205,13 @@ public struct VoiceRecorder: View {
         public var barSpacing: CGFloat
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(accent: Color? = nil, accentInk: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, bars: Color? = nil, height: CGFloat = 52, barWidth: CGFloat = 3, barSpacing: CGFloat = 2) {
+        public init(accent: Color? = nil, accentInk: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, bars: Color? = nil, recording: Color? = nil, height: CGFloat = 52, barWidth: CGFloat = 3, barSpacing: CGFloat = 2) {
             self.accent = accent ?? .primary
             self.accentInk = accentInk ?? Color(uiColor: .systemBackground)
             self.label = label ?? voiceRecorderColor(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? voiceRecorderColor(light: 0x404040, dark: 0xB8B8B8)
             self.bars = bars ?? voiceRecorderColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.recording = recording ?? Color(red: 1, green: 0, blue: 0)
             self.height = max(height, 44)
             self.barWidth = max(barWidth, 1)
             self.barSpacing = max(barSpacing, 0)
@@ -1367,7 +1370,7 @@ private struct VoiceRecorderCapsuleContent: View {
         let text = counting ? Self.format(max(maximum - elapsed, 0).rounded(.up), long: long) : Self.format(elapsed, long: long)
         return HStack(spacing: 6 * grow) {
             // `accentInk` on the `accent` block over the last ten seconds.
-            VoiceRecorderDot(color: counting ? style.accentInk : live ? style.accent : style.secondaryLabel, breathing: live && !reduceMotion, size: 8 * grow)
+            VoiceRecorderDot(color: counting ? style.accentInk : live ? style.recording : style.secondaryLabel, breathing: live && !reduceMotion, size: 8 * grow)
             ZStack(alignment: .leading) {
                 Text(Self.format(maximum, long: long)).hidden()
                 Text(text)
@@ -2443,7 +2446,7 @@ The hold-to-record voice message button for a chat, notes, journaling or support
 - Let go to send. The capsule melts back into the mic with a light tap and `onSend` gets a `Recording`: `url`, an AAC `.m4a` (24 kHz, mono) in the temporary directory that is now yours to upload, move or delete; `duration` in seconds; and `samples`, loudness from 0 to 1 at about 20 a second (at most 160, the peak of each stretch), ready for `WaveformScrub(samples:duration:…)`.
 - Slide toward the leading edge to discard. The mic follows the finger, the capsule shortens with it, "Slide to cancel" is eaten from its far end and fades, and the lock lane melts away. At the threshold (110 points, less on narrow screens) a glass bin buds out at the leading end with a selection tick; let go there, or keep going well past it, and the capsule gathers into the bin, which tips closed and melts away with a warning tap. The file is deleted and `onCancel` runs. Back short of the threshold, the bin melts home and everything returns.
 - Slide up to lock. The lane stretches with the finger; 56 points up the lock shuts with a rigid tick, the lane melts into the mic, the trash bubble buds out of the capsule and the mic turns into the ink send button. Tap send to finish, tap trash to discard. A hold on the send button sends when it lifts.
-- The capsule shows an ink dot that breathes once a second, the elapsed time (`0:07`, `1:02:07` when takes can run an hour; monospaced, so nothing shifts) and live bars, one every tenth of a second, scrolling toward the leading edge from beside the mic. Before there is sound the row is quiet dots. Over the last ten seconds before `maximumDuration` (5 minutes) the time counts down on an ink block with page-colour digits, and at the maximum the take is sent, held or locked, with a success tap.
+- The capsule shows a red dot that breathes once a second, the elapsed time (`0:07`, `1:02:07` when takes can run an hour; monospaced, so nothing shifts) and live bars, one every tenth of a second, scrolling toward the leading edge from beside the mic. Before there is sound the row is quiet dots. Over the last ten seconds before `maximumDuration` (5 minutes) the time counts down on an ink block with page-colour digits, and at the maximum the take is sent, held or locked, with a success tap.
 - Interruptions: a call, Siri, an alarm, a lost audio route, reset media services, the app leaving the foreground, the control being disabled or the view going away discard a held take (the hint reads "Recording stopped" and `onCancel` runs) and stop a hands-free one, keeping it: the dot greys, the time and bars freeze, and Send and Delete still work. The audio session is set to play and record for each take and put back to the app's own category afterwards with `.notifyOthersOnDeactivation`, so other apps' audio resumes.
 - Recording runs off the main actor. Takes are numbered, so a release during a slow microphone start never leaves a recorder running, and every discarded take's file is deleted. A take is too short by how long it was held, so a slow start never turns a real hold into a hint.
 - `VoiceRecorder.Session` is the recorder's state and audio. Keep one in `@State` and pass `session:` to drive it from code: `start()` (hands-free at once), `press()` and `release()` (push-to-talk from your own control), `lock()`, `send()` and `cancel()`. Read `phase` (`.idle`, `.holding`, `.locked`, `.stopped`), `level` (0 to 1, live) and `elapsed`, for example to dim the conversation while recording. One session drives one recorder.

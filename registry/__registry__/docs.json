@@ -3713,11 +3713,11 @@
         },
         {
           "heading": "notes",
-          "content": "The cursor is a small tinted bubble sized from the body font's cap height, so it flows with the text and scales with Dynamic Type. On iOS 18 it holds solid while words land, like a caret while typing, and breathes slowly once the stream pauses; on iOS 17 it is solid. Streaming with no words yet shows the cursor alone on the line the thinking dots used, so the reply never collapses and regrows."
+          "content": "The cursor is a small bubble in the red accent, `#FF0000`, sized from the body font's cap height, so it flows with the text and scales with Dynamic Type. On iOS 18 it holds solid while words land, like a caret while typing, and breathes slowly once the stream pauses; on iOS 17 it is solid. Streaming with no words yet shows the cursor alone on the line the thinking dots used, so the reply never collapses and regrows."
         },
         {
           "heading": "notes",
-          "content": "`phase` is a value, not internal state: drive `.thinking` (dots in ink and two tints of it rising in sequence, each easing out of rest and back, and a pulsing mark), `.streaming`, `.done`, `.error(message)` from your stream. New phases come in calmly and `.done` clears the label and cursor firmly. Entering `.error` turns the mark signal, shakes it once by 3pt with an error haptic, shows the message under the reply and buds a signal Retry out of the end of the header pill, joined to it by a liquid neck; it calls `onAction(.regenerate)` and melts back into the pill when the phase moves on. Without a header, Retry sits beside the message on its own glass."
+          "content": "`phase` is a value, not internal state: drive `.thinking` (three dots in the red accent rising in sequence, each easing out of rest and back, and a pulsing mark), `.streaming`, `.done`, `.error(message)` from your stream. New phases come in calmly and `.done` clears the label and cursor firmly. Entering `.error` turns the mark signal, shakes it once by 3pt with an error haptic, shows the message under the reply and buds a signal Retry out of the end of the header pill, joined to it by a liquid neck; it calls `onAction(.regenerate)` and melts back into the pill when the phase moves on. Without a header, Retry sits beside the message on its own glass."
         },
         {
           "heading": "notes",
@@ -3837,7 +3837,7 @@
         },
         {
           "heading": "notes",
-          "content": "`.dots` rises three dots (ink and two tints of it by default), `.sheen` sweeps a band across reply-shaped bars, and `.text(label)` sweeps the band through the label's glyphs."
+          "content": "`.dots` rises three dots (in the red accent, `#FF0000`, by default), `.sheen` sweeps a band across reply-shaped bars, and `.text(label)` sweeps the band through the label's glyphs."
         },
         {
           "heading": "notes",
@@ -3893,7 +3893,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Optional single color for the dots, mark and sheen. `nil` uses the house blocks for the dots and a neutral sheen."
+          "content": "Optional single color for the dots, mark and sheen. `nil` uses the accent red for the dots and a neutral sheen."
         },
         {
           "heading": "parameters",
@@ -4333,7 +4333,7 @@
         },
         {
           "heading": "notes",
-          "content": "**v2.2:** liquid glass. The faces stay yours (they are content, not chrome), and everything on them takes medium type: the piece sets `.fontWeight(.medium)` over both faces. `Style(hint: true)` adds the card's glass: a flip hint, a small liquid glass pill at the top centre of the card, on the axis it turns about, with a faint slot for each face and an ink dot (`hintTint`, `.primary` by default) over the face showing. The dot follows the drawn angle, so it slides under a scrub and lands on the turn's own spring, and mid-turn it smears along the pill like a drop on the move. The pill never turns with the faces: Liquid Glass can't follow a half turn in 3D (it flattens mid-flip), so it stays flat over both faces, lifts toward you with the card mid-turn and tips with a press, and the card's shadow never falls on it. On the axis it stays over the card the whole way round. Under Reduce Motion the dot slides without smearing. Off by default; keep the top centre of your faces clear for it."
+          "content": "**v2.2:** liquid glass. The faces stay yours (they are content, not chrome), and everything on them takes medium type: the piece sets `.fontWeight(.medium)` over both faces. `Style(hint: true)` adds the card's glass: a flip hint, a small liquid glass pill at the top centre of the card, on the axis it turns about, with a faint slot for each face and a red accent dot (`hintTint`, `#FF0000` by default) over the face showing. The dot follows the drawn angle, so it slides under a scrub and lands on the turn's own spring, and mid-turn it smears along the pill like a drop on the move. The pill never turns with the faces: Liquid Glass can't follow a half turn in 3D (it flattens mid-flip), so it stays flat over both faces, lifts toward you with the card mid-turn and tips with a press, and the card's shadow never falls on it. On the axis it stays over the card the whole way round. Under Reduce Motion the dot slides without smearing. Off by default; keep the top centre of your faces clear for it."
         },
         {
           "heading": "notes",
@@ -5017,7 +5017,7 @@
         },
         {
           "heading": "notes",
-          "content": "The button is liquid glass. Idle, it is an ink glass squircle (corners at 42% of its height) with the background color as its label; pressed it sinks and the glass darkens a touch. Loading draws the capsule in around its label and buds a round glass bubble out of its end, joined to it by a liquid neck, carrying an ink arc that winds up from rest. Success lets the arc coast to rest as it closes into a ring while the bubble fills with ink, draws the check and pops it on the success haptic; then, if you pass `successTitle` (\"Saved\"), the bubble melts back into the capsule's end as the capsule opens to full width and the label morphs letter by letter into the title, a check beside it. Without a title the check stays in its bubble until the hold ends. An error opens the capsule back out, morphs the label into the message, turns the bubble into a retry and shakes with the error haptic on the same beat. Disabled is clear glass with muted ink."
+          "content": "The button is liquid glass. Idle, it is an ink glass squircle (corners at 42% of its height) with the background color as its label; pressed it sinks and the glass darkens a touch. Loading draws the capsule in around its label and buds a round glass bubble out of its end, joined to it by a liquid neck, carrying a red accent arc that winds up from rest. Success lets the arc coast to rest as it closes into a ring while the bubble fills with ink, draws the check and pops it on the success haptic; then, if you pass `successTitle` (\"Saved\"), the bubble melts back into the capsule's end as the capsule opens to full width and the label morphs letter by letter into the title, a check beside it. Without a title the check stays in its bubble until the hold ends. An error opens the capsule back out, morphs the label into the message, turns the bubble into a retry and shakes with the error haptic on the same beat. Disabled is clear glass with muted ink."
         },
         {
           "heading": "notes",
@@ -5601,7 +5601,7 @@
     "structuredData": {
       "contents": [
         {
-          "content": "Colors and metrics for `LevelPicker`. `.standard` is the house palette: ink on neutral glass."
+          "content": "Colors and metrics for `LevelPicker`. `.standard` is the house palette: ink on neutral glass, with the chosen level's name in the accent red."
         },
         {
           "heading": "notes",
@@ -5617,7 +5617,7 @@
         },
         {
           "heading": "notes",
-          "content": "Stop names sit under the track with the chosen one in full ink. Turn them off with `showsLabels: false` and mark the ends with `minimumImage` and `maximumImage` instead."
+          "content": "Stop names sit under the track with the chosen one in the red accent. Turn them off with `showsLabels: false` and mark the ends with `minimumImage` and `maximumImage` instead."
         },
         {
           "heading": "notes",
@@ -5653,7 +5653,7 @@
     "structuredData": {
       "contents": [
         {
-          "content": "Colors and type for `LiquidSwitch`. `.standard` is the house palette (Clear glass): an ink track and a white thumb while on, inverted in dark mode."
+          "content": "Colors and type for `LiquidSwitch`. `.standard` is the house palette (Clear glass): the accent red floods the track while on, under a white thumb in both appearances."
         },
         {
           "heading": "notes",
@@ -5665,7 +5665,7 @@
         },
         {
           "heading": "notes",
-          "content": "The thumb has two edges, each on its own spring. The edge facing the move leads on a tight spring and the far edge follows on a looser one, so the thumb stretches across the track and gathers in. The ink fill floods out of the thumb as it crosses (white in dark mode, where the thumb turns ink), so the on state never just appears."
+          "content": "The thumb has two edges, each on its own spring. The edge facing the move leads on a tight spring and the far edge follows on a looser one, so the thumb stretches across the track and gathers in. The red accent floods out of the thumb as it crosses, under a white thumb in both appearances, so the on state never just appears."
         },
         {
           "heading": "notes",
@@ -5721,7 +5721,7 @@
         },
         {
           "heading": "notes",
-          "content": "The selected row sits on a brighter glass lens and reads in medium weight. A new pick flows the lens to it and the check follows, then the glass closes a beat later so the move reads, and the new value blurs into the pill."
+          "content": "The selected row sits on a brighter glass lens and reads in medium weight. A new pick flows the lens to it and the red accent check follows, then the glass closes a beat later so the move reads, and the new value blurs into the pill."
         },
         {
           "heading": "notes",
@@ -5889,7 +5889,7 @@
         },
         {
           "heading": "notes",
-          "content": "One face throughout: the ring shows the time left against `maxSeconds`, so it winds to the set time and drains back to 12 o'clock from there. A `seconds` longer than `maxSeconds`, set from your code, is measured against itself instead, so that countdown still drains from a full ring; dialing clamps to `maxSeconds`. The look comes from `Style.standard`: a solid ink ring over a quiet trough, a clear glass knob, a 60-tick scale inside that brightens under the value, and regular display numerals reading `m:ss` with the leading `0:` dimmed. `Style.sky` swaps in a lighter grey ring; `colors` still overrides it (several colors draw an angular gradient). `knob` no longer does anything: the knob is glass."
+          "content": "One face throughout: the ring shows the time left against `maxSeconds`, so it winds to the set time and drains back to 12 o'clock from there. A `seconds` longer than `maxSeconds`, set from your code, is measured against itself instead, so that countdown still drains from a full ring; dialing clamps to `maxSeconds`. The look comes from `Style.standard`: a solid ring in the red accent over a quiet trough, a clear glass knob, a 60-tick scale inside that brightens under the value, and regular display numerals reading `m:ss` with the leading `0:` dimmed. `Style.sky` swaps in a lighter grey ring; `colors` still overrides it (several colors draw an angular gradient). `knob` no longer does anything: the knob is glass."
         },
         {
           "heading": "notes",
@@ -5901,11 +5901,11 @@
         },
         {
           "heading": "notes",
-          "content": "`Style(showsControls: true)` adds start, pause and reset under the countdown dial as liquid glass bubbles. Start is glass tinted like the ring (ink, with the background color as its glyph), its glyph swapping between play and pause as it toggles `isRunning`. Reset buds out of it to rest beside it, apart, while the dial is running, paused or done, the pair keeping centred, and melts back into it once the dial is ready again; it stops the countdown and sets the dial back to `seconds`. Off by default, so a dial with your own controls looks as it did."
+          "content": "`Style(showsControls: true)` adds start, pause and reset under the countdown dial as liquid glass bubbles. Start is glass tinted with `control` (ink, with the background color as its glyph), its glyph swapping between play and pause as it toggles `isRunning`. Reset buds out of it to rest beside it, apart, while the dial is running, paused or done, the pair keeping centred, and melts back into it once the dial is ready again; it stops the countdown and sets the dial back to `seconds`. Off by default, so a dial with your own controls looks as it did."
         },
         {
           "heading": "notes",
-          "content": "At or below `warningAt` the `warning` ring (ink by default) fades in over the base ring and the digits take its color. The dial beats once a second, up to 1.2%: each beat peaks as the digits change, with a soft impact, and the beat fades in and out instead of popping, including when you pause. Finishing springs a full ring in `finished` (ink by default) under the knob and plays `.success`."
+          "content": "At or below `warningAt` the `warning` ring (the red accent by default) fades in over the base ring and the digits take its color. The dial beats once a second, up to 1.2%: each beat peaks as the digits change, with a soft impact, and the beat fades in and out instead of popping, including when you pause. Finishing springs a full ring in `finished` (ink by default) under the knob and plays `.success`."
         },
         {
           "heading": "notes",
@@ -6049,7 +6049,7 @@
         },
         {
           "heading": "notes",
-          "content": "A two-segment glass toggle for list and grid, with SF Symbols for each. A brighter glass lens flows between them, the chosen symbol in ink and the other in grey."
+          "content": "A two-segment glass toggle for list and grid, with SF Symbols for each. A brighter glass lens flows between them, the chosen symbol in the red accent and the other in grey."
         },
         {
           "heading": "notes",
@@ -6145,7 +6145,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` sets the accent, the ground the shades are mixed into (set it to the surface the heatmap sits on), the empty, text, secondary and callout colors, the cell radius and spacing, the smallest and largest cell, and the numeral size. `callout` tints the callout's glass (`.clear`, the default, leaves it neutral) and `calloutText` colors its text (the text color by default). Under Reduce Transparency the glass draws solid. `Style.fill(level:)` gives the same shades for your own day details. `Messages` replaces any line of built-in copy, and `valueLabel` names your unit, for example minutes formatted as a `Measurement`."
+          "content": "`Style` sets the accent (the red accent, `#FF0000`, by default), the ground the shades are mixed into (set it to the surface the heatmap sits on), the empty, text, secondary and callout colors, the cell radius and spacing, the smallest and largest cell, and the numeral size. `callout` tints the callout's glass (`.clear`, the default, leaves it neutral) and `calloutText` colors its text (the text color by default). Under Reduce Transparency the glass draws solid. `Style.fill(level:)` gives the same shades for your own day details. `Messages` replaces any line of built-in copy, and `valueLabel` names your unit, for example minutes formatted as a `Measurement`."
         },
         {
           "heading": "parameters",
@@ -6225,7 +6225,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Colors and cell metrics. Defaults to the SwiftPieces house palette with an ink accent, adapting to light and dark."
+          "content": "Colors and cell metrics. Defaults to the SwiftPieces house palette with the red accent, `#FF0000`, adapting to light and dark."
         },
         {
           "heading": "parameters",
@@ -6293,7 +6293,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style`: `.standard` is a neutral glass tile (its `background` is `.clear`); `.block(_:)` tints the glass with a color block and turns the value, line, and dot to ink, with the delta and a moving flag as ink pills. `tint` overrides the sparkline color. Every string and symbol is medium except the big figure, which is regular; size sets the hierarchy."
+          "content": "`Style`: `.standard` is a neutral glass tile (its `background` is `.clear`); `.block(_:)` tints the glass with a color block and turns the value, line, and dot to ink (on `.standard` the dot is the red accent, `#FF0000`), with the delta and a moving flag as ink pills. `tint` overrides the sparkline color. Every string and symbol is medium except the big figure, which is regular; size sets the hierarchy."
         },
         {
           "heading": "notes",
@@ -6529,7 +6529,7 @@
     "structuredData": {
       "contents": [
         {
-          "content": "Overview and detail for a long series: a chart of the window you are reading, and a strip of the whole series under it with a glass lens you drag and resize to choose that window. The readout names the window's summary (the average by default) in a large numeral over its dates. The detail chart draws the window's samples as bars in the text color, with the window's average as an ink dashed rule and an \"avg\" chip on the value axis; it pans with the lens and rescales without overshooting. The strip draws every sample in one `Canvas`, bright inside the window and dim outside, over the lens: a liquid glass slab with a glass handle joined to each end. Drag the slab to move the window, drag a handle (or within about 22 points of an edge) to resize it, tap the strip to centre the lens there, and double-tap to show everything and again to go back. Vertical swipes that start on the strip still scroll the screen or move a sheet. The bars are content; the lens is the control, so it is the only glass."
+          "content": "Overview and detail for a long series: a chart of the window you are reading, and a strip of the whole series under it with a glass lens you drag and resize to choose that window. The readout names the window's summary (the average by default) in a large numeral over its dates. The detail chart draws the window's samples as bars in the text color, with the window's average as a red dashed rule and an \"avg\" chip on the value axis; it pans with the lens and rescales without overshooting. The strip draws every sample in one `Canvas`, bright inside the window and dim outside, over the lens: a liquid glass slab with a glass handle joined to each end. Drag the slab to move the window, drag a handle (or within about 22 points of an edge) to resize it, tap the strip to centre the lens there, and double-tap to show everything and again to go back. Vertical swipes that start on the strip still scroll the screen or move a sheet. The bars are content; the lens is the control, so it is the only glass."
         },
         {
           "heading": "notes",
@@ -6541,7 +6541,7 @@
         },
         {
           "heading": "notes",
-          "content": "The detail chart draws the window's samples as bars in the text color. Its ceiling follows the window's highest sample with a little headroom, so the bars always fill it; when the window changes, the ceiling moves on the value role and never overshoots, and the gridlines, on round values at most four, slide with it. The window's average is an ink dashed rule with an \"avg\" chip on the value axis (`showsAverage: false` hides it); the rule follows the bars while they move."
+          "content": "The detail chart draws the window's samples as bars in the text color. Its ceiling follows the window's highest sample with a little headroom, so the bars always fill it; when the window changes, the ceiling moves on the value role and never overshoots, and the gridlines, on round values at most four, slide with it. The window's average is a red accent dashed rule with an \"avg\" chip on the value axis (`showsAverage: false` hides it); the rule follows the bars while they move."
         },
         {
           "heading": "notes",
@@ -6589,7 +6589,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` sets the accent (the average rule, its chip and a held handle) and the ink on it, the text, secondary and axis colors, the dim color of the bars outside the window (a solid mix into the ground, never transparency), the gridlines, the track, the detail chart's height and the numeral size. Under Increase Contrast the bars outside the window take the secondary color. `Messages` replaces any line of built-in copy, such as `average: \"Daily average\"`."
+          "content": "`Style` sets the accent (the average rule and its chip; the red accent, `#FF0000`, by default) and the ink on it, `handle` and `handleInk` (a held handle, ink by default), the text, secondary and axis colors, the dim color of the bars outside the window (a solid mix into the ground, never transparency), the gridlines, the track, the detail chart's height and the numeral size. Under Increase Contrast the bars outside the window take the secondary color. `Messages` replaces any line of built-in copy, such as `average: \"Daily average\"`."
         },
         {
           "heading": "parameters",
@@ -6645,7 +6645,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Draws the window's average as an ink dashed rule across the detail chart with an \"avg\" chip on its value axis."
+          "content": "Draws the window's average as a red dashed rule across the detail chart with an \"avg\" chip on its value axis."
         },
         {
           "heading": "parameters",
@@ -6661,7 +6661,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Colors and sizes. Defaults to the SwiftPieces house palette with the ink accent, adapting to light and dark."
+          "content": "Colors and sizes. Defaults to the SwiftPieces house palette with the red accent, `#FF0000`, adapting to light and dark."
         },
         {
           "heading": "parameters",
@@ -6713,7 +6713,7 @@
         },
         {
           "heading": "notes",
-          "content": "The selected slice pulls 6 pt outward along its mid-angle with visible give and lifts a soft shadow, and drops back firmly when it lets go. The others step back to a solid resting color a beat later on a calmer spring, never a faded wash, so a selection reads as one wedge pulling out; clearing brings everything back together. The center is liquid glass over a regular figure with dimmed decimals: a glass pill names the selection (\"Total\" when nothing is picked), morphing letter by letter, and the selected slice's share buds out of the pill's end as a chip tinted with the slice's color, resting joined to the pill by a liquid neck while the pair slides over to stay centered. Moving to another slice keeps the chip out: its share rolls and its tint changes in place. Clearing the selection drains its tint and melts it back into the pill. The figure and the share roll without overshoot. The legend is a stack of glass chips resting apart; the picked chip takes its slice's tint with ink text on the slice's beat, the other chips' text steps back on the same follow-through while their glass stays whole, and chips sink slightly when pressed."
+          "content": "The selected slice fills with the red accent, `#FF0000` (`Style.selected`; `nil` keeps its own block), pulls 6 pt outward along its mid-angle with visible give and lifts a soft shadow, and drops back firmly when it lets go. The others step back to a solid resting color a beat later on a calmer spring, never a faded wash, so a selection reads as one wedge pulling out; clearing brings everything back together. The center is liquid glass over a regular figure with dimmed decimals: a glass pill names the selection (\"Total\" when nothing is picked), morphing letter by letter, and the selected slice's share buds out of the pill's end as a chip tinted with the slice's color, resting joined to the pill by a liquid neck while the pair slides over to stay centered. Moving to another slice keeps the chip out: its share rolls and its tint changes in place. Clearing the selection drains its tint and melts it back into the pill. The figure and the share roll without overshoot. The legend is a stack of glass chips resting apart; the picked chip takes its slice's tint with ink text on the slice's beat, the other chips' text steps back on the same follow-through while their glass stays whole, and chips sink slightly when pressed."
         },
         {
           "heading": "notes",
@@ -6841,7 +6841,7 @@
         },
         {
           "heading": "notes",
-          "content": "One finger drags to scrub: a rule and an ink dot sit on the nearest point, and a glass flag grows out of the top of the rule with its time. They move with the finger on the same frame and never ease after it, so the figure, the rule, the dot and the flag always agree, and `.selection` ticks at each point reached (not on release). Touching down brings the cursor in with the dot a beat ahead; letting go clears it and the flag sinks back into the rule. Holding still for 300 ms before moving pins the point under the finger as an anchor: the dot pops with a rigid tap and the drag becomes a range, a solid band fills the span and the figure shows the signed change with its percent. The range's change also buds out of the flag's side, on the side toward the middle of the plot, as a tinted glass chip that rests joined to the flag by a liquid neck; the flag keeps the pair inside the plot, and when the range ends the chip's tint drains and it melts back into the flag."
+          "content": "One finger drags to scrub: a rule and a red accent dot sit on the nearest point, and a glass flag grows out of the top of the rule with its time. They move with the finger on the same frame and never ease after it, so the figure, the rule, the dot and the flag always agree, and `.selection` ticks at each point reached (not on release). Touching down brings the cursor in with the dot a beat ahead; letting go clears it and the flag sinks back into the rule. Holding still for 300 ms before moving pins the point under the finger as an anchor: the dot pops with a rigid tap and the drag becomes a range, a solid band fills the span and the figure shows the signed change with its percent. The range's change also buds out of the flag's side, on the side toward the middle of the plot, as a tinted glass chip that rests joined to the flag by a liquid neck; the flag keeps the pair inside the plot, and when the range ends the chip's tint drains and it melts back into the flag."
         },
         {
           "heading": "notes",
@@ -6853,11 +6853,11 @@
         },
         {
           "heading": "notes",
-          "content": "At rest: no y-axis, one dashed baseline at the first value, monospaced min and max markers that shift inward to stay inside the plot when the min or max is the first or last point (on the latest point they sit off its corner, clear of the dot), the latest point as an ink dot, and three uppercase date labels whose format follows the span of the range. The picker is a row of glass segments, 44 pt tall, joined by liquid necks: segments press in lightly, and the one you pick swells and takes the accent tint, which flows to it through the necks with a little give while the one it leaves narrows and drains back to clear glass. A range set through `range` from outside moves it the same way."
+          "content": "At rest: no y-axis, one dashed baseline at the first value, monospaced min and max markers that shift inward to stay inside the plot when the min or max is the first or last point (on the latest point they sit off its corner, clear of the dot), the latest point as a red accent dot, and three uppercase date labels whose format follows the span of the range. The picker is a row of glass segments, 44 pt tall, joined by liquid necks: segments press in lightly, and the one you pick swells into a brighter glass lens, which flows to it through the necks with a little give while the one it leaves narrows and drains back to clear glass. A range set through `range` from outside moves it the same way."
         },
         {
           "heading": "notes",
-          "content": "`tint` sets the line (the house text color by default). `Style` sets `accent` (the current value; the picked range segment is a brighter glass lens), `up` and `down` (the delta chips' glass tints), `ink`, `muted`, `band`, `ground` (the card the chart sits on), and `numeralSize`. `format` takes any `FormatStyle` from `Double` to `String`; deltas reuse it with a sign. `range` lets you own the picker index. An empty series shows \"No data yet\"."
+          "content": "`tint` sets the line (the house text color by default). `Style` sets `accent` (the latest point, scrub dot and active bar, the red accent `#FF0000` by default; the picked range segment is a brighter glass lens), `up` and `down` (the delta chips' glass tints), `ink`, `muted`, `band`, `ground` (the card the chart sits on), and `numeralSize`. `format` takes any `FormatStyle` from `Double` to `String`; deltas reuse it with a sign. `range` lets you own the picker index. An empty series shows \"No data yet\"."
         },
         {
           "heading": "notes",
@@ -7133,7 +7133,7 @@
         },
         {
           "heading": "notes",
-          "content": "Stars are soft rounded shapes that fill as solid blocks. They are the content, so they stay solid; the chrome around them is liquid glass. The block follows the score through `Style.levels` (ink for every score by default, Clear glass; pass several colours for a ramp). Pass `tint` to use one color for every score."
+          "content": "Stars are soft rounded shapes that fill as solid blocks. They are the content, so they stay solid; the chrome around them is liquid glass. The block follows the score through `Style.levels` (the accent red, `#FF0000`, for every score by default; pass several colours for a ramp). Pass `tint` to use one color for every score."
         },
         {
           "heading": "notes",
@@ -7141,11 +7141,11 @@
         },
         {
           "heading": "notes",
-          "content": "While you scrub, a glass readout tinted with the score buds up out of the touched star: born behind it as a small round bubble, it rises above the lifted star while it widens to fit the rating and its label, then rides from star to star with your finger, changing tint and morphing its word as it goes. Let go and it narrows and sinks back into the star you left, its tint draining as it melts. A quick tap never raises it, so a single rating stays quiet."
+          "content": "While you scrub, a glass readout tinted with `Style.chip` (ink by default) buds up out of the touched star: born behind it as a small round bubble, it rises above the lifted star while it widens to fit the rating and its label, then rides from star to star with your finger, morphing its word as it goes. Let go and it narrows and sinks back into the star you left, its tint draining as it melts. A quick tap never raises it, so a single rating stays quiet."
         },
         {
           "heading": "notes",
-          "content": "With `labels`, a caption sits under the stars: a glass pill with the numeral, a dimmed decimal and \"/ 5\", joined by a liquid neck to a glass chip tinted with the score that carries the label for the rounded-up rating. The chip morphs its width, tint and word letter by letter as the rating changes. Unrated, the chip is clear glass reading \"Tap or slide\"."
+          "content": "With `labels`, a caption sits under the stars: a glass pill with the numeral, a dimmed decimal and \"/ 5\", joined by a liquid neck to an ink glass chip (`Style.chip`; `nil` tints it with the score) that carries the label for the rounded-up rating. The chip morphs its width, tint and word letter by letter as the rating changes. Unrated, the chip is clear glass reading \"Tap or slide\"."
         },
         {
           "heading": "notes",
@@ -7237,7 +7237,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Fill colors per score, the empty star color and text colors. `.standard` fills every score in ink (Clear glass), with the background colour on the ink chip."
+          "content": "Fill colors per score, the empty star color and text colors. `.standard` fills every score in the accent red, `#FF0000`, with the background colour on an ink chip and readout."
         }
       ],
       "headings": [
@@ -7273,7 +7273,7 @@
         },
         {
           "heading": "notes",
-          "content": "At rest the toggle is a neutral liquid glass capsule. Turning it on leads with two things on the tap: the tint floods out of the symbol to the rim, showing through the glass as it spreads, and the symbol swaps to its filled form in the background colour, blurring from one to the other, and squashes like soft rubber, flattening wide, springing up tall with a small tilt and wobbling to rest. Two beats (140 ms) later the glass takes the tint as its own, so at rest the capsule is tinted glass rather than a flat block. The count rolls with the toggle, never behind it and never past its number. Turning it off drains the tint back into the symbol with no bounce or haptic."
+          "content": "At rest the toggle is a neutral liquid glass capsule. Turning it on leads with two things on the tap: the tint floods out of the symbol to the rim, showing through the glass as it spreads, and the symbol swaps to its filled form in the style's `ink` (white on the red), blurring from one to the other, and squashes like soft rubber, flattening wide, springing up tall with a small tilt and wobbling to rest. Two beats (140 ms) later the glass takes the tint as its own, so at rest the capsule is tinted glass rather than a flat block. The count rolls with the toggle, never behind it and never past its number. Turning it off drains the tint back into the symbol with no bounce or haptic."
         },
         {
           "heading": "notes",
@@ -7281,7 +7281,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` holds the tint (`fill`), the `ink` on it, the glass tint while off (`restFill`, clear by default), the rest ink, and the pill's glass tint (`pillFill`, clear by default) and ink, with house palette defaults that adapt to light and dark. The default tint is the house ink (`.primary`-like, following the appearance). `tint` still works and overrides `fill`."
+          "content": "`Style` holds the tint (`fill`), the `ink` on it, the glass tint while off (`restFill`, clear by default), the rest ink, and the pill's glass tint (`pillFill`, clear by default) and ink, with house palette defaults that adapt to light and dark. The default tint is the accent red, `#FF0000`, with a white symbol and count on it: the like. `Style.neutral` floods with the house ink instead, the symbol in the background colour, for save and bookmark. `tint` still works and overrides `fill`."
         },
         {
           "heading": "notes",
@@ -7373,7 +7373,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Colors and shape. `.standard` is a neutral glass capsule that floods with ink (Clear glass), the symbol in the background colour; set `isContained` to `false` for a bare symbol."
+          "content": "Colors and shape. `.standard` is a neutral glass capsule that floods with the accent red, `#FF0000`, under a white symbol and count: the like. `.neutral` floods with ink instead, the symbol in the background colour, for save, bookmark and the like; set `isContained` to `false` for a bare symbol."
         }
       ],
       "headings": [
@@ -7509,7 +7509,7 @@
         },
         {
           "heading": "notes",
-          "content": "Loading is a 72% arc in ink turned by a `TimelineView` clock, so nothing runs while idle or settled. Each spin starts from rest wherever the stroke lies and reaches full speed within about half a second."
+          "content": "Loading is a 72% arc in the red accent turned by a `TimelineView` clock, so nothing runs while idle or settled. Each spin starts from rest wherever the stroke lies and reaches full speed within about half a second."
         },
         {
           "heading": "notes",
@@ -7525,7 +7525,7 @@
         },
         {
           "heading": "notes",
-          "content": "Retrying from a settled state runs the morph in reverse: the mark un-draws, the arc turns back to ink and opens as it starts to turn, and the block drains outward into it in its own color. Going straight from success to failure recolors the ring, then the block a beat later, and swaps the check for the cross. Draining, the marks show only through what is left of the block, so ink never shows over the open center. Drawing in, they see the whole block, so the cross's first stroke never breaks as it crosses the closing center."
+          "content": "Retrying from a settled state runs the morph in reverse: the mark un-draws, the arc turns back to the red accent and opens as it starts to turn, and the block drains outward into it in its own color. Going straight from success to failure recolors the ring, then the block a beat later, and swaps the check for the cross. Draining, the marks show only through what is left of the block, so ink never shows over the open center. Drawing in, they see the whole block, so the cross's first stroke never breaks as it crosses the closing center."
         },
         {
           "heading": "notes",
@@ -7625,7 +7625,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Block, stroke and caption colors. `.standard` lands status green for success and status red for failure, with white marks (Clear glass: colour only as the status glyph)."
+          "content": "Block, stroke and caption colors. `.standard` lands status green for success and status red for failure, with white marks, and spins the loading arc in the accent red, `#FF0000`."
         }
       ],
       "headings": [
@@ -7841,7 +7841,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` (`GlassModeBarStyle`) sets the icons' colour, the anchor's ink and the anchor's tint (ink, `.primary`, by default). `Mode` is `GlassModeBarMode`: an `id`, an SF Symbol and a title. All text and symbols are medium weight."
+          "content": "`Style` (`GlassModeBarStyle`) sets the icons' colour, the anchor's ink and the anchor's tint (ink, `.primary`, by default), and carries `accent`, the red `#FF0000`, for the one live or picked spot in your panels; the example draws the voice waveform and the chosen duration in it. `Mode` is `GlassModeBarMode`: an `id`, an SF Symbol and a title. All text and symbols are medium weight."
         },
         {
           "heading": "parameters",
@@ -7957,7 +7957,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` (`GlassQuickAddStyle`) sets the label, secondary, ink, action (Save) and success (Saved) colours. `Kind` (`GlassQuickAddKind`) sets each kind's id, symbol, title, prompt, options and disc tint. All text and symbols are medium weight."
+          "content": "`Style` (`GlassQuickAddStyle`) sets the label, secondary, ink, action (Save) and success (Saved) colours, and `caret`, the capture field's text caret in the red accent, `#FF0000`. `Kind` (`GlassQuickAddKind`) sets each kind's id, symbol, title, prompt, options and disc tint. All text and symbols are medium weight."
         }
       ],
       "headings": [
@@ -7993,7 +7993,7 @@
         },
         {
           "heading": "notes",
-          "content": "Liquid glass: the track and the indicator are glass shapes in one liquid group (`GlassEffectContainer` on iOS 26). The track is neutral glass; the indicator is a brighter glass lens resting inside it, joined to it, so the two melt into one surface and the red reads as a lens of colour moving through the glass. The selected label sits on the red in the house ink, which reads on signal, sage and butter alike."
+          "content": "Liquid glass: the track and the indicator are glass shapes in one liquid group (`GlassEffectContainer` on iOS 26). The track is neutral glass; the indicator is a brighter glass lens resting inside it, joined to it, so the two melt into one surface and the lens reads as brighter glass moving through the track. The selected label sits on the lens in the red accent, `#FF0000` (`selectedInk`)."
         },
         {
           "heading": "notes",
@@ -8549,7 +8549,7 @@
     "structuredData": {
       "contents": [
         {
-          "content": "Colors and type for `ChoiceGroup`. `.standard` is the house palette: ink on a neutral glass card."
+          "content": "Colors and type for `ChoiceGroup`. `.standard` is the house palette: the accent red on a neutral glass card."
         },
         {
           "heading": "notes",
@@ -8557,11 +8557,11 @@
         },
         {
           "heading": "notes",
-          "content": "In a single choice the selection is one ink drop that flows from ring to ring. The edge facing the new row leads on a tight spring and the far edge follows on a looser one, so the drop stretches down or up the card and gathers into the new ring. Rows are measured, so the drop lines up with rows of any height, including wrapped titles."
+          "content": "In a single choice the selection is one red drop that flows from ring to ring. The edge facing the new row leads on a tight spring and the far edge follows on a looser one, so the drop stretches down or up the card and gathers into the new ring. Rows are measured, so the drop lines up with rows of any height, including wrapped titles."
         },
         {
           "heading": "notes",
-          "content": "In a multiple choice each box floods with ink and draws its check in the background color with a small pop."
+          "content": "In a multiple choice each box floods red and draws its check in white with a small pop."
         },
         {
           "heading": "notes",
@@ -8613,7 +8613,7 @@
         },
         {
           "heading": "notes",
-          "content": "The chosen day is one ink circle that flows from cell to cell on a snap spring, its number in the background color. Today's number is underlined, and days outside `range` are dimmed and can't be picked."
+          "content": "The chosen day is one red circle that flows from cell to cell on a snap spring, its number in white. Today's number is underlined, and days outside `range` are dimmed and can't be picked."
         },
         {
           "heading": "notes",
@@ -8673,7 +8673,7 @@
         },
         {
           "heading": "notes",
-          "content": "The grid stays as it is and the selection is liquid glass over it. Touching a day presses a small clear glass bubble into it. The tap that makes it the start or end swells that bubble out to full size on a spring that springs a little past it, its red flooding in, so the press and the landing are one bubble; with no finger behind it (a VoiceOver tap, a range set from outside) it swells and fades in where it lands. A bubble whose day stops being an endpoint drains clear and shrinks away where it is, without bounce. Pressing a day that already has a bubble sinks it and it springs back with a little bounce. The day's number turns to dark ink as the red comes in, so it reads on the red. The glass is drawn behind the day buttons, so a press never dims or dents it."
+          "content": "The grid stays as it is and the selection is liquid glass over it. Touching a day presses a small clear glass bubble into it. The tap that makes it the start or end swells that bubble out to full size on a spring that springs a little past it, its red flooding in, so the press and the landing are one bubble; with no finger behind it (a VoiceOver tap, a range set from outside) it swells and fades in where it lands. A bubble whose day stops being an endpoint drains clear and shrinks away where it is, without bounce. Pressing a day that already has a bubble sinks it and it springs back with a little bounce. The day's number turns white as the red comes in, so it reads on the red. The glass is drawn behind the day buttons, so a press never dims or dents it."
         },
         {
           "heading": "notes",
@@ -8717,7 +8717,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` sets the ground, day text, muted text, the glass tints of the band (neutral by default), the start and end bubbles (ink) and the month buttons (neutral), ink on tinted glass, the today dot, disabled days, and the status red tint of the notice and the refusal flare. `cornerRadius` no longer does anything: the bubbles are round and the band a capsule. `.disabled(true)` dims the picker and stops taps and paging."
+          "content": "`Style` sets the ground, day text, muted text, the glass tints of the band (neutral by default), the start and end bubbles (the accent red) and the month buttons (neutral), white on tinted glass, the today dot, disabled days, and the status red tint of the notice and the refusal flare. `cornerRadius` no longer does anything: the bubbles are round and the band a capsule. `.disabled(true)` dims the picker and stops taps and paging."
         },
         {
           "heading": "notes",
@@ -8817,7 +8817,7 @@
     "structuredData": {
       "contents": [
         {
-          "content": "Colors and metrics for `DateStrip`. `.standard` is the house palette: ink with the background color on it."
+          "content": "Colors and metrics for `DateStrip`. `.standard` is the house palette: the accent red with white on it."
         },
         {
           "heading": "notes",
@@ -8825,11 +8825,11 @@
         },
         {
           "heading": "notes",
-          "content": "The selected day is an ink pill with its number in the background color. Within a week it flows to the day you tap: the edge facing the new day leads on a tight spring and the far edge follows on a looser one, so it stretches across and gathers in."
+          "content": "The selected day is a red pill with its number in white. Within a week it flows to the day you tap: the edge facing the new day leads on a tight spring and the far edge follows on a looser one, so it stretches across and gathers in."
         },
         {
           "heading": "notes",
-          "content": "Picking a day in another week buds the pill in place on the new day, from a small dot of ink to the full pill. It never travels in from a day that is off screen, so it can't streak across the strip."
+          "content": "Picking a day in another week buds the pill in place on the new day, from a small red dot to the full pill. It never travels in from a day that is off screen, so it can't streak across the strip."
         },
         {
           "heading": "notes",
@@ -8905,7 +8905,7 @@
         },
         {
           "heading": "notes",
-          "content": "The range init keeps the handles apart by `minimumDistance` and lets the active ink handle sink into the fill; VoiceOver gets separate \"Minimum\" and \"Maximum\" adjustable elements, prefixed with the title when there is one."
+          "content": "The range init keeps the handles apart by `minimumDistance` and lets the active white handle sink into the red fill; VoiceOver gets separate \"Minimum\" and \"Maximum\" adjustable elements, prefixed with the title when there is one."
         },
         {
           "heading": "notes",
@@ -8913,7 +8913,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` carries the bar's glass tint (`trough`, neutral glass by default), the fill block, ink, labels and track metrics. `.standard` is the house palette (an ink fill in neutral glass); pass `.init(fill:)` to use another color. Labels are medium and the big numeral regular. `.disabled(true)` greys the fill."
+          "content": "`Style` carries the bar's glass tint (`trough`, neutral glass by default), the fill block, ink, labels and track metrics. `.standard` is the house palette (the accent red fill in neutral glass); pass `.init(fill:)` to use another color. Labels are medium and the big numeral regular. `.disabled(true)` greys the fill."
         },
         {
           "heading": "notes",
@@ -9041,7 +9041,7 @@
         },
         {
           "heading": "notes",
-          "content": "Single-select marks the pick with one glass puck tinted `Style.indicator`, ink by default, with labels in the background color. At rest the selected chip carries the tint itself, so it moves with the chip through any layout change, such as counts refreshing. On a new pick the puck lifts off and travels edge by edge: the edge facing the new chip leads on a snap spring and the far edge follows a beat later on a slightly looser one, so the puck stretches toward the pick (by about an eighth of the jump) and gathers in on it, melting into each chip it crosses on the way. The edges move in points, so the pace stays even across chips of different widths. It lands with a little give, each edge a few percent of the jump past its mark, and settles without wobbling, and a pick made while it is still landing retargets it smoothly. At the first or last chip the rail's end stops the leading edge, so the puck squashes against the end with its squircle cap intact. Once the far edge settles, the new chip takes the tint back. Tapping the selected chip again keeps it selected, so include an \"All\" option if you need a neutral state."
+          "content": "Single-select marks the pick with one glass puck tinted `Style.indicator`, ink by default, with labels in the accent red (`Style.onIndicator`). At rest the selected chip carries the tint itself, so it moves with the chip through any layout change, such as counts refreshing. On a new pick the puck lifts off and travels edge by edge: the edge facing the new chip leads on a snap spring and the far edge follows a beat later on a slightly looser one, so the puck stretches toward the pick (by about an eighth of the jump) and gathers in on it, melting into each chip it crosses on the way. The edges move in points, so the pace stays even across chips of different widths. It lands with a little give, each edge a few percent of the jump past its mark, and settles without wobbling, and a pick made while it is still landing retargets it smoothly. At the first or last chip the rail's end stops the leading edge, so the puck squashes against the end with its squircle cap intact. Once the far edge settles, the new chip takes the tint back. Tapping the selected chip again keeps it selected, so include an \"All\" option if you need a neutral state."
         },
         {
           "heading": "notes",
@@ -9049,7 +9049,7 @@
         },
         {
           "heading": "notes",
-          "content": "Multi-select tints each picked chip's glass and blurs a check into it. The tint comes on as the press springs back, so a pick clicks on in one motion. Tints come from `Style.blocks` by option position, so a chip keeps its color wherever it moves; the house palette is ink, since a pick is a selection. Picks file to the leading edge first and the rest of the chips make room a beat after. A chip that travels far can carry its give a little into the gap as it lands, and slips under its neighbor rather than over: a new pick under the chip before it, a deselected chip under the chip after it."
+          "content": "Multi-select tints each picked chip's glass and blurs a red check into it. The tint comes on as the press springs back, so a pick clicks on in one motion. Tints come from `Style.blocks` by option position, so a chip keeps its color wherever it moves; the house palette is ink, since a pick is a selection. Picks file to the leading edge first and the rest of the chips make room a beat after. A chip that travels far can carry its give a little into the gap as it lands, and slips under its neighbor rather than over: a new pick under the chip before it, a deselected chip under the chip after it."
         },
         {
           "heading": "notes",
@@ -9441,7 +9441,7 @@
     "structuredData": {
       "contents": [
         {
-          "content": "Colors and metrics for `InterestChips`. `.standard` is the house palette: ink on neutral glass."
+          "content": "Colors and metrics for `InterestChips`. `.standard` is the house palette: ink on neutral glass, with an accent red check."
         },
         {
           "heading": "notes",
@@ -9449,7 +9449,7 @@
         },
         {
           "heading": "notes",
-          "content": "Each chip sits on liquid glass. A picked chip floods with ink from its leading edge, its label turning the background color, as a check grows in beside its label, on the morph spring. Tapping it again lets it go."
+          "content": "Each chip sits on liquid glass. A picked chip floods with ink from its leading edge, its label turning the background color, as a red check grows in beside its label, on the morph spring. Tapping it again lets it go."
         },
         {
           "heading": "notes",
@@ -9629,7 +9629,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Colors, the card's corner radius and the map's look. Defaults to the SwiftPieces house palette, adapting to light and dark, with the ink pin and Confirm."
+          "content": "Colors, the card's corner radius and the map's look. Defaults to the SwiftPieces house palette, adapting to light and dark, with the red pin and the ink Confirm."
         },
         {
           "heading": "parameters",
@@ -9753,7 +9753,7 @@
         },
         {
           "heading": "notes",
-          "content": "Readouts: `.thumbs` (default) rests a glass chip a liquid neck's width above each thumb, joined to it and clamped inside the track. A grabbed thumb's chip takes the span's tint a beat after the thumb lifts. When the two chips would come within 6pt, the right one melts into the left, which widens to read \"lower – upper\" around the thumbs' midpoint, and it buds back out once they are 12pt apart again, so a thumb resting at the threshold never flickers. `.header` prints \"lower – upper\" above the track and stacks the values at large text sizes; after a VoiceOver step or an animated change from your code its digits roll without overshoot. `.hidden` shows nothing."
+          "content": "Readouts: `.thumbs` (default) rests a glass chip a liquid neck's width above each thumb, joined to it and clamped inside the track. A grabbed thumb's chip takes the ink tint (`heldChip`) a beat after the thumb lifts. When the two chips would come within 6pt, the right one melts into the left, which widens to read \"lower – upper\" around the thumbs' midpoint, and it buds back out once they are 12pt apart again, so a thumb resting at the threshold never flickers. `.header` prints \"lower – upper\" above the track and stacks the values at large text sizes; after a VoiceOver step or an animated change from your code its digits roll without overshoot. `.hidden` shows nothing."
         },
         {
           "heading": "notes",
@@ -9773,7 +9773,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` sets the line, the span's tint (`fill`, ink by default), the thumbs' and chips' glass tints (neutral glass by default), ink, labels, track height and thumb size. `thumbBorder` no longer draws anything: the thumbs are glass bubbles with no ring. `.disabled(true)` desaturates, dims and blocks input."
+          "content": "`Style` sets the line, the span's tint (`fill`, the accent red by default), the held chip's tint (`heldChip`, ink), the thumbs' and chips' glass tints (neutral glass by default), ink, labels, track height and thumb size. `thumbBorder` no longer draws anything: the thumbs are glass bubbles with no ring. `.disabled(true)` desaturates, dims and blocks input."
         },
         {
           "heading": "notes",
@@ -9857,7 +9857,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Colors and metrics. Defaults to the SwiftPieces house palette (an ink span joining neutral glass thumbs over a quiet line), adapting to light and dark."
+          "content": "Colors and metrics. Defaults to the SwiftPieces house palette (a red span joining neutral glass thumbs over a quiet line), adapting to light and dark."
         },
         {
           "heading": "parameters",
@@ -9909,7 +9909,7 @@
         },
         {
           "heading": "notes",
-          "content": "An ink row flows to your tap, the panel drains back in, and the pill reads the time you chose, such as \"Tomorrow, 9 AM\", beside a bell that turns ink. The remove row is the one red word."
+          "content": "An ink row flows to your tap, the panel drains back in, and the pill reads the time you chose, such as \"Tomorrow, 9 AM\", beside a bell that turns ink; the chosen row's icon is the accent red. The remove row is the one status red word."
         },
         {
           "heading": "notes",
@@ -10441,7 +10441,7 @@
         },
         {
           "heading": "notes",
-          "content": "Each tap pulses a soft silver light at the side you pressed, then lets it settle back around the stepper. A dot pops in or out for each person, in five tints of ink that repeat."
+          "content": "Each tap pulses a soft silver light at the side you pressed, then lets it settle back around the stepper. A red dot pops in or out for each person."
         },
         {
           "heading": "notes",
@@ -10541,7 +10541,7 @@
     "structuredData": {
       "contents": [
         {
-          "content": "Colors and metrics for `TimeSlotPicker`. `.standard` is the house palette: ink on neutral glass."
+          "content": "Colors and metrics for `TimeSlotPicker`. `.standard` is the house palette: the accent red on neutral glass."
         },
         {
           "heading": "notes",
@@ -10549,7 +10549,7 @@
         },
         {
           "heading": "notes",
-          "content": "Open times sit on liquid glass squircles in a grid of `columns` (three by default, two at accessibility text sizes). The ink selection flows to the time you tap, along a row or across rows: the edges facing the new slot lead on a tight spring and the far edges follow on a looser one, so it stretches toward the pick and gathers in. The label under it turns to the background color."
+          "content": "Open times sit on liquid glass squircles in a grid of `columns` (three by default, two at accessibility text sizes). The red selection flows to the time you tap, along a row or across rows: the edges facing the new slot lead on a tight spring and the far edges follow on a looser one, so it stretches toward the pick and gathers in. The label under it turns to the background color."
         },
         {
           "heading": "notes",
@@ -11033,7 +11033,7 @@
         },
         {
           "heading": "notes",
-          "content": "Selecting is a press then a stamp: the print presses into its slot on a firm spring with a small give as its badge floods with ink, and a beat later the check comes down onto the badge and lands with a visible bounce. Deselecting lifts the check off quickly, drains the tint and lets the print back out with only a slight give, so dragging back across a range reads as a soft release. Your cell content changes on the same spring as the inset. Painting never waits on any of this: the selection changes the moment the finger reaches an item."
+          "content": "Selecting is a press then a stamp: the print presses into its slot on a firm spring with a small give as its badge floods red, and a beat later the check comes down onto the badge and lands with a visible bounce. Deselecting lifts the check off quickly, drains the tint and lets the print back out with only a slight give, so dragging back across a range reads as a soft release. Your cell content changes on the same spring as the inset. Painting never waits on any of this: the selection changes the moment the finger reaches an item."
         },
         {
           "heading": "notes",
@@ -11225,7 +11225,7 @@
         },
         {
           "heading": "notes",
-          "content": "Once the reader scrolls up, new items never move the content. They are counted into a liquid glass pill at the bottom, such as \"3 new\", with an ink dot and a down arrow. Tapping it (or ⌘↓ on a hardware keyboard) jumps to the latest and clears the count; scrolling back down by hand clears it too. Items removed before they are seen drop out of the count."
+          "content": "Once the reader scrolls up, new items never move the content. They are counted into a liquid glass pill at the bottom, such as \"3 new\", with a red dot and a down arrow. Tapping it (or ⌘↓ on a hardware keyboard) jumps to the latest and clears the count; scrolling back down by hand clears it too. Items removed before they are seen drop out of the count."
         },
         {
           "heading": "notes",
@@ -11285,7 +11285,7 @@
         },
         {
           "heading": "notes",
-          "content": "Reduce Motion: jumps are instant instead of scrolling, the pill and the spinner fade in and out in place instead of budding and melting, the ink dot fades instead of growing and the arrow keeps its size, the count crossfades instead of rolling, and where the pill is not Liquid Glass a press dims it instead of sinking it. In either mode rows never pick up an animation, and the corrections that keep the bottom glued (keyboard, rotation, a growing row) and the prepend restore are instant."
+          "content": "Reduce Motion: jumps are instant instead of scrolling, the pill and the spinner fade in and out in place instead of budding and melting, the red dot fades instead of growing and the arrow keeps its size, the count crossfades instead of rolling, and where the pill is not Liquid Glass a press dims it instead of sinking it. In either mode rows never pick up an animation, and the corrections that keep the bottom glued (keyboard, rotation, a growing row) and the prepend restore are instant."
         },
         {
           "heading": "notes",
@@ -11293,7 +11293,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` sets the pill's label, ink dot and its glyph, the Reduce Transparency surface, the spinner color, row spacing, horizontal and vertical padding, the follow threshold and whether the compact jump button shows."
+          "content": "`Style` sets the pill's label, red dot and its glyph, the Reduce Transparency surface, the spinner color, row spacing, horizontal and vertical padding, the follow threshold and whether the compact jump button shows."
         }
       ],
       "headings": [
@@ -11577,7 +11577,7 @@
         },
         {
           "heading": "notes",
-          "content": "Long-press a row and it rises under the finger with a haptic. When the press takes, the row flies up under a Pinned title at the top, a small ink pin appears on its corner, and the rows it left close the gap one after another. Long-press a pinned row to send it home to its place."
+          "content": "Long-press a row and it rises under the finger with a haptic. When the press takes, the row flies up under a Pinned title at the top, a small red pin appears on its corner, and the rows it left close the gap one after another. Long-press a pinned row to send it home to its place."
         },
         {
           "heading": "notes",
@@ -11725,7 +11725,7 @@
         },
         {
           "heading": "notes",
-          "content": "Hold the grip briefly and the row lifts: a slight scale, a soft shadow and an ink grip, with a medium haptic. It follows the finger exactly while the rows it passes spring aside, with a selection tick at each new slot."
+          "content": "Hold the grip briefly and the row lifts: a slight scale, a soft shadow and a red grip, with a medium haptic. It follows the finger exactly while the rows it passes spring aside, with a selection tick at each new slot."
         },
         {
           "heading": "notes",
@@ -11921,7 +11921,7 @@
         },
         {
           "heading": "notes",
-          "content": "Every node is a liquid glass bubble, tinted by its status: the live step ink (`style.current`) with a breathing ring, completed steps status green with a drawn check, a failed step status red with an x, and pending steps clear glass with a quiet number. On iOS 26 this is Liquid Glass; before that frosted Material, and under Reduce Transparency solid fills."
+          "content": "Every node is a liquid glass bubble, tinted by its status: the live step accent red (`style.current`, its number white) with a red breathing ring, completed steps status green with a drawn check, a failed step status red with an x, and pending steps clear glass with a quiet number. On iOS 26 this is Liquid Glass; before that frosted Material, and under Reduce Transparency solid fills."
         },
         {
           "heading": "notes",
@@ -11949,7 +11949,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` (`StatusTimeline.Style`): `current`, `complete`, `failed`, `ink`, `text`, `muted`. `surface` is kept so existing code compiles but no longer draws anything: open detail sits on glass. `tint:` still overrides both the current and complete colors."
+          "content": "`Style` (`StatusTimeline.Style`): `current` (the live node, accent red), `currentInk`, `currentPanel` (the live step's open panel, ink), `complete`, `failed`, `ink`, `text`, `muted`. `surface` is kept so existing code compiles but no longer draws anything: open detail sits on glass. `tint:` still overrides both the current and complete colors."
         },
         {
           "heading": "notes",
@@ -12701,7 +12701,7 @@
         },
         {
           "heading": "notes",
-          "content": "Pass actions as `MapExpandAction`s. Mark one `isPrimary`, such as Directions: it is the wide pill in the pin's colour, and the rest are square glass buttons that use their title as the VoiceOver label."
+          "content": "Pass actions as `MapExpandAction`s. Mark one `isPrimary`, such as Directions: it is the wide ink pill (`style.action`), and the rest are square glass buttons that use their title as the VoiceOver label."
         },
         {
           "heading": "notes",
@@ -12709,7 +12709,7 @@
         },
         {
           "heading": "notes",
-          "content": "`style.span` sets how far the map is zoomed out, in meters across. Points of interest and map controls are hidden, so the pin reads first."
+          "content": "`style.span` sets how far the map is zoomed out, in meters across. Points of interest and map controls are hidden, so the red pin reads first."
         },
         {
           "heading": "notes",
@@ -12757,7 +12757,7 @@
         },
         {
           "heading": "notes",
-          "content": "Collapsed, it is a glass bar (the artwork, the title over the artist, an ink progress hairline) with an ink play bubble and a forward bubble joined to its end on liquid necks. Tap the bar, or pull it up: the glass stretches after the finger with a rubber band's resistance, and a pull or flick that would carry past 72 points opens it; a shorter one springs back."
+          "content": "Collapsed, it is a glass bar (the artwork, the title over the artist, a red progress hairline) with an ink play bubble and a forward bubble joined to its end on liquid necks. Tap the bar, or pull it up: the glass stretches after the finger with a rubber band's resistance, and a pull or flick that would carry past 72 points opens it; a shorter one springs back."
         },
         {
           "heading": "notes",
@@ -12805,11 +12805,11 @@
         },
         {
           "heading": "notes",
-          "content": "Ink marks three things only: the play bubble, the progress hairline and the played part of the track. Everything else is clear glass and house ink. All text is one weight, medium."
+          "content": "The accent red marks two things only: the progress hairline and the played part of the track. The play bubble is ink, and everything else is clear glass and house ink. All text is one weight, medium."
         },
         {
           "heading": "notes",
-          "content": "`Style` sets the accent and its ink, the label colours, the track, the thumb, the grabber and the placeholder tile. `Messages` replaces any of the copy and the VoiceOver strings, such as `untitled: \"Nothing queued\"`."
+          "content": "`Style` sets the accent (the progress), the play bubble and its ink, the label colours, the track, the thumb, the grabber and the placeholder tile. `Messages` replaces any of the copy and the VoiceOver strings, such as `untitled: \"Nothing queued\"`."
         },
         {
           "heading": "parameters",
@@ -12957,7 +12957,7 @@
         },
         {
           "heading": "notes",
-          "content": "The photo is content; the controls around it are liquid glass. The aspect chips sit on one glass track with an ink puck under the selected chip. Rotate and Reset rest joined, one pair of tools for the crop, apart from Cancel and the ink Choose capsule. The zoom level and any notice float over the photo on dark glass, since the well is dark in both appearances. On iOS 26 this is Liquid Glass; before that, a frosted material; under Reduce Transparency, solid fills."
+          "content": "The photo is content; the controls around it are liquid glass. The aspect chips sit on one glass track with an ink puck under the selected chip, whose frame picture turns accent red. Rotate and Reset rest joined, one pair of tools for the crop, apart from Cancel and the ink Choose capsule. The zoom level and any notice float over the photo on dark glass, since the well is dark in both appearances. On iOS 26 this is Liquid Glass; before that, a frosted material; under Reduce Transparency, solid fills."
         },
         {
           "heading": "notes",
@@ -13421,7 +13421,7 @@
         },
         {
           "heading": "notes",
-          "content": "`style:` (`StoryStrip.Style`) sets `barHeight`, `spacing`, `trackOpacity`, `inset`, `showsPausedBadge`, `showsTapHints`, and `ink` (the glyph and text color on the glass, which is tinted with `tint`). `.minimal` restores the version 1 look. All text is one weight, medium."
+          "content": "`style:` (`StoryStrip.Style`) sets `barHeight`, `spacing`, `trackOpacity`, `inset`, `showsPausedBadge`, `showsTapHints`, `ink` (the glyph and text color on the glass, which is tinted with `tint`), and `fill` (the played and playing bars, the accent red by default; `nil` uses `tint`). `.minimal` restores the version 1 look. All text is one weight, medium."
         },
         {
           "heading": "notes",
@@ -13481,7 +13481,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Segment color; the track is the same color at low opacity, and the paused badge and tap hints are liquid glass tinted with it."
+          "content": "The track color at low opacity, and the segment fill when `style.fill` is `nil` (it is the accent red by default). The paused badge and tap hints are liquid glass tinted with it."
         },
         {
           "heading": "parameters",
@@ -13569,7 +13569,7 @@
         },
         {
           "heading": "notes",
-          "content": "The capsule shows an ink dot that breathes once a second, the elapsed time (`0:07`, `1:02:07` when takes can run an hour; monospaced, so nothing shifts) and live bars, one every tenth of a second, scrolling toward the leading edge from beside the mic. Before there is sound the row is quiet dots. Over the last ten seconds before `maximumDuration` (5 minutes) the time counts down on an ink block with page-colour digits, and at the maximum the take is sent, held or locked, with a success tap."
+          "content": "The capsule shows a red dot that breathes once a second, the elapsed time (`0:07`, `1:02:07` when takes can run an hour; monospaced, so nothing shifts) and live bars, one every tenth of a second, scrolling toward the leading edge from beside the mic. Before there is sound the row is quiet dots. Over the last ten seconds before `maximumDuration` (5 minutes) the time counts down on an ink block with page-colour digits, and at the maximum the take is sent, held or locked, with a success tap."
         },
         {
           "heading": "notes",
@@ -13721,7 +13721,7 @@
     "structuredData": {
       "contents": [
         {
-          "content": "A voice note player whose waveform is the scrubber, for voice messages, audio notes, journals and podcast clips. One liquid glass control: an ink play button joined to a glass capsule that holds the waveform and the time, with an optional speed chip joined to its far end. Played bars are inked in the text colour and the rest stay muted, cut exactly at the playhead, mid-bar. Touch the waveform and the playhead drops under the finger, the bars around it rise, and a glass bubble with the time buds up out of the capsule and rides the finger; let go and it melts home and `onSeek` fires once. A tap seeks too. While a finger is down the `time` you pass is ignored, so playback updates never fight the scrub, and after the seek the playhead holds where you left it until your player catches up. A vertical drag that starts on the waveform still scrolls an enclosing scroll view. Playback is your app's: the piece never runs a clock of its own. Pass the player's `time` and `isPlaying`; between your updates the playhead glides on at the current speed, so a timer that reports a few times a second still draws smooth progress. `WaveformScrub.samples(from:count:)` reads the peaks of an audio file for `samples`, off the main thread. `swift @State private var player = VoiceNotePlayer(url: note.url)   // your AVAudioPlayer wrapper @State private var samples: [Float] = [] WaveformScrub(samples: samples, duration: player.duration, time: player.time, isPlaying: player.isPlaying, rate: $player.rate, onPlayPause: { player.toggle() }, onSeek: { player.seek(to: $0) }) .task { samples = (try? await WaveformScrub.samples(from: note.url)) ?? [] } `"
+          "content": "A voice note player whose waveform is the scrubber, for voice messages, audio notes, journals and podcast clips. One liquid glass control: an ink play button joined to a glass capsule that holds the waveform and the time, with an optional speed chip joined to its far end. Played bars take the accent red and the rest stay muted, cut exactly at the playhead, mid-bar. Touch the waveform and the playhead drops under the finger, the bars around it rise, and a glass bubble with the time buds up out of the capsule and rides the finger; let go and it melts home and `onSeek` fires once. A tap seeks too. While a finger is down the `time` you pass is ignored, so playback updates never fight the scrub, and after the seek the playhead holds where you left it until your player catches up. A vertical drag that starts on the waveform still scrolls an enclosing scroll view. Playback is your app's: the piece never runs a clock of its own. Pass the player's `time` and `isPlaying`; between your updates the playhead glides on at the current speed, so a timer that reports a few times a second still draws smooth progress. `WaveformScrub.samples(from:count:)` reads the peaks of an audio file for `samples`, off the main thread. `swift @State private var player = VoiceNotePlayer(url: note.url)   // your AVAudioPlayer wrapper @State private var samples: [Float] = [] WaveformScrub(samples: samples, duration: player.duration, time: player.time, isPlaying: player.isPlaying, rate: $player.rate, onPlayPause: { player.toggle() }, onSeek: { player.seek(to: $0) }) .task { samples = (try? await WaveformScrub.samples(from: note.url)) ?? [] } `"
         },
         {
           "heading": "notes",
@@ -13785,7 +13785,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` sets the play button's ink and the glyph on it, the played and unplayed bars, the labels, the control's height (52 points, at least 44) and the bars' width and spacing. `Messages` replaces the VoiceOver labels, the speed label (\"1.5×\") and the position value (\"12 seconds of 42 seconds\"); every default goes through your String Catalog."
+          "content": "`Style` sets the play button's ink and the glyph on it, the played bars (the accent red) and unplayed bars, the labels, the control's height (52 points, at least 44) and the bars' width and spacing. `Messages` replaces the VoiceOver labels, the speed label (\"1.5×\") and the position value (\"12 seconds of 42 seconds\"); every default goes through your String Catalog."
         },
         {
           "heading": "notes",
@@ -13917,7 +13917,7 @@
         },
         {
           "heading": "notes",
-          "content": "Press and hold for about a third of a second and the capsule widens into a dial: a ruler with a tick at each tenth and labels at each whole number, under a fixed ink needle. Slide left to turn the value up. A selection haptic ticks at every tenth."
+          "content": "Press and hold for about a third of a second and the capsule widens into a dial: a ruler with a tick at each tenth and labels at each whole number, under a fixed red needle. Slide left to turn the value up. A selection haptic ticks at every tenth."
         },
         {
           "heading": "notes",
@@ -14109,7 +14109,7 @@
         },
         {
           "heading": "notes",
-          "content": "Every item is its own liquid glass bubble, 48 pt across, resting apart from the next so each reads as a separate action. The selected item turns into a brighter glass lens (or takes `tint`) and its symbol fills in house ink; the others are clear glass with muted symbols. Before iOS 26 the bubbles are frosted material with a light rim, and under Reduce Transparency they are solid."
+          "content": "Every item is its own liquid glass bubble, 48 pt across, resting apart from the next so each reads as a separate action. The selected item turns into a brighter glass lens (or takes `tint`) and its symbol fills in the accent red; the others are clear glass with muted symbols. Before iOS 26 the bubbles are frosted material with a light rim, and under Reduce Transparency they are solid."
         },
         {
           "heading": "notes",
@@ -14125,7 +14125,7 @@
         },
         {
           "heading": "notes",
-          "content": "Badges are small red count bubbles (the one place red appears) joined to their items by a liquid neck, up the trailing side, with white counts that roll with `.numericText` on a spring with no overshoot, since a count is read. A badge buds out of its item when a count arrives and melts back in when it clears. It also melts in while the name bubble is over its item, and buds back out once the name has gone. On the selected item it drains to clear glass so it reads apart from the selection. Counts over 99 show \"99+\"."
+          "content": "Badges are small accent red count bubbles joined to their items by a liquid neck, up the trailing side, with white counts that roll with `.numericText` on a spring with no overshoot, since a count is read. A badge buds out of its item when a count arrives and melts back in when it clears. It also melts in while the name bubble is over its item, and buds back out once the name has gone. On the selected item it drains to clear glass so it reads apart from the selection. Counts over 99 show \"99+\"."
         },
         {
           "heading": "notes",
@@ -14257,7 +14257,7 @@
         },
         {
           "heading": "notes",
-          "content": "The letters sit on a clear liquid glass rail, always there, like the chrome of a tab bar. Touch down swells the rail a little either side of the letters, an ink bead buds out of the rail under the entry, and the letter bubble buds out of the rail beside it a beat behind: born as a drop inside the rail, it springs inward and opens to its full size, held to the rail by a liquid neck. While scrubbing the bead glides from entry to entry on a snap with a small give, the letter under it turning ink as it arrives, and the bubble rides a beat behind the bead, not the finger, its neck sliding along the rail. Its letter rolls in the direction of travel, blurring as it goes, without overshoot, like a counter. Scrubbing faster than about seven sections a second, or turning back, blurs the letter from old to new in place instead, so the bubble never smears."
+          "content": "The letters sit on a clear liquid glass rail, always there, like the chrome of a tab bar. Touch down swells the rail a little either side of the letters, a red bead buds out of the rail under the entry, and the letter bubble buds out of the rail beside it a beat behind: born as a drop inside the rail, it springs inward and opens to its full size, held to the rail by a liquid neck. While scrubbing the bead glides from entry to entry on a snap with a small give, the letter under it turning ink as it arrives, and the bubble rides a beat behind the bead, not the finger, its neck sliding along the rail. Its letter rolls in the direction of travel, blurring as it goes, without overshoot, like a counter. Scrubbing faster than about seven sections a second, or turning back, blurs the letter from old to new in place instead, so the bubble never smears."
         },
         {
           "heading": "notes",
@@ -14293,7 +14293,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` sets the `label`, `dimmed`, `bubble` (the bubble's and the bead's glass tint) and `ink` colors. `track` no longer does anything, since the rail is clear glass; it stays so existing code compiles. Every letter is medium. `.disabled(true)` dims the rail and ignores touches."
+          "content": "`Style` sets the `label`, `dimmed`, `bubble` (the bead's glass tint, the accent red by default), `ink` (the active letter on it), `preview` and `previewInk` (the large letter bubble, ink by default) colors. `track` no longer does anything, since the rail is clear glass; it stays so existing code compiles. Every letter is medium. `.disabled(true)` dims the rail and ignores touches."
         },
         {
           "heading": "parameters",
@@ -14381,7 +14381,7 @@
     "structuredData": {
       "contents": [
         {
-          "content": "Colors and size for `PageDots`. `.standard` is the house palette: an ink current page among quiet dots."
+          "content": "Colors and size for `PageDots`. `.standard` is the house palette: an accent red current page among quiet dots."
         },
         {
           "heading": "notes",
@@ -14389,7 +14389,7 @@
         },
         {
           "heading": "notes",
-          "content": "The current page is an ink capsule. On a change the new dot stretches open on a tight spring and the old one closes on a looser one a beat later, so the ink pours from one to the other instead of jumping."
+          "content": "The current page is a red capsule. On a change the new dot stretches open on a tight spring and the old one closes on a looser one a beat later, so the red pours from one to the other instead of jumping."
         },
         {
           "heading": "notes",
@@ -14449,7 +14449,7 @@
         },
         {
           "heading": "notes",
-          "content": "Closed, it is one glass capsule hugging its bar: a 26 point ring whose ink arc is the part of the page read, the section's title (it morphs letter by letter as the page moves on, and truncates with an ellipsis when it can't fit), a quiet \"3 of 6\" and a chevron. One section shows its title alone; an empty list draws nothing."
+          "content": "Closed, it is one glass capsule hugging its bar: a 26 point ring whose red arc is the part of the page read, the section's title (it morphs letter by letter as the page moves on, and truncates with an ellipsis when it can't fit), a quiet \"3 of 6\" and a chevron. One section shows its title alone; an empty list draws nothing."
         },
         {
           "heading": "notes",
@@ -14497,7 +14497,7 @@
         },
         {
           "heading": "notes",
-          "content": "Ink (`.primary`) is the read arc and the puck; no other fill. `Style` sets the accent, the ink on it, the label and secondary label colours, the ring's track and `maxWidth`. `Messages` replaces any of the copy: the contents title (such as \"On this page\"), the bubble's label, the hints, and the position, spoken position and read amount as closures over formatted numbers."
+          "content": "The accent red is the read arc; the puck is ink. No other fill. `Style` sets the accent (the read arc), the puck and the ink on it, the label and secondary label colours, the ring's track and `maxWidth`. `Messages` replaces any of the copy: the contents title (such as \"On this page\"), the bubble's label, the hints, and the position, spoken position and read amount as closures over formatted numbers."
         },
         {
           "heading": "parameters",
@@ -14605,11 +14605,11 @@
         },
         {
           "heading": "notes",
-          "content": "Every stop is liquid glass, resting joined, so the trail reads as one shape with short necks. Done steps carry a check, the current step is an ink capsule with its number and title in the background colour, steps already reached beyond the current one show their number in full text and steps not reached yet show it muted. Ink marks the current step and nothing else."
+          "content": "Every stop is liquid glass, resting joined, so the trail reads as one shape with short necks. Done steps carry a check, the current step is a red capsule with its number and title in white, steps already reached beyond the current one show their number in full text and steps not reached yet show it muted. Ink marks the current step and nothing else."
         },
         {
           "heading": "notes",
-          "content": "Moving to another step closes one capsule and opens the other while the ink stretches across: the edge facing the move leads and the far edge lets go a beat later, so the ink reaches over the neck and gathers on the new stop. The old title blurs out as its capsule shrinks into a circle and its check blurs in; the new title blurs in as the capsule opens. A move made while another is still landing picks up from where everything is."
+          "content": "Moving to another step closes one capsule and opens the other while the red stretches across: the edge facing the move leads and the far edge lets go a beat later, so the red reaches over the neck and gathers on the new stop. The old title blurs out as its capsule shrinks into a circle and its check blurs in; the new title blurs in as the capsule opens. A move made while another is still landing picks up from where everything is."
         },
         {
           "heading": "notes",
@@ -14877,7 +14877,7 @@
         },
         {
           "heading": "notes",
-          "content": "Each title is drawn twice, muted and ink, each cut by the indicator's outline, so the text turns ink exactly where the glass covers it and stays muted outside it. Optional `counts` show a monospaced count after each title and roll with `.numericText`. Every title and count is medium."
+          "content": "Each title is drawn twice, muted and in the accent red, each cut by the indicator's outline, so the text turns red exactly where the glass covers it and stays muted outside it. Optional `counts` show a monospaced count after each title and roll with `.numericText`. Every title and count is medium."
         },
         {
           "heading": "notes",
@@ -14885,7 +14885,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` sets `indicator` (its glass tint), `title`, and `selectedTitle`; `.standard` is a glass lens with house ink on it and muted titles on the clear track. `track` no longer does anything, since the track is clear glass; it stays so existing code compiles."
+          "content": "`Style` sets `indicator` (its glass tint), `title`, `selectedTitle` and `selectedCount`; `.standard` is a glass lens with the title in the accent red on it and muted titles on the clear track. `track` no longer does anything, since the track is clear glass; it stays so existing code compiles."
         },
         {
           "heading": "notes",
@@ -15465,7 +15465,7 @@
         },
         {
           "heading": "notes",
-          "content": "While a stop shows, everything else is dimmed and a 2 pt ink ring draws itself around the cutout from the top once the cutout has landed. The cutout and the ring stay as they are; the callout is liquid glass. Next springs the cutout to the next stop without overshoot, morphing between rounded rectangles, capsules and circles so its corners never wobble, and the callout trails it like a cue card, landing a beat later on a softer spring with a little give while its text dips out and back so words never smear. On a long trip the give is held to a few points, so the nub never reaches the ring. The tour irises in calmly onto the first stop with the callout following out of the target, and leaves quicker than it came. `.automatic` picks a circle for small square targets, a capsule for short wide ones and a rounded rectangle for the rest, with corners running parallel to the target's."
+          "content": "While a stop shows, everything else is dimmed and a 2 pt red ring draws itself around the cutout from the top once the cutout has landed. The cutout and the ring stay as they are; the callout is liquid glass. Next springs the cutout to the next stop without overshoot, morphing between rounded rectangles, capsules and circles so its corners never wobble, and the callout trails it like a cue card, landing a beat later on a softer spring with a little give while its text dips out and back so words never smear. On a long trip the give is held to a few points, so the nub never reaches the ring. The tour irises in calmly onto the first stop with the callout following out of the target, and leaves quicker than it came. `.automatic` picks a circle for small square targets, a capsule for short wide ones and a rounded rectangle for the rest, with corners running parallel to the target's."
         },
         {
           "heading": "notes",
@@ -15513,7 +15513,7 @@
         },
         {
           "heading": "notes",
-          "content": "All copy goes through `String(localized:)` and can be replaced with `Messages` (Next, Done, Skip, Previous step and the \"2 of 4\" and \"Step 2 of 4\" formats). `Style` sets the scrim, the accent used for the ring, the current step and the Next bubble, its ink, the callout's glass tint (`.clear`, the default, leaves it neutral) and text colors, the track, the corner radius, the ring width and the callout's widest size."
+          "content": "All copy goes through `String(localized:)` and can be replaced with `Messages` (Next, Done, Skip, Previous step and the \"2 of 4\" and \"Step 2 of 4\" formats). `Style` sets the scrim, the accent red used for the ring and the current step, the ink Next bubble (`action`) and its text (`accentInk`), the callout's glass tint (`.clear`, the default, leaves it neutral) and text colors, the track, the corner radius, the ring width and the callout's widest size."
         },
         {
           "heading": "notes",
@@ -16505,7 +16505,7 @@
         },
         {
           "heading": "notes",
-          "content": "Links, dates, phone numbers and addresses are in the accent (ink by default) with an underline. Mentions and tags keep the text color with an accent underline, so a busy comment stays calm."
+          "content": "Links, dates, phone numbers and addresses are in the accent (red by default) with an underline. Mentions and tags keep the text color with an accent underline, so a busy comment stays calm."
         },
         {
           "heading": "notes",

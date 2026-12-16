@@ -52,7 +52,8 @@ public struct GlassSegmentsStyle: Sendable {
     public var track: Color
     /// Label color outside the indicator.
     public var ink: Color
-    /// Label color on the indicator, drawn at medium weight. It is masked to the indicator's shape, so it flips mid-drag.
+    /// Label color on the indicator, drawn at medium weight: the accent, `#FF0000`. It is masked to the indicator's
+    /// shape, so it flips mid-drag.
     public var selectedInk: Color
     /// Glass tint of the indicator. `nil` uses the house lens, a brighter glass (white in light, graphite in dark);
     /// `.clear` leaves it neutral glass. Pass `.primary` or your accent to fill it, with a matching `selectedInk`.
@@ -71,7 +72,7 @@ public struct GlassSegmentsStyle: Sendable {
     public init(
         track: Color = GlassSegmentsStyle.adaptive(light: 0xE6E6E6, dark: 0x262626),
         ink: Color = GlassSegmentsStyle.adaptive(light: 0x404040, dark: 0xB8B8B8),
-        selectedInk: Color = GlassSegmentsStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        selectedInk: Color = Color(red: 1, green: 0, blue: 0),
         indicatorTint: Color? = nil,
         indicatorSurface: Color = GlassSegmentsStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3A),
         font: Font = .subheadline,
@@ -1081,7 +1082,7 @@ Visual tuning for `GlassSegments`. `standard` is a neutral glass track with a br
 ## Notes
 
 - It has sound built in: a tick as the selection crosses each segment, rising in pitch across the row. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage("SwiftPiecesSoundsOff")`.
-- Liquid glass: the track and the indicator are glass shapes in one liquid group (`GlassEffectContainer` on iOS 26). The track is neutral glass; the indicator is a brighter glass lens resting inside it, joined to it, so the two melt into one surface and the red reads as a lens of colour moving through the glass. The selected label sits on the red in the house ink, which reads on signal, sage and butter alike.
+- Liquid glass: the track and the indicator are glass shapes in one liquid group (`GlassEffectContainer` on iOS 26). The track is neutral glass; the indicator is a brighter glass lens resting inside it, joined to it, so the two melt into one surface and the lens reads as brighter glass moving through the track. The selected label sits on the lens in the red accent, `#FF0000` (`selectedInk`).
 - The indicator moves edge by edge. On a tap or an external change of `selection`, the edge facing the new segment leads on a quick spring and lands crisply while the far edge follows on a slightly slower one, so the indicator reaches across (about one and a third segments wide on a move to the neighbour) and gathers in to one segment with a little liquid give: the far edge passes its mark by about 3% of its travel and settles back. The leading edge never overshoots, so the indicator never pokes past the track at either end. Longer jumps stretch further (about two segments wide on a jump of three) and still land in under 0.4s.
 - A touch that lands on the indicator grabs it: it lifts (scale 1.04, deeper shadow) on a spring with no bounce and follows the finger directly, with no catch-up. Its leading edge reaches a little ahead with speed and relaxes when the finger rests. A touch anywhere else is a plain tap on that segment.
 - The indicator can be grabbed on the segment it is headed for while it is still moving there. It finishes that move under the finger instead of jumping to it, and the finger's own movement still applies directly.

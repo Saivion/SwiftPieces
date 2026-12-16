@@ -44,12 +44,14 @@ registryDependencies: []
 
 import SwiftUI
 
-/// Colors and metrics for `InterestChips`. `.standard` is the house palette: ink on neutral glass.
+/// Colors and metrics for `InterestChips`. `.standard` is the house palette: ink on neutral glass, with an accent red check.
 public struct InterestChipsStyle: Sendable {
     /// A picked chip.
     public var accent: Color
-    /// The label and check on a picked chip.
+    /// The label on a picked chip.
     public var onAccent: Color
+    /// The check on a picked chip: the accent red by default.
+    public var check: Color
     /// Labels on unpicked chips.
     public var label: Color
     /// The title and counter.
@@ -64,6 +66,7 @@ public struct InterestChipsStyle: Sendable {
     public init(
         accent: Color = .primary,
         onAccent: Color = Color(uiColor: .systemBackground),
+        check: Color = Color(red: 1, green: 0, blue: 0),
         label: Color = InterestChipsStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondary: Color = InterestChipsStyle.adaptive(light: 0x737373, dark: 0x9C9C9C),
         dimmed: Color = InterestChipsStyle.adaptive(light: 0xB8B8B8, dark: 0x4F4F4F),
@@ -72,6 +75,7 @@ public struct InterestChipsStyle: Sendable {
     ) {
         self.accent = accent
         self.onAccent = onAccent
+        self.check = check
         self.label = label
         self.secondary = secondary
         self.dimmed = dimmed
@@ -200,6 +204,7 @@ private struct InterestChipsChip: View {
             HStack(spacing: 0) {
                 Image(systemName: "checkmark")
                     .font(.system(size: check * 0.85, weight: .medium))
+                    .foregroundStyle(style.check)
                     .frame(width: isOn ? check : 0)
                     .padding(.trailing, isOn ? 6 : 0)
                     .scaleEffect(isOn ? 1 : 0.3, anchor: .leading)
@@ -662,12 +667,12 @@ private struct PieceSquircle: InsettableShape {
 
 <PieceFacts name="InterestChips" />
 
-Colors and metrics for `InterestChips`. `.standard` is the house palette: ink on neutral glass.
+Colors and metrics for `InterestChips`. `.standard` is the house palette: ink on neutral glass, with an accent red check.
 
 ## Notes
 
 - For picking several things at once, such as interests in onboarding, dietary needs or topics. Pass strings, or any `Hashable` options with a `label`. Chips wrap to the width and grow with Dynamic Type.
-- Each chip sits on liquid glass. A picked chip floods with ink from its leading edge, its label turning the background color, as a check grows in beside its label, on the morph spring. Tapping it again lets it go.
+- Each chip sits on liquid glass. A picked chip floods with ink from its leading edge, its label turning the background color, as a red check grows in beside its label, on the morph spring. Tapping it again lets it go.
 - `limit` caps the picks. A counter keeps score in the header, the unpicked chips dim once it is reached, and tapping one of them shakes it with a firm haptic instead of picking it. Deselect one to free a place.
 - The gap around each chip counts as part of it, so taps between chips still land.
 - One selection haptic fires per change. VoiceOver reads the title as the group's label and each chip as a button, selected when picked, and dimmed chips as Limit reached. `.disabled(true)` dims the chips.

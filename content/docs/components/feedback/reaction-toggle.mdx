@@ -55,11 +55,11 @@ import SwiftUI
 ///   - confirmation: Optional pill text, such as "Saved". Turning the toggle on buds a glass pill out of the top of the capsule, joined to it by a liquid neck, which melts back in a moment later.
 ///   - size: Symbol point size; scales with Dynamic Type. The hit area is at least 44 pt.
 ///   - tint: Overrides the tint the glass floods with when on. Defaults to `style.fill`.
-///   - style: Colors and shape. `.standard` is a neutral glass capsule that floods with ink (Clear glass), the symbol in the background colour; set `isContained` to `false` for a bare symbol.
+///   - style: Colors and shape. `.standard` is a neutral glass capsule that floods with the accent red, `#FF0000`, under a white symbol and count: the like. `.neutral` floods with ink instead, the symbol in the background colour, for save, bookmark and the like; set `isContained` to `false` for a bare symbol.
 public struct ReactionToggle: View {
     /// Colors and shape for the toggle. Defaults follow the SwiftPieces house palette and adapt to light and dark.
     public struct Style: Sendable {
-        /// The tint that floods the glass capsule (or fills the symbol when bare) when on.
+        /// The tint that floods the glass capsule (or fills the symbol when bare) when on: the accent, `#FF0000`.
         public var fill: Color
         /// Symbol and count color on the tinted glass.
         public var ink: Color
@@ -75,8 +75,8 @@ public struct ReactionToggle: View {
         public var isContained: Bool
 
         public init(
-            fill: Color = Style.tangerine,
-            ink: Color = Color(uiColor: .systemBackground),
+            fill: Color = Style.accent,
+            ink: Color = .white,
             restFill: Color = .clear,
             restInk: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA),
             pillFill: Color = .clear,
@@ -93,6 +93,13 @@ public struct ReactionToggle: View {
         }
 
         public static let standard = Style()
+
+        /// Floods with the house ink, the symbol in the background colour: for save, bookmark and other reactions that
+        /// are not the like.
+        public static let neutral = Style(fill: Style.tangerine, ink: Color(uiColor: .systemBackground))
+
+        /// The accent, `#FF0000`: the like, the same red in every piece.
+        public static let accent = Color(red: 1, green: 0, blue: 0)
 
         /// The house ink (was the brand red), kept under its earlier name so existing code still compiles.
         public static let tangerine = Style.adaptive(0x0A0A0A, 0xFAFAFA)
@@ -475,8 +482,8 @@ private struct ReactionToggleExample: View {
     var body: some View {
         HStack(spacing: 26) {
             ReactionToggle(isOn: $liked, count: 128, size: 36)
-            ReactionToggle(isOn: $saved, systemImage: "bookmark", confirmation: "Saved", size: 36)
-            ReactionToggle(isOn: $boosted, systemImage: "star", size: 36, style: .init(isContained: false))
+            ReactionToggle(isOn: $saved, systemImage: "bookmark", confirmation: "Saved", size: 36, style: .neutral)
+            ReactionToggle(isOn: $boosted, systemImage: "star", size: 36, style: .init(fill: ReactionToggle.Style.tangerine, ink: Color(uiColor: .systemBackground), isContained: false))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(ReactionToggle.Style.adaptive(0xF5F5F5, 0x121212))
@@ -990,9 +997,9 @@ Liquid glass reaction toggle with press feel, a tint that floods the glass from 
 
 ## Notes
 
-- At rest the toggle is a neutral liquid glass capsule. Turning it on leads with two things on the tap: the tint floods out of the symbol to the rim, showing through the glass as it spreads, and the symbol swaps to its filled form in the background colour, blurring from one to the other, and squashes like soft rubber, flattening wide, springing up tall with a small tilt and wobbling to rest. Two beats (140 ms) later the glass takes the tint as its own, so at rest the capsule is tinted glass rather than a flat block. The count rolls with the toggle, never behind it and never past its number. Turning it off drains the tint back into the symbol with no bounce or haptic.
+- At rest the toggle is a neutral liquid glass capsule. Turning it on leads with two things on the tap: the tint floods out of the symbol to the rim, showing through the glass as it spreads, and the symbol swaps to its filled form in the style's `ink` (white on the red), blurring from one to the other, and squashes like soft rubber, flattening wide, springing up tall with a small tilt and wobbling to rest. Two beats (140 ms) later the glass takes the tint as its own, so at rest the capsule is tinted glass rather than a flat block. The count rolls with the toggle, never behind it and never past its number. Turning it off drains the tint back into the symbol with no bounce or haptic.
 - With `confirmation`, a glass pill with a check buds out of the top of the capsule once the glass has taken the tint: born inside the capsule, shrunk, it springs out on a liquid neck that thins as it goes and rests joined to the capsule above it. 1.3 s after the tap it reaches its neck back out and melts home on a spring with no bounce, its words gone the moment it heads in, so nothing ever sits over the symbol. Turning the toggle off calls it home at once.
-- `Style` holds the tint (`fill`), the `ink` on it, the glass tint while off (`restFill`, clear by default), the rest ink, and the pill's glass tint (`pillFill`, clear by default) and ink, with house palette defaults that adapt to light and dark. The default tint is the house ink (`.primary`-like, following the appearance). `tint` still works and overrides `fill`.
+- `Style` holds the tint (`fill`), the `ink` on it, the glass tint while off (`restFill`, clear by default), the rest ink, and the pill's glass tint (`pillFill`, clear by default) and ink, with house palette defaults that adapt to light and dark. The default tint is the accent red, `#FF0000`, with a white symbol and count on it: the like. `Style.neutral` floods with the house ink instead, the symbol in the background colour, for save and bookmark. `tint` still works and overrides `fill`.
 - Set `isContained: false` for a bare symbol that fills like a sticker under an ink outline. With no glass to flood, it keeps its halo: one ring ripples off the symbol a beat after the tap. Its pill has nothing to bud from, so it rises in on its own above the symbol.
 - The press comes from a `ButtonStyle`, so it tracks the real touch: it sinks about 2.5 pt per edge with no overshoot and springs back with a little give on release. It stays centered and never reads the touch point, so it is safe in scrolling feeds. The squash and the pill are visual only, so the hit area and layout never move.
 - `count` is the base value from your model; the view adds one while `isOn` so the number rolls immediately without a round trip. `size` scales with Dynamic Type and the hit area never drops below 44 pt. Every string and symbol is medium weight.
@@ -1016,4 +1023,4 @@ ReactionToggleExample()
 | `confirmation` | Optional pill text, such as "Saved". Turning the toggle on buds a glass pill out of the top of the capsule, joined to it by a liquid neck, which melts back in a moment later. |
 | `size` | Symbol point size; scales with Dynamic Type. The hit area is at least 44 pt. |
 | `tint` | Overrides the tint the glass floods with when on. Defaults to `style.fill`. |
-| `style` | Colors and shape. `.standard` is a neutral glass capsule that floods with ink (Clear glass), the symbol in the background colour; set `isContained` to `false` for a bare symbol. |
+| `style` | Colors and shape. `.standard` is a neutral glass capsule that floods with the accent red, `#FF0000`, under a white symbol and count: the like. `.neutral` floods with ink instead, the symbol in the background colour, for save, bookmark and the like; set `isContained` to `false` for a bare symbol. |

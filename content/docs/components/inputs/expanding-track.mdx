@@ -60,7 +60,7 @@ import SwiftUI
 ///   - style: Colors and track metrics. Defaults to the SwiftPieces house palette, adapting to light and dark.
 ///   - format: Formats the readout and the VoiceOver value. Defaults to up to two decimals.
 public struct ExpandingTrack: View {
-    /// Colors and metrics for the track. `.standard` is the house palette: an ink fill with the background color on it, in a neutral glass bar.
+    /// Colors and metrics for the track. `.standard` is the house palette: the accent red fill with white on it, in a neutral glass bar.
     public struct Style: Sendable {
         /// The glass tint of the bar. `.clear`, the default, leaves it neutral glass.
         public var trough: Color
@@ -91,8 +91,8 @@ public struct ExpandingTrack: View {
             cornerRadius: CGFloat = 12
         ) {
             self.trough = trough ?? .clear
-            self.fill = fill ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
-            self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
+            self.fill = fill ?? Color(red: 1, green: 0, blue: 0)
+            self.ink = ink ?? .white
             self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xA6A49F)
             self.restHeight = restHeight
@@ -1054,9 +1054,9 @@ Thumbless liquid glass slider that swells under the finger. Bind a `Double` for 
 - Pass `title` for the labeled layout: an uppercase caption with the value as a big numeral above the track, decimals dimmed at the locale's separator. The numeral rolls to a new value after a programmatic or VoiceOver change, without overshooting it, and updates directly while you drag, so it stays legible under the finger. A titled track reads its value there, so it buds no bubble.
 - Pushing past either end, the bar gives toward the far end with rubber-band resistance, never more than about 24pt, and bulges slightly across, like silicone pressed against a stop. The value stays at the bound, and the readout bubble stays over the end of the bar as it gives. On release it springs back at the speed the finger was pushing. Push past the end again while it is still springing back and it eases onto the finger from where it is drawn instead of jumping.
 - Haptics: a selection tick per `step` crossing (every tenth of the span without a step), and a rigid impact when the value reaches a bound, in place of that step's tick. No haptic is added for the press or release itself; a touch-down that moves the value plays that change's tick or impact. The optional symbol lights while held and plays `.variableColor` when the value rises past a tick.
-- The range init keeps the handles apart by `minimumDistance` and lets the active ink handle sink into the fill; VoiceOver gets separate "Minimum" and "Maximum" adjustable elements, prefixed with the title when there is one.
+- The range init keeps the handles apart by `minimumDistance` and lets the active white handle sink into the red fill; VoiceOver gets separate "Minimum" and "Maximum" adjustable elements, prefixed with the title when there is one.
 - A drag the system cancels lets go exactly like a release, so the bar never stays swollen and the bubble always melts back in.
-- `Style` carries the bar's glass tint (`trough`, neutral glass by default), the fill block, ink, labels and track metrics. `.standard` is the house palette (an ink fill in neutral glass); pass `.init(fill:)` to use another color. Labels are medium and the big numeral regular. `.disabled(true)` greys the fill.
+- `Style` carries the bar's glass tint (`trough`, neutral glass by default), the fill block, ink, labels and track metrics. `.standard` is the house palette (the accent red fill in neutral glass); pass `.init(fill:)` to use another color. Labels are medium and the big numeral regular. `.disabled(true)` greys the fill.
 - Reduce Motion: the bar stays at 8pt and its fill darkens a step while held (brightens in dark mode) instead of swelling, the readout bubble opens and closes in place above the held edge instead of budding, the ends stop the bar without any give, the edge lands on its step and glides to a new value on a short spring with no overshoot, and the numeral changes without rolling. Haptics, the symbol tint and its pulse are unchanged. Reduce Transparency draws the glass as solid shapes.
 - The drag starts on touch-down so the track responds to taps; inside a vertical `ScrollView` or sheet, a drag that begins on the track moves the value rather than scrolling.
 

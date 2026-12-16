@@ -96,7 +96,7 @@ public struct Toast: ViewModifier {
     public struct Appearance: Sendable {
         /// The glass tint of the card. `.clear`, the default, leaves it neutral glass.
         public var surface: Color
-        /// Message text, the timer, and the glyph on a clear tile bubble.
+        /// Message text, the glyph on a clear tile bubble and the time-left ring's faint track.
         public var label: Color
         /// Detail text.
         public var secondaryLabel: Color
@@ -110,6 +110,8 @@ public struct Toast: ViewModifier {
         public var warning: Color
         /// The tile bubble's tint for `.error`.
         public var error: Color
+        /// The time-left ring on a clear tile bubble: the accent red by default. On a tinted bubble the ring takes `ink`.
+        public var timer: Color
         /// The action bubble's tint. `.clear`, the default, leaves it neutral glass with the label colour on it; pass
         /// `.primary` for an ink action (then set `ink` to the background colour).
         public var action: Color
@@ -117,7 +119,7 @@ public struct Toast: ViewModifier {
         public var cornerRadius: CGFloat
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(surface: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, ink: Color? = nil, info: Color? = nil, success: Color? = nil, warning: Color? = nil, error: Color? = nil, action: Color? = nil, cornerRadius: CGFloat = 22) {
+        public init(surface: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, ink: Color? = nil, info: Color? = nil, success: Color? = nil, warning: Color? = nil, error: Color? = nil, action: Color? = nil, timer: Color? = nil, cornerRadius: CGFloat = 22) {
             self.surface = surface ?? .clear
             self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xB8B8B8)
@@ -127,6 +129,7 @@ public struct Toast: ViewModifier {
             self.warning = warning ?? .clear
             self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)
             self.action = action ?? .clear
+            self.timer = timer ?? Color(red: 1, green: 0, blue: 0)
             self.cornerRadius = cornerRadius
         }
 
@@ -311,7 +314,7 @@ public struct Toast: ViewModifier {
         let clear = tint == .clear
         return ZStack {
             // The time left: a ring around the glyph that drains clockwise from the top.
-            timerRing(color: clear ? appearance.label : appearance.ink)
+            timerRing(color: clear ? appearance.timer : appearance.ink.opacity(0.62), track: clear ? appearance.label : appearance.ink)
                 .padding(5)
             Image(systemName: systemImage ?? style.symbol)
                 .font(.body.weight(.medium))
@@ -374,15 +377,15 @@ public struct Toast: ViewModifier {
 
     /// The countdown: a ring that drains clockwise from the top, on a faint track. It holds while touched and once
     /// the action has run, and it is a clock, so it keeps running under Reduce Motion.
-    private func timerRing(color: Color) -> some View {
+    private func timerRing(color: Color, track: Color) -> some View {
         TimelineView(.animation(paused: phase == .touched || phase == .actioned)) { context in
             let consumed = phase == .touched ? elapsed : elapsed + context.date.timeIntervalSince(resumedAt)
             let remaining = max(0, 1 - consumed / duration)
             ZStack {
-                Circle().stroke(color.opacity(0.14), lineWidth: 2.5)
+                Circle().stroke(track.opacity(0.14), lineWidth: 2.5)
                 Circle()
                     .trim(from: 0, to: remaining)
-                    .stroke(color.opacity(0.62), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                    .stroke(color, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
                     .rotationEffect(.degrees(-90))
             }
         }

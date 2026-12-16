@@ -732,7 +732,7 @@ public struct LiveStatStyle: Sendable {
     public var muted: Color
     /// Sparkline color when no `tint` is passed.
     public var line: Color
-    /// Dot marking the latest or scrubbed value.
+    /// Dot marking the latest or scrubbed value: the accent, `#FF0000`, the live data point.
     public var accent: Color
     /// Chip fill for a rise, and the scrub flag's glass tint when the line has risen since the scrubbed point.
     public var up: Color
@@ -755,14 +755,14 @@ public struct LiveStatStyle: Sendable {
         self.numeralSize = numeralSize
     }
 
-    /// A neutral glass tile with house text, an ink line and dot, and neutral chips whose arrow says the direction
-    /// (Clear glass: no green or red for data). Copy it and change one property to customize.
+    /// A neutral glass tile with house text, an ink line, the latest value's dot in the accent red, `#FF0000`, and neutral
+    /// chips whose arrow says the direction (no green or red for data). Copy it and change one property to customize.
     public static let standard = LiveStatStyle(
         background: .clear,
         text: adaptive(0x0A0A0A, 0xFAFAFA),
         muted: adaptive(0x404040, 0xB8B8B8),
         line: adaptive(0x0A0A0A, 0xFAFAFA),
-        accent: adaptive(0x0A0A0A, 0xFAFAFA),
+        accent: Color(red: 1, green: 0, blue: 0),
         up: adaptive(0xECECEC, 0x2A2A2A),
         down: adaptive(0xECECEC, 0x2A2A2A),
         chipInk: adaptive(0x0A0A0A, 0xFAFAFA)
@@ -1227,7 +1227,7 @@ KPI tile with a rolling value, delta chip, and a scrubbable sparkline that expan
 - A plain tap opens the tile like a drawer: the same line grows into a 120 pt chart, with its dot and a dashed baseline at the first value riding the new scale, the baseline fading in a beat behind. The card's edge uncovers a low and high row as it opens, and closing is a little quicker. Tiles around it make room on the same spring. Moving more than 10 pt before the hold completes cancels both, so the tile can live in a scrolling grid, and a touch the system cancels lets go without expanding.
 - The delta is a neutral chip with ink on the panel, its arrow giving the direction (Clear glass: no green or red for data). It is a fill rather than a glass shape of its own, so the tile reads as one surface. It dims while you scrub, while the flag speaks for the point. Under Increase Contrast it gains a 1 pt outline.
 - The tile holds up at half a phone's width and at large text sizes. When the label and the chip don't fit side by side, the chip moves under the label and a long label wraps instead of truncating; the chip always stays on one line. A figure too wide for the tile shrinks to fit rather than losing digits, to the same smallest size at every Dynamic Type size, and in a narrow tile the expanded low and high row stacks into a column.
-- `Style`: `.standard` is a neutral glass tile (its `background` is `.clear`); `.block(_:)` tints the glass with a color block and turns the value, line, and dot to ink, with the delta and a moving flag as ink pills. `tint` overrides the sparkline color. Every string and symbol is medium except the big figure, which is regular; size sets the hierarchy.
+- `Style`: `.standard` is a neutral glass tile (its `background` is `.clear`); `.block(_:)` tints the glass with a color block and turns the value, line, and dot to ink (on `.standard` the dot is the red accent, `#FF0000`), with the delta and a moving flag as ink pills. `tint` overrides the sparkline color. Every string and symbol is medium except the big figure, which is regular; size sets the hierarchy.
 - Under Reduce Motion the press dims the tile and flattens its shadow without scaling or sinking, the value and line appear without the count-up and draw-on, each roll shortens to a quarter second, the dot and rule fade instead of scaling, the flag fades in and out in place above the tile instead of budding, and the drawer opens and closes in about 0.2 s with fades. Under Reduce Transparency the glass draws solid. Haptics are unchanged. VoiceOver reads label and value, double-tap expands, and swipe up or down scrubs history; swiping up past the latest point returns to the live value, which then follows new values again.
 - A full dashboard screen ships in SwiftPieces Pro (`dashboard-screen`).
 

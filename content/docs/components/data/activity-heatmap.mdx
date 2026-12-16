@@ -68,7 +68,7 @@ import UIKit
 ///   - showsSummary: Shows the current streak, the longest streak and the number of active days above the grid.
 ///   - selection: The selected day, as the start of that day. Tapping a day selects it and tapping it again clears it; with a binding, a scrub moves it live and release keeps it. Without a binding, a scrub shows the callout only while the finger is down. Setting it from outside selects that day and scrolls it into view.
 ///   - messages: Built-in copy. Defaults are localizable through your String Catalog; replace any line, for example `title` with "Workouts".
-///   - style: Colors and cell metrics. Defaults to the SwiftPieces house palette with an ink accent, adapting to light and dark.
+///   - style: Colors and cell metrics. Defaults to the SwiftPieces house palette with the red accent, `#FF0000`, adapting to light and dark.
 ///   - valueLabel: How a day's value reads in the callout and to VoiceOver, for example minutes formatted as a `Measurement`. Defaults to the plain number. Days with no activity read `messages.noActivity`.
 public struct ActivityHeatmap: View {
 
@@ -161,7 +161,7 @@ public struct ActivityHeatmap: View {
         public static var standard: Messages { Messages() }
     }
 
-    /// Colors and cell metrics. `.standard` is the house palette with the ink accent.
+    /// Colors and cell metrics. `.standard` is the house palette with the red accent, `#FF0000`.
     public struct Style: Sendable, Equatable {
         /// The top level, the streak glyph and the color the lower levels are mixed from.
         public var accent: Color
@@ -190,7 +190,7 @@ public struct ActivityHeatmap: View {
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(accent: Color? = nil, ground: Color? = nil, empty: Color? = nil, text: Color? = nil, secondary: Color? = nil, callout: Color? = nil, calloutText: Color? = nil, cornerRadius: CGFloat = 4, spacing: CGFloat = 3, minimumCellSize: CGFloat = 13, maximumCellSize: CGFloat = 24, numeralSize: CGFloat = 44) {
-            self.accent = accent ?? HeatmapPalette.ink
+            self.accent = accent ?? HeatmapPalette.red
             self.ground = ground ?? HeatmapPalette.ground
             self.empty = empty ?? HeatmapPalette.field
             self.text = text ?? HeatmapPalette.text
@@ -1625,8 +1625,8 @@ private struct HeatmapChart: AXChartDescriptorRepresentable {
 // MARK: - Palette
 
 private enum HeatmapPalette {
-    /// The house ink (Clear glass): levels are tints of it, the fullest day in full ink.
-    static let ink = adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+    /// The accent, `#FF0000`, the same red in every piece: levels are solid tints of it, the fullest day in full red.
+    static let red = Color(red: 1, green: 0, blue: 0)
     static let ground = adaptive(light: 0xF5F5F5, dark: 0x121212)
     static let field = adaptive(light: 0xECECEC, dark: 0x262626)
     static let text = adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
@@ -2157,7 +2157,7 @@ A calendar heatmap of daily activity with the current streak, a scrub callout an
 - VoiceOver reads the heatmap as one adjustable element: "Activity, last 20 weeks. Current streak 12 days. Longest 31 days. Active 86 days." Swipe up or down to move a day (the value reads "Tuesday, September 30, 45 min"), use the Previous week and Next week actions, and the escape gesture clears the selection. It also offers the days as an audio graph. With a hardware keyboard, the up and down arrows move a day and left and right move a week.
 - While your data loads, apply `.redacted(reason: .placeholder)`: the grid keeps its shape in empty cells and the figures redact. With no activity in view the summary reads "No activity yet".
 - Dynamic Type scales the streak, the figures and the labels; the summary stacks at large sizes and the grid labels stop growing before they crowd the rows, while cells keep their size. Right to left, the weeks run from the right, newest on the left.
-- `Style` sets the accent, the ground the shades are mixed into (set it to the surface the heatmap sits on), the empty, text, secondary and callout colors, the cell radius and spacing, the smallest and largest cell, and the numeral size. `callout` tints the callout's glass (`.clear`, the default, leaves it neutral) and `calloutText` colors its text (the text color by default). Under Reduce Transparency the glass draws solid. `Style.fill(level:)` gives the same shades for your own day details. `Messages` replaces any line of built-in copy, and `valueLabel` names your unit, for example minutes formatted as a `Measurement`.
+- `Style` sets the accent (the red accent, `#FF0000`, by default), the ground the shades are mixed into (set it to the surface the heatmap sits on), the empty, text, secondary and callout colors, the cell radius and spacing, the smallest and largest cell, and the numeral size. `callout` tints the callout's glass (`.clear`, the default, leaves it neutral) and `calloutText` colors its text (the text color by default). Under Reduce Transparency the glass draws solid. `Style.fill(level:)` gives the same shades for your own day details. `Messages` replaces any line of built-in copy, and `valueLabel` names your unit, for example minutes formatted as a `Measurement`.
 
 ## Usage
 
@@ -2177,5 +2177,5 @@ ActivityHeatmapExample()
 | `showsSummary` | Shows the current streak, the longest streak and the number of active days above the grid. |
 | `selection` | The selected day, as the start of that day. Tapping a day selects it and tapping it again clears it; with a binding, a scrub moves it live and release keeps it. Without a binding, a scrub shows the callout only while the finger is down. Setting it from outside selects that day and scrolls it into view. |
 | `messages` | Built-in copy. Defaults are localizable through your String Catalog; replace any line, for example `title` with "Workouts". |
-| `style` | Colors and cell metrics. Defaults to the SwiftPieces house palette with an ink accent, adapting to light and dark. |
+| `style` | Colors and cell metrics. Defaults to the SwiftPieces house palette with the red accent, `#FF0000`, adapting to light and dark. |
 | `valueLabel` | How a day's value reads in the callout and to VoiceOver, for example minutes formatted as a `Measurement`. Defaults to the plain number. Days with no activity read `messages.noActivity`. |

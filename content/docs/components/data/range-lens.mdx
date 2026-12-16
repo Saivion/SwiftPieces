@@ -50,7 +50,7 @@ import UIKit
 /// under it with a glass lens you drag and resize to choose that window.
 ///
 /// The readout names the window's summary (the average by default) in a large numeral over its dates. The detail
-/// chart draws the window's samples as bars in the text color, with the window's average as an ink dashed rule and
+/// chart draws the window's samples as bars in the text color, with the window's average as a red dashed rule and
 /// an "avg" chip on the value axis; it pans with the lens and rescales without overshooting. The strip draws every
 /// sample in one `Canvas`, bright inside the window and dim outside, over the lens: a liquid glass slab with a glass
 /// handle joined to each end. Drag the slab to move the window, drag a handle (or within about 22 points of an
@@ -65,9 +65,9 @@ import UIKit
 ///   - summary: The figure the readout shows for the window: `.average` (the default), `.total`, `.maximum` or `.minimum`.
 ///   - unit: What the numbers count, shown after the numeral and read by VoiceOver, such as "steps a day". `nil` shows the numeral alone.
 ///   - minimumSpan: The fewest samples the window may cover. Resizing stops firmly there and the window never inverts. Defaults to 7, a week of daily samples.
-///   - showsAverage: Draws the window's average as an ink dashed rule across the detail chart with an "avg" chip on its value axis.
+///   - showsAverage: Draws the window's average as a red dashed rule across the detail chart with an "avg" chip on its value axis.
 ///   - messages: Built-in copy. Defaults are localizable through your String Catalog; replace any line, for example `average: "Daily average"`.
-///   - style: Colors and sizes. Defaults to the SwiftPieces house palette with the ink accent, adapting to light and dark.
+///   - style: Colors and sizes. Defaults to the SwiftPieces house palette with the red accent, `#FF0000`, adapting to light and dark.
 ///   - valueLabel: How a value reads in the readout and to VoiceOver, for example `{ $0.formatted(.currency(code: "EUR")) }`. Defaults to whole numbers from 100 up and one decimal below that.
 public struct RangeLens: View {
 
@@ -164,11 +164,11 @@ public struct RangeLens: View {
         public static var standard: Messages { Messages() }
     }
 
-    /// Colors and sizes. `.standard` is the house palette with the ink accent.
+    /// Colors and sizes. `.standard` is the house palette with the red accent, `#FF0000`.
     public struct Style: Sendable {
-        /// The average rule, its chip and a held handle.
+        /// The average rule and its chip: the accent, `#FF0000`.
         public var accent: Color
-        /// Text and the grip on the accent.
+        /// Text on the accent: white.
         public var accentInk: Color
         /// The numeral, the detail bars and the strip's bars inside the window.
         public var text: Color
@@ -186,9 +186,13 @@ public struct RangeLens: View {
         public var chartHeight: CGFloat
         /// The readout numeral size in points; it scales with Dynamic Type.
         public var numeralSize: CGFloat
+        /// A held handle's glass tint: ink.
+        public var handle: Color
+        /// The grip on a held handle.
+        public var handleInk: Color
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(accent: Color? = nil, accentInk: Color? = nil, text: Color? = nil, secondary: Color? = nil, tertiary: Color? = nil, dim: Color? = nil, grid: Color? = nil, track: Color? = nil, chartHeight: CGFloat = 160, numeralSize: CGFloat = 32) {
+        public init(accent: Color? = nil, accentInk: Color? = nil, text: Color? = nil, secondary: Color? = nil, tertiary: Color? = nil, dim: Color? = nil, grid: Color? = nil, track: Color? = nil, chartHeight: CGFloat = 160, numeralSize: CGFloat = 32, handle: Color? = nil, handleInk: Color? = nil) {
             self.accent = accent ?? RangeLensPalette.accent
             self.accentInk = accentInk ?? RangeLensPalette.ink
             self.text = text ?? RangeLensPalette.text
@@ -199,6 +203,8 @@ public struct RangeLens: View {
             self.track = track ?? RangeLensPalette.track
             self.chartHeight = max(chartHeight, 80)
             self.numeralSize = max(numeralSize, 17)
+            self.handle = handle ?? RangeLensPalette.handle
+            self.handleInk = handleInk ?? RangeLensPalette.handleInk
         }
 
         public static let standard = Style()
@@ -546,10 +552,10 @@ public struct RangeLens: View {
 
     private func grip(_ held: Bool) -> some View {
         PieceSquircle()
-            .fill(held ? style.accentInk : style.secondary)
+            .fill(held ? style.handleInk : style.secondary)
             .frame(width: 3, height: 16)
             .frame(width: Self.handleWidth, height: Self.lensHeight)
-            .pieceLiquid(PieceSquircle(), tint: held ? style.accent : nil, interactive: false)
+            .pieceLiquid(PieceSquircle(), tint: held ? style.handle : nil, interactive: false)
             .pieceLiquidScale(held && !reduceMotion ? 1.12 : 1)
     }
 
@@ -1466,10 +1472,14 @@ private struct RangeLensChart: AXChartDescriptorRepresentable {
 // MARK: - Palette
 
 private enum RangeLensPalette {
-    /// The house ink (Clear glass): the window's bars, the held handles and the average chip.
-    static let accent = adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
-    /// Text and grips on the ink.
-    static let ink = adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
+    /// The accent, `#FF0000`, the same red in every piece: the average rule and its chip.
+    static let accent = Color(red: 1, green: 0, blue: 0)
+    /// Text on the accent.
+    static let ink = Color.white
+    /// The house ink (Clear glass): the held handles.
+    static let handle = adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+    /// The grip on a held handle.
+    static let handleInk = adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
     static let ground = adaptive(light: 0xF5F5F5, dark: 0x121212)
     static let text = adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
     static let secondary = adaptive(light: 0x404040, dark: 0xB8B8B8)
@@ -1861,13 +1871,13 @@ private struct PieceSquircle: InsettableShape {
 
 <PieceFacts name="RangeLens" />
 
-Overview and detail for a long series: a chart of the window you are reading, and a strip of the whole series under it with a glass lens you drag and resize to choose that window. The readout names the window's summary (the average by default) in a large numeral over its dates. The detail chart draws the window's samples as bars in the text color, with the window's average as an ink dashed rule and an "avg" chip on the value axis; it pans with the lens and rescales without overshooting. The strip draws every sample in one `Canvas`, bright inside the window and dim outside, over the lens: a liquid glass slab with a glass handle joined to each end. Drag the slab to move the window, drag a handle (or within about 22 points of an edge) to resize it, tap the strip to centre the lens there, and double-tap to show everything and again to go back. Vertical swipes that start on the strip still scroll the screen or move a sheet. The bars are content; the lens is the control, so it is the only glass.
+Overview and detail for a long series: a chart of the window you are reading, and a strip of the whole series under it with a glass lens you drag and resize to choose that window. The readout names the window's summary (the average by default) in a large numeral over its dates. The detail chart draws the window's samples as bars in the text color, with the window's average as a red dashed rule and an "avg" chip on the value axis; it pans with the lens and rescales without overshooting. The strip draws every sample in one `Canvas`, bright inside the window and dim outside, over the lens: a liquid glass slab with a glass handle joined to each end. Drag the slab to move the window, drag a handle (or within about 22 points of an edge) to resize it, tap the strip to centre the lens there, and double-tap to show everything and again to go back. Vertical swipes that start on the strip still scroll the screen or move a sheet. The bars are content; the lens is the control, so it is the only glass.
 
 ## Notes
 
 - Pass the whole series as `[RangeLens.Sample]` (a date and a value each) and bind the window as a `ClosedRange<Date>`, from the date of its first sample to the date of its last. Keep both in your own state; `RangeLens.window(last: 42, of: days)` gives a good opening window, the last six weeks of daily samples. Samples are sorted by date for you; negative and non-finite values draw as zero.
 - The readout names the window's `summary` (`.average`, the default, or `.total`, `.maximum`, `.minimum`) in a large numeral, with your `unit` beside it and the window's dates under it ("3 Mar – 14 Apr", with the year when the window crosses one or lies in an earlier year). `valueLabel` formats the numeral and what VoiceOver reads, for example a currency or minutes as a `Measurement`.
-- The detail chart draws the window's samples as bars in the text color. Its ceiling follows the window's highest sample with a little headroom, so the bars always fill it; when the window changes, the ceiling moves on the value role and never overshoots, and the gridlines, on round values at most four, slide with it. The window's average is an ink dashed rule with an "avg" chip on the value axis (`showsAverage: false` hides it); the rule follows the bars while they move.
+- The detail chart draws the window's samples as bars in the text color. Its ceiling follows the window's highest sample with a little headroom, so the bars always fill it; when the window changes, the ceiling moves on the value role and never overshoots, and the gridlines, on round values at most four, slide with it. The window's average is a red accent dashed rule with an "avg" chip on the value axis (`showsAverage: false` hides it); the rule follows the bars while they move.
 - The strip draws every sample on one scale in one `Canvas`, on a quiet track: dim outside the window, bright inside it. The lens is the only glass: a slab over the window with a narrow glass handle joined to each end by a liquid neck, all in one `PieceLiquidGroup`. Bars outside the window lie under the glass; the window's bars sit on the slab, crisp. Month marks run under the strip (years for long series, weeks or days for short ones), thinned evenly so they never crowd, and January names its year.
 - Drag the slab to move the window: it follows the finger, swells a little while held, and past either end of the series gives with rubber-band resistance. Drag a handle, or within about 22 points of an edge, to resize: the handle swells and floods ink while held, stops firmly at `minimumSpan` samples (a week by default) and never inverts. Let go and the lens coasts a little with the flick and lands on whole samples. A drag that starts off the lens brings the lens to the finger first.
 - Tap the strip beside the lens to centre the lens there. Double-tap to show the whole series, and double-tap again to go back to the window before it. A press held still for a moment also takes hold, for a careful move.
@@ -1879,7 +1889,7 @@ Overview and detail for a long series: a chart of the window you are reading, an
 - Hardware keyboard: with the strip focused, the left and right arrows move the window a step, up and down widen and narrow it, and Space toggles Show all.
 - Reduce Motion: the lens lands and resizes on a short spring with no overshoot and doesn't swell, the detail cross-fades to a new scale instead of growing, and the numeral and dates cross-fade instead of rolling. Under the finger the numeral and dates change in place in every mode, so they stay legible.
 - Dynamic Type scales the readout, the axis values and the marks (the axis and marks stop growing before they crowd the charts); the numeral and unit stack when they no longer fit on one line. Right to left, time runs from the right: the latest samples, the lens and the value axis sit on the left. All text is medium except the big numeral, which is regular.
-- `Style` sets the accent (the average rule, its chip and a held handle) and the ink on it, the text, secondary and axis colors, the dim color of the bars outside the window (a solid mix into the ground, never transparency), the gridlines, the track, the detail chart's height and the numeral size. Under Increase Contrast the bars outside the window take the secondary color. `Messages` replaces any line of built-in copy, such as `average: "Daily average"`.
+- `Style` sets the accent (the average rule and its chip; the red accent, `#FF0000`, by default) and the ink on it, `handle` and `handleInk` (a held handle, ink by default), the text, secondary and axis colors, the dim color of the bars outside the window (a solid mix into the ground, never transparency), the gridlines, the track, the detail chart's height and the numeral size. Under Increase Contrast the bars outside the window take the secondary color. `Messages` replaces any line of built-in copy, such as `average: "Daily average"`.
 
 ## Usage
 
@@ -1896,7 +1906,7 @@ RangeLensExample()
 | `summary` | The figure the readout shows for the window: `.average` (the default), `.total`, `.maximum` or `.minimum`. |
 | `unit` | What the numbers count, shown after the numeral and read by VoiceOver, such as "steps a day". `nil` shows the numeral alone. |
 | `minimumSpan` | The fewest samples the window may cover. Resizing stops firmly there and the window never inverts. Defaults to 7, a week of daily samples. |
-| `showsAverage` | Draws the window's average as an ink dashed rule across the detail chart with an "avg" chip on its value axis. |
+| `showsAverage` | Draws the window's average as a red dashed rule across the detail chart with an "avg" chip on its value axis. |
 | `messages` | Built-in copy. Defaults are localizable through your String Catalog; replace any line, for example `average: "Daily average"`. |
-| `style` | Colors and sizes. Defaults to the SwiftPieces house palette with the ink accent, adapting to light and dark. |
+| `style` | Colors and sizes. Defaults to the SwiftPieces house palette with the red accent, `#FF0000`, adapting to light and dark. |
 | `valueLabel` | How a value reads in the readout and to VoiceOver, for example `{ $0.formatted(.currency(code: "EUR")) }`. Defaults to whole numbers from 100 up and one decimal below that. |

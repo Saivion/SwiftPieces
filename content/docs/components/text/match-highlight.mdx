@@ -209,6 +209,7 @@ private struct MatchHighlightExample: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             TextField("Search recipes", text: $query)
+                .tint(Color(red: 1, green: 0, blue: 0))
                 .fontWeight(.medium)
                 .padding(.horizontal, 16)
                 .frame(height: 46)

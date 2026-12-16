@@ -56,7 +56,7 @@ public struct SplitStepperStyle: Sendable {
     public var edge: Color
     /// The count and the buttons' symbols on the track.
     public var onTrack: Color
-    /// The people's dots, in order: tints of ink by default. They repeat past the last.
+    /// The people's dots, in order: the accent red by default, one per person. They repeat past the last.
     public var people: [Color]
 
     public init(
@@ -65,13 +65,7 @@ public struct SplitStepperStyle: Sendable {
         track: Color = SplitStepperStyle.adaptive(light: 0x0A0A0A, dark: 0x1C1C1C),
         edge: Color = Color.white.opacity(0.08),
         onTrack: Color = SplitStepperStyle.adaptive(light: 0xFAFAFA, dark: 0xFAFAFA),
-        people: [Color] = [
-            SplitStepperStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
-            SplitStepperStyle.adaptive(light: 0x4A4A48, dark: 0xC4C4C6),
-            SplitStepperStyle.adaptive(light: 0x767674, dark: 0x9A9A9C),
-            SplitStepperStyle.adaptive(light: 0x9A9A98, dark: 0x7A7A7C),
-            SplitStepperStyle.adaptive(light: 0xBCBCBA, dark: 0x5E5E60),
-        ]
+        people: [Color] = [Color(red: 1, green: 0, blue: 0)]
     ) {
         self.label = label
         self.secondaryLabel = secondaryLabel
@@ -591,7 +585,7 @@ Colors for `SplitStepper`. `.standard` is the house palette.
 ## Notes
 
 - The share each person pays is the hero. It rolls to each new figure, counting up or down with the direction you stepped.
-- Each tap pulses a soft silver light at the side you pressed, then lets it settle back around the stepper. A dot pops in or out for each person, in five tints of ink that repeat.
+- Each tap pulses a soft silver light at the side you pressed, then lets it settle back around the stepper. A red dot pops in or out for each person.
 - A tap past `range` shakes the stepper and plays an error haptic. The share stays where it was.
 - The share is `total` divided evenly and rounded to cents. Any remainder is left for you to settle, such as on the first person.
 - Amounts are shown in `currencyCode` in the person's locale.
