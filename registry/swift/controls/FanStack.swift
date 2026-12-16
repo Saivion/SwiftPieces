@@ -16,7 +16,7 @@ import SwiftUI
 ///
 /// - Parameters:
 ///   - names: Full names, in display order. First name is drawn on top while collapsed.
-///   - images: Optional parallel array of images; `nil` entries fall back to initials on a block color.
+///   - images: Optional parallel array of images; `nil` entries fall back to initials on a neutral fill.
 ///   - size: Diameter of each avatar in points.
 ///   - max: Avatars shown while collapsed before the rest fold into "+N". All fan open.
 ///   - overlap: Fraction of `size` each avatar overlaps the previous one while collapsed, 0–1.
@@ -26,7 +26,7 @@ import SwiftUI
 public struct FanStack: View {
     /// Colors for avatars, the overflow bubble and labels. Colors adapt to light and dark.
     public struct Style: Sendable {
-        /// Avatar fills for initials, picked by a stable hash of the name.
+        /// Avatar fills for initials, picked by a stable hash of the name. Neutral greys by default.
         public var colors: [Color]
         /// Initials color on the fills.
         public var ink: Color
@@ -44,8 +44,8 @@ public struct FanStack: View {
         /// The name tag's text on its clear glass.
         public var tagInk: Color
 
-        public init(colors: [Color] = [0xFF0000, 0x2E8BFF, 0xFFC21A, 0x00C4A7, 0xFF005C, 0xFF8A1F].map(House.hex), ink: Color = House.hex(0x141414), ring: Color = House.adaptive(light: 0xFFFFFF, dark: 0x1C1C1C), overflowFill: Color = House.adaptive(light: 0xEAE8E2, dark: 0x262626), overflowInk: Color = House.adaptive(light: 0x141414, dark: 0xF4F3EF), caption: Color = House.adaptive(light: 0x5C5A56, dark: 0xA6A49F), tagFill: Color = House.adaptive(light: 0x141414, dark: 0xF4F3EF), tagInk: Color = House.adaptive(light: 0x141414, dark: 0xF4F3EF)) {
-            self.colors = colors.isEmpty ? [House.hex(0x2E8BFF)] : colors
+        public init(colors: [Color] = [House.adaptive(light: 0xE4E4E2, dark: 0x3A3A3C), House.adaptive(light: 0xECECEC, dark: 0x2E2E2E), House.adaptive(light: 0xD4D4D2, dark: 0x4A4A4C)], ink: Color = House.adaptive(light: 0x404040, dark: 0xD4D4D4), ring: Color = House.adaptive(light: 0xFFFFFF, dark: 0x1C1C1C), overflowFill: Color = House.adaptive(light: 0xEEEEEE, dark: 0x262626), overflowInk: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), caption: Color = House.adaptive(light: 0x404040, dark: 0xA6A49F), tagFill: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), tagInk: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)) {
+            self.colors = colors.isEmpty ? [House.adaptive(light: 0xE4E4E2, dark: 0x3A3A3C)] : colors
             self.ink = ink
             self.ring = ring
             self.overflowFill = overflowFill
@@ -55,7 +55,7 @@ public struct FanStack: View {
             self.tagInk = tagInk
         }
 
-        /// The Free house palette.
+        /// The Free house palette: neutral avatars with initials, clear glass.
         public static let standard = Style()
 
         /// Builds house colors. Public so `Style` defaults can use it.
@@ -144,7 +144,7 @@ public struct FanStack: View {
             .frame(width: width, height: size + (fanned ? captionRoom : 0), alignment: .topLeading)
             .animation(frameAnimation, value: fanned)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         // The closed stack sinks under the finger, so the 300ms hold answers before the fan opens. Under Reduce Motion it
         // shades instead (darker in light mode, lighter in dark).
         .piecePress(touching && !fanned)
@@ -227,7 +227,7 @@ public struct FanStack: View {
             }
             .overlay(alignment: .top) {
                 Text(name.split(separator: " ").first.map(String.init) ?? name)
-                    .font(.caption.weight(.semibold))
+                    .font(.caption.weight(.medium))
                     .foregroundStyle(lifted ? style.overflowInk : style.caption)
                     .animation(liftAnimation(index, PieceMotion.responsive), value: lifted)
                     .lineLimit(1)
@@ -254,7 +254,7 @@ public struct FanStack: View {
         let home = CGFloat(visibleCount) * (fannedStep - collapsedStep)
         let grow = fanned && !reduceMotion ? PieceLiquid.homeScale : 1
         return Text("+\(overflow)")
-            .font(.system(size: size * 0.36, weight: .semibold, design: .rounded))
+            .font(.system(size: size * 0.36, weight: .medium, design: .rounded))
             .monospacedDigit()
             .foregroundStyle(style.overflowInk)
             .pieceBudContent(out: !fanned)
@@ -460,7 +460,7 @@ public struct FanStack: View {
                     image.resizable().scaledToFill()
                 } else {
                     Text(initials)
-                        .font(.system(size: size * 0.4, weight: .semibold, design: .rounded))
+                        .font(.system(size: size * 0.4, weight: .medium, design: .rounded))
                         .foregroundStyle(style.ink)
                         .frame(width: size, height: size)
                         .background(color)
@@ -502,7 +502,7 @@ public struct FanStack: View {
             // Shrunk by its frame with the name scaled inside, as the avatars are. Under Reduce Motion it fades in place.
             let grow = out || reduceMotion ? 1 : fit
             Text(name)
-                .font(.footnote.weight(.semibold))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(ink)
                 .lineLimit(1)
                 .fixedSize()
@@ -512,7 +512,7 @@ public struct FanStack: View {
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
                 .scaleEffect(grow)
                 .frame(width: width * grow, height: height * grow)
-                .pieceLiquid(Capsule(), interactive: false)
+                .pieceLiquid(PieceSquircle(), interactive: false)
                 // Centred on its rest place or on the avatar's centre: the frame shrinks about the top otherwise.
                 .frame(height: height)
                 .offset(y: out || reduceMotion ? rest : home)
@@ -540,12 +540,31 @@ private struct FanStackExample: View {
             max: 3
         )
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(House.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(House.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
 #Preview("Light") { FanStackExample().preferredColorScheme(.light) }
 #Preview("Dark") { FanStackExample().preferredColorScheme(.dark) }
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
+}
 
 // MARK: - Piece motion
 //

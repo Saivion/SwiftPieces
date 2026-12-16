@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Face ID Button
-// description: "A sign-in or pay button that shows the check happening. Tap it and the Face ID frame on the button is scanned by a red line while the system asks; when it passes, the face fades, the frame's corners close in and a red check draws itself as the label morphs to say you're in. A failure shakes and offers to try again. Wraps LocalAuthentication with the passcode as fallback."
+// description: "A sign-in or pay button that shows the check happening. Tap it and the Face ID frame on the button is scanned by a thin line while the system asks; when it passes, the face fades, the frame's corners close in and a check draws itself as the label morphs to say you're in. A failure shakes and offers to try again. Wraps LocalAuthentication with the passcode as fallback."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -23,7 +23,7 @@ public struct FaceIDButtonStyle: Sendable {
     public var fill: Color
     /// The label and the face on the fill.
     public var ink: Color
-    /// The scan line and the check: signal, the brand red.
+    /// The scan line and the check. Defaults to the label color on the ink fill.
     public var accent: Color
 
     /// Pass only what you want to change; `nil` keeps the house value.
@@ -31,9 +31,9 @@ public struct FaceIDButtonStyle: Sendable {
         self.checking = checking
         self.success = success
         self.failure = failure
-        self.fill = fill ?? faceIDButtonColor(light: 0x141414, dark: 0xF4F3EF)
-        self.ink = ink ?? faceIDButtonColor(light: 0xF4F3EF, dark: 0x141414)
-        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
+        self.fill = fill ?? faceIDButtonColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+        self.ink = ink ?? faceIDButtonColor(light: 0xFAFAFA, dark: 0x0A0A0A)
+        self.accent = accent ?? faceIDButtonColor(light: 0xFAFAFA, dark: 0x0A0A0A)
     }
 
     public static let standard = FaceIDButtonStyle()
@@ -96,18 +96,18 @@ public struct FaceIDButton: View {
             HStack(spacing: 10) {
                 glyph
                     .frame(width: 24, height: 24)
-                PieceMorphText(text: label, font: .system(size: 16, weight: .semibold))
+                PieceMorphText(text: label, font: .system(size: 16, weight: .medium))
                     .foregroundStyle(style.ink)
             }
             .padding(.horizontal, 26)
             .frame(height: 54)
-            .background(style.fill, in: Capsule())
-            .contentShape(Capsule())
+            .background(style.fill, in: PieceSquircle())
+            .contentShape(PieceSquircle())
         }
         .buttonStyle(PiecePressStyle())
         .disabled(phase == .checking || phase == .passed)
         .modifier(FaceIDShake(trigger: shakes, reduceMotion: reduceMotion))
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .animation(motion.morph, value: phase)
         .sensoryFeedback(trigger: phase) { (_: Phase, now: Phase) -> SensoryFeedback? in
             switch now {
@@ -269,7 +269,7 @@ private struct FaceIDButtonExample: View {
             .padding(.top, 40)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(faceIDButtonColor(light: 0xF3F2EE, dark: 0x121212))
+        .background(faceIDButtonColor(light: 0xF5F5F5, dark: 0x121212))
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(4))
@@ -286,6 +286,25 @@ private struct FaceIDButtonExample: View {
 #Preview("Dark") {
     FaceIDButtonExample()
         .preferredColorScheme(.dark)
+}
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
 }
 
 // MARK: - Piece motion

@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Level Picker
-// description: "A slider with a few named stops, for speed, quality, intensity, text size or any setting with a handful of levels. A red capsule sits on a liquid glass track over detent dots: tap a stop and it flows there like liquid, its leading edge first, or drag it and it follows the finger with a tick at every stop it crosses, then lands where the flick was heading. The stop names sit under the track with the chosen one in full ink, and optional symbols mark the low and high ends."
+// description: "A slider with a few named stops, for speed, quality, intensity, text size or any setting with a handful of levels. An ink squircle sits on a liquid glass track over detent dots: tap a stop and it flows there like liquid, its leading edge first, or drag it and it follows the finger with a tick at every stop it crosses, then lands where the flick was heading. The stop names sit under the track with the chosen one in full ink, and optional symbols mark the low and high ends."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -9,7 +9,7 @@
 
 import SwiftUI
 
-/// Colors and metrics for `LevelPicker`. `.standard` is the house palette: the brand red on neutral glass.
+/// Colors and metrics for `LevelPicker`. `.standard` is the house palette: ink on neutral glass.
 public struct LevelPickerStyle: Sendable {
     /// The capsule that marks the level.
     public var accent: Color
@@ -25,10 +25,10 @@ public struct LevelPickerStyle: Sendable {
     public var thumbWidth: CGFloat
 
     public init(
-        accent: Color = LevelPickerStyle.adaptive(light: 0xFF0000, dark: 0xFF0000),
-        detent: Color = LevelPickerStyle.adaptive(light: 0xB9B7B1, dark: 0x5A5A58),
-        label: Color = LevelPickerStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        secondaryLabel: Color = LevelPickerStyle.adaptive(light: 0x8B8984, dark: 0x6F6D69),
+        accent: Color = .primary,
+        detent: Color = LevelPickerStyle.adaptive(light: 0xB9B9B9, dark: 0x5A5A5A),
+        label: Color = LevelPickerStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        secondaryLabel: Color = LevelPickerStyle.adaptive(light: 0x737373, dark: 0x6F6D69),
         trackHeight: CGFloat = 36,
         thumbWidth: CGFloat = 44
     ) {
@@ -51,7 +51,7 @@ public struct LevelPickerStyle: Sendable {
     }
 }
 
-/// A slider that snaps between a few named levels, its red capsule flowing from stop to stop.
+/// A slider that snaps between a few named levels, its ink capsule flowing from stop to stop.
 ///
 /// - Parameters:
 ///   - options: The levels, low to high. Two or more.
@@ -109,7 +109,7 @@ public struct LevelPicker<Option: Hashable>: View {
             }
             if let maximumImage { Image(systemName: maximumImage).foregroundStyle(style.label).accessibilityHidden(true) }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         .sensoryFeedback(.selection, trigger: ticks)
         .onChange(of: selection) { _, new in
@@ -140,7 +140,7 @@ public struct LevelPicker<Option: Hashable>: View {
                 }
                 LevelPickerEdge(value: lower) { lower in
                     LevelPickerEdge(value: upper) { upper in
-                        Capsule()
+                        PieceSquircle()
                             .fill(style.accent)
                             .frame(width: x(upper, step) - x(lower, step) + style.thumbWidth, height: style.trackHeight - inset * 2)
                             .offset(x: x(lower, step))
@@ -158,7 +158,7 @@ public struct LevelPicker<Option: Hashable>: View {
             }
         }
         .frame(height: style.trackHeight)
-        .background { PieceLiquidGroup { Color.clear.pieceLiquid(.capsule, interactive: false) } }
+        .background { PieceLiquidGroup { Color.clear.pieceLiquid(PieceSquircle(), interactive: false) } }
         .environment(\.layoutDirection, .leftToRight)
         .scaleEffect(x: layoutDirection == .rightToLeft ? -1 : 1)
     }
@@ -304,11 +304,11 @@ private struct LevelPickerExample: View {
                 }
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .padding(24)
         .frame(maxWidth: 420)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(LevelPickerStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(LevelPickerStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -319,6 +319,25 @@ private struct LevelPickerExample: View {
 #Preview("Dark") {
     LevelPickerExample()
         .preferredColorScheme(.dark)
+}
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
 }
 
 // MARK: - Piece motion

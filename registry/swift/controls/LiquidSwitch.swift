@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Liquid Switch
-// description: "A toggle on a liquid glass track whose thumb moves like liquid: its leading edge reaches the far end first and the trailing edge follows, so it stretches across and gathers in, while the red floods the track out of it. Drag the thumb and it follows the finger with rubber-band give at the ends, then lands where the flick was heading; tap the switch or its title to flip it. An optional SF Symbol fades into the thumb as it turns on."
+// description: "A toggle on a liquid glass track whose thumb moves like liquid: its leading edge reaches the far end first and the trailing edge follows, so it stretches across and gathers in, while the ink floods the track out of it. Drag the thumb and it follows the finger with rubber-band give at the ends, then lands where the flick was heading; tap the switch or its title to flip it. An optional SF Symbol fades into the thumb as it turns on."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "1.1.0"
@@ -9,12 +9,15 @@
 
 import SwiftUI
 
-/// Colors and type for `LiquidSwitch`. `.standard` is the house palette: the brand red on neutral glass.
+/// Colors and type for `LiquidSwitch`. `.standard` is the house palette (Clear glass): an ink track and a white thumb while on, inverted in dark mode.
 public struct LiquidSwitchStyle: Sendable {
     /// The fill that floods the track while on.
     public var onTint: Color
     /// The thumb.
     public var thumb: Color
+    /// The thumb while on: it cross-fades from `thumb` as the switch turns on. White in light mode, ink in dark mode,
+    /// where the on track is white.
+    public var onThumb: Color
     /// The symbol in the thumb while on.
     public var symbol: Color
     /// The title.
@@ -28,16 +31,18 @@ public struct LiquidSwitchStyle: Sendable {
     public var sounds: Bool
 
     public init(
-        onTint: Color = LiquidSwitchStyle.adaptive(light: 0xFF0000, dark: 0xFF0000),
-        thumb: Color = LiquidSwitchStyle.adaptive(light: 0xFFFFFF, dark: 0xF4F3EF),
-        symbol: Color = LiquidSwitchStyle.adaptive(light: 0x141414, dark: 0x141414),
-        label: Color = LiquidSwitchStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        font: Font = .body.weight(.semibold),
+        onTint: Color = .primary,
+        thumb: Color = LiquidSwitchStyle.adaptive(light: 0xFFFFFF, dark: 0xFAFAFA),
+        onThumb: Color = LiquidSwitchStyle.adaptive(light: 0xFFFFFF, dark: 0x0A0A0A),
+        symbol: Color = LiquidSwitchStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        label: Color = LiquidSwitchStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        font: Font = .body.weight(.medium),
         disabledOpacity: Double = 0.45,
         sounds: Bool = true
     ) {
         self.onTint = onTint
         self.thumb = thumb
+        self.onThumb = onThumb
         self.symbol = symbol
         self.label = label
         self.font = font
@@ -111,7 +116,7 @@ public struct LiquidSwitch: View {
             }
             track
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .contentShape(.rect)
         .onTapGesture { if isEnabled { flip(to: !isOn) } }
         .opacity(isEnabled ? 1 : style.disabledOpacity)
@@ -134,7 +139,7 @@ public struct LiquidSwitch: View {
             LiquidSwitchEdge(value: upper) { up in trackFill(lo: lo, up: up) }
         }
         .background {
-            PieceLiquidGroup(lift: false) { Color.clear.pieceLiquid(.capsule, interactive: false) }
+            PieceLiquidGroup(lift: false) { Color.clear.pieceLiquid(PieceSquircle(), interactive: false) }
         }
         .frame(minHeight: 44)
         .contentShape(.rect)
@@ -156,18 +161,19 @@ public struct LiquidSwitch: View {
         let reached: CGFloat = up - inset - thumb
         let on: CGFloat = min(max(reached / travel, 0), 1)
         return ZStack(alignment: .leading) {
-            Capsule()
+            PieceSquircle()
                 .fill(style.onTint)
                 .frame(width: max(up + inset, height), height: height)
                 .opacity(on)
             Capsule()
                 .fill(style.thumb)
+                .overlay { Capsule().fill(style.onThumb).opacity(on) }
                 .frame(width: max(up - lo, thumb * 0.6), height: thumb)
-                .shadow(color: .black.opacity(0.18), radius: 3, y: 1.5)
+                .shadow(color: .black.opacity(0.12), radius: 2, y: 1)
                 .overlay {
                     if let symbol {
                         Image(systemName: symbol)
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(style.symbol)
                             .scaleEffect(0.6 + 0.4 * on)
                             .opacity(on)
@@ -292,7 +298,7 @@ private struct LiquidSwitchExample: View {
         .padding(24)
         .frame(maxWidth: 400)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(LiquidSwitchStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(LiquidSwitchStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -303,6 +309,25 @@ private struct LiquidSwitchExample: View {
 #Preview("Dark") {
     LiquidSwitchExample()
         .preferredColorScheme(.dark)
+}
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
 }
 
 // MARK: - Piece motion
