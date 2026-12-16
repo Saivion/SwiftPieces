@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { accent, subtle, subtleInk, font, ground, ink, shade } from "./palette";
+import { blocks, font, ground, ink, signal, shade } from "./palette";
 import { curve, follow, ms, pressScale, t, tiers } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 
@@ -70,34 +70,33 @@ const steps: readonly Step[] = [
   { ms: 900 },
 ];
 
-/** Sample cover art, the same shapes as the Swift example: a red tram under its wire, in front of Lisbon rooftops. The art
- *  is content, so it keeps prod's colourful blocks, the accent red tram and prod's ink (accent pass 2). */
+/** Sample cover art, the same shapes as the Swift example: a red tram under its wire, in front of Lisbon rooftops. */
 function Cover() {
   return (
     <svg aria-hidden viewBox="0 0 573 300" preserveAspectRatio="xMidYMid slice" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
-      <rect width="573" height="300" fill={subtle.butter} />
-      <g fill={subtle.lilac}>
+      <rect width="573" height="300" fill={blocks.butter} />
+      <g fill={blocks.lilac}>
         <path d="M0 140 L35 112 L70 140 V300 H0 Z" />
         <rect x="78" y="116" width="64" height="184" />
         <path d="M384 128 L419 100 L454 128 V300 H384 Z" />
         <rect x="462" y="104" width="60" height="196" />
         <path d="M530 146 L551 128 L573 146 V300 H530 Z" />
       </g>
-      <path d="M0 46 L573 36" stroke={subtleInk} strokeWidth="3" />
-      <path d="M262 118 L292 80 L270 44 M322 118 L292 80 M254 42 H288" stroke={subtleInk} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <rect x="170" y="114" width="230" height="22" rx="8" fill={subtle.tangerine} />
-      <rect x="150" y="130" width="270" height="116" rx="20" fill={subtle.tangerine} />
-      <path d="M150 222 H420 V226 A20 20 0 0 1 400 246 H170 A20 20 0 0 1 150 226 Z" fill={subtleInk} opacity="0.16" />
-      <g fill={subtle.butter}>
+      <path d="M0 46 L573 36" stroke={ink} strokeWidth="3" />
+      <path d="M262 118 L292 80 L270 44 M322 118 L292 80 M254 42 H288" stroke={ink} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <rect x="170" y="114" width="230" height="22" rx="8" fill={signal.fill} />
+      <rect x="150" y="130" width="270" height="116" rx="20" fill={signal.fill} />
+      <path d="M150 222 H420 V226 A20 20 0 0 1 400 246 H170 A20 20 0 0 1 150 226 Z" fill={ink} opacity="0.16" />
+      <g fill={blocks.butter}>
         <rect x="168" y="148" width="40" height="42" rx="7" />
         <rect x="218" y="148" width="40" height="42" rx="7" />
         <rect x="268" y="148" width="40" height="42" rx="7" />
         <rect x="318" y="148" width="40" height="42" rx="7" />
         <rect x="370" y="148" width="34" height="84" rx="7" />
       </g>
-      <rect x="0" y="256" width="573" height="44" fill={subtleInk} />
-      <path d="M0 272 H573" stroke={subtle.butter} strokeWidth="3" opacity="0.5" />
-      <g fill={subtleInk}>
+      <rect x="0" y="256" width="573" height="44" fill={ink} />
+      <path d="M0 272 H573" stroke={blocks.butter} strokeWidth="3" opacity="0.5" />
+      <g fill={ink}>
         <circle cx="200" cy="248" r="13" />
         <circle cx="244" cy="248" r="13" />
         <circle cx="326" cy="248" r="13" />
@@ -223,7 +222,7 @@ export function LinkPreviewPreview() {
         {/* Compact card */}
         <div data-motion style={{ display: "flex", alignItems: "center", gap: u(12), padding: `${u(8)} ${u(14)} ${u(8)} ${u(8)}`, borderRadius: u(18), background: ground.surface, filter: lifted ? `blur(${u(3)})` : "none", opacity: lifted ? 0.5 : 1, transition: t(["filter", "opacity"], lifted ? "reveal" : "dismiss") }}>
           <div style={{ position: "relative", width: u(56), height: u(56), flexShrink: 0, borderRadius: u(10), overflow: "hidden", background: ground.field }}>
-            <Develop phase={phase} style={{ display: "flex", alignItems: "center", justifyContent: "center", background: subtle.sky, color: subtleInk, fontFamily: font.stack, fontWeight: 500, fontSize: u(25) }}>S</Develop>
+            <Develop phase={phase} style={{ display: "flex", alignItems: "center", justifyContent: "center", background: FILL, color: ground.muted, fontFamily: font.stack, fontWeight: 500, fontSize: u(25) }}>S</Develop>
             <Veil phase={phase} />
           </div>
           {/* The chip holds its place through every phase; only the title below it swaps with its bones. */}

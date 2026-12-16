@@ -41,11 +41,8 @@ public struct HoldToConfirm: View {
         public var height: CGFloat
         /// Shows three dots at 25, 50 and 75% that swell as the fill passes them.
         public var milestones: Bool
-        /// The puck's symbol, on the puck and under the fill: the accent, `#FF0000`, by default, the one red hint on the
-        /// ink control. `nil` draws it in `ink`. Ignored when `tint` is passed, which keeps it white.
-        public var glyph: Color?
 
-        public init(track: Color = House.adaptive(light: 0xEEEEEE, dark: 0x262626), label: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), fill: Color = .primary, ink: Color = Color(uiColor: .systemBackground), committedFill: Color = .primary, height: CGFloat = 60, milestones: Bool = true, glyph: Color? = Color(red: 1, green: 0, blue: 0)) {
+        public init(track: Color = House.adaptive(light: 0xEEEEEE, dark: 0x262626), label: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), fill: Color = .primary, ink: Color = Color(uiColor: .systemBackground), committedFill: Color = .primary, height: CGFloat = 60, milestones: Bool = true) {
             self.track = track
             self.label = label
             self.fill = fill
@@ -53,14 +50,12 @@ public struct HoldToConfirm: View {
             self.committedFill = committedFill
             self.height = Swift.max(height, 44)
             self.milestones = milestones
-            self.glyph = glyph
         }
 
-        /// The Free house palette (Clear glass): clear glass and an ink fill, with the background color as its ink and
-        /// the puck's symbol in the accent red.
+        /// The Free house palette (Clear glass): clear glass and an ink fill, with the background color as its ink.
         public static let standard = Style()
-        /// A calmer confirm for non-destructive actions: a mid grey sweeps instead of ink, and the symbol stays in `ink`.
-        public static let butter = Style(fill: House.adaptive(light: 0x767674, dark: 0x9A9A9C), committedFill: House.adaptive(light: 0x767674, dark: 0x9A9A9C), glyph: nil)
+        /// A calmer confirm for non-destructive actions: a mid grey sweeps instead of ink.
+        public static let butter = Style(fill: House.adaptive(light: 0x767674, dark: 0x9A9A9C), committedFill: House.adaptive(light: 0x767674, dark: 0x9A9A9C))
 
         /// Builds house colors. Public so `Style` defaults can use it.
         public enum House {
@@ -143,8 +138,6 @@ public struct HoldToConfirm: View {
     private var fillColor: Color { sealed ? style.committedFill : restFill }
     private var restInk: Color { tint ?? style.label }
     private var fillInk: Color { tint != nil && !sealed ? .white : style.ink }
-    /// The puck symbol's colour when the style gives it one; a `tint` keeps it white.
-    private var glyphInk: Color? { tint == nil ? style.glyph : nil }
     private var shownTitle: String { committed ? (committedTitle ?? "") : title }
 
     public var body: some View {
@@ -217,7 +210,7 @@ public struct HoldToConfirm: View {
                 ZStack(alignment: .leading) {
                     // The puck is where the liquid starts and where it drains back to. It stays under the fill, so
                     // the confirmed block fades out over it rather than taking it along.
-                    symbol(ink: glyphInk ?? (tint == nil ? style.ink : .white))
+                    symbol(ink: tint == nil ? style.ink : .white)
                         .frame(width: puck, height: puck)
                         .background(restFill, in: Circle())
                         .padding(.leading, inset)
@@ -261,7 +254,7 @@ public struct HoldToConfirm: View {
                     milestones(onFill: true, level: level)
                 }
                 label(ink: fillInk, inset: inset)
-                symbol(ink: glyphInk ?? fillInk)
+                symbol(ink: fillInk)
                     .frame(width: puck, height: puck)
                     .padding(.leading, inset)
             }
@@ -590,7 +583,7 @@ public struct HoldToConfirm: View {
 
 // MARK: - Example
 
-/// Just the capsule: the ink hold with its red trash glyph, and a disabled second one.
+/// Just the capsule: the ink hold and a disabled second one.
 private struct HoldToConfirmExample: View {
     private typealias House = HoldToConfirm.Style.House
 

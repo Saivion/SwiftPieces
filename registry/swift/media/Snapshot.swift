@@ -23,7 +23,7 @@ public struct SnapshotStyle: Sendable {
     public var holdDuration: Double
     /// The thumbnail's frame.
     public var frame: Color
-    /// The disc behind the check in the note: the accent red by default.
+    /// The check in the note.
     public var accent: Color
     /// The note's text.
     public var label: Color
@@ -35,7 +35,7 @@ public struct SnapshotStyle: Sendable {
         thumbnailTilt: Double = -5,
         holdDuration: Double = 4,
         frame: Color = .white,
-        accent: Color = Color(red: 1, green: 0, blue: 0),
+        accent: Color = .primary,
         label: Color = Color(UIColor.label)
     ) {
         self.cornerRadius = cornerRadius
@@ -133,7 +133,7 @@ public struct Snapshot<Trigger: Equatable, Content: View>: View {
                             HStack(spacing: 8) {
                                 Image(systemName: "checkmark")
                                     .font(.caption.weight(.medium))
-                                    .foregroundStyle(Color.white)
+                                    .foregroundStyle(Color(uiColor: .systemBackground))
                                     .frame(width: 20, height: 20)
                                     .background(style.accent, in: .circle)
                                 Text(message)

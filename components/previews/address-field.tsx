@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { accent, font, ground } from "./palette";
+import { accent, font, ground, signal } from "./palette";
 import { curve, ms, pressScale, reduced, t } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, budStyle, liquid } from "./piece-liquid";
 
@@ -208,7 +208,7 @@ export function AddressFieldPreview() {
               <span data-motion aria-hidden className="pointer-events-none absolute" style={{
                 inset: u(3), borderRadius: u(15), boxShadow: `inset 0 0 0 ${u(2)} ${s.focused ? accent.main : "transparent"}`, transition: t("box-shadow", s.resolved ? "morph" : "snap"),
               }} />
-              <span style={{ color: accent.main, display: "flex", width: u(32), justifyContent: "center" }}><Icon d={PIN_ELLIPSE} size={21} stroke={1.7} /></span>
+              <span style={{ color: signal.fill, display: "flex", width: u(32), justifyContent: "center" }}><Icon d={PIN_ELLIPSE} size={21} stroke={1.7} /></span>
               <div style={{ flex: 1, minWidth: 0, position: "relative" }}>
                 <div ref={street} data-motion className="flex items-center" style={{ fontSize: u(17), height: u(24), whiteSpace: "nowrap" }}>
                   {s.typed ? <span>{s.typed}</span> : null}

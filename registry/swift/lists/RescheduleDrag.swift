@@ -38,8 +38,7 @@ public struct RescheduleDragStyle: Sendable {
     public var grid: Color
     /// The fill of events at rest.
     public var event: Color
-    /// The event being moved, drawn quietly: a ground of this colour (9% in light, 18% in dark) over `event`, with a thin
-    /// leading edge of it at full strength, under the same ink text. The accent red by default.
+    /// The fill of the event being moved: ink by default.
     public var accent: Color
     /// Text on events at rest.
     public var label: Color
@@ -52,7 +51,7 @@ public struct RescheduleDragStyle: Sendable {
         self.snapMinutes = max(1, snapMinutes)
         self.grid = grid ?? rescheduleDragColor(light: 0x737373, dark: 0x777777)
         self.event = event ?? rescheduleDragColor(light: 0xFFFFFF, dark: 0x1C1C1C)
-        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
+        self.accent = accent ?? Color.primary
         self.label = label ?? rescheduleDragColor(light: 0x0A0A0A, dark: 0xFAFAFA)
         self.secondary = secondary ?? rescheduleDragColor(light: 0x404040, dark: 0xA6A49F)
     }
@@ -88,7 +87,6 @@ public struct RescheduleDrag: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.calendar) private var calendar
-    @Environment(\.colorScheme) private var colorScheme
     /// The event lifted off the grid, and where it would land now, in minutes from the top of the grid.
     @State private var lifted: String?
     @State private var landing: Int = 0
@@ -160,11 +158,11 @@ public struct RescheduleDrag: View {
         return VStack(alignment: .leading, spacing: 2) {
             Text(event.title)
                 .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(style.label)
+                .foregroundStyle(isLifted ? Color(uiColor: .systemBackground) : style.label)
             Text(timeRange(start, start.addingTimeInterval(TimeInterval(length * 60))))
                 .font(.system(size: 12, weight: .medium))
                 .monospacedDigit()
-                .foregroundStyle(style.secondary)
+                .foregroundStyle(isLifted ? Color(uiColor: .systemBackground).opacity(0.75) : style.secondary)
                 .contentTransition(.numericText())
         }
         .lineLimit(1)
@@ -172,18 +170,7 @@ public struct RescheduleDrag: View {
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .frame(height: height(of: event), alignment: .topLeading)
-        // Lifted, the quiet accent: a soft ground of the accent over the event's own fill, so the grid never shows
-        // through, and a thin leading edge of the accent at full strength.
-        .background(isLifted ? style.accent.opacity(colorScheme == .dark ? 0.18 : 0.09) : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .background(style.event, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay {
-            if isLifted {
-                // The card's own outline, kept to its leading 3 points, so the edge follows the corners.
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(style.accent)
-                    .mask(alignment: .leading) { Rectangle().frame(width: 3) }
-            }
-        }
+        .background(isLifted ? style.accent : style.event, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(style.grid.opacity(isLifted ? 0 : 0.25), lineWidth: 0.5)

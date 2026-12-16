@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties } from "react";
-import { accent, accentQuiet, font, ground } from "./palette";
+import { accent, font, ground, signal } from "./palette";
 import { curve, ms, pressScale, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
@@ -113,8 +113,8 @@ function Bubble({ text, mine }: { text: string; mine: boolean }) {
     alignItems: "center",
     paddingInline: u(14),
     borderRadius: u(18),
-    background: mine ? accentQuiet.bg : ground.field,
-    color: ground.text,
+    background: mine ? signal.fill : ground.field,
+    color: mine ? signal.on : ground.text,
     fontSize: u(15),
     fontWeight: 400,
     whiteSpace: "nowrap",

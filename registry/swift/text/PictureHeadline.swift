@@ -65,9 +65,9 @@ public struct PictureHeadline: View {
         case symbol(String, fill: Color, ink: Color)
     }
 
-    /// Built-in scenes, drawn in soft pastels so a headline looks finished before you have artwork.
+    /// Built-in scenes, drawn in neutral ink tints (Clear glass) so a headline looks finished before you have artwork.
     public enum Scene: CaseIterable, Sendable {
-        /// Our blush mascot as a sun, settling into sand.
+        /// Our mascot as a sun, settling into sand.
         case sun
         /// Bands of sea sliding past each other.
         case waves
@@ -75,7 +75,7 @@ public struct PictureHeadline: View {
         case moon
         /// Layered hills in slow parallax.
         case hills
-        /// A white bloom turning on lilac.
+        /// A white bloom turning on graphite.
         case bloom
     }
 
@@ -698,22 +698,21 @@ private struct SceneArt: View {
     }
 }
 
-/// Subtle palette for the scenes: the subtle content pastels plus a few deeper muted tones, and a soft blush mascot
-/// sun with ink features. Pictures look the same in either appearance, like photos.
+/// Neutral palette for the scenes (mirrors the web previews' ink-tint blocks).
 private enum Art {
-    // The names are kept from the house blocks.
-    static let butter = Color(red: 0.957, green: 0.918, blue: 0.824)
-    static let sand = Color(red: 0.976, green: 0.875, blue: 0.812)
-    static let red = Color(red: 1, green: 0.757, blue: 0.839)
-    static let sky = Color(red: 0.847, green: 0.894, blue: 0.953)
-    static let deepSky = Color(red: 0.663, green: 0.737, blue: 0.839)
-    static let paleSage = Color(red: 0.902, green: 0.957, blue: 0.937)
-    static let sage = Color(red: 0.827, green: 0.937, blue: 0.91)
-    static let deepSage = Color(red: 0.62, green: 0.78, blue: 0.733)
-    static let lilac = Color(red: 0.918, green: 0.847, blue: 0.957)
-    /// The moon's sky: a deep muted violet, so the frame reads on dark grounds as well as light.
-    static let night = Color(red: 0.231, green: 0.212, blue: 0.282)
-    static let ink = Color(red: 0.102, green: 0.102, blue: 0.102)
+    // Clear glass: the scenes are drawn in neutral ink tints, no hue. The names are kept from the house blocks.
+    static let butter = Color(red: 0.894, green: 0.894, blue: 0.886)
+    static let sand = Color(red: 0.737, green: 0.737, blue: 0.729)
+    static let red = Color(red: 0.604, green: 0.604, blue: 0.596)
+    static let sky = Color(red: 0.831, green: 0.831, blue: 0.824)
+    static let deepSky = Color(red: 0.463, green: 0.463, blue: 0.455)
+    static let paleSage = Color(red: 0.812, green: 0.812, blue: 0.804)
+    static let sage = Color(red: 0.659, green: 0.659, blue: 0.651)
+    static let deepSage = Color(red: 0.463, green: 0.463, blue: 0.455)
+    static let lilac = Color(red: 0.29, green: 0.29, blue: 0.282)
+    /// The moon's sky: graphite, so the frame reads on dark grounds as well as light.
+    static let night = Color(red: 0.11, green: 0.11, blue: 0.11)
+    static let ink = Color(red: 0.039, green: 0.039, blue: 0.039)
 }
 
 // MARK: - Layout

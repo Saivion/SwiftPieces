@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { accent, signal, subtle, font, ground, ink } from "./palette";
+import { accent, blocks, font, ground, ink, signal } from "./palette";
 import { pressScale, roles, springValue, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -104,9 +104,8 @@ const LAND = step(4);
 const BUILDING = step(9);
 const CASING = step(16);
 const ROAD = ground.raised;
-// The map is content, so park and water keep prod's colourful tints (accent pass 2).
-const PARK = `color-mix(in srgb, ${subtle.sage} 50%, ${ground.bg})`;
-const WATER = `color-mix(in srgb, ${subtle.sky} 55%, ${ground.bg})`;
+const PARK = `color-mix(in srgb, ${blocks.sage} 50%, ${ground.bg})`;
+const WATER = `color-mix(in srgb, ${blocks.sky} 55%, ${ground.bg})`;
 
 const ROADS_X = [40, 150, 260, 370, 480, 590, 700];
 const ROADS_Y = [70, 180, 300, 410, 520, 630];

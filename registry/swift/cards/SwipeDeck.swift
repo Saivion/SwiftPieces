@@ -54,7 +54,7 @@ public struct SwipeDeck<Item: Identifiable, Card: View>: View {
         public var emptyMessage: String?
 
         public init(
-            leading: Badge? = Badge(title: "Skip", symbol: "xmark", fill: .clear, ink: Color(red: 1, green: 0, blue: 0)),
+            leading: Badge? = Badge(title: "Skip", symbol: "xmark", fill: .clear, ink: .primary),
             trailing: Badge? = Badge(title: "Keep", symbol: "heart.fill", fill: .primary, ink: Color(uiColor: .systemBackground)),
             top: Badge? = Badge(title: "Save", symbol: "bookmark.fill", fill: .clear, ink: .primary),
             cornerRadius: CGFloat = 34,
@@ -69,8 +69,7 @@ public struct SwipeDeck<Item: Identifiable, Card: View>: View {
             self.emptyMessage = emptyMessage
         }
 
-        /// House defaults (Clear glass): Skip on clear glass with its glyph and word in the accent red, Save on clear glass with
-        /// ink, Keep on ink glass, and an "All caught up" slot.
+        /// House defaults (Clear glass): Skip and Save on clear glass with ink, Keep on ink glass, and an "All caught up" slot.
         public static var standard: Style { Style() }
         /// No badges and no empty slot: only the stack.
         public static var plain: Style { Style(leading: nil, trailing: nil, top: nil, emptyMessage: nil) }
@@ -475,19 +474,16 @@ private struct SwipeDeckExample: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var command: Edge?
     @State private var recipes: [Recipe] = [
-        Recipe(id: 0, title: "Miso aubergine", detail: "Vegetarian  ·  Serves 2", minutes: 25, fill: Self.sky, bowl: Self.blush),
-        Recipe(id: 1, title: "Lemon orzo", detail: "One pot  ·  Serves 4", minutes: 20, fill: Self.butter, bowl: Self.sage),
-        Recipe(id: 2, title: "Green curry", detail: "Spicy  ·  Serves 3", minutes: 35, fill: Self.sage, bowl: Self.butter),
-        Recipe(id: 3, title: "Harissa chickpeas", detail: "Vegan  ·  Serves 2", minutes: 30, fill: Self.lilac, bowl: Self.blush)
+        Recipe(id: 0, title: "Miso aubergine", detail: "Vegetarian  ·  Serves 2", minutes: 25, fill: Self.card, bowl: Self.plate),
+        Recipe(id: 1, title: "Lemon orzo", detail: "One pot  ·  Serves 4", minutes: 20, fill: Self.card, bowl: Self.plate),
+        Recipe(id: 2, title: "Green curry", detail: "Spicy  ·  Serves 3", minutes: 35, fill: Self.card, bowl: Self.plate),
+        Recipe(id: 3, title: "Harissa chickpeas", detail: "Vegan  ·  Serves 2", minutes: 30, fill: Self.card, bowl: Self.plate)
     ]
 
-    // Subtle cards: pastel grounds and plates in light, deep muted tones in dark, with the appearance's ink.
+    // Neutral cards (Clear glass): white or graphite, a quiet plate, ink that follows the appearance.
     private static let ink = swipeDeckAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
-    private static let blush = swipeDeckAdaptive(light: 0xFFD9DC, dark: 0x4A2326)
-    private static let sky = swipeDeckAdaptive(light: 0xD8E4F3, dark: 0x26303D)
-    private static let butter = swipeDeckAdaptive(light: 0xF4EAD2, dark: 0x3D3625)
-    private static let sage = swipeDeckAdaptive(light: 0xD3EFE8, dark: 0x213A35)
-    private static let lilac = swipeDeckAdaptive(light: 0xEAD8F4, dark: 0x362A3E)
+    private static let card = swipeDeckAdaptive(light: 0xFFFFFF, dark: 0x1C1C1C)
+    private static let plate = swipeDeckAdaptive(light: 0xF0F0EE, dark: 0x262626)
 
     var body: some View {
         SwipeDeck(items: $recipes, swipe: $command) { _, _ in } card: { recipe in
@@ -507,7 +503,7 @@ private struct SwipeDeckExample: View {
             shape
                 .fill(recipe.fill)
                 .overlay(alignment: .topTrailing) {
-                    // A plate of soft colour cropped by the corner: the card's one shape.
+                    // A plate of colour cropped by the corner: the card's one shape.
                     Circle()
                         .fill(recipe.bowl)
                         .frame(width: 220, height: 220)

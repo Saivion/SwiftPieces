@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Slide to Pay
-// description: "A slide-to-confirm track for the moment money moves. A soft Foundation Light aura gathers under your thumb and follows it, growing brighter the further you commit; let go early and the light drains back with the thumb. Reach the end and the light floods the whole track, the track folds into a red check and a soft ring of light lets go. For checkout, transfers, bookings and any one-way confirm."
+// description: "A slide-to-confirm track for the moment money moves. A soft silver light gathers under your thumb and follows it, growing brighter the further you commit; let go early and the light drains back with the thumb. Reach the end and the light floods the whole track, the track folds into a check and a soft ring of light lets go. For checkout, transfers, bookings and any one-way confirm."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -23,7 +23,7 @@ public struct SlideToPayStyle: Sendable {
     public var onThumb: Color
     /// The folded check's fill: the track's own ink by default.
     public var accent: Color
-    /// The check mark on the ink fold: the accent, `#FF0000`, the one red mark.
+    /// The check mark: the status green, the one place this piece carries a hue.
     public var onAccent: Color
 
     public init(
@@ -33,7 +33,7 @@ public struct SlideToPayStyle: Sendable {
         thumb: Color = .white,
         onThumb: Color = SlideToPayStyle.adaptive(light: 0x0A0A0A, dark: 0x0A0A0A),
         accent: Color = SlideToPayStyle.adaptive(light: 0x0A0A0A, dark: 0x1C1C1C),
-        onAccent: Color = Color(red: 1, green: 0, blue: 0)
+        onAccent: Color = SlideToPayStyle.adaptive(light: 0x3CCF6A, dark: 0x3CCF6A)
     ) {
         self.track = track
         self.edge = edge
@@ -247,9 +247,9 @@ public struct SlideToPay: View {
     }
 }
 
-/// The aura: soft lights from the Foundation Light shader, blush, lilac, teal and pearl, with hot pink and the accent red
-/// as one short run, drifting slowly round the track's edge as one blended gradient. A wide dim bloom and a faint coloured edge, gathered
-/// toward `focus`. Still under Reduce Motion, and a plain blush edge under Reduce Transparency.
+/// The light: five soft silver and white lights drifting slowly round the track's edge as one blended gradient (Clear
+/// glass look: no hue in pieces). A wide dim bloom and a faint bright edge, gathered toward `focus`. Still under
+/// Reduce Motion, and a plain light edge under Reduce Transparency.
 private struct SlideToPayAura: View, Animatable {
     var focus: CGPoint
     var gather: Double
@@ -275,7 +275,7 @@ private struct SlideToPayAura: View, Animatable {
     var body: some View {
         if reduceTransparency {
             PieceSquircle()
-                .strokeBorder(Color(red: 1, green: 0.757, blue: 0.839).opacity(0.2 + 0.6 * energy), lineWidth: 1.5)
+                .strokeBorder(Color.white.opacity(0.2 + 0.6 * energy), lineWidth: 1.5)
         } else {
             let flowing = PieceMotion(reduceMotion: reduceMotion).allowsAmbient
             TimelineView(.animation(paused: !flowing)) { context in
@@ -310,25 +310,20 @@ private struct SlideToPayAura: View, Animatable {
         }
     }
 
-    /// The lights at time `t`, their stops drifting a little and the whole ring turning slowly.
+    /// The five lights at time `t`, their stops drifting a little and the whole ring turning slowly.
     static func glow(at t: TimeInterval) -> AngularGradient {
-        let blush = Color(red: 1, green: 0.757, blue: 0.839)
-        // Each light: its colour, where it rests on the ring, and which drift it follows. Hot pink and red share one, so
-        // the short run moves as a piece and its stops never cross.
-        let lights: [(color: Color, rest: Double, drift: Int)] = [
-            (blush, 0, 0),                                          // #ffc1d6
-            (Color(red: 0.831, green: 0.627, blue: 0.902), 0.22, 1), // lilac #d4a0e6
-            (Color(red: 0.769, green: 0.965, blue: 0.933), 0.42, 2), // teal #c4f6ee
-            (Color(red: 1, green: 0.945, blue: 0.961), 0.58, 3),    // pearl #fff1f5
-            (blush, 0.70, 4),
-            (Color(red: 1, green: 0, blue: 0.361), 0.80, 5),        // hot pink #ff005c
-            (Color(red: 1, green: 0, blue: 0), 0.86, 5),            // the accent red
+        let colors: [Color] = [
+            Color(white: 1),
+            Color(white: 0.78),
+            Color(white: 0.94),
+            Color(white: 0.66),
+            Color(white: 0.88),
         ]
-        var stops = lights.map { light in
-            Gradient.Stop(color: light.color, location: light.rest + 0.05 * sin(t * 0.45 + Double(light.drift) * 1.7))
+        var stops = colors.enumerated().map { index, color in
+            Gradient.Stop(color: color, location: Double(index) * 0.2 + 0.05 * sin(t * 0.45 + Double(index) * 1.7))
         }
         stops[0].location = 0
-        stops.append(Gradient.Stop(color: blush, location: 1))
+        stops.append(Gradient.Stop(color: colors[0], location: 1))
         return AngularGradient(stops: stops, center: .center, angle: .degrees(t * 14))
     }
 }

@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Face ID Button
-// description: "A sign-in or pay button that shows the check happening. Tap it and the Face ID frame on the button is scanned by a red accent line while the system asks; when it passes, the face fades, the frame's corners close in and a red accent check draws itself as the label morphs to say you're in. A failure shakes and offers to try again. Wraps LocalAuthentication with the passcode as fallback."
+// description: "A sign-in or pay button that shows the check happening. Tap it and the Face ID frame on the button is scanned by a thin line while the system asks; when it passes, the face fades, the frame's corners close in and a check draws itself as the label morphs to say you're in. A failure shakes and offers to try again. Wraps LocalAuthentication with the passcode as fallback."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -23,7 +23,7 @@ public struct FaceIDButtonStyle: Sendable {
     public var fill: Color
     /// The label and the face on the fill.
     public var ink: Color
-    /// The scan line and the check: the accent, `#FF0000`.
+    /// The scan line and the check. Defaults to the label color on the ink fill.
     public var accent: Color
 
     /// Pass only what you want to change; `nil` keeps the house value.
@@ -33,7 +33,7 @@ public struct FaceIDButtonStyle: Sendable {
         self.failure = failure
         self.fill = fill ?? faceIDButtonColor(light: 0x0A0A0A, dark: 0xFAFAFA)
         self.ink = ink ?? faceIDButtonColor(light: 0xFAFAFA, dark: 0x0A0A0A)
-        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
+        self.accent = accent ?? faceIDButtonColor(light: 0xFAFAFA, dark: 0x0A0A0A)
     }
 
     public static let standard = FaceIDButtonStyle()

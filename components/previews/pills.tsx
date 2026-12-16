@@ -129,7 +129,7 @@ export function DatePillPreview() {
           <span className="absolute" style={{ width: u(34), height: u(34), borderRadius: u(34 * 0.42), background: accent.main, left: u((at % 7) * cell + (cell - 34) / 2), top: u(Math.floor(at / 7) * DATE_ROW + 2), transition: tr(["left", "top"], "snap") }} />
           {Array.from({ length: MONTH.days }, (_, i) => {
             const n = MONTH.lead + i;
-            const color = i + 1 === day ? accent.on : i + 1 === MONTH.today ? accent.main : i + 1 < MONTH.today ? ground.subtle : ground.text;
+            const color = i + 1 === day ? accent.on : i + 1 < MONTH.today ? ground.subtle : ground.text;
             return (
               <span key={i} className="absolute grid place-items-center" style={{ left: u((n % 7) * cell), top: u(Math.floor(n / 7) * DATE_ROW), width: u(cell), height: u(DATE_ROW), fontSize: u(16), color, fontWeight: i + 1 === MONTH.today || i + 1 === day ? 500 : 400, transition: "color 200ms ease-out" }}>
                 {i + 1}
@@ -232,7 +232,7 @@ export function ReminderPillPreview() {
     }
   });
   const label = shown === null ? "Remind me" : REMINDERS[shown].label;
-  const bell = shown === null ? ground.muted : accent.main;
+  const bell = shown === null ? ground.muted : ground.text;
   return (
     <Stage>
       <PillShell open={open} width={shown === null ? 146 : 186} panel={[280, REMINDERS.length * REMIND_ROW + 12]} lead={<Glyph d={ICON.bell} size={18} color={bell} />} label={label}>

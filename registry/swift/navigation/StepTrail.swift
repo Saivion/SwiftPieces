@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Step Trail
-// description: "A liquid glass progress trail for checkout, booking, account setup and verification flows: every step a glass stop joined to the next by a short neck, done steps carrying a check, the current step a brighter glass lens with its number and title in red, steps people already reached in full text and the rest muted; moving on stretches the red from one stop to the next and gathers it there while the old title blurs into a check, a tap goes back to any step already reached, a tap ahead of that shakes the stop and nothing moves, a sideways drag carries the capsule stop by stop with a tick each and gives at the last step it may reach, and when the titles don't fit the capsule keeps its number, the caption names the step and the stops shrink rather than wrap or clip."
+// description: "A liquid glass progress trail for checkout, booking, account setup and verification flows: every step a glass stop joined to the next by a short neck, done steps carrying a check, the current step a red capsule with its number and title, steps people already reached in full text and the rest muted; moving on stretches the red from one stop to the next and gathers it there while the old title blurs into a check, a tap goes back to any step already reached, a tap ahead of that shakes the stop and nothing moves, a sideways drag carries the capsule stop by stop with a tick each and gives at the last step it may reach, and when the titles don't fit the capsule keeps its number, the caption names the step and the stops shrink rather than wrap or clip."
 // category: navigation
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -15,9 +15,9 @@ import UIKit.UIGestureRecognizerSubclass
 /// without letting them jump ahead of what they have filled in.
 ///
 /// The stops are liquid glass resting joined, so the whole trail reads as one shape with short necks. Done steps
-/// carry a check, the current step is a brighter glass lens with its number and title in red, steps people have already reached
+/// carry a check, the current step is an ink capsule with its number and title, steps people have already reached
 /// beyond the current one show their number in full text, and steps not reached yet show it muted. Moving to another
-/// step stretches the lens from one stop to the other, its leading edge first, and gathers it there, while the titles
+/// step stretches the ink from one stop to the other, its leading edge first, and gathers it there, while the titles
 /// and checks blur over.
 ///
 /// Tap a done or reached step to go there. A tap on a step that hasn't been reached shakes that stop and nothing
@@ -34,13 +34,13 @@ import UIKit.UIGestureRecognizerSubclass
 ///   - reached: The furthest step people have filled in, so they can return forward to it after going back. Steps up to it stay tappable and show their number in full text. `nil` (the default) is the selection, so only earlier steps can be revisited. Keep it in your own state, for example `furthest = max(furthest, step)`.
 ///   - showsCaption: Shows a quiet caption under the trail, such as "Step 2 of 4". When the titles don't fit in the trail, the caption names the current step too.
 ///   - messages: The built-in copy: the VoiceOver label ("Progress"), the caption, the spoken value, the finished state and the VoiceOver actions. Defaults are localizable through your String Catalog.
-///   - style: Colors and size. Defaults to the SwiftPieces house palette (a brighter glass lens with a red number and title for the current step, on neutral glass), adapting to light and dark.
+///   - style: Colors and size. Defaults to the SwiftPieces house palette (an ink current step on neutral glass), adapting to light and dark.
 public struct StepTrail: View {
     /// Colors and size. `.standard` is the house palette.
     public struct Style: Sendable {
-        /// The current step's capsule, painted inside its glass: a brighter glass lens by default.
+        /// The current step's capsule, painted inside its glass. The accent red, the trail's one filled shape.
         public var accent: Color
-        /// The number and title on the accent: the accent red by default.
+        /// The number and title on the accent.
         public var accentInk: Color
         /// Checks on done steps, numbers of reached steps and the caption's step title.
         public var label: Color
@@ -53,8 +53,8 @@ public struct StepTrail: View {
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(accent: Color? = nil, accentInk: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, height: CGFloat = 34, maximumTitleWidth: CGFloat = 160) {
-            self.accent = accent ?? stepTrailColor(light: 0xFFFFFF, dark: 0x3A3A3C)
-            self.accentInk = accentInk ?? Color(red: 1, green: 0, blue: 0)
+            self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
+            self.accentInk = accentInk ?? .white
             self.label = label ?? stepTrailColor(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? stepTrailColor(light: 0x404040, dark: 0xB8B8B8)
             self.height = max(height, 28)

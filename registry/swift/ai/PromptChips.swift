@@ -279,27 +279,21 @@ public struct PromptChips: View {
 public extension PromptChips {
     /// Look of a `PromptChips` row. Start from `.standard` and change what you need.
     struct Style: Sendable {
-        /// Glyph discs, cycled across chips, unless `tint` is passed: the subtle palette, blush, mist, cream, teal and
-        /// lilac, pastels in light and deep muted tones in dark.
-        public var blocks: [Color] = [
-            Style.adaptive(0xFFD9DC, 0x4A2326),
-            Style.adaptive(0xD8E4F3, 0x26303D),
-            Style.adaptive(0xF4EAD2, 0x3D3625),
-            Style.adaptive(0xD3EFE8, 0x213A35),
-            Style.adaptive(0xEAD8F4, 0x362A3E),
-        ]
+        /// Glyph discs, cycled across chips, unless `tint` is passed.
+        /// The house default is one quiet neutral disc (Clear glass: chrome carries no hue).
+        public var blocks: [Color] = [Style.adaptive(0xECECEC, 0x2A2A2A)]
         /// Unused since the liquid glass refactor: chips are neutral glass. Kept so existing code still compiles.
         public var surface: Color = Style.adaptive(0xFFFFFF, 0x1C1C1C)
         /// Chip titles.
         public var text: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
-        /// The glyph on the discs: the appearance's ink, which reads on every subtle disc.
+        /// The glyph on the discs: ink that follows the appearance.
         public var ink: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
         /// Corner radius of the chips. 22, the default, is the Clear glass squircle at the chip's 52pt height (about 42%).
         public var cornerRadius: CGFloat = 22
 
         public init() {}
 
-        /// The house palette: neutral glass chips keyed by subtle blush, mist, cream, teal and lilac discs with an ink glyph.
+        /// The house palette: neutral glass chips keyed by quiet neutral discs with an ink glyph.
         public static let standard = Style()
 
         private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {

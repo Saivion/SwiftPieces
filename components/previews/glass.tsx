@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { accent, subtle, font, ground, ink, signal, surface } from "./palette";
+import { accent, blocks, font, ground, ink, signal, surface } from "./palette";
 import { pressScale, reduced, roles, rubberBand, t as tr, tiers, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, budStyle, liquid } from "./piece-liquid";
 import { usePieceSound, type Cue } from "./piece-sound";
@@ -487,7 +487,7 @@ function MbPanel({ mode }: { mode: MbMode }) {
   if (mode === "photo") {
     return (
       <span className="flex w-full items-center" style={{ gap: mb(6) }}>
-        {[subtle.sky, subtle.butter, subtle.sage, subtle.lilac, subtle.sand].map((c) => <span key={c} className="flex-1" style={{ height: mb(38), borderRadius: mb(8), background: c }} />)}
+        {[blocks.sand, blocks.butter, blocks.lilac, blocks.sky, blocks.sage].map((c) => <span key={c} className="flex-1" style={{ height: mb(38), borderRadius: mb(8), background: c }} />)}
       </span>
     );
   }

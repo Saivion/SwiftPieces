@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { accent, accentQuiet, font, ground, shade, signal } from "./palette";
+import { accent, font, ground, signal, shade } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText } from "./piece-liquid";
 
@@ -16,6 +16,8 @@ const u = (n: number) => `${+(n * 0.16).toFixed(3)}cqw`;
    shadow; a brighter glass lens marks the selection. */
 const GLASS = "linear-gradient(180deg, var(--pv-glass-solid, #2a2a2d), color-mix(in srgb, var(--pv-glass-solid, #2a2a2d) 70%, var(--pv-bg, #121212)))";
 const glassShadow = (lift = false) => `inset 0 1px 0 var(--pv-glass-rim, rgba(255,255,255,.12)), 0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(2)} ${shade(0.1)}, 0 ${u(lift ? 18 : 12)} ${u(lift ? 34 : 28)} -${u(16)} ${shade(lift ? 0.8 : 0.6)}`;
+const LENS = "var(--pv-glass-light, #3a3a3a)";
+const lensShadow = () => `0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(3)} ${shade(0.3)}`;
 /** A quiet fill (chips, icon tiles, tracks) and the strong hairline (outline badges), both tints of ink. */
 const FILL = "color-mix(in srgb, var(--pv-ink, #fafafa) 7%, transparent)";
 const STRONG = "color-mix(in srgb, var(--pv-ink, #fafafa) 18%, transparent)";
@@ -88,7 +90,7 @@ export function MentionFieldPreview() {
           }}>
             <div style={{ padding: u(8), display: "grid", gap: u(2) }}>
               {matches.map(([n], i) => (
-                <div key={n} className="flex items-center" style={{ gap: u(10), padding: `${u(5)} ${u(8)}`, height: u(38), borderRadius: u(14), background: i === 0 ? accent.soft : "transparent", boxShadow: "none", fontWeight: i === 0 ? 500 : 400, transform: hit && i === 0 ? "scale(0.97)" : "none", transition: "transform 120ms" }}>
+                <div key={n} className="flex items-center" style={{ gap: u(10), padding: `${u(5)} ${u(8)}`, height: u(38), borderRadius: u(14), background: i === 0 ? LENS : "transparent", boxShadow: i === 0 ? lensShadow() : "none", fontWeight: i === 0 ? 500 : 400, transform: hit && i === 0 ? "scale(0.97)" : "none", transition: "transform 120ms" }}>
                   <span className="grid place-items-center rounded-full" style={{ width: u(28), height: u(28), background: FILL, color: ground.muted, fontSize: u(11), fontWeight: 500 }}>{n.split(" ").map((w) => w[0]).join("")}</span>
                   <span style={{ fontSize: u(15) }}>{n}</span>
                 </div>
@@ -104,7 +106,7 @@ export function MentionFieldPreview() {
         {parts.length === 0 ? <><Caret /><span style={{ color: ground.muted }}>Add a comment</span></> : (
           <>
             {parts.map((p, i) => p.mention
-              ? <span key={i} style={{ color: accent.main, fontWeight: 500, background: accent.soft, borderRadius: u(5), animation: "pv-mention-in 360ms cubic-bezier(.2,.9,.3,1.2)" }}>{p.text}</span>
+              ? <span key={i} style={{ color: accent.main, fontWeight: 500, background: FILL, borderRadius: u(5), animation: "pv-mention-in 360ms cubic-bezier(.2,.9,.3,1.2)" }}>{p.text}</span>
               : <span key={i} style={{ whiteSpace: "pre-wrap" }}>{p.text}</span>)}
             <Caret />
           </>
@@ -151,7 +153,7 @@ export function RescheduleDragPreview() {
       <div className="absolute" style={{ left: u(RD_X), width: u(RD_W), top: u(y(30)), height: u(RD_HOUR - 4), borderRadius: u(14), border: `1.5px dashed ${STRONG}`, opacity: lifted || top !== 30 ? 0.8 : 0, transition: "opacity 240ms" }} />
       <div className="absolute" style={{
         left: u(RD_X), width: u(RD_W), top: u(y(top)), height: u(RD_HOUR - 4), borderRadius: u(14), padding: `${u(7)} ${u(12)}`, lineHeight: 1.25, zIndex: 2,
-        background: lifted ? `linear-gradient(${accentQuiet.bg}, ${accentQuiet.bg}), ${GLASS}` : GLASS, color: ground.text, boxShadow: lifted ? `inset ${u(3)} 0 0 ${accentQuiet.mark}, ${glassShadow(lifted)}` : glassShadow(lifted),
+        background: lifted ? signal.fill : GLASS, color: lifted ? signal.on : ground.text, boxShadow: glassShadow(lifted),
         transform: `scale(${lifted ? 1.03 : 1})`,
         transition: `${tr("top", "snap")}, ${tr("transform", lifted ? "press" : "success")}, background 200ms, color 200ms, box-shadow 240ms`,
       }}>
@@ -188,8 +190,8 @@ export function FaceIDButtonPreview() {
         <svg aria-hidden viewBox="0 0 24 24" style={{ width: u(24), height: u(24), overflow: "visible" }} fill="none" strokeLinecap="round" strokeLinejoin="round">
           <path d={CORNERS} stroke={ink} strokeWidth="1.7" pathLength={1} strokeDasharray="1" strokeDashoffset={passed ? 1 : 0} style={{ transition: passed ? "stroke-dashoffset 300ms ease-in" : "none" }} />
           <path d={FEATURES} stroke={ink} strokeWidth="1.7" opacity={passed ? 0 : 1} style={{ transition: "opacity 200ms" }} />
-          <line x1="4" x2="20" y1={5 + 14 * scan} y2={5 + 14 * scan} stroke={accent.main} strokeWidth="1.6" opacity={phase === "checking" ? 1 : 0} />
-          <path d={CHECK} stroke={accent.main} strokeWidth="2" pathLength={1} strokeDasharray="1" strokeDashoffset={passed ? 0 : 1} style={{ transition: passed ? "stroke-dashoffset 380ms cubic-bezier(.3,.7,.3,1) 220ms" : "none" }} />
+          <line x1="4" x2="20" y1={5 + 14 * scan} y2={5 + 14 * scan} stroke={ink} strokeWidth="1.6" opacity={phase === "checking" ? 1 : 0} />
+          <path d={CHECK} stroke={ink} strokeWidth="2" pathLength={1} strokeDasharray="1" strokeDashoffset={passed ? 0 : 1} style={{ transition: passed ? "stroke-dashoffset 380ms cubic-bezier(.3,.7,.3,1) 220ms" : "none" }} />
         </svg>
         <MorphText text={phase === "idle" ? "Sign in with Face ID" : phase === "checking" ? "Checking" : "You're in"} />
       </div>

@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { accent, signal, subtle, font, ground, ink } from "./palette";
+import { accent, blocks, font, ground, ink, signal } from "./palette";
 import { cascade, curve, ms, pressScale, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, budStyle, liquid } from "./piece-liquid";
 
 /*
  * Drag Select Grid: a grid in selection mode. A resting finger sinks the print as a hold builds, then
- * one drag paints a reading-order range: each print presses in as its glass badge floods the accent and
+ * one drag paints a reading-order range: each print presses in as its glass badge floods ink and
  * the check stamps down a beat later. The grid auto-scrolls while the finger sits at the bottom edge,
  * dragging back releases each print to what it was before, and a tap toggles a single cell. Done ends
  * selection mode: every badge melts back into its print's corner and the count melts into Done. A hold
@@ -126,36 +126,36 @@ const steps: readonly Step[] = [
   { sel: [1, 2], ring: 1, press: 11, scroll: 0, ms: 140 },
 ];
 
-/** The sample library's prints: small flat scenes in the subtle pastels (subtle pass: the art is content, quiet Foundation Light tints), drawn in a 100 x 100 box so they read as photos,
+/** The sample library's prints: small flat scenes in the house blocks, drawn in a 100 x 100 box so they read as photos,
  *  not icons. Swift draws the same scenes in a Canvas (`DragSelectGridSample.Scene`). */
 const DUSK = "#262626", NIGHT = "#1c1c1c";
 type Scene = (k: number) => ReactNode;
 const SCENES: Scene[] = [
   // Hills under a sun.
   (k) => {
-    const [sky, sun, near, far] = [[subtle.sky, subtle.butter, subtle.sage, subtle.lilac], [subtle.sand, subtle.tangerine, subtle.butter, subtle.sage], [subtle.lilac, subtle.butter, subtle.sky, subtle.sand]][k % 3];
+    const [sky, sun, near, far] = [[blocks.sky, blocks.butter, blocks.sage, blocks.lilac], [blocks.sand, blocks.tangerine, blocks.butter, blocks.sage], [blocks.lilac, blocks.butter, blocks.sky, blocks.sand]][k % 3];
     return <><rect width="100" height="100" fill={sky} /><circle cx="70" cy="32" r="13" fill={sun} /><ellipse cx="82" cy="104" rx="64" ry="34" fill={far} /><ellipse cx="22" cy="108" rx="70" ry="38" fill={near} /></>;
   },
   // Sun setting into the sea.
   (k) => {
-    const [sky, sun, sea] = [[subtle.butter, subtle.tangerine, subtle.sky], [subtle.lilac, subtle.butter, subtle.sky], [subtle.sand, subtle.tangerine, subtle.lilac]][k % 3];
+    const [sky, sun, sea] = [[blocks.butter, blocks.tangerine, blocks.sky], [blocks.lilac, blocks.butter, blocks.sky], [blocks.sand, blocks.tangerine, blocks.lilac]][k % 3];
     return <><rect width="100" height="100" fill={sky} /><circle cx="50" cy="62" r="20" fill={sun} /><rect y="62" width="100" height="38" fill={sea} /><rect x="38" y="70" width="24" height="3" rx="1.5" fill={sun} opacity="0.7" /><rect x="44" y="78" width="12" height="3" rx="1.5" fill={sun} opacity="0.5" /></>;
   },
   // A portrait.
   (k) => {
-    const [bg, coat] = [[subtle.lilac, ink], [subtle.sage, DUSK], [subtle.butter, ink]][k % 3];
+    const [bg, coat] = [[blocks.lilac, ink], [blocks.sage, DUSK], [blocks.butter, ink]][k % 3];
     return <><rect width="100" height="100" fill={bg} /><circle cx="50" cy="42" r="15" fill={coat} /><ellipse cx="50" cy="106" rx="36" ry="34" fill={coat} /></>;
   },
   // Moon over dark hills.
-  () => <><rect width="100" height="100" fill={DUSK} /><circle cx="66" cy="32" r="12" fill={subtle.butter} /><circle cx="24" cy="22" r="1.6" fill="#f4f3ef" /><circle cx="38" cy="40" r="1.2" fill="#f4f3ef" /><circle cx="16" cy="46" r="1" fill="#f4f3ef" /><ellipse cx="30" cy="106" rx="72" ry="30" fill={NIGHT} /></>,
+  () => <><rect width="100" height="100" fill={DUSK} /><circle cx="66" cy="32" r="12" fill={blocks.butter} /><circle cx="24" cy="22" r="1.6" fill="#f4f3ef" /><circle cx="38" cy="40" r="1.2" fill="#f4f3ef" /><circle cx="16" cy="46" r="1" fill="#f4f3ef" /><ellipse cx="30" cy="106" rx="72" ry="30" fill={NIGHT} /></>,
   // An arch, with the sky through it.
   (k) => {
-    const [wall, sky] = [[subtle.sand, subtle.sky], [subtle.tangerine, subtle.butter], [subtle.sage, subtle.lilac]][k % 3];
+    const [wall, sky] = [[blocks.sand, blocks.sky], [blocks.tangerine, blocks.butter], [blocks.sage, blocks.lilac]][k % 3];
     return <><rect width="100" height="100" fill={wall} /><path d="M30 100V52a20 20 0 0 1 40 0v48z" fill={sky} /><circle cx="58" cy="50" r="6" fill={wall} opacity="0.5" /></>;
   },
   // Fields in bands.
   (k) => {
-    const [a, b, c, sun] = [[subtle.sky, subtle.butter, subtle.sage, subtle.tangerine], [subtle.lilac, subtle.sand, subtle.butter, subtle.sky], [subtle.butter, subtle.sage, subtle.sky, subtle.tangerine]][k % 3];
+    const [a, b, c, sun] = [[blocks.sky, blocks.butter, blocks.sage, blocks.tangerine], [blocks.lilac, blocks.sand, blocks.butter, blocks.sky], [blocks.butter, blocks.sage, blocks.sky, blocks.tangerine]][k % 3];
     return <><rect width="100" height="100" fill={a} /><circle cx="74" cy="28" r="9" fill={sun} /><path d="M0 52q50-10 100 0v48H0z" fill={b} /><path d="M0 74q50-12 100 0v26H0z" fill={c} /></>;
   },
 ];

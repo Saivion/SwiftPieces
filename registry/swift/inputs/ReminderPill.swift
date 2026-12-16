@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Reminder Pill
-// description: "A glass Remind me pill that grows the times people actually pick out of itself, joined beneath it as one piece of liquid glass: later today, tomorrow morning, this weekend, next week. A glass lens row flows to your tap, the panel drains back in, and the pill reads the time you chose beside a bell that turns red. For to-dos, saved posts, carts and anything worth a nudge later."
+// description: "A glass Remind me pill that grows the times people actually pick out of itself, joined beneath it as one piece of liquid glass: later today, tomorrow morning, this weekend, next week. An ink row flows to your tap, the panel drains back in, and the pill reads the time you chose beside a bell that turns ink. For to-dos, saved posts, carts and anything worth a nudge later."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.1.0"
@@ -11,11 +11,11 @@ import SwiftUI
 
 /// Colors for `ReminderPill`. `.standard` is the house palette.
 public struct ReminderPillStyle: Sendable {
-    /// The row under the chosen time: a brighter glass lens by default.
+    /// The row under the chosen time, and the bell once a reminder is set.
     public var accent: Color
-    /// A row's text while it sits on the accent: ink by default.
+    /// A row's text while it sits on the accent.
     public var onAccent: Color
-    /// The chosen row's icon, and the bell once a reminder is set: the accent red by default.
+    /// The chosen row's icon: the accent red by default.
     public var glyph: Color
     /// The pill's text and the row titles.
     public var label: Color
@@ -29,8 +29,8 @@ public struct ReminderPillStyle: Sendable {
     public var sounds: Bool
 
     public init(
-        accent: Color = ReminderPillStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3C),
-        onAccent: Color = ReminderPillStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        accent: Color = .primary,
+        onAccent: Color = Color(uiColor: .systemBackground),
         glyph: Color = Color(red: 1, green: 0, blue: 0),
         label: Color = ReminderPillStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondaryLabel: Color = ReminderPillStyle.adaptive(light: 0x404040, dark: 0xA6A49F),
@@ -111,7 +111,7 @@ public struct ReminderPill: View {
     @State private var isOpen = false
     /// The date the pill reads. It changes once the panel has drained back, so the new time lands in the pill.
     @State private var shown: Date?
-    /// The row under the lens, while the panel is open.
+    /// The row under the ink highlight, while the panel is open.
     @State private var picked: String?
     @State private var options: [Option]
     @State private var closing: Task<Void, Never>?
@@ -138,7 +138,7 @@ public struct ReminderPill: View {
         ReminderPillShell(isOpen: isOpen, panelSize: CGSize(width: Self.width, height: CGFloat(rowCount) * Self.rowHeight + 12), toggle: toggle) {
             HStack(spacing: 8) {
                 Image(systemName: shown == nil ? "bell" : "bell.fill")
-                    .foregroundStyle(shown == nil ? style.secondaryLabel : style.glyph)
+                    .foregroundStyle(shown == nil ? style.secondaryLabel : style.accent)
                     .contentTransition(.symbolEffect(.replace))
                 PieceMorphText(text: shown.map(Self.phrase) ?? title, font: .body.weight(.medium))
                     .foregroundStyle(style.label)

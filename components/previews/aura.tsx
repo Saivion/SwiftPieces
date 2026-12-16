@@ -11,9 +11,9 @@ import { MorphText } from "./piece-liquid";
 const p = (n: number) => `${+(n * 0.19).toFixed(3)}cqw`;
 /** How far past the control the bloom reaches, in points. */
 const SPREAD = 40;
-/** The house aura's lights, softened to the Foundation Light shader (subtle pass): blush, lilac, teal and pearl drifting as
- *  one gradient, with hot pink and the #FF0000 red as one short run, so it reads as the site's shader, not a red sheet. */
-const LIGHTS = "#ffc1d6 0%, #d4a0e6 22%, #c4f6ee 42%, #fff1f5 58%, #ffc1d6 70%, #ff005c 80%, #ff0000 86%, #ffc1d6 100%";
+/** Clear glass keeps the aura but in neutral chrome: silver, pale grey and graphite drifting as one gradient, so the
+ *  light reads on both grounds without bringing colour into a piece. */
+const LIGHTS = "#8e8e93 0%, #d1d1d6 20%, #48484a 40%, #f2f2f7 60%, #636366 80%, #8e8e93 100%";
 
 function Stage({ children }: { children: ReactNode }) {
   return (
@@ -125,7 +125,6 @@ export function SlideToPayPreview() {
             mask: "linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0)",
             opacity: 0, animation: s.burst ? "aura-burst 1.3s ease-out 120ms" : undefined,
           }} />
-          {/* Paid, the track stays ink and the check is the red mark (subtle pass). */}
           <div className="absolute inset-0 rounded-[inherit]" style={{ background: signal.fill }} />
           <span className="absolute inset-y-0 grid place-items-center" style={{ left: p(THUMB), right: p(INSET * 2), fontSize: p(17), color: signal.on, opacity: s.folded ? 0 : Math.max(0, 1 - progress * 1.6), transition: `opacity ${s.drag || 300}ms ease-out` }}>Slide to pay</span>
           <span className="absolute grid place-items-center" style={{
@@ -136,7 +135,7 @@ export function SlideToPayPreview() {
             {/* The finger, so the gesture reads in an autoplay. */}
             <span aria-hidden className="absolute rounded-full" style={{ width: p(30), height: p(30), background: "rgba(128,128,128,.22)", boxShadow: "0 0 0 1px rgba(128,128,128,.2)", opacity: s.drag > 1000 ? 1 : 0, transition: "opacity 200ms ease-out" }} />
           </span>
-          <span className="absolute inset-0 grid place-items-center" style={{ color: accent.main, opacity: s.folded ? 1 : 0, transform: `scale(${s.folded ? 1 : 0.4})`, transition: tr(["opacity", "transform"], "success", s.folded ? 160 : 0) }}>
+          <span className="absolute inset-0 grid place-items-center" style={{ color: signal.on, opacity: s.folded ? 1 : 0, transform: `scale(${s.folded ? 1 : 0.4})`, transition: tr(["opacity", "transform"], "success", s.folded ? 160 : 0) }}>
             <Glyph d={CHECK} size={24} stroke={2.2} />
           </span>
           <Aura radius={TRACK_H * 0.42} x={focusX} y={TRACK_H / 2} gather={s.gather} energy={s.energy} ms={s.ms} />

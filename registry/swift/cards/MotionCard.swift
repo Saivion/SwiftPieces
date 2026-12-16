@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Motion Card
-// description: A solid card (the quiet accent, a soft red ground, by default) that tilts with the device's attitude through an exponential filter, easing into its limit and leveling out when the grip changes, with a fixed-light sheen and one soft shadow that slide as it turns. Its content takes regular and medium type, and liquid glass chips laid on its face tilt and catch the same light. Press settles it toward flat, tips it down under the finger and sinks it with a light impact, and Core Motion stops whenever the scene is not active.
+// description: A solid card (white by default) that tilts with the device's attitude through an exponential filter, easing into its limit and leveling out when the grip changes, with a fixed-light sheen and one soft shadow that slide as it turns. Its content takes regular and medium type, and liquid glass chips laid on its face tilt and catch the same light. Press settles it toward flat, tips it down under the finger and sinks it with a light impact, and Core Motion stops whenever the scene is not active.
 // category: cards
 // minIOSVersion: "17.0"
 // version: "2.3.0"
@@ -17,7 +17,7 @@ import CoreMotion
 ///   - maxAngle: Maximum tilt in degrees on each axis.
 ///   - cornerRadius: Corner radius of the card surface (continuous).
 ///   - attitude: Optional fixed tilt, -1...1 on each axis, that replaces device motion. Useful for previews, tests, and the simulator.
-///   - style: The card's fill, ink, sheen, shadow, and press. `.standard` is the quiet accent: an opaque soft red card with the appearance's ink.
+///   - style: The card's fill, ink, sheen, shadow, and press. `.standard` is a white card with ink.
 ///   - action: Optional tap handler. The card always scales on press; this runs on a clean tap.
 ///   - content: Card content, laid over the card's own surface. It inherits `style.foreground` and medium type.
 ///     Caption chips on it read best as light liquid glass, as in the ticket example.
@@ -40,7 +40,7 @@ public struct MotionCard<Content: View>: View {
         /// Where the notches sit, from 0 (top edge) to 1 (bottom edge).
         public var notchPosition: CGFloat
 
-        public init(fill: Color = Style.adaptive(light: 0xFFE8E8, dark: 0x451717), foreground: Color = Style.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), sheen: Double = 0.5, shadowOpacity: Double = 0.1, pressScale: CGFloat = 0.97, notchRadius: CGFloat = 0, notchPosition: CGFloat = 0.5) {
+        public init(fill: Color = .white, foreground: Color = Color(red: 0.039, green: 0.039, blue: 0.039), sheen: Double = 0.5, shadowOpacity: Double = 0.1, pressScale: CGFloat = 0.97, notchRadius: CGFloat = 0, notchPosition: CGFloat = 0.5) {
             self.fill = fill
             self.foreground = foreground
             self.sheen = sheen
@@ -50,18 +50,8 @@ public struct MotionCard<Content: View>: View {
             self.notchPosition = min(max(notchPosition, 0), 1)
         }
 
-        /// House default: the quiet accent, opaque. `#FF0000` at 9% on white in light (`#FFE8E8`) and at 18% on graphite
-        /// in dark (`#451717`), with the appearance's ink (`#0A0A0A` / `#FAFAFA`). Keep red itself for a small mark on it.
+        /// House default (Clear glass): a white card with ink, white in both appearances like a printed ticket.
         public static var standard: Style { Style() }
-
-        /// A colour that resolves to `light` or `dark` with the current appearance, from two 0xRRGGBB values. Public so
-        /// `Style` defaults can use it.
-        nonisolated public static func adaptive(light: UInt32, dark: UInt32) -> Color {
-            Color(uiColor: UIColor { @Sendable traits in
-                let hex = traits.userInterfaceStyle == .dark ? dark : light
-                return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
-            })
-        }
     }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -277,14 +267,12 @@ private struct CardShape: Shape {
 
 // MARK: - Example
 
-/// A film ticket: a quiet accent card with a large title, seat numerals, liquid glass caption chips, and a red dashed tear
-/// line between two notches cut clean through the card. The ticket number is the other red mark.
+/// A film ticket: a white card with a large title, seat numerals, liquid glass caption chips, and a tear line between
+/// two notches cut clean through the card.
 private struct MotionCardExample: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var tilt = CGSize(width: 0.4, height: -0.25)
 
-    /// The accent, `#FF0000`: the ticket's two small marks, its number and the tear line.
-    private static let red = Color(red: 1, green: 0, blue: 0)
     /// Where the tear line runs, as a fraction of the ticket's height. The notches sit on it.
     private let tear: CGFloat = 0.64
     private let size = CGSize(width: 330, height: 244)
@@ -304,11 +292,10 @@ private struct MotionCardExample: View {
                         HStack {
                             chip(Text("ADMIT ONE").font(.caption2.weight(.medium)).tracking(1.2))
                             Spacer()
-                            chip(Text("No. 0418").font(.system(.caption, design: .monospaced).weight(.medium)).foregroundStyle(Self.red))
+                            chip(Text("No. 0418").font(.system(.caption, design: .monospaced).weight(.medium)))
                         }
                     }
-                    // Light glass with dark ink in either appearance, so the captions read on the soft red card and on its
-                    // deep dark-mode tone alike.
+                    // Light glass, so the ticket's dark ink reads on the bright card in either appearance.
                     .environment(\.colorScheme, .light)
                     .padding([.horizontal, .top], -10)
                     Spacer(minLength: 8)
@@ -338,8 +325,8 @@ private struct MotionCardExample: View {
             // The tear line runs between the notches, stopping short of each.
             .overlay(alignment: .top) {
                 TearLine()
-                    .stroke(Self.red, style: StrokeStyle(lineWidth: 1.5, dash: [4, 5]))
-                    .opacity(0.6)
+                    .stroke(style: StrokeStyle(lineWidth: 1.5, dash: [4, 5]))
+                    .opacity(0.3)
                     .frame(height: 1.5)
                     .padding(.horizontal, 19)
                     .offset(y: size.height * tear - 0.75)

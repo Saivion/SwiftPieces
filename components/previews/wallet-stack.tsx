@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { accentQuiet, blocks, font, ground, ink, shade, signal } from "./palette";
+import { blocks, font, ground, ink, shade, signal } from "./palette";
 import { follow, pressScale, t, tiers } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup } from "./piece-liquid";
 
@@ -202,13 +202,10 @@ const value: CSSProperties = { fontSize: u(17), lineHeight: u(21), fontVariantNu
 /** `hot` is the current pass: the presented one, or the front of the stack. It is full ink; the rest are clear glass. */
 function Face({ pass, open, hot }: { pass: Pass; open: boolean; hot: boolean }) {
   const swap = "background-color 260ms ease-out, color 260ms ease-out";
-  // The concert pass (prod's red pass) wears the quiet accent when it is not current: the soft red ground on its glass and
-  // a red glyph (subtle pass). Current, it is ink like the others.
-  const red = pass.id === "concert" && !hot;
   return (
-    <div style={{ position: "relative", borderRadius: u(22), backgroundColor: hot ? signal.fill : "var(--pv-glass-solid, #2a2a2d)", backgroundImage: hot ? "none" : red ? `linear-gradient(${accentQuiet.bg}, ${accentQuiet.bg}), ${GLASS}` : GLASS, color: hot ? signal.on : ground.text, overflow: "hidden", boxShadow: glassShadow(), transition: swap }}>
+    <div style={{ position: "relative", borderRadius: u(22), backgroundColor: hot ? signal.fill : "var(--pv-glass-solid, #2a2a2d)", backgroundImage: hot ? "none" : GLASS, color: hot ? signal.on : ground.text, overflow: "hidden", boxShadow: glassShadow(), transition: swap }}>
       <div className="flex items-center" style={{ height: u(HEADER), padding: `0 ${u(18)}`, gap: u(12) }}>
-        <span className="flex items-center justify-center" style={{ width: u(36), height: u(36), borderRadius: u(12), background: hot ? `color-mix(in srgb, ${signal.on} 14%, transparent)` : FILL, color: hot ? signal.on : red ? accentQuiet.mark : ground.muted, flexShrink: 0, transition: swap }}>
+        <span className="flex items-center justify-center" style={{ width: u(36), height: u(36), borderRadius: u(12), background: hot ? `color-mix(in srgb, ${signal.on} 14%, transparent)` : FILL, color: hot ? signal.on : ground.muted, flexShrink: 0, transition: swap }}>
           <Glyph name={pass.glyph} size={19} />
         </span>
         <span className="flex min-w-0 flex-1 flex-col" style={{ gap: u(1) }}>

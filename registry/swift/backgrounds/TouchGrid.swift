@@ -19,7 +19,7 @@ import SwiftUI
 ///   - baseOpacity: Opacity of resting dots on `.primary`.
 ///   - ripples: Whether a tap emits a ripple ring. Under Reduce Motion a tap blooms in place instead of sending a ring out.
 ///   - probe: Optional programmatic touch point for previews and onboarding hints. Setting it back to `nil` triggers the release spring; a probe held under 0.3 s emits a ripple like a tap.
-///   - style: Resting dot color and the block color dots take on under the finger. `.standard` (default) warms into Foundation Light blush, `#FFC1D6`, and only the dots right under the finger reach the accent red; `.sky`, `.lilac`, `.sage` and `.butter` warm into the other soft shader tones; `.mono` keeps the original single-tone ramp.
+///   - style: Resting dot color and the block color dots take on under the finger. `.standard` (default) is neutral (Clear glass) and deepens into full ink; `.sky`, `.lilac`, `.sage` and `.butter` keep their names but deepen into ink tints; `.mono` keeps the original single-tone ramp.
 public struct TouchGrid: View {
     /// Dot colors.
     public struct Style: Sendable {
@@ -27,27 +27,22 @@ public struct TouchGrid: View {
         public var dot: Color
         /// Color the dots blend into as they lift under the finger and in ripples.
         public var highlight: Color
-        /// Optional color only the highest dots reach, right under the finger: it comes in with the cube of the lift,
-        /// so the field stays `highlight` and only its peak warms. `nil` keeps every lifted dot `highlight`.
-        public var peak: Color?
 
-        public init(dot: Color = .primary, highlight: Color, peak: Color? = nil) {
+        public init(dot: Color = .primary, highlight: Color) {
             self.dot = dot
             self.highlight = highlight
-            self.peak = peak
         }
 
-        /// Blush, `#FFC1D6`, under the finger (the Foundation Light shader's soft pink), and only the dots right under
-        /// it reach the accent red, `#FF0000`.
-        public static let standard = Style(highlight: touchGridColor(0xFFC1D6), peak: touchGridColor(0xFF0000))
-        /// Mist, `#D8E4F3`, under the finger.
-        public static let sky = Style(highlight: touchGridColor(0xD8E4F3))
-        /// Lilac, `#D4A0E6`, under the finger.
-        public static let lilac = Style(highlight: touchGridColor(0xD4A0E6))
-        /// Teal, `#C4F6EE`, under the finger.
-        public static let sage = Style(highlight: touchGridColor(0xC4F6EE))
-        /// Cream, `#F4EAD2`, under the finger.
-        public static let butter = Style(highlight: touchGridColor(0xF4EAD2))
+        /// Full ink under the finger: `#0A0A0A` in light, `#FAFAFA` in dark.
+        public static let standard = Style(highlight: touchGridColor(light: 0x0A0A0A, dark: 0xFAFAFA))
+        /// A mid-deep ink tint under the finger.
+        public static let sky = Style(highlight: touchGridColor(light: 0x767674, dark: 0x9A9A9C))
+        /// A deep ink tint under the finger.
+        public static let lilac = Style(highlight: touchGridColor(light: 0x4A4A48, dark: 0xC4C4C6))
+        /// A mid ink tint under the finger.
+        public static let sage = Style(highlight: touchGridColor(light: 0x9A9A98, dark: 0x7A7A7C))
+        /// A light ink tint under the finger.
+        public static let butter = Style(highlight: touchGridColor(light: 0xBCBCBA, dark: 0x5E5E60))
         /// The single-tone ramp on `.primary`.
         public static let mono = Style(highlight: .primary)
     }
@@ -270,12 +265,7 @@ public struct TouchGrid: View {
                 // Resting ink fades out as the block color fades in, so a lifted dot reads as solid highlight.
                 graphics.fill(dot, with: .color(style.dot.opacity(baseOpacity * (1 - rise))))
                 if rise > 0.01 {
-                    let alpha = min(1, 0.25 + rise * 0.9)
-                    graphics.fill(dot, with: .color(style.highlight.opacity(alpha)))
-                    // The peak colour lies over the highlight with the cube of the rise, so only the top of the field warms.
-                    if let peak = style.peak {
-                        graphics.fill(dot, with: .color(peak.opacity(alpha * rise * rise * rise)))
-                    }
+                    graphics.fill(dot, with: .color(style.highlight.opacity(min(1, 0.25 + rise * 0.9))))
                 }
             }
         }
@@ -335,7 +325,7 @@ private func touchGridUIColor(_ hex: UInt32) -> UIColor {
 
 // MARK: - Example
 
-/// The grid, full bleed on the house ground, with nothing on top. Touch it: the dots swell and warm into soft blush under the finger, red only at the peak,
+/// The grid, full bleed on the house ground, with nothing on top. Touch it: the dots swell and deepen into ink under the finger,
 /// spring back on release, and a tap sends one ripple out.
 private struct TouchGridExample: View {
     /// A programmatic finger for demos; nil leaves the grid to real touches.

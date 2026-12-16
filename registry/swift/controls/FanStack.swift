@@ -16,7 +16,7 @@ import SwiftUI
 ///
 /// - Parameters:
 ///   - names: Full names, in display order. First name is drawn on top while collapsed.
-///   - images: Optional parallel array of images; `nil` entries fall back to initials on a soft pastel fill.
+///   - images: Optional parallel array of images; `nil` entries fall back to initials on a neutral fill.
 ///   - size: Diameter of each avatar in points.
 ///   - max: Avatars shown while collapsed before the rest fold into "+N". All fan open.
 ///   - overlap: Fraction of `size` each avatar overlaps the previous one while collapsed, 0–1.
@@ -26,8 +26,7 @@ import SwiftUI
 public struct FanStack: View {
     /// Colors for avatars, the overflow bubble and labels. Colors adapt to light and dark.
     public struct Style: Sendable {
-        /// Avatar fills for initials, picked by a stable hash of the name: the subtle palette by default (blush, mist, cream,
-        /// teal, lilac and peach; pastels in light, deep muted tones in dark).
+        /// Avatar fills for initials, picked by a stable hash of the name. Neutral greys by default.
         public var colors: [Color]
         /// Initials color on the fills.
         public var ink: Color
@@ -45,8 +44,8 @@ public struct FanStack: View {
         /// The name tag's text on its clear glass.
         public var tagInk: Color
 
-        public init(colors: [Color] = [House.adaptive(light: 0xFFD9DC, dark: 0x4A2326), House.adaptive(light: 0xD8E4F3, dark: 0x26303D), House.adaptive(light: 0xF4EAD2, dark: 0x3D3625), House.adaptive(light: 0xD3EFE8, dark: 0x213A35), House.adaptive(light: 0xEAD8F4, dark: 0x362A3E), House.adaptive(light: 0xF9DFCF, dark: 0x3F2D24)], ink: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), ring: Color = House.adaptive(light: 0xFFFFFF, dark: 0x1C1C1C), overflowFill: Color = House.adaptive(light: 0xEEEEEE, dark: 0x262626), overflowInk: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), caption: Color = House.adaptive(light: 0x404040, dark: 0xA6A49F), tagFill: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), tagInk: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)) {
-            self.colors = colors.isEmpty ? [House.adaptive(light: 0xD8E4F3, dark: 0x26303D)] : colors
+        public init(colors: [Color] = [House.adaptive(light: 0xE4E4E2, dark: 0x3A3A3C), House.adaptive(light: 0xECECEC, dark: 0x2E2E2E), House.adaptive(light: 0xD4D4D2, dark: 0x4A4A4C)], ink: Color = House.adaptive(light: 0x404040, dark: 0xD4D4D4), ring: Color = House.adaptive(light: 0xFFFFFF, dark: 0x1C1C1C), overflowFill: Color = House.adaptive(light: 0xEEEEEE, dark: 0x262626), overflowInk: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), caption: Color = House.adaptive(light: 0x404040, dark: 0xA6A49F), tagFill: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), tagInk: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)) {
+            self.colors = colors.isEmpty ? [House.adaptive(light: 0xE4E4E2, dark: 0x3A3A3C)] : colors
             self.ink = ink
             self.ring = ring
             self.overflowFill = overflowFill
@@ -56,7 +55,7 @@ public struct FanStack: View {
             self.tagInk = tagInk
         }
 
-        /// The Free house palette: subtle pastel avatars with initials in the appearance's ink, clear glass.
+        /// The Free house palette: neutral avatars with initials, clear glass.
         public static let standard = Style()
 
         /// Builds house colors. Public so `Style` defaults can use it.

@@ -239,9 +239,9 @@ function Arrow({ up, size = 10 }: { up: boolean; size?: number }) {
  */
 function DeltaChip({ up, children, fill, color, motion = "snap", glassy = false }: { up: boolean; children: ReactNode; fill?: string | null; color?: string; motion?: Role | null; glassy?: boolean }) {
   // Clear glass: the chip is clear glass (or the quiet fill off glass); the direction reads in the word, green up and
-  // the accent red down, as prod's tangerine (accent pass 2). `fill`, when a host passes one, is the word's colour.
+  // red down. `fill`, when a host passes one, is the word's colour.
   const tint = glassy ? undefined : surface.fill.background;
-  color = color ?? fill ?? (up ? status.ok : accent.main);
+  color = color ?? fill ?? (up ? status.ok : status.bad);
   const box: CSSProperties = { gap: pt(3), height: pt(22), paddingInline: pt(8), color, fontSize: pt(11), fontWeight: 500, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", clipPath: "inset(-1em 0)", transition: motion ? t(["background-color", "color"], motion) : "none" };
   if (glassy) return <Liquid tint={tint} className="inline-flex shrink-0 items-center" style={box}><Arrow up={up} />{children}</Liquid>;
   return <span className="inline-flex shrink-0 items-center" style={{ ...box, borderRadius: pt(22 * 0.42), background: tint }}><Arrow up={up} />{children}</span>;
@@ -300,7 +300,7 @@ const SCRUB_SURFACE = `var(--scrub-surface, ${ground.surface})`;
 const SCRUB_RAISED = `var(--scrub-raised, ${ground.raised})`;
 /** The rising and falling delta words (Clear glass: green and red as a word on clear glass, not a tinted chip). */
 const SCRUB_CHIP = `var(--scrub-chip, ${status.ok})`;
-const SCRUB_DOWN = `var(--scrub-down, ${accent.main})`;
+const SCRUB_DOWN = `var(--scrub-down, ${status.bad})`;
 
 /**
  * The finger on the chart: where it is, the point a hold last pinned, whether that pin holds now, and whether the last
@@ -616,7 +616,7 @@ function StatFlag({ index }: { index: number | null }) {
   return (
     // Along the edge it tracks the finger directly; only the bud springs.
     <span aria-hidden style={{ position: "absolute", top: 0, left: pt(left), zIndex: 1 }}>
-      <Liquid bud={bud} className="flex items-center justify-center" style={{ width: pt(TILE.flagW), height: pt(TILE.flagH), gap: pt(2), fontSize: pt(9.5), fontWeight: 500, color: flat ? ground.muted : up ? status.ok : accent.main, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
+      <Liquid bud={bud} className="flex items-center justify-center" style={{ width: pt(TILE.flagW), height: pt(TILE.flagH), gap: pt(2), fontSize: pt(9.5), fontWeight: 500, color: flat ? ground.muted : up ? status.ok : status.bad, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
         <BudContent out={out}><Arrow up={up} size={8} /><span style={{ marginLeft: pt(2) }}>{`${(Math.abs(change) * 100).toFixed(1)}%`}</span></BudContent>
       </Liquid>
     </span>

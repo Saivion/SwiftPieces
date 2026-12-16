@@ -86,7 +86,7 @@ export function InlineAddPreview() {
       <LiquidGroup unit={UNIT} axis="y" className="absolute" style={{ left: u(left), top: u(addTop), width: u(W), height: u(ROW_H), transition: tr(["top"], MORPH) }}>
         <Liquid radius={18} className="absolute inset-0">
           <span className="flex h-full items-center" style={{ gap: u(12), paddingInline: u(14), fontSize: u(16), whiteSpace: "nowrap" }}>
-            <svg viewBox="0 0 24 24" style={{ width: u(24), height: u(24), flexShrink: 0, color: editing ? ground.muted : accent.main, transform: `rotate(${editing ? 90 : 0}deg)`, transition: `color 200ms, ${tr(["transform"], "reveal")}` }} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+            <svg viewBox="0 0 24 24" style={{ width: u(24), height: u(24), flexShrink: 0, color: editing ? ground.muted : ground.text, transform: `rotate(${editing ? 90 : 0}deg)`, transition: `color 200ms, ${tr(["transform"], "reveal")}` }} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
             {editing
               ? (() => {
                   const caret = <span className="inline-block align-middle" style={{ width: u(2), height: u(19), marginInline: u(1), background: accent.main }} />;

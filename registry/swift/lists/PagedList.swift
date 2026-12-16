@@ -832,7 +832,6 @@ nonisolated private struct Receipt: Identifiable, Sendable {
     let detail: String
     let amount: Double
     let block: UInt32
-    let blockDark: UInt32
 }
 
 /// A fake paged API: five pages of 20, a short delay per page, and page 3 fails the first time it is asked for.
@@ -841,8 +840,7 @@ private actor ReceiptsAPI {
     private var failedOnce = false
     private var firstPageRequests = 0
     private static let merchants = ["Juniper Coffee", "Riverside Books", "Northline Transit", "Maison Bakery", "Studio Nine", "Fieldhouse Gym", "Almanac Market", "Sprig Florist", "Harbor Hardware", "Drift Records"]
-    /// Merchant tiles in the subtle palette: pastels in light, deep muted tones in dark.
-    private static let blocks: [(light: UInt32, dark: UInt32)] = [(0xF4EAD2, 0x3D3625), (0xD8E4F3, 0x26303D), (0xD3EFE8, 0x213A35), (0xEAD8F4, 0x362A3E), (0xF9DFCF, 0x3F2D24), (0xFFD9DC, 0x4A2326)]
+    private static let blocks: [UInt32] = [0xE4E4E2, 0xD4D4D2, 0xBCBCBA, 0xECECEC, 0xDCDCDA, 0xC8C8C6]
 
     func fetch(page: Int) async throws -> [Receipt] {
         try await Task.sleep(for: .milliseconds(page == 1 ? 1200 : 800))
@@ -858,7 +856,7 @@ private actor ReceiptsAPI {
         guard (1...5).contains(page) else { return [] }
         return (0..<20).map { offset in
             let n = (page - 1) * 20 + offset
-            return Receipt(id: n, merchant: Self.merchants[n % Self.merchants.count], detail: "Receipt \(1040 + n)", amount: Double((n * 37) % 90) + 4.5, block: Self.blocks[n % Self.blocks.count].light, blockDark: Self.blocks[n % Self.blocks.count].dark)
+            return Receipt(id: n, merchant: Self.merchants[n % Self.merchants.count], detail: "Receipt \(1040 + n)", amount: Double((n * 37) % 90) + 4.5, block: Self.blocks[n % Self.blocks.count])
         }
     }
 }
@@ -871,9 +869,9 @@ private struct ReceiptRow: View {
         HStack(spacing: 12) {
             Text(String(receipt.merchant.prefix(1)))
                 .font(.headline.weight(.medium))
-                .foregroundStyle(adaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
+                .foregroundStyle(adaptive(light: 0x404040, dark: 0xD4D4D4))
                 .frame(width: tile, height: tile)
-                .background(adaptive(light: receipt.block, dark: receipt.blockDark), in: .rect(cornerRadius: tile * 0.3, style: .continuous))
+                .background(adaptive(light: receipt.block, dark: 0x3A3A3C), in: .rect(cornerRadius: tile * 0.3, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(receipt.merchant)

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { accent, blocks, subtle, font, ground, groundHex, ink, signal, shade } from "./palette";
+import { accent, blocks, font, ground, groundHex, ink, signal, shade } from "./palette";
 import { follow, ms, pressScale, roles, rubberBand, settleTime, springValue, t, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
@@ -312,8 +312,8 @@ function useChipSlots() {
 function Scene() {
   return (
     <svg aria-hidden viewBox="0 0 1600 1200" preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block" }}>
-      <rect width="1600" height="1200" fill={subtle.sky} />
-      <circle cx="1215" cy="285" r="105" fill={subtle.butter} />
+      <rect width="1600" height="1200" fill={blocks.sky} />
+      <circle cx="1215" cy="285" r="105" fill={blocks.butter} />
       <g fill={PAPER}>
         <rect x="262" y="300" width="268" height="56" rx="28" />
         <circle cx="352" cy="300" r="50" />
@@ -322,20 +322,20 @@ function Scene() {
         <circle cx="990" cy="212" r="32" />
         <circle cx="1046" cy="204" r="40" />
       </g>
-      <path d="M0 690 C180 560 380 560 560 650 C720 730 860 560 1060 590 C1260 620 1380 540 1600 600 L1600 1200 L0 1200 Z" fill={subtle.lilac} />
-      <path d="M0 840 C260 720 520 760 760 820 C1000 880 1260 760 1600 790 L1600 1200 L0 1200 Z" fill={subtle.sage} />
+      <path d="M0 690 C180 560 380 560 560 650 C720 730 860 560 1060 590 C1260 620 1380 540 1600 600 L1600 1200 L0 1200 Z" fill={blocks.lilac} />
+      <path d="M0 840 C260 720 520 760 760 820 C1000 880 1260 760 1600 790 L1600 1200 L0 1200 Z" fill={blocks.sage} />
       <g fill={ink}>
         <ellipse cx="196" cy="770" rx="16" ry="48" />
         <ellipse cx="236" cy="784" rx="12" ry="36" />
         <ellipse cx="1372" cy="752" rx="15" ry="46" />
         <ellipse cx="1408" cy="766" rx="11" ry="32" />
       </g>
-      <path d="M0 980 C400 900 1000 930 1600 960 L1600 1200 L0 1200 Z" fill={subtle.sand} />
+      <path d="M0 980 C400 900 1000 930 1600 960 L1600 1200 L0 1200 Z" fill={blocks.sand} />
       <rect y="1048" width="1600" height="7" fill={ink} />
       <rect y="1070" width="1600" height="7" fill={ink} />
       <path d="M0 790 C540 812 1060 812 1600 786" fill="none" stroke={ink} strokeWidth="5" />
       <path d="M748 838 L790 806 L832 838" fill="none" stroke={ink} strokeWidth="5" strokeLinejoin="round" />
-      <rect x="560" y="858" width="440" height="170" rx="34" fill={subtle.tangerine} />
+      <rect x="560" y="858" width="440" height="170" rx="34" fill={signal.fill} />
       <rect x="588" y="838" width="384" height="30" rx="15" fill={PAPER} />
       <g fill={ink}>
         {[592, 680, 768, 856].map((x) => <rect key={x} x={x} y="888" width="70" height="58" rx="12" />)}
@@ -344,7 +344,7 @@ function Scene() {
         <circle cx="920" cy="1030" r="24" />
       </g>
       <rect x="560" y="964" width="440" height="12" fill={PAPER} />
-      <circle cx="986" cy="996" r="9" fill={subtle.butter} />
+      <circle cx="986" cy="996" r="9" fill={blocks.butter} />
     </svg>
   );
 }
@@ -409,7 +409,7 @@ export function PhotoCropperPreview() {
   const clip = `inset(${u(frame.y)} ${u(WELL.w - frame.x - frame.w)} ${u(WELL.h - frame.y - frame.h)} ${u(frame.x)} round ${u(frame.r)})`;
   const changed = s.framing !== REST;
   const shown = s.fade ? 0 : 1;
-  const edge = s.flash ? accent.main : PAPER;
+  const edge = s.flash ? signal.fill : PAPER;
   const zoomText = `${Number(s.framing.zoom.toFixed(1)).toLocaleString("en-US")}×`;
   const slot = slots?.[s.framing.aspect];
 

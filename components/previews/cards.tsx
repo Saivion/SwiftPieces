@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { accent, accentQuiet, subtle, subtleInk, font, ground, ink, shade, status, surface } from "./palette";
+import { accent, blocks, font, ground, ink, shade, signal, status, surface } from "./palette";
 import { follow, reduced, roles, springValue, type Role, type Spring } from "./piece-motion";
 import { BudContent, glass, Liquid, LiquidGroup } from "./piece-liquid";
 
@@ -60,6 +60,9 @@ const meta = (u: (n: number) => string = p): CSSProperties => ({ fontSize: u(11)
 const mono = (u: (n: number) => string = p): CSSProperties => ({ fontFamily: font.mono, fontSize: u(12), fontWeight: 500, lineHeight: 1 });
 const display = (size: number, tracking: string = font.displayTracking, u: (n: number) => string = p): CSSProperties => ({ fontSize: u(size), fontWeight: font.displayWeight, letterSpacing: tracking, lineHeight: 1.02 });
 const dim: CSSProperties = { opacity: 0.62 };
+/** Light glass over a bright surface, as Liquid Glass reads there in either appearance: mostly white, tinged with what
+ *  it sits on. The web glass is opaque (the goo needs it), so the tinge stands in for the refraction. */
+const glassOver = (surface: string, white = 60) => `color-mix(in srgb, #fff ${white}%, ${surface})`;
 
 function Glyph({ d, size, fill = false, u = p }: { d: string; size: number; fill?: boolean; u?: (n: number) => string }) {
   return <svg aria-hidden viewBox="0 0 24 24" style={{ width: u(size), height: u(size) }} fill={fill ? "currentColor" : "none"} stroke={fill ? "none" : "currentColor"} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
@@ -188,11 +191,10 @@ export function FlipCardPreview() {
 // MARK: Parallax Card
 
 const WALKS = [
-  // The pictures are content, so they take the subtle pastels for sky and sun (subtle pass).
-  { name: "Alfama at dusk", word: "ALFAMA", facts: ["3.2 km", "1 h 10 min"], sky: subtle.sky, sun: subtle.tangerine },
-  { name: "River to Belém", word: "BELÉM", facts: ["6.8 km", "2 h"], sky: subtle.sage, sun: subtle.butter },
-  { name: "Graça viewpoints", word: "GRAÇA", facts: ["2.1 km", "45 min"], sky: subtle.lilac, sun: subtle.sky },
-  { name: "Chiado bookshops", word: "CHIADO", facts: ["1.6 km", "40 min"], sky: subtle.tangerine, sun: subtle.sand },
+  { name: "Alfama at dusk", word: "ALFAMA", facts: ["3.2 km", "1 h 10 min"], sky: ground.field, sun: blocks.sand },
+  { name: "River to Belém", word: "BELÉM", facts: ["6.8 km", "2 h"], sky: ground.field, sun: blocks.sand },
+  { name: "Graça viewpoints", word: "GRAÇA", facts: ["2.1 km", "45 min"], sky: ground.field, sun: blocks.sand },
+  { name: "Chiado bookshops", word: "CHIADO", facts: ["1.6 km", "40 min"], sky: ground.field, sun: blocks.sand },
 ];
 
 const PARALLAX_SCALE = 1.28;
@@ -240,7 +242,7 @@ export function ParallaxCardPreview() {
           <div key={w.name} data-walk data-motion className="relative shrink-0 overflow-hidden" style={{ height: u(H), borderRadius: u(26) }}>
             <div data-motion aria-hidden className="absolute inset-x-0 overflow-hidden" style={{ top: u(-TRAVEL), height: u(H + TRAVEL * 2), background: w.sky }}>
               <span className="absolute rounded-full" style={{ width: u(190), height: u(190), left: u(186), top: u(36), background: w.sun }} />
-              <span className="absolute whitespace-nowrap" style={{ left: u(-10), top: u(40), fontSize: u(128), fontWeight: 500, letterSpacing: "-0.05em", lineHeight: 1, color: subtleInk }}>{w.word}</span>
+              <span className="absolute whitespace-nowrap" style={{ left: u(-10), top: u(40), fontSize: u(128), fontWeight: 500, letterSpacing: "-0.05em", lineHeight: 1, color: ground.text, opacity: 0.9 }}>{w.word}</span>
             </div>
             <div data-motion className="absolute inset-x-0 bottom-0" style={{ padding: u(10) }}>
               {/* A glass panel, concentric with the card, and the arrow on a glass bubble resting joined to it, so a
@@ -322,7 +324,7 @@ export function MotionCardPreview() {
   return (
     <Stage>
       <div ref={card} data-motion className="relative" style={{ width: u(TICKET_W), height: u(TICKET_H) }}>
-        <div className="absolute inset-0 overflow-hidden" style={{ borderRadius: u(26), background: `linear-gradient(${accentQuiet.bg}, ${accentQuiet.bg}), ${ground.surface}`, color: accentQuiet.ink, mask: cut, WebkitMask: cut }}>
+        <div className="absolute inset-0 overflow-hidden" style={{ borderRadius: u(26), background: ground.surface, color: ground.text, mask: cut, WebkitMask: cut }}>
           <div className="flex flex-col" style={{ height: `${TEAR * 100}%`, padding: `${u(22)} ${u(22)} ${u(16)}` }}>
             {/* The caption chips are light glass on the ticket's face: 12pt in and 28pt tall, concentric with the 26pt
                 corners, their text in line with the title. They sit on the card, so they take no lift. */}
@@ -338,7 +340,7 @@ export function MotionCardPreview() {
             <span style={{ ...display(40, font.displayTracking, u), marginTop: "auto" }}>Late Show</span>
             <span style={{ fontSize: u(15), fontWeight: 500, marginTop: u(4), ...dim }}>Sat 14 Nov · Screen 3</span>
           </div>
-          <span aria-hidden className="absolute" style={{ left: u(NOTCH + 8), right: u(NOTCH + 8), top: `calc(${TEAR * 100}% - ${u(0.75)})`, borderTop: `${u(1.5)} dashed ${accentQuiet.mark}`, opacity: 0.55 }} />
+          <span aria-hidden className="absolute" style={{ left: u(NOTCH + 8), right: u(NOTCH + 8), top: `calc(${TEAR * 100}% - ${u(0.75)})`, borderTop: `${u(1.5)} dashed ${ground.text}`, opacity: 0.3 }} />
           <div className="flex items-center" style={{ height: `${(1 - TEAR) * 100}%`, gap: u(24), paddingInline: u(22) }}>
             {[["ROW", "F"], ["SEAT", "12"], ["DOORS", "21:40"]].map(([k, v]) => (
               <div key={k} className="flex flex-col" style={{ gap: u(4) }}>
@@ -357,13 +359,12 @@ export function MotionCardPreview() {
 // MARK: Swipe Deck
 
 const RECIPES = [
-  // The pile is content, so the cards take the subtle pastels for fills and plates, with the theme's ink (subtle pass).
-  { title: "Miso aubergine", detail: "Vegetarian · Serves 2", minutes: 25, fill: subtle.sky, bowl: subtle.tangerine },
-  { title: "Lemon orzo", detail: "One pot · Serves 4", minutes: 20, fill: subtle.butter, bowl: subtle.sage },
-  { title: "Green curry", detail: "Spicy · Serves 3", minutes: 35, fill: subtle.sage, bowl: subtle.butter },
-  { title: "Harissa chickpeas", detail: "Vegan · Serves 2", minutes: 30, fill: subtle.lilac, bowl: subtle.tangerine },
+  { title: "Miso aubergine", detail: "Vegetarian · Serves 2", minutes: 25, fill: ground.surface, bowl: ground.field },
+  { title: "Lemon orzo", detail: "One pot · Serves 4", minutes: 20, fill: ground.surface, bowl: ground.field },
+  { title: "Green curry", detail: "Spicy · Serves 3", minutes: 35, fill: ground.surface, bowl: ground.field },
+  { title: "Harissa chickpeas", detail: "Vegan · Serves 2", minutes: 30, fill: ground.surface, bowl: ground.field },
 ];
-const BADGES = { trailing: { title: "Keep", d: G.heart, fill: status.ok }, leading: { title: "Skip", d: G.x, fill: accent.main }, top: { title: "Save", d: G.bookmark, fill: ground.text } } as const;
+const BADGES = { trailing: { title: "Keep", d: G.heart, fill: status.ok }, leading: { title: "Skip", d: G.x, fill: status.bad }, top: { title: "Save", d: G.bookmark, fill: ground.text } } as const;
 type Dir = keyof typeof BADGES;
 const W = 206, CH = 266, DECK_BEAT = 3, START = 0.6;
 /** A throw's flight in SwipeDeck.swift: no overshoot, leaving at the finger's speed on each axis. */
@@ -494,7 +495,7 @@ export function SwipeDeckPreview() {
           const r = RECIPES[(deck.head + i) % RECIPES.length];
           // Three cards show; a fourth waits invisibly at the back and fades up as the top card leaves.
           return (
-            <div key={`${deck.head + i}`} data-k={deck.head + i} data-motion className="absolute inset-0 flex origin-bottom flex-col overflow-hidden" style={{ zIndex: 4 - i, opacity: i === 3 ? 0 : 1, borderRadius: u(30), background: r.fill, color: subtleInk, padding: u(18), boxShadow: `inset 0 0 0 ${u(0.5)} var(--pv-glass-edge), 0 ${u(1)} ${u(2)} ${shade(0.08)}, 0 ${u(12)} ${u(28)} ${u(-16)} ${shade(0.3)}` }}>
+            <div key={`${deck.head + i}`} data-k={deck.head + i} data-motion className="absolute inset-0 flex origin-bottom flex-col overflow-hidden" style={{ zIndex: 4 - i, opacity: i === 3 ? 0 : 1, borderRadius: u(30), background: r.fill, color: ground.text, padding: u(18), boxShadow: `inset 0 0 0 ${u(0.5)} var(--pv-glass-edge), 0 ${u(1)} ${u(2)} ${shade(0.08)}, 0 ${u(12)} ${u(28)} ${u(-16)} ${shade(0.3)}` }}>
               {/* A plate of colour cropped by the corner: the card's one shape. */}
               <span aria-hidden className="absolute rounded-full" style={{ width: u(152), height: u(152), right: u(-44), top: u(-48), background: r.bowl }} />
               <span className="relative" style={meta(u)}>TONIGHT</span>
@@ -502,7 +503,7 @@ export function SwipeDeckPreview() {
                 <span style={{ fontSize: u(92), fontWeight: font.numeralWeight, letterSpacing: "-0.06em", lineHeight: 0.8, fontVariantNumeric: "tabular-nums" }}>{r.minutes}</span>
                 <span style={{ fontSize: u(12), fontWeight: 500 }}>min</span>
               </span>
-              <span aria-hidden style={{ height: u(1), marginTop: u(12), background: subtleInk, opacity: 0.18 }} />
+              <span aria-hidden style={{ height: u(1), marginTop: u(12), background: ground.text, opacity: 0.18 }} />
               <span className="whitespace-nowrap" style={{ ...display(20, "-0.035em", u), marginTop: u(11) }}>{r.title}</span>
               <span style={{ fontSize: u(11.5), fontWeight: 500, marginTop: u(3), ...dim }}>{r.detail}</span>
               {i === 0 ? (

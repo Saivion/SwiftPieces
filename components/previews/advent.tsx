@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
-import { accent, font, ground } from "./palette";
+import { font, ground } from "./palette";
 
 /*
  * Web preview for Flip Countdown.
@@ -85,7 +85,7 @@ export function FlipCountdownPreview() {
 
   return (
     <div ref={root} style={{ ...stage, display: "grid", placeContent: "center", gap: "3.4cqmin", textAlign: "center", color: ground.text }}>
-      <div style={{ fontSize: "3cqmin", color: ground.muted }}>Launches in · <span style={{ color: accent.main, fontWeight: 500 }}>Dec 1</span></div>
+      <div style={{ fontSize: "3cqmin", color: ground.muted }}>Launches in · <span style={{ color: ground.text, fontWeight: 500 }}>Dec 1</span></div>
       <div style={{ display: "flex", gap: "4cqmin", justifyContent: "center" }}>
         {["days", "hrs", "min", "sec"].map((unit, u) => (
           <div key={unit} style={{ display: "grid", gap: "1.6cqmin", justifyItems: "center" }}>

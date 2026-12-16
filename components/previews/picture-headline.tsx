@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useInView } from "@/lib/use-in-view";
-import { subtleHex, font, ground, paper } from "./palette";
+import { font, ground, paper } from "./palette";
 import { follow, ms, springValue, t as tr, tiers, type Spring } from "./piece-motion";
 
 /*
@@ -47,10 +47,11 @@ const MARKS_HOLD = 550;
 /** A replay's new headline rises this many seconds behind the old one's fade. */
 const REPLAY_BEAT = 0.15;
 
-/** The scene colours: the subtle pastels (Foundation Light hues, subtle pass) plus a few deeper muted tones, fixed like a
- *  photo's so a sticker reads the same in both themes. The mascot sun is a soft blush with ink features. */
+/** The scene colours: neutral greys, fixed like a photo's so a sticker reads the same in both themes (Clear glass:
+ *  no colour-block content). The mascot sun is pale on a mid ground, with ink features. */
 const art = {
-  ...subtleHex, red: "#ffc1d6", deepSky: "#a9bcd6", paleSage: "#e6f4ef", deepSage: "#9ec7bb", night: "#3b3648", moon: subtleHex.butter, face: "#1a1a1a",
+  butter: "#cfcfcc", sky: "#d6d6d4", sage: "#a2a2a0", lilac: "#b4b4b2", sand: "#e4e4e1", tangerine: "#8e8e8c",
+  red: "#f4f4f2", deepSky: "#7c7c7e", paleSage: "#ececea", deepSage: "#6b6b6d", night: "#1f1f21", moon: "#efefec", face: "#0a0a0a",
 } as const;
 
 export type Scene = "sun" | "waves" | "moon" | "hills" | "bloom";

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
-import { accent, accentQuiet, blocks, font, ground, ink, signal, status, surface } from "./palette";
+import { accent, blocks, font, ground, ink, signal, status, surface } from "./palette";
 import { shake, t, tiers, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 
@@ -434,7 +434,7 @@ export function MatchHighlightPreview() {
               return (
                 <span key={i}>
                   {i ? " " : ""}
-                  {m ? <span style={{ background: accentQuiet.bg, fontWeight: 500, borderRadius: u(4), padding: `0 ${u(1.5)}`, margin: `0 ${u(-1.5)}` }}>{w.slice(0, q.length)}</span> : null}
+                  {m ? <span style={{ background: `color-mix(in srgb, ${ink} 12%, transparent)`, fontWeight: 500, borderRadius: u(4), padding: `0 ${u(1.5)}`, margin: `0 ${u(-1.5)}` }}>{w.slice(0, q.length)}</span> : null}
                   {m ? w.slice(q.length) : w}
                 </span>
               );
@@ -523,7 +523,7 @@ export function QRCodePreview() {
             {[[0, 0], [QN - 7, 0], [0, QN - 7]].map(([x, y]) => (
               <g key={`${x}-${y}`}>
                 <rect x={x + 0.5} y={y + 0.5} width={6} height={6} rx={2} fill="none" stroke="#141414" strokeWidth={1} />
-                <rect x={x + 2} y={y + 2} width={3} height={3} rx={1.1} fill={accent.main} />
+                <rect x={x + 2} y={y + 2} width={3} height={3} rx={1.1} fill="#141414" />
               </g>
             ))}
             {QR_CELLS.map(([x, y], i) => {
@@ -531,7 +531,7 @@ export function QRCodePreview() {
               return <circle key={i} cx={x + 0.5} cy={y + 0.5} r={0.43} fill="#141414" style={{ transformBox: "fill-box", transformOrigin: "center", transform: `scale(${bits[i] ? 1 : 0})`, transition: `transform .45s cubic-bezier(.3,1.5,.5,1) ${Math.round(d * 22)}ms` }} />;
             })}
           </svg>
-          <span className="absolute grid place-items-center" style={{ left: "50%", top: "50%", width: u(38), height: u(38), margin: u(-19), borderRadius: u(11), background: "#0a0a0a", color: accent.main, boxShadow: `0 0 0 ${u(5)} #fff` }}>
+          <span className="absolute grid place-items-center" style={{ left: "50%", top: "50%", width: u(38), height: u(38), margin: u(-19), borderRadius: u(11), background: "#0a0a0a", color: "#fff", boxShadow: `0 0 0 ${u(5)} #fff` }}>
             <Icon d="M15 5H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H8" size={20} />
           </span>
         </div>
@@ -576,7 +576,7 @@ export function ReadAlongTextPreview() {
       <div className="flex flex-col" style={{ width: u(280), gap: u(22) }}>
         <div ref={box} className="relative" style={{ fontSize: u(20), lineHeight: 1.6 }}>
           <span className="absolute" style={{
-            left: pill?.l ?? 0, top: pill?.t ?? 0, width: pill?.w ?? 0, height: pill?.h ?? 0, borderRadius: u(7), background: accentQuiet.bg,
+            left: pill?.l ?? 0, top: pill?.t ?? 0, width: pill?.w ?? 0, height: pill?.h ?? 0, borderRadius: u(7), background: `color-mix(in srgb, ${ink} 12%, transparent)`,
             opacity: live && pill ? 1 : 0, transition: [t(["left", "top", "width", "height"], "snap"), "opacity .2s"].join(", "),
           }} />
           {RA_WORDS.map((w, i) => (
@@ -622,7 +622,7 @@ export function RelativeTimePreview() {
             <span className="relative grid place-items-center" style={{ width: u(32), height: u(32), borderRadius: u(32 * 0.42), background: ground.field, color: ground.muted }}><Icon d={d} size={15} /></span>
             <span className="relative flex flex-col" style={{ gap: u(2) }}>
               <span style={{ fontSize: u(15) }}>{title}</span>
-              <span className="overflow-hidden" style={{ fontSize: u(13), color: step.exact === i ? accent.main : ground.muted, transition: "color .2s" }}><Roll text={step.v[i]} /></span>
+              <span className="overflow-hidden" style={{ fontSize: u(13), color: step.exact === i ? ground.text : ground.muted, transition: "color .2s" }}><Roll text={step.v[i]} /></span>
             </span>
           </div>
         ))}

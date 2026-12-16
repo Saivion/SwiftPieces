@@ -634,7 +634,7 @@ function Morph({ state, size, lw }: { state: Status; size: number; lw: number })
         {/* A beat after the flood the mark draws; the one that no longer applies un-draws first, quickly. */}
         <g mask={settled ? undefined : `url(#${mask})`}>
           <Strokes d={mark(size * 0.29, false)} on={state === "success"} color={signal.on} width={mw} delay={2 * STATUS_BEAT} />
-          <Strokes d={mark(size * 0.33, true)} on={state === "failure"} color={accent.main} width={mw} delay={2 * STATUS_BEAT} />
+          <Strokes d={mark(size * 0.33, true)} on={state === "failure"} color={signal.on} width={mw} delay={2 * STATUS_BEAT} />
         </g>
       </svg>
     </span>

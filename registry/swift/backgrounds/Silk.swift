@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Silk
-// description: A slowly folding silk surface lit by a movable light and shaded from a real gradient normal in a Metal shader, in soft pastel fabrics (the subtle palette, blush among them) and an adaptive neutral standard style, with optional device-tilt lighting. Content only, so it carries no glass.
+// description: A slowly folding silk surface lit by a movable light and shaded from a real gradient normal in a Metal shader, in house block fabrics (the brand red among them) and an adaptive standard style, with optional device-tilt lighting. Content only, so it carries no glass.
 // category: backgrounds
 // pro: onboarding-stack
 // minIOSVersion: "17.0"
@@ -17,7 +17,7 @@ import CoreMotion
 /// It is a surface for content and glass controls to sit on, so it draws no glass and no text of its own.
 ///
 /// - Parameters:
-///   - style: Fabric color, sheen color, fold contrast and highlight tightness. `.standard` (default) is neutral: stone in light with a white sheen, graphite in dark with a pale grey sheen. `.foundation` is the Foundation Light blush, `#FFC1D6`, with a white sheen in both appearances. `.tangerine` (blush), `.sky` (mist), `.butter` (cream), `.sage` (teal), `.lilac` and `.sand` (peach) are soft pastel fabrics in light and deep muted ones in dark, for panels and cards. `.ink`, `.graphite`, `.paper` and `.indigo` remain available.
+///   - style: Fabric color, sheen color, fold contrast and highlight tightness. `.standard` (default) is neutral (Clear glass): stone in light, graphite in dark, with a white or pale grey sheen. `.tangerine`, `.sky`, `.butter`, `.sage`, `.lilac` and `.sand` keep their names but are now neutral ink-tint fabrics for panels and cards. `.ink`, `.graphite`, `.paper` and `.indigo` remain available.
 ///   - light: Where the light comes from, in unit coordinates of the view. Top-left by default.
 ///   - tiltLight: When true, the device's attitude moves the light. Uses Core Motion and stops whenever the scene is not active.
 ///   - scale: Pattern zoom; larger is finer folds.
@@ -41,28 +41,23 @@ public struct Silk: View {
 
         // MARK: House styles
 
-        /// Neutral stone fabric with a white sheen in light; graphite with a pale grey sheen in dark.
+        /// Neutral (Clear glass): stone fabric with a white sheen in light; graphite with a pale grey sheen in dark.
         public static let standard = Style(tint: silkColor(light: 0xE2E2E2, dark: 0x1C1C1C), sheen: silkColor(light: 0xFFFFFF, dark: 0xC4C4C6), depth: 0.42, shine: 26)
-        /// Foundation Light: the shader's blush, `#FFC1D6`, with a white sheen, the same in both appearances. The fabric to
-        /// show on its own.
-        public static let foundation = Style(tint: silkColor(0xFFC1D6), sheen: silkColor(0xFFFFFF), depth: 0.3, shine: 22)
-        /// Blush, kept under its earlier name: `#FFD9DC` in light, `#4A2326` in dark. Put the appearance's ink on it
-        /// (`#0A0A0A` in light, `#FAFAFA` in dark).
-        public static let tangerine = Style.block(light: 0xFFD9DC, dark: 0x4A2326)
-        /// Mist: `#D8E4F3` / `#26303D`.
-        public static let sky = Style.block(light: 0xD8E4F3, dark: 0x26303D)
-        /// Cream: `#F4EAD2` / `#3D3625`.
-        public static let butter = Style.block(light: 0xF4EAD2, dark: 0x3D3625)
-        /// Teal: `#D3EFE8` / `#213A35`.
-        public static let sage = Style.block(light: 0xD3EFE8, dark: 0x213A35)
-        /// Lilac: `#EAD8F4` / `#362A3E`.
-        public static let lilac = Style.block(light: 0xEAD8F4, dark: 0x362A3E)
-        /// Peach: `#F9DFCF` / `#3F2D24`.
-        public static let sand = Style.block(light: 0xF9DFCF, dark: 0x3F2D24)
+        /// The deepest ink tint, `#4A4A48` in light and `#C4C4C6` in dark. Put white ink on it in light, `#0A0A0A` in dark.
+        public static let tangerine = Style.block(light: 0x4A4A48, dark: 0xC4C4C6)
+        /// A mid-deep ink tint, `#9A9A98` / `#7A7A7C`.
+        public static let sky = Style.block(light: 0x9A9A98, dark: 0x7A7A7C)
+        /// A light ink tint, `#D4D4D2` / `#4A4A4C`. Put `#0A0A0A` ink on it in light, `#FAFAFA` in dark.
+        public static let butter = Style.block(light: 0xD4D4D2, dark: 0x4A4A4C)
+        /// A deep ink tint, `#767674` / `#9A9A9C`.
+        public static let sage = Style.block(light: 0x767674, dark: 0x9A9A9C)
+        /// A mid ink tint, `#BCBCBA` / `#5E5E60`.
+        public static let lilac = Style.block(light: 0xBCBCBA, dark: 0x5E5E60)
+        /// The lightest ink tint, `#E4E4E2` / `#3A3A3C`. Put `#0A0A0A` ink on it in light, `#FAFAFA` in dark.
+        public static let sand = Style.block(light: 0xE4E4E2, dark: 0x3A3A3C)
 
-        /// A subtle fabric: the pastel with a white sheen in light; the deep muted tone in dark, its sheen the pastel.
         private static func block(light: UInt32, dark: UInt32) -> Style {
-            Style(tint: silkColor(light: light, dark: dark), sheen: silkColor(light: 0xFFFFFF, dark: light), depth: 0.3, shine: 22)
+            Style(tint: silkColor(light: light, dark: dark), sheen: silkColor(0xFFFFFF), depth: 0.3, shine: 22)
         }
 
         // MARK: Earlier styles
@@ -242,11 +237,11 @@ private func silkUIColor(_ hex: UInt32) -> UIColor {
 
 // MARK: - Example
 
-/// The fabric, full bleed, with nothing on top of it. The Foundation Light `.foundation` is used because the folds and
-/// the sheen read on a soft colour the way silk reads on a bolt of cloth.
+/// The fabric, full bleed, with nothing on top of it, in the neutral `.standard` style (Clear glass): stone in light,
+/// graphite in dark.
 private struct SilkExample: View {
     var body: some View {
-        Silk(style: .foundation, scale: 2.6)
+        Silk(style: .standard, scale: 2.6)
             .ignoresSafeArea()
     }
 }

@@ -19,10 +19,6 @@ export const SIRI: OrbPalette = { bands: ["#8e949c", "#e4e0da", "#b4b8c0", "#f6f
 /** The Siri Wave colours, same as the Metal pieces' `.siri`, for a host that opts into colour. */
 export const SIRI_COLOR: OrbPalette = { bands: ["#2b5cff", "#ff4fa3", "#ff6a2b", "#e3170a"], ground: "#12082e", crest: "#ffffff", cool: "#4d8aff", warm: "#ff4a1a" };
 
-/** The orb softened to the Foundation Light shader (subtle pass): blush, lilac, teal and pearl membranes (a touch
- *  deeper than the shader's, so they survive the ball's glow), pearl crest, teal and blush rims. Swift mirrors it as the orb's `.foundation` colours. */
-export const FOUNDATION: OrbPalette = { bands: ["#ff9fc2", "#c98be0", "#8fe0d3", "#ffd6e4"], ground: "#2a1d26", crest: "#fff1f5", cool: "#c4f6ee", warm: "#ffc1d6" };
-
 const UNIFORMS = ["C0", "C1", "C2", "C3", "BG", "HI", "COOL", "WARM"] as const;
 
 function flatten(p: OrbPalette): number[] {

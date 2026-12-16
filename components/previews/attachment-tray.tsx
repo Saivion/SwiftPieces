@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties } from "react";
-import { accent, blocks, subtle, font, ground, signal } from "./palette";
+import { accent, blocks, font, ground, signal } from "./palette";
 import { curve, pressScale, t, tiers, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, budStyle } from "./piece-liquid";
 
@@ -57,11 +57,11 @@ function useSteps<T extends { ms: number }>(steps: readonly T[]) {
 
 /** The same flat scenes the Swift example draws: sky, sun, land. */
 const SCENES: Array<[string, string, string]> = [
-  [subtle.sky, subtle.butter, subtle.sage],
-  [subtle.sand, subtle.tangerine, subtle.lilac],
-  [subtle.sage, PAPER, subtle.sky],
-  [subtle.lilac, subtle.butter, subtle.sky],
-  [subtle.butter, PAPER, subtle.sand],
+  [blocks.sky, blocks.butter, blocks.sage],
+  [blocks.sand, blocks.tangerine, blocks.lilac],
+  [blocks.sage, PAPER, blocks.sky],
+  [blocks.lilac, blocks.butter, blocks.sky],
+  [blocks.butter, PAPER, blocks.sand],
 ];
 
 type Phase = "spin" | "ring" | "loaded" | "failed";
@@ -240,7 +240,7 @@ function PhotoTile({ tile, x, glide, press }: { tile: Tile; x: number; glide: bo
                       <span data-motion style={{ gridArea: "1 / 1", display: "grid", placeItems: "center", ...swap(face !== "retry"), transition: t(["opacity", "filter", "transform"], face === "retry" ? "error" : "snap") }}>
                         <Ring p={ringP} color={accent.main} />
                       </span>
-                      <span data-motion style={{ gridArea: "1 / 1", display: "grid", placeItems: "center", color: accent.main, ...swap(face === "retry"), transition: t(["opacity", "filter", "transform"], face === "retry" ? "error" : "snap") }}>
+                      <span data-motion style={{ gridArea: "1 / 1", display: "grid", placeItems: "center", color: signal.on, ...swap(face === "retry"), transition: t(["opacity", "filter", "transform"], face === "retry" ? "error" : "snap") }}>
                         <Glyph d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5" size={13} width={3} />
                       </span>
                     </span>

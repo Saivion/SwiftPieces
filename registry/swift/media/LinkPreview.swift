@@ -66,7 +66,7 @@ public struct LinkPreview: View {
         public var title: Color
         /// The host on its glass chip, and the glyph on the fallback tile.
         public var secondary: Color
-        /// Solid blocks for a page with no image and no icon; the block and its letter are picked from the host, so a site keeps its tone. The subtle palette by default: pastels in light, deep muted tones in dark, with `ink` on them.
+        /// Solid blocks for a page with no image and no icon; the block and its letter are picked from the host, so a site keeps its tone. Neutral ink tints by default (Clear glass).
         public var tiles: [Color]
         /// The letter on a tile.
         public var ink: Color
@@ -80,7 +80,7 @@ public struct LinkPreview: View {
             self.highlight = highlight ?? adaptive(light: 0xF6F6F6, dark: 0x3A3A3A)
             self.title = title ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondary = secondary ?? adaptive(light: 0x404040, dark: 0xB8B8B8)
-            self.tiles = (tiles?.isEmpty == false ? tiles : nil) ?? zip([0xFFD9DC, 0xD8E4F3, 0xF4EAD2, 0xD3EFE8, 0xEAD8F4] as [UInt32], [0x4A2326, 0x26303D, 0x3D3625, 0x213A35, 0x362A3E] as [UInt32]).map { adaptive(light: $0, dark: $1) }
+            self.tiles = (tiles?.isEmpty == false ? tiles : nil) ?? zip([0xE4E4E2, 0xD4D4D2, 0xBCBCBA, 0xDADAD8, 0xCACAC8] as [UInt32], [0x3A3A3C, 0x4A4A4C, 0x5E5E60, 0x444446, 0x525254] as [UInt32]).map { adaptive(light: $0, dark: $1) }
             self.ink = ink ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.cornerRadius = max(cornerRadius, 0)
         }
@@ -793,13 +793,13 @@ private struct LinkPreviewExample: View {
     }
 }
 
-/// Sample cover art in the subtle palette's pastels: a blush tram under its wire, in front of Lisbon rooftops.
+/// Sample cover art drawn in neutral greys: a graphite tram under its wire, in front of Lisbon rooftops.
 @MainActor
 private enum LinkPreviewExampleArt {
     static let cover: Image? = {
         let art = Canvas { context, _ in
-            let butter = Color(red: 0.957, green: 0.918, blue: 0.824), lilac = Color(red: 0.918, green: 0.847, blue: 0.957)
-            let red = Color(red: 1, green: 0.851, blue: 0.863), ink = Color(red: 0.039, green: 0.039, blue: 0.039)
+            let butter = Color(red: 0.949, green: 0.949, blue: 0.941), lilac = Color(red: 0.737, green: 0.737, blue: 0.729)
+            let red = Color(red: 0.29, green: 0.29, blue: 0.282), ink = Color(red: 0.039, green: 0.039, blue: 0.039)
             func rect(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ r: CGFloat = 0) -> Path {
                 Path(roundedRect: CGRect(x: x, y: y, width: w, height: h), cornerRadius: r, style: .continuous)
             }

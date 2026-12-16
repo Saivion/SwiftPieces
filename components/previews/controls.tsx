@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { accent, subtle, subtleInk, font, ground, ink, shade, signal, status } from "./palette";
+import { accent, font, ground, ink, shade, signal, status } from "./palette";
 import { curve, follow, ms, pop, pressScale, reduced, roles, rubberBand, shake, springValue, stretch, t, tiers, type Role, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -201,8 +201,7 @@ export function CommitButtonPreview() {
   const failed = p === "error", pressed = p === "press", landed = p === "check" || p === "saved";
   // The bubble is out while the ring shows and while the error offers the retry.
   const out = working || failed;
-  // Clear glass: the capsule stays ink while it works and once saved (subtle pass: the red is the ring's sweep, not the
-  // fill); a failure opens it as glass with a red word.
+  // Clear glass: the capsule stays ink while it works and once saved; a failure opens it as glass with a red word.
   const tint = failed ? undefined : signal.fill;
   const bubbleTint = undefined;
   const slot = out ? C_H + liquid.joined : 0;
@@ -385,9 +384,6 @@ function HoldCapsule({ title, icon, done, fill, s, disabled, still }: { title: s
     return () => a.cancel();
   }, [s.committed]);
   const tone = fill;
-  // The label on the ink fill is the page colour; the glyph on the puck is the one red mark (subtle pass), except when disabled.
-  const on = signal.on;
-  const mark = disabled ? on : accent.main;
   // At rest the channel is exactly the puck; it wells out to the capsule's height. Under Reduce Motion it fades in
   // and out over the puck instead.
   const r = PUCK / HOLD_H;
@@ -413,15 +409,15 @@ function HoldCapsule({ title, icon, done, fill, s, disabled, still }: { title: s
               <HoldTitle text={text} color={ground.text} />
               {/* The puck: where the liquid starts and drains back to. It stays under the fill, so the confirmed
                   block fades out over it rather than taking it along. */}
-              <span className="absolute grid place-items-center" style={{ left: u(5), top: u(5), width: u(PUCK), height: u(PUCK), borderRadius: u(PUCK * 0.42), background: fill, color: mark }}><Glyph name={icon} size={22} width={1.9} /></span>
+              <span className="absolute grid place-items-center" style={{ left: u(5), top: u(5), width: u(PUCK), height: u(PUCK), borderRadius: u(PUCK * 0.42), background: fill, color: signal.on }}><Glyph name={icon} size={22} width={1.9} /></span>
               <div data-motion className="absolute inset-0" style={{
                 opacity: shown, transition: s.fading ? t("opacity", "dismiss") : still && s.wellRole ? t("opacity", s.wellRole) : "none",
               }}>
                 {/* The fill and an ink copy of everything on it, cut to the channel, so they invert exactly under its edge. */}
                 <div data-motion className="absolute inset-0" style={{ clipPath: clip, background: tone, transition: s.sealed ? t("background-color", "value") : "none" }}>
-                  <HoldDots color={`color-mix(in srgb, ${on} 60%, transparent)`} on={(i) => s.passed >= i && s.level >= i / 4} hidden={s.sealed} hideRole={s.sealed ? "value" : null} still={still} />
-                  <HoldTitle text={text} color={on} />
-                  <span className="absolute grid place-items-center" style={{ left: u(5), top: u(5), width: u(PUCK), height: u(PUCK), color: mark }}><Glyph name={icon} size={22} width={1.9} /></span>
+                  <HoldDots color={`color-mix(in srgb, ${signal.on} 60%, transparent)`} on={(i) => s.passed >= i && s.level >= i / 4} hidden={s.sealed} hideRole={s.sealed ? "value" : null} still={still} />
+                  <HoldTitle text={text} color={signal.on} />
+                  <span className="absolute grid place-items-center" style={{ left: u(5), top: u(5), width: u(PUCK), height: u(PUCK), color: signal.on }}><Glyph name={icon} size={22} width={1.9} /></span>
                 </div>
               </div>
             </Liquid>
@@ -463,10 +459,8 @@ export function HoldToConfirmPreview() {
    fold follows 100ms later, last avatar first, the hidden faces melting home into the "+2" bubble. */
 
 const people = ["Priya Raman", "Jonas Weber", "Amara Diallo", "Leo Brandt", "Sofia Marin"];
-/** The avatars are content, so they take the subtle pastels (subtle pass: quiet Foundation Light tints, deep muted tones
- *  in dark), with the theme's ink for the initials. */
-const faces = [subtle.tangerine, subtle.sky, subtle.butter, subtle.sage, subtle.lilac];
-const faceInk = faces.map(() => subtleInk);
+/** Neutral avatars: one quiet fill with initials (Clear glass: no colour squares as content). */
+const faces = people.map(() => ground.field);
 /** One iOS point on this stage: the 44pt avatars are 50 px. Small enough that the name tag, centred over an end avatar,
  *  still fits inside the stage with room to spare. */
 const FP = 50 / 44;
@@ -579,7 +573,7 @@ export function FanStackPreview() {
                     }}>
                       <BudContent out={!hidden}>
                         <span data-motion className="grid place-items-center rounded-full" style={{
-                          width: u(FACE - RIM * 2), height: u(FACE - RIM * 2), background: faces[i], color: faceInk[i], fontFamily: font.stack, fontSize: u(14 * FP), fontWeight: 500,
+                          width: u(FACE - RIM * 2), height: u(FACE - RIM * 2), background: faces[i], color: ground.muted, fontFamily: font.stack, fontSize: u(14 * FP), fontWeight: 500,
                           boxShadow: still && lifted ? `inset 0 0 0 ${u(2 * FP)} ${ground.text}` : undefined,
                           ...(i > 0 ? { "--fs-cut": u(cut), maskImage: `radial-gradient(circle ${u(FACE / 2)} at calc(50% + var(--fs-cut)) 50%, transparent 99%, #000 100%)`, WebkitMaskImage: `radial-gradient(circle ${u(FACE / 2)} at calc(50% + var(--fs-cut)) 50%, transparent 99%, #000 100%)`, transition: fan("--fs-cut", i) } : {}),
                         } as CSSProperties}>{name.split(" ").map((w) => w[0]).join("")}</span>

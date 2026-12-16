@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { accent, signal, subtle, subtleInk, font, ground } from "./palette";
+import { font, ground, signal } from "./palette";
 import { pressScale, rubberBand, t, type Role } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, budStyle, liquid } from "./piece-liquid";
 
@@ -82,15 +82,12 @@ const RED = "color-mix(in srgb, #e03a2c 88%, var(--pv-ink, #fafafa))";
 const GREEN = "color-mix(in srgb, #2cb057 82%, var(--pv-ink, #fafafa))";
 const money = (n: number) => `$${(((n * 37) % 90) + 4.5).toFixed(2)}`;
 
-/** The merchant tiles are content, so they keep prod's colourful blocks with prod's ink (accent pass 2). */
-const TILES = [subtle.butter, subtle.sky, subtle.sage, subtle.lilac, subtle.sand, subtle.tangerine];
-
 /** Rows never animate: a page lands in place, so nothing moves under the reader. */
 function Row({ i }: { i: number }) {
   const name = MERCHANTS[i % MERCHANTS.length];
   return (
     <div className="flex items-center" style={{ height: u(60), gap: u(12) }}>
-      <span className="flex shrink-0 items-center justify-center" style={{ width: u(44), height: u(44), borderRadius: "50%", background: TILES[i % TILES.length], color: subtleInk, fontSize: u(14), fontWeight: 500, letterSpacing: "0.02em" }}>{name.split(" ").map((w) => w[0]).join("")}</span>
+      <span className="flex shrink-0 items-center justify-center" style={{ width: u(44), height: u(44), borderRadius: "50%", background: "color-mix(in srgb, var(--pv-ink, #fafafa) 7%, transparent)", color: ground.muted, fontSize: u(14), fontWeight: 500, letterSpacing: "0.02em" }}>{name.split(" ").map((w) => w[0]).join("")}</span>
       <span className="flex min-w-0 flex-1 flex-col" style={{ gap: u(3) }}>
         <span className="truncate" style={{ fontSize: u(16), lineHeight: 1.15 }}>{name}</span>
         <span style={{ fontSize: u(13), color: ground.muted, lineHeight: 1.15 }}>Receipt {1040 + i}</span>
@@ -151,7 +148,7 @@ function FooterView({ state, pressed }: { state: Footer; pressed?: boolean }) {
             <div data-motion style={{ transform: `scale(${pressed ? RETRY_PRESS : 1})`, transition: t("transform", pressed ? "press" : "release") }}>
               <div data-motion style={budStyle({ out: failed, rest: [reach, 0], home: [0, 0] }, u(1))}>
                 {/* Signal while out; the tint drains as it melts home, so it dissolves into the pill as clear glass. */}
-                <Liquid radius={H * 0.42} tint={failed ? signal.fill : undefined} className="flex items-center justify-center" style={{ width: u(H), height: u(H), color: accent.main, transition: t("background-color", failed ? liquid.split : liquid.home) }}>
+                <Liquid radius={H * 0.42} tint={failed ? signal.fill : undefined} className="flex items-center justify-center" style={{ width: u(H), height: u(H), color: signal.on, transition: t("background-color", failed ? liquid.split : liquid.home) }}>
                   <BudContent out={failed}>{icon("M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.2h-4.2", 18, 1.7)}</BudContent>
                 </Liquid>
               </div>

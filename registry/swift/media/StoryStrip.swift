@@ -406,22 +406,13 @@ private struct StoryStripExample: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var current = 0
 
-    // Slides in the subtle palette: pastels in light, deep muted tones in dark, with the scheme's ink on them.
-    private let ink = StoryStripExample.tone(0x0A0A0A, 0xFAFAFA)
+    private let ink = Color(red: 0.039, green: 0.039, blue: 0.039)
     private let slides = [
-        Slide(meta: "SATURDAY MARKET", headline: "Out early for the good peaches", figure: nil, fill: StoryStripExample.tone(0xFFD9DC, 0x4A2326)),
-        Slide(meta: "STALLS VISITED", headline: "and one very long queue", figure: "12", fill: StoryStripExample.tone(0xF4EAD2, 0x3D3625)),
-        Slide(meta: "SPENT", headline: "on bread, figs and flowers", figure: "€18.40", fill: StoryStripExample.tone(0xD3EFE8, 0x213A35)),
-        Slide(meta: "NEXT WEEK", headline: "Same time. Bring a bigger bag.", figure: nil, fill: StoryStripExample.tone(0xEAD8F4, 0x362A3E))
+        Slide(meta: "SATURDAY MARKET", headline: "Out early for the good peaches", figure: nil, fill: Color(red: 0.831, green: 0.831, blue: 0.824)),
+        Slide(meta: "STALLS VISITED", headline: "and one very long queue", figure: "12", fill: Color(red: 0.894, green: 0.894, blue: 0.886)),
+        Slide(meta: "SPENT", headline: "on bread, figs and flowers", figure: "€18.40", fill: Color(red: 0.737, green: 0.737, blue: 0.729)),
+        Slide(meta: "NEXT WEEK", headline: "Same time. Bring a bigger bag.", figure: nil, fill: Color(red: 0.925, green: 0.925, blue: 0.925))
     ]
-
-    /// `light` in light mode, `dark` in dark mode, from two 0xRRGGBB values.
-    private static func tone(_ light: UInt32, _ dark: UInt32) -> Color {
-        Color(UIColor { @Sendable traits in
-            let hex = traits.userInterfaceStyle == .dark ? dark : light
-            return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
-        })
-    }
 
     var body: some View {
         let slide = slides[min(current, slides.count - 1)]

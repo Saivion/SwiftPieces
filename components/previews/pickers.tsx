@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
-import { accent, accentQuiet, subtle, subtleInk, font, ground, ink, surface } from "./palette";
+import { accent, blocks, font, ground, ink, surface } from "./palette";
 import { curve, shake, t, tiers, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 import { usePieceSound } from "./piece-sound";
@@ -270,9 +270,9 @@ export function ChoiceGroupPreview() {
 // MARK: - Swatch Picker
 
 const SWATCH = 34, SWATCH_GAP = 14, RING_GAP = 3, RING_W = 2.5;
-/** The swatches are the content, so they take the subtle pastels (subtle pass: Foundation Light tints, deep muted tones
- *  in dark); the check is the theme's ink, which reads on all six. */
-const SWATCHES = [subtle.tangerine, subtle.sky, subtle.butter, subtle.sage, subtle.lilac, subtle.sand];
+/** A ramp of neutral tints, light to deep (Clear glass: no candy swatches as content); the check takes the colour that
+ *  reads on its swatch: ink on the quiet half, the page colour on the deep half. */
+const SWATCHES = [blocks.sand, blocks.butter, blocks.lilac, blocks.sky, blocks.sage, blocks.tangerine];
 const SWATCH_STEPS = [1, 4, 2, 0, 5].map((pick) => ({ ms: 900, pick }));
 
 export function SwatchPickerPreview() {
@@ -285,7 +285,7 @@ export function SwatchPickerPreview() {
       <div className="relative flex" style={{ gap: u(SWATCH_GAP), padding: `0 ${u(out)}` }}>
         {SWATCHES.map((color, i) => (
           <span key={color} className="grid place-items-center" style={{ width: u(SWATCH), height: u(SWATCH), borderRadius: 9999, background: color }}>
-            <Check size={14} color={subtleInk} style={{ opacity: i === step.pick ? 1 : 0, transform: `scale(${i === step.pick ? 1 : 0.3})`, transition: t(["opacity", "transform"], "success") }} />
+            <Check size={14} color={i < 3 ? ground.text : ground.bg} style={{ opacity: i === step.pick ? 1 : 0, transform: `scale(${i === step.pick ? 1 : 0.3})`, transition: t(["opacity", "transform"], "success") }} />
           </span>
         ))}
         <span className="pointer-events-none absolute" style={{
@@ -320,7 +320,7 @@ function Slot({ index, chosen, shakeKey }: { index: number; chosen: boolean; sha
   return (
     <span ref={ref} className="grid place-items-center" style={{
       width: u(SLOT_W), height: u(SLOT_H), borderRadius: u(SLOT_H * 0.42), fontVariantNumeric: "tabular-nums",
-      color: taken ? ground.subtle : ground.text, fontWeight: chosen ? 500 : 400, textDecoration: taken ? "line-through" : undefined,
+      color: chosen ? accent.on : taken ? ground.subtle : ground.text, fontWeight: chosen ? 500 : 400, textDecoration: taken ? "line-through" : undefined,
       boxShadow: taken ? `inset 0 0 0 1px color-mix(in srgb, ${ground.subtle} 35%, transparent)` : undefined,
       transition: "color 200ms ease-out",
     }}>{TIMES[index]}</span>
@@ -344,7 +344,7 @@ export function TimeSlotPickerPreview() {
           ))}
         </LiquidGroup>
         <span className="absolute" style={{
-          borderRadius: u(SLOT_H * 0.42), background: accentQuiet.bg, boxShadow: `inset 0 0 0 ${u(1.5)} ${accentQuiet.mark}`,
+          borderRadius: u(SLOT_H * 0.42), background: accent.main,
           left: u(p.x), right: u(width - p.x - SLOT_W), top: u(p.y), bottom: u(height - p.y - SLOT_H),
           opacity: shown ? 1 : 0, transform: `scale(${shown ? 1 : 0.6})`,
           transition: first || !shown
@@ -424,7 +424,7 @@ function DayPill({ column, forward, pitch }: { column: number; forward: boolean;
   }, [reduced]);
   return (
     <span ref={ref} className="absolute inset-y-0" style={{
-      borderRadius: u(20), background: accentQuiet.bg, boxShadow: `inset 0 0 0 ${u(1.5)} ${accentQuiet.mark}`,
+      borderRadius: u(20), background: accent.main,
       left: u(column * pitch), right: u(STRIP_W - column * pitch - (pitch - DAY_GAP)),
       transition: edges("left", "right", forward),
     }} />
@@ -454,10 +454,10 @@ export function DateStripPreview() {
                   const chosen = selWeek === w && step.day % 7 === i;
                   const past = w === 0 && i < 2;
                   return (
-                    <span key={i} className="relative flex flex-col items-center justify-center" style={{ flex: 1, height: u(DAY_H), gap: u(4), color: chosen ? ground.text : past ? ground.subtle : ground.text, transition: "color 200ms ease-out" }}>
-                      <span style={{ fontSize: u(13), color: past && !chosen ? ground.subtle : ground.muted }}>{WEEKDAYS[i]}</span>
+                    <span key={i} className="relative flex flex-col items-center justify-center" style={{ flex: 1, height: u(DAY_H), gap: u(4), color: chosen ? accent.on : past ? ground.subtle : ground.text, transition: "color 200ms ease-out" }}>
+                      <span style={{ fontSize: u(13), color: chosen ? accent.on : past ? ground.subtle : ground.muted }}>{WEEKDAYS[i]}</span>
                       <span style={{ fontSize: u(20), fontVariantNumeric: "tabular-nums" }}>{date}</span>
-                      <span style={{ width: u(5), height: u(5), borderRadius: 9999, background: accent.main, opacity: w === 0 && i === 2 ? 1 : 0 }} />
+                      <span style={{ width: u(5), height: u(5), borderRadius: 9999, background: chosen ? accent.on : accent.main, opacity: w === 0 && i === 2 ? 1 : 0 }} />
                     </span>
                   );
                 })}
@@ -492,7 +492,7 @@ function Chip({ text, on, dimmed, shakeKey }: { text: string; on: boolean; dimme
       color: dimmed && !on ? ground.subtle : ground.text, fontWeight: on ? 500 : 400, borderRadius: u(CHIP_H * 0.42), ...surface.fill,
       transition: [t("padding-left", "morph"), "color 200ms ease-out"].join(", "),
     }}>
-      {/* The flood: a bright glass lens from the leading end that widens to the whole chip; the check is the red mark. */}
+      {/* The flood: a bright glass lens from the leading end that widens to the whole chip. */}
       <span className="absolute inset-y-0 left-0" style={{ borderRadius: u(CHIP_H * 0.42), ...surface.lens, width: on ? "100%" : u(CHIP_H), opacity: on ? 1 : 0, transition: t(["width", "opacity"], "morph") }} />
       <Check size={14} color={accent.main} style={{ position: "relative", width: on ? u(14) : 0, marginRight: on ? u(6) : 0, opacity: on ? 1 : 0, transition: t(["width", "margin-right", "opacity"], "morph") }} />
       <span className="relative">{text}</span>

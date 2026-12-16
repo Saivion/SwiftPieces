@@ -1201,8 +1201,7 @@ private enum ExamplePhoto {
     }
 
     nonisolated static func data(_ index: Int) -> Data {
-        // Photo stand-ins in the subtle palette's light pastels (a rendered photo looks the same in either appearance).
-        let palette: [(UInt32, UInt32, UInt32)] = [(0xD8E4F3, 0xF4EAD2, 0xD3EFE8), (0xF9DFCF, 0xFFD9DC, 0xEAD8F4), (0xD3EFE8, 0xF4F3EF, 0xD8E4F3)]
+        let palette: [(UInt32, UInt32, UInt32)] = [(0xD4D4D2, 0xF2F2F0, 0x767674), (0x9A9A98, 0x4A4A48, 0xBCBCBA), (0x767674, 0xFAFAFA, 0xD4D4D2)]
         let (sky, sun, land) = palette[index % palette.count]
         let size = CGSize(width: 1200, height: 900)
         let format = UIGraphicsImageRendererFormat()

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { accent, font, ground, ink, shade, signal } from "./palette";
+import { accent, font, ground, signal, shade } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -186,8 +186,7 @@ export function SplitButtonPreview() {
 
 // MARK: Pull to Search
 
-/** Each list keeps prod's colour on its glyph (content; accent pass 2): Side projects is the accent red. */
-const LISTS: [string, number, string][] = [["Groceries", 12, ground.subtle], ["Side projects", 7, accent.main], ["Trip to Lisbon", 4, ground.subtle], ["Reading list", 9, ground.subtle], ["Workouts", 3, ground.subtle]];
+const LISTS: [string, number][] = [["Groceries", 12], ["Side projects", 7], ["Trip to Lisbon", 4], ["Reading list", 9], ["Workouts", 3]];
 const PS_W = 380, PS_TH = 72;
 
 export function PullToSearchPreview() {
@@ -216,11 +215,11 @@ export function PullToSearchPreview() {
     <Stage>
       <div className="absolute" style={{ left: `calc(50% - ${u(PS_W / 2)})`, width: u(PS_W), top: u(listTop - 50), opacity: searching ? 0 : 1 - progress * 0.9, transition: dragging ? "none" : `${tr("top", "morph")}, opacity 240ms`, fontSize: u(28) }}>Lists</div>
       <div className="absolute" style={{ left: `calc(50% - ${u(PS_W / 2)})`, width: u(PS_W), top: u(listTop), transition: dragging ? "none" : tr("top", "morph") }}>
-        {LISTS.map(([n, c, col]) => {
+        {LISTS.map(([n, c]) => {
           const on = shown.some(([m]) => m === n);
           return (
             <div key={n} className="flex items-center overflow-hidden" style={{ gap: u(12), height: on ? u(50) : 0, opacity: on ? 1 : 0, borderBottom: on ? `1px solid ${ground.line}` : "none", fontSize: u(16.5), transition: "height 380ms cubic-bezier(.2,.8,.2,1), opacity 240ms" }}>
-              <Glyph d={ICON.list} size={18} color={col} />
+              <Glyph d={ICON.list} size={18} color={ground.subtle} />
               {n}
               <span style={{ marginLeft: "auto", fontSize: u(14), color: ground.muted }}>{c}</span>
             </div>
@@ -239,7 +238,7 @@ export function PullToSearchPreview() {
               {query ? <span>{query}</span> : null}
               <span style={{ width: 2, height: u(19), background: accent.main, borderRadius: 1, flexShrink: 0 }} />
               {query ? null : <span style={{ color: ground.muted }}>Search lists</span>}
-              <span style={{ marginLeft: "auto", color: accent.main, fontSize: u(15) }}>Cancel</span>
+              <span style={{ marginLeft: "auto", color: signal.fill, fontSize: u(15) }}>Cancel</span>
             </span>
           </Liquid>
         </div>

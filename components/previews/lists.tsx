@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { accent, blocks, subtle, subtleInk, font, ground, ink, status, surface } from "./palette";
+import { accent, font, ground, ink, status, surface } from "./palette";
 import { curve, follow, ms, pop, reduced, roles, rubberBand, t, type Role, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, glass, liquid } from "./piece-liquid";
 
@@ -159,9 +159,9 @@ function Stage({ children, style }: { children: ReactNode; style?: CSSProperties
 // MARK: Swipe Action Row
 
 const MESSAGES = [
-  { initials: "ML", name: "Mara Lindqvist", subject: "Final cut of the launch film", time: "9:41", block: subtle.sand },
-  { initials: "JO", name: "Jonas Okafor", subject: "Studio booking for Thursday", time: "8:12", block: subtle.sage },
-  { initials: "PR", name: "Priya Raman", subject: "Notes from the pricing review", time: "Mon", block: subtle.lilac },
+  { initials: "ML", name: "Mara Lindqvist", subject: "Final cut of the launch film", time: "9:41", block: ground.field },
+  { initials: "JO", name: "Jonas Okafor", subject: "Studio booking for Thursday", time: "8:12", block: ground.field },
+  { initials: "PR", name: "Priya Raman", subject: "Notes from the pricing review", time: "Mon", block: ground.field },
 ];
 
 /**
@@ -304,7 +304,7 @@ export function SwipeActionRowPreview() {
                     {/* The card: liquid glass under the row's content, sliding with the finger. */}
                     <div data-motion className="relative h-full" style={{ transform: `translateX(${pt(x, s)})` }}>
                       <Liquid radius={22} className="flex h-full items-center" style={{ paddingInline: pt(16, s), gap: pt(14, s) }}>
-                        <span className="grid shrink-0 place-items-center rounded-full" style={{ width: pt(40, s), height: pt(40, s), background: m.block, color: subtleInk, fontFamily: font.stack, fontWeight: 500, fontSize: pt(13, s) }}>{m.initials}</span>
+                        <span className="grid shrink-0 place-items-center rounded-full" style={{ width: pt(40, s), height: pt(40, s), background: m.block, color: ground.muted, fontFamily: font.stack, fontWeight: 500, fontSize: pt(13, s) }}>{m.initials}</span>
                         <span className="min-w-0 flex-1">
                           <span className="block" style={{ fontSize: pt(17, s), fontWeight: 500, lineHeight: 1.25 }}>{m.name}</span>
                           <span className="block truncate" style={{ fontSize: pt(15, s), fontWeight: 500, color: ground.muted, lineHeight: 1.3 }}>{m.subject}</span>
@@ -326,11 +326,10 @@ export function SwipeActionRowPreview() {
 // MARK: Depth Carousel
 
 const TRIPS = [
-  // The cards are content, so they take the subtle pastels with the theme's ink on them (subtle pass).
-  { city: "Lisbon", country: "PORTUGAL", dates: "Oct 12 – 16", nights: 4, block: subtle.tangerine },
-  { city: "Kyoto", country: "JAPAN", dates: "Nov 3 – 10", nights: 7, block: subtle.sky },
-  { city: "Oaxaca", country: "MEXICO", dates: "Dec 1 – 6", nights: 5, block: subtle.butter },
-  { city: "Bergen", country: "NORWAY", dates: "Jan 18 – 21", nights: 3, block: subtle.lilac },
+  { city: "Lisbon", country: "PORTUGAL", dates: "Oct 12 – 16", nights: 4, block: ground.surface },
+  { city: "Kyoto", country: "JAPAN", dates: "Nov 3 – 10", nights: 7, block: ground.surface },
+  { city: "Oaxaca", country: "MEXICO", dates: "Dec 1 – 6", nights: 5, block: ground.surface },
+  { city: "Bergen", country: "NORWAY", dates: "Jan 18 – 21", nights: 3, block: ground.surface },
 ];
 
 /** A finger's slide along the track: it speeds up and slows down on its own, not on a spring. */
@@ -473,8 +472,8 @@ export function DepthCarouselPreview() {
               return (
                 // Held, a neighbor starts forward on the press spring; the tap's snap carries it the rest of the way.
                 <div key={trip.city} ref={(el) => { slots.current[k] = el; }} data-motion className="relative h-full shrink-0" style={{ width: pt(W, s), zIndex: v.z, transform: `scale(${leans ? 1 + 0.1 / 3 : 1})`, transition: t("transform", leans ? "press" : "snap") }}>
-                  <div ref={(el) => { cards.current[k] = el; }} data-motion className="relative h-full overflow-hidden" style={{ borderRadius: pt(30, s), background: trip.block, color: subtleInk, transform: v.card, opacity: v.opacity, boxShadow: v.shadow }}>
-                    <span ref={(el) => { discs.current[k] = el; }} data-motion className="absolute rounded-full" style={{ width: pt(150, s), height: pt(150, s), left: pt(118, s), top: pt(46, s), background: `color-mix(in srgb, ${subtleInk} 9%, transparent)`, transform: v.disc }} />
+                  <div ref={(el) => { cards.current[k] = el; }} data-motion className="relative h-full overflow-hidden" style={{ borderRadius: pt(30, s), background: trip.block, color: ground.text, outline: `0.5px solid ${ground.line}`, transform: v.card, opacity: v.opacity, boxShadow: v.shadow }}>
+                    <span ref={(el) => { discs.current[k] = el; }} data-motion className="absolute rounded-full" style={{ width: pt(150, s), height: pt(150, s), left: pt(118, s), top: pt(46, s), background: ground.field, transform: v.disc }} />
                     <div ref={(el) => { labels.current[k] = el; }} data-motion className="absolute inset-0 flex flex-col" style={{ padding: pt(18, s), transform: v.label }}>
                       <div className="flex justify-between" style={{ fontSize: pt(11, s), fontWeight: 500, letterSpacing: "0.1em" }}><span>{trip.country}</span><span>{trip.nights} NIGHTS</span></div>
                       <span className="mt-auto" style={{ fontSize: pt(36, s), fontWeight: 500, letterSpacing: "-0.04em", lineHeight: 1 }}>{trip.city}</span>
@@ -685,7 +684,7 @@ export function TaskRowPreview() {
     <Stage>
       <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ width: pt(470, s) }}>
         <div className="flex flex-col" style={{ gap: pt(8, s) }}>
-          <Task title="Review the launch checklist" due="Today, 5 PM" priority={["HIGH", accent.main]} state={first} flash={flash === 0} s={s} still={still} />
+          <Task title="Review the launch checklist" due="Today, 5 PM" priority={["HIGH", status.bad]} state={first} flash={flash === 0} s={s} still={still} />
           <Task title="Send Mara the final mockups" due="Today, 6 PM" priority={["MED", ground.muted]} state={second} flash={flash === 1} s={s} still={still} x={v[0]} homing={drive.target(0) <= 0} armed={armed} />
           <Task title="Book the studio for Thursday" due="Tomorrow" state="snoozed" flash={false} s={s} still={still} lift={lift} />
           <Task title="Renew the domain" priority={["LOW", ground.subtle]} state="completed" flash={false} s={s} still={still} x={v[1]} homing={drive.target(1) >= 0} />

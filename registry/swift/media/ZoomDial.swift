@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Zoom Dial
-// description: "Preset stops in a glass capsule, like the camera's zoom buttons, with a glass lens disc that flows between them. Tap a stop to jump to it. Press and hold and the capsule widens into a dial: slide for any value in between, with a tick at each tenth, then let go and it folds back with the exact value in the disc. For camera zoom, playback speed, map scale and anything with a few favourite values. VoiceOver adjusts it stop by stop."
+// description: "Preset stops in a glass capsule, like the camera's zoom buttons, with an ink disc that flows between them. Tap a stop to jump to it. Press and hold and the capsule widens into a dial: slide for any value in between, with a tick at each tenth, then let go and it folds back with the exact value in the disc. For camera zoom, playback speed, map scale and anything with a few favourite values. VoiceOver adjusts it stop by stop."
 // category: media
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -11,9 +11,9 @@ import SwiftUI
 
 /// Colors for `ZoomDial`. `.standard` is the house palette.
 public struct ZoomDialStyle: Sendable {
-    /// The disc on the chosen stop: a brighter glass lens by default.
+    /// The disc on the chosen stop.
     public var accent: Color
-    /// The value on the disc: ink by default.
+    /// The value on the disc.
     public var onAccent: Color
     /// The other stops' values.
     public var label: Color
@@ -25,8 +25,8 @@ public struct ZoomDialStyle: Sendable {
     public var needle: Color
 
     public init(
-        accent: Color = ZoomDialStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3C),
-        onAccent: Color = ZoomDialStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        accent: Color = .primary,
+        onAccent: Color = Color(uiColor: .systemBackground),
         label: Color = ZoomDialStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         majorTick: Color = ZoomDialStyle.adaptive(light: 0x404040, dark: 0xB8B8B8),
         minorTick: Color = ZoomDialStyle.adaptive(light: 0xC5C5C5, dark: 0x494949),
