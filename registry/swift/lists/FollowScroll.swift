@@ -13,7 +13,7 @@ import SwiftUI
 public struct FollowScrollStyle: Sendable {
     /// Pill text and the jump arrow.
     public var label: Color
-    /// The dot on the pill when new items are waiting below: the one signal color.
+    /// The dot on the pill when new items are waiting below: the one signal color, the accent red by default.
     public var signal: Color
     /// The arrow on the signal dot.
     public var signalInk: Color
@@ -36,8 +36,8 @@ public struct FollowScrollStyle: Sendable {
     /// Pass only what you want to change; `nil` keeps the house palette value.
     public init(label: Color? = nil, signal: Color? = nil, signalInk: Color? = nil, surface: Color? = nil, muted: Color? = nil, spacing: CGFloat = 8, horizontalPadding: CGFloat = 16, verticalPadding: CGFloat = 12, followThreshold: CGFloat = 48, showsJumpButton: Bool = true) {
         self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
-        self.signal = signal ?? Color.primary
-        self.signalInk = signalInk ?? Color(uiColor: .systemBackground)
+        self.signal = signal ?? Color(red: 1, green: 0, blue: 0)
+        self.signalInk = signalInk ?? .white
         self.surface = surface ?? adaptive(light: 0xFFFFFF, dark: 0x262626)
         self.muted = muted ?? adaptive(light: 0x404040, dark: 0xA6A49F)
         self.spacing = max(spacing, 0)

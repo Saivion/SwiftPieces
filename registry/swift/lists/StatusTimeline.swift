@@ -354,7 +354,7 @@ public struct StatusTimeline: View {
     /// The tint an open row's panel takes: the live color for the current step, the warning color for a failed one.
     private func panelTint(_ status: Status) -> Color? {
         switch status {
-        case .current: currentBlock
+        case .current: tint ?? style.currentPanel
         case .failed: style.failed
         case .pending, .complete: nil
         }
@@ -410,7 +410,7 @@ public struct StatusTimeline: View {
             case .current, .pending:
                 Text("\(number)")
                     .font(.system(size: 14, weight: .medium, design: .rounded))
-                    .foregroundStyle(status == .current ? style.ink : style.muted)
+                    .foregroundStyle(status == .current ? style.currentInk : style.muted)
                     .transition(motion.swap)
             case .complete:
                 EmptyView()
@@ -468,13 +468,17 @@ public struct StatusTimeline: View {
 public extension StatusTimeline {
     /// Look of a `StatusTimeline`. Start from `.standard` and change what you need.
     struct Style: Sendable {
-        /// Glass tint of the live step's node, its breathing ring and its open panel.
-        public var current: Color = Color.primary
+        /// Glass tint of the live step's node and its breathing ring: the accent red by default.
+        public var current: Color = Color(red: 1, green: 0, blue: 0)
+        /// The number on the live step's node.
+        public var currentInk: Color = .white
+        /// Glass tint of the live step's open panel. Ink by default, so the panel stays quiet and only the node is red.
+        public var currentPanel: Color = Color.primary
         /// Glass tint of completed nodes.
         public var complete: Color = Style.adaptive(0x1F8F45, 0x3CCF6A)
         /// Glass tint of a failed step's node and its open panel.
         public var failed: Color = Style.adaptive(0xD12F22, 0xE5483A)
-        /// Ink used on every tint: the background colour, so it reads on the ink live step.
+        /// Ink used on every tint but the live node: the background colour, so it reads on the ink panel.
         public var ink: Color = Color(uiColor: .systemBackground)
         /// Titles and the filled connector.
         public var text: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
@@ -486,7 +490,7 @@ public extension StatusTimeline {
 
         public init() {}
 
-        /// The house palette: an ink live step, green checks, red failures, all on glass.
+        /// The house palette: an accent red live node, green checks, status red failures, all on glass.
         public static let standard = Style()
 
         private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {

@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Drag Select Grid
-// description: A multi-select photo and file grid where one drag paints a whole reading-order range the way the system photo library does, a sideways drag or a short hold starts painting while vertical swipes still scroll, dragging back unpaints, starting on a selected item deselects, the grid auto-scrolls faster the deeper the finger sits in the top or bottom edge, and selected cells inset under a liquid glass badge that buds out of the print's corner, floods with ink as the check stamps down and melts back into the corner, with a haptic tick per item.
+// description: A multi-select photo and file grid where one drag paints a whole reading-order range the way the system photo library does, a sideways drag or a short hold starts painting while vertical swipes still scroll, dragging back unpaints, starting on a selected item deselects, the grid auto-scrolls faster the deeper the finger sits in the top or bottom edge, and selected cells inset under a liquid glass badge that buds out of the print's corner, floods red as the check stamps down and melts back into the corner, with a haptic tick per item.
 // category: lists
 // minIOSVersion: "17.0"
 // version: "1.3.0"
@@ -264,7 +264,7 @@ public struct DragSelectGridStyle: Sendable {
     public var cornerRadius: CGFloat
     /// How far a selected cell shrinks inside its slot (1 means no inset).
     public var selectedScale: CGFloat
-    /// The glass tint of the check badge on a selected cell. Unselected badges are clear glass.
+    /// The glass tint of the check badge on a selected cell: the accent red by default. Unselected badges are clear glass.
     public var badge: Color
     /// The check glyph on the badge.
     public var badgeInk: Color
@@ -281,8 +281,8 @@ public struct DragSelectGridStyle: Sendable {
         self.spacing = max(spacing, 0)
         self.cornerRadius = max(cornerRadius, 0)
         self.selectedScale = min(max(selectedScale, 0.6), 1)
-        // Ink with a white check inside the white rim: no hue, and a picked print still reads at a glance on any thumbnail.
-        self.badge = badge ?? Color(red: 0x0A / 255, green: 0x0A / 255, blue: 0x0A / 255)
+        // The accent red with a white check inside the white rim: the selection, so a picked print reads at a glance on any thumbnail.
+        self.badge = badge ?? Color(red: 1, green: 0, blue: 0)
         self.badgeInk = badgeInk ?? .white
         self.ring = ring ?? .white
         self.edgeZone = max(edgeZone, 24)

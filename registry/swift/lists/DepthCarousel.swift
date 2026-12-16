@@ -237,7 +237,7 @@ public struct DepthCarousel<Data: RandomAccessCollection, Content: View>: View w
                 held: touching ? fingerEdges - page - pillBase : pillHeld,
                 base: pillBase,
                 widen: active && !reduceMotion ? 2 : 0,
-                tint: style.indicatorActive
+                tint: style.indicatorPill
             )
             .frame(width: width, height: dot)
         }
@@ -381,8 +381,10 @@ public struct DepthCarouselStyle: Sendable {
     public var dim: Double = 0.3
     /// Shadow opacity under the centered page.
     public var shadowOpacity: Double = 0.1
-    /// Current page number, and the glass tint of the indicator pill.
+    /// Current page number.
     public var indicatorActive: Color = DepthCarouselStyle.adaptive(0x0A0A0A, 0xFAFAFA)
+    /// The glass tint of the indicator pill on the current page: the accent red by default.
+    public var indicatorPill: Color = Color(red: 1, green: 0, blue: 0)
     /// Page total and the resting dots.
     public var indicatorInactive: Color = DepthCarouselStyle.adaptive(0xC9C9C9, 0x4A4A4A)
     /// Show "01 / 04" on a glass capsule joined to the dots' track.
@@ -390,7 +392,7 @@ public struct DepthCarouselStyle: Sendable {
 
     public init() {}
 
-    /// The house palette: an ink glass pill, soft dots, page counter on.
+    /// The house palette: an accent red glass pill, soft dots, page counter on.
     public static let standard = DepthCarouselStyle()
 
     private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
