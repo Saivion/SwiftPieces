@@ -234,7 +234,7 @@ export function ToastPreview() {
               </Liquid>
               <span className="relative shrink-0" style={{ width: u(ACTION_W), height: u(BUBBLE) }}>
                 {/* The action pops as its check lands; the pop is CSS so the glass and its label pop together. */}
-                <Liquid bud={{ out: actionOut, home: [-actionHome, 0] }} className="absolute inset-0 flex items-center justify-center" style={{ color: ground.text, fontSize: u(16), fontWeight: 500, animation: phase === "undo" ? popCss.animation : undefined }}>
+                <Liquid tint={actionOut ? accent.main : undefined} bud={{ out: actionOut, home: [-actionHome, 0] }} className="absolute inset-0 flex items-center justify-center" style={{ color: accent.on, fontSize: u(16), fontWeight: 500, animation: phase === "undo" ? popCss.animation : undefined }}>
                   <BudContent out={actionOut}>
                     <Swap first={<span>Undo</span>} second={<Glyph d={G.check} size={18} stroke={2.2} />} showSecond={phase === "undo" || leaving} role="snap" blur />
                   </BudContent>
@@ -404,7 +404,9 @@ export function PermissionSheetPreview() {
   });
   // The button's look follows the stack two beats later; the spinner answers a tap at once.
   const look = busy ? 0 : cascade(2, beat);
-  const buttonTint = signal.fill;
+  // The request is the accent, as on prod (accent pass 2); once answered it settles to ink.
+  const buttonTint = granted || denied ? signal.fill : accent.main;
+  const buttonInk = granted || denied ? signal.on : accent.on;
   const buttonLabel = granted ? "Allowed" : denied ? "Open Settings" : busy ? "Requesting" : "Allow notifications";
   return (
     <Ground>
@@ -457,10 +459,10 @@ export function PermissionSheetPreview() {
             <LiquidGroup unit={u(1)} axis="y">
               <div className="flex flex-col" style={{ gap: u(liquid.apart) }}>
                 <Liquid tint={buttonTint} className="relative flex items-center justify-center" style={{
-                  zIndex: 1, height: u(BUTTON_H), gap: u(8), color: signal.on, fontSize: u(17), fontWeight: 500,
+                  zIndex: 1, height: u(BUTTON_H), gap: u(8), color: buttonInk, fontSize: u(17), fontWeight: 500,
                   transform: `scale(${pressed ? permissionPress : 1})`, transition: `${t("transform", pressed ? "press" : "release")}, ${t(["background-color", "color"], "morph", look)}`,
                 }}>
-                  {busy ? <Arrive key="spin"><Spinner color={signal.on} /></Arrive> : granted ? <Arrive key="check"><Glyph d={G.check} size={19} stroke={2.2} /></Arrive> : null}
+                  {busy ? <Arrive key="spin"><Spinner color={buttonInk} /></Arrive> : granted ? <Arrive key="check"><Glyph d={G.check} size={19} stroke={2.2} /></Arrive> : null}
                   <MorphText text={buttonLabel} />
                 </Liquid>
                 <Liquid bud={{ out: !granted, home: [0, -skipHome] }} className="flex items-center justify-center" style={{ height: u(BUTTON_H), fontSize: u(17), fontWeight: 500, color: ground.text }}>

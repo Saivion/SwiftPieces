@@ -1,7 +1,7 @@
 "use client";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Center } from "./frame";
-import { accent, blocks, colorful, colorfulInk, font, ground, ink, groundHex, signal, status, surface } from "./palette";
+import { accent, blocks, colorful, colorfulInk, font, ground, groundHex, ink, status, surface } from "./palette";
 import { curve, pop, pressScale, reduced, roles, settleTime, springValue, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, glass, liquid } from "./piece-liquid";
 import { SIRI_COLOR, SiriWaveOrb, type OrbPalette } from "./siri-wave-orb";

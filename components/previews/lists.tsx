@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { accent, colorful, colorfulInk, font, ground, ink, status, surface } from "./palette";
+import { accent, blocks, colorful, colorfulInk, font, ground, ink, status, surface } from "./palette";
 import { curve, follow, ms, pop, reduced, roles, rubberBand, t, type Role, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, glass, liquid } from "./piece-liquid";
 
