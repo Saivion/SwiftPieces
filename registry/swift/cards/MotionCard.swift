@@ -267,7 +267,7 @@ private struct CardShape: Shape {
 
 // MARK: - Example
 
-/// A film ticket: a white card with a large title, seat numerals, liquid glass caption chips, and a tear line between
+/// A film ticket: a red card with white type, a large title, seat numerals, liquid glass caption chips, and a tear line between
 /// two notches cut clean through the card.
 private struct MotionCardExample: View {
     @Environment(\.colorScheme) private var colorScheme
@@ -282,7 +282,8 @@ private struct MotionCardExample: View {
     }
 
     var body: some View {
-        MotionCard(attitude: tilt, style: .init(notchRadius: 11, notchPosition: tear), action: {}) {
+        // The ticket is the one accent block: the red #FF0000 with white type, the same in both appearances.
+        MotionCard(attitude: tilt, style: .init(fill: Color(red: 1, green: 0, blue: 0), foreground: .white, notchRadius: 11, notchPosition: tear), action: {}) {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 0) {
                     // The caption chips are glass on the ticket's face. 12pt in and 28pt tall, so their ends are
@@ -295,7 +296,7 @@ private struct MotionCardExample: View {
                             chip(Text("No. 0418").font(.system(.caption, design: .monospaced).weight(.medium)))
                         }
                     }
-                    // Light glass, so the ticket's dark ink reads on the bright card in either appearance.
+                    // Light glass with ink labels, so the chips read on the red card in either appearance.
                     .environment(\.colorScheme, .light)
                     .padding([.horizontal, .top], -10)
                     Spacer(minLength: 8)
@@ -361,9 +362,10 @@ private struct MotionCardExample: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// A caption chip: a small capsule of glass on the ticket. Nothing presses it on its own, so it never swells.
+    /// A caption chip: a small capsule of glass on the ticket, with ink labels. Nothing presses it on its own, so it never swells.
     private func chip(_ label: some View) -> some View {
         label
+            .foregroundStyle(Color(red: 0.039, green: 0.039, blue: 0.039))
             .padding(.horizontal, 10)
             .frame(height: 28)
             .pieceLiquid(PieceSquircle(), interactive: false)

@@ -48,8 +48,8 @@ public struct ConfirmSheet: View {
         public var tile: Color
         /// Icon tile for destructive cards: a neutral fill with the glyph in `destructive` red.
         public var destructiveTile: Color
-        /// The glass tint of the primary button on destructive cards, and the destructive tile's glyph. Status red: the
-        /// one filled red button the house allows, inside a delete confirm.
+        /// The glass tint of the primary button on destructive cards, and the destructive tile's glyph. The accent red
+        /// `#FF0000`, the SwiftPieces red: the one filled red button the house allows, inside a delete confirm.
         public var destructive: Color
         /// The tile, and the primary button's glass tint, once `confirm` has finished.
         public var success: Color
@@ -66,7 +66,7 @@ public struct ConfirmSheet: View {
             self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0xFFFFFF)
             self.tile = tile ?? adaptive(light: 0xECECEC, dark: 0x2A2A2A)
             self.destructiveTile = destructiveTile ?? adaptive(light: 0xECECEC, dark: 0x2A2A2A)
-            self.destructive = destructive ?? adaptive(light: 0xE5372B, dark: 0xE5483A)
+            self.destructive = destructive ?? Color(red: 1, green: 0, blue: 0)
             self.success = success ?? adaptive(light: 0x1F8F45, dark: 0x1F8F45)
             self.cornerRadius = cornerRadius
         }

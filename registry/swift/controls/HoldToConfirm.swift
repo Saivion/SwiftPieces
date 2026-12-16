@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Hold To Confirm
-// description: "A press-and-hold liquid glass squircle for destructive or important actions: the ink tint wells out of the leading puck while held and sweeps through the glass, passing three milestone dots with rising haptics and inverting the label under it, drains back into the puck on an early release, and on completion morphs its label and buds a check bubble out of its end."
+// description: "A press-and-hold liquid glass squircle for destructive or important actions: the accent red wells out of the leading puck while held and sweeps through the glass, passing three milestone dots with rising haptics and inverting the label under it, drains back into the puck on an early release, and on completion morphs its label and buds a check bubble out of its end."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "2.2.1"
@@ -10,7 +10,7 @@
 import SwiftUI
 
 /// Hold to confirm, in liquid glass. The tint sweeps through the glass from the leading puck and the label inverts as
-/// it passes; letting go or dragging off drains it back. Completing fills the capsule with ink and buds a check bubble out
+/// it passes; letting go or dragging off drains it back. Completing fills the capsule with the red and buds a check bubble out
 /// of its end, joined to it by a liquid neck.
 ///
 /// - Parameters:
@@ -20,7 +20,7 @@ import SwiftUI
 ///   - tint: Overrides the style's fill, with white ink on it. `nil` uses `style`.
 ///   - phase: Optional binding that mirrors `idle`, `holding`, `committed` and `cancelled`; set it to `.holding` to start a sweep programmatically, `.idle` to cancel one.
 ///   - committedTitle: Text the label morphs to once the hold completes, such as "Deleted". `nil` lets the label go and leaves the check to speak.
-///   - style: Label, fill, ink and committed colors plus height. `.standard` is the house palette with an ink fill.
+///   - style: Label, fill, ink and committed colors plus height. `.standard` is the house palette with the accent red fill and white ink.
 ///   - action: Called once when the hold completes. VoiceOver's activate action calls it directly.
 public struct HoldToConfirm: View {
     public enum Phase { case idle, holding, committed, cancelled, disabled }
@@ -42,7 +42,7 @@ public struct HoldToConfirm: View {
         /// Shows three dots at 25, 50 and 75% that swell as the fill passes them.
         public var milestones: Bool
 
-        public init(track: Color = House.adaptive(light: 0xEEEEEE, dark: 0x262626), label: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), fill: Color = .primary, ink: Color = Color(uiColor: .systemBackground), committedFill: Color = .primary, height: CGFloat = 60, milestones: Bool = true) {
+        public init(track: Color = House.adaptive(light: 0xEEEEEE, dark: 0x262626), label: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), fill: Color = Color(red: 1, green: 0, blue: 0), ink: Color = .white, committedFill: Color = Color(red: 1, green: 0, blue: 0), height: CGFloat = 60, milestones: Bool = true) {
             self.track = track
             self.label = label
             self.fill = fill
@@ -52,10 +52,13 @@ public struct HoldToConfirm: View {
             self.milestones = milestones
         }
 
-        /// The Free house palette (Clear glass): clear glass and an ink fill, with the background color as its ink.
+        /// The Free house palette (Clear glass): clear glass with the accent red `#FF0000` sweeping through it and white
+        /// ink on the red, for destructive holds such as "Hold to delete".
         public static let standard = Style()
-        /// A calmer confirm for non-destructive actions: a mid grey sweeps instead of ink.
-        public static let butter = Style(fill: House.adaptive(light: 0x767674, dark: 0x9A9A9C), committedFill: House.adaptive(light: 0x767674, dark: 0x9A9A9C))
+        /// The earlier ink sweep, with the background color as its ink, for important actions that aren't destructive.
+        public static let ink = Style(fill: .primary, ink: Color(uiColor: .systemBackground), committedFill: .primary)
+        /// A calmer confirm for non-destructive actions: a mid grey sweeps instead of the red.
+        public static let butter = Style(fill: House.adaptive(light: 0x767674, dark: 0x9A9A9C), ink: Color(uiColor: .systemBackground), committedFill: House.adaptive(light: 0x767674, dark: 0x9A9A9C))
 
         /// Builds house colors. Public so `Style` defaults can use it.
         public enum House {

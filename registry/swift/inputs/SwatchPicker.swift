@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Swatch Picker
-// description: "A row of color swatches for tags, lists, calendars and themes. The selection ring flows to the swatch you tap like liquid, its leading edge reaching the new swatch first and the trailing edge following, and a check pops into the picked swatch in ink or white, whichever reads on it. Each swatch is a named color, so VoiceOver reads its name; the defaults are a calm set of six tag colors. A row wider than the screen scrolls."
+// description: "A row of color swatches for tags, lists, calendars and themes. The selection ring flows to the swatch you tap like liquid, its leading edge reaching the new swatch first and the trailing edge following, and a check pops into the picked swatch in ink or white, whichever reads on it. Each swatch is a named color, so VoiceOver reads its name; the defaults are six tag colors in the house palette: the accent red, ink, greys and white. A row wider than the screen scrolls."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -58,15 +58,15 @@ public struct SwatchPicker: View {
         }
     }
 
-    /// Six calm tag colors. The swatches are the content here, so they keep their hue; the chrome around them (the
-    /// ring, the check) stays ink.
+    /// Six tag colors in the house palette: the accent red, then ink, greys and white. The swatches are the content
+    /// here, so they keep their colour; the ring around the pick is the accent red and the check takes ink or white.
     public static let house: [Swatch] = [
-        Swatch("Red", Color(red: 0.851, green: 0.29, blue: 0.239)),
-        Swatch("Blue", Color(red: 0.231, green: 0.49, blue: 0.847)),
-        Swatch("Yellow", Color(red: 0.91, green: 0.718, blue: 0.188)),
-        Swatch("Teal", Color(red: 0.18, green: 0.62, blue: 0.561)),
-        Swatch("Pink", Color(red: 0.851, green: 0.341, blue: 0.498)),
-        Swatch("Orange", Color(red: 0.878, green: 0.478, blue: 0.18)),
+        Swatch("Red", Color(red: 1, green: 0, blue: 0)),
+        Swatch("Ink", Color(red: 0.039, green: 0.039, blue: 0.039)),
+        Swatch("Graphite", Color(red: 0.227, green: 0.227, blue: 0.235)),
+        Swatch("Stone", Color(red: 0.557, green: 0.557, blue: 0.557)),
+        Swatch("Mist", Color(red: 0.831, green: 0.831, blue: 0.824)),
+        Swatch("White", Color(red: 1, green: 1, blue: 1)),
     ]
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -126,6 +126,8 @@ public struct SwatchPicker: View {
         return Circle()
             .fill(swatch.color)
             .frame(width: size, height: size)
+            // A hairline, so white on a light page and ink on a dark one keep their edge.
+            .overlay { Circle().strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5) }
             .overlay {
                 Image(systemName: "checkmark")
                     .font(.system(size: size * 0.4, weight: .medium))
@@ -180,11 +182,12 @@ public struct SwatchPicker: View {
         withAnimation(.spring(forward ? PieceMotion.responsive : PieceMotion.tight)) { lower = newLower }
     }
 
-    /// The house ink on a light swatch and white on a dark one, by the swatch's luminance as it resolves here.
+    /// The house ink on a light swatch and white on a dark one, by the swatch's luminance as it resolves here. The
+    /// cut sits just above the accent red's 0.21, so the check on red is white, as every label on the accent is.
     private func ink(on color: Color) -> Color {
         let c = color.resolve(in: environment)
         let luminance = 0.2126 * Double(c.linearRed) + 0.7152 * Double(c.linearGreen) + 0.0722 * Double(c.linearBlue)
-        return luminance > 0.18 ? Color(red: 0.039, green: 0.039, blue: 0.039) : .white
+        return luminance > 0.24 ? Color(red: 0.039, green: 0.039, blue: 0.039) : .white
     }
 }
 
@@ -205,7 +208,7 @@ private struct SwatchPickerEdge<Content: View>: View, Animatable {
 
 /// A tag color, with the tag it colors.
 private struct SwatchPickerExample: View {
-    @State private var color = SwatchPicker.house[1]
+    @State private var color = SwatchPicker.house[0]
 
     var body: some View {
         VStack(spacing: 28) {

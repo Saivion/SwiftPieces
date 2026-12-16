@@ -13,14 +13,14 @@ import SwiftUI
 ///
 /// - Parameters:
 ///   - size: Diameter of the ball in points. 18–30 inside a pill, 64 at avatar size.
-///   - palette: The kind of work the colour portrays: `.graphite` (the house default), `.siri` (thinking), `.searching`, `.reading` or `.writing`, or your own `Palette(bands:ground:crest:rimCool:rimWarm:)`. A change crossfades calmly, and a quick run of changes glides from colour to colour; the motion never changes.
+///   - palette: The kind of work the colour portrays: `.red` (the house default, a blush and red core), `.graphite` (neutral chrome), `.siri` (the full colour wave), `.searching`, `.reading` or `.writing` (all three in the red family), or your own `Palette(bands:ground:crest:rimCool:rimWarm:)`. A change crossfades calmly, and a quick run of changes glides from colour to colour; the motion never changes.
 public struct ThoughtOrb: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let size: CGFloat
     private let palette: Palette
 
-    public init(size: CGFloat = 24, palette: Palette = .graphite) {
+    public init(size: CGFloat = 24, palette: Palette = .red) {
         self.size = size
         self.palette = palette
     }
@@ -58,16 +58,19 @@ public struct ThoughtOrb: View {
             rgb = (four + [ground, crest, rimCool, rimWarm]).map(Self.components)
         }
 
-        /// Graphite, the house default (Clear glass): pearl, silver and graphite bands over near black, a chrome rim.
+        /// The house red (Foundation Light family): a blush `#FFC1D6` and accent red `#FF0000` core with a `#FF005C`
+        /// band over a wine-black ground, a blush and red rim. The default.
+        public static let red = Palette(bands: [0xffc1d6, 0xff0000, 0xff005c, 0xff0000], ground: 0x170807, rimCool: 0xffc1d6, rimWarm: 0xff0000)
+        /// Graphite (Clear glass): pearl, silver and graphite bands over near black, a chrome rim.
         public static let graphite = Palette(bands: [0xfafafa, 0xc4c4c6, 0x8c8c8c, 0x5e5e60], ground: 0x121212, rimCool: 0xfafafa, rimWarm: 0x9a9a9c)
         /// The Siri Wave colours: electric blue, hot pink, orange and red over deep violet.
         public static let siri = Palette(bands: [0x2b5cff, 0xff4fa3, 0xff6a2b, 0xe3170a], ground: 0x12082e, rimCool: 0x4d8aff, rimWarm: 0xff4a1a)
-        /// Searching: electric blue, aqua and mint with a violet rim, a cool scan through sources.
-        public static let searching = Palette(bands: [0x2b5cff, 0x22d3ee, 0x34d399, 0x7c3aed], ground: 0x06122a, rimCool: 0x67e8f9, rimWarm: 0xa78bfa)
-        /// Reading: indigo, lavender and a teal glint over deep violet, quiet and inward.
-        public static let reading = Palette(bands: [0x4c1dff, 0xa855f7, 0x14b8a6, 0x818cf8], ground: 0x0b0724, rimCool: 0xc7d2fe, rimWarm: 0x99f6e4)
-        /// Writing: red, amber, rose and violet, warm and productive.
-        public static let writing = Palette(bands: [0xe3170a, 0xffb020, 0xff4f8a, 0x8b5cf6], ground: 0x1c0907, rimCool: 0xffcf7a, rimWarm: 0xff5a3c)
+        /// Searching: a pale scan, pearl and silver with a blush and a `#FF005C` glint over near black.
+        public static let searching = Palette(bands: [0xffc1d6, 0xfafafa, 0xff005c, 0xc4c4c6], ground: 0x121212, rimCool: 0xfafafa, rimWarm: 0xffc1d6)
+        /// Reading: `#FF005C`, blush and a graphite band with the accent red, quiet and inward.
+        public static let reading = Palette(bands: [0xff005c, 0xffc1d6, 0x8c8c8c, 0xff0000], ground: 0x140a0a, rimCool: 0xffc1d6, rimWarm: 0xff005c)
+        /// Writing: the accent red, `#FF005C`, blush and a wine band over wine-black, the warmest of the set.
+        public static let writing = Palette(bands: [0xff0000, 0xff005c, 0xffc1d6, 0x4a0a08], ground: 0x1c0907, rimCool: 0xffc1d6, rimWarm: 0xff0000)
 
         private static func components(_ hex: UInt32) -> SIMD3<Float> {
             SIMD3(Float((hex >> 16) & 0xff), Float((hex >> 8) & 0xff), Float(hex & 0xff)) / 255
@@ -170,7 +173,7 @@ public struct ThoughtOrb: View {
         @State private var start = Date()
         @State private var presses = 0
 
-        public init(_ label: String = "Thinking", palette: Palette = .graphite, markSize: CGFloat = 28, showsDots: Bool = true, tint: Color = .primary, action: (() -> Void)? = nil) {
+        public init(_ label: String = "Thinking", palette: Palette = .red, markSize: CGFloat = 28, showsDots: Bool = true, tint: Color = .primary, action: (() -> Void)? = nil) {
             self.label = label
             self.palette = palette
             self.showsDots = showsDots
@@ -279,7 +282,7 @@ public struct ThoughtOrb: View {
 /// One pill moving through an agent's steps: the capsule reshapes around each verb as the mark's colour follows.
 private struct ThoughtOrbSteps: View {
     private static let steps: [(String, ThoughtOrb.Palette)] = [
-        ("Thinking", .graphite), ("Searching the web", .searching), ("Reading", .reading), ("Drafting a reply", .writing),
+        ("Thinking", .red), ("Searching the web", .searching), ("Reading", .reading), ("Drafting a reply", .writing),
     ]
     @State private var index = 0
 
