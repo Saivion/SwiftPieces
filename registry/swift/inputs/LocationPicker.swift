@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Location Picker
-// description: "A map picker for delivery, rides, events and listings: drag the map under a fixed red pin that lifts while the map moves and, when it settles, drops and presses into place with a light tap, the address under it is looked up after a short pause with stale answers cancelled and recent ones cached. The chrome over the map is liquid glass: a floating glass card shows the street and locality, morphing letter by letter as it changes (a dropped pin with coordinates where there is no address, and a Retry bubble that pinches off its end when the lookup fails), the glass locate button asks for location only when tapped and flies to you, and the red Confirm capsule buds down out of the card once the spot has its answer and melts back into it while the map moves."
+// description: "A map picker for delivery, rides, events and listings: drag the map under a fixed ink pin that lifts while the map moves and, when it settles, drops and presses into place with a light tap, the address under it is looked up after a short pause with stale answers cancelled and recent ones cached. The chrome over the map is liquid glass: a floating glass card shows the street and locality, morphing letter by letter as it changes (a dropped pin with coordinates where there is no address, and a Retry bubble that pinches off its end when the lookup fails), the glass locate button asks for location only when tapped and flies to you, and the ink Confirm button buds down out of the card once the spot has its answer and melts back into it while the map moves."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.2.0"
@@ -37,7 +37,7 @@ import SwiftUI
 ///   - showsLocationButton: Shows the locate button in the top trailing corner. It asks for When In Use permission on its first tap, never before.
 ///   - geocoder: Where addresses come from. `.mapKit` (the default) uses `MKReverseGeocodingRequest` on iOS 26 and the system geocoder before it. Pass your own for a backend, previews or tests.
 ///   - messages: The card's copy. Defaults are localizable through your String Catalog; replace any line, for example `confirm` with "Deliver here".
-///   - style: Colors, the card's corner radius and the map's look. Defaults to the SwiftPieces house palette, adapting to light and dark, with the red pin and Confirm.
+///   - style: Colors, the card's corner radius and the map's look. Defaults to the SwiftPieces house palette, adapting to light and dark, with the ink pin and Confirm.
 ///   - onConfirm: Called with the place when Confirm is tapped. Tapped while the address is still on its way, Confirm waits for it (up to four seconds) and then hands over what it has. `nil` hides the button, for pickers inside your own form.
 public struct LocationPicker: View {
     // MARK: Public types
@@ -203,13 +203,13 @@ public struct LocationPicker: View {
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(surface: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, field: Color? = nil, pin: Color? = nil, pinInk: Color? = nil, confirm: Color? = nil, confirmInk: Color? = nil, cornerRadius: CGFloat = 26, showsPointsOfInterest: Bool = false, mutesMap: Bool = true) {
             self.surface = surface ?? .clear
-            self.label = label ?? pickerColor(light: 0x141414, dark: 0xF4F3EF)
-            self.secondaryLabel = secondaryLabel ?? pickerColor(light: 0x5C5A56, dark: 0xA6A49F)
-            self.field = field ?? pickerColor(light: 0xE9E7E1, dark: 0x3A3A3A)
-            self.pin = pin ?? Color(red: 1, green: 0, blue: 0)
-            self.pinInk = pinInk ?? pickerColor(light: 0x141414, dark: 0x141414)
-            self.confirm = confirm ?? Color(red: 1, green: 0, blue: 0)
-            self.confirmInk = confirmInk ?? pickerColor(light: 0x141414, dark: 0x141414)
+            self.label = label ?? pickerColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondaryLabel = secondaryLabel ?? pickerColor(light: 0x404040, dark: 0xA6A49F)
+            self.field = field ?? pickerColor(light: 0xE9E9E9, dark: 0x3A3A3A)
+            self.pin = pin ?? pickerColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.pinInk = pinInk ?? pickerColor(light: 0x737373, dark: 0x8C8C8C)
+            self.confirm = confirm ?? pickerColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.confirmInk = confirmInk ?? pickerColor(light: 0xFFFFFF, dark: 0x0A0A0A)
             self.cornerRadius = cornerRadius
             self.showsPointsOfInterest = showsPointsOfInterest
             self.mutesMap = mutesMap
@@ -373,7 +373,7 @@ public struct LocationPicker: View {
             // starting clears the old state quickly. The card answers the map starting and stopping with a snap.
             .animation(phase == .resolving ? motion.dismiss : motion.reveal, value: phase)
             .animation(motion.snap, value: isMoving)
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
             .sensoryFeedback(.impact(weight: .light), trigger: dropsFelt)
             .sensoryFeedback(.success, trigger: confirmTick)
             .sensoryFeedback(.selection, trigger: retryTick)
@@ -493,13 +493,13 @@ public struct LocationPicker: View {
         return VStack(alignment: .leading, spacing: 2) {
             switch display {
             case .loading:
-                bar(font: .title3.weight(.semibold), height: titleBar, fraction: 0.62)
-                bar(font: .subheadline.weight(.semibold), height: subtitleBar, fraction: 0.4)
+                bar(font: .title3.weight(.medium), height: titleBar, fraction: 0.62)
+                bar(font: .subheadline.weight(.medium), height: subtitleBar, fraction: 0.4)
             case let .text(title, subtitle, dimmed):
-                line(title, font: .title3.weight(.semibold), large: large, shrinks: true)
+                line(title, font: .title3.weight(.medium), large: large, shrinks: true)
                     .foregroundStyle(style.label)
                     .opacity(dimmed ? 0.35 : 1)
-                line(subtitle, font: .subheadline.weight(.semibold).monospacedDigit(), large: large, shrinks: false)
+                line(subtitle, font: .subheadline.weight(.medium).monospacedDigit(), large: large, shrinks: false)
                     .foregroundStyle(style.secondaryLabel)
                     // "Locating…" breathes once the pin is down and the lookup runs; it holds steady while the map moves.
                     .modifier(PickerPulse(isActive: dimmed && !isMoving))
@@ -618,14 +618,14 @@ public struct LocationPicker: View {
         let out = buds.isOut("retry")
         return Button(action: retry) {
             Text(messages.retry)
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(style.label)
                 .lineLimit(1)
                 .pieceBudContent(out: out)
                 .padding(.horizontal, 16)
                 .frame(minHeight: 44)
-                .pieceLiquid(.capsule, tint: surfaceTint, interactive: false)
-                .contentShape(.capsule)
+                .pieceLiquid(PieceSquircle(), tint: surfaceTint, interactive: false)
+                .contentShape(PieceSquircle())
         }
         .buttonStyle(LiquidPressStyle())
         .fixedSize()
@@ -654,8 +654,8 @@ public struct LocationPicker: View {
             }
     }
 
-    /// The red Confirm capsule. It buds down out of the card once the spot has its answer and melts back up into it
-    /// while the map moves, its red draining as it goes so it never sits over the address.
+    /// The ink Confirm button. It buds down out of the card once the spot has its answer and melts back up into it
+    /// while the map moves, its ink draining as it goes so it never sits over the address.
     private var confirmButton: some View {
         let out = buds.isOut("confirm")
         let home = confirmHeight / 2 + PieceLiquid.apart + confirmHeight * PieceLiquid.homeScale / 2
@@ -682,8 +682,8 @@ public struct LocationPicker: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, minHeight: 50)
-            .pieceLiquid(.capsule, tint: out && isEnabled ? style.confirm : nil, interactive: false)
-            .contentShape(.capsule)
+            .pieceLiquid(PieceSquircle(), tint: out && isEnabled ? style.confirm : nil, interactive: false)
+            .contentShape(PieceSquircle())
         }
         .buttonStyle(LiquidPressStyle())
         .disabled(!confirmEnabled || !out)
@@ -711,7 +711,7 @@ public struct LocationPicker: View {
                     let symbol = denied ? "location.slash" : isAtUser ? "location.fill" : "location"
                     // One glyph blurs out as the next sharpens in.
                     Image(systemName: symbol)
-                        .font(.body.weight(.semibold))
+                        .font(.body.weight(.medium))
                         .foregroundStyle(denied ? style.secondaryLabel : style.label)
                         .id(symbol)
                         .transition(motion.swap)
@@ -1091,7 +1091,7 @@ private struct PickerPin: View {
                             .fill(style.pinInk)
                             .frame(width: dot, height: dot)
                     }
-                    .shadow(color: .black.opacity(0.24), radius: 2, y: 1)
+                    .shadow(color: .black.opacity(0.16), radius: 2, y: 1)
             }
             .frame(width: head, height: height, alignment: .top)
             // As the tip meets the ground the pin gives a little from the tip, wider and shorter by the same factor,
@@ -1504,6 +1504,25 @@ private struct LocationPickerExample: View {
 #Preview("Dark") {
     LocationPickerExample()
         .preferredColorScheme(.dark)
+}
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
 }
 
 // MARK: - Piece motion

@@ -24,7 +24,7 @@ import SwiftUI
 ///   - style: Colors and track metrics. Defaults to the SwiftPieces house palette, adapting to light and dark.
 ///   - format: Formats the readout and the VoiceOver value. Defaults to up to two decimals.
 public struct ExpandingTrack: View {
-    /// Colors and metrics for the track. `.standard` is the house palette: a brand red fill with dark ink in a neutral glass bar.
+    /// Colors and metrics for the track. `.standard` is the house palette: an ink fill with the background color on it, in a neutral glass bar.
     public struct Style: Sendable {
         /// The glass tint of the bar. `.clear`, the default, leaves it neutral glass.
         public var trough: Color
@@ -55,10 +55,10 @@ public struct ExpandingTrack: View {
             cornerRadius: CGFloat = 12
         ) {
             self.trough = trough ?? .clear
-            self.fill = fill ?? adaptive(light: 0xFF0000, dark: 0xFF0000)
-            self.ink = ink ?? adaptive(light: 0x141414, dark: 0x141414)
-            self.label = label ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
+            self.fill = fill ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
+            self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xA6A49F)
             self.restHeight = restHeight
             self.activeHeight = activeHeight
             self.cornerRadius = cornerRadius
@@ -158,7 +158,7 @@ public struct ExpandingTrack: View {
             HStack(spacing: 12) {
                 if let symbol {
                     Image(systemName: symbol)
-                        .font(.body.weight(.semibold))
+                        .font(.body.weight(.medium))
                         .foregroundStyle(isDragging ? style.label : style.secondaryLabel)
                         // Lights a beat behind the bar it labels.
                         .animation(motion.follow(PieceMotion.tight, rank: 1), value: isDragging)
@@ -170,7 +170,7 @@ public struct ExpandingTrack: View {
             }
             .frame(height: 44)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .sensoryFeedback(.impact(flexibility: .rigid), trigger: edgeTick)
         .sensoryFeedback(.selection, trigger: stepTick)
         // A drag the system cancels never reaches onEnded, so the bar is let go here too.
@@ -192,13 +192,14 @@ public struct ExpandingTrack: View {
     private func header(_ title: String) -> some View {
         HStack(alignment: .lastTextBaseline, spacing: 12) {
             Text(title.uppercased())
-                .font(.system(size: captionSize, weight: .semibold))
+                .font(.system(size: captionSize, weight: .medium))
                 .tracking(1)
                 .foregroundStyle(style.secondaryLabel)
                 .lineLimit(1)
             Spacer(minLength: 8)
             Text(range != nil ? numeral(format(lowerValue)) + dimmed("  –  ") + numeral(format(upperValue)) : numeral(format(upperValue)))
-            .font(.system(size: numeralSize, weight: .semibold))
+            .font(.system(size: numeralSize, weight: .regular))
+            .fontWeight(.regular)
             .tracking(-0.5)
             .monospacedDigit()
             .lineLimit(1)
@@ -347,7 +348,7 @@ public struct ExpandingTrack: View {
         let homeHalf = half * PieceLiquid.homeScale * fit
         let homeCenter = right - left > homeHalf * 2 ? min(max(drawn, left + homeHalf), right - homeHalf) : (left + right) / 2
         return Text(format(activeValue))
-            .font(.system(size: readoutSize, weight: .semibold, design: .rounded).monospacedDigit())
+            .font(.system(size: readoutSize, weight: .medium, design: .rounded).monospacedDigit())
             .foregroundStyle(style.label)
             .lineLimit(1)
             .pieceBudContent(out: out)
@@ -356,7 +357,7 @@ public struct ExpandingTrack: View {
             .frame(height: readoutHeight)
             .fixedSize()
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { readoutWidth = $0 }
-            .pieceLiquid(.capsule, interactive: false)
+            .pieceLiquid(PieceSquircle(), interactive: false)
             .pieceLiquidScale(out || reduceMotion ? 1 : fit)
             .pieceBud(out: out, rest: CGSize(width: center - half, height: -rise), home: CGSize(width: homeCenter - half, height: 0))
             .allowsHitTesting(false)
@@ -552,12 +553,12 @@ private struct ExpandingTrackExample: View {
         VStack(alignment: .leading, spacing: 30) {
             ExpandingTrack(value: $volume, symbol: "speaker.wave.3.fill") { ($0 * 100).formatted(.number.precision(.fractionLength(0))) }
                 .accessibilityLabel("Volume")
-            ExpandingTrack(value: $warmth, in: 2700...6500, step: 100, symbol: "sun.max.fill", title: "Warmth", style: .init(fill: adaptive(light: 0xFFC21A, dark: 0xFFC21A))) { "\(Int($0))K" }
-            ExpandingTrack(range: $price, in: 0...200, step: 5, minimumDistance: 10, title: "Price per night", style: .init(fill: adaptive(light: 0x00C4A7, dark: 0x00C4A7))) { "$\(Int($0))" }
+            ExpandingTrack(value: $warmth, in: 2700...6500, step: 100, symbol: "sun.max.fill", title: "Warmth", style: .init(fill: adaptive(light: 0x767674, dark: 0x9A9A9C))) { "\(Int($0))K" }
+            ExpandingTrack(range: $price, in: 0...200, step: 5, minimumDistance: 10, title: "Price per night") { "$\(Int($0))" }
         }
         .padding(.horizontal, 34)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -568,6 +569,25 @@ private struct ExpandingTrackExample: View {
 #Preview("Dark") {
     ExpandingTrackExample()
         .preferredColorScheme(.dark)
+}
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
 }
 
 // MARK: - Piece motion

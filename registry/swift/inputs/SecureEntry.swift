@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Secure Entry
-// description: A liquid glass password field with a focus ring and a round glass reveal bubble joined to it that keeps focus. Typing buds a strength chip out of the field that morphs its label from weak to strong beside a growing gauge, requirement chips bud out of the field and turn sage with drawn checks as each rule passes, and when all pass the field takes a sage tint with a check while the chips melt back into it; a refused entry shakes the field, tints it butter and buds an error chip joined below it.
+// description: A liquid glass password field with a focus ring and a round glass reveal bubble joined to it that keeps focus. Typing buds a strength chip out of the field that morphs its label from weak to strong beside a growing gauge, requirement chips bud out of the field and fill with ink and drawn checks as each rule passes, and when all pass the field takes an ink tint with a check while the chips melt back into it; a refused entry shakes the field, tints it red and buds an error chip joined below it.
 // category: inputs
 // pro: code-entry
 // minIOSVersion: "17.0"
@@ -51,14 +51,14 @@ public struct SecureEntry: View {
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(field: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, button: Color? = nil, ink: Color? = nil, strength: [Color]? = nil, success: Color? = nil, error: Color? = nil, height: CGFloat = 56, cornerRadius: CGFloat = 18) {
             self.field = field ?? .clear
-            self.label = label ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
+            self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xA6A49F)
             self.button = button ?? .clear
-            self.ink = ink ?? adaptive(light: 0x141414, dark: 0x141414)
-            // Butter warns while the password is weak or fair; sage says it is good.
-            self.strength = (strength?.isEmpty == false ? strength : nil) ?? [0xFFC21A, 0xFFC21A, 0x00C4A7, 0x00C4A7].map { adaptive(light: $0, dark: $0) }
-            self.success = success ?? adaptive(light: 0x00C4A7, dark: 0x00C4A7)
-            self.error = error ?? adaptive(light: 0xFFC21A, dark: 0xFFC21A)
+            self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
+            // Data in ink tints: a mid grey while the password is weak or fair, full ink once it is good.
+            self.strength = (strength?.isEmpty == false ? strength : nil) ?? [adaptive(light: 0x737373, dark: 0x8C8C8C), adaptive(light: 0x737373, dark: 0x8C8C8C), adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)]
+            self.success = success ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)
             self.height = max(height, 44)
             self.cornerRadius = cornerRadius
         }
@@ -188,7 +188,7 @@ public struct SecureEntry: View {
 
         VStack(alignment: .leading, spacing: 10) {
             Text(label.uppercased())
-                .font(.caption.weight(.semibold))
+                .font(.caption.weight(.medium))
                 .tracking(0.8)
                 .foregroundStyle(style.secondaryLabel)
 
@@ -207,7 +207,7 @@ public struct SecureEntry: View {
                                         .focused($focus, equals: .secure)
                                 }
                             }
-                            .font(.body.weight(.semibold))
+                            .font(.body.weight(.medium))
                             .foregroundStyle(ink)
                             .tint(ink)
                             .textContentType(.password)
@@ -220,9 +220,9 @@ public struct SecureEntry: View {
 
                             if checked {
                                 Image(systemName: "checkmark")
-                                    .font(.body.weight(.semibold))
+                                    .font(.body.weight(.medium))
                                     .foregroundStyle(style.ink)
-                                    // The outcome blurs into the sage glass on the success haptic's beat.
+                                    // The outcome blurs into the ink glass on the success haptic's beat.
                                     .transition(motion.swap)
                                     .accessibilityLabel("All requirements met")
                             }
@@ -267,7 +267,7 @@ public struct SecureEntry: View {
                 }
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         // When several change in one update the first listed wins, so an error keeps its own role. The field's tint and
         // check are the outcome, on the success haptic's beat; the chips keep their own springs.
@@ -307,7 +307,7 @@ public struct SecureEntry: View {
         return Button(action: toggleReveal) {
             ZStack {
                 Image(systemName: isRevealed ? "eye.slash" : "eye")
-                    .font(.body.weight(.semibold))
+                    .font(.body.weight(.medium))
                     .foregroundStyle(style.button == .clear ? style.label : style.ink)
                     .id(isRevealed)
                     .transition(motion.swap)
@@ -353,15 +353,15 @@ public struct SecureEntry: View {
         return CGSize(width: 0, height: -(rooms + depth + shrunk / 2) + max(shrunk - bubble, 0))
     }
 
-    /// The error chip: butter glass joined just under the field. Its message blurs from one wording to the next, and
+    /// The error chip: red glass joined just under the field. Its message blurs from one wording to the next, and
     /// it keeps the last one while it melts home.
     @ViewBuilder private var errorChip: some View {
         let message = error ?? shownError ?? ""
         let face = HStack(spacing: 6) {
             Image(systemName: "exclamationmark")
-                .font(.caption2.weight(.semibold))
+                .font(.caption2.weight(.medium))
             Text(message)
-                .font(.footnote.weight(.semibold))
+                .font(.footnote.weight(.medium))
                 .id(message)
                 .transition(PieceMotion(reduceMotion: reduceMotion).swap)
         }
@@ -408,7 +408,7 @@ public struct SecureEntry: View {
             ZStack {
                 ForEach(Self.levels, id: \.self) { level in
                     Text(level.uppercased())
-                        .font(.caption2.weight(.semibold))
+                        .font(.caption2.weight(.medium))
                         .tracking(0.8)
                 }
             }
@@ -419,12 +419,12 @@ public struct SecureEntry: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { strengthChip = $0 }
             .overlay {
                 if buds.contains("strength") {
-                    PieceMorphText(text: Self.levels[score - 1].uppercased(), font: .caption2.weight(.semibold))
+                    PieceMorphText(text: Self.levels[score - 1].uppercased(), font: .caption2.weight(.medium))
                         .tracking(0.8)
                         .foregroundStyle(style.ink)
                         .pieceBudContent(out: out)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .pieceLiquid(.capsule, tint: out ? color : nil, interactive: false)
+                        .pieceLiquid(PieceSquircle(), tint: out ? color : nil, interactive: false)
                         .pieceBud(out: out, home: homeOffset(above: [.error], depth: PieceLiquid.apart + (stacked ? gaugeHeight + meterSpacing : 0) + strengthChip / 2, height: strengthChip))
                 }
             }
@@ -453,7 +453,7 @@ public struct SecureEntry: View {
         }
     }
 
-    /// Unmet: neutral glass with an empty ring. Met: sage glass whose check draws in after the tint lands.
+    /// Unmet: neutral glass with an empty ring. Met: ink glass whose check draws in after the tint lands.
     /// `pops` is off for the rule that completes the set: the field's tint and check are that outcome, so they land alone.
     private func rule(_ requirement: Requirement, index: Int, pops: Bool) -> some View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
@@ -482,7 +482,7 @@ public struct SecureEntry: View {
             }
             .frame(width: min(ruleMark, 24), height: min(ruleMark, 24))
             Text(requirement.id)
-                .font(.footnote.weight(.semibold))
+                .font(.footnote.weight(.medium))
                 // One line beside its neighbour; stacked at accessibility sizes, a long label wraps rather than cut short.
                 .lineLimit(stacked ? nil : 1)
                 .minimumScaleFactor(0.8)
@@ -497,7 +497,7 @@ public struct SecureEntry: View {
                 face
                     .pieceBudContent(out: out)
                     // A met rule clicks into its tint on its tick's beat; a lost one drains back. The tint drains at
-                    // home too, so a sage chip never sits over the field as it melts in. A capsule while its label fits
+                    // home too, so a tinted chip never sits over the field as it melts in. A capsule while its label fits
                     // on one line.
                     .pieceLiquid(ChipShape(maxRadius: max(32, footnoteLine) / 2 + 4), tint: out && requirement.met ? style.success : nil, interactive: false)
                     .pieceLiquidScale(requirement.met && !reduceMotion ? 1 : 0.98)
@@ -569,15 +569,13 @@ public struct SecureEntry: View {
         }
     }
 
-    /// A capsule whose ends stop rounding at `maxRadius`, so a chip whose label wraps onto more lines becomes a rounded
-    /// rectangle rather than an oval whose curve cuts into its text. A chip of one line is a plain capsule.
+    /// A squircle (corners at 42% of its height) whose corners stop growing at `maxRadius`, so a chip whose label wraps
+    /// onto more lines keeps a rounded rectangle's corners rather than a curve that cuts into its text.
     private struct ChipShape: Shape {
         var maxRadius: CGFloat
 
         nonisolated func path(in rect: CGRect) -> Path {
-            rect.height / 2 <= maxRadius
-                ? Capsule().path(in: rect)
-                : RoundedRectangle(cornerRadius: maxRadius, style: .continuous).path(in: rect)
+            RoundedRectangle(cornerRadius: min(rect.height * 0.42, maxRadius), style: .continuous).path(in: rect)
         }
     }
 
@@ -651,7 +649,7 @@ private struct SecureEntryExample: View {
         }
         .padding(.horizontal, 30)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -662,6 +660,25 @@ private struct SecureEntryExample: View {
 #Preview("Dark") {
     SecureEntryExample()
         .preferredColorScheme(.dark)
+}
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
 }
 
 // MARK: - Piece motion

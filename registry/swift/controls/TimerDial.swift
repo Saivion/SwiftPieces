@@ -378,6 +378,7 @@ public struct TimerDial: View {
             let unit = Text(verbatim: parts.unit).foregroundStyle(style.secondaryText.opacity(0.6))
             Text("\(dim)\(main)\(unit)")
                 .font(.system(size: size, weight: .regular))
+                .fontWeight(.regular)
                 .tracking(-size * 0.03)
                 .monospacedDigit()
                 .minimumScaleFactor(0.4)

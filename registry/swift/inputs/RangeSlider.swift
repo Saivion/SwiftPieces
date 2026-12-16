@@ -27,7 +27,7 @@ import SwiftUI
 ///   - readout: Where the values print: `.thumbs` (glass chips joined above each thumb that melt into one when they would touch), `.header` (a "lower – upper" line above the track), or `.hidden`.
 ///   - lowerLabel: VoiceOver label of the lower thumb. Defaults to "Minimum".
 ///   - upperLabel: VoiceOver label of the upper thumb. Defaults to "Maximum".
-///   - style: Colors and metrics. Defaults to the SwiftPieces house palette (a brand red span joining neutral glass thumbs over a quiet line), adapting to light and dark.
+///   - style: Colors and metrics. Defaults to the SwiftPieces house palette (an ink span joining neutral glass thumbs over a quiet line), adapting to light and dark.
 ///   - format: Turns a value into the text shown in the readouts and spoken by VoiceOver. A `FormatStyle` (such as `.currency(code:)` or `.percent`) or a closure. Defaults to a plain number with as many decimals as `step` has (up to two without a step).
 public struct RangeSlider<V: BinaryFloatingPoint>: View where V.Stride: BinaryFloatingPoint {
     /// Colors and metrics. `.standard` is the house palette.
@@ -55,13 +55,13 @@ public struct RangeSlider<V: BinaryFloatingPoint>: View where V.Stride: BinaryFl
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(track: Color? = nil, fill: Color? = nil, thumb: Color? = nil, thumbBorder: Color? = nil, ink: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, chip: Color? = nil, trackHeight: CGFloat = 8, thumbSize: CGFloat = 28) {
-            self.track = track ?? adaptive(light: 0xE6E4DE, dark: 0x2A2A2A)
-            self.fill = fill ?? adaptive(light: 0xFF0000, dark: 0xFF0000)
+            self.track = track ?? adaptive(light: 0xE6E6E6, dark: 0x2A2A2A)
+            self.fill = fill ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.thumb = thumb ?? .clear
-            self.thumbBorder = thumbBorder ?? adaptive(light: 0x141414, dark: 0x141414)
-            self.ink = ink ?? adaptive(light: 0x141414, dark: 0x141414)
-            self.label = label ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
+            self.thumbBorder = thumbBorder ?? adaptive(light: 0x0A0A0A, dark: 0x0A0A0A)
+            self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
+            self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xA6A49F)
             self.chip = chip ?? .clear
             self.trackHeight = max(trackHeight, 2)
             self.thumbSize = max(thumbSize, 16)
@@ -209,7 +209,7 @@ public struct RangeSlider<V: BinaryFloatingPoint>: View where V.Stride: BinaryFl
             .environment(\.layoutDirection, .leftToRight)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .accessibilityElement(children: .contain)
         .saturation(isEnabled ? 1 : 0)
         .opacity(isEnabled ? 1 : 0.45)
@@ -233,7 +233,7 @@ public struct RangeSlider<V: BinaryFloatingPoint>: View where V.Stride: BinaryFl
             HStack(spacing: 8) { ForEach(values.indices, id: \.self) { values[$0] } }
             VStack(alignment: .leading, spacing: 2) { ForEach(values.indices, id: \.self) { values[$0] } }
         }
-        .font(.title3.weight(.semibold).monospacedDigit())
+        .font(.title3.weight(.medium).monospacedDigit())
         .foregroundStyle(style.label)
         .contentTransition(active != nil ? .identity : reduceMotion ? .opacity : .numericText())
         // Numbers roll without overshoot, whatever spring moves the thumbs; a change with no animation stays instant.
@@ -326,7 +326,7 @@ public struct RangeSlider<V: BinaryFloatingPoint>: View where V.Stride: BinaryFl
     /// A chip's text, padded to its capsule. `lit` sets the ink a grabbed thumb's chip uses on the span's tint.
     private func chip(_ text: Text, lit: Bool) -> some View {
         text
-            .font(.footnote.weight(.semibold).monospacedDigit())
+            .font(.footnote.weight(.medium).monospacedDigit())
             .lineLimit(1)
             .foregroundStyle(lit ? style.ink : style.label)
             // Digits roll as the chips merge or split; under the finger they change in place.
@@ -340,7 +340,7 @@ public struct RangeSlider<V: BinaryFloatingPoint>: View where V.Stride: BinaryFl
     /// beat after the thumb lifts and drains with it; scoped here, so the chip's position keeps its own transaction.
     private func glassChip(_ content: some View, lit: Bool) -> some View {
         content
-            .pieceLiquid(.capsule, tint: lit ? style.fill : style.chip == .clear ? nil : style.chip, interactive: false)
+            .pieceLiquid(PieceSquircle(), tint: lit ? style.fill : style.chip == .clear ? nil : style.chip, interactive: false)
             .animation(motion.follow(PieceMotion.tight, rank: 1), value: lit)
     }
 
@@ -724,11 +724,11 @@ private struct RangeSliderExample: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 40) {
             RangeSlider(value: $price, in: 0...1000, step: 10, readout: .header, lowerLabel: "Minimum price", upperLabel: "Maximum price", format: .currency(code: "USD").precision(.fractionLength(0)))
-            RangeSlider(value: $age, in: 18...80, step: 1, minimumDistance: 5, lowerLabel: "Youngest age", upperLabel: "Oldest age", style: .init(fill: adaptive(light: 0x00C4A7, dark: 0x00C4A7))) { "\(Int($0))" }
+            RangeSlider(value: $age, in: 18...80, step: 1, minimumDistance: 5, lowerLabel: "Youngest age", upperLabel: "Oldest age") { "\(Int($0))" }
         }
         .padding(.horizontal, 30)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -739,6 +739,25 @@ private struct RangeSliderExample: View {
 #Preview("Dark") {
     RangeSliderExample()
         .preferredColorScheme(.dark)
+}
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
 }
 
 // MARK: - Piece motion

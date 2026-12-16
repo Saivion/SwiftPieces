@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Time Slot Picker
-// description: "Bookable times as a grid of liquid glass pills, formatted in the user's locale and clock. The red selection flows to the time you tap like liquid, along a row or across rows: the edges facing the new slot lead and the far edges follow, so it stretches toward the pick and gathers in, while the label under it turns to ink. Taken times are outlined and struck through, and a tap on one shakes it with a firm tick instead of selecting it. For appointments, tables, classes and deliveries."
+// description: "Bookable times as a grid of liquid glass pills, formatted in the user's locale and clock. The ink selection flows to the time you tap like liquid, along a row or across rows: the edges facing the new slot lead and the far edges follow, so it stretches toward the pick and gathers in, while the label under it turns to the background color. Taken times are outlined and struck through, and a tap on one shakes it with a firm tick instead of selecting it. For appointments, tables, classes and deliveries."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -9,7 +9,7 @@
 
 import SwiftUI
 
-/// Colors and metrics for `TimeSlotPicker`. `.standard` is the house palette: the brand red on neutral glass.
+/// Colors and metrics for `TimeSlotPicker`. `.standard` is the house palette: ink on neutral glass.
 public struct TimeSlotPickerStyle: Sendable {
     /// The selection.
     public var accent: Color
@@ -25,10 +25,10 @@ public struct TimeSlotPickerStyle: Sendable {
     public var spacing: CGFloat
 
     public init(
-        accent: Color = TimeSlotPickerStyle.adaptive(light: 0xFF0000, dark: 0xFF0000),
-        onAccent: Color = TimeSlotPickerStyle.adaptive(light: 0x141414, dark: 0x141414),
-        label: Color = TimeSlotPickerStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        unavailable: Color = TimeSlotPickerStyle.adaptive(light: 0x8B8984, dark: 0x6F6D69),
+        accent: Color = .primary,
+        onAccent: Color = Color(uiColor: .systemBackground),
+        label: Color = TimeSlotPickerStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        unavailable: Color = TimeSlotPickerStyle.adaptive(light: 0x737373, dark: 0x6F6D69),
         slotHeight: CGFloat = 44,
         spacing: CGFloat = 8
     ) {
@@ -51,7 +51,7 @@ public struct TimeSlotPickerStyle: Sendable {
     }
 }
 
-/// A grid of bookable times whose red selection flows to the time you pick.
+/// A grid of bookable times whose ink selection flows to the time you pick.
 ///
 /// - Parameters:
 ///   - slots: The times, in order, each open or taken. Build them from your availability; the start time is the identity.
@@ -106,7 +106,7 @@ public struct TimeSlotPicker: View {
             .coordinateSpace(.named("TimeSlotPicker.grid"))
             .background { pill }
             .background { glass }
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
             .opacity(isEnabled ? 1 : 0.45)
             .sensoryFeedback(.selection, trigger: picks)
             .sensoryFeedback(.impact(flexibility: .rigid), trigger: refusals)
@@ -146,9 +146,9 @@ public struct TimeSlotPicker: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: style.slotHeight * min(typeScale, 1.6))
                 .overlay {
-                    if !slot.isAvailable { Capsule().strokeBorder(style.unavailable.opacity(0.35), lineWidth: 1) }
+                    if !slot.isAvailable { PieceSquircle().strokeBorder(style.unavailable.opacity(0.35), lineWidth: 1) }
                 }
-                .contentShape(.capsule)
+                .contentShape(PieceSquircle())
                 .animation(.easeOut(duration: 0.2), value: chosen)
         }
         .buttonStyle(PiecePressStyle(depth: 2))
@@ -158,7 +158,7 @@ public struct TimeSlotPicker: View {
         .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 
-    /// One glass capsule under each open time, in their own group under the labels so the text stays crisp.
+    /// One glass squircle under each open time, in their own group under the labels so the text stays crisp.
     private var glass: some View {
         PieceLiquidGroup(spacing: 0) {
             ZStack(alignment: .topLeading) {
@@ -166,7 +166,7 @@ public struct TimeSlotPicker: View {
                 ForEach(slots.filter(\.isAvailable)) { slot in
                     if let frame = frames[slot.start] {
                         Color.clear
-                            .pieceLiquid(.capsule, interactive: false)
+                            .pieceLiquid(PieceSquircle(), interactive: false)
                             .frame(width: frame.width, height: frame.height)
                             .offset(x: frame.minX, y: frame.minY)
                     }
@@ -181,7 +181,7 @@ public struct TimeSlotPicker: View {
             TimeSlotPickerEdge(value: maxX) { maxX in
                 TimeSlotPickerEdge(value: minY) { minY in
                     TimeSlotPickerEdge(value: maxY) { maxY in
-                        Capsule()
+                        PieceSquircle()
                             .fill(style.accent)
                             .frame(width: max(maxX - minX, 0), height: max(maxY - minY, 0))
                             .scaleEffect(shown ? 1 : 0.6)
@@ -290,13 +290,13 @@ private struct TimeSlotPickerExample: View {
                     .foregroundStyle(.secondary)
                     .contentTransition(.numericText())
             }
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
             TimeSlotPicker(slots: slots, selection: $time)
         }
         .padding(24)
         .frame(maxWidth: 420)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(TimeSlotPickerStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(TimeSlotPickerStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
         .onAppear { time = slots[4].start }
     }
 }
@@ -308,6 +308,25 @@ private struct TimeSlotPickerExample: View {
 #Preview("Dark") {
     TimeSlotPickerExample()
         .preferredColorScheme(.dark)
+}
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
 }
 
 // MARK: - Piece motion

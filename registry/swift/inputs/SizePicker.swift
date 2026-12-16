@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Size Picker
-// description: "A glass row of sizes with a red pill that flows to the one you tap, its leading edge reaching the new size first. Sold out sizes are struck through and shake when tapped, and a short note under the row says what is left: in stock, only two left, or that a size is sold out. For clothes, shoes, cup sizes and plan tiers. VoiceOver reads each size with its note, and sold out sizes as dimmed."
+// description: "A glass row of sizes with a brighter glass lens that flows to the one you tap, its leading edge reaching the new size first. Sold out sizes are struck through and shake when tapped, and a short note under the row says what is left: in stock, only two left, or that a size is sold out. For clothes, shoes, cup sizes and plan tiers. VoiceOver reads each size with its note, and sold out sizes as dimmed."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -11,7 +11,7 @@ import SwiftUI
 
 /// Colors for `SizePicker`. `.standard` is the house palette.
 public struct SizePickerStyle: Sendable {
-    /// The pill on the chosen size.
+    /// The pill on the chosen size: a brighter glass lens by default.
     public var accent: Color
     /// The chosen size's label.
     public var onAccent: Color
@@ -23,11 +23,11 @@ public struct SizePickerStyle: Sendable {
     public var note: Color
 
     public init(
-        accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = SizePickerStyle.adaptive(light: 0x141414, dark: 0x141414),
-        label: Color = SizePickerStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        unavailable: Color = SizePickerStyle.adaptive(light: 0xA8A59F, dark: 0x5E5C59),
-        note: Color = SizePickerStyle.adaptive(light: 0x5C5A56, dark: 0xA6A49F)
+        accent: Color = SizePickerStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3C),
+        onAccent: Color = SizePickerStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        label: Color = SizePickerStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        unavailable: Color = SizePickerStyle.adaptive(light: 0xA8A8A8, dark: 0x5E5E5E),
+        note: Color = SizePickerStyle.adaptive(light: 0x404040, dark: 0xA6A49F)
     ) {
         self.accent = accent
         self.onAccent = onAccent
@@ -108,7 +108,7 @@ public struct SizePicker: View {
                 .animation(motion.value, value: noteText)
                 .accessibilityAddTraits(.updatesFrequently)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         .sensoryFeedback(.selection, trigger: picks)
         .sensoryFeedback(.error, trigger: shakes)
@@ -140,6 +140,7 @@ public struct SizePicker: View {
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .foregroundStyle(chosen ? style.onAccent : out ? style.unavailable : style.label)
+            .fontWeight(chosen ? Font.Weight.medium : .regular)
             .animation(.easeOut(duration: 0.2), value: chosen)
             .frame(width: cell, height: cell)
             .overlay {
@@ -160,6 +161,11 @@ public struct SizePicker: View {
             SizePickerEdge(value: upper) { upper in
                 RoundedRectangle(cornerRadius: cell * 0.42, style: .continuous)
                     .fill(style.accent)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: cell * 0.42, style: .continuous)
+                            .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+                    }
+                    .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
                     .frame(width: max((upper - lower) * pitch - gap, cell * 0.6), height: cell)
                     .offset(x: lower * pitch)
             }
@@ -228,7 +234,7 @@ private struct SizePickerExample: View {
                 Spacer()
                 Text("Size guide").foregroundStyle(.tertiary)
             }
-            .font(.subheadline.weight(.semibold))
+            .font(.subheadline.weight(.medium))
             SizePicker(selection: $size, sizes: ["XS", "S", "M", "L", "XL", "XXL"], unavailable: ["XS", "XXL"]) { size in
                 if size == "L" { return "Only 2 left" }
                 if size == "S" { return "Runs small, try a size up" }
@@ -237,7 +243,7 @@ private struct SizePickerExample: View {
         }
         .frame(width: 320)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(SizePickerStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(SizePickerStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 

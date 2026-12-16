@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Signature Pad
-// description: "A signature field that lays smooth, velocity-weighted ink into a Canvas as the finger moves, thinning on quick flicks and pooling on slow turns, over a baseline whose Sign here hint fades on the first stroke. Under the paper floats one liquid glass toolbar: Undo buds out of one end of the Type instead pill and Clear out of the other the moment they can act, joined to it by liquid necks, and melt back into it when they can't; the pill morphs to Draw instead, and a sage glass Signed chip lands once the signature counts. Undo after Clear, strokes that rescale with the pad on rotation, and export to a transparent PNG or a vector PDF."
+// description: "A signature field that lays smooth, velocity-weighted ink into a Canvas as the finger moves, thinning on quick flicks and pooling on slow turns, over a baseline whose Sign here hint fades on the first stroke. Under the paper floats one liquid glass toolbar: Undo buds out of one end of the Type instead pill and Clear out of the other the moment they can act, joined to it by liquid necks, and melt back into it when they can't; the pill morphs to Draw instead, and a glass Signed chip with a green check lands once the signature counts. Undo after Clear, strokes that rescale with the pad on rotation, and export to a transparent PNG or a vector PDF."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.5.0"
@@ -149,9 +149,9 @@ public struct SignaturePad: View {
         public var label: Color
         /// The baseline and the hint.
         public var secondary: Color
-        /// The sign-here cross: the one accent on the pad.
+        /// The sign-here cross. Ink by default.
         public var mark: Color
-        /// The glass tint of the Signed chip that appears once the signature counts.
+        /// The check and word of the clear glass Signed chip that appears once the signature counts: the status green.
         public var signed: Color
         /// The glass tint of the Type instead, Undo and Clear bubbles. `.clear`, the default, leaves them neutral glass.
         public var control: Color
@@ -165,11 +165,11 @@ public struct SignaturePad: View {
         /// Pass only what you want to change; `nil` colors keep the house palette value.
         public init(pad: Color? = nil, ink: Color? = nil, label: Color? = nil, secondary: Color? = nil, mark: Color? = nil, signed: Color? = nil, control: Color? = nil, lineWidth: CGFloat = 5, cornerRadius: CGFloat = 26, height: CGFloat? = 200) {
             self.pad = pad ?? adaptive(light: 0xFFFFFF, dark: 0x1C1C1C)
-            self.ink = ink ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.label = label ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.secondary = secondary ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
-            self.mark = mark ?? adaptive(light: 0xFF0000, dark: 0xFF0000)
-            self.signed = signed ?? adaptive(light: 0x00C4A7, dark: 0x00C4A7)
+            self.ink = ink ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondary = secondary ?? adaptive(light: 0x404040, dark: 0xA6A49F)
+            self.mark = mark ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.signed = signed ?? adaptive(light: 0x1F8F45, dark: 0x3CCF6A)
             self.control = control ?? .clear
             self.lineWidth = max(lineWidth, 0.5)
             self.cornerRadius = cornerRadius
@@ -267,7 +267,7 @@ public struct SignaturePad: View {
                 .overlay(alignment: .topTrailing) { signedChip.padding(14) }
             controls
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         .animation(motion.snap, value: typing)
         // The chip pops in with the success tap the first time a signature counts, lands on a snap after later pauses,
@@ -328,20 +328,20 @@ public struct SignaturePad: View {
         .onGeometryChange(for: CGSize.self) { $0.size } action: { padSize = $0 }
     }
 
-    /// A small sage glass Signed chip in the paper's top trailing corner once the signing is done: the signature
+    /// A small clear glass Signed chip, its check and word green, in the paper's top trailing corner once the signing is done: the signature
     /// counts (a stray dot never shows it) and the pad has been still for a moment. It never takes a touch. Nothing on the pad is glass for it to bud from, so it rises in on its own. VoiceOver
     /// already reads Signed as the pad's value, so the chip stays out of the tree.
     @ViewBuilder private var signedChip: some View {
         if showsSigned {
             PieceLiquidGroup {
                 Label(String(localized: "Signed"), systemImage: "checkmark")
-                    .font(.caption.weight(.semibold))
+                    .font(.caption.weight(.medium))
                     .labelStyle(SignedLabelStyle())
-                    // House ink: it reads on sage, in light and dark alike.
-                    .foregroundStyle(Color(red: 0x14 / 255, green: 0x14 / 255, blue: 0x14 / 255))
+                    // Success is a green word and check on clear glass.
+                    .foregroundStyle(style.signed)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
-                    .pieceLiquid(.capsule, tint: style.signed, interactive: false)
+                    .pieceLiquid(PieceSquircle(), interactive: false)
             }
             // Grows from its trailing end, out of the corner it sits in.
             .transition(LiquidRise(scale: 0.6, shift: 12, reduceMotion: reduceMotion))
@@ -356,7 +356,7 @@ public struct SignaturePad: View {
             Spacer(minLength: 0)
             HStack(alignment: .lastTextBaseline, spacing: 10) {
                 Image(systemName: "xmark")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(style.mark)
                     .padding(.bottom, 9)
                     .accessibilityHidden(true)
@@ -371,7 +371,7 @@ public struct SignaturePad: View {
             // The status line: the hint while the pad is empty.
             HStack(alignment: .top, spacing: 8) {
                 Text(prompt)
-                    .font(.footnote.weight(.semibold))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(style.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
@@ -497,7 +497,7 @@ public struct SignaturePad: View {
                 toolbar(stacked: true)
             }
         }
-        .font(.subheadline.weight(.semibold))
+        .font(.subheadline.weight(.medium))
         .frame(maxWidth: .infinity)
     }
 
@@ -570,7 +570,7 @@ public struct SignaturePad: View {
                             .id(typing)
                             .transition(motion.swap)
                     }
-                    PieceMorphText(text: typing ? String(localized: "Draw instead") : String(localized: "Type instead"), font: .subheadline.weight(.semibold))
+                    PieceMorphText(text: typing ? String(localized: "Draw instead") : String(localized: "Type instead"), font: .subheadline.weight(.medium))
                 }
             }
             .buttonStyle(PadButtonStyle(color: style.label, tint: controlTint))
@@ -893,7 +893,7 @@ private struct PadButtonStyle: ButtonStyle {
             .pieceBudContent(out: out)
             .padding(.horizontal, round ? 0 : 16)
             .frame(minWidth: 40, minHeight: 40)
-            .pieceLiquid(.capsule, tint: tint, interactive: false)
+            .pieceLiquid(PieceSquircle(), tint: tint, interactive: false)
             // A shallower sink than the default, about 1.5pt a side: the chrome stays quiet next to the ink.
             .modifier(LiquidPress(pressed: configuration.isPressed, depth: 1.5))
             .padding(2)
@@ -995,7 +995,7 @@ private struct SignaturePadExample: View {
         SignaturePad(signature: $signature)
             .padding(.horizontal, 20)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+            .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -1006,6 +1006,25 @@ private struct SignaturePadExample: View {
 #Preview("Dark") {
     SignaturePadExample()
         .preferredColorScheme(.dark)
+}
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
 }
 
 // MARK: - Piece motion

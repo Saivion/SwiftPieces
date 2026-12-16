@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Address Field
-// description: A liquid glass address field for checkout, delivery and sign-up. Type-ahead suggestions pour down out of the field as a glass list with the matched text picked out, a clear or searching bubble buds from the field's end, and picking a row with a tap or the hardware keyboard buds a spinner bubble beside it while it resolves into a structured address with street, city, state, postal code, country and coordinate; the list then melts back into the field as the address settles in with the locality on a second line and a sage check, keeping the typed text usable with a "Use as typed" row and a butter retry bubble when a lookup fails.
+// description: A liquid glass address field for checkout, delivery and sign-up. Type-ahead suggestions pour down out of the field as a glass list with the matched text picked out, a clear or searching bubble buds from the field's end, and picking a row with a tap or the hardware keyboard buds a spinner bubble beside it while it resolves into a structured address with street, city, state, postal code, country and coordinate; the list then melts back into the field as the address settles in with the locality on a second line and a green check, keeping the typed text usable with a "Use as typed" row and a red retry bubble when a lookup fails.
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.2.0"
@@ -177,7 +177,7 @@ public struct AddressField: View {
         public var highlight: Color
         /// The verified check block.
         public var success: Color
-        /// Lookup errors: the warning mark on a failed row and the tint of its retry bubble. Butter by default.
+        /// Lookup errors: the warning mark on a failed row and the tint of its retry bubble. The status red by default.
         public var error: Color
         /// Glyphs on solid blocks and tinted glass.
         public var ink: Color
@@ -196,14 +196,14 @@ public struct AddressField: View {
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(field: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, focusRing: Color? = nil, highlight: Color? = nil, success: Color? = nil, error: Color? = nil, ink: Color? = nil, pin: Color? = nil, tiles: [Color]? = nil, height: CGFloat = 56, cornerRadius: CGFloat = 18) {
             self.field = field ?? .clear
-            self.label = label ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
-            self.focusRing = focusRing ?? adaptive(light: 0xFF0000, dark: 0xFF0000)
+            self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xA6A49F)
+            self.focusRing = focusRing ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.highlight = highlight ?? Color.primary.opacity(0.08)
-            self.success = success ?? adaptive(light: 0x00C4A7, dark: 0x00C4A7)
-            self.error = error ?? adaptive(light: 0xFFC21A, dark: 0xFFC21A)
-            self.ink = ink ?? adaptive(light: 0x141414, dark: 0x141414)
-            self.pin = pin ?? adaptive(light: 0xFF0000, dark: 0xFF0000)
+            self.success = success ?? adaptive(light: 0x1F8F45, dark: 0x3CCF6A)
+            self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)
+            self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
+            self.pin = pin ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.tiles = tiles ?? []
             self.height = max(height, 44)
             self.cornerRadius = cornerRadius
@@ -336,7 +336,7 @@ public struct AddressField: View {
                 }
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         // When several of these change in one update the first listed wins, so a failed lookup keeps the error role as
         // its row grows. The list refining as you type is text being read and moves on `value`, which never overshoots,
@@ -504,7 +504,7 @@ public struct AddressField: View {
         let size = min(badgeSize, 36)
         let arrive = motion.swap.animation(address == resolvedHere ? motion.success : motion.snap)
         return Image(systemName: "checkmark")
-            .font(.system(size: size * 0.46, weight: .semibold))
+            .font(.system(size: size * 0.46, weight: .medium))
             .foregroundStyle(style.ink)
             .frame(width: size, height: size)
             .background(style.success, in: .circle)
@@ -525,7 +525,7 @@ public struct AddressField: View {
                         .transition(motion.swap)
                 } else {
                     Image(systemName: "xmark")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(size: 16, weight: .medium))
                         .foregroundStyle(style.label)
                         .transition(motion.swap)
                 }
@@ -648,7 +648,7 @@ public struct AddressField: View {
     }
 
     /// Beside the chosen row, out of the list's end: it spins while the pick resolves, and when a lookup fails and can
-    /// be tried again it turns butter with a retry arrow. Tapping it then tries again.
+    /// be tried again it turns red with a retry arrow. Tapping it then tries again.
     private var rowBubble: some View {
         let out = buds.isOut("row")
         let resolving = resolvingID != nil
@@ -664,7 +664,7 @@ public struct AddressField: View {
                         .transition(motion.swap)
                 } else {
                     Image(systemName: "arrow.clockwise")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(size: 16, weight: .medium))
                         .foregroundStyle(style.ink)
                         .transition(motion.swap)
                 }
@@ -709,7 +709,7 @@ public struct AddressField: View {
         }
     }
 
-    /// The warning mark in a row's glyph column: a small butter disc with an ink exclamation mark.
+    /// The warning mark in a row's glyph column: a small red disc with an exclamation mark.
     private var warningMark: some View {
         Image(systemName: "exclamationmark")
             .font(.caption)
@@ -824,7 +824,7 @@ public struct AddressField: View {
             .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
     }
 
-    /// The suggestions request failed. Its retry is the butter bubble that buds out of the list beside this row.
+    /// The suggestions request failed. Its retry is the red bubble that buds out of the list beside this row.
     private func failedRow(_ message: String) -> some View {
         HStack(spacing: 12) {
             if showsRowGlyphs { warningMark }
@@ -1347,7 +1347,7 @@ private struct AddressFieldExample: View {
             .padding(.vertical, 40)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 

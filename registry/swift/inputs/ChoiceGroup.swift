@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Choice Group
-// description: "Radio and checkbox lists in one piece, as rows on a liquid glass card. In a single choice the selection is one red drop that flows from ring to ring: it stretches toward the row you tap, its leading edge first, and gathers into the ring. In a multiple choice each box floods red and draws its check in ink with a small pop. Each row takes a title and an optional detail on the trailing side, the whole row is the tap target, and VoiceOver reads it as a selected or unselected button."
+// description: "Radio and checkbox lists in one piece, as rows on a liquid glass card. In a single choice the selection is one ink drop that flows from ring to ring: it stretches toward the row you tap, its leading edge first, and gathers into the ring. In a multiple choice each box floods with ink and draws its check in the background color with a small pop. Each row takes a title and an optional detail on the trailing side, the whole row is the tap target, and VoiceOver reads it as a selected or unselected button."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -9,7 +9,7 @@
 
 import SwiftUI
 
-/// Colors and type for `ChoiceGroup`. `.standard` is the house palette: the brand red on a neutral glass card.
+/// Colors and type for `ChoiceGroup`. `.standard` is the house palette: ink on a neutral glass card.
 public struct ChoiceGroupStyle: Sendable {
     /// The selection: the radio drop and ring, and checked boxes.
     public var accent: Color
@@ -29,13 +29,13 @@ public struct ChoiceGroupStyle: Sendable {
     public var cornerRadius: CGFloat
 
     public init(
-        accent: Color = ChoiceGroupStyle.adaptive(light: 0xFF0000, dark: 0xFF0000),
-        check: Color = ChoiceGroupStyle.adaptive(light: 0x141414, dark: 0x141414),
-        control: Color = ChoiceGroupStyle.adaptive(light: 0xC9C7C1, dark: 0x4A4A48),
-        label: Color = ChoiceGroupStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        secondaryLabel: Color = ChoiceGroupStyle.adaptive(light: 0x5C5A56, dark: 0xA6A49F),
-        divider: Color = ChoiceGroupStyle.adaptive(light: 0xE4E2DD, dark: 0x343434),
-        pressed: Color = ChoiceGroupStyle.adaptive(light: 0xECEBE7, dark: 0x2C2C2C),
+        accent: Color = .primary,
+        check: Color = Color(uiColor: .systemBackground),
+        control: Color = ChoiceGroupStyle.adaptive(light: 0xC9C9C9, dark: 0x4A4A4A),
+        label: Color = ChoiceGroupStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        secondaryLabel: Color = ChoiceGroupStyle.adaptive(light: 0x404040, dark: 0xA6A49F),
+        divider: Color = ChoiceGroupStyle.adaptive(light: 0xE4E4E4, dark: 0x343434),
+        pressed: Color = ChoiceGroupStyle.adaptive(light: 0xECECEC, dark: 0x2C2C2C),
         cornerRadius: CGFloat = 22
     ) {
         self.accent = accent
@@ -129,7 +129,7 @@ public struct ChoiceGroup<Option: Hashable>: View {
             }
             card
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         .sensoryFeedback(.selection, trigger: picks)
         .accessibilityElement(children: .contain)
@@ -356,7 +356,7 @@ private struct ChoiceGroupExample: View {
         .padding(24)
         .frame(maxWidth: 420)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(ChoiceGroupStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(ChoiceGroupStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 

@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Guests Pill
-// description: "A glass guests pill that grows a panel of steppers out of itself, joined beneath it as one piece of liquid glass: adults, children and, if you want them, pets. Each tap flashes its button red and rolls the count, a count at its limit dims its button, and when the panel drains back in the pill reads the party in words and resizes to fit. For bookings, reservations, tickets and any headcount in a form."
+// description: "A glass guests pill that grows a panel of steppers out of itself, joined beneath it as one piece of liquid glass: adults, children and, if you want them, pets. Each tap flashes its button ink and rolls the count, a count at its limit dims its button, and when the panel drains back in the pill reads the party in words and resizes to fit. For bookings, reservations, tickets and any headcount in a form."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.1.0"
@@ -29,12 +29,12 @@ public struct GuestsPillStyle: Sendable {
     public var sounds: Bool
 
     public init(
-        accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = GuestsPillStyle.adaptive(light: 0x141414, dark: 0x141414),
-        label: Color = GuestsPillStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        secondaryLabel: Color = GuestsPillStyle.adaptive(light: 0x5C5A56, dark: 0xA6A49F),
-        control: Color = GuestsPillStyle.adaptive(light: 0xEBEAE5, dark: 0x2E2E2E),
-        divider: Color = GuestsPillStyle.adaptive(light: 0xE2E0DB, dark: 0x2E2E2E),
+        accent: Color = .primary,
+        onAccent: Color = Color(uiColor: .systemBackground),
+        label: Color = GuestsPillStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        secondaryLabel: Color = GuestsPillStyle.adaptive(light: 0x404040, dark: 0xA6A49F),
+        control: Color = GuestsPillStyle.adaptive(light: 0xEBEBEB, dark: 0x2E2E2E),
+        divider: Color = GuestsPillStyle.adaptive(light: 0xE3E3E3, dark: 0x2E2E2E),
         sounds: Bool = true
     ) {
         self.accent = accent
@@ -144,7 +144,7 @@ public struct GuestsPill: View {
             HStack(spacing: 8) {
                 Image(systemName: "person")
                     .foregroundStyle(style.secondaryLabel)
-                PieceMorphText(text: shown, font: .body.weight(.semibold))
+                PieceMorphText(text: shown, font: .body.weight(.medium))
                     .foregroundStyle(style.label)
             }
             .accessibilityElement(children: .ignore)
@@ -163,7 +163,7 @@ public struct GuestsPill: View {
             }
             .padding(.vertical, 6)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         .sensoryFeedback(.increase, trigger: taps)
         .onChange(of: isOpen) { _, open in PieceSound.play(open ? .open : .close, if: style.sounds) }
@@ -181,7 +181,7 @@ public struct GuestsPill: View {
                 Text(row.title)
                     .foregroundStyle(style.label)
                 Text(row.detail)
-                    .font(.caption.weight(.semibold))
+                    .font(.caption.weight(.medium))
                     .foregroundStyle(style.secondaryLabel)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -195,7 +195,7 @@ public struct GuestsPill: View {
                 .accessibilityHidden(true)
             stepButton(row, by: 1, enabled: value < row.range.upperBound)
         }
-        .font(.body.weight(.semibold))
+        .font(.body.weight(.medium))
         .padding(.leading, 18)
         .padding(.trailing, 12)
         .frame(height: Self.rowHeight - 1)
@@ -216,7 +216,7 @@ public struct GuestsPill: View {
         let lit = flash == key
         return Button { step(row, by: delta) } label: {
             Image(systemName: delta > 0 ? "plus" : "minus")
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(lit ? style.onAccent : style.label)
                 .frame(width: 36, height: 36)
                 .background(lit ? style.accent : style.control, in: .circle)
@@ -281,8 +281,8 @@ private struct GuestsPillShell<Label: View, Panel: View>: View {
                 label
                     .padding(.horizontal, 16)
                     .frame(height: height)
-                    .pieceLiquid(Capsule())
-                    .contentShape(Capsule())
+                    .pieceLiquid(PieceSquircle())
+                    .contentShape(PieceSquircle())
             }
             .buttonStyle(PieceLiquidPressStyle())
             .onGeometryChange(for: CGSize.self) { $0.size } action: { pillSize = $0 }
@@ -298,8 +298,8 @@ private struct GuestsPillShell<Label: View, Panel: View>: View {
                 .frame(width: panelSize.width, height: panelSize.height, alignment: .top)
                 .pieceBudContent(out: out)
                 .frame(width: size.width, height: size.height, alignment: .top)
-                .clipShape(RoundedRectangle(cornerRadius: out ? 28 : size.height / 2, style: .continuous))
-                .pieceLiquid(RoundedRectangle(cornerRadius: out ? 28 : size.height / 2, style: .continuous), interactive: false)
+                .clipShape(RoundedRectangle(cornerRadius: out ? 22 : size.height * 0.42, style: .continuous))
+                .pieceLiquid(RoundedRectangle(cornerRadius: out ? 22 : size.height * 0.42, style: .continuous), interactive: false)
                 .offset(y: out ? pillSize.height + PieceLiquid.joined : 0)
                 .animation(PieceMotion(reduceMotion: reduceMotion).morph, value: panelSize)
         }
@@ -343,7 +343,7 @@ private struct GuestsPillExample: View {
     var body: some View {
         VStack(spacing: 14) {
             Text("Who's coming")
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(GuestsPillStyle.standard.secondaryLabel)
             GuestsPill(adults: $adults, children: $children, pets: $pets)
                 .zIndex(1)
@@ -351,7 +351,7 @@ private struct GuestsPillExample: View {
         }
         .padding(.top, 120)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(GuestsPillStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(GuestsPillStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -362,6 +362,25 @@ private struct GuestsPillExample: View {
 #Preview("Dark") {
     GuestsPillExample()
         .preferredColorScheme(.dark)
+}
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
 }
 
 // MARK: - Piece motion

@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Filter Rail
-// description: A scrolling rail of liquid glass filter chips with optional counts, resting apart as their own bubbles. Single-select marks the pick with a brand red glass puck that stretches between chips, its leading edge first, melting into each chip it crosses while every label turns to dark ink exactly under its edge; multi-select picks take the red tint with a check, file to the leading edge, and a counting Clear chip buds out of the first pick and melts back into the rail when cleared; the chosen chip scrolls into view, and edges fade only when content overflows.
+// description: A scrolling rail of liquid glass filter chips with optional counts, resting apart as their own bubbles. Single-select marks the pick with an ink glass puck that stretches between chips, its leading edge first, melting into each chip it crosses while every label turns to the background color exactly under its edge; multi-select picks take the ink tint with a check, file to the leading edge, and a counting Clear chip buds out of the first pick and melts back into the rail when cleared; the chosen chip scrolls into view, and edges fade only when content overflows.
 // category: inputs
 // pro: command-palette
 // minIOSVersion: "17.0"
@@ -34,7 +34,7 @@ public struct FilterRail: View {
         public var indicator: Color
         /// Text on the single-select puck.
         public var onIndicator: Color
-        /// Glass tints of multi-select picks, assigned by option position so a chip keeps its color. The house palette is the one brand red: a pick is a selection.
+        /// Glass tints of multi-select picks, assigned by option position so a chip keeps its color. The house palette is ink: a pick is a selection.
         public var blocks: [Color]
         /// Text on multi-select picks.
         public var ink: Color
@@ -44,12 +44,12 @@ public struct FilterRail: View {
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(chip: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, indicator: Color? = nil, onIndicator: Color? = nil, blocks: [Color]? = nil, ink: Color? = nil, chipHeight: CGFloat = 40) {
             self.chip = chip ?? .clear
-            self.label = label ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
-            self.indicator = indicator ?? adaptive(light: 0xFF0000, dark: 0xFF0000)
-            self.onIndicator = onIndicator ?? adaptive(light: 0x141414, dark: 0x141414)
-            self.blocks = (blocks?.isEmpty == false ? blocks : nil) ?? [adaptive(light: 0xFF0000, dark: 0xFF0000)]
-            self.ink = ink ?? adaptive(light: 0x141414, dark: 0x141414)
+            self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xA6A49F)
+            self.indicator = indicator ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.onIndicator = onIndicator ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
+            self.blocks = (blocks?.isEmpty == false ? blocks : nil) ?? [adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)]
+            self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
             self.chipHeight = chipHeight
         }
 
@@ -200,7 +200,7 @@ public struct FilterRail: View {
             // Sideways only: above and below, the shadows show in full.
             .padding(.vertical, -lift)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.4)
         .sensoryFeedback(.selection, trigger: selection)
         .onAppear {
@@ -239,7 +239,7 @@ public struct FilterRail: View {
         } label: {
             clearFace(count: selection.count)
                 .pieceBudContent(out: out)
-                .pieceLiquid(.capsule, interactive: false)
+                .pieceLiquid(PieceSquircle(), interactive: false)
                 .frame(minHeight: 44)
                 .contentShape(.rect)
         }
@@ -256,9 +256,9 @@ public struct FilterRail: View {
     private func clearFace(count: Int) -> some View {
         HStack(spacing: 6) {
             Image(systemName: "xmark")
-                .font(.caption.weight(.semibold))
+                .font(.caption.weight(.medium))
             Text("\(count)")
-                .font(.subheadline.weight(.semibold).monospacedDigit())
+                .font(.subheadline.weight(.medium).monospacedDigit())
                 .contentTransition(.numericText(value: Double(count)))
                 // A count: it rolls without overshoot, whatever spring the pick itself lands on.
                 .animation(PieceMotion(reduceMotion: reduceMotion).value, value: count)
@@ -283,8 +283,8 @@ public struct FilterRail: View {
                 labelRow(color: style.onIndicator, countColor: style.onIndicator.opacity(0.62))
                     .offset(x: -lower)
                     .frame(width: max(upper - lower, 0), height: style.chipHeight, alignment: .leading)
-                    .clipShape(.capsule)
-                    .pieceLiquid(.capsule, tint: style.indicator, interactive: false)
+                    .clipShape(PieceSquircle())
+                    .pieceLiquid(PieceSquircle(), tint: style.indicator, interactive: false)
                     .brightness(shade)
                     .pieceLiquidScale(scale)
                     .animation(sunk ? motion.press : motion.release, value: sunk)
@@ -411,7 +411,7 @@ public struct FilterRail: View {
         var body: some View {
             let picked = multiple && isSelected
             let ink: Color? = holdsPuck ? style.onIndicator : picked ? style.ink : nil
-            // Glass tinted only with meaning: the puck's red where it rests, a pick's tint, neutral otherwise.
+            // Glass tinted only with meaning: the puck's ink where it rests, a pick's tint, neutral otherwise.
             let tint: Color? = holdsPuck ? style.indicator : picked ? fill : style.chip == .clear ? nil : style.chip
             Button(action: action) {
                 ChipFace(title: title, count: count, check: picked, color: ink ?? style.label, countColor: ink?.opacity(0.62) ?? style.secondaryLabel, height: style.chipHeight)
@@ -423,7 +423,7 @@ public struct FilterRail: View {
                         }
                     }
                     // The tint comes on as the press springs back, so a pick clicks on in one motion.
-                    .pieceLiquid(.capsule, tint: tint, interactive: false)
+                    .pieceLiquid(PieceSquircle(), tint: tint, interactive: false)
                     .frame(minHeight: 44)
                     .contentShape(.rect)
                     .animation(PieceMotion(reduceMotion: reduceMotion).snap, value: picked)
@@ -449,16 +449,16 @@ public struct FilterRail: View {
             HStack(spacing: 6) {
                 if check {
                     Image(systemName: "checkmark")
-                        .font(.caption.weight(.semibold))
+                        .font(.caption.weight(.medium))
                         // A glyph arriving inside the glass blurs in, and blurs out as the pick lets go.
                         .transition(PieceMotion(reduceMotion: reduceMotion).swap)
                 }
                 Text(title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .lineLimit(1)
                 if let count {
                     Text(count.formatted())
-                        .font(.footnote.weight(.semibold).monospacedDigit())
+                        .font(.footnote.weight(.medium).monospacedDigit())
                         .foregroundStyle(countColor)
                 }
             }
@@ -495,8 +495,8 @@ private struct PuckEdge<Content: View>: View, Animatable {
     var body: some View { content(value) }
 }
 
-/// A capsule between two edges, in points from the rail's leading end, centered in the row. `inverted` adds the
-/// whole rect around it, so an even-odd fill draws everything but the capsule.
+/// A squircle between two edges, in points from the rail's leading end, centered in the row. `inverted` adds the
+/// whole rect around it, so an even-odd fill draws everything but the squircle.
 private struct PuckShape: Shape {
     var lower: CGFloat
     var upper: CGFloat
@@ -506,7 +506,7 @@ private struct PuckShape: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
         if inverted { path.addRect(rect) }
-        path.addPath(Capsule().path(in: CGRect(x: rect.minX + lower, y: rect.midY - height / 2, width: max(upper - lower, 0), height: height)))
+        path.addPath(PieceSquircle().path(in: CGRect(x: rect.minX + lower, y: rect.midY - height / 2, width: max(upper - lower, 0), height: height)))
         return path
     }
 }
@@ -533,7 +533,7 @@ private struct FilterRailExample: View {
             FilterRail(options: ["All", "Jazz", "Hip-Hop", "Classical", "Electronic", "Folk", "Ambient"], selection: $genres, allowsMultiple: true, counts: counts)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -544,6 +544,25 @@ private struct FilterRailExample: View {
 #Preview("Dark") {
     FilterRailExample()
         .preferredColorScheme(.dark)
+}
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
 }
 
 // MARK: - Piece motion
