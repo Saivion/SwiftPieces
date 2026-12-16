@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
-import { accent, blocks, font, ground, ink, surface } from "./palette";
+import { accent, font, ground, ink, surface } from "./palette";
 import { curve, shake, t, tiers, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 import { usePieceSound } from "./piece-sound";
@@ -270,10 +270,14 @@ export function ChoiceGroupPreview() {
 // MARK: - Swatch Picker
 
 const SWATCH = 34, SWATCH_GAP = 14, RING_GAP = 3, RING_W = 2.5;
-/** A ramp of neutral tints, light to deep (Clear glass: no candy swatches as content); the check takes the colour that
- *  reads on its swatch: ink on the quiet half, the page colour on the deep half. */
-const SWATCHES = [blocks.sand, blocks.butter, blocks.lilac, blocks.sky, blocks.sage, blocks.tangerine];
-const SWATCH_STEPS = [1, 4, 2, 0, 5].map((pick) => ({ ms: 900, pick }));
+/** Accent pass 3: a palette of ink, two greys, a pale grey, white and the one accent red, fixed like real paint chips so
+ *  they read the same in both themes, each with the check colour that reads on it. The red is the selection it rests
+ *  on (it holds longest); the scripted picks visit the others and come back. */
+const SWATCHES: { color: string; check: string }[] = [
+  { color: "#0a0a0a", check: "#ffffff" }, { color: "#4a4a4c", check: "#ffffff" }, { color: "#8e8e93", check: "#ffffff" },
+  { color: "#d1d1d6", check: "#0a0a0a" }, { color: "#ffffff", check: "#0a0a0a" }, { color: accent.main, check: accent.on },
+];
+const SWATCH_STEPS = [[5, 1800], [1, 900], [3, 900], [0, 900], [4, 900]].map(([pick, ms]) => ({ ms, pick }));
 
 export function SwatchPickerPreview() {
   const { step } = useLoop(SWATCH_STEPS);
@@ -283,9 +287,9 @@ export function SwatchPickerPreview() {
   return (
     <Stage scale={1.6}>
       <div className="relative flex" style={{ gap: u(SWATCH_GAP), padding: `0 ${u(out)}` }}>
-        {SWATCHES.map((color, i) => (
-          <span key={color} className="grid place-items-center" style={{ width: u(SWATCH), height: u(SWATCH), borderRadius: 9999, background: color }}>
-            <Check size={14} color={i < 3 ? ground.text : ground.bg} style={{ opacity: i === step.pick ? 1 : 0, transform: `scale(${i === step.pick ? 1 : 0.3})`, transition: t(["opacity", "transform"], "success") }} />
+        {SWATCHES.map(({ color, check }, i) => (
+          <span key={color} className="grid place-items-center" style={{ width: u(SWATCH), height: u(SWATCH), borderRadius: 9999, background: color, boxShadow: `inset 0 0 0 1px ${ground.line}` }}>
+            <Check size={14} color={check} style={{ opacity: i === step.pick ? 1 : 0, transform: `scale(${i === step.pick ? 1 : 0.3})`, transition: t(["opacity", "transform"], "success") }} />
           </span>
         ))}
         <span className="pointer-events-none absolute" style={{

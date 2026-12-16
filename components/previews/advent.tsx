@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
-import { font, ground } from "./palette";
+import { accent, font, ground } from "./palette";
 
 /*
  * Web preview for Flip Countdown.
@@ -16,11 +16,11 @@ const stage: CSSProperties = { position: "absolute", inset: 0, background: groun
 /* ---------- Flip Countdown ---------- */
 
 /** One split-flap card; the countdown loop below sets its halves and flaps each frame. */
-function FlipCardEl({ refEl }: { refEl: (n: HTMLDivElement | null) => void }) {
+function FlipCardEl({ refEl, color = ground.text }: { refEl: (n: HTMLDivElement | null) => void; color?: string }) {
   const half: CSSProperties = { position: "absolute", left: 0, right: 0, height: "50%", overflow: "hidden", background: ground.surface, border: `1px solid ${ground.line}` };
   const glyph: CSSProperties = { position: "absolute", left: 0, right: 0, height: "200%", display: "grid", placeItems: "center", lineHeight: 1 };
   return (
-    <div ref={refEl} style={{ position: "relative", width: "8.2cqmin", height: "11.8cqmin", perspective: 300, fontSize: "9cqmin", fontVariantNumeric: "tabular-nums", color: ground.text }}>
+    <div ref={refEl} style={{ position: "relative", width: "8.2cqmin", height: "11.8cqmin", perspective: 300, fontSize: "9cqmin", fontVariantNumeric: "tabular-nums", color }}>
       <div data-part="t" style={{ ...half, top: 0, borderRadius: "1.4cqmin 1.4cqmin 0 0", borderBottom: "none" }}><span style={{ ...glyph, top: 0 }}>0</span></div>
       <div data-part="b" style={{ ...half, bottom: 0, borderRadius: "0 0 1.4cqmin 1.4cqmin", borderTop: "none" }}><span style={{ ...glyph, bottom: 0 }}>0</span><div data-part="sh" style={{ position: "absolute", inset: 0, background: "#000", opacity: 0 }} /></div>
       <div data-part="ft" style={{ ...half, top: 0, borderRadius: "1.4cqmin 1.4cqmin 0 0", borderBottom: "none", transformOrigin: "50% 100%", zIndex: 3, backfaceVisibility: "hidden", visibility: "hidden" }}><span style={{ ...glyph, top: 0 }}>0</span><div data-part="sh" style={{ position: "absolute", inset: 0, background: "#000", opacity: 0 }} /></div>
@@ -90,7 +90,7 @@ export function FlipCountdownPreview() {
         {["days", "hrs", "min", "sec"].map((unit, u) => (
           <div key={unit} style={{ display: "grid", gap: "1.6cqmin", justifyItems: "center" }}>
             <div style={{ display: "flex", gap: "1cqmin" }}>
-              {[0, 1].map((k) => <FlipCardEl key={k} refEl={(n) => { cards.current[u * 2 + k] = n; }} />)}
+              {[0, 1].map((k) => <FlipCardEl key={k} color={unit === "sec" ? accent.main : ground.text} refEl={(n) => { cards.current[u * 2 + k] = n; }} />)}
             </div>
             <span style={{ fontSize: "2.4cqmin", color: ground.subtle, letterSpacing: "0.08em", textTransform: "uppercase" }}>{unit}</span>
           </div>

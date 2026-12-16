@@ -174,7 +174,7 @@ export function GuestsPillPreview() {
   });
   return (
     <Stage>
-      <PillShell open={open} width={shown.includes("pet") ? 196 : 140} panel={[300, GUEST_ROWS.length * 60 + 12]} lead={<Glyph d={ICON.person} size={18} color={ground.muted} />} label={shown}>
+      <PillShell open={open} width={shown.includes("pet") ? 196 : 140} panel={[300, GUEST_ROWS.length * 60 + 12]} lead={<Glyph d={ICON.person} size={18} color={accent.main} />} label={shown}>
         <div style={{ paddingBlock: u(6) }}>
           {GUEST_ROWS.map((row, i) => (
             <div key={row.id} className="flex items-center" style={{ height: u(60), paddingLeft: u(18), paddingRight: u(12), gap: u(10), borderTop: i ? `1px solid ${ground.line}` : undefined, fontSize: u(17) }}>
@@ -187,7 +187,7 @@ export function GuestsPillPreview() {
                 const enabled = delta < 0 ? counts[i] > row.min : true;
                 const button = (
                   <span key={delta} className="grid place-items-center" style={{
-                    width: u(36), height: u(36), borderRadius: u(36 * 0.42), ...(lit ? surface.lens : surface.fill), color: ground.text, opacity: enabled ? 1 : 0.35,
+                    width: u(36), height: u(36), borderRadius: u(36 * 0.42), ...(lit ? surface.lens : surface.fill), color: lit ? accent.main : ground.text, opacity: enabled ? 1 : 0.35,
                     transform: `scale(${lit ? 1.1 : 1})`, transition: "background-color 200ms ease-out, color 200ms ease-out, transform 180ms cubic-bezier(.3,1.6,.5,1), opacity 200ms ease-out",
                   }}>
                     <Glyph d={delta > 0 ? ICON.plus : ICON.minus} size={14} stroke={2} />

@@ -316,7 +316,7 @@ export function ConfirmSheetPreview() {
       <div data-motion className="absolute inset-x-0 flex justify-center" style={{ bottom: u(28), paddingInline: u(10), transform: `translateY(${u(offset)})`, transition: move(["transform"], flickCard) }}>
         <div className="flex w-full flex-col" style={{ maxWidth: u(476), padding: `${u(12)} ${u(24)} ${u(22)}`, borderRadius: u(30), ...surface.glass }}>
           <span className="self-center rounded-full" style={{ width: u(38), height: u(5), background: quiet }} />
-          <span ref={tile} data-motion className="flex items-center justify-center" style={{ marginTop: u(14), width: u(56), height: u(56), borderRadius: u(18), background: ground.field, color: tileDone ? status.ok : status.bad, transition: t("color", "morph") }}>
+          <span ref={tile} data-motion className="flex items-center justify-center" style={{ marginTop: u(14), width: u(56), height: u(56), borderRadius: u(18), background: ground.field, color: tileDone ? status.ok : accent.main, transition: t("color", "morph") }}>
             <span ref={glyph} data-motion className="flex">
               <Swap first={<Glyph d={G.trash} size={24} stroke={2} />} second={<Glyph d={G.check} size={24} stroke={2.2} />} showSecond={tileDone} role="morph" />
             </span>
@@ -327,8 +327,8 @@ export function ConfirmSheetPreview() {
           <LiquidGroup unit={u(1)} axis="y" style={{ marginTop: u(20) }}>
             <div className="flex flex-col" style={{ gap: u(liquid.apart) }}>
               {/* Above cancel, so cancel at home sits under it. The label morphs letter by letter; the delete confirm is the one filled red, and done it turns ink. */}
-              <Liquid tint={done ? signal.fill : status.badFill} className="relative flex items-center justify-center" style={{
-                zIndex: 1, height: u(ACTION_H), gap: u(8), color: done ? signal.on : "#fff", fontSize: u(17), fontWeight: 500,
+              <Liquid tint={done ? signal.fill : accent.main} className="relative flex items-center justify-center" style={{
+                zIndex: 1, height: u(ACTION_H), gap: u(8), color: done ? signal.on : accent.on, fontSize: u(17), fontWeight: 500,
                 transform: `scale(${phase === "press" ? confirmPress : 1})`, transition: `${t("transform", phase === "press" ? "press" : "release")}, ${t("background-color", "snap")}`,
               }}>
                 {phase === "busy" ? <Arrive key="spin"><Spinner color="#fff" /></Arrive> : done ? <Arrive key="check"><Glyph d={G.check} size={19} stroke={2.2} /></Arrive> : null}
@@ -435,7 +435,7 @@ export function PermissionSheetPreview() {
                   // little give.
                   transition: phase === "rest" ? "none" : phase === "deal" ? t(["transform", "filter"], "settle") : t(["transform", "opacity", "filter"], "reveal", 90 * rank),
                 }}>
-                  <span className="grid shrink-0 place-items-center" style={{ width: u(36), height: u(36), borderRadius: u(36 * 0.42), background: tint, color: ground.text }}><Glyph d={d} size={17} stroke={2} /></span>
+                  <span className="grid shrink-0 place-items-center" style={{ width: u(36), height: u(36), borderRadius: u(36 * 0.42), background: tint, color: i === 0 ? accent.main : ground.text }}><Glyph d={d} size={17} stroke={2} /></span>
                   <span className="min-w-0 flex-1 truncate" style={{ fontSize: u(15), fontWeight: 500 }}>{text}</span>
                   <span style={{ fontSize: u(12), fontWeight: 400, color: ground.muted }}>now</span>
                 </div>
@@ -460,7 +460,7 @@ export function PermissionSheetPreview() {
                   zIndex: 1, height: u(BUTTON_H), gap: u(8), color: signal.on, fontSize: u(17), fontWeight: 500,
                   transform: `scale(${pressed ? permissionPress : 1})`, transition: `${t("transform", pressed ? "press" : "release")}, ${t(["background-color", "color"], "morph", look)}`,
                 }}>
-                  {busy ? <Arrive key="spin"><Spinner color={signal.on} /></Arrive> : granted ? <Arrive key="check"><Glyph d={G.check} size={19} stroke={2.2} /></Arrive> : null}
+                  {busy ? <Arrive key="spin"><Spinner color={accent.main} /></Arrive> : granted ? <Arrive key="check"><span style={{ display: "flex", color: accent.main }}><Glyph d={G.check} size={19} stroke={2.2} /></span></Arrive> : null}
                   <MorphText text={buttonLabel} />
                 </Liquid>
                 <Liquid bud={{ out: !granted, home: [0, -skipHome] }} className="flex items-center justify-center" style={{ height: u(BUTTON_H), fontSize: u(17), fontWeight: 500, color: ground.text }}>

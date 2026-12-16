@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { accent, blocks, font, ground, ink, shade, signal, status, surface } from "./palette";
+import { accent, font, ground, ink, shade, signal, status, surface } from "./palette";
 import { follow, reduced, roles, springValue, type Role, type Spring } from "./piece-motion";
 import { BudContent, glass, Liquid, LiquidGroup } from "./piece-liquid";
 
@@ -191,10 +191,10 @@ export function FlipCardPreview() {
 // MARK: Parallax Card
 
 const WALKS = [
-  { name: "Alfama at dusk", word: "ALFAMA", facts: ["3.2 km", "1 h 10 min"], sky: ground.field, sun: blocks.sand },
-  { name: "River to Belém", word: "BELÉM", facts: ["6.8 km", "2 h"], sky: ground.field, sun: blocks.sand },
-  { name: "Graça viewpoints", word: "GRAÇA", facts: ["2.1 km", "45 min"], sky: ground.field, sun: blocks.sand },
-  { name: "Chiado bookshops", word: "CHIADO", facts: ["1.6 km", "40 min"], sky: ground.field, sun: blocks.sand },
+  { name: "Alfama at dusk", word: "ALFAMA", facts: ["3.2 km", "1 h 10 min"], sky: ground.field, sun: accent.main },
+  { name: "River to Belém", word: "BELÉM", facts: ["6.8 km", "2 h"], sky: ground.field, sun: accent.main },
+  { name: "Graça viewpoints", word: "GRAÇA", facts: ["2.1 km", "45 min"], sky: ground.field, sun: accent.main },
+  { name: "Chiado bookshops", word: "CHIADO", facts: ["1.6 km", "40 min"], sky: ground.field, sun: accent.main },
 ];
 
 const PARALLAX_SCALE = 1.28;
@@ -324,7 +324,7 @@ export function MotionCardPreview() {
   return (
     <Stage>
       <div ref={card} data-motion className="relative" style={{ width: u(TICKET_W), height: u(TICKET_H) }}>
-        <div className="absolute inset-0 overflow-hidden" style={{ borderRadius: u(26), background: ground.surface, color: ground.text, mask: cut, WebkitMask: cut }}>
+        <div className="absolute inset-0 overflow-hidden" style={{ borderRadius: u(26), background: accent.main, color: accent.on, mask: cut, WebkitMask: cut }}>
           <div className="flex flex-col" style={{ height: `${TEAR * 100}%`, padding: `${u(22)} ${u(22)} ${u(16)}` }}>
             {/* The caption chips are light glass on the ticket's face: 12pt in and 28pt tall, concentric with the 26pt
                 corners, their text in line with the title. They sit on the card, so they take no lift. */}
@@ -332,7 +332,7 @@ export function MotionCardPreview() {
               <LiquidGroup unit={u(1)} lift={false}>
                 <div className="flex items-center justify-between">
                   {[<span key="a" style={meta(u)}>ADMIT ONE</span>, <span key="n" style={mono(u)}>No. 0418</span>].map((label) => (
-                    <Liquid key={label.key} tint={surface.lensSolid} className="inline-flex items-center" style={{ height: u(28), paddingInline: u(10) }}>{label}</Liquid>
+                    <Liquid key={label.key} tint="rgba(255,255,255,0.2)" className="inline-flex items-center" style={{ height: u(28), paddingInline: u(10) }}>{label}</Liquid>
                   ))}
                 </div>
               </LiquidGroup>
@@ -340,7 +340,7 @@ export function MotionCardPreview() {
             <span style={{ ...display(40, font.displayTracking, u), marginTop: "auto" }}>Late Show</span>
             <span style={{ fontSize: u(15), fontWeight: 500, marginTop: u(4), ...dim }}>Sat 14 Nov · Screen 3</span>
           </div>
-          <span aria-hidden className="absolute" style={{ left: u(NOTCH + 8), right: u(NOTCH + 8), top: `calc(${TEAR * 100}% - ${u(0.75)})`, borderTop: `${u(1.5)} dashed ${ground.text}`, opacity: 0.3 }} />
+          <span aria-hidden className="absolute" style={{ left: u(NOTCH + 8), right: u(NOTCH + 8), top: `calc(${TEAR * 100}% - ${u(0.75)})`, borderTop: `${u(1.5)} dashed ${accent.on}`, opacity: 0.5 }} />
           <div className="flex items-center" style={{ height: `${(1 - TEAR) * 100}%`, gap: u(24), paddingInline: u(22) }}>
             {[["ROW", "F"], ["SEAT", "12"], ["DOORS", "21:40"]].map(([k, v]) => (
               <div key={k} className="flex flex-col" style={{ gap: u(4) }}>
@@ -359,10 +359,10 @@ export function MotionCardPreview() {
 // MARK: Swipe Deck
 
 const RECIPES = [
-  { title: "Miso aubergine", detail: "Vegetarian · Serves 2", minutes: 25, fill: ground.surface, bowl: ground.field },
-  { title: "Lemon orzo", detail: "One pot · Serves 4", minutes: 20, fill: ground.surface, bowl: ground.field },
-  { title: "Green curry", detail: "Spicy · Serves 3", minutes: 35, fill: ground.surface, bowl: ground.field },
-  { title: "Harissa chickpeas", detail: "Vegan · Serves 2", minutes: 30, fill: ground.surface, bowl: ground.field },
+  { title: "Miso aubergine", detail: "Vegetarian · Serves 2", minutes: 25, fill: ground.surface, bowl: accent.main },
+  { title: "Lemon orzo", detail: "One pot · Serves 4", minutes: 20, fill: ground.surface, bowl: accent.main },
+  { title: "Green curry", detail: "Spicy · Serves 3", minutes: 35, fill: ground.surface, bowl: accent.main },
+  { title: "Harissa chickpeas", detail: "Vegan · Serves 2", minutes: 30, fill: ground.surface, bowl: accent.main },
 ];
 const BADGES = { trailing: { title: "Keep", d: G.heart, fill: status.ok }, leading: { title: "Skip", d: G.x, fill: status.bad }, top: { title: "Save", d: G.bookmark, fill: ground.text } } as const;
 type Dir = keyof typeof BADGES;

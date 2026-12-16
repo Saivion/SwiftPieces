@@ -780,7 +780,7 @@ export function SkeletonLoaderPreview() {
             </div>
           }>
             <div className="flex items-center" style={{ gap: u(14 * S) }}>
-              <span className="grid shrink-0 place-items-center tabular-nums" style={{ width: u(64 * S), height: u(52 * S), borderRadius: u(radius.md * S), background: row.block, color: ground.text, fontFamily: font.stack, fontSize: u(15 * S), fontWeight: 400 }}>{row.time}</span>
+              <span className="grid shrink-0 place-items-center tabular-nums" style={{ width: u(64 * S), height: u(52 * S), borderRadius: u(radius.md * S), background: row.block, color: i === 0 ? accent.main : ground.text, fontFamily: font.stack, fontSize: u(15 * S), fontWeight: i === 0 ? 500 : 400 }}>{row.time}</span>
               <div>
                 <p style={{ fontSize: u(16 * S), fontWeight: 500 }}>{row.title}</p>
                 <p style={{ fontSize: u(14 * S), fontWeight: 400, color: ground.muted, marginTop: u(3 * S) }}>{row.sub}</p>
@@ -799,7 +799,7 @@ type Outcome = "success" | "failure" | "empty";
 const OUTCOMES: { kind: Outcome; eyebrow?: string; title: string; message: string; primary: string; secondary?: string; details?: boolean; block: string }[] = [
   { kind: "success", eyebrow: "Synced 10:42", title: "Backup complete", message: "2,418 photos and 36 videos are safe in your library.", primary: "Done", block: status.ok },
   { kind: "failure", title: "Couldn't sync", message: "Check your connection and try again.", primary: "Try again", secondary: "Not now", details: true, block: status.bad },
-  { kind: "empty", eyebrow: "Invoices", title: "No invoices yet", message: "Invoices you send to clients show up here.", primary: "New invoice", block: ground.text },
+  { kind: "empty", eyebrow: "Invoices", title: "No invoices yet", message: "Invoices you send to clients show up here.", primary: "New invoice", block: accent.main },
 ];
 
 /** Glyph paths in a unit box, matching the Swift `Glyph` shape. */
@@ -856,7 +856,7 @@ function PrimaryRow({ label, pressed, retrying }: { label: string; pressed: bool
       <span className="absolute right-0 top-0">
         <Liquid bud={{ out: retrying, home: [BUBBLE_HOME, 0] }} className="grid place-items-center" style={{ width: u(ACTION_H), height: u(ACTION_H) }}>
           <BudContent out={retrying}>
-            <span data-motion className="block rounded-full" style={{ width: u(22), height: u(22), border: `${u(2.2)} solid color-mix(in srgb, ${ground.text} 18%, transparent)`, borderTopColor: ground.text, animation: "fb-spin .8s linear infinite" }} />
+            <span data-motion className="block rounded-full" style={{ width: u(22), height: u(22), border: `${u(2.2)} solid color-mix(in srgb, ${ground.text} 18%, transparent)`, borderTopColor: accent.main, animation: "fb-spin .8s linear infinite" }} />
           </BudContent>
         </Liquid>
       </span>

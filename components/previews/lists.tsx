@@ -201,9 +201,9 @@ function swipePlacement(rank: number, count: number, revealed: number, still: bo
 }
 
 /** `tint` is the action's glyph and label colour: Clear glass draws every action as clear glass, Delete in red. */
-type SwipeAction = { d: string; label: string; tint: string };
+type SwipeAction = { d: string; label: string; tint: string; fill?: string };
 /** The first action sits at the row's edge, as `.swipeActions` places it. */
-const TRAILING: SwipeAction[] = [{ d: TRASH, label: "Delete", tint: status.bad }, { d: MOON, label: "Snooze", tint: ground.text }];
+const TRAILING: SwipeAction[] = [{ d: TRASH, label: "Delete", tint: accent.on, fill: accent.main }, { d: MOON, label: "Snooze", tint: ground.text }];
 const LEADING: SwipeAction[] = [{ d: ENVELOPE, label: "Read", tint: ground.text }];
 
 /**
@@ -233,7 +233,7 @@ function SwipeBubbles({ actions, edge, x, homing, swallowed, take, swells, still
     const scale = still ? 1 : liquid.homeScale + (1 - liquid.homeScale) * place.progress;
     return (
       <div key={a.label} data-motion className="absolute inset-y-0" style={{ [edge === "leading" ? "left" : "right"]: 0, width: pt(place.width, s), transform: `translateX(${pt(inward * (place.center - place.width / 2), s)}) scale(${scale.toFixed(4)})`, opacity: still ? Math.min(1, place.progress * 2) : 1 }}>
-        <Liquid radius={22} bud={isEdge ? undefined : { out: !melted, home: [(-inward * rank * (BUBBLE_W + GAP)) / 2, 0] }} className="flex h-full w-full items-center justify-center" style={{ color: a.tint }}>
+        <Liquid radius={22} tint={a.fill} bud={isEdge ? undefined : { out: !melted, home: [(-inward * rank * (BUBBLE_W + GAP)) / 2, 0] }} className="flex h-full w-full items-center justify-center" style={{ color: a.tint }}>
           <BudContent out={out}>
             <span className="flex flex-col items-center" style={{ gap: pt(6, s) }}>
               <span ref={isEdge ? icon : undefined} className="grid">
@@ -326,10 +326,10 @@ export function SwipeActionRowPreview() {
 // MARK: Depth Carousel
 
 const TRIPS = [
-  { city: "Lisbon", country: "PORTUGAL", dates: "Oct 12 – 16", nights: 4, block: ground.surface },
-  { city: "Kyoto", country: "JAPAN", dates: "Nov 3 – 10", nights: 7, block: ground.surface },
-  { city: "Oaxaca", country: "MEXICO", dates: "Dec 1 – 6", nights: 5, block: ground.surface },
-  { city: "Bergen", country: "NORWAY", dates: "Jan 18 – 21", nights: 3, block: ground.surface },
+  { city: "Lisbon", country: "PORTUGAL", dates: "Oct 12 – 16", nights: 4, block: ground.surface, disc: ground.field },
+  { city: "Kyoto", country: "JAPAN", dates: "Nov 3 – 10", nights: 7, block: ground.surface, disc: accent.main },
+  { city: "Oaxaca", country: "MEXICO", dates: "Dec 1 – 6", nights: 5, block: ground.surface, disc: ground.field },
+  { city: "Bergen", country: "NORWAY", dates: "Jan 18 – 21", nights: 3, block: ground.surface, disc: ground.field },
 ];
 
 /** A finger's slide along the track: it speeds up and slows down on its own, not on a spring. */
@@ -473,7 +473,7 @@ export function DepthCarouselPreview() {
                 // Held, a neighbor starts forward on the press spring; the tap's snap carries it the rest of the way.
                 <div key={trip.city} ref={(el) => { slots.current[k] = el; }} data-motion className="relative h-full shrink-0" style={{ width: pt(W, s), zIndex: v.z, transform: `scale(${leans ? 1 + 0.1 / 3 : 1})`, transition: t("transform", leans ? "press" : "snap") }}>
                   <div ref={(el) => { cards.current[k] = el; }} data-motion className="relative h-full overflow-hidden" style={{ borderRadius: pt(30, s), background: trip.block, color: ground.text, outline: `0.5px solid ${ground.line}`, transform: v.card, opacity: v.opacity, boxShadow: v.shadow }}>
-                    <span ref={(el) => { discs.current[k] = el; }} data-motion className="absolute rounded-full" style={{ width: pt(150, s), height: pt(150, s), left: pt(118, s), top: pt(46, s), background: ground.field, transform: v.disc }} />
+                    <span ref={(el) => { discs.current[k] = el; }} data-motion className="absolute rounded-full" style={{ width: pt(150, s), height: pt(150, s), left: pt(118, s), top: pt(46, s), background: trip.disc, transform: v.disc }} />
                     <div ref={(el) => { labels.current[k] = el; }} data-motion className="absolute inset-0 flex flex-col" style={{ padding: pt(18, s), transform: v.label }}>
                       <div className="flex justify-between" style={{ fontSize: pt(11, s), fontWeight: 500, letterSpacing: "0.1em" }}><span>{trip.country}</span><span>{trip.nights} NIGHTS</span></div>
                       <span className="mt-auto" style={{ fontSize: pt(36, s), fontWeight: 500, letterSpacing: "-0.04em", lineHeight: 1 }}>{trip.city}</span>

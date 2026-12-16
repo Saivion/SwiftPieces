@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { blocks, font, ground, ink, signal } from "./palette";
+import { accent, blocks, font, ground, ink, signal } from "./palette";
 import { pressScale, t, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -184,7 +184,7 @@ function Face({ id, shown }: { id: CardId; shown: boolean }) {
   const n = NOTICES[id];
   return (
     <div data-motion className="flex items-start" style={{ padding: u(14), gap: u(12), ...words(shown) }}>
-      <span className="grid shrink-0 place-items-center" style={{ width: u(38), height: u(38), borderRadius: u(12), background: FILL, color: ground.muted }}>
+      <span className="grid shrink-0 place-items-center" style={{ width: u(38), height: u(38), borderRadius: u(12), background: FILL, color: id === "gate" ? accent.main : ground.muted }}>
         <Glyph name={n.glyph} size={18} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col" style={{ gap: u(2) }}>
@@ -245,7 +245,7 @@ export function NoticeStackPreview() {
               width: u(s.armed ? CLEAR_W : GLASS), height: u(GLASS), marginLeft: "auto", fontSize: u(13), fontWeight: 500, color: signal.on,
               transition: t("width", "morph"),
             }}>
-              <span data-motion className="absolute inset-0 grid place-items-center" style={{ color: ground.text, opacity: s.armed || !headerOut ? 0 : 1, filter: `blur(${s.armed ? 4 : 0}px)`, transition: t(["opacity", "filter"], "snap") }}>
+              <span data-motion className="absolute inset-0 grid place-items-center" style={{ color: accent.main, opacity: s.armed || !headerOut ? 0 : 1, filter: `blur(${s.armed ? 4 : 0}px)`, transition: t(["opacity", "filter"], "snap") }}>
                 <Glyph name="xmark" size={12} stroke={1.7} />
               </span>
               <span data-motion style={words(headerOut)}><MorphText text={s.armed ? "Clear all" : ""} /></span>

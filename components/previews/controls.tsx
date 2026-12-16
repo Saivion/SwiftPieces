@@ -150,7 +150,7 @@ export function ElasticButtonPreview() {
     <Stage width={382}>
       <div className="relative flex w-full flex-col" style={{ gap: u(13) }}>
         <div className="relative flex">
-          <ElasticSurface step={step} mine={step.b === 0} still={still} lean={[0.64, 0.58]} fill={signal.fill}>Reserve table<Glyph name="arrow" size={18} width={1.9} /></ElasticSurface>
+          <ElasticSurface step={step} mine={step.b === 0} still={still} lean={[0.64, 0.58]} fill={signal.fill}>Reserve table<Glyph name="arrow" size={18} width={1.9} style={{ color: accent.main }} /></ElasticSurface>
           <Touch show={step.b === 0 && touching} x="64%" y="58%" dx={u(step.b === 0 ? step.pull : 0)} move={step.p === "drag" ? `transform ${DRAG_MS}ms ${hand}` : undefined} />
         </div>
         <div className="relative flex" style={{ gap: u(13) }}>
@@ -375,7 +375,7 @@ function HoldDots({ color, on, hidden, hideRole, still }: { color: string; on: (
   );
 }
 
-function HoldCapsule({ title, icon, done, fill, s, disabled, still }: { title: string; icon: string; done?: string; fill: string; s: HoldState; disabled?: boolean; still?: boolean }) {
+function HoldCapsule({ title, icon, done, fill, on = signal.on, s, disabled, still }: { title: string; icon: string; done?: string; fill: string; on?: string; s: HoldState; disabled?: boolean; still?: boolean }) {
   const popper = useRef<HTMLDivElement>(null);
   // The channel clicks shut: a 2% swell on the success beat, at most, since this guards destructive actions.
   useEffect(() => {
@@ -409,15 +409,15 @@ function HoldCapsule({ title, icon, done, fill, s, disabled, still }: { title: s
               <HoldTitle text={text} color={ground.text} />
               {/* The puck: where the liquid starts and drains back to. It stays under the fill, so the confirmed
                   block fades out over it rather than taking it along. */}
-              <span className="absolute grid place-items-center" style={{ left: u(5), top: u(5), width: u(PUCK), height: u(PUCK), borderRadius: u(PUCK * 0.42), background: fill, color: signal.on }}><Glyph name={icon} size={22} width={1.9} /></span>
+              <span className="absolute grid place-items-center" style={{ left: u(5), top: u(5), width: u(PUCK), height: u(PUCK), borderRadius: u(PUCK * 0.42), background: fill, color: on }}><Glyph name={icon} size={22} width={1.9} /></span>
               <div data-motion className="absolute inset-0" style={{
                 opacity: shown, transition: s.fading ? t("opacity", "dismiss") : still && s.wellRole ? t("opacity", s.wellRole) : "none",
               }}>
                 {/* The fill and an ink copy of everything on it, cut to the channel, so they invert exactly under its edge. */}
                 <div data-motion className="absolute inset-0" style={{ clipPath: clip, background: tone, transition: s.sealed ? t("background-color", "value") : "none" }}>
-                  <HoldDots color={`color-mix(in srgb, ${signal.on} 60%, transparent)`} on={(i) => s.passed >= i && s.level >= i / 4} hidden={s.sealed} hideRole={s.sealed ? "value" : null} still={still} />
-                  <HoldTitle text={text} color={signal.on} />
-                  <span className="absolute grid place-items-center" style={{ left: u(5), top: u(5), width: u(PUCK), height: u(PUCK), color: signal.on }}><Glyph name={icon} size={22} width={1.9} /></span>
+                  <HoldDots color={`color-mix(in srgb, ${on} 60%, transparent)`} on={(i) => s.passed >= i && s.level >= i / 4} hidden={s.sealed} hideRole={s.sealed ? "value" : null} still={still} />
+                  <HoldTitle text={text} color={on} />
+                  <span className="absolute grid place-items-center" style={{ left: u(5), top: u(5), width: u(PUCK), height: u(PUCK), color: on }}><Glyph name={icon} size={22} width={1.9} /></span>
                 </div>
               </div>
             </Liquid>
@@ -440,7 +440,7 @@ export function HoldToConfirmPreview() {
     <Stage width={382}>
       <div className="relative flex w-full flex-col" style={{ gap: u(13) }}>
         <div className="relative">
-          <HoldCapsule title="Hold to delete" icon="trash" s={s} still={still} fill={signal.fill} done="Deleted" />
+          <HoldCapsule title="Hold to delete" icon="trash" s={s} still={still} fill={accent.main} on={accent.on} done="Deleted" />
           <Touch show={s.holding} x={u(34)} y="62%" />
         </div>
         <HoldCapsule title="Hold to transfer" icon="arrow" s={holdRest} still={still} fill={signal.fill} disabled />
@@ -574,7 +574,7 @@ export function FanStackPreview() {
                       <BudContent out={!hidden}>
                         <span data-motion className="grid place-items-center rounded-full" style={{
                           width: u(FACE - RIM * 2), height: u(FACE - RIM * 2), background: faces[i], color: ground.muted, fontFamily: font.stack, fontSize: u(14 * FP), fontWeight: 500,
-                          boxShadow: still && lifted ? `inset 0 0 0 ${u(2 * FP)} ${ground.text}` : undefined,
+                          boxShadow: still && lifted ? `inset 0 0 0 ${u(2 * FP)} ${ground.text}` : i === 0 ? `inset 0 0 0 ${u(2 * FP)} ${accent.main}` : undefined,
                           ...(i > 0 ? { "--fs-cut": u(cut), maskImage: `radial-gradient(circle ${u(FACE / 2)} at calc(50% + var(--fs-cut)) 50%, transparent 99%, #000 100%)`, WebkitMaskImage: `radial-gradient(circle ${u(FACE / 2)} at calc(50% + var(--fs-cut)) 50%, transparent 99%, #000 100%)`, transition: fan("--fs-cut", i) } : {}),
                         } as CSSProperties}>{name.split(" ").map((w) => w[0]).join("")}</span>
                       </BudContent>

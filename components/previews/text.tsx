@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { blocks, font, ground, ink, surface } from "./palette";
+import { accent, blocks, font, ground, ink, surface } from "./palette";
 import { roles, springValue, t as tr, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 
@@ -123,7 +123,7 @@ function Reveal({ text, preset = "rise", delay = 0, duration = 0.8, on, highligh
                 </LiquidGroup>
               </span>
               <span data-motion className="relative inline-block" style={{ ...clip, ...base }}>{row}</span>
-              <span aria-hidden data-motion className="absolute whitespace-pre" style={{ left: "-0.16em", right: "-0.16em", top: 0, bottom: 0, paddingInline: "0.16em", color: ground.text, ...inked }}>{c.words.join(" ")}</span>
+              <span aria-hidden data-motion className="absolute whitespace-pre" style={{ left: "-0.16em", right: "-0.16em", top: 0, bottom: 0, paddingInline: "0.16em", color: accent.main, ...inked }}>{c.words.join(" ")}</span>
             </span>{" "}
           </span>
         );
@@ -181,7 +181,7 @@ function AlarmBlocks({ t, lens = false }: { t: number; lens?: boolean }) {
   return (
     <g filter={lens ? "url(#sp-gt-lens)" : undefined}>
       <rect width="400" height="300" fill={ground.field} />
-      <circle cx={200 - 70 + drift * 46} cy={158 + Math.cos(t * 0.35) * 14} r="95" fill={blocks.sky} />
+      <circle cx={200 - 70 + drift * 46} cy={158 + Math.cos(t * 0.35) * 14} r="95" fill={accent.main} />
       <rect x={200 + 110 - drift * 60 - 120} y={88} width="240" height="64" rx="32" fill={blocks.lilac} transform={`rotate(-12 ${200 + 110 - drift * 60} 120)`} />
       <rect x={200 + 90 + drift * 30 - 100} y={225} width="200" height="110" rx="26" fill={blocks.butter} />
     </g>

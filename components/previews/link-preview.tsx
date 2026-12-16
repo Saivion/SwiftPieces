@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { blocks, font, ground, ink, signal, shade } from "./palette";
+import { accent, blocks, font, ground, ink, shade } from "./palette";
 import { curve, follow, ms, pressScale, t, tiers } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 
@@ -84,8 +84,8 @@ function Cover() {
       </g>
       <path d="M0 46 L573 36" stroke={ink} strokeWidth="3" />
       <path d="M262 118 L292 80 L270 44 M322 118 L292 80 M254 42 H288" stroke={ink} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <rect x="170" y="114" width="230" height="22" rx="8" fill={signal.fill} />
-      <rect x="150" y="130" width="270" height="116" rx="20" fill={signal.fill} />
+      <rect x="170" y="114" width="230" height="22" rx="8" fill={accent.main} />
+      <rect x="150" y="130" width="270" height="116" rx="20" fill={accent.main} />
       <path d="M150 222 H420 V226 A20 20 0 0 1 400 246 H170 A20 20 0 0 1 150 226 Z" fill={ink} opacity="0.16" />
       <g fill={blocks.butter}>
         <rect x="168" y="148" width="40" height="42" rx="7" />

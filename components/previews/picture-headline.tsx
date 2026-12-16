@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useInView } from "@/lib/use-in-view";
-import { font, ground, paper } from "./palette";
+import { accent, font, ground, paper } from "./palette";
 import { follow, ms, springValue, t as tr, tiers, type Spring } from "./piece-motion";
 
 /*
@@ -48,7 +48,7 @@ const MARKS_HOLD = 550;
 const REPLAY_BEAT = 0.15;
 
 /** The scene colours: neutral greys, fixed like a photo's so a sticker reads the same in both themes (Clear glass:
- *  no colour-block content). The mascot sun is pale on a mid ground, with ink features. */
+ *  no colour-block content). The mascot sun is the one accent red (accent pass 3) on a mid ground, with ink features. */
 const art = {
   butter: "#cfcfcc", sky: "#d6d6d4", sage: "#a2a2a0", lilac: "#b4b4b2", sand: "#e4e4e1", tangerine: "#8e8e8c",
   red: "#f4f4f2", deepSky: "#7c7c7e", paleSage: "#ececea", deepSage: "#6b6b6d", night: "#1f1f21", moon: "#efefec", face: "#0a0a0a",
@@ -130,7 +130,7 @@ function SceneArt({ scene, w, t }: { scene: Scene; w: number; t: number }): Reac
       return (
         <>
           <rect width={w} height={h} fill={art.butter} />
-          <circle cx={cx} cy={cy} r={r} fill={art.red} />
+          <circle cx={cx} cy={cy} r={r} fill={accent.main} />
           {[-1, 1].map((side) => <ellipse key={side} cx={cx + side * r * 0.34} cy={cy - r * 0.12} rx={r * 0.13} ry={r * 0.2 * blink} fill={art.face} />)}
           <path d={`M${cx + Math.cos(a0) * sr} ${sy + Math.sin(a0) * sr} A${sr} ${sr} 0 0 1 ${cx + Math.cos(a1) * sr} ${sy + Math.sin(a1) * sr}`} fill="none" stroke={art.face} strokeWidth={r * 0.11} strokeLinecap="round" />
           <rect y={horizon} width={w} height={h - horizon} fill={art.sand} />

@@ -157,6 +157,7 @@ export function RescheduleDragPreview() {
         transform: `scale(${lifted ? 1.03 : 1})`,
         transition: `${tr("top", "snap")}, ${tr("transform", lifted ? "press" : "success")}, background 200ms, color 200ms, box-shadow 240ms`,
       }}>
+        <span aria-hidden className="absolute" style={{ left: u(4), top: u(8), bottom: u(8), width: u(3.5), borderRadius: u(2), background: accent.main }} />
         <div style={{ fontSize: u(14) }}>Coffee with Ari</div>
         <div style={{ fontSize: u(12), opacity: 0.75, fontVariantNumeric: "tabular-nums" }}>{range(start, 60)}</div>
       </div>
@@ -190,8 +191,8 @@ export function FaceIDButtonPreview() {
         <svg aria-hidden viewBox="0 0 24 24" style={{ width: u(24), height: u(24), overflow: "visible" }} fill="none" strokeLinecap="round" strokeLinejoin="round">
           <path d={CORNERS} stroke={ink} strokeWidth="1.7" pathLength={1} strokeDasharray="1" strokeDashoffset={passed ? 1 : 0} style={{ transition: passed ? "stroke-dashoffset 300ms ease-in" : "none" }} />
           <path d={FEATURES} stroke={ink} strokeWidth="1.7" opacity={passed ? 0 : 1} style={{ transition: "opacity 200ms" }} />
-          <line x1="4" x2="20" y1={5 + 14 * scan} y2={5 + 14 * scan} stroke={ink} strokeWidth="1.6" opacity={phase === "checking" ? 1 : 0} />
-          <path d={CHECK} stroke={ink} strokeWidth="2" pathLength={1} strokeDasharray="1" strokeDashoffset={passed ? 0 : 1} style={{ transition: passed ? "stroke-dashoffset 380ms cubic-bezier(.3,.7,.3,1) 220ms" : "none" }} />
+          <line x1="4" x2="20" y1={5 + 14 * scan} y2={5 + 14 * scan} stroke={accent.main} strokeWidth="1.6" opacity={phase === "checking" ? 1 : 0} />
+          <path d={CHECK} stroke={accent.main} strokeWidth="2" pathLength={1} strokeDasharray="1" strokeDashoffset={passed ? 0 : 1} style={{ transition: passed ? "stroke-dashoffset 380ms cubic-bezier(.3,.7,.3,1) 220ms" : "none" }} />
         </svg>
         <MorphText text={phase === "idle" ? "Sign in with Face ID" : phase === "checking" ? "Checking" : "You're in"} />
       </div>

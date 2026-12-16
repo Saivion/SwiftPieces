@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { blocks, font, ground, ink } from "./palette";
+import { accent, blocks, font, ground, ink } from "./palette";
 import { curve, reduced, rubberBand, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
@@ -286,7 +286,7 @@ export function DragToDismissPreview() {
               {[["Departs", "07:45"], ["Gate", "B12"], ["Seat", "14A"]].map(([k, v]) => (
                 <span key={k} className="flex flex-col" style={{ gap: "0.4cqw" }}>
                   <span style={{ ...meta, fontSize: "1.4cqw", opacity: 0.6 }}>{k}</span>
-                  <span style={{ fontSize: "4.4cqw", fontWeight: font.numeralWeight, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>{v}</span>
+                  <span style={{ fontSize: "4.4cqw", fontWeight: font.numeralWeight, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums", lineHeight: 1, color: k === "Gate" ? accent.main : undefined }}>{v}</span>
                 </span>
               ))}
             </div>

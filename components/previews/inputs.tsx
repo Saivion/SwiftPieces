@@ -294,7 +294,7 @@ const stepperSteps: readonly StepperState[] = [
 /** Ink on clear glass (Clear glass D1: the stepper's keys are glass, their glyphs ink). */
 const inkOnTint = ground.text;
 
-function Stepper({ value, min, max, block, press, tap, tapKey, scrub, ruler = 0, past = 0, track, stepMs }: { value: number; min: number; max: number; block?: string; press?: Key; tap?: Key; tapKey?: object; scrub?: boolean; ruler?: number; past?: number; track?: boolean; stepMs: number }) {
+function Stepper({ value, min, max, block, hot, press, tap, tapKey, scrub, ruler = 0, past = 0, track, stepMs }: { value: number; min: number; max: number; block?: string; hot?: boolean; press?: Key; tap?: Key; tapKey?: object; scrub?: boolean; ruler?: number; past?: number; track?: boolean; stepMs: number }) {
   const H = 50, gap = liquid.joined;
   const minusRef = useRef<HTMLSpanElement>(null), plusRef = useRef<HTMLSpanElement>(null);
   // A tap bounces its glyph once it commits; a scrub steps too fast for a bounce to read.
@@ -306,7 +306,7 @@ function Stepper({ value, min, max, block, press, tap, tapKey, scrub, ruler = 0,
   }, [tap, tapKey]);
   // Past a bound the pill strains against the stop with rubber-band resistance, about 4pt at most.
   const pull = rubberBand(past, 8);
-  const numeralInk = block ? inkOnTint : ground.text;
+  const numeralInk = hot ? accent.main : block ? inkOnTint : ground.text;
   const button = (name: Key, out: boolean) => {
     const down = press === name;
     // Home is just inside the pill's nearest end, shrunk, where the two are one shape.
@@ -353,7 +353,7 @@ export function ScrubStepperPreview() {
     <Stage width={200} scale={2.6}>
       <style>{rollKeyframes}</style>
       <div className="flex flex-col items-center" style={{ gap: u(14) }}>
-        <Stepper value={s.guests} min={1} max={10} press={s.press} tap={s.tap} tapKey={s} scrub={s.scrub} ruler={s.ruler} past={s.past} track={s.track} stepMs={s.ms} />
+        <Stepper hot value={s.guests} min={1} max={10} press={s.press} tap={s.tap} tapKey={s} scrub={s.scrub} ruler={s.ruler} past={s.past} track={s.track} stepMs={s.ms} />
         <Stepper value={s.chairs} min={0} max={3} press={s.pressChairs ? "plus" : undefined} tap={s.tapChairs ? "plus" : undefined} tapKey={s} stepMs={s.ms} />
       </div>
     </Stage>

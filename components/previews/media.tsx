@@ -51,7 +51,7 @@ function thrown(s: Spring, v: number): { easing: string; ms: number; near: numbe
 // MARK: Photo Viewer
 
 const PRINTS = [
-  { title: "Noon", ground: blocks.sand, shape: blocks.lilac },
+  { title: "Noon", ground: blocks.sand, shape: accent.main },
   { title: "Tide", ground: blocks.butter, shape: blocks.sand },
   { title: "Dusk", ground: blocks.lilac, shape: blocks.butter },
 ];

@@ -476,7 +476,7 @@ export function PromptChipsPreview() {
                       opacity: gone ? 0 : 1, filter: `blur(${gone ? pt(6, s) : "0px"})`,
                       transition: step === 0 ? "none" : gone ? "opacity 140ms ease-out, filter 140ms ease-out" : "opacity 300ms ease-out 100ms, filter 300ms ease-out 100ms",
                     }}>
-                      <span ref={me ? disc : undefined} className="grid shrink-0 place-items-center rounded-full" style={{ width: pt(32, s), height: pt(32, s), background: ground.field, color: ground.text }}><Icon d={d} size={pt(14, s)} stroke={2} /></span>
+                      <span ref={me ? disc : undefined} className="grid shrink-0 place-items-center rounded-full" style={{ width: pt(32, s), height: pt(32, s), background: ground.field, color: accent.main }}><Icon d={d} size={pt(14, s)} stroke={2} /></span>
                       <span className="truncate">{c}</span>
                     </span>
                   </Liquid>
@@ -607,7 +607,7 @@ export function SourceStackPreview() {
           {/* Room for the stack; the badges themselves fly on their own layer. */}
           <span data-motion style={{ width: pt(open ? 0 : slot, s), marginRight: pt(open ? -10 : 0, s), height: 1, transition: t(["width", "margin-right"], flight) }} />
           <span style={{ fontSize: pt(15, s), fontWeight: 500, whiteSpace: "nowrap" }}>{SOURCES.length} sources</span>
-          <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" style={{ width: pt(12, s), height: pt(12, s), color: ground.muted, transform: open ? "rotate(180deg)" : "none", transition: t("transform", "snap") }}>
+          <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" style={{ width: pt(12, s), height: pt(12, s), color: accent.main, transform: open ? "rotate(180deg)" : "none", transition: t("transform", "snap") }}>
             <path d="M6 9l6 6 6-6" />
           </svg>
         </span>
@@ -636,7 +636,7 @@ export function SourceStackPreview() {
                 <span className="truncate" style={{ fontSize: pt(15, s), fontWeight: 500, lineHeight: 1.25 }}>{title}</span>
                 <span className="truncate" style={{ fontSize: pt(12, s), fontWeight: 500, color: ground.muted }}>{[site, detail].filter(Boolean).join("  ·  ")}</span>
               </span>
-              <span className="grid shrink-0 place-items-center rounded-full" style={{ width: pt(24, s), height: pt(24, s), fontSize: pt(12, s), fontWeight: 500, color: ground.muted, background: `color-mix(in srgb, ${ground.muted} 12%, transparent)`, fontVariantNumeric: "tabular-nums" }}>{i + 1}</span>
+              <span className="grid shrink-0 place-items-center rounded-full" style={{ width: pt(24, s), height: pt(24, s), fontSize: pt(12, s), fontWeight: 500, color: accent.on, background: accent.main, fontVariantNumeric: "tabular-nums" }}>{i + 1}</span>
             </div>
           );
         })}
@@ -677,12 +677,13 @@ export function AssistantOrbPreview() {
 // MARK: Thought Orb
 
 /** The Swift `ThoughtOrb.Palette` presets, same hex values: the mark's colour is the kind of work. */
-/* Clear glass keeps the orb's kernel but in neutral chrome (silver, pale grey, graphite on near black): no hue in a
-   piece. The steps differ only in how bright the bands run, so the fade between them still shows. */
-const CHROME: OrbPalette = { bands: ["#8e8e93", "#e5e5ea", "#48484a", "#c7c7cc"], ground: "#141414", crest: "#ffffff", cool: "#d1d1d6", warm: "#aeaeb2" };
-const SEARCHING: OrbPalette = { bands: ["#636366", "#d1d1d6", "#3a3a3c", "#aeaeb2"], ground: "#121212", cool: "#e5e5ea", warm: "#8e8e93" };
-const READING: OrbPalette = { bands: ["#aeaeb2", "#f2f2f7", "#636366", "#d1d1d6"], ground: "#161616", cool: "#f2f2f7", warm: "#c7c7cc" };
-const WRITING: OrbPalette = { bands: ["#48484a", "#c7c7cc", "#2c2c2e", "#8e8e93"], ground: "#101010", cool: "#d1d1d6", warm: "#757578" };
+/* Accent pass 3: the orb's kernel in the house red family, the Foundation Light way (red #ff0000, hot pink #ff005c,
+   blush #ffc1d6 and wine #4a0a08) on the near-black glass ball: a red and blush core, not Siri neon. The steps differ
+   only in how bright the bands run, so the fade between them still shows. `CHROME` keeps its name for the callers. */
+const CHROME: OrbPalette = { bands: ["#ff0000", "#ffc1d6", "#4a0a08", "#ff005c"], ground: "#140808", crest: "#ffffff", cool: "#ffc1d6", warm: "#ff005c" };
+const SEARCHING: OrbPalette = { bands: ["#a30000", "#ff8fb0", "#3a0806", "#e0004f"], ground: "#120707", cool: "#ff8fb0", warm: "#e0004f" };
+const READING: OrbPalette = { bands: ["#ff3b3b", "#ffe0ea", "#6a100c", "#ff4f86"], ground: "#160909", cool: "#ffe0ea", warm: "#ff4f86" };
+const WRITING: OrbPalette = { bands: ["#7a0000", "#ff9fbd", "#2a0504", "#b8003f"], ground: "#100606", cool: "#ff9fbd", warm: "#b8003f" };
 const STEPS: [string, OrbPalette][] = [["Thinking", CHROME], ["Searching sources", SEARCHING], ["Reading the thread", READING], ["Drafting a reply", WRITING]];
 /** Swift's label beat: the letters, the capsule and the dots reshape together, quicker than morph for a toolbar pill. */
 const PILL_BEAT: Spring = { duration: 0.3, bounce: 0.2 };
@@ -722,7 +723,7 @@ export function ThoughtOrbPreview() {
               <Liquid radius="capsule" className="flex items-center whitespace-nowrap" style={{ height: pt(PILL_H, s), width: pt(capsule, s), paddingLeft: pt(MARK * 0.5, s), paddingRight: pt(MARK * 0.55, s), fontSize: pt(PILL_FONT, s), fontWeight: 500, color: `color-mix(in srgb, ${ground.text} 85%, transparent)`, transition: t("width", PILL_BEAT) }}>
                 <MorphText text={STEPS[step][0]} />
                 <span className="flex shrink-0" style={{ marginLeft: "auto", paddingLeft: pt(PILL_FONT * 0.3, s), gap: pt(PILL_FONT * 0.12, s) }} aria-hidden>
-                  {[0, 1, 2, 3].map((i) => <span key={i} data-motion className="rounded-full" style={{ width: pt(PILL_FONT * 0.16, s), height: pt(PILL_FONT * 0.16, s), background: ground.text, opacity: dotOpacity(i) }} />)}
+                  {[0, 1, 2, 3].map((i) => <span key={i} data-motion className="rounded-full" style={{ width: pt(PILL_FONT * 0.16, s), height: pt(PILL_FONT * 0.16, s), background: accent.main, opacity: dotOpacity(i) }} />)}
                 </span>
               </Liquid>
             </div>

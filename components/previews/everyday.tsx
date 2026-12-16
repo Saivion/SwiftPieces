@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
-import { accent, blocks, font, ground, ink, signal, status, surface } from "./palette";
+import { accent, blocks, font, ground, ink, signal, surface } from "./palette";
 import { shake, t, tiers, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 
@@ -473,9 +473,9 @@ export function TextDiffPreview() {
               return (
                 <span key={i} style={{
                   display: "inline-block", whiteSpace: "nowrap", overflow: "hidden", verticalAlign: "bottom", maxWidth: gone ? 0 : u(240), opacity: gone ? 0 : 1,
-                  color: kind === "del" && m === "changes" ? status.bad : ground.text,
+                  color: m === "changes" ? (kind === "del" ? ground.subtle : accent.main) : ground.text,
                   textDecorationLine: kind === "del" ? "line-through" : "underline", textDecorationThickness: u(1.5), textUnderlineOffset: u(3),
-                  textDecorationColor: m === "changes" ? (kind === "del" ? status.bad : ground.text) : "transparent",
+                  textDecorationColor: m === "changes" ? (kind === "del" ? ground.subtle : accent.main) : "transparent",
                   transition: [t("max-width", "morph"), "opacity .3s", "color .3s", "text-decoration-color .3s"].join(", "),
                 }}>{text}</span>
               );
@@ -531,7 +531,7 @@ export function QRCodePreview() {
               return <circle key={i} cx={x + 0.5} cy={y + 0.5} r={0.43} fill="#141414" style={{ transformBox: "fill-box", transformOrigin: "center", transform: `scale(${bits[i] ? 1 : 0})`, transition: `transform .45s cubic-bezier(.3,1.5,.5,1) ${Math.round(d * 22)}ms` }} />;
             })}
           </svg>
-          <span className="absolute grid place-items-center" style={{ left: "50%", top: "50%", width: u(38), height: u(38), margin: u(-19), borderRadius: u(11), background: "#0a0a0a", color: "#fff", boxShadow: `0 0 0 ${u(5)} #fff` }}>
+          <span className="absolute grid place-items-center" style={{ left: "50%", top: "50%", width: u(38), height: u(38), margin: u(-19), borderRadius: u(11), background: accent.main, color: accent.on, boxShadow: `0 0 0 ${u(5)} #fff` }}>
             <Icon d="M15 5H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H8" size={20} />
           </span>
         </div>
@@ -622,7 +622,7 @@ export function RelativeTimePreview() {
             <span className="relative grid place-items-center" style={{ width: u(32), height: u(32), borderRadius: u(32 * 0.42), background: ground.field, color: ground.muted }}><Icon d={d} size={15} /></span>
             <span className="relative flex flex-col" style={{ gap: u(2) }}>
               <span style={{ fontSize: u(15) }}>{title}</span>
-              <span className="overflow-hidden" style={{ fontSize: u(13), color: step.exact === i ? ground.text : ground.muted, transition: "color .2s" }}><Roll text={step.v[i]} /></span>
+              <span className="overflow-hidden" style={{ fontSize: u(13), color: step.v[i] === "just now" ? accent.main : step.exact === i ? ground.text : ground.muted, fontWeight: step.v[i] === "just now" ? 500 : 400, transition: "color .2s" }}><Roll text={step.v[i]} /></span>
             </span>
           </div>
         ))}
@@ -672,7 +672,7 @@ export function TranslateTogglePreview() {
           })}
         </div>
         <span className="relative flex items-center self-start" style={{ gap: u(8), height: u(40), padding: `0 ${u(16)}`, borderRadius: u(40 * 0.42), fontSize: u(14), fontWeight: 500, background: step.on ? signal.fill : ground.trough, color: step.on ? signal.on : ground.text, transition: "background-color .25s, color .25s" }}>
-          <Icon d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c0 4-3 7-6 8M13 21l4-9 4 9M14.5 18h5" size={16} />
+          <span style={{ display: "flex", color: accent.main }}><Icon d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c0 4-3 7-6 8M13 21l4-9 4 9M14.5 18h5" size={16} /></span>
           {step.on ? "Original" : "Translate"}
         </span>
       </div>

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { font, ground, signal } from "./palette";
+import { accent, font, ground, signal } from "./palette";
 import { pressScale, rubberBand, t, type Role } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, budStyle, liquid } from "./piece-liquid";
 
@@ -148,7 +148,7 @@ function FooterView({ state, pressed }: { state: Footer; pressed?: boolean }) {
             <div data-motion style={{ transform: `scale(${pressed ? RETRY_PRESS : 1})`, transition: t("transform", pressed ? "press" : "release") }}>
               <div data-motion style={budStyle({ out: failed, rest: [reach, 0], home: [0, 0] }, u(1))}>
                 {/* Signal while out; the tint drains as it melts home, so it dissolves into the pill as clear glass. */}
-                <Liquid radius={H * 0.42} tint={failed ? signal.fill : undefined} className="flex items-center justify-center" style={{ width: u(H), height: u(H), color: signal.on, transition: t("background-color", failed ? liquid.split : liquid.home) }}>
+                <Liquid radius={H * 0.42} tint={failed ? signal.fill : undefined} className="flex items-center justify-center" style={{ width: u(H), height: u(H), color: accent.main, transition: t("background-color", failed ? liquid.split : liquid.home) }}>
                   <BudContent out={failed}>{icon("M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.2h-4.2", 18, 1.7)}</BudContent>
                 </Liquid>
               </div>
@@ -158,7 +158,7 @@ function FooterView({ state, pressed }: { state: Footer; pressed?: boolean }) {
             <span className="relative shrink-0" style={{ width: u(DISC), height: u(DISC) }}>
               <Swap on={state === "spin"}>
                 <svg aria-hidden viewBox="0 0 24 24" style={{ width: u(DISC), height: u(DISC), animation: "pl-spin .9s linear infinite" }}>
-                  <circle cx="12" cy="12" r="10" fill="none" stroke={ground.muted} strokeWidth={1.7} strokeLinecap="round" strokeDasharray="45 63" />
+                  <circle cx="12" cy="12" r="10" fill="none" stroke={accent.main} strokeWidth={1.7} strokeLinecap="round" strokeDasharray="45 63" />
                 </svg>
               </Swap>
               <Swap on={failed}><Disc fill={RED} d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 8v4.5M12 16v.01" /></Swap>

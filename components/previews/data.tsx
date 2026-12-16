@@ -718,7 +718,7 @@ function Tape({ value, loading }: { value: number; loading: boolean }) {
     if (hidden && p > 2 && r < 1) { carry = r; reveal[p] = loading ? 1 : r; } else { hidden = false; reveal[p] = 1; }
     if (p === 5) comma = hidden && !loading ? carry : 1;
   }
-  const out: ReactNode[] = [<span key="$" style={{ color: loading ? ground.subtle : ground.text }}>$</span>];
+  const out: ReactNode[] = [<span key="$" style={{ color: loading ? ground.subtle : accent.main }}>$</span>];
   for (let p = 6; p >= 0; p--) {
     const dim = p < 2;
     if (p === 1) out.push(<span key="dot" style={{ color: ground.subtle }}>.</span>);

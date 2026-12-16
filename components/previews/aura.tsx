@@ -128,14 +128,14 @@ export function SlideToPayPreview() {
           <div className="absolute inset-0 rounded-[inherit]" style={{ background: signal.fill }} />
           <span className="absolute inset-y-0 grid place-items-center" style={{ left: p(THUMB), right: p(INSET * 2), fontSize: p(17), color: signal.on, opacity: s.folded ? 0 : Math.max(0, 1 - progress * 1.6), transition: `opacity ${s.drag || 300}ms ease-out` }}>Slide to pay</span>
           <span className="absolute grid place-items-center" style={{
-            width: p(THUMB), height: p(THUMB), borderRadius: p(THUMB * 0.42), top: p(INSET), left: p(INSET + s.x), background: signal.on, color: signal.fill, opacity: s.folded ? 0 : 1,
+            width: p(THUMB), height: p(THUMB), borderRadius: p(THUMB * 0.42), top: p(INSET), left: p(INSET + s.x), background: signal.on, color: accent.main, opacity: s.folded ? 0 : 1,
             transition: `left ${s.drag || 400}ms cubic-bezier(.45,0,.25,1), opacity 200ms ease-out`,
           }}>
             <Glyph d={ARROW} size={20} />
             {/* The finger, so the gesture reads in an autoplay. */}
             <span aria-hidden className="absolute rounded-full" style={{ width: p(30), height: p(30), background: "rgba(128,128,128,.22)", boxShadow: "0 0 0 1px rgba(128,128,128,.2)", opacity: s.drag > 1000 ? 1 : 0, transition: "opacity 200ms ease-out" }} />
           </span>
-          <span className="absolute inset-0 grid place-items-center" style={{ color: signal.on, opacity: s.folded ? 1 : 0, transform: `scale(${s.folded ? 1 : 0.4})`, transition: tr(["opacity", "transform"], "success", s.folded ? 160 : 0) }}>
+          <span className="absolute inset-0 grid place-items-center" style={{ color: accent.main, opacity: s.folded ? 1 : 0, transform: `scale(${s.folded ? 1 : 0.4})`, transition: tr(["opacity", "transform"], "success", s.folded ? 160 : 0) }}>
             <Glyph d={CHECK} size={24} stroke={2.2} />
           </span>
           <Aura radius={TRACK_H * 0.42} x={focusX} y={TRACK_H / 2} gather={s.gather} energy={s.energy} ms={s.ms} />

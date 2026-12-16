@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { blocks, font, ground, ink, shade, signal } from "./palette";
+import { accent, blocks, font, ground, ink, shade, signal } from "./palette";
 import { follow, pressScale, t, tiers } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup } from "./piece-liquid";
 
@@ -92,7 +92,7 @@ const PASSES: Pass[] = [
     qr: "1fc57f 104241 17515d 175d5d 175d5d 105e41 1fd57f 001000 17c67c 0e3f8a 037162 1aa7dc 12f500 00192a 1fc622 105c25 17562e 1757d0 175174 1043f9 1fd924",
   },
   {
-    id: "concert", title: "Night Market Live", subtitle: "Riverside Pavilion", glyph: "note", tint: "glass", key: ["Doors", "19:30"],
+    id: "concert", title: "Night Market Live", subtitle: "Riverside Pavilion", glyph: "note", tint: "red", key: ["Doors", "19:30"],
     fields: [["Date", "Fri 24 Oct"], ["Section", "Floor"], ["Gate", "C"]], code: "NML-0424-1187",
     qr: "1fdf7f 105e41 174a5d 17545d 174c5d 104441 1fd57f 001400 16ec4b 0b95ae 135905 0cb9c7 055248 001871 1fd851 105355 17466b 1754a2 17561c 104b58 1fd392",
   },
@@ -195,32 +195,36 @@ function Qr({ rows, size }: { rows: string; size: number }) {
 const label: CSSProperties = { fontSize: u(11), lineHeight: u(13), letterSpacing: "0.06em", textTransform: "uppercase" };
 
 /** Secondary text, quieter on the pass: page colour at reduced strength on the ink pass, muted grey on glass. */
-const quiet = (hot: boolean, alpha: number) => (hot ? `color-mix(in srgb, ${signal.on} ${Math.round(alpha * 100)}%, transparent)` : ground.muted);
+const quiet = (hot: boolean, alpha: number, on: string = signal.on) => (hot ? `color-mix(in srgb, ${on} ${Math.round(alpha * 100)}%, transparent)` : ground.muted);
 const value: CSSProperties = { fontSize: u(17), lineHeight: u(21), fontVariantNumeric: "tabular-nums" };
 
 /** A pass's face: the header strip, its fields, and the code area that opens while it is presented. */
 /** `hot` is the current pass: the presented one, or the front of the stack. It is full ink; the rest are clear glass. */
-function Face({ pass, open, hot }: { pass: Pass; open: boolean; hot: boolean }) {
+function Face({ pass, open, hot: current }: { pass: Pass; open: boolean; hot: boolean }) {
   const swap = "background-color 260ms ease-out, color 260ms ease-out";
+  // Accent pass 3: one pass (the concert ticket) is the accent red with white type, presented or not; the current pass
+  // is otherwise full ink and the rest clear glass.
+  const red = pass.tint === "red", hot = current || red;
+  const fill = red ? accent.main : signal.fill, on = red ? accent.on : signal.on;
   return (
-    <div style={{ position: "relative", borderRadius: u(22), backgroundColor: hot ? signal.fill : "var(--pv-glass-solid, #2a2a2d)", backgroundImage: hot ? "none" : GLASS, color: hot ? signal.on : ground.text, overflow: "hidden", boxShadow: glassShadow(), transition: swap }}>
+    <div style={{ position: "relative", borderRadius: u(22), backgroundColor: hot ? fill : "var(--pv-glass-solid, #2a2a2d)", backgroundImage: hot ? "none" : GLASS, color: hot ? on : ground.text, overflow: "hidden", boxShadow: glassShadow(), transition: swap }}>
       <div className="flex items-center" style={{ height: u(HEADER), padding: `0 ${u(18)}`, gap: u(12) }}>
-        <span className="flex items-center justify-center" style={{ width: u(36), height: u(36), borderRadius: u(12), background: hot ? `color-mix(in srgb, ${signal.on} 14%, transparent)` : FILL, color: hot ? signal.on : ground.muted, flexShrink: 0, transition: swap }}>
+        <span className="flex items-center justify-center" style={{ width: u(36), height: u(36), borderRadius: u(12), background: hot ? `color-mix(in srgb, ${on} ${red ? 20 : 14}%, transparent)` : FILL, color: hot ? on : ground.muted, flexShrink: 0, transition: swap }}>
           <Glyph name={pass.glyph} size={19} />
         </span>
         <span className="flex min-w-0 flex-1 flex-col" style={{ gap: u(1) }}>
           <span className="truncate" style={{ fontSize: u(17), lineHeight: u(21) }}>{pass.title}</span>
-          <span className="truncate" style={{ fontSize: u(13), lineHeight: u(17), color: quiet(hot, 0.7) }}>{pass.subtitle}</span>
+          <span className="truncate" style={{ fontSize: u(13), lineHeight: u(17), color: quiet(hot, red ? 0.8 : 0.7, on) }}>{pass.subtitle}</span>
         </span>
         <span className="flex flex-col items-end" style={{ gap: u(2), flexShrink: 0 }}>
-          <span style={{ ...label, color: quiet(hot, 0.64) }}>{pass.key[0]}</span>
+          <span style={{ ...label, color: quiet(hot, red ? 0.78 : 0.64, on) }}>{pass.key[0]}</span>
           <span style={value}>{pass.key[1]}</span>
         </span>
       </div>
       <div className="flex justify-between" style={{ height: u(FIELDS), padding: `${u(6)} ${u(18)} 0` }}>
         {pass.fields.map(([l, v]) => (
           <span key={l} className="flex flex-col" style={{ gap: u(2) }}>
-            <span style={{ ...label, color: quiet(hot, 0.64) }}>{l}</span>
+            <span style={{ ...label, color: quiet(hot, red ? 0.78 : 0.64, on) }}>{l}</span>
             <span style={value}>{v}</span>
           </span>
         ))}

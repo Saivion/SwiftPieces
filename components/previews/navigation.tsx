@@ -135,7 +135,7 @@ export function StretchHeaderPreview() {
         {/* The hero's slot: its lower edge rides the scroll and stays joined to the row below, and a pull grows it upward. */}
         <div data-motion className="absolute inset-x-0 overflow-hidden" style={{ top: pt(-ABOVE), height: pt(H + ABOVE), background: blocks.sand, transform: `translateY(${pt(y)})` }}>
           {/* Pinned to the viewport top on a pull; on a scroll it lags at 70% speed, inside the slot. */}
-          <span className="absolute rounded-full" style={{ width: pt(128), height: pt(128), right: pt(-32), top: pt(ABOVE - 32), background: blocks.lilac, transform: `translateY(${pt(stretch > 0 ? -stretch : lag)})` }} />
+          <span className="absolute rounded-full" style={{ width: pt(128), height: pt(128), right: pt(-32), top: pt(ABOVE - 32), background: accent.main, transform: `translateY(${pt(stretch > 0 ? -stretch : lag)})` }} />
           {/* The title lags further and shrinks, sinking behind the slot's lower edge as the header leaves. */}
           <div data-motion className="absolute" style={{ left: pt(18), bottom: pt(16), color: ground.text, transformOrigin: "left bottom", transform: `translateY(${pt(lag + sink)}) scale(${1 - 0.3 * collapse})`, opacity: 1 - ramp(collapse, 0.5, 0.85) }}>
             <p style={{ fontSize: pt(9), fontWeight: 500, letterSpacing: "0.12em", opacity: 0.72 * (1 - ramp(collapse, 0.2, 0.5)) }}>YOSEMITE · HIKE 04</p>

@@ -104,7 +104,7 @@ export function GlassSurfacePreview() {
                 {/* The light pools behind the glyph, inside the glass, clipped to its shape. */}
                 <Liquid tint={i === 1 ? signal.fill : undefined} className="relative flex items-center justify-center overflow-hidden" style={{ width: p(w), height: p(h), color: i === 1 ? signal.on : ground.text }}>
                   {pool(i)}
-                  <span className="relative grid">{glyphs[i]}</span>
+                  <span className="relative grid" style={i === 1 ? { color: accent.main } : undefined}>{glyphs[i]}</span>
                 </Liquid>
               </span>
             );
@@ -248,7 +248,7 @@ export function GlassActionMenuPreview() {
                   {/* Turns to close on a snap, lands the check as the outcome, and turns back firmly. */}
                   <span data-motion style={{ display: "grid", transform: `rotate(${glyph === "open" ? 45 : 0}deg)`, transition: tr("transform", glyph === "open" ? "snap" : glyph === "confirm" ? "success" : "dismiss") }}>
                     {/* A new glyph blurs in where the old one was. */}
-                    <span key={check ? "check" : "plus"} className="pv-lq-in" style={{ display: "grid" }}><Glyph d={check ? G.check : G.plus} size={26} stroke={2.2} /></span>
+                    <span key={check ? "check" : "plus"} className="pv-lq-in" style={{ display: "grid", color: accent.main }}><Glyph d={check ? G.check : G.plus} size={26} stroke={2.2} /></span>
                   </span>
                 </Liquid>
               </span>

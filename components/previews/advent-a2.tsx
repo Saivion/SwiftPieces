@@ -164,14 +164,14 @@ export function SplitButtonPreview() {
   const finRest = (mainW + SB_GAP) / 2;
   return (
     <Stage style={{ display: "flex", flexDirection: "column", alignItems: "center", paddingTop: u(78) }}>
-      <span style={{ fontSize: u(15), lineHeight: 1.3, color: ground.muted }}>Outdoor Run</span>
+      <span className="flex items-center" style={{ fontSize: u(15), lineHeight: 1.3, color: ground.muted, gap: u(7) }}><span style={{ width: u(8), height: u(8), borderRadius: "50%", background: accent.main, opacity: paused ? 0.35 : 1, transition: "opacity 300ms" }} />Outdoor Run</span>
       <span style={{ fontSize: u(80), lineHeight: 1.1, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums", opacity: paused ? 0.45 : 1, transition: "opacity 300ms" }}>{Math.floor(shown / 60)}:{String(shown % 60).padStart(2, "0")}</span>
       <span style={{ fontSize: u(15), lineHeight: 1.3, color: ground.muted }}>2.14 km · 5&apos;58&quot; /km</span>
       <LiquidGroup unit={UNIT} axis="x" style={{ marginTop: u(56), width: u(440), height: u(SB_H) }}>
         <div className="relative" style={{ width: u(440), height: u(SB_H) }}>
           <Liquid radius={SB_H * 0.42} tint={signal.fill} bud={{ out: paused, rest: [finRest, 0], home: [0, 0] }} className="absolute flex items-center justify-center" style={{ left: `calc(50% - ${u(finW / 2)})`, top: 0, width: u(finW), height: u(SB_H), gap: u(8), fontSize: u(17), color: signal.on, opacity: paused ? 1 : 0, transition: paused ? "opacity 120ms" : "opacity 200ms ease-in 60ms" }}>
             <span className="flex items-center" style={{ gap: u(8), opacity: paused ? 1 : 0, filter: `blur(${paused ? 0 : 6}px)`, transition: paused ? "opacity 300ms ease-out 100ms, filter 300ms ease-out 100ms" : "opacity 140ms, filter 140ms" }}>
-              <Glyph d={ICON.flag} size={16} />Finish
+              <Glyph d={ICON.flag} size={16} color={accent.main} />Finish
             </span>
           </Liquid>
           <Liquid radius={SB_H * 0.42} className="absolute flex items-center justify-center" style={{ left: `calc(50% - ${u(mainW / 2)})`, top: 0, width: u(mainW), height: u(SB_H), gap: u(8), fontSize: u(17), color: ground.text, transform: `translateX(${u(mainX)})`, transition: tr(["transform", "width", "left"], "morph") }}>
