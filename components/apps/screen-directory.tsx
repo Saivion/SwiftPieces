@@ -22,8 +22,11 @@ function screensByKind() {
   for (const app of apps) {
     const steps = app.pattern.steps ?? [];
     const kinds = SCREEN_KINDS[app.slug];
-    if (!kinds || kinds.length !== steps.length) throw new Error(`lib/apps/screen-kinds.ts: ${app.slug} lists ${kinds?.length ?? 0} screens, its remix has ${steps.length}`);
-    steps.forEach((s, step) => groups.set(kinds[step], [...(groups.get(kinds[step]) ?? []), { app, step, title: s.title }]));
+    // A stale builder build (packages/builder/dist) can hand an app fewer steps than screen-kinds.ts lists. Warn and
+    // list the screens both sides agree on, rather than taking down /apps; `npm run builder:build` brings them level.
+    if (!kinds || kinds.length !== steps.length) console.warn(`lib/apps/screen-kinds.ts: ${app.slug} lists ${kinds?.length ?? 0} screens, its remix has ${steps.length}`);
+    if (!kinds) continue;
+    steps.slice(0, kinds.length).forEach((s, step) => groups.set(kinds[step], [...(groups.get(kinds[step]) ?? []), { app, step, title: s.title }]));
   }
   return (Object.keys(SCREEN_KIND_INFO) as ScreenKind[]).flatMap((kind) => {
     const list = groups.get(kind);

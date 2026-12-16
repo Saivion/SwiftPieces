@@ -78,7 +78,7 @@ public struct PermissionSheet: View {
         public var label: Color
         /// Message, and the title of the "Not now" capsule.
         public var secondaryLabel: Color
-        /// Glyphs and text on the ink tile and the ink request button (the background colour), and on the result fills.
+        /// Glyphs and text on the ink tile (the background colour) and on the result fills.
         public var ink: Color
         /// The icon tile before a result.
         public var tile: Color
@@ -89,13 +89,15 @@ public struct PermissionSheet: View {
         /// The banners' app tiles, assigned in order and repeated. `[.clear]`, the default, gives neutral tiles with the
         /// label-coloured glyph; pass your own colours for tinted ones.
         public var benefitTiles: [Color]
-        /// The request button's glass tint: the house ink (`.primary`).
+        /// The request button's glass tint: the accent red by default.
         public var action: Color
+        /// The request button's label and spinner on `action`: white by default.
+        public var actionInk: Color
         /// Corner radius of the big icon tile.
         public var cornerRadius: CGFloat
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(surface: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, ink: Color? = nil, tile: Color? = nil, success: Color? = nil, denied: Color? = nil, benefitTiles: [Color]? = nil, action: Color? = nil, cornerRadius: CGFloat = 26) {
+        public init(surface: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, ink: Color? = nil, tile: Color? = nil, success: Color? = nil, denied: Color? = nil, benefitTiles: [Color]? = nil, action: Color? = nil, actionInk: Color? = nil, cornerRadius: CGFloat = 26) {
             self.surface = surface ?? adaptive(light: 0xFFFFFF, dark: 0x1C1C1C)
             self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xB8B8B8)
@@ -104,7 +106,8 @@ public struct PermissionSheet: View {
             self.success = success ?? adaptive(light: 0x1F8F45, dark: 0x3CCF6A)
             self.denied = denied ?? adaptive(light: 0x737373, dark: 0x8C8C8C)
             self.benefitTiles = (benefitTiles?.isEmpty == false ? benefitTiles : nil) ?? [.clear]
-            self.action = action ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.action = action ?? Color(red: 1, green: 0, blue: 0)
+            self.actionInk = actionInk ?? .white
             self.cornerRadius = cornerRadius
         }
 
@@ -179,7 +182,7 @@ public struct PermissionSheet: View {
         }
     }
     private var buttonTint: Color { phase == .granted ? style.success : (phase == .denied ? style.label : style.action) }
-    private var buttonInk: Color { phase == .denied ? style.surface : style.ink }
+    private var buttonInk: Color { phase == .denied ? style.surface : (phase == .granted ? style.ink : style.actionInk) }
 
     public var body: some View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
@@ -1093,11 +1096,11 @@ Explains a permission, runs the real request, and reacts to the result.
 - The sheet previews what the permission brings. Your `benefits` become a fanned stack of notification banners above the title: each is a solid card with its symbol on an app tile (neutral by default, with the label-coloured symbol; pass `benefitTiles` for tinted ones), its line, and "now". The two behind the front banner sit a little smaller, lower and a shade darker, so their edges read as separate cards. Keep each line short, like a notification ("Design review in 30 minutes"). Without benefits the sheet leads with the icon tile instead.
 - Present it in a `.sheet` with `.presentationBackground(PermissionSheet.Style.standard.surface)`, sized to its content (the example measures it for a `.height` detent); it also works inline in any container. The title and message are centred under the stack. About 0.3 s in, once a sheet has settled, the banners drop in from above, the front one first and the rest 90ms apart behind it.
 - While the sheet waits for an answer, the stack deals its next banner to the front every 2.6 s on the settle spring, so each benefit gets read. It stops once the request is tapped, and never runs under Reduce Motion. VoiceOver reads the whole stack as one element listing every benefit.
-- `request` is your real permission call (for example `UNUserNotificationCenter.requestAuthorization`). The request is an ink glass capsule that sinks under the finger; a tap brings in a spinner and morphs its label letter by letter to Requesting until the call returns. Nothing waits on an animation: the button's action and enabled state change the moment the answer arrives.
+- `request` is your real permission call (for example `UNUserNotificationCenter.requestAuthorization`). The request is a red glass capsule with a white label that sinks under the finger; a tap brings in a spinner and morphs its label letter by letter to Requesting until the call returns. Nothing waits on an animation: the button's action and enabled state change the moment the answer arrives.
 - `true` pops the stack and plays `.success`, morphs the button to Allowed with a check on green glass while the Not now capsule melts up into it (its place keeps its size, so the button never shifts), then calls `onGranted` about a second later so you can dismiss. Without benefits the tile turns sage with a check instead.
 - A denial stays calm, with no shake: the stack greys out to half strength, which reads as notifications off, and `.warning` plays. The title and message lift away through a blur and the denied copy rises into their place, and the button morphs to Open Settings on glass the label's color and opens `UIApplication.openSettingsURLString`. Without benefits the tile turns sand with a gear.
 - Requesting, Allowed, Open Settings and "now" go through `String(localized:)`.
-- `Style` sets the surface, labels, the icon tile's colors, the banners' tile tints (`benefitTiles`, or `[.clear]` for neutral tiles), the action color and the tile radius.
+- `Style` sets the surface, labels, the icon tile's colors, the banners' tile tints (`benefitTiles`, or `[.clear]` for neutral tiles), the action color (accent red) and the label on it (`actionInk`, white), and the tile radius.
 - On iOS 26 the request and Not now are Liquid Glass and melt into each other through the neck; before that they are frosted glass with a light rim, and with Reduce Transparency they are solid.
 - Under Reduce Motion nothing drops, blurs, bounces or pops: the banners fade in already stacked and are never dealt, the labels and the two copies crossfade in place, Not now fades where it rests, and the capsules dim while pressed instead of sinking. Haptics are unchanged.
 - At accessibility text sizes the button's label is plain text that can wrap, and changes with a blur instead of the letter morph.

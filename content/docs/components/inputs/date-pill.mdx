@@ -214,7 +214,7 @@ public struct DatePill: View {
             .accessibilityHidden(true)
 
             ZStack(alignment: .topLeading) {
-                // One ink disc that flows from day to day.
+                // One red disc that flows from day to day.
                 if let picked {
                     let cell = lead + picked
                     Circle()
@@ -259,7 +259,7 @@ public struct DatePill: View {
         let color = chosen ? style.onAccent : !allowed ? style.disabledLabel : today ? style.accent : style.label
         return Button { pick(day) } label: {
             Text(day.formatted(.dateTime.day()))
-                // Today is underlined, since it shares the ink with the other days.
+                // Today is red and underlined too, so it reads without the colour.
                 .underline(today && !chosen)
                 .monospacedDigit()
                 .foregroundStyle(color)

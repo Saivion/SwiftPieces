@@ -186,7 +186,7 @@ public struct AttachmentTray: View {
         public var badge: Color
         /// Glyphs and text on the remove and duration badges.
         public var badgeInk: Color
-        /// The add tile's plus disc, and the glass tint of a failed tile's retry bubble.
+        /// The add tile's plus disc, and the glass tint of a failed tile's retry bubble: the accent red by default.
         public var signal: Color
         /// Glyphs on `signal` and on `uploaded`.
         public var signalInk: Color
@@ -208,8 +208,8 @@ public struct AttachmentTray: View {
             self.secondary = secondary ?? adaptive(light: 0x404040, dark: 0xB8B8B8)
             self.badge = badge ?? .clear
             self.badgeInk = badgeInk ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
-            self.signal = signal ?? .primary
-            self.signalInk = signalInk ?? Color(uiColor: .systemBackground)
+            self.signal = signal ?? Color(red: 1, green: 0, blue: 0)
+            self.signalInk = signalInk ?? .white
             self.uploaded = uploaded ?? adaptive(light: 0x1F8F45, dark: 0x3CCF6A)
             self.progress = progress ?? Color(red: 1, green: 0, blue: 0)
             self.cornerRadius = cornerRadius
@@ -1236,7 +1236,7 @@ private enum ExamplePhoto {
     }
 
     nonisolated static func data(_ index: Int) -> Data {
-        let palette: [(UInt32, UInt32, UInt32)] = [(0xD4D4D2, 0xF2F2F0, 0x767674), (0x9A9A98, 0x4A4A48, 0xBCBCBA), (0x767674, 0xFAFAFA, 0xD4D4D2)]
+        let palette: [(UInt32, UInt32, UInt32)] = [(0x2E8BFF, 0xFFC21A, 0x00C4A7), (0xFF8A1F, 0xFF0000, 0xFF005C), (0x00C4A7, 0xF4F3EF, 0x2E8BFF)]
         let (sky, sun, land) = palette[index % palette.count]
         let size = CGSize(width: 1200, height: 900)
         let format = UIGraphicsImageRendererFormat()
@@ -1802,10 +1802,10 @@ A strip of photo and video attachments with an add tile, per-item loading, retry
 
 ## Notes
 
-- Thumbnails are content; everything you press or read over them is liquid glass. The add tile is a glass tile with a solid ink plus disc. A tile that is loading, failed or uploading carries a glass status bubble at its centre, joined by a liquid neck to the remove badge in its corner: the badge buds out of the bubble a beat after the tile drops onto the strip, and once the photo has developed the bubble melts up into the badge. On iOS 26 this is Liquid Glass; before that, a frosted material; under Reduce Transparency, solid fills.
+- Thumbnails are content; everything you press or read over them is liquid glass. The add tile is a glass tile with a solid red plus disc. A tile that is loading, failed or uploading carries a glass status bubble at its centre, joined by a liquid neck to the remove badge in its corner: the badge buds out of the bubble a beat after the tile drops onto the strip, and once the photo has developed the bubble melts up into the badge. On iOS 26 this is Liquid Glass; before that, a frosted material; under Reduce Transparency, solid fills.
 - You own the attachments through a `@Binding [AttachmentTray.Attachment]`. Picks from the add tile are appended for you; the tray writes load progress, the thumbnail and the payload back by id, and removes an attachment when its badge is tapped.
 - Anything else goes through the same pipeline by appending an attachment: `Attachment(image:)` for a camera capture or paste, `Attachment(data:)` for a drop or a saved draft, `Attachment(fileURL:)` for a file, `Attachment(item:)` for your own `PhotosPicker`, and `Attachment { progress in ... }` for your own download. For drops, add `.dropDestination(for: Data.self) { items, _ in attachments += items.map { .init(data: $0) }; return true }`.
-- Each tile goes loading, then loaded or failed. The ring in the status bubble spins until the source reports progress (an iCloud download, or your loader setting `totalUnitCount` and `completedUnitCount` on the `Progress` it is given), then fills smoothly with no overshoot. When a load finishes the attachment is loaded at once: the payload is set and VoiceOver reads Loaded. A ring that was showing progress fills and holds full for a beat (about 150 ms), then the photo develops under the bubble, settling from a slight zoom inside the tile without ever showing the tile's edge, while the bubble melts into the remove badge on a spring with no bounce. A video's duration badge, a glass capsule, rises in a beat later, and an upload dim you start right away appears with the photo. A failed load floods the bubble ink, blurs the ring into a retry arrow and hangs "Retry" under it; tapping the tile, or calling `attachments[i].retry()`, drains the ink and swaps the ring back as it loads again.
+- Each tile goes loading, then loaded or failed. The ring in the status bubble spins until the source reports progress (an iCloud download, or your loader setting `totalUnitCount` and `completedUnitCount` on the `Progress` it is given), then fills smoothly with no overshoot. When a load finishes the attachment is loaded at once: the payload is set and VoiceOver reads Loaded. A ring that was showing progress fills and holds full for a beat (about 150 ms), then the photo develops under the bubble, settling from a slight zoom inside the tile without ever showing the tile's edge, while the bubble melts into the remove badge on a spring with no bounce. A video's duration badge, a glass capsule, rises in a beat later, and an upload dim you start right away appears with the photo. A failed load floods the bubble red, blurs the ring into a retry arrow and hangs "Retry" under it; tapping the tile, or calling `attachments[i].retry()`, drains the red and swaps the ring back as it loads again.
 - Thumbnails are cut with ImageIO on a background task at the largest tile size times the screen scale, with orientation applied. The full-size image is never decoded, so a 48 MP photo costs a few hundred kilobytes, not a hundred megabytes. A text size change never triggers a reload.
 - Picked images keep their original bytes in `data` (HEIC stays HEIC, nothing is transcoded). `jpegData(maxPixelSize:compressionQuality:)` gives an upload-ready JPEG, downsampled, with location and other metadata removed.
 - Videos (with `matching: .videos` or `.any(of: [.images, .videos])`) are copied to the temporary directory, never loaded into memory. `fileURL` points at the copy, the tile shows a poster frame and a duration badge, and `duration` is set. Delete the copy after upload if you need the space sooner than the system does.

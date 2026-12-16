@@ -51,7 +51,7 @@ public struct SplitButtonStyle: Sendable {
     public var pause: String
     /// The main button's label while paused.
     public var resume: String
-    /// The ink button that buds out while paused.
+    /// The red button that buds out while paused.
     public var finish: String
     /// SF Symbols for the three states.
     public var pauseImage: String
@@ -59,7 +59,7 @@ public struct SplitButtonStyle: Sendable {
     public var finishImage: String
     /// Text and glyphs on the glass.
     public var label: Color
-    /// Finish's tint: ink, the main action color.
+    /// Finish's tint: the accent, `#FF0000`.
     public var action: Color
     /// Text and glyph on Finish.
     public var ink: Color
@@ -79,7 +79,7 @@ public struct SplitButtonStyle: Sendable {
         self.resumeImage = resumeImage
         self.finishImage = finishImage
         self.label = label ?? splitButtonColor(light: 0x0A0A0A, dark: 0xFAFAFA)
-        self.action = action ?? .primary
+        self.action = action ?? Color(red: 1, green: 0, blue: 0)
         self.ink = ink ?? Color(uiColor: .systemBackground)
         self.height = height
     }
@@ -87,7 +87,7 @@ public struct SplitButtonStyle: Sendable {
     public static let standard = SplitButtonStyle()
 }
 
-/// One glass Pause button that splits into Resume and an ink Finish while paused.
+/// One glass Pause button that splits into Resume and a red Finish while paused.
 ///
 /// ```swift
 /// @State private var paused = false
@@ -736,7 +736,7 @@ Labels, glyphs and colors of a `SplitButton`. `.standard` is the house palette.
 
 ## Notes
 
-- `SplitButton(isPaused:onFinish:)` is one liquid glass Pause button for a run, a recording or a timer. Tap it and it splits in two. The glass slides left and becomes Resume, and an ink Finish buds off its right side, held by a neck of glass until the two part.
+- `SplitButton(isPaused:onFinish:)` is one liquid glass Pause button for a run, a recording or a timer. Tap it and it splits in two. The glass slides left and becomes Resume, and a red Finish (the accent, `#FF0000`) buds off its right side, held by a neck of glass until the two part.
 - Tap Resume and Finish melts back into it at the centre, leaving one Pause button. The label changes letter by letter, and the glyph swaps with a symbol transition.
 - `isPaused` is a binding, so your own code (a lock-screen control, a timer running out) can pause or resume it, and the button follows.
 - Finish calls `onFinish` and leaves the button paused. End the session there and replace the button however suits your screen.

@@ -90,7 +90,7 @@ public struct SwipeDeck<Item: Identifiable, Card: View>: View {
         public var emptyMessage: String?
 
         public init(
-            leading: Badge? = Badge(title: "Skip", symbol: "xmark", fill: .clear, ink: .primary),
+            leading: Badge? = Badge(title: "Skip", symbol: "xmark", fill: Color(red: 1, green: 0, blue: 0)),
             trailing: Badge? = Badge(title: "Keep", symbol: "heart.fill", fill: .primary, ink: Color(uiColor: .systemBackground)),
             top: Badge? = Badge(title: "Save", symbol: "bookmark.fill", fill: .clear, ink: .primary),
             cornerRadius: CGFloat = 34,
@@ -105,7 +105,7 @@ public struct SwipeDeck<Item: Identifiable, Card: View>: View {
             self.emptyMessage = emptyMessage
         }
 
-        /// House defaults (Clear glass): Skip and Save on clear glass with ink, Keep on ink glass, and an "All caught up" slot.
+        /// House defaults: Skip on the accent red with dark ink, Save on clear glass with ink, Keep on ink glass, and an "All caught up" slot.
         public static var standard: Style { Style() }
         /// No badges and no empty slot: only the stack.
         public static var plain: Style { Style(leading: nil, trailing: nil, top: nil, emptyMessage: nil) }
@@ -510,16 +510,19 @@ private struct SwipeDeckExample: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var command: Edge?
     @State private var recipes: [Recipe] = [
-        Recipe(id: 0, title: "Miso aubergine", detail: "Vegetarian  ·  Serves 2", minutes: 25, fill: Self.card, bowl: Self.plate),
-        Recipe(id: 1, title: "Lemon orzo", detail: "One pot  ·  Serves 4", minutes: 20, fill: Self.card, bowl: Self.plate),
-        Recipe(id: 2, title: "Green curry", detail: "Spicy  ·  Serves 3", minutes: 35, fill: Self.card, bowl: Self.plate),
-        Recipe(id: 3, title: "Harissa chickpeas", detail: "Vegan  ·  Serves 2", minutes: 30, fill: Self.card, bowl: Self.plate)
+        Recipe(id: 0, title: "Miso aubergine", detail: "Vegetarian  ·  Serves 2", minutes: 25, fill: Self.sky, bowl: Self.tangerine),
+        Recipe(id: 1, title: "Lemon orzo", detail: "One pot  ·  Serves 4", minutes: 20, fill: Self.butter, bowl: Self.sage),
+        Recipe(id: 2, title: "Green curry", detail: "Spicy  ·  Serves 3", minutes: 35, fill: Self.sage, bowl: Self.butter),
+        Recipe(id: 3, title: "Harissa chickpeas", detail: "Vegan  ·  Serves 2", minutes: 30, fill: Self.lilac, bowl: Self.tangerine)
     ]
 
-    // Neutral cards (Clear glass): white or graphite, a quiet plate, ink that follows the appearance.
-    private static let ink = swipeDeckAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
-    private static let card = swipeDeckAdaptive(light: 0xFFFFFF, dark: 0x1C1C1C)
-    private static let plate = swipeDeckAdaptive(light: 0xF0F0EE, dark: 0x262626)
+    // Colour cards with dark ink, which reads on every one of them in either appearance.
+    private static let ink = Color(red: 0.039, green: 0.039, blue: 0.039)
+    private static let tangerine = Color(red: 1, green: 0, blue: 0)
+    private static let sky = Color(red: 0.18, green: 0.545, blue: 1)
+    private static let butter = Color(red: 1, green: 0.761, blue: 0.102)
+    private static let sage = Color(red: 0, green: 0.769, blue: 0.655)
+    private static let lilac = Color(red: 1, green: 0, blue: 0.361)
 
     var body: some View {
         SwipeDeck(items: $recipes, swipe: $command) { _, _ in } card: { recipe in
@@ -586,14 +589,6 @@ private struct SwipeDeckExample: View {
                 .clipShape(shape)
         }
     }
-}
-
-/// A house colour that follows the interface style, from two 0xRRGGBB values.
-private func swipeDeckAdaptive(light: UInt32, dark: UInt32) -> Color {
-    Color(uiColor: UIColor { @Sendable traits in
-        let hex = traits.userInterfaceStyle == .dark ? dark : light
-        return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
-    })
 }
 
 #Preview("Light") {
@@ -1056,7 +1051,7 @@ Swipeable card stack over Identifiable data. The deck removes the top item from 
 - `swipe:` is a command binding: set it to a direction to throw programmatically (from buttons, a keyboard shortcut, or a preview loop); the deck resets it to nil. VoiceOver gets "Swipe right", "Swipe left", and "Swipe up" actions on the top card.
 - Give the deck an explicit frame; cards are sized to fill it.
 - Outcome badges are tinted liquid glass. Once the top card is a fifth of the way to a threshold, the badge for that direction (Skip, Keep, Save by default) buds in through the card's edge on the liquid split spring: the card's edge hides it until it emerges, and its glyph and title blur in just after it leaves. Badges rest where they stay in view however far the card travels, even in a full-width deck: Skip and Keep at the top centre, budding in through the top edge from the side the card is heading for, and Save at the bottom centre, rising through the bottom edge the way the card is going, since the top goes off screen first. A badge swells a little toward the threshold under the finger, and stamps on with the success spring's give as the drag crosses it. Turn the card another way and it melts back out the way it came, with no bounce, its tint draining to clear glass, while the new direction's badge buds in past it; let the card come home and it melts away once the card is nearly there. A thrown card takes its badge with it, and the card that rises starts with none. The threshold tick never doubles up with a throw's impact. Cards further down sit in shade and brighten as they rise, and the top card's shadow deepens with the drag.
-- `style:` (`SwipeDeck.Style`) sets the three `SwipeDeck.Badge` values (title, symbol, `fill` as the glass tint, `ink`; nil hides one), `cornerRadius` (which also clips the badges to your card's outline), `shadowOpacity`, and `emptyMessage`, a dashed slot drawn when the deck runs out. `.plain` turns badges and the slot off. VoiceOver actions use the badge titles. All text is medium. Badges default to clear glass with ink for Skip and Save, and full ink with a light label for Keep.
+- `style:` (`SwipeDeck.Style`) sets the three `SwipeDeck.Badge` values (title, symbol, `fill` as the glass tint, `ink`; nil hides one), `cornerRadius` (which also clips the badges to your card's outline), `shadowOpacity`, and `emptyMessage`, a dashed slot drawn when the deck runs out. `.plain` turns badges and the slot off. VoiceOver actions use the badge titles. All text is medium. Badges default to the accent red (`#FF0000`) with dark ink for Skip, clear glass with ink for Save, and full ink with a light label for Keep. The example's recipe cards are colour art (sky, butter, sage and lilac grounds with red, sage and butter plates).
 - **v2.2:** the solid badges that faded in over the card became tinted liquid glass that buds in through the card's edge and melts back out. Skip and Keep moved from the top corners to the top centre.
 
 ## Usage

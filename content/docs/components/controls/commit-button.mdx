@@ -46,7 +46,7 @@ import SwiftUI
 
 /// Liquid glass async action button whose whole lifecycle is one bound `phase`.
 ///
-/// The capsule is glass in ink, the main action color, through every outcome; the check, the message and the shake say what happened. While
+/// The capsule is glass in the accent red to act, and ink once there is an outcome; the check, the message and the shake say what happened. While
 /// the work runs a glass bubble buds out of the capsule's end carrying the progress ring, joined to it by a liquid
 /// neck, and melts back in once the outcome has landed; on an error it stays out as the retry. The label morphs letter
 /// by letter from one message to the next.
@@ -60,7 +60,7 @@ import SwiftUI
 ///   - successHold: How long the success state stays before the button returns to idle.
 ///   - successTitle: Text the label morphs to on success, such as "Saved", with a check beside it. `nil` keeps the check in its bubble until the hold ends.
 ///   - collapses: Draws the capsule in around its label while it works (the default), so the ring bubble buds out beside it. `false` keeps the capsule full width and makes room for the bubble at its end.
-///   - style: Tints, ink, height and type. `.standard` is the house palette: ink with the background color as its label.
+///   - style: Tints, ink, height and type. `.standard` is the house palette: the accent red to act, ink for outcomes, with the background color as the label.
 ///   - action: Tap handler. Set `phase` to `.loading` inside it and to `.success` or `.error` when the work finishes.
 public struct CommitButton: View {
     public enum Phase: Equatable {
@@ -71,7 +71,7 @@ public struct CommitButton: View {
 
     /// Glass tints and metrics for every phase. Colors adapt to light and dark.
     public struct Style: Sendable {
-        /// The capsule's glass tint while idle and loading: the primary action color.
+        /// The capsule's glass tint while idle and loading: the primary action color, the accent `#FF0000` by default.
         public var fill: Color
         /// Ink on `fill`, `successFill` and `errorFill`.
         public var ink: Color
@@ -91,7 +91,7 @@ public struct CommitButton: View {
         /// button colors the arc instead.
         public var arc: Color
 
-        public init(fill: Color = .primary, ink: Color = Color(uiColor: .systemBackground), successFill: Color = .primary, errorFill: Color = .primary, disabledFill: Color = House.adaptive(light: 0xEEEEEE, dark: 0x262626), disabledInk: Color = House.adaptive(light: 0x737373, dark: 0x6F6D69), height: CGFloat = 56, font: Font = .body.weight(.medium), arc: Color = Color(red: 1, green: 0, blue: 0)) {
+        public init(fill: Color = Color(red: 1, green: 0, blue: 0), ink: Color = Color(uiColor: .systemBackground), successFill: Color = .primary, errorFill: Color = .primary, disabledFill: Color = House.adaptive(light: 0xEEEEEE, dark: 0x262626), disabledInk: Color = House.adaptive(light: 0x737373, dark: 0x6F6D69), height: CGFloat = 56, font: Font = .body.weight(.medium), arc: Color = Color(red: 1, green: 0, blue: 0)) {
             self.fill = fill
             self.ink = ink
             self.successFill = successFill
@@ -103,7 +103,8 @@ public struct CommitButton: View {
             self.arc = arc
         }
 
-        /// The Free house palette (Clear glass): ink fill with the background color as its label, in every phase.
+        /// The Free house palette: the accent red to act and ink for success and errors, with the background color as the
+        /// label (white in light, black in dark, each reading on the red).
         public static let standard = Style()
 
         /// Builds house colors. Public so `Style` defaults can use it.
@@ -191,7 +192,7 @@ public struct CommitButton: View {
     /// Working, and set to draw the capsule in around its label.
     private var collapsed: Bool { collapses && working }
 
-    /// The capsule's glass tint: ink to act, once done and on an error; clear while disabled.
+    /// The capsule's glass tint: the accent red to act, ink once done and on an error; clear while disabled.
     private var capsuleTint: Color? {
         switch phase {
         case .error: errorTint ?? style.errorFill
@@ -1168,12 +1169,12 @@ private struct PieceMorphText: View {
 
 <PieceFacts name="CommitButton" />
 
-Liquid glass async action button whose whole lifecycle is one bound `phase`. The capsule is glass in ink, the main action color, through every outcome; the check, the message and the shake say what happened. While the work runs a glass bubble buds out of the capsule's end carrying the progress ring, joined to it by a liquid neck, and melts back in once the outcome has landed; on an error it stays out as the retry. The label morphs letter by letter from one message to the next.
+Liquid glass async action button whose whole lifecycle is one bound `phase`. The capsule is glass in the accent red to act, and ink once there is an outcome; the check, the message and the shake say what happened. While the work runs a glass bubble buds out of the capsule's end carrying the progress ring, joined to it by a liquid neck, and melts back in once the outcome has landed; on an error it stays out as the retry. The label morphs letter by letter from one message to the next.
 
 ## Notes
 
 - `phase` is a `Binding` so the button can return itself to `.idle` after the success hold (`successHold`, default 900ms); everything else is set by you: `.loading` in the action, `.success` or `.error("message")` when the work finishes.
-- The button is liquid glass. Idle, it is an ink glass squircle (corners at 42% of its height) with the background color as its label; pressed it sinks and the glass darkens a touch. Loading draws the capsule in around its label and buds a round glass bubble out of its end, joined to it by a liquid neck, carrying a red accent arc that winds up from rest. Success lets the arc coast to rest as it closes into a ring while the bubble fills with ink, draws the check and pops it on the success haptic; then, if you pass `successTitle` ("Saved"), the bubble melts back into the capsule's end as the capsule opens to full width and the label morphs letter by letter into the title, a check beside it. Without a title the check stays in its bubble until the hold ends. An error opens the capsule back out, morphs the label into the message, turns the bubble into a retry and shakes with the error haptic on the same beat. Disabled is clear glass with muted ink.
+- The button is liquid glass. Idle, it is a glass squircle (corners at 42% of its height) tinted the accent red, `#FF0000`, with the background color as its label; pressed it sinks and the glass darkens a touch. Loading draws the capsule in around its label and buds a round glass bubble out of its end, joined to it by a liquid neck, carrying a red accent arc that winds up from rest. Success lets the arc coast to rest as it closes into a ring while the bubble fills with ink, draws the check and pops it on the success haptic; then, if you pass `successTitle` ("Saved"), the bubble melts back into the capsule's end as the capsule opens to full width and the label morphs letter by letter into the title, a check beside it. Without a title the check stays in its bubble until the hold ends. An error opens the capsule back out on ink glass, morphs the label into the message, turns the bubble into a retry and shakes with the error haptic on the same beat. Disabled is clear glass with muted ink.
 - A new `title` or `successTitle` reaches the label as soon as it changes, morphing letter by letter, so a checkout's "Pay $64.00" can follow its total. It never restarts the work, the outcome or the hold, and an error keeps showing its message until the next try.
 - The label gets the capsule's width and no more: the room you give the button, less the bubble while it is out. A label too long for one line there (a long error, an accessibility text size, a narrow screen) wraps onto a second line, shrinking a little if it must, and the capsule grows taller to hold it instead of wider. It never runs past the screen's edge, with `collapses` on or off.
 - Tapping in the error state, on the label or on the retry bubble, fires the action again (VoiceOver hears "Double tap to try again"). The button ignores taps while loading or succeeding without dimming.
@@ -1200,5 +1201,5 @@ CommitButtonExample().preferredColorScheme(.light)
 | `successHold` | How long the success state stays before the button returns to idle. |
 | `successTitle` | Text the label morphs to on success, such as "Saved", with a check beside it. `nil` keeps the check in its bubble until the hold ends. |
 | `collapses` | Draws the capsule in around its label while it works (the default), so the ring bubble buds out beside it. `false` keeps the capsule full width and makes room for the bubble at its end. |
-| `style` | Tints, ink, height and type. `.standard` is the house palette: ink with the background color as its label. |
+| `style` | Tints, ink, height and type. `.standard` is the house palette: the accent red to act, ink for outcomes, with the background color as the label. |
 | `action` | Tap handler. Set `phase` to `.loading` inside it and to `.success` or `.error` when the work finishes. |

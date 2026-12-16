@@ -444,10 +444,10 @@ private struct StoryStripExample: View {
 
     private let ink = Color(red: 0.039, green: 0.039, blue: 0.039)
     private let slides = [
-        Slide(meta: "SATURDAY MARKET", headline: "Out early for the good peaches", figure: nil, fill: Color(red: 0.831, green: 0.831, blue: 0.824)),
-        Slide(meta: "STALLS VISITED", headline: "and one very long queue", figure: "12", fill: Color(red: 0.894, green: 0.894, blue: 0.886)),
-        Slide(meta: "SPENT", headline: "on bread, figs and flowers", figure: "€18.40", fill: Color(red: 0.737, green: 0.737, blue: 0.729)),
-        Slide(meta: "NEXT WEEK", headline: "Same time. Bring a bigger bag.", figure: nil, fill: Color(red: 0.925, green: 0.925, blue: 0.925))
+        Slide(meta: "SATURDAY MARKET", headline: "Out early for the good peaches", figure: nil, fill: Color(red: 1, green: 0, blue: 0)),
+        Slide(meta: "STALLS VISITED", headline: "and one very long queue", figure: "12", fill: Color(red: 1, green: 0.761, blue: 0.102)),
+        Slide(meta: "SPENT", headline: "on bread, figs and flowers", figure: "€18.40", fill: Color(red: 0, green: 0.769, blue: 0.655)),
+        Slide(meta: "NEXT WEEK", headline: "Same time. Bring a bigger bag.", figure: nil, fill: Color(red: 1, green: 0, blue: 0.361))
     ]
 
     var body: some View {
@@ -492,7 +492,7 @@ private struct StoryStripExample: View {
             .padding(.horizontal, 12)
             .padding(.top, 12 + 3 + 12)
             .accessibilityElement(children: .combine)
-            StoryStrip(count: slides.count, current: $current, duration: 4, tint: ink, style: StoryStrip.Style(ink: slide.fill)) {
+            StoryStrip(count: slides.count, current: $current, duration: 4, tint: ink, style: StoryStrip.Style(ink: slide.fill, fill: nil)) {
                 current = 0
             }
         }

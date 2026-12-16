@@ -46,9 +46,9 @@ import SwiftUI
 
 /// Colors for `SizePicker`. `.standard` is the house palette.
 public struct SizePickerStyle: Sendable {
-    /// The pill on the chosen size: a brighter glass lens by default.
+    /// The pill on the chosen size: the accent red by default.
     public var accent: Color
-    /// The chosen size's label: the accent red by default.
+    /// The chosen size's label on the accent: white by default.
     public var onAccent: Color
     /// Available sizes.
     public var label: Color
@@ -58,8 +58,8 @@ public struct SizePickerStyle: Sendable {
     public var note: Color
 
     public init(
-        accent: Color = SizePickerStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3C),
-        onAccent: Color = Color(red: 1, green: 0, blue: 0),
+        accent: Color = Color(red: 1, green: 0, blue: 0),
+        onAccent: Color = .white,
         label: Color = SizePickerStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         unavailable: Color = SizePickerStyle.adaptive(light: 0xA8A8A8, dark: 0x5E5E5E),
         note: Color = SizePickerStyle.adaptive(light: 0x404040, dark: 0xA6A49F)
@@ -628,7 +628,7 @@ Colors for `SizePicker`. `.standard` is the house palette.
 ## Notes
 
 - Sizes are strings, so clothing letters, shoe numbers, cup sizes or plan tiers all work. Mark sold out ones in `unavailable`.
-- The chosen size sits on a brighter glass lens and reads in medium weight. The lens flows: the edge facing the new size leads on a tight spring and the far edge follows.
+- The chosen size sits on a red lens and reads white in medium weight. The lens flows: the edge facing the new size leads on a tight spring and the far edge follows.
 - Sold out sizes are dimmed and struck through. Tapping one shakes the row with an error haptic and the note says it is sold out; the selection stays where it was.
 - The note under the row comes from your `note` closure for the chosen size, such as "Only 2 left", and falls back to "In stock". It blurs to each new line.
 - Cells are 44pt and scale with Dynamic Type. A row wider than its space scrolls sideways.

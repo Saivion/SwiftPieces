@@ -90,7 +90,7 @@ public struct WalletStack: View {
             }
         }
 
-        /// A pass's colour and the ink drawn on it. The presets are neutral (Clear glass): white, ink tints and full ink.
+        /// A pass's colour and the ink drawn on it. The presets are neutral (Clear glass): white and ink tints, plus the accent red.
         public struct Tint: Sendable, Equatable {
             /// The pass itself.
             public var fill: Color
@@ -103,7 +103,7 @@ public struct WalletStack: View {
                 self.ink = ink
             }
 
-            /// `#0A0A0A`, the fixed dark ink, used for the code on its white panel.
+            /// `#0A0A0A`, the fixed dark ink: the code on its white panel and the text on the red pass.
             public static let houseInk = Color(red: 0.039, green: 0.039, blue: 0.039)
             /// Ink for the neutral passes: `#0A0A0A` in light, `#FAFAFA` in dark.
             static let neutralInk = walletStackColor(light: 0x0A0A0A, dark: 0xFAFAFA)
@@ -117,8 +117,9 @@ public struct WalletStack: View {
             public static let lilac = Tint(walletStackColor(light: 0xBCBCBA, dark: 0x5E5E60), ink: neutralInk)
             /// The field grey: `#ECECEC` / `#262626`.
             public static let sand = Tint(walletStackColor(light: 0xECECEC, dark: 0x262626), ink: neutralInk)
-            /// Full ink with a light label. Keep it for the one pass that matters most right now, such as tonight's ticket.
-            public static let red = Tint(walletStackColor(light: 0x0A0A0A, dark: 0xFAFAFA), ink: walletStackColor(light: 0xFFFFFF, dark: 0x0A0A0A))
+            /// `#FF0000`, the accent red, with dark ink. Keep it for the one pass that matters most right now, such as
+            /// tonight's ticket.
+            public static let red = Tint(Color(red: 1, green: 0, blue: 0))
         }
 
         /// How `code` is drawn. Every kind is generated on the device by Core Image.
@@ -1552,7 +1553,7 @@ A wallet of passes and tickets: header strips stacked one over the next, and a t
 - Put it back by dragging it down past 110 points or flicking it down: it follows the finger, the pile rises to meet it with a tick as the pull crosses the threshold, and it leaves at the finger's speed and sinks into its place as the passes in front rise over it. A shorter drag springs back. Tapping the pile, tapping the bubble, Escape on a hardware keyboard and the VoiceOver escape gesture all put it back too. The drag is a UIKit pan on the presented pass only, so it never fights the scroll view or a sheet, and sideways drags pass through.
 - Codes are generated on the device by Core Image, off the main actor: `.qr` (correction level M), `.aztec`, `.pdf417` and `.code128` (ASCII only; other text shows without bars). They sit on a white tile in both appearances, drawn pixel-crisp, with the code's text printed under them. A pass with `code: nil` opens without a code area.
 - `selection` is the presented pass's id. Set it from a deep link or a notification to present that pass; an id that isn't in `passes` shows the stack, and removing the presented pass puts the stack back. Changing it to another id swaps passes in one move.
-- Tints (Clear glass, neutral): `.sky`, the default white (graphite in dark) pass; `.butter`, `.sage` and `.lilac`, light to deeper ink tints; `.sand`, the field grey; and `.red`, now full ink with a light label, which is best kept for the one pass that matters most right now, such as tonight's ticket. Your own colours take `Tint(color, ink:)` with an ink that reads on them.
+- Tints (Clear glass, neutral): `.sky`, the default white (graphite in dark) pass; `.butter`, `.sage` and `.lilac`, light to deeper ink tints; `.sand`, the field grey; and `.red`, the accent `#FF0000` with dark ink, which is best kept for the one pass that matters most right now, such as tonight's ticket. Your own colours take `Tint(color, ink:)` with an ink that reads on them.
 - Long titles and subtitles truncate to one line in the stack and wrap to two once the pass is open. Fields share one row, spread across the pass like a boarding pass, and wrap onto more rows when they don't fit.
 - Haptics: a light impact when a pass is presented and when it goes back, and a selection tick each time a drag crosses the return threshold.
 - VoiceOver: each stacked pass is a button that reads its title, subtitle and header field ("Rail pass, Lisbon to Porto, Coach, 4") with the hint "Shows the whole pass". Presented, focus moves to the pass, which reads its title as a heading, then every field and the code; the other passes are hidden, the pile is a button "Other passes" and the bubble is "Done". On the way back focus returns to the pass.

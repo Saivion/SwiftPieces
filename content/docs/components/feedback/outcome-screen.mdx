@@ -47,7 +47,7 @@ import SwiftUI
 /// Success, failure or empty outcome view with one shared choreography: a ring, a solid block, an ink mark and one
 /// liquid glass action.
 ///
-/// The action is an ink glass capsule. While a retry runs, its label morphs to "Retrying" and it gives up a
+/// The action is a glass capsule tinted the accent red. While a retry runs, its label morphs to "Retrying" and it gives up a
 /// little of its width to a progress bubble that buds out of its trailing end and rests joined to it by a liquid
 /// neck; when the retry returns, the bubble melts back in and the capsule takes its width back.
 ///
@@ -62,7 +62,7 @@ import SwiftUI
 ///   - details: Optional technical text behind a "Details" disclosure on failures, on a glass panel.
 ///   - accent: Overrides the block color behind the mark. Defaults to the outcome's color in `style`.
 ///   - eyebrow: Optional small uppercase line above the title, such as "Synced 10:42".
-///   - style: Block, signal and text colors. `.standard` is quiet neutral blocks with ink marks for all three outcomes (Clear glass: the mark, not a colour, says which), with ink (`.primary`) tinting the primary button's glass.
+///   - style: Block, signal and text colors. `.standard` is quiet neutral blocks with ink marks for all three outcomes (Clear glass: the mark, not a colour, says which), with the accent red, `#FF0000`, tinting the primary button's glass.
 public struct OutcomeScreen: View {
     public enum Outcome: Sendable { case success, failure, empty }
 
@@ -103,7 +103,7 @@ public struct OutcomeScreen: View {
             failure: Color = Style.butter,
             empty: Color = Style.sky,
             ink: Color = Style.blockInk,
-            signal: Color = .primary,
+            signal: Color = Style.signalRed,
             signalInk: Color = Color(uiColor: .systemBackground),
             text: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA),
             muted: Color = Style.adaptive(0x404040, 0xB8B8B8),
@@ -125,12 +125,12 @@ public struct OutcomeScreen: View {
         // The house blocks, Clear glass: quiet ink tints that follow the appearance. The names are kept so existing
         // code still compiles; pass your own colours for tinted blocks.
         public static let sage = Style.adaptive(0xDADAD8, 0x444446)
-        /// The house ink (was the brand red), kept under its earlier name so existing code still compiles.
-        public static let tangerine = Style.adaptive(0x0A0A0A, 0xFAFAFA)
+        /// The accent red, `#FF0000`, kept under its earlier name so existing code still compiles.
+        public static let tangerine = Color(red: 1, green: 0, blue: 0)
         public static let butter = Style.adaptive(0xE4E4E2, 0x3A3A3C)
         public static let sky = Style.adaptive(0xD4D4D2, 0x4A4A4C)
-        /// The house ink, the one action colour (was the brand red), kept under its earlier name.
-        public static let signalRed = Style.adaptive(0x0A0A0A, 0xFAFAFA)
+        /// The accent red, `#FF0000`: the one action colour.
+        public static let signalRed = Color(red: 1, green: 0, blue: 0)
         /// Marks on the quiet blocks: ink that follows the appearance.
         public static let blockInk = Style.adaptive(0x0A0A0A, 0xFAFAFA)
 
@@ -350,7 +350,7 @@ public struct OutcomeScreen: View {
         }
     }
 
-    /// The one ink action on tinted glass. Its label morphs letter by letter: "Try again" to "Retrying" and back, or
+    /// The one accent red action on tinted glass. Its label morphs letter by letter: "Try again" to "Retrying" and back, or
     /// to the new title when a retry lands as a success.
     private var primaryButton: some View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
@@ -1195,7 +1195,7 @@ private struct PieceMorphText: View {
 
 <PieceFacts name="OutcomeScreen" />
 
-Success, failure or empty outcome view with one shared choreography: a ring, a solid block, an ink mark and one liquid glass action. The action is an ink glass capsule. While a retry runs, its label morphs to "Retrying" and it gives up a little of its width to a progress bubble that buds out of its trailing end and rests joined to it by a liquid neck; when the retry returns, the bubble melts back in and the capsule takes its width back.
+Success, failure or empty outcome view with one shared choreography: a ring, a solid block, an ink mark and one liquid glass action. The action is a glass capsule tinted the accent red. While a retry runs, its label morphs to "Retrying" and it gives up a little of its width to a progress bubble that buds out of its trailing end and rests joined to it by a liquid neck; when the retry returns, the bubble melts back in and the capsule takes its width back.
 
 ## Notes
 
@@ -1203,7 +1203,7 @@ Success, failure or empty outcome view with one shared choreography: a ring, a s
 - Passing a new `outcome` to the same view restamps in place instead of swapping: the old mark lifts as the block recolors, the new mark is pressed in, and the new outcome lands with its own haptic. The copy and actions crossfade and reflow together, and the action's label morphs letter by letter to its new title. A view that reappears keeps its landed outcome and plays nothing again.
 - `.empty` draws an open tray and plays a light impact, for first-run and no-results states.
 - The headline is set large and tight at `.largeTitle`; `eyebrow` adds a small uppercase line above it. Strings are regular or medium weight, so size and color carry the hierarchy; the headline is regular.
-- The primary action is a liquid glass capsule tinted with `signal` (ink, `.primary`, by default) with the background colour on it. It sinks a few points while pressed and springs back with a little give. `secondary` is a quiet text button.
+- The primary action is a liquid glass capsule tinted with `signal` (the accent red, `#FF0000`, by default) with the background colour on it (white in light, black in dark). It sinks a few points while pressed and springs back with a little give. `secondary` is a quiet text button.
 - On failure, `retry` turns the primary action into "Try again". Tapping it morphs the label to "Retrying" while a round glass bubble with a spinner buds out of the button's trailing end: born inside the end, it springs out on a liquid neck as the button gives up its width, and rests joined to it. When the work returns, the bubble melts back in on a spring with no bounce and the button takes its width back.
 - `details` adds a glass panel, apart from the button, that opens to selectable monospaced text and closes a little quicker than it opens.
 - `Style` holds the three blocks, the ink, the signal tint and its ink, the text colors and the details panel's glass tint (`raised`, clear by default), with house palette defaults that adapt to light and dark. `accent` still overrides the block.
@@ -1231,4 +1231,4 @@ OutcomeScreenExample()
 | `details` | Optional technical text behind a "Details" disclosure on failures, on a glass panel. |
 | `accent` | Overrides the block color behind the mark. Defaults to the outcome's color in `style`. |
 | `eyebrow` | Optional small uppercase line above the title, such as "Synced 10:42". |
-| `style` | Block, signal and text colors. `.standard` is quiet neutral blocks with ink marks for all three outcomes (Clear glass: the mark, not a colour, says which), with ink (`.primary`) tinting the primary button's glass. |
+| `style` | Block, signal and text colors. `.standard` is quiet neutral blocks with ink marks for all three outcomes (Clear glass: the mark, not a colour, says which), with the accent red, `#FF0000`, tinting the primary button's glass. |

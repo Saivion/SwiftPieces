@@ -46,7 +46,7 @@ import SwiftUI
 
 /// Colors for `ZoomDial`. `.standard` is the house palette.
 public struct ZoomDialStyle: Sendable {
-    /// The disc on the chosen stop.
+    /// The disc on the chosen stop: the accent red by default.
     public var accent: Color
     /// The value on the disc.
     public var onAccent: Color
@@ -60,8 +60,8 @@ public struct ZoomDialStyle: Sendable {
     public var needle: Color
 
     public init(
-        accent: Color = .primary,
-        onAccent: Color = Color(uiColor: .systemBackground),
+        accent: Color = Color(red: 1, green: 0, blue: 0),
+        onAccent: Color = .white,
         label: Color = ZoomDialStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         majorTick: Color = ZoomDialStyle.adaptive(light: 0x404040, dark: 0xB8B8B8),
         minorTick: Color = ZoomDialStyle.adaptive(light: 0xC5C5C5, dark: 0x494949),
@@ -614,7 +614,7 @@ Colors for `ZoomDial`. `.standard` is the house palette.
 
 ## Notes
 
-- Preset `stops` sit in a glass capsule with the chosen one on an ink disc that flows: its leading edge reaches the new stop first and the far edge follows, so it stretches and gathers in.
+- Preset `stops` sit in a glass capsule with the chosen one on a red disc that flows: its leading edge reaches the new stop first and the far edge follows, so it stretches and gathers in.
 - Press and hold for about a third of a second and the capsule widens into a dial: a ruler with a tick at each tenth and labels at each whole number, under a fixed red needle. Slide left to turn the value up. A selection haptic ticks at every tenth.
 - Let go and the capsule folds back. The disc moves to the nearest stop and shows the exact value, such as 1.6×.
 - One touch does both: a short tap picks the stop under it, a hold opens the dial. The value is clamped to `range` and kept to hundredths.

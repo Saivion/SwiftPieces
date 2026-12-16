@@ -60,7 +60,7 @@ const menus: Menu[] = [
       { label: "Guides", href: "/docs/guides", desc: "SwiftUI techniques, step by step", icon: "guides" },
       { label: "MCP and Agents", href: "/docs/mcp", desc: "Let your coding agent add pieces", icon: "mcp" },
       { label: "Changelog", href: "/docs/changelog", desc: "Every new piece and fix", icon: "changelog" },
-      { label: "Sponsors", href: "/sponsors", desc: "The people who keep it free", icon: "sponsors" },
+      { label: "Sponsors", href: "/sponsors", desc: "The people who keep it free", icon: "sponsors", tone: "text-[#ff0000]" },
     ],
   },
 ];

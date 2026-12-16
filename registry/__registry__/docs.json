@@ -3337,7 +3337,7 @@
         },
         {
           "heading": "notes",
-          "content": "The orb has one look: thinking. Four thin sine membranes travel left to right through the equator over a dark ground (pearl, silver and graphite by default; `.siri` gives blue, pink, orange and red over violet), seen through a refracting glass shell with a cool and warm rim. There is no idle or speaking phase, no audio level and no touch interaction. Colour is the only input: `palette` defaults to `.graphite` (Clear glass), and `AssistantOrb.Palette(bands:ground:crest:rimCool:rimWarm:)` takes hex values or `Color`s for your brand. A palette change crossfades all eight colours on a calm spring, so a second change mid-fade turns from the colours on screen; under Reduce Motion it is a short colour fade. The motion never changes."
+          "content": "The orb has one look: thinking. Four thin sine membranes travel left to right through the equator in blue, pink, orange and red over a violet ground (`.graphite` gives pearl, silver and graphite over near black), seen through a refracting glass shell with a cool and warm rim. There is no idle or speaking phase, no audio level and no touch interaction. Colour is the only input: `palette` defaults to `.siri`, and `AssistantOrb.Palette(bands:ground:crest:rimCool:rimWarm:)` takes hex values or `Color`s for your brand. A palette change crossfades all eight colours on a calm spring, so a second change mid-fade turns from the colours on screen; under Reduce Motion it is a short colour fade. The motion never changes."
         },
         {
           "heading": "notes",
@@ -3381,7 +3381,7 @@
         },
         {
           "heading": "parameters",
-          "content": "The eight colours of the wave, ground, crest and rim. `.graphite` by default (Clear glass), `.siri` for the full colour wave; build your own with `Palette(bands:ground:crest:rimCool:rimWarm:)` from hex or `Color`. A change crossfades on a calm spring."
+          "content": "The eight colours of the wave, ground, crest and rim. `.siri` by default, `.graphite` for a quiet pearl and graphite wave; build your own with `Palette(bands:ground:crest:rimCool:rimWarm:)` from hex or `Color`. A change crossfades on a calm spring."
         }
       ],
       "headings": [
@@ -3417,7 +3417,7 @@
         },
         {
           "heading": "notes",
-          "content": "Each chip is a liquid glass capsule keyed by a 32pt glyph disc at its leading end; `style.blocks` cycle across chips (one quiet neutral disc with an ink glyph by default) and `symbols:` gives each chip its own glyph. Pass `tint` for a single color. Chips are separate suggestions, so each is its own glass shape, 12pt apart, all in one glass group that only joins shapes inside 10pt: at rest they stay apart, and they melt together only while closing."
+          "content": "Each chip is a liquid glass capsule keyed by a 32pt glyph disc at its leading end; `style.blocks` cycle across chips (the accent red `#FF0000`, sky, butter, sage and lilac, with a dark glyph, by default) and `symbols:` gives each chip its own glyph. Pass `tint` for a single color. Chips are separate suggestions, so each is its own glass shape, 12pt apart, all in one glass group that only joins shapes inside 10pt: at rest they stay apart, and they melt together only while closing."
         },
         {
           "heading": "notes",
@@ -3573,7 +3573,7 @@
         },
         {
           "heading": "notes",
-          "content": "Closed, the stack is one pill: the first `stacked` sources (3 by default) as overlapping badges, each a neutral disc with the site's initial ringed in the surface so they stay apart, then the count (\"4 sources\", inflected for one) and a chevron. Place it directly under the answer it supports. `alignment` puts the pill at the leading edge (the default, under an answer) or centred when the stack stands on its own; the list always spans the width."
+          "content": "Closed, the stack is one pill: the first `stacked` sources (3 by default) as overlapping badges, each a colour disc with the site's initial ringed in the surface so they stay apart, then the count (\"4 sources\", inflected for one) and a chevron. Place it directly under the answer it supports. `alignment` puts the pill at the leading edge (the default, under an answer) or centred when the stack stands on its own; the list always spans the width."
         },
         {
           "heading": "notes",
@@ -3605,7 +3605,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` sets the surface, text, secondary and ink colours, the badge `blocks` (one neutral fill by default, like an avatar) and the card corner radius."
+          "content": "`Style` sets the surface, text, secondary and ink colours, the badge `blocks` (sky, butter, sage, lilac, sand and the accent red `#FF0000` by default, with a dark initial) and the card corner radius."
         },
         {
           "heading": "parameters",
@@ -3693,11 +3693,11 @@
     "structuredData": {
       "contents": [
         {
-          "content": "A chat message that streams. Assistant replies sit on the ground under a glass header pill; user messages are an ink glass bubble."
+          "content": "A chat message that streams. Assistant replies sit on the ground under a glass header pill; user messages are a glass bubble tinted the accent red."
         },
         {
           "heading": "notes",
-          "content": "Assistant replies sit on the ground under a liquid glass header pill: a 24pt ink mark, the name (`style.assistantName`) and a small uppercase phase label (THINKING, WRITING, STOPPED) that morphs letter by letter, the letters two phases share holding still, while the pill reshapes around it. User prompts are ink glass bubbles (`style.userBlock`) with the background colour as their text and a tucked bottom-trailing corner. Set `style.showsHeader = false` for a bare reply."
+          "content": "Assistant replies sit on the ground under a liquid glass header pill: a 24pt ink mark, the name (`style.assistantName`) and a small uppercase phase label (THINKING, WRITING, STOPPED) that morphs letter by letter, the letters two phases share holding still, while the pill reshapes around it. User prompts are glass bubbles tinted the accent red, `#FF0000` (`style.userBlock`), with the background colour as their text and a tucked bottom-trailing corner. Set `style.showsHeader = false` for a bare reply."
         },
         {
           "heading": "notes",
@@ -3961,7 +3961,7 @@
         },
         {
           "heading": "notes",
-          "content": "Colour says what kind of work is happening. Presets: `.graphite`, the house default (pearl, silver and graphite, Clear glass), `.siri` for thinking (blue, pink, orange, red over violet), `.searching` (electric blue, aqua and mint), `.reading` (indigo, lavender and a teal glint) and `.writing` (red, amber, rose and violet). Build your own with `ThoughtOrb.Palette(bands:ground:crest:rimCool:rimWarm:)`. A change crossfades on a calm spring, so steps that change faster than the fade glide from colour to colour instead of stacking."
+          "content": "Colour says what kind of work is happening. Presets: `.siri` for thinking, the default (blue, pink, orange, red over violet), `.graphite` for a quiet mark (pearl, silver and graphite), `.searching` (electric blue, aqua and mint), `.reading` (indigo, lavender and a teal glint) and `.writing` (red, amber, rose and violet). Build your own with `ThoughtOrb.Palette(bands:ground:crest:rimCool:rimWarm:)`. A change crossfades on a calm spring, so steps that change faster than the fade glide from colour to colour instead of stacking."
         },
         {
           "heading": "notes",
@@ -4005,7 +4005,7 @@
         },
         {
           "heading": "parameters",
-          "content": "The kind of work the colour portrays: `.graphite` (the house default), `.siri` (thinking), `.searching`, `.reading` or `.writing`, or your own `Palette(bands:ground:crest:rimCool:rimWarm:)`. A change crossfades calmly, and a quick run of changes glides from colour to colour; the motion never changes."
+          "content": "The kind of work the colour portrays: `.siri` (thinking, default), `.graphite` (quiet), `.searching`, `.reading` or `.writing`, or your own `Palette(bands:ground:crest:rimCool:rimWarm:)`. A change crossfades calmly, and a quick run of changes glides from colour to colour; the motion never changes."
         }
       ],
       "headings": [
@@ -4061,7 +4061,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style.standard` (default) is neutral (Clear glass): stone with a white sheen in light and graphite with a pale grey sheen in dark. `.tangerine`, `.sky`, `.butter`, `.sage`, `.lilac` and `.sand` keep their names but are now neutral ink-tint fabrics (the same tints as the web blocks) for panels and cards; put an ink on them that reads in each appearance. `.ink`, `.graphite`, `.paper` and `.indigo` still work."
+          "content": "`Style.standard` (default) is neutral stone with a white sheen in light and graphite with a sand sheen in dark. `.tangerine` (the accent red, `#FF0000`), `.sky`, `.butter`, `.sage`, `.lilac` and `.sand` are solid colour fabrics for panels and cards; put `#141414` ink on them (white also reads on the red). `.ink`, `.graphite`, `.paper` and `.indigo` still work."
         },
         {
           "heading": "notes",
@@ -4073,7 +4073,7 @@
         },
         {
           "heading": "notes",
-          "content": "The `#Preview` is the neutral `.standard` fabric alone, full bleed, with nothing on top of it."
+          "content": "The `#Preview` is the accent red `.tangerine` fabric alone, full bleed, with nothing on top of it."
         },
         {
           "heading": "parameters",
@@ -4089,7 +4089,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Fabric color, sheen color, fold contrast and highlight tightness. `.standard` (default) is neutral (Clear glass): stone in light, graphite in dark, with a white or pale grey sheen. `.tangerine`, `.sky`, `.butter`, `.sage`, `.lilac` and `.sand` keep their names but are now neutral ink-tint fabrics for panels and cards. `.ink`, `.graphite`, `.paper` and `.indigo` remain available."
+          "content": "Fabric color, sheen color, fold contrast and highlight tightness. `.standard` (default) is neutral: stone in light with a white sheen, graphite in dark with a sand sheen. `.tangerine` (the accent red, `#FF0000`), `.sky`, `.butter`, `.sage`, `.lilac` and `.sand` are solid colour fabrics for panels and cards. `.ink`, `.graphite`, `.paper` and `.indigo` remain available."
         },
         {
           "heading": "parameters",
@@ -4173,7 +4173,7 @@
         },
         {
           "heading": "notes",
-          "content": "Lifted dots swell up to 3.2x and crossfade from the resting ink into the `style` highlight, so a fully lifted dot reads as solid ink."
+          "content": "Lifted dots swell up to 3.2x and crossfade from the resting ink into the `style` highlight, so a fully lifted dot reads as solid colour."
         },
         {
           "heading": "notes",
@@ -4193,7 +4193,7 @@
         },
         {
           "heading": "notes",
-          "content": "`style:` sets the resting dot color (`.primary` by default) and the block the dots take on as they lift. `.standard` is neutral (Clear glass) and deepens into full ink (`#0A0A0A` / `#FAFAFA`); `.sky`, `.lilac`, `.sage` and `.butter` keep their names but deepen into ink tints, and `.mono` keeps the single-tone ramp."
+          "content": "`style:` sets the resting dot color (`.primary` by default) and the block the dots take on as they lift. `.standard` warms into the accent red, `#FF0000`; `.sky`, `.lilac`, `.sage` and `.butter` use the other colours, and `.mono` keeps the single-tone ramp."
         },
         {
           "heading": "notes",
@@ -4265,7 +4265,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Resting dot color and the block color dots take on under the finger. `.standard` (default) is neutral (Clear glass) and deepens into full ink; `.sky`, `.lilac`, `.sage` and `.butter` keep their names but deepen into ink tints; `.mono` keeps the original single-tone ramp."
+          "content": "Resting dot color and the block color dots take on under the finger. `.standard` (default) warms into the accent red, `#FF0000`; `.sky`, `.lilac`, `.sage` and `.butter` use the other colours; `.mono` keeps the original single-tone ramp."
         }
       ],
       "headings": [
@@ -4461,7 +4461,7 @@
         },
         {
           "heading": "notes",
-          "content": "**v2:** the card draws a solid block (`style.fill`, white by default, as of Clear glass) with dark ink, a soft-light sheen plus a faint far-side shade whose center moves opposite the tilt, as a reflection of a fixed light would, and one soft shadow that slides the same way and widens with the tilt. Pressing settles the tilt halfway to flat, tightens the shadow, and scales to `pressScale`. Disabled cards desaturate."
+          "content": "**v2:** the card draws a solid block (`style.fill`, the accent red `#FF0000` by default) with dark ink, a soft-light sheen plus a faint far-side shade whose center moves opposite the tilt, as a reflection of a fixed light would, and one soft shadow that slides the same way and widens with the tilt. Pressing settles the tilt halfway to flat, tightens the shadow, and scales to `pressScale`. Disabled cards desaturate."
         },
         {
           "heading": "notes",
@@ -4521,7 +4521,7 @@
         },
         {
           "heading": "parameters",
-          "content": "The card's fill, ink, sheen, shadow, and press. `.standard` is a white card with ink."
+          "content": "The card's fill, ink, sheen, shadow, and press. `.standard` is an accent red card with dark ink."
         },
         {
           "heading": "parameters",
@@ -4613,7 +4613,7 @@
         },
         {
           "heading": "notes",
-          "content": "The example renders each picture as a flat neutral composition (a grey ground, a disc, a cropped giant word in ink) with `ImageRenderer`; no photos ship with the piece."
+          "content": "The example renders each picture as a flat colour composition (a colour ground, a disc, a cropped giant word in ink) with `ImageRenderer`; no photos ship with the piece."
         },
         {
           "heading": "notes",
@@ -4777,7 +4777,7 @@
         },
         {
           "heading": "notes",
-          "content": "`style:` (`SwipeDeck.Style`) sets the three `SwipeDeck.Badge` values (title, symbol, `fill` as the glass tint, `ink`; nil hides one), `cornerRadius` (which also clips the badges to your card's outline), `shadowOpacity`, and `emptyMessage`, a dashed slot drawn when the deck runs out. `.plain` turns badges and the slot off. VoiceOver actions use the badge titles. All text is medium. Badges default to clear glass with ink for Skip and Save, and full ink with a light label for Keep."
+          "content": "`style:` (`SwipeDeck.Style`) sets the three `SwipeDeck.Badge` values (title, symbol, `fill` as the glass tint, `ink`; nil hides one), `cornerRadius` (which also clips the badges to your card's outline), `shadowOpacity`, and `emptyMessage`, a dashed slot drawn when the deck runs out. `.plain` turns badges and the slot off. VoiceOver actions use the badge titles. All text is medium. Badges default to the accent red (`#FF0000`) with dark ink for Skip, clear glass with ink for Save, and full ink with a light label for Keep. The example's recipe cards are colour art (sky, butter, sage and lilac grounds with red, sage and butter plates)."
         },
         {
           "heading": "notes",
@@ -4909,7 +4909,7 @@
         },
         {
           "heading": "notes",
-          "content": "Tints (Clear glass, neutral): `.sky`, the default white (graphite in dark) pass; `.butter`, `.sage` and `.lilac`, light to deeper ink tints; `.sand`, the field grey; and `.red`, now full ink with a light label, which is best kept for the one pass that matters most right now, such as tonight's ticket. Your own colours take `Tint(color, ink:)` with an ink that reads on them."
+          "content": "Tints (Clear glass, neutral): `.sky`, the default white (graphite in dark) pass; `.butter`, `.sage` and `.lilac`, light to deeper ink tints; `.sand`, the field grey; and `.red`, the accent `#FF0000` with dark ink, which is best kept for the one pass that matters most right now, such as tonight's ticket. Your own colours take `Tint(color, ink:)` with an ink that reads on them."
         },
         {
           "heading": "notes",
@@ -5009,7 +5009,7 @@
     "structuredData": {
       "contents": [
         {
-          "content": "Liquid glass async action button whose whole lifecycle is one bound `phase`. The capsule is glass in ink, the main action color, through every outcome; the check, the message and the shake say what happened. While the work runs a glass bubble buds out of the capsule's end carrying the progress ring, joined to it by a liquid neck, and melts back in once the outcome has landed; on an error it stays out as the retry. The label morphs letter by letter from one message to the next."
+          "content": "Liquid glass async action button whose whole lifecycle is one bound `phase`. The capsule is glass in the accent red to act, and ink once there is an outcome; the check, the message and the shake say what happened. While the work runs a glass bubble buds out of the capsule's end carrying the progress ring, joined to it by a liquid neck, and melts back in once the outcome has landed; on an error it stays out as the retry. The label morphs letter by letter from one message to the next."
         },
         {
           "heading": "notes",
@@ -5017,7 +5017,7 @@
         },
         {
           "heading": "notes",
-          "content": "The button is liquid glass. Idle, it is an ink glass squircle (corners at 42% of its height) with the background color as its label; pressed it sinks and the glass darkens a touch. Loading draws the capsule in around its label and buds a round glass bubble out of its end, joined to it by a liquid neck, carrying a red accent arc that winds up from rest. Success lets the arc coast to rest as it closes into a ring while the bubble fills with ink, draws the check and pops it on the success haptic; then, if you pass `successTitle` (\"Saved\"), the bubble melts back into the capsule's end as the capsule opens to full width and the label morphs letter by letter into the title, a check beside it. Without a title the check stays in its bubble until the hold ends. An error opens the capsule back out, morphs the label into the message, turns the bubble into a retry and shakes with the error haptic on the same beat. Disabled is clear glass with muted ink."
+          "content": "The button is liquid glass. Idle, it is a glass squircle (corners at 42% of its height) tinted the accent red, `#FF0000`, with the background color as its label; pressed it sinks and the glass darkens a touch. Loading draws the capsule in around its label and buds a round glass bubble out of its end, joined to it by a liquid neck, carrying a red accent arc that winds up from rest. Success lets the arc coast to rest as it closes into a ring while the bubble fills with ink, draws the check and pops it on the success haptic; then, if you pass `successTitle` (\"Saved\"), the bubble melts back into the capsule's end as the capsule opens to full width and the label morphs letter by letter into the title, a check beside it. Without a title the check stays in its bubble until the hold ends. An error opens the capsule back out on ink glass, morphs the label into the message, turns the bubble into a retry and shakes with the error haptic on the same beat. Disabled is clear glass with muted ink."
         },
         {
           "heading": "notes",
@@ -5125,7 +5125,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Tints, ink, height and type. `.standard` is the house palette: ink with the background color as its label."
+          "content": "Tints, ink, height and type. `.standard` is the house palette: the accent red to act, ink for outcomes, with the background color as the label."
         },
         {
           "heading": "parameters",
@@ -5173,7 +5173,7 @@
         },
         {
           "heading": "notes",
-          "content": "Drawn surfaces are liquid glass. `Style` presets come from the house palette: `.standard` (motion only, your label keeps its look), `.signal` (ink glass with the background color as its label) for the one primary action, `.block(.lilac)` and the other blocks for glass tinted with a neutral grey and ink that follows the appearance, `.raised` (clear glass, ink that follows the appearance) for quiet ones. Pass `fill: .clear` for clear glass of your own. `radius`, `height` (never below 44) and `padding` are adjustable."
+          "content": "Drawn surfaces are liquid glass. `Style` presets come from the house palette: `.standard` (motion only, your label keeps its look), `.signal` (glass tinted the accent red, `#FF0000`, with the background color as its label) for the one primary action, `.block(.lilac)` and the other blocks for glass tinted with a neutral grey and ink that follows the appearance (`.block(.tangerine)` is the accent red), `.raised` (clear glass, ink that follows the appearance) for quiet ones. Pass `fill: .clear` for clear glass of your own. `radius`, `height` (never below 44) and `padding` are adjustable."
         },
         {
           "heading": "notes",
@@ -5229,7 +5229,7 @@
         },
         {
           "heading": "parameters",
-          "content": "The surface drawn behind the label. `.standard` draws nothing and only adds the motion; `.signal`, `.block(_:)` and `.raised` draw a liquid glass squircle (ink, tinted with the block, or clear), a soft lift that flattens on press, and a darken under the finger."
+          "content": "The surface drawn behind the label. `.standard` draws nothing and only adds the motion; `.signal`, `.block(_:)` and `.raised` draw a liquid glass squircle (tinted the accent red, tinted with the block, or clear), a soft lift that flattens on press, and a darken under the finger."
         }
       ],
       "headings": [
@@ -5269,11 +5269,11 @@
         },
         {
           "heading": "notes",
-          "content": "Tap it and the label morphs to \"Checking\" while a thin line scans the Face ID frame on the button. The scan shows for at least 0.6 seconds, so a fast answer still reads."
+          "content": "Tap it and the label morphs to \"Checking\" while a red accent line (`#FF0000`) scans the Face ID frame on the button. The scan shows for at least 0.6 seconds, so a fast answer still reads."
         },
         {
           "heading": "notes",
-          "content": "When the check passes, the face fades, the frame's corners close in and a check draws itself in the label color as the label morphs to \"You're in\", with a success haptic. The button then stays in that state; give it a new `.id` to reset it."
+          "content": "When the check passes, the face fades, the frame's corners close in and a red accent check draws itself as the label morphs to \"You're in\", with a success haptic. The button then stays in that state; give it a new `.id` to reset it."
         },
         {
           "heading": "notes",
@@ -5381,7 +5381,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Optional parallel array of images; `nil` entries fall back to initials on a neutral fill."
+          "content": "Optional parallel array of images; `nil` entries fall back to initials on a block color."
         },
         {
           "heading": "parameters",
@@ -5461,7 +5461,7 @@
     "structuredData": {
       "contents": [
         {
-          "content": "Hold to confirm, in liquid glass. The tint sweeps through the glass from the leading puck and the label inverts as it passes; letting go or dragging off drains it back. Completing fills the capsule with ink and buds a check bubble out of its end, joined to it by a liquid neck."
+          "content": "Hold to confirm, in liquid glass. The tint sweeps through the glass from the leading puck and the label inverts as it passes; letting go or dragging off drains it back. Completing turns the fill to ink and buds a check bubble out of its end, joined to it by a liquid neck."
         },
         {
           "heading": "notes",
@@ -5485,7 +5485,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style.standard` sweeps ink, with the background color as its label; `Style.butter` is a calmer mid grey confirm. `tint` still works and overrides the fill with white ink. `track` no longer does anything: the capsule is clear glass. Disabled (`.disabled(true)`) desaturates the control and blocks the gesture."
+          "content": "`Style.standard` sweeps the accent red (`#FF0000`), with the background color as its label (white in light, black in dark); `Style.butter` is a calmer mid grey confirm. `tint` still works and overrides the fill with white ink. `track` no longer does anything: the capsule is clear glass. Disabled (`.disabled(true)`) desaturates the control and blocks the gesture."
         },
         {
           "heading": "notes",
@@ -5561,7 +5561,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Label, fill, ink and committed colors plus height. `.standard` is the house palette with an ink fill."
+          "content": "Label, fill, ink and committed colors plus height. `.standard` is the house palette with an accent red fill."
         },
         {
           "heading": "parameters",
@@ -5765,7 +5765,7 @@
         },
         {
           "heading": "notes",
-          "content": "Drag the thumb to the end to confirm. A soft silver light gathers under your thumb and follows it, growing brighter the further you go."
+          "content": "Drag the thumb to the end to confirm. A soft house aura (the accent red `#FF0000` with coral, hot pink, blush and a deep red) gathers under your thumb and follows it, growing brighter the further you go."
         },
         {
           "heading": "notes",
@@ -5773,7 +5773,7 @@
         },
         {
           "heading": "notes",
-          "content": "At the end the light floods the whole track, the track folds into a green check and a soft ring of light lets go, with a success haptic. `action` runs once."
+          "content": "At the end the light floods the whole track, the track folds into a red check (a white mark on the accent red) and a soft ring of light lets go, with a success haptic. `action` runs once."
         },
         {
           "heading": "notes",
@@ -5789,7 +5789,7 @@
         },
         {
           "heading": "notes",
-          "content": "Under Reduce Motion the light holds still and still follows the thumb, and there is no ring. Under Reduce Transparency the light becomes a plain bright edge."
+          "content": "Under Reduce Motion the light holds still and still follows the thumb, and there is no ring. Under Reduce Transparency the aura becomes a plain red edge."
         }
       ],
       "headings": [
@@ -5821,7 +5821,7 @@
         },
         {
           "heading": "notes",
-          "content": "`SplitButton(isPaused:onFinish:)` is one liquid glass Pause button for a run, a recording or a timer. Tap it and it splits in two. The glass slides left and becomes Resume, and an ink Finish buds off its right side, held by a neck of glass until the two part."
+          "content": "`SplitButton(isPaused:onFinish:)` is one liquid glass Pause button for a run, a recording or a timer. Tap it and it splits in two. The glass slides left and becomes Resume, and a red Finish (the accent, `#FF0000`) buds off its right side, held by a neck of glass until the two part."
         },
         {
           "heading": "notes",
@@ -6957,7 +6957,7 @@
     "structuredData": {
       "contents": [
         {
-          "content": "Success, failure or empty outcome view with one shared choreography: a ring, a solid block, an ink mark and one liquid glass action. The action is an ink glass capsule. While a retry runs, its label morphs to \"Retrying\" and it gives up a little of its width to a progress bubble that buds out of its trailing end and rests joined to it by a liquid neck; when the retry returns, the bubble melts back in and the capsule takes its width back."
+          "content": "Success, failure or empty outcome view with one shared choreography: a ring, a solid block, an ink mark and one liquid glass action. The action is a glass capsule tinted the accent red. While a retry runs, its label morphs to \"Retrying\" and it gives up a little of its width to a progress bubble that buds out of its trailing end and rests joined to it by a liquid neck; when the retry returns, the bubble melts back in and the capsule takes its width back."
         },
         {
           "heading": "notes",
@@ -6977,7 +6977,7 @@
         },
         {
           "heading": "notes",
-          "content": "The primary action is a liquid glass capsule tinted with `signal` (ink, `.primary`, by default) with the background colour on it. It sinks a few points while pressed and springs back with a little give. `secondary` is a quiet text button."
+          "content": "The primary action is a liquid glass capsule tinted with `signal` (the accent red, `#FF0000`, by default) with the background colour on it (white in light, black in dark). It sinks a few points while pressed and springs back with a little give. `secondary` is a quiet text button."
         },
         {
           "heading": "notes",
@@ -7097,7 +7097,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Block, signal and text colors. `.standard` is quiet neutral blocks with ink marks for all three outcomes (Clear glass: the mark, not a colour, says which), with ink (`.primary`) tinting the primary button's glass."
+          "content": "Block, signal and text colors. `.standard` is quiet neutral blocks with ink marks for all three outcomes (Clear glass: the mark, not a colour, says which), with the accent red, `#FF0000`, tinting the primary button's glass."
         }
       ],
       "headings": [
@@ -7705,7 +7705,7 @@
         },
         {
           "heading": "notes",
-          "content": "The trigger is ink (`.primary`) with the background colour on it by default (`tint` is optional; `nil` uses `Style.trigger`). All type and symbols are medium weight."
+          "content": "The trigger is the accent red, `#FF0000`, with the background colour on it by default (white in light, black in dark) (`tint` is optional; `nil` uses `Style.trigger`). All type and symbols are medium weight."
         },
         {
           "heading": "notes",
@@ -7757,7 +7757,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Trigger glass tint. `nil` uses `style.trigger`, the house ink (`.primary`). Items keep their own tints so the trigger reads as the anchor."
+          "content": "Trigger glass tint. `nil` uses `style.trigger`, the accent red, `#FF0000`. Items keep their own tints so the trigger reads as the anchor."
         },
         {
           "heading": "parameters",
@@ -7805,7 +7805,7 @@
     "structuredData": {
       "contents": [
         {
-          "content": "One liquid glass body that becomes the controls of the mode you pick, without leaving its place. At rest a capsule spans the width offered, its mode icons spread evenly across it. Tapping a mode buds an ink anchor out of the capsule's leading end, carrying that mode's icon, while the capsule draws its leading edge back to make room and trades its icons for the mode's controls, which you build. The two rest joined, one body. Tapping the anchor melts it home into the capsule as the icons return. The outer edges never move. `swift @State private var mode: String? GlassModeBar(modes: [ .init(id: \"voice\", systemImage: \"mic\", title: \"Voice\"), .init(id: \"timer\", systemImage: \"timer\", title: \"Timer\"), ], selection: $mode) { mode in switch mode.id { case \"voice\": RecordingControls() default: TimerChips() } } `"
+          "content": "One liquid glass body that becomes the controls of the mode you pick, without leaving its place. At rest a capsule spans the width offered, its mode icons spread evenly across it. Tapping a mode buds a red anchor out of the capsule's leading end, carrying that mode's icon, while the capsule draws its leading edge back to make room and trades its icons for the mode's controls, which you build. The two rest joined, one body. Tapping the anchor melts it home into the capsule as the icons return. The outer edges never move. `swift @State private var mode: String? GlassModeBar(modes: [ .init(id: \"voice\", systemImage: \"mic\", title: \"Voice\"), .init(id: \"timer\", systemImage: \"timer\", title: \"Timer\"), ], selection: $mode) { mode in switch mode.id { case \"voice\": RecordingControls() default: TimerChips() } } `"
         },
         {
           "heading": "notes",
@@ -7813,7 +7813,7 @@
         },
         {
           "heading": "notes",
-          "content": "One body that keeps its footprint. At rest a liquid glass capsule spans the width offered, its mode icons spread evenly across it. Open a mode and the capsule draws its leading edge back while an ink anchor carrying that mode's icon buds out of its leading end, born inside it, shrunk, and pulled out through a neck to rest joined beside it. Neither outer edge moves."
+          "content": "One body that keeps its footprint. At rest a liquid glass capsule spans the width offered, its mode icons spread evenly across it. Open a mode and the capsule draws its leading edge back while an accent red anchor carrying that mode's icon buds out of its leading end, born inside it, shrunk, and pulled out through a neck to rest joined beside it. Neither outer edge moves."
         },
         {
           "heading": "notes",
@@ -7841,7 +7841,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` (`GlassModeBarStyle`) sets the icons' colour, the anchor's ink and the anchor's tint (ink, `.primary`, by default), and carries `accent`, the red `#FF0000`, for the one live or picked spot in your panels; the example draws the voice waveform and the chosen duration in it. `Mode` is `GlassModeBarMode`: an `id`, an SF Symbol and a title. All text and symbols are medium weight."
+          "content": "`Style` (`GlassModeBarStyle`) sets the icons' colour, the anchor's ink and the anchor's tint (the accent red, `#FF0000`, by default), and carries `accent`, the same red, for the one live or picked spot in your panels; the example draws the voice waveform and the chosen duration in it. `Mode` is `GlassModeBarMode`: an `id`, an SF Symbol and a title. All text and symbols are medium weight."
         },
         {
           "heading": "parameters",
@@ -7929,7 +7929,7 @@
         },
         {
           "heading": "notes",
-          "content": "Save is an ink bubble joined under the card's trailing corner. It buds out of the card the moment the field has text and melts back into the corner if the field empties, so it is only ever there when there is something to save. Saving (or Return) calls `onSave` with the kind, the trimmed text and the options that are on, then plays its own beat before anything closes: Save shows a spinner and morphs letter by letter to Saving, then turns sage with a check and Saved, with a success tap, then melts home and the card folds down into the pill. Each stage's contents leave quickly and the next arrive a beat later, so they never smear together as the glass resizes."
+          "content": "Save is an accent red bubble (`#FF0000`) joined under the card's trailing corner. It buds out of the card the moment the field has text and melts back into the corner if the field empties, so it is only ever there when there is something to save. Saving (or Return) calls `onSave` with the kind, the trimmed text and the options that are on, then plays its own beat before anything closes: Save shows a spinner and morphs letter by letter to Saving, then turns sage with a check and Saved, with a success tap, then melts home and the card folds down into the pill. Each stage's contents leave quickly and the next arrive a beat later, so they never smear together as the glass resizes."
         },
         {
           "heading": "notes",
@@ -8093,7 +8093,7 @@
         },
         {
           "heading": "notes",
-          "content": "Tint only to say something: `.primary` (ink) for the main action, with the background colour as its label. On neutral glass, let the ink follow the appearance."
+          "content": "Tint only to say something: the accent red, `#FF0000`, for the main action, with the background colour as its label (white in light, black in dark). On neutral glass, let the ink follow the appearance."
         },
         {
           "heading": "notes",
@@ -8157,7 +8157,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Optional glass tint. Glass tints natively; the fallback lays it over its frosted fill at `style.tintAmount`, so it reads as a color block. Tint only to say something: `.primary` (ink) for the main action, with the background colour as its label."
+          "content": "Optional glass tint. Glass tints natively; the fallback lays it over its frosted fill at `style.tintAmount`, so it reads as a color block. Tint only to say something: the accent red, `#FF0000`, for the main action, with the background colour as its label."
         },
         {
           "heading": "parameters",
@@ -8785,7 +8785,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Colors. Defaults to the SwiftPieces house palette (ink glass start and end bubbles with the background color as their text, joined by a neutral glass band), adapting to light and dark."
+          "content": "Colors. Defaults to the SwiftPieces house palette (accent red glass start and end bubbles with white text, joined by a neutral glass band), adapting to light and dark."
         }
       ],
       "headings": [
@@ -9041,7 +9041,7 @@
         },
         {
           "heading": "notes",
-          "content": "Single-select marks the pick with one glass puck tinted `Style.indicator`, ink by default, with labels in the accent red (`Style.onIndicator`). At rest the selected chip carries the tint itself, so it moves with the chip through any layout change, such as counts refreshing. On a new pick the puck lifts off and travels edge by edge: the edge facing the new chip leads on a snap spring and the far edge follows a beat later on a slightly looser one, so the puck stretches toward the pick (by about an eighth of the jump) and gathers in on it, melting into each chip it crosses on the way. The edges move in points, so the pace stays even across chips of different widths. It lands with a little give, each edge a few percent of the jump past its mark, and settles without wobbling, and a pick made while it is still landing retargets it smoothly. At the first or last chip the rail's end stops the leading edge, so the puck squashes against the end with its squircle cap intact. Once the far edge settles, the new chip takes the tint back. Tapping the selected chip again keeps it selected, so include an \"All\" option if you need a neutral state."
+          "content": "Single-select marks the pick with one glass puck tinted `Style.indicator`, the accent red by default, with white labels (`Style.onIndicator`). At rest the selected chip carries the tint itself, so it moves with the chip through any layout change, such as counts refreshing. On a new pick the puck lifts off and travels edge by edge: the edge facing the new chip leads on a snap spring and the far edge follows a beat later on a slightly looser one, so the puck stretches toward the pick (by about an eighth of the jump) and gathers in on it, melting into each chip it crosses on the way. The edges move in points, so the pace stays even across chips of different widths. It lands with a little give, each edge a few percent of the jump past its mark, and settles without wobbling, and a pick made while it is still landing retargets it smoothly. At the first or last chip the rail's end stops the leading edge, so the puck squashes against the end with its squircle cap intact. Once the far edge settles, the new chip takes the tint back. Tapping the selected chip again keeps it selected, so include an \"All\" option if you need a neutral state."
         },
         {
           "heading": "notes",
@@ -9049,7 +9049,7 @@
         },
         {
           "heading": "notes",
-          "content": "Multi-select tints each picked chip's glass and blurs a red check into it. The tint comes on as the press springs back, so a pick clicks on in one motion. Tints come from `Style.blocks` by option position, so a chip keeps its color wherever it moves; the house palette is ink, since a pick is a selection. Picks file to the leading edge first and the rest of the chips make room a beat after. A chip that travels far can carry its give a little into the gap as it lands, and slips under its neighbor rather than over: a new pick under the chip before it, a deselected chip under the chip after it."
+          "content": "Multi-select tints each picked chip's glass and blurs a white check into it. The tint comes on as the press springs back, so a pick clicks on in one motion. Tints come from `Style.blocks` by option position, so a chip keeps its color wherever it moves; the house palette is the one accent red, since a pick is a selection. Picks file to the leading edge first and the rest of the chips make room a beat after. A chip that travels far can carry its give a little into the gap as it lands, and slips under its neighbor rather than over: a new pick under the chip before it, a deselected chip under the chip after it."
         },
         {
           "heading": "notes",
@@ -9449,7 +9449,7 @@
         },
         {
           "heading": "notes",
-          "content": "Each chip sits on liquid glass. A picked chip floods with ink from its leading edge, its label turning the background color, as a red check grows in beside its label, on the morph spring. Tapping it again lets it go."
+          "content": "Each chip sits on liquid glass. A picked chip floods red from its leading edge, its label turning white, as a white check grows in beside its label, on the morph spring. Tapping it again lets it go."
         },
         {
           "heading": "notes",
@@ -9525,7 +9525,7 @@
         },
         {
           "heading": "notes",
-          "content": "Confirm is an ink glass squircle (corners at 42% of its height) resting apart below the card. It buds down out of the card once the spot under the pin has its answer (its address, no address, or a failed lookup), born inside the card and pulling a liquid neck that thins and snaps as it springs to its place, and melts back up into the card on a spring with no bounce, its ink draining as it goes, the moment the map moves. Its place keeps its height while it is away, so the card and the map's center never move. A Retry keeps it out; tapped while that lookup runs, it spins and waits for the address (up to four seconds), then hands over the place; after a failed lookup it hands over the coordinate alone. Return confirms with a hardware keyboard. Leave out `onConfirm` to hide it and read `selection` yourself."
+          "content": "Confirm is a red glass squircle with a white label (corners at 42% of its height) resting apart below the card. It buds down out of the card once the spot under the pin has its answer (its address, no address, or a failed lookup), born inside the card and pulling a liquid neck that thins and snaps as it springs to its place, and melts back up into the card on a spring with no bounce, its red draining as it goes, the moment the map moves. Its place keeps its height while it is away, so the card and the map's center never move. A Retry keeps it out; tapped while that lookup runs, it spins and waits for the address (up to four seconds), then hands over the place; after a failed lookup it hands over the coordinate alone. Return confirms with a hardware keyboard. Leave out `onConfirm` to hide it and read `selection` yourself."
         },
         {
           "heading": "notes",
@@ -9629,7 +9629,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Colors, the card's corner radius and the map's look. Defaults to the SwiftPieces house palette, adapting to light and dark, with the red pin and the ink Confirm."
+          "content": "Colors, the card's corner radius and the map's look. Defaults to the SwiftPieces house palette, adapting to light and dark, with the red pin and the red Confirm."
         },
         {
           "heading": "parameters",
@@ -9909,7 +9909,7 @@
         },
         {
           "heading": "notes",
-          "content": "An ink row flows to your tap, the panel drains back in, and the pill reads the time you chose, such as \"Tomorrow, 9 AM\", beside a bell that turns ink; the chosen row's icon is the accent red. The remove row is the one status red word."
+          "content": "A red row flows to your tap, the panel drains back in, and the pill reads the time you chose, such as \"Tomorrow, 9 AM\", beside a bell that turns red; the chosen row's icon, title and time are white on it. The remove row is the one status red word."
         },
         {
           "heading": "notes",
@@ -9989,7 +9989,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` sets the trough, buttons, glyph, the numeral block and its ink, and the height (44pt minimum, 52pt by default). `.standard` is neutral glass with ink glyphs; pass `.init(block:)` to tint the pill."
+          "content": "`Style` sets the trough, buttons, glyph, the numeral block and its ink, and the height (44pt minimum, 52pt by default). `.standard` is red glass buttons with white glyphs around a neutral glass pill; pass `.init(block:)` to tint the pill."
         },
         {
           "heading": "notes",
@@ -10037,7 +10037,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Tints and size. Defaults to the SwiftPieces house palette (clear glass buttons with ink glyphs around a neutral glass pill), adapting to light and dark."
+          "content": "Tints and size. Defaults to the SwiftPieces house palette (red glass buttons with white glyphs around a neutral glass pill), adapting to light and dark."
         }
       ],
       "headings": [
@@ -10385,7 +10385,7 @@
         },
         {
           "heading": "notes",
-          "content": "The chosen size sits on a brighter glass lens and reads in medium weight. The lens flows: the edge facing the new size leads on a tight spring and the far edge follows."
+          "content": "The chosen size sits on a red lens and reads white in medium weight. The lens flows: the edge facing the new size leads on a tight spring and the far edge follows."
         },
         {
           "heading": "notes",
@@ -10441,7 +10441,7 @@
         },
         {
           "heading": "notes",
-          "content": "Each tap pulses a soft silver light at the side you pressed, then lets it settle back around the stepper. A red dot pops in or out for each person."
+          "content": "Each tap pulses the house aura at the side you pressed, then lets it settle back around the stepper. A dot pops in or out for each person, in eight colours that repeat."
         },
         {
           "heading": "notes",
@@ -10461,7 +10461,7 @@
         },
         {
           "heading": "notes",
-          "content": "Under Reduce Motion the light holds still and the dots appear without scaling. Under Reduce Transparency the light becomes a plain bright edge."
+          "content": "Under Reduce Motion the light holds still and the dots appear without scaling. Under Reduce Transparency the aura becomes a plain red edge."
         }
       ],
       "headings": [
@@ -10493,7 +10493,7 @@
         },
         {
           "heading": "notes",
-          "content": "Each swatch is a named color, so VoiceOver reads the name (\"Blue, selected\") rather than a color value. `SwatchPicker.house` is six calm tag colors (red, blue, yellow, teal, pink and orange) inside ink chrome; pass your own `[Swatch]` for a tag or theme palette."
+          "content": "Each swatch is a named color, so VoiceOver reads the name (\"Blue, selected\") rather than a color value. `SwatchPicker.house` is the SwiftPieces red and five vivid blocks, with the selection ring in the accent red; pass your own `[Swatch]` for a tag or theme palette."
         },
         {
           "heading": "notes",
@@ -10617,7 +10617,7 @@
         },
         {
           "heading": "notes",
-          "content": "Backspace on an empty input highlights the last chip with a soft impact: it takes the `Style.selection` tint, ink, and lifts 4% on a short spring. A second backspace removes it with a rigid impact: the chip leaves the flow at once, so its neighbors and the input reflow into its place, and it melts back into the input from where it was, its tint draining as it goes. Tapping a chip highlights it the same way. The remove glyph on each chip sinks slightly under the finger and springs back with a little bounce. A zero-width space kept in front of the typed text makes this reliable on the software keyboard, where iOS reports no key event for backspace on an empty field. It is never shown or committed."
+          "content": "Backspace on an empty input highlights the last chip with a soft impact: it takes the `Style.selection` tint (accent red, with white text), and lifts 4% on a short spring. A second backspace removes it with a rigid impact: the chip leaves the flow at once, so its neighbors and the input reflow into its place, and it melts back into the input from where it was, its tint draining as it goes. Tapping a chip highlights it the same way. The remove glyph on each chip sinks slightly under the finger and springs back with a little bounce. A zero-width space kept in front of the typed text makes this reliable on the software keyboard, where iOS reports no key event for backspace on an empty field. It is never shown or committed."
         },
         {
           "heading": "notes",
@@ -10769,7 +10769,7 @@
         },
         {
           "heading": "notes",
-          "content": "A brighter glass lens flows to the chosen unit (in medium weight, the others regular) and the number rolls to the converted value with a numeric content transition. Unit symbols come from `MeasurementFormatter`, so they follow the locale."
+          "content": "A red lens flows to the chosen unit (white, in medium weight, the others regular) and the number rolls to the converted value with a numeric content transition. Unit symbols come from `MeasurementFormatter`, so they follow the locale."
         },
         {
           "heading": "notes",
@@ -10825,7 +10825,7 @@
         },
         {
           "heading": "notes",
-          "content": "The pages stay your content; the indicator under them is liquid glass. A \"01 / 04\" counter (current page in regular weight, total dimmed, with a short roll and no overshoot as it changes) sits on a glass squircle joined by a liquid neck to the glass track that carries the dots, so the two read as one control, centered under the pages. The current page is a pill of tinted glass (`style.indicatorActive`) riding inside the track. It is drawn in absolute page coordinates, as a pure function of the scroll position, so it never lags the pages and never jumps when one settles. Between two dots its leading edge reaches the next dot first and its trailing edge follows, so it stretches by up to half the dot spacing and gathers in as the page lands. Past the first or last page it flattens against the end dot as the scroll view rubber-bands, and springs back with it. On iOS 26 this is Liquid Glass; before that frosted Material, and under Reduce Transparency solid fills."
+          "content": "The pages stay your content; the indicator under them is liquid glass. A \"01 / 04\" counter (current page in regular weight, total dimmed, with a short roll and no overshoot as it changes) sits on a glass squircle joined by a liquid neck to the glass track that carries the dots, so the two read as one control, centered under the pages. The current page is a pill of accent red glass (`style.indicatorPill`) riding inside the track. It is drawn in absolute page coordinates, as a pure function of the scroll position, so it never lags the pages and never jumps when one settles. Between two dots its leading edge reaches the next dot first and its trailing edge follows, so it stretches by up to half the dot spacing and gathers in as the page lands. Past the first or last page it flattens against the end dot as the scroll view rubber-bands, and springs back with it. On iOS 26 this is Liquid Glass; before that frosted Material, and under Reduce Transparency solid fills."
         },
         {
           "heading": "notes",
@@ -10833,7 +10833,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` (`DepthCarousel.Style`, also `DepthCarouselStyle`): `recede`, `dim`, `shadowOpacity`, `indicatorActive`, `indicatorInactive`, `showsCounter`. With `showsCounter` off the track stands alone."
+          "content": "`Style` (`DepthCarousel.Style`, also `DepthCarouselStyle`): `recede`, `dim`, `shadowOpacity`, `indicatorActive`, `indicatorPill`, `indicatorInactive`, `showsCounter`. With `showsCounter` off the track stands alone."
         },
         {
           "heading": "notes",
@@ -11029,7 +11029,7 @@
         },
         {
           "heading": "notes",
-          "content": "Selected cells inset (`selectedScale`, 0.86) under a liquid glass badge in the bottom trailing corner. In selection mode every print shows the badge as clear glass with a light rim, so it is clear it can be picked; picked, it floods with ink under a white check, so a picked print reads at a glance on any thumbnail. Each badge is its own glass bubble, a cell apart from the next. The badge scales with Dynamic Type up to 34pt, and never past a third of the cell."
+          "content": "Selected cells inset (`selectedScale`, 0.86) under a liquid glass badge in the bottom trailing corner. In selection mode every print shows the badge as clear glass with a light rim, so it is clear it can be picked; picked, it floods the accent red under a white check, so a picked print reads at a glance on any thumbnail. Each badge is its own glass bubble, a cell apart from the next. The badge scales with Dynamic Type up to 34pt, and never past a third of the cell."
         },
         {
           "heading": "notes",
@@ -11061,7 +11061,7 @@
         },
         {
           "heading": "notes",
-          "content": "The example is a small library of black and white scenes (hills, a sunset, portraits, a night sky, an arch, fields), drawn in a `Canvas` so they read as photos, with a liquid glass toolbar under the grid: an ink Done (Select outside selection mode) and the live count, which buds out of Done with the first pick, joined to it, and melts back in when the selection empties. Done also clears the selection there."
+          "content": "The example is a small library of flat scenes in the house blocks (hills, a sunset, portraits, a night sky, an arch, fields), drawn in a `Canvas` so they read as photos, with a liquid glass toolbar under the grid: an accent red Done with a white label (Select outside selection mode) and the live count, which buds out of Done with the first pick, joined to it, and melts back in when the selection empties. Done also clears the selection there."
         },
         {
           "heading": "parameters",
@@ -11329,7 +11329,7 @@
         },
         {
           "heading": "notes",
-          "content": "Tap the row and it turns into a text field in place, keyboard up, with the ink plus turning grey. Return adds the item: your new row settles in above, and the field slides down beneath it, empty and still focused for the next one, with a light haptic."
+          "content": "Tap the row and it turns into a text field in place, keyboard up, with the red plus turning grey. Return adds the item: your new row settles in above, and the field slides down beneath it, empty and still focused for the next one, with a light haptic."
         },
         {
           "heading": "notes",
@@ -11389,7 +11389,7 @@
         },
         {
           "heading": "notes",
-          "content": "States: skeleton rows while the first page loads, with a pulse that travels down them a beat apart (pass `placeholder:` to render your own row redacted instead), and a footer that is one liquid glass bubble: it spins while more loads, widens into a \"Couldn't load more\" pill with a red warning disc and an ink Retry bubble that keeps every loaded row, and becomes a quiet \"You're all caught up\" pill with a green check at the end (`endMessage: nil` hides it). If the first page fails, a full error view shows a red glass warning bubble and an ink glass Try again button."
+          "content": "States: skeleton rows while the first page loads, with a pulse that travels down them a beat apart (pass `placeholder:` to render your own row redacted instead), and a footer that is one liquid glass bubble: it spins while more loads, widens into a \"Couldn't load more\" pill with a red warning disc and a red Retry bubble that keeps every loaded row, and becomes a quiet \"You're all caught up\" pill with a green check at the end (`endMessage: nil` hides it). If the first page fails, a full error view shows a red glass warning bubble and a red glass Try again button."
         },
         {
           "heading": "notes",
@@ -11417,7 +11417,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` (`PagedListStyle`): `text`, `secondaryText`, `field`, `error`, `retry`, `end`, `ink`, `rowSpacing`, `contentPadding`, `skeletonRows`. Colour follows meaning: `error` (status red) marks errors, `retry` (ink) tints the primary action, `end` (status green) marks success, and the pill itself is neutral glass (`field` under Reduce Transparency). The pill, discs and Retry scale with Dynamic Type, and at accessibility sizes Retry buds out below the pill instead of beside it. All text is medium."
+          "content": "`Style` (`PagedListStyle`): `text`, `secondaryText`, `field`, `error`, `retry`, `end`, `ink`, `rowSpacing`, `contentPadding`, `skeletonRows`. Colour follows meaning: `error` (status red) marks errors, `retry` (accent red) tints the primary action, `end` (status green) marks success, and the pill itself is neutral glass (`field` under Reduce Transparency). The pill, discs and Retry scale with Dynamic Type, and at accessibility sizes Retry buds out below the pill instead of beside it. All text is medium."
         },
         {
           "heading": "notes",
@@ -11777,7 +11777,7 @@
         },
         {
           "heading": "notes",
-          "content": "Press and hold an event for a moment and it lifts off the grid, turning ink with a soft shadow, and a dashed ghost stays where it was."
+          "content": "Press and hold an event for a moment and it lifts off the grid, turning red with a soft shadow, and a dashed ghost stays where it was."
         },
         {
           "heading": "notes",
@@ -11829,7 +11829,7 @@
         },
         {
           "heading": "notes",
-          "content": "Tap a section's title and its rows fold up into a stack of cards, the bottom ones tucking in first, with an ink count beside the title. The sections below slide up to meet it. Tap the title or the stack and the cards deal back out from the top."
+          "content": "Tap a section's title and its rows fold up into a stack of cards, the bottom ones tucking in first, with a red count beside the title. The sections below slide up to meet it. Tap the title or the stack and the cards deal back out from the top."
         },
         {
           "heading": "notes",
@@ -11949,7 +11949,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` (`StatusTimeline.Style`): `current` (the live node, accent red), `currentInk`, `currentPanel` (the live step's open panel, ink), `complete`, `failed`, `ink`, `text`, `muted`. `surface` is kept so existing code compiles but no longer draws anything: open detail sits on glass. `tint:` still overrides both the current and complete colors."
+          "content": "`Style` (`StatusTimeline.Style`): `current` (the live node, accent red), `currentInk`, `currentPanel` (the live step's open panel, accent red with white type), `complete`, `failed`, `ink`, `text`, `muted`. `surface` is kept so existing code compiles but no longer draws anything: open detail sits on glass. `tint:` still overrides both the current and complete colors."
         },
         {
           "heading": "notes",
@@ -12169,7 +12169,7 @@
         },
         {
           "heading": "notes",
-          "content": "Rows are soft cards (`style.surface`, 22pt radius) with liquid glass chrome. The check is a glass bubble: clear glass with a faint ring while open, the complete tint once done, the snooze tint with a moon while snoozed. Priority sits on a small tinted glass chip (HIGH ink, MED and LOW lighter ink tints) with background-coloured text; due dates carry a clock glyph; a snoozed task gets a grey glass Snoozed chip. On iOS 26 this is Liquid Glass; before that frosted Material, and under Reduce Transparency solid fills."
+          "content": "Rows are soft cards (`style.surface`, 22pt radius) with liquid glass chrome. The check is a glass bubble: clear glass with a faint ring while open, the complete tint once done, the snooze tint with a moon while snoozed. Priority sits on a small tinted glass chip (HIGH accent red, MED and LOW ink tints) with background-coloured text; due dates carry a clock glyph; a snoozed task gets a grey glass Snoozed chip. On iOS 26 this is Liquid Glass; before that frosted Material, and under Reduce Transparency solid fills."
         },
         {
           "heading": "notes",
@@ -12381,7 +12381,7 @@
         },
         {
           "heading": "notes",
-          "content": "Thumbnails are content; everything you press or read over them is liquid glass. The add tile is a glass tile with a solid ink plus disc. A tile that is loading, failed or uploading carries a glass status bubble at its centre, joined by a liquid neck to the remove badge in its corner: the badge buds out of the bubble a beat after the tile drops onto the strip, and once the photo has developed the bubble melts up into the badge. On iOS 26 this is Liquid Glass; before that, a frosted material; under Reduce Transparency, solid fills."
+          "content": "Thumbnails are content; everything you press or read over them is liquid glass. The add tile is a glass tile with a solid red plus disc. A tile that is loading, failed or uploading carries a glass status bubble at its centre, joined by a liquid neck to the remove badge in its corner: the badge buds out of the bubble a beat after the tile drops onto the strip, and once the photo has developed the bubble melts up into the badge. On iOS 26 this is Liquid Glass; before that, a frosted material; under Reduce Transparency, solid fills."
         },
         {
           "heading": "notes",
@@ -12393,7 +12393,7 @@
         },
         {
           "heading": "notes",
-          "content": "Each tile goes loading, then loaded or failed. The ring in the status bubble spins until the source reports progress (an iCloud download, or your loader setting `totalUnitCount` and `completedUnitCount` on the `Progress` it is given), then fills smoothly with no overshoot. When a load finishes the attachment is loaded at once: the payload is set and VoiceOver reads Loaded. A ring that was showing progress fills and holds full for a beat (about 150 ms), then the photo develops under the bubble, settling from a slight zoom inside the tile without ever showing the tile's edge, while the bubble melts into the remove badge on a spring with no bounce. A video's duration badge, a glass capsule, rises in a beat later, and an upload dim you start right away appears with the photo. A failed load floods the bubble ink, blurs the ring into a retry arrow and hangs \"Retry\" under it; tapping the tile, or calling `attachments[i].retry()`, drains the ink and swaps the ring back as it loads again."
+          "content": "Each tile goes loading, then loaded or failed. The ring in the status bubble spins until the source reports progress (an iCloud download, or your loader setting `totalUnitCount` and `completedUnitCount` on the `Progress` it is given), then fills smoothly with no overshoot. When a load finishes the attachment is loaded at once: the payload is set and VoiceOver reads Loaded. A ring that was showing progress fills and holds full for a beat (about 150 ms), then the photo develops under the bubble, settling from a slight zoom inside the tile without ever showing the tile's edge, while the bubble melts into the remove badge on a spring with no bounce. A video's duration badge, a glass capsule, rises in a beat later, and an upload dim you start right away appears with the photo. A failed load floods the bubble red, blurs the ring into a retry arrow and hangs \"Retry\" under it; tapping the tile, or calling `attachments[i].retry()`, drains the red and swaps the ring back as it loads again."
         },
         {
           "heading": "notes",
@@ -12701,7 +12701,7 @@
         },
         {
           "heading": "notes",
-          "content": "Pass actions as `MapExpandAction`s. Mark one `isPrimary`, such as Directions: it is the wide ink pill (`style.action`), and the rest are square glass buttons that use their title as the VoiceOver label."
+          "content": "Pass actions as `MapExpandAction`s. Mark one `isPrimary`, such as Directions: it is the wide red pill (`style.action`), in the pin's colour, and the rest are square glass buttons that use their title as the VoiceOver label."
         },
         {
           "heading": "notes",
@@ -12745,7 +12745,7 @@
     "structuredData": {
       "contents": [
         {
-          "content": "A mini player that grows into the full player: one liquid glass shape that morphs from a bar into a card. Collapsed, it is a glass bar with the artwork, the title over the artist and an ink progress hairline, with an ink play bubble and a forward bubble joined to its end. Tap it, or pull it up (it stretches with the finger), and the same glass grows into a card: the artwork, title and play button fly to their places, previous and next bud out of play, and a scrubber and the times blur in. Drag the card down, or tap its grabber, to fold it back. Playback is the app's. The piece never runs a clock: it shows the `time` it is given, and calls back when people play, pause, skip or seek. Put it in the bottom safe area inset of your screen; the card opens over the content above the bar. `swift .safeAreaInset(edge: .bottom) { NowPlaying(title: track.title, artist: track.artist, isPlaying: player.isPlaying, time: player.time, duration: track.duration, expanded: $showsPlayer, onPlayPause: { player.toggle() }, onSkip: { player.skip($0) }, onSeek: { player.seek(to: $0) }) { track.artwork.resizable().scaledToFill() } .padding(.horizontal, 12) } `"
+          "content": "A mini player that grows into the full player: one liquid glass shape that morphs from a bar into a card. Collapsed, it is a glass bar with the artwork, the title over the artist and a red progress hairline, with a red play bubble and a forward bubble joined to its end. Tap it, or pull it up (it stretches with the finger), and the same glass grows into a card: the artwork, title and play button fly to their places, previous and next bud out of play, and a scrubber and the times blur in. Drag the card down, or tap its grabber, to fold it back. Playback is the app's. The piece never runs a clock: it shows the `time` it is given, and calls back when people play, pause, skip or seek. Put it in the bottom safe area inset of your screen; the card opens over the content above the bar. `swift .safeAreaInset(edge: .bottom) { NowPlaying(title: track.title, artist: track.artist, isPlaying: player.isPlaying, time: player.time, duration: track.duration, expanded: $showsPlayer, onPlayPause: { player.toggle() }, onSkip: { player.skip($0) }, onSeek: { player.seek(to: $0) }) { track.artwork.resizable().scaledToFill() } .padding(.horizontal, 12) } `"
         },
         {
           "heading": "notes",
@@ -12757,7 +12757,7 @@
         },
         {
           "heading": "notes",
-          "content": "Collapsed, it is a glass bar (the artwork, the title over the artist, a red progress hairline) with an ink play bubble and a forward bubble joined to its end on liquid necks. Tap the bar, or pull it up: the glass stretches after the finger with a rubber band's resistance, and a pull or flick that would carry past 72 points opens it; a shorter one springs back."
+          "content": "Collapsed, it is a glass bar (the artwork, the title over the artist, a red progress hairline) with a red play bubble and a forward bubble joined to its end on liquid necks. Tap the bar, or pull it up: the glass stretches after the finger with a rubber band's resistance, and a pull or flick that would carry past 72 points opens it; a shorter one springs back."
         },
         {
           "heading": "notes",
@@ -12777,7 +12777,7 @@
         },
         {
           "heading": "notes",
-          "content": "States: a `duration` of `0` is a live stream (no hairline, no scrubber, Live in place of the times); an empty `title` shows \"Not playing\"; long titles truncate in one line; the default artwork is a neutral grey tile with a note."
+          "content": "States: a `duration` of `0` is a live stream (no hairline, no scrubber, Live in place of the times); an empty `title` shows \"Not playing\"; long titles truncate in one line; the default artwork is a sand tile with a note."
         },
         {
           "heading": "notes",
@@ -12805,7 +12805,7 @@
         },
         {
           "heading": "notes",
-          "content": "The accent red marks two things only: the progress hairline and the played part of the track. The play bubble is ink, and everything else is clear glass and house ink. All text is one weight, medium."
+          "content": "The accent red marks three things only: the play bubble, the progress hairline and the played part of the track. Everything else is clear glass and house ink. All text is one weight, medium."
         },
         {
           "heading": "notes",
@@ -12841,7 +12841,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Whether the app is playing. The ink play bubble shows pause while it is `true`."
+          "content": "Whether the app is playing. The red play bubble shows pause while it is `true`."
         },
         {
           "heading": "parameters",
@@ -12889,7 +12889,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Colors. Defaults to the SwiftPieces house palette, adapting to light and dark, with ink for play, the hairline and the played part of the track."
+          "content": "Colors. Defaults to the SwiftPieces house palette, adapting to light and dark, with red for play, the hairline and the played part of the track."
         },
         {
           "heading": "parameters",
@@ -12953,11 +12953,11 @@
     "structuredData": {
       "contents": [
         {
-          "content": "A crop step for a picked photo: the photo under a frame of the chosen aspect, with pinch, pan, rotate and aspect chips. The photo is content; the controls around it are liquid glass. The aspect chips sit on one glass track, with a ink puck under the selected one that stretches between picks. Rotate and Reset rest joined as one pair of tools, apart from Cancel and the ink Choose capsule, and the zoom level floats over the photo on glass while you pinch. The photo always covers the frame. It can't be zoomed out or dragged so far that an empty edge stays in the frame: past a limit it resists and springs back on release. The framing is stored relative to the photo (zoom relative to the smallest scale that fills the frame, and the photo point at the frame's centre), so rotating, switching aspect and size changes keep the same subject in frame. Choose renders the crop from the original, off the main actor, and hands you a `Crop`. A drag that starts on the photo pans it; it never scrolls an enclosing scroll view or pulls a sheet down. ``swift @State private var photo: UIImage   // keep it in state, never create it in `body` PhotoCropper(image: photo, aspect: .circle, onCancel: { dismiss() }) { crop in avatar = crop.image dismiss() } ``"
+          "content": "A crop step for a picked photo: the photo under a frame of the chosen aspect, with pinch, pan, rotate and aspect chips. The photo is content; the controls around it are liquid glass. The aspect chips sit on one glass track, with a red puck under the selected one that stretches between picks. Rotate and Reset rest joined as one pair of tools, apart from Cancel and the red Choose capsule, and the zoom level floats over the photo on glass while you pinch. The photo always covers the frame. It can't be zoomed out or dragged so far that an empty edge stays in the frame: past a limit it resists and springs back on release. The framing is stored relative to the photo (zoom relative to the smallest scale that fills the frame, and the photo point at the frame's centre), so rotating, switching aspect and size changes keep the same subject in frame. Choose renders the crop from the original, off the main actor, and hands you a `Crop`. A drag that starts on the photo pans it; it never scrolls an enclosing scroll view or pulls a sheet down. ``swift @State private var photo: UIImage   // keep it in state, never create it in `body` PhotoCropper(image: photo, aspect: .circle, onCancel: { dismiss() }) { crop in avatar = crop.image dismiss() } ``"
         },
         {
           "heading": "notes",
-          "content": "The photo is content; the controls around it are liquid glass. The aspect chips sit on one glass track with an ink puck under the selected chip, whose frame picture turns accent red. Rotate and Reset rest joined, one pair of tools for the crop, apart from Cancel and the ink Choose capsule. The zoom level and any notice float over the photo on dark glass, since the well is dark in both appearances. On iOS 26 this is Liquid Glass; before that, a frosted material; under Reduce Transparency, solid fills."
+          "content": "The photo is content; the controls around it are liquid glass. The aspect chips sit on one glass track with a red puck under the selected chip. Rotate and Reset rest joined, one pair of tools for the crop, apart from Cancel and the red Choose capsule. The zoom level and any notice float over the photo on dark glass, since the well is dark in both appearances. On iOS 26 this is Liquid Glass; before that, a frosted material; under Reduce Transparency, solid fills."
         },
         {
           "heading": "notes",
@@ -12969,7 +12969,7 @@
         },
         {
           "heading": "notes",
-          "content": "Pinch zooms about the fingers while they pan, both at once, and the photo stays exactly under them. Past the edges of the photo, or past 1x and the maximum zoom, it follows with a scroll view's resistance. Let go and it lands: a flick carries on at the photo's own speed into a short coast, a pull past an edge springs back from where the band left it, and a pinch past a limit comes back from rest. None of it bounces or runs past its stop: a coast stops where it's going, and a hard flick into an edge arrives fast and stops at the edge. Touch the photo before it has landed, or while a double tap, a key step or Reset is still zooming or moving it, and it stops where it is, under the finger, the way a scroll view does; a change of aspect or a turn always runs to its end. At a zoom limit the frame's edge and corner marks flash ink for an instant with a rigid tick. Double-tap toggles between filling the frame and 2.5x about the tapped point."
+          "content": "Pinch zooms about the fingers while they pan, both at once, and the photo stays exactly under them. Past the edges of the photo, or past 1x and the maximum zoom, it follows with a scroll view's resistance. Let go and it lands: a flick carries on at the photo's own speed into a short coast, a pull past an edge springs back from where the band left it, and a pinch past a limit comes back from rest. None of it bounces or runs past its stop: a coast stops where it's going, and a hard flick into an edge arrives fast and stops at the edge. Touch the photo before it has landed, or while a double tap, a key step or Reset is still zooming or moving it, and it stops where it is, under the finger, the way a scroll view does; a change of aspect or a turn always runs to its end. At a zoom limit the frame's edge and corner marks flash red for an instant with a rigid tick. Double-tap toggles between filling the frame and 2.5x about the tapped point."
         },
         {
           "heading": "notes",
@@ -12977,7 +12977,7 @@
         },
         {
           "heading": "notes",
-          "content": "The aspect chips default to circle, square, 4:5, 16:9 and the photo's own shape; pass your own list (`[.square, .portrait, .ratio(3, 2)]`), retitle one with `.titled(\"Post\")`, or pass a single aspect (or none) for a fixed frame. The ink puck travels to the chip you pick as two tinted shapes, one landing with a little give and the other a beat behind, so it stretches along the track like a drop of liquid and gathers as it lands; the chip's picture turns solid ink on it. Meanwhile the frame and the photo morph to the new shape together without overshoot, so the photo never leaves part of the frame uncovered. `.circle` shows a round frame but the crop is square: clip it when you draw it."
+          "content": "The aspect chips default to circle, square, 4:5, 16:9 and the photo's own shape; pass your own list (`[.square, .portrait, .ratio(3, 2)]`), retitle one with `.titled(\"Post\")`, or pass a single aspect (or none) for a fixed frame. The red puck travels to the chip you pick as two tinted shapes, one landing with a little give and the other a beat behind, so it stretches along the track like a drop of liquid and gathers as it lands; the chip's picture turns solid ink on it. Meanwhile the frame and the photo morph to the new shape together without overshoot, so the photo never leaves part of the frame uncovered. `.circle` shows a round frame but the crop is square: clip it when you draw it."
         },
         {
           "heading": "notes",
@@ -13017,7 +13017,7 @@
         },
         {
           "heading": "notes",
-          "content": "Reduce Motion: the photo lands, zooms and changes aspect on a short spring with no overshoot, a quarter turn crossfades to the turned photo and frame instead of swinging round, and the puck fades over to the chip you pick instead of travelling. The grid, the zoom level, the photo appearing and the ink limit flash still fade, so you can follow what changed, and pressed buttons dim instead of sinking."
+          "content": "Reduce Motion: the photo lands, zooms and changes aspect on a short spring with no overshoot, a quarter turn crossfades to the turned photo and frame instead of swinging round, and the puck fades over to the chip you pick instead of travelling. The grid, the zoom level, the photo appearing and the red limit flash still fade, so you can follow what changed, and pressed buttons dim instead of sinking."
         },
         {
           "heading": "notes",
@@ -13025,7 +13025,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` sets the toolbar ground, the photo's well (dark in both appearances so the photo, scrim and frame read the same), the scrim, the frame's edge, the ink accent (Choose, the puck and the limit flash) and the ink on it, labels, the well's corner radius (`0` runs the photo edge to edge) and the frame inset. `control` and `selectedControl` are no longer used: the controls are neutral glass and the puck takes `accent`. `Messages` replaces any of the copy, such as `choose: \"Use photo\"`."
+          "content": "`Style` sets the toolbar ground, the photo's well (dark in both appearances so the photo, scrim and frame read the same), the scrim, the frame's edge, the red accent (Choose, the puck and the limit flash) and the ink on it, labels, the well's corner radius (`0` runs the photo edge to edge) and the frame inset. `control` and `selectedControl` are no longer used: the controls are neutral glass and the puck takes `accent`. `Messages` replaces any of the copy, such as `choose: \"Use photo\"`."
         },
         {
           "heading": "parameters",
@@ -13089,7 +13089,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Colors, the photo's well and the frame inset. Defaults to the SwiftPieces house palette, adapting to light and dark, with ink for Choose, the selected aspect and the limit flash."
+          "content": "Colors, the photo's well and the frame inset. Defaults to the SwiftPieces house palette, adapting to light and dark, with red for Choose, the selected aspect and the limit flash."
         },
         {
           "heading": "parameters",
@@ -13281,7 +13281,7 @@
         },
         {
           "heading": "notes",
-          "content": "Drawn in one `Canvas`: round dots, three finder eyes with soft corners and ink centres, and an optional logo on an ink tile in a cleared square at the centre. It fills the square it is given and stays crisp at any size."
+          "content": "Drawn in one `Canvas`: round dots, three finder eyes with soft corners and red centres, and an optional logo on a red tile in a cleared square at the centre. It fills the square it is given and stays crisp at any size."
         },
         {
           "heading": "notes",
@@ -13345,7 +13345,7 @@
         },
         {
           "heading": "notes",
-          "content": "The thumbnail is a `ShareLink`, so a tap opens the share sheet with the image. A glass note beside it shows `message` with an ink check, and both slide away after `holdDuration` seconds."
+          "content": "The thumbnail is a `ShareLink`, so a tap opens the share sheet with the image. A glass note beside it shows `message` with a red check, and both slide away after `holdDuration` seconds."
         },
         {
           "heading": "notes",
@@ -13537,11 +13537,11 @@
     "structuredData": {
       "contents": [
         {
-          "content": "The hold-to-record voice message button for a chat, notes, journaling or support composer. Your field sits at rest with a glass mic beside it. Press and hold the mic: after a short beat (so taps and scrolls never record) it swells ink and a glass capsule buds out of it over your field, with the elapsed time and live speech bars scrolling toward the leading edge, while a lock lane buds up above it. Then one of three things: - Let go to send. The capsule melts back into the mic and `onSend` gets a `Recording`: an `.m4a` in the temporary directory, its duration, and loudness samples that drop straight into `WaveformScrub(samples:)`. - Slide toward the leading edge to discard. A glass bin buds out at the threshold; let go there (or keep going) and the capsule gathers into it, it tips closed and melts away, the file is deleted and `onCancel` runs. - Slide up the lane to lock. The recorder goes hands-free: the mic turns into an ink send button and a trash bubble buds out of the capsule. Tap send to finish or trash to discard. Holds shorter than `minimumDuration` and plain taps are discarded with a small hint that teaches the gesture. The first press asks for the microphone (add `NSMicrophoneUsageDescription` to your Info.plist); when access is off the hint offers Settings. Over the last ten seconds before `maximumDuration` the time counts down on ink, and at the maximum the take is sent. A call, Siri, an alarm, a lost route, the app going to the background or the view going away discards a held take and stops a locked one, keeping it so Send and Delete still work. `swift @State private var draft = \"\" VoiceRecorder { recording in chat.sendVoice(recording.url, duration: recording.duration, waveform: recording.samples) } content: { TextField(\"Message\", text: $draft) } ` Pass a `Session` you own to drive it from code (`start()`, `lock()`, `send()`, `cancel()`) or to read its `phase` and `level`; `Session(source: .simulated)` records a speech-like tone instead of the microphone, for previews and the simulator."
+          "content": "The hold-to-record voice message button for a chat, notes, journaling or support composer. Your field sits at rest with a glass mic beside it. Press and hold the mic: after a short beat (so taps and scrolls never record) it swells ink and a glass capsule buds out of it over your field, with the elapsed time and live speech bars scrolling toward the leading edge, while a lock lane buds up above it. Then one of three things: - Let go to send. The capsule melts back into the mic and `onSend` gets a `Recording`: an `.m4a` in the temporary directory, its duration, and loudness samples that drop straight into `WaveformScrub(samples:)`. - Slide toward the leading edge to discard. A glass bin buds out at the threshold; let go there (or keep going) and the capsule gathers into it, it tips closed and melts away, the file is deleted and `onCancel` runs. - Slide up the lane to lock. The recorder goes hands-free: the mic turns into a red send button and a trash bubble buds out of the capsule. Tap send to finish or trash to discard. Holds shorter than `minimumDuration` and plain taps are discarded with a small hint that teaches the gesture. The first press asks for the microphone (add `NSMicrophoneUsageDescription` to your Info.plist); when access is off the hint offers Settings. Over the last ten seconds before `maximumDuration` the time counts down on ink, and at the maximum the take is sent. A call, Siri, an alarm, a lost route, the app going to the background or the view going away discards a held take and stops a locked one, keeping it so Send and Delete still work. `swift @State private var draft = \"\" VoiceRecorder { recording in chat.sendVoice(recording.url, duration: recording.duration, waveform: recording.samples) } content: { TextField(\"Message\", text: $draft) } ` Pass a `Session` you own to drive it from code (`start()`, `lock()`, `send()`, `cancel()`) or to read its `phase` and `level`; `Session(source: .simulated)` records a speech-like tone instead of the microphone, for previews and the simulator."
         },
         {
           "heading": "notes",
-          "content": "One liquid glass control beside your field. At rest a glass mic rests apart from your content at the trailing end. Recording, the mic swells ink and a glass capsule buds out of it over your content, joined to it by a short neck, while a narrow lock lane buds up out of it above. Hands-free, a trash bubble buds out of the capsule's leading end and the mic becomes an ink send button. Ink appears only on the recording mic, the send button, the recording dot and the last-ten-seconds countdown. On iOS 26 this is Liquid Glass; before that, a frosted material; under Reduce Transparency, solid fills."
+          "content": "One liquid glass control beside your field. At rest a glass mic rests apart from your content at the trailing end. Recording, the mic swells red and a glass capsule buds out of it over your content, joined to it by a short neck, while a narrow lock lane buds up out of it above. Hands-free, a trash bubble buds out of the capsule's leading end and the mic becomes a red send button. Red appears only on the recording mic, the send button, the recording dot and the last-ten-seconds countdown. On iOS 26 this is Liquid Glass; before that, a frosted material; under Reduce Transparency, solid fills."
         },
         {
           "heading": "notes",
@@ -13565,11 +13565,11 @@
         },
         {
           "heading": "notes",
-          "content": "Slide up to lock. The lane stretches with the finger; 56 points up the lock shuts with a rigid tick, the lane melts into the mic, the trash bubble buds out of the capsule and the mic turns into the ink send button. Tap send to finish, tap trash to discard. A hold on the send button sends when it lifts."
+          "content": "Slide up to lock. The lane stretches with the finger; 56 points up the lock shuts with a rigid tick, the lane melts into the mic, the trash bubble buds out of the capsule and the mic turns into the red send button. Tap send to finish, tap trash to discard. A hold on the send button sends when it lifts."
         },
         {
           "heading": "notes",
-          "content": "The capsule shows a red dot that breathes once a second, the elapsed time (`0:07`, `1:02:07` when takes can run an hour; monospaced, so nothing shifts) and live bars, one every tenth of a second, scrolling toward the leading edge from beside the mic. Before there is sound the row is quiet dots. Over the last ten seconds before `maximumDuration` (5 minutes) the time counts down on an ink block with page-colour digits, and at the maximum the take is sent, held or locked, with a success tap."
+          "content": "The capsule shows a red dot that breathes once a second, the elapsed time (`0:07`, `1:02:07` when takes can run an hour; monospaced, so nothing shifts) and live bars, one every tenth of a second, scrolling toward the leading edge from beside the mic. Before there is sound the row is quiet dots. Over the last ten seconds before `maximumDuration` (5 minutes) the time counts down on a red block with white digits, and at the maximum the take is sent, held or locked, with a success tap."
         },
         {
           "heading": "notes",
@@ -13613,7 +13613,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` sets the ink accent and the ink on it, the label and secondary label colours, the bars' colour, width and spacing, and the control's height (52 points, at least 44). `Messages` replaces any of the copy, such as `slideToCancel: \"Slide to delete\"` or `holdToRecord`; every default goes through your String Catalog."
+          "content": "`Style` sets the red accent and the ink on it, the label and secondary label colours, the bars' colour, width and spacing, and the control's height (52 points, at least 44). `Messages` replaces any of the copy, such as `slideToCancel: \"Slide to delete\"` or `holdToRecord`; every default goes through your String Catalog."
         },
         {
           "heading": "notes",
@@ -13721,11 +13721,11 @@
     "structuredData": {
       "contents": [
         {
-          "content": "A voice note player whose waveform is the scrubber, for voice messages, audio notes, journals and podcast clips. One liquid glass control: an ink play button joined to a glass capsule that holds the waveform and the time, with an optional speed chip joined to its far end. Played bars take the accent red and the rest stay muted, cut exactly at the playhead, mid-bar. Touch the waveform and the playhead drops under the finger, the bars around it rise, and a glass bubble with the time buds up out of the capsule and rides the finger; let go and it melts home and `onSeek` fires once. A tap seeks too. While a finger is down the `time` you pass is ignored, so playback updates never fight the scrub, and after the seek the playhead holds where you left it until your player catches up. A vertical drag that starts on the waveform still scrolls an enclosing scroll view. Playback is your app's: the piece never runs a clock of its own. Pass the player's `time` and `isPlaying`; between your updates the playhead glides on at the current speed, so a timer that reports a few times a second still draws smooth progress. `WaveformScrub.samples(from:count:)` reads the peaks of an audio file for `samples`, off the main thread. `swift @State private var player = VoiceNotePlayer(url: note.url)   // your AVAudioPlayer wrapper @State private var samples: [Float] = [] WaveformScrub(samples: samples, duration: player.duration, time: player.time, isPlaying: player.isPlaying, rate: $player.rate, onPlayPause: { player.toggle() }, onSeek: { player.seek(to: $0) }) .task { samples = (try? await WaveformScrub.samples(from: note.url)) ?? [] } `"
+          "content": "A voice note player whose waveform is the scrubber, for voice messages, audio notes, journals and podcast clips. One liquid glass control: a red play button joined to a glass capsule that holds the waveform and the time, with an optional speed chip joined to its far end. Played bars take the accent red and the rest stay muted, cut exactly at the playhead, mid-bar. Touch the waveform and the playhead drops under the finger, the bars around it rise, and a glass bubble with the time buds up out of the capsule and rides the finger; let go and it melts home and `onSeek` fires once. A tap seeks too. While a finger is down the `time` you pass is ignored, so playback updates never fight the scrub, and after the seek the playhead holds where you left it until your player catches up. A vertical drag that starts on the waveform still scrolls an enclosing scroll view. Playback is your app's: the piece never runs a clock of its own. Pass the player's `time` and `isPlaying`; between your updates the playhead glides on at the current speed, so a timer that reports a few times a second still draws smooth progress. `WaveformScrub.samples(from:count:)` reads the peaks of an audio file for `samples`, off the main thread. `swift @State private var player = VoiceNotePlayer(url: note.url)   // your AVAudioPlayer wrapper @State private var samples: [Float] = [] WaveformScrub(samples: samples, duration: player.duration, time: player.time, isPlaying: player.isPlaying, rate: $player.rate, onPlayPause: { player.toggle() }, onSeek: { player.seek(to: $0) }) .task { samples = (try? await WaveformScrub.samples(from: note.url)) ?? [] } `"
         },
         {
           "heading": "notes",
-          "content": "One liquid glass control: an ink play button joined to a glass capsule that holds the waveform and the time, and, when you pass `rate`, a smaller speed chip joined to the capsule's far end. Joined parts rest 4 points apart, so short liquid necks hold them together. Ink appears only on the play button. On iOS 26 this is Liquid Glass; before that, a frosted material; under Reduce Transparency, solid fills."
+          "content": "One liquid glass control: a red play button joined to a glass capsule that holds the waveform and the time, and, when you pass `rate`, a smaller speed chip joined to the capsule's far end. Joined parts rest 4 points apart, so short liquid necks hold them together. The accent red appears only on the play button and the played bars. On iOS 26 this is Liquid Glass; before that, a frosted material; under Reduce Transparency, solid fills."
         },
         {
           "heading": "notes",
@@ -13733,7 +13733,7 @@
         },
         {
           "heading": "notes",
-          "content": "`samples` are loudness from 0 to 1, any count. They are resampled to the bars that fit the width (3 point bars, 2 points apart by default): the peak of each stretch when there are more samples than bars, smoothly in between when there are fewer. The loudest sample reaches full height and silence is a dot. Played bars are inked in the text colour and the rest stay muted, cut exactly at the playhead, mid-bar."
+          "content": "`samples` are loudness from 0 to 1, any count. They are resampled to the bars that fit the width (3 point bars, 2 points apart by default): the peak of each stretch when there are more samples than bars, smoothly in between when there are fewer. The loudest sample reaches full height and silence is a dot. Played bars are inked in the accent red and the rest stay muted, cut exactly at the playhead, mid-bar."
         },
         {
           "heading": "notes",
@@ -13785,7 +13785,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` sets the play button's ink and the glyph on it, the played bars (the accent red) and unplayed bars, the labels, the control's height (52 points, at least 44) and the bars' width and spacing. `Messages` replaces the VoiceOver labels, the speed label (\"1.5×\") and the position value (\"12 seconds of 42 seconds\"); every default goes through your String Catalog."
+          "content": "`Style` sets the play button's red and the glyph on it, the played bars (the accent red) and unplayed bars, the labels, the control's height (52 points, at least 44) and the bars' width and spacing. `Messages` replaces the VoiceOver labels, the speed label (\"1.5×\") and the position value (\"12 seconds of 42 seconds\"); every default goes through your String Catalog."
         },
         {
           "heading": "notes",
@@ -13861,7 +13861,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Colours, the control's height and the bars' width and spacing. Defaults to the SwiftPieces house palette, adapting to light and dark, with ink for the play button."
+          "content": "Colours, the control's height and the bars' width and spacing. Defaults to the SwiftPieces house palette, adapting to light and dark, with red for the play button and the played bars."
         },
         {
           "heading": "parameters",
@@ -13913,7 +13913,7 @@
         },
         {
           "heading": "notes",
-          "content": "Preset `stops` sit in a glass capsule with the chosen one on an ink disc that flows: its leading edge reaches the new stop first and the far edge follows, so it stretches and gathers in."
+          "content": "Preset `stops` sit in a glass capsule with the chosen one on a red disc that flows: its leading edge reaches the new stop first and the far edge follows, so it stretches and gathers in."
         },
         {
           "heading": "notes",
@@ -14109,7 +14109,7 @@
         },
         {
           "heading": "notes",
-          "content": "Every item is its own liquid glass bubble, 48 pt across, resting apart from the next so each reads as a separate action. The selected item turns into a brighter glass lens (or takes `tint`) and its symbol fills in the accent red; the others are clear glass with muted symbols. Before iOS 26 the bubbles are frosted material with a light rim, and under Reduce Transparency they are solid."
+          "content": "Every item is its own liquid glass bubble, 48 pt across, resting apart from the next so each reads as a separate action. The selected item turns into accent red glass (or takes `tint`) and its symbol fills in white; the others are clear glass with muted symbols. Before iOS 26 the bubbles are frosted material with a light rim, and under Reduce Transparency they are solid."
         },
         {
           "heading": "notes",
@@ -14177,7 +14177,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Glass tint of the selected item. Defaults to the style's indicator, the house lens (a brighter glass)."
+          "content": "Glass tint of the selected item. Defaults to the style's indicator, the accent red."
         },
         {
           "heading": "parameters",
@@ -14257,7 +14257,7 @@
         },
         {
           "heading": "notes",
-          "content": "The letters sit on a clear liquid glass rail, always there, like the chrome of a tab bar. Touch down swells the rail a little either side of the letters, a red bead buds out of the rail under the entry, and the letter bubble buds out of the rail beside it a beat behind: born as a drop inside the rail, it springs inward and opens to its full size, held to the rail by a liquid neck. While scrubbing the bead glides from entry to entry on a snap with a small give, the letter under it turning ink as it arrives, and the bubble rides a beat behind the bead, not the finger, its neck sliding along the rail. Its letter rolls in the direction of travel, blurring as it goes, without overshoot, like a counter. Scrubbing faster than about seven sections a second, or turning back, blurs the letter from old to new in place instead, so the bubble never smears."
+          "content": "The letters sit on a clear liquid glass rail, always there, like the chrome of a tab bar. Touch down swells the rail a little either side of the letters, a red bead buds out of the rail under the entry, and the red letter bubble buds out of the rail beside it a beat behind: born as a drop inside the rail, it springs inward and opens to its full size, held to the rail by a liquid neck. While scrubbing the bead glides from entry to entry on a snap with a small give, the letter under it turning white as it arrives, and the bubble rides a beat behind the bead, not the finger, its neck sliding along the rail. Its letter rolls in the direction of travel, blurring as it goes, without overshoot, like a counter. Scrubbing faster than about seven sections a second, or turning back, blurs the letter from old to new in place instead, so the bubble never smears."
         },
         {
           "heading": "notes",
@@ -14293,7 +14293,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` sets the `label`, `dimmed`, `bubble` (the bead's glass tint, the accent red by default), `ink` (the active letter on it), `preview` and `previewInk` (the large letter bubble, ink by default) colors. `track` no longer does anything, since the rail is clear glass; it stays so existing code compiles. Every letter is medium. `.disabled(true)` dims the rail and ignores touches."
+          "content": "`Style` sets the `label`, `dimmed`, `bubble` (the bead's glass tint, the accent red by default), `ink` (the active letter on it), `preview` and `previewInk` (the large letter bubble, accent red glass with a white letter by default) colors. `track` no longer does anything, since the rail is clear glass; it stays so existing code compiles. Every letter is medium. `.disabled(true)` dims the rail and ignores touches."
         },
         {
           "heading": "parameters",
@@ -14465,7 +14465,7 @@
         },
         {
           "heading": "notes",
-          "content": "In the contents the current section sits on an ink puck with its title in the background colour. Press a row, or slide over the rows (a swipe up that carries on onto a row does the same, like a menu), and the puck follows: its leading edge first and the far edge a beat behind, so it stretches toward each row and gathers on it, with a selection tick per row. Let go and the page jumps there as the panel melts back into the pill. Lifting off the rows, or a touch the system takes, picks nothing. When the rows scroll, a tap picks instead."
+          "content": "In the contents the current section sits on a red puck with its title in white. Press a row, or slide over the rows (a swipe up that carries on onto a row does the same, like a menu), and the puck follows: its leading edge first and the far edge a beat behind, so it stretches toward each row and gathers on it, with a selection tick per row. Let go and the page jumps there as the panel melts back into the pill. Lifting off the rows, or a touch the system takes, picks nothing. When the rows scroll, a tap picks instead."
         },
         {
           "heading": "notes",
@@ -14497,7 +14497,7 @@
         },
         {
           "heading": "notes",
-          "content": "The accent red is the read arc; the puck is ink. No other fill. `Style` sets the accent (the read arc), the puck and the ink on it, the label and secondary label colours, the ring's track and `maxWidth`. `Messages` replaces any of the copy: the contents title (such as \"On this page\"), the bubble's label, the hints, and the position, spoken position and read amount as closures over formatted numbers."
+          "content": "The accent red is the read arc and the puck, nothing else. `Style` sets the accent (the read arc), the puck and the ink on it, the label and secondary label colours, the ring's track and `maxWidth`. `Messages` replaces any of the copy: the contents title (such as \"On this page\"), the bubble's label, the hints, and the position, spoken position and read amount as closures over formatted numbers."
         },
         {
           "heading": "parameters",
@@ -14529,7 +14529,7 @@
         },
         {
           "heading": "parameters",
-          "content": "How much of the page has been read, from 0 to 1, drawn as the ink arc of the ring and read out as \"62% read\". Compute it from the scroll offset (on iOS 18, `onScrollGeometryChange`). `nil` estimates it from the section's place in the list."
+          "content": "How much of the page has been read, from 0 to 1, drawn as the red arc of the ring and read out as \"62% read\". Compute it from the scroll offset (on iOS 18, `onScrollGeometryChange`). `nil` estimates it from the section's place in the list."
         },
         {
           "heading": "parameters",
@@ -14561,7 +14561,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Colors and the widest the island and its contents may grow. Defaults to the SwiftPieces house palette, adapting to light and dark, with ink for the read arc and the contents' selection puck."
+          "content": "Colors and the widest the island and its contents may grow. Defaults to the SwiftPieces house palette, adapting to light and dark, with red for the read arc and the contents' selection puck."
         }
       ],
       "headings": [
@@ -14593,7 +14593,7 @@
     "structuredData": {
       "contents": [
         {
-          "content": "A step progress indicator for multi-step flows that shows where you are, what is done, and lets people go back without letting them jump ahead of what they have filled in. The stops are liquid glass resting joined, so the whole trail reads as one shape with short necks. Done steps carry a check, the current step is an ink capsule with its number and title, steps people have already reached beyond the current one show their number in full text, and steps not reached yet show it muted. Moving to another step stretches the ink from one stop to the other, its leading edge first, and gathers it there, while the titles and checks blur over. Tap a done or reached step to go there. A tap on a step that hasn't been reached shakes that stop and nothing moves. Drag sideways along the trail to carry the capsule across the reachable steps, with a tick on each; it gives at the last one it may reach and lands where you let go. Vertical swipes still scroll the screen. When the trail doesn't fit, the capsule drops its title (the caption names the step instead), and then the stops shrink. It never wraps and never clips. The trail hugs its content and starts at the leading edge, keeping the width of its widest step so nothing around it moves."
+          "content": "A step progress indicator for multi-step flows that shows where you are, what is done, and lets people go back without letting them jump ahead of what they have filled in. The stops are liquid glass resting joined, so the whole trail reads as one shape with short necks. Done steps carry a check, the current step is a red capsule with its number and title, steps people have already reached beyond the current one show their number in full text, and steps not reached yet show it muted. Moving to another step stretches the red from one stop to the other, its leading edge first, and gathers it there, while the titles and checks blur over. Tap a done or reached step to go there. A tap on a step that hasn't been reached shakes that stop and nothing moves. Drag sideways along the trail to carry the capsule across the reachable steps, with a tick on each; it gives at the last one it may reach and lands where you let go. Vertical swipes still scroll the screen. When the trail doesn't fit, the capsule drops its title (the caption names the step instead), and then the stops shrink. It never wraps and never clips. The trail hugs its content and starts at the leading edge, keeping the width of its widest step so nothing around it moves."
         },
         {
           "heading": "notes",
@@ -14621,7 +14621,7 @@
         },
         {
           "heading": "notes",
-          "content": "Set `selection` to `steps.count` when the flow completes: every stop shows a check, the ink drains from the last capsule and the trail lands with one small beat. The caption and VoiceOver read \"Complete\". Tapping a done step from there goes back to it, like any other done step; disable the trail if the flow is final."
+          "content": "Set `selection` to `steps.count` when the flow completes: every stop shows a check, the red drains from the last capsule and the trail lands with one small beat. The caption and VoiceOver read \"Complete\". Tapping a done step from there goes back to it, like any other done step; disable the trail if the flow is final."
         },
         {
           "heading": "notes",
@@ -14637,7 +14637,7 @@
         },
         {
           "heading": "notes",
-          "content": "Reduce Motion: the ink stays in the stops and crossfades from one to the other with no stretch, the capsules resize on a short spring with no overshoot, the checks, numbers and titles fade, the shake and the lift stay still, and a press shades instead of sinking."
+          "content": "Reduce Motion: the red stays in the stops and crossfades from one to the other with no stretch, the capsules resize on a short spring with no overshoot, the checks, numbers and titles fade, the shake and the lift stay still, and a press shades instead of sinking."
         },
         {
           "heading": "notes",
@@ -14709,7 +14709,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Colors and size. Defaults to the SwiftPieces house palette (an ink current step on neutral glass), adapting to light and dark."
+          "content": "Colors and size. Defaults to the SwiftPieces house palette (a red current step on neutral glass), adapting to light and dark."
         }
       ],
       "headings": [
@@ -14873,11 +14873,11 @@
         },
         {
           "heading": "notes",
-          "content": "The titles sit on a clear liquid glass track, and the indicator is a brighter glass lens inside it, in the same liquid. It is positioned from fractional page progress (`contentOffset.x / containerSize.width` via `onScrollGeometryChange` on iOS 18, the page row's position in the `.scrollView` space on iOS 17), interpolated between measured title frames. Under a swipe it is a pure function of the scroll, coupled to the pages like a carriage on a rod: it follows them with no lag of its own, carries a flick's deceleration and lands where they land. While it travels it swells a couple of points, staying inside the track, and it settles flat on a title. A tap that jumps several pages keeps it swollen over the titles it passes, so it only settles where it lands. Coming in from a tap or an outside change it has a little give: it carries a couple of points past its title and snaps back while the page lands flat."
+          "content": "The titles sit on a clear liquid glass track, and the indicator is a red glass lens inside it, in the same liquid. It is positioned from fractional page progress (`contentOffset.x / containerSize.width` via `onScrollGeometryChange` on iOS 18, the page row's position in the `.scrollView` space on iOS 17), interpolated between measured title frames. Under a swipe it is a pure function of the scroll, coupled to the pages like a carriage on a rod: it follows them with no lag of its own, carries a flick's deceleration and lands where they land. While it travels it swells a couple of points, staying inside the track, and it settles flat on a title. A tap that jumps several pages keeps it swollen over the titles it passes, so it only settles where it lands. Coming in from a tap or an outside change it has a little give: it carries a couple of points past its title and snaps back while the page lands flat."
         },
         {
           "heading": "notes",
-          "content": "Each title is drawn twice, muted and in the accent red, each cut by the indicator's outline, so the text turns red exactly where the glass covers it and stays muted outside it. Optional `counts` show a monospaced count after each title and roll with `.numericText`. Every title and count is medium."
+          "content": "Each title is drawn twice, muted and in white, each cut by the indicator's outline, so the text turns white exactly where the red glass covers it and stays muted outside it. Optional `counts` show a monospaced count after each title and roll with `.numericText`. Every title and count is medium."
         },
         {
           "heading": "notes",
@@ -14885,7 +14885,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` sets `indicator` (its glass tint), `title`, `selectedTitle` and `selectedCount`; `.standard` is a glass lens with the title in the accent red on it and muted titles on the clear track. `track` no longer does anything, since the track is clear glass; it stays so existing code compiles."
+          "content": "`Style` sets `indicator` (its glass tint), `title`, `selectedTitle` and `selectedCount`; `.standard` is an accent red glass lens with the title in white on it (its count at 75% white) and muted titles on the clear track. `track` no longer does anything, since the track is clear glass; it stays so existing code compiles."
         },
         {
           "heading": "notes",
@@ -14933,7 +14933,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Indicator and title colors. Defaults to `.standard`, the house palette with a glass lens indicator."
+          "content": "Indicator and title colors. Defaults to `.standard`, the house palette with a red glass indicator."
         },
         {
           "heading": "parameters",
@@ -15137,7 +15137,7 @@
     "structuredData": {
       "contents": [
         {
-          "content": "A pile of in-app notices (alerts, reminders, delivery updates, system messages), newest first. Collapsed, the newest notice shows in full on a glass card, with up to two narrower peeks of the rest beneath it, melted into one liquid shape. Tap the pile and it spreads into a list while Show less and a clear button bud out of the top card. Swipe a card sideways (the top one while collapsed, any of them in the list): it follows the finger, and past 40% of the width, or with a flick, it flies off and leaves `notices`, while the rest close up. The clear button stretches into an ink Clear all capsule; a second tap sends every card off. Insert a notice at the front of `notices` and it drops in from above. `swift @State private var notices: [NoticeStack.Notice] = [] @State private var expanded = false NoticeStack(notices: $notices, expanded: $expanded) { notice in open(notice) } `"
+          "content": "A pile of in-app notices (alerts, reminders, delivery updates, system messages), newest first. Collapsed, the newest notice shows in full on a glass card, with up to two narrower peeks of the rest beneath it, melted into one liquid shape. Tap the pile and it spreads into a list while Show less and a clear button bud out of the top card. Swipe a card sideways (the top one while collapsed, any of them in the list): it follows the finger, and past 40% of the width, or with a flick, it flies off and leaves `notices`, while the rest close up. The clear button stretches into a red Clear all capsule; a second tap sends every card off. Insert a notice at the front of `notices` and it drops in from above. `swift @State private var notices: [NoticeStack.Notice] = [] @State private var expanded = false NoticeStack(notices: $notices, expanded: $expanded) { notice in open(notice) } `"
         },
         {
           "heading": "notes",
@@ -15161,7 +15161,7 @@
         },
         {
           "heading": "notes",
-          "content": "The clear button stretches into an ink Clear all capsule, its words arriving letter by letter. Tap it again and the cards leave one after another from the bottom while the header melts into the top card, which goes last. Tap anywhere else in the stack, or wait three seconds, and it folds back into the clear button."
+          "content": "The clear button stretches into a red Clear all capsule, its words arriving letter by letter. Tap it again and the cards leave one after another from the bottom while the header melts into the top card, which goes last. Tap anywhere else in the stack, or wait three seconds, and it folds back into the clear button."
         },
         {
           "heading": "notes",
@@ -15193,7 +15193,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` sets the title and secondary colors, the Clear all ink and the colour on it, the cards' corner radius and the list's gap (at least 10 points). `Messages` replaces any copy, such as `showLess: \"Collapse\"`, and its `count`, `arrived` and `dismissed` closures shape the VoiceOver strings."
+          "content": "`Style` sets the title and secondary colors, the Clear all red and its ink, the cards' corner radius and the list's gap (at least 10 points). `Messages` replaces any copy, such as `showLess: \"Collapse\"`, and its `count`, `arrived` and `dismissed` closures shape the VoiceOver strings."
         },
         {
           "heading": "parameters",
@@ -15225,7 +15225,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Colors, the cards' corner radius and the gap between cards in the list. Defaults to the SwiftPieces house palette, adapting to light and dark, with ink for Clear all."
+          "content": "Colors, the cards' corner radius and the gap between cards in the list. Defaults to the SwiftPieces house palette, adapting to light and dark, with red for Clear all."
         },
         {
           "heading": "parameters",
@@ -15289,7 +15289,7 @@
         },
         {
           "heading": "notes",
-          "content": "`request` is your real permission call (for example `UNUserNotificationCenter.requestAuthorization`). The request is an ink glass capsule that sinks under the finger; a tap brings in a spinner and morphs its label letter by letter to Requesting until the call returns. Nothing waits on an animation: the button's action and enabled state change the moment the answer arrives."
+          "content": "`request` is your real permission call (for example `UNUserNotificationCenter.requestAuthorization`). The request is a red glass capsule with a white label that sinks under the finger; a tap brings in a spinner and morphs its label letter by letter to Requesting until the call returns. Nothing waits on an animation: the button's action and enabled state change the moment the answer arrives."
         },
         {
           "heading": "notes",
@@ -15305,7 +15305,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` sets the surface, labels, the icon tile's colors, the banners' tile tints (`benefitTiles`, or `[.clear]` for neutral tiles), the action color and the tile radius."
+          "content": "`Style` sets the surface, labels, the icon tile's colors, the banners' tile tints (`benefitTiles`, or `[.clear]` for neutral tiles), the action color (accent red) and the label on it (`actionInk`, white), and the tile radius."
         },
         {
           "heading": "notes",
@@ -15453,7 +15453,7 @@
     "structuredData": {
       "contents": [
         {
-          "content": "Walks people through the controls on a screen, one stop at a time: everything but the current stop is dimmed, an ink ring draws around it, and a liquid glass callout explains it, with Skip and Next as a liquid pair. Mark each control with `.spotlightAnchor(\"compose\")`, then apply `.spotlightTour` once, high in the hierarchy: on the `NavigationStack` or `TabView`, so the scrim covers the bars too, or on a sheet's root. Anchors anywhere inside it are found, toolbar items included. Taps inside the cutout reach the real control. Steps whose anchor is not on screen are skipped; while none is on screen, the tour waits."
+          "content": "Walks people through the controls on a screen, one stop at a time: everything but the current stop is dimmed, a red ring draws around it, and a liquid glass callout explains it, with Skip and Next as a liquid pair. Mark each control with `.spotlightAnchor(\"compose\")`, then apply `.spotlightTour` once, high in the hierarchy: on the `NavigationStack` or `TabView`, so the scrim covers the bars too, or on a sheet's root. Anchors anywhere inside it are found, toolbar items included. Taps inside the cutout reach the real control. Steps whose anchor is not on screen are skipped; while none is on screen, the tour waits."
         },
         {
           "heading": "notes",
@@ -15473,7 +15473,7 @@
         },
         {
           "heading": "notes",
-          "content": "Skip and the ink Next are a liquid pair: two glass capsules that rest apart from each other and from the panel, on the panel's far side from the target, so they never come between the two. As the callout arrives they bud out of the panel, each pulling a neck that snaps. On the last stop Skip melts into Next while Next morphs letter by letter into Done, and going back it buds out of Next again. When the callout flips to the other side of its target on the way to a stop, the pair flows round to the panel's other side. All text is medium."
+          "content": "Skip and the red Next are a liquid pair: two glass capsules that rest apart from each other and from the panel, on the panel's far side from the target, so they never come between the two. As the callout arrives they bud out of the panel, each pulling a neck that snaps. On the last stop Skip melts into Next while Next morphs letter by letter into Done, and going back it buds out of Next again. When the callout flips to the other side of its target on the way to a stop, the pair flows round to the panel's other side. All text is medium."
         },
         {
           "heading": "notes",
@@ -15513,7 +15513,7 @@
         },
         {
           "heading": "notes",
-          "content": "All copy goes through `String(localized:)` and can be replaced with `Messages` (Next, Done, Skip, Previous step and the \"2 of 4\" and \"Step 2 of 4\" formats). `Style` sets the scrim, the accent red used for the ring and the current step, the ink Next bubble (`action`) and its text (`accentInk`), the callout's glass tint (`.clear`, the default, leaves it neutral) and text colors, the track, the corner radius, the ring width and the callout's widest size."
+          "content": "All copy goes through `String(localized:)` and can be replaced with `Messages` (Next, Done, Skip, Previous step and the \"2 of 4\" and \"Step 2 of 4\" formats). `Style` sets the scrim, the accent red used for the ring and the current step, the red Next bubble (`action`) and its text (`accentInk`), the callout's glass tint (`.clear`, the default, leaves it neutral) and text colors, the track, the corner radius, the ring width and the callout's widest size."
         },
         {
           "heading": "notes",
@@ -15581,7 +15581,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Colors and metrics. Defaults to the SwiftPieces house palette, adapting to light and dark, with the ink ring, current step and Next bubble."
+          "content": "Colors and metrics. Defaults to the SwiftPieces house palette, adapting to light and dark, with the red ring, current step and Next bubble."
         },
         {
           "heading": "parameters",
@@ -15633,7 +15633,7 @@
         },
         {
           "heading": "notes",
-          "content": "The ink button stays at the bottom, where the thumb is. Its label is the `button` you pass, and it changes letter by letter: letters the old and new labels share hold still, and the rest blur across."
+          "content": "The red button stays at the bottom, where the thumb is. Its label is the `button` you pass, and it changes letter by letter: letters the old and new labels share hold still, and the rest blur across."
         },
         {
           "heading": "notes",
@@ -15689,7 +15689,7 @@
         },
         {
           "heading": "notes",
-          "content": "`detail` adds a quieter second line. The action is a clear glass bubble with the label colour on it: tapping it swaps the title for a check, pops the bubble with a light haptic, runs the handler, then dismisses a beat later. It still dismisses if the handler takes the view away first (switching tabs, pushing a screen), so the action never comes back live."
+          "content": "`detail` adds a quieter second line. The action is an accent red bubble: tapping it swaps the title for a check, pops the bubble with a light haptic, runs the handler, then dismisses a beat later. It still dismisses if the handler takes the view away first (switching tabs, pushing a screen), so the action never comes back live."
         },
         {
           "heading": "notes",
@@ -15797,7 +15797,7 @@
         },
         {
           "heading": "parameters",
-          "content": "Optional trailing button (for example Undo), a glass bubble joined to the card. Tapping it swaps its title for a check, runs the handler, then dismisses a beat later."
+          "content": "Optional trailing button (for example Undo), a red glass bubble joined to the card. Tapping it swaps its title for a check, runs the handler, then dismisses a beat later."
         },
         {
           "heading": "parameters",
@@ -15885,7 +15885,7 @@
         },
         {
           "heading": "notes",
-          "content": "`Style` sets the pill's label color and weight (ink and medium, the house weight, by default), fade width (scaled with Dynamic Type) and the optional solid fade color. `.disabled(true)` dims the pill's label and stops toggling. All of the piece's type is medium."
+          "content": "`Style` sets the pill's label color and weight (the accent red and medium, the house weight, by default), fade width (scaled with Dynamic Type) and the optional solid fade color. `.disabled(true)` dims the pill's label and stops toggling. All of the piece's type is medium."
         },
         {
           "heading": "notes",
@@ -16089,7 +16089,7 @@
         },
         {
           "heading": "notes",
-          "content": "Reduce Motion changes nothing in the component, since nothing in it moves. The example's neutral ink-tint blocks start from a rest pose when the view appears and ease into their drift over two seconds; under Reduce Motion they hold that rest pose, and turning it off starts the drift again from rest."
+          "content": "Reduce Motion changes nothing in the component, since nothing in it moves. The example's color blocks start from a rest pose when the view appears and ease into their drift over two seconds; under Reduce Motion they hold that rest pose, and turning it off starts the drift again from rest."
         },
         {
           "heading": "notes",
@@ -16181,7 +16181,7 @@
         },
         {
           "heading": "notes",
-          "content": "Use it for each result in a search list: `MatchHighlight(recipe.title, query: search)`. The part of each word that matches sits on a soft ink-tint mark (`#D4D4D2` / `#4A4A4C`), with the text in ink on it."
+          "content": "Use it for each result in a search list: `MatchHighlight(recipe.title, query: search)`. The part of each word that matches sits on a red mark, with the text in white on it."
         },
         {
           "heading": "notes",
@@ -16261,7 +16261,7 @@
         },
         {
           "heading": "notes",
-          "content": "Three kinds of picture: `.art(_:)` draws one of five built-in scenes in neutral ink tints (`.sun` is the SwiftPieces mascot, bobbing and blinking over the sand; `.waves`, `.moon`, `.hills` and `.bloom`), so a headline looks finished before you have artwork; `.image(_:)` fills the frame with your own `Image`; `.symbol(_:fill:ink:)` sets an SF Symbol on a solid block."
+          "content": "Three kinds of picture: `.art(_:)` draws one of five built-in scenes in the house palette (`.sun` is the red SwiftPieces mascot, bobbing and blinking over the sand; `.waves`, `.moon`, `.hills` and `.bloom`), so a headline looks finished before you have artwork; `.image(_:)` fills the frame with your own `Image`; `.symbol(_:fill:ink:)` sets an SF Symbol on a solid block."
         },
         {
           "heading": "notes",
@@ -16397,7 +16397,7 @@
         },
         {
           "heading": "notes",
-          "content": "The spoken word sits on an even ink pill, with the word in the page colour: the word's own box with the same padding on both sides, a little taller than its letters, so it never clips a letter or meets the next word. The pill glides from word to word and from line to line."
+          "content": "The spoken word sits on an even red pill, with the word in white: the word's own box with the same padding on both sides, a little taller than its letters, so it never clips a letter or meets the next word. The pill glides from word to word and from line to line."
         },
         {
           "heading": "notes",
@@ -16457,7 +16457,7 @@
         },
         {
           "heading": "notes",
-          "content": "Tap it to see the exact date and time in full ink (the relative wording is muted), and tap again to go back. Turn this off with `tapToReveal: false`."
+          "content": "Tap it to see the exact date and time in red, and tap again to go back. Turn this off with `tapToReveal: false`."
         },
         {
           "heading": "notes",
@@ -16561,7 +16561,7 @@
         },
         {
           "heading": "notes",
-          "content": "In `.changes` mode, removed words are struck through in grey and new words are underlined. A removal always comes before what replaced it, so \"~~will try to~~ will\" reads in order."
+          "content": "In `.changes` mode, removed words are struck through in status red and new words are underlined. A removal always comes before what replaced it, so \"~~will try to~~ will\" reads in order."
         },
         {
           "heading": "notes",
@@ -16781,7 +16781,7 @@
         },
         {
           "heading": "notes",
-          "content": "Tap Translate and the words blur out one by one and the translation sharpens in the same way, while the language line rolls to say where it came from. The button fills with ink and reads Original; tap it to go back. The translation is kept, so switching again is instant."
+          "content": "Tap Translate and the words blur out one by one and the translation sharpens in the same way, while the language line rolls to say where it came from. The button turns red and reads Original; tap it to go back. The translation is kept, so switching again is instant."
         },
         {
           "heading": "notes",

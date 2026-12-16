@@ -90,7 +90,7 @@ public struct IndexScrubber: View {
         public var bubble: Color
         /// The active entry's letter on the bead.
         public var ink: Color
-        /// The glass tint of the large letter bubble. Ink by default.
+        /// The glass tint of the large letter bubble: the accent red by default.
         public var preview: Color
         /// The letter on the large letter bubble.
         public var previewInk: Color
@@ -102,8 +102,8 @@ public struct IndexScrubber: View {
             self.track = track ?? adaptive(light: 0xECECEC, dark: 0x262626)
             self.bubble = bubble ?? Color(red: 1, green: 0, blue: 0)
             self.ink = ink ?? .white
-            self.preview = preview ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
-            self.previewInk = previewInk ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
+            self.preview = preview ?? Color(red: 1, green: 0, blue: 0)
+            self.previewInk = previewInk ?? .white
         }
 
         public static let standard = Style()
@@ -468,7 +468,7 @@ private struct IndexRail: View {
         }
     }
 
-    /// The active entry's bead: an ink drop in the rail. It buds out of the rail under the entry the finger
+    /// The active entry's bead: a red drop in the rail. It buds out of the rail under the entry the finger
     /// lands on, glides from row to row on the snap spring with a small give, and melts back into the rail on release,
     /// its tint draining as it goes. Over a dot of a collapsed rail it shrinks to stand for that dot.
     private func beadView(_ column: Column, entry: Int) -> some View {
@@ -1179,7 +1179,7 @@ A section index rail for long sectioned lists (contacts, glossaries, countries, 
 - Entries without a section are dimmed by default and a touch on one lands on the nearest section after it (or before it at the end). `missing: .hidden` leaves them out. The letter bubble and the haptic only change when the landing section changes.
 - When the rail is too short for every entry (landscape, accessibility text sizes), it shows evenly spaced entries with a dot between each, like the system index. The finger still maps proportionally along the whole column, so a dot lands on the letters it stands for and the bubble shows the real one.
 - While a finger is down the rail keeps its touch-down geometry, pinned on screen, so a jump that resizes the scroll view (a large title collapsing) never moves letters under the finger. On release it moves into its new place at once, on a short spring with no overshoot that is most of the way there in about a tenth of a second.
-- The letters sit on a clear liquid glass rail, always there, like the chrome of a tab bar. Touch down swells the rail a little either side of the letters, a red bead buds out of the rail under the entry, and the letter bubble buds out of the rail beside it a beat behind: born as a drop inside the rail, it springs inward and opens to its full size, held to the rail by a liquid neck. While scrubbing the bead glides from entry to entry on a snap with a small give, the letter under it turning ink as it arrives, and the bubble rides a beat behind the bead, not the finger, its neck sliding along the rail. Its letter rolls in the direction of travel, blurring as it goes, without overshoot, like a counter. Scrubbing faster than about seven sections a second, or turning back, blurs the letter from old to new in place instead, so the bubble never smears.
+- The letters sit on a clear liquid glass rail, always there, like the chrome of a tab bar. Touch down swells the rail a little either side of the letters, a red bead buds out of the rail under the entry, and the red letter bubble buds out of the rail beside it a beat behind: born as a drop inside the rail, it springs inward and opens to its full size, held to the rail by a liquid neck. While scrubbing the bead glides from entry to entry on a snap with a small give, the letter under it turning white as it arrives, and the bubble rides a beat behind the bead, not the finger, its neck sliding along the rail. Its letter rolls in the direction of travel, blurring as it goes, without overshoot, like a counter. Scrubbing faster than about seven sections a second, or turning back, blurs the letter from old to new in place instead, so the bubble never smears.
 - Dragging on past either end of the column (or further out than where the finger came down, when that was in the empty rail beyond the letters), the bubble gives a little with rubber-band resistance, never as far as the next row, stretching its neck. Only the drawing goes past: the section stays the first or last, so nothing scrolls or ticks. On release the bubble narrows to a drop and melts back into the rail at its letter, its tint draining as it goes, then the bead melts in after it and the rail settles; a bubble pulled past an end draws back to its letter on the way.
 - A `.selection` haptic plays on touch down and on each new section, never on dimmed entries, repeated positions or the pull past an end.
 - The drag lives on the rail itself, outside the scrolling content, so it never competes with the scroll view's pan; the scroll view keeps scrolling everywhere else. A system-cancelled touch resets the rail cleanly.
@@ -1188,7 +1188,7 @@ A section index rail for long sectioned lists (contacts, glossaries, countries, 
 - Dynamic Type: letters, rows and the bubble scale up to the first accessibility size, then the rail collapses entries instead of growing; the bubble shows the section at display size while scrubbing. Over a dot of a collapsed rail the bead shrinks to stand for the dot.
 - Right-to-left: the rail sits on the leading edge and the bubble buds out to its inner side.
 - Reduce Motion: the bead and the bubble fade in and out where they rest instead of budding, the rail does not swell, the letter cross-fades instead of rolling, the bead and the bubble move between entries on a short spring with no overshoot, and there is no pull past the ends. The haptic and colors are unchanged. Before iOS 26 the rail, bead and bubble are frosted material with a light rim, and under Reduce Transparency they are solid.
-- `Style` sets the `label`, `dimmed`, `bubble` (the bead's glass tint, the accent red by default), `ink` (the active letter on it), `preview` and `previewInk` (the large letter bubble, ink by default) colors. `track` no longer does anything, since the rail is clear glass; it stays so existing code compiles. Every letter is medium. `.disabled(true)` dims the rail and ignores touches.
+- `Style` sets the `label`, `dimmed`, `bubble` (the bead's glass tint, the accent red by default), `ink` (the active letter on it), `preview` and `previewInk` (the large letter bubble, accent red glass with a white letter by default) colors. `track` no longer does anything, since the rail is clear glass; it stays so existing code compiles. Every letter is medium. `.disabled(true)` dims the rail and ignores touches.
 
 ## Usage
 

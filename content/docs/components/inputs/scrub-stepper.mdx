@@ -54,13 +54,13 @@ import SwiftUI
 ///   - value: Bound integer value.
 ///   - range: Allowed values. Pushing past a bound fires a rigid impact and knocks the numeral pill against that end; a scrub pulls it there with rubber-band resistance.
 ///   - step: Amount added or removed per tap, repeat tick, or scrub unit.
-///   - style: Tints and size. Defaults to the SwiftPieces house palette (clear glass buttons with ink glyphs around a neutral glass pill), adapting to light and dark.
+///   - style: Tints and size. Defaults to the SwiftPieces house palette (red glass buttons with white glyphs around a neutral glass pill), adapting to light and dark.
 public struct ScrubStepper: View {
     /// Colors and metrics. `.standard` is the house palette.
     public struct Style: Sendable {
         /// Unused since the liquid glass refactor: the liquid necks join the parts, so there is no capsule behind them. Kept so existing code still compiles.
         public var trough: Color
-        /// The glass tint of the round minus and plus buttons. `.clear`, the default, leaves them neutral glass.
+        /// The glass tint of the round minus and plus buttons: the accent red by default. `.clear` leaves them neutral glass.
         public var button: Color
         /// Glyphs on the buttons.
         public var glyph: Color
@@ -74,8 +74,8 @@ public struct ScrubStepper: View {
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(trough: Color? = nil, button: Color? = nil, glyph: Color? = nil, block: Color? = nil, ink: Color? = nil, height: CGFloat = 52) {
             self.trough = trough ?? adaptive(light: 0xE6E6E6, dark: 0x262626)
-            self.button = button ?? .clear
-            self.glyph = glyph ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.button = button ?? Color(red: 1, green: 0, blue: 0)
+            self.glyph = glyph ?? .white
             self.block = block ?? .clear
             self.ink = ink ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.height = max(height, 44)
@@ -940,7 +940,7 @@ Liquid glass minus/plus stepper with hold-to-repeat and a horizontal scrub gestu
 - Digits roll on a tap, a VoiceOver step or a change from your code, landing without overshoot. While a hold repeats or a scrub steps they change in place, so they stay readable.
 - Every step ticks a `.selection` haptic, throttled to one per 35ms during fast repeats and scrubs. A scrub step that lands on the bound and hits the stop in the same moment fires only the stop's impact.
 - At a bound, a tap, a repeat tick or a VoiceOver step fires a rigid impact and knocks the block 4pt toward that end and back. A scrub that keeps pushing pulls the block against that end with rubber-band resistance, about 4pt at most, while the ruler stops and the value stays at the bound; the impact fires once each time it reaches the stop, and on release the block springs back at the speed it was moving. The stop holds back no more than 14pt of travel however far you push, so coming back the block relaxes within those 14pt and the value steps one step's travel later.
-- `Style` sets the trough, buttons, glyph, the numeral block and its ink, and the height (44pt minimum, 52pt by default). `.standard` is neutral glass with ink glyphs; pass `.init(block:)` to tint the pill.
+- `Style` sets the trough, buttons, glyph, the numeral block and its ink, and the height (44pt minimum, 52pt by default). `.standard` is red glass buttons with white glyphs around a neutral glass pill; pass `.init(block:)` to tint the pill.
 - Supply an `.accessibilityLabel`; the value and adjustable action are provided.
 - Reduce Motion: no press scale, no lift scale, no glyph bounce and no block movement at a bound. The buttons still invert, the lifted block keeps its shadow, the ruler still runs, digits cross-fade instead of rolling, a bound darkens the block for a beat instead of moving it, and every haptic stays.
 
@@ -957,4 +957,4 @@ ScrubStepperExample()
 | `value` | Bound integer value. |
 | `range` | Allowed values. Pushing past a bound fires a rigid impact and knocks the numeral pill against that end; a scrub pulls it there with rubber-band resistance. |
 | `step` | Amount added or removed per tap, repeat tick, or scrub unit. |
-| `style` | Tints and size. Defaults to the SwiftPieces house palette (clear glass buttons with ink glyphs around a neutral glass pill), adapting to light and dark. |
+| `style` | Tints and size. Defaults to the SwiftPieces house palette (red glass buttons with white glyphs around a neutral glass pill), adapting to light and dark. |

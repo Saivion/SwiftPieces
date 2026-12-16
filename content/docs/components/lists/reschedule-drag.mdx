@@ -73,7 +73,7 @@ public struct RescheduleDragStyle: Sendable {
     public var grid: Color
     /// The fill of events at rest.
     public var event: Color
-    /// The fill of the event being moved: ink by default.
+    /// The fill of the event being moved: the accent red by default.
     public var accent: Color
     /// Text on events at rest.
     public var label: Color
@@ -86,7 +86,7 @@ public struct RescheduleDragStyle: Sendable {
         self.snapMinutes = max(1, snapMinutes)
         self.grid = grid ?? rescheduleDragColor(light: 0x737373, dark: 0x777777)
         self.event = event ?? rescheduleDragColor(light: 0xFFFFFF, dark: 0x1C1C1C)
-        self.accent = accent ?? Color.primary
+        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
         self.label = label ?? rescheduleDragColor(light: 0x0A0A0A, dark: 0xFAFAFA)
         self.secondary = secondary ?? rescheduleDragColor(light: 0x404040, dark: 0xA6A49F)
     }
@@ -193,11 +193,11 @@ public struct RescheduleDrag: View {
         return VStack(alignment: .leading, spacing: 2) {
             Text(event.title)
                 .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(isLifted ? Color(uiColor: .systemBackground) : style.label)
+                .foregroundStyle(isLifted ? Color.white : style.label)
             Text(timeRange(start, start.addingTimeInterval(TimeInterval(length * 60))))
                 .font(.system(size: 12, weight: .medium))
                 .monospacedDigit()
-                .foregroundStyle(isLifted ? Color(uiColor: .systemBackground).opacity(0.75) : style.secondary)
+                .foregroundStyle(isLifted ? Color.white.opacity(0.75) : style.secondary)
                 .contentTransition(.numericText())
         }
         .lineLimit(1)
@@ -411,7 +411,7 @@ One event in a `RescheduleDrag` day.
 ## Notes
 
 - `RescheduleDrag(events:hours:)` lays out a day as an hour grid, with your events placed by their start and end. Wrap it in a `ScrollView` for a full day.
-- Press and hold an event for a moment and it lifts off the grid, turning ink with a soft shadow, and a dashed ghost stays where it was.
+- Press and hold an event for a moment and it lifts off the grid, turning red with a soft shadow, and a dashed ghost stays where it was.
 - Drag up or down and it snaps to `snapMinutes` (15 by default). The new time shows on the event as it goes, and a selection haptic ticks on every step.
 - Let go and it lands with a settle and a success haptic. The new `start` and `end` are written into your binding, keeping the event's length, and `onMove` gets the moved event for saving.
 - Events can't be dragged past the grid's first or last hour. Set `movable: false` for events people can't move; they still show, without the lift.

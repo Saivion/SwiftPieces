@@ -51,7 +51,7 @@ import CoreMotion
 ///   - maxAngle: Maximum tilt in degrees on each axis.
 ///   - cornerRadius: Corner radius of the card surface (continuous).
 ///   - attitude: Optional fixed tilt, -1...1 on each axis, that replaces device motion. Useful for previews, tests, and the simulator.
-///   - style: The card's fill, ink, sheen, shadow, and press. `.standard` is a white card with ink.
+///   - style: The card's fill, ink, sheen, shadow, and press. `.standard` is an accent red card with dark ink.
 ///   - action: Optional tap handler. The card always scales on press; this runs on a clean tap.
 ///   - content: Card content, laid over the card's own surface. It inherits `style.foreground` and medium type.
 ///     Caption chips on it read best as light liquid glass, as in the ticket example.
@@ -74,7 +74,7 @@ public struct MotionCard<Content: View>: View {
         /// Where the notches sit, from 0 (top edge) to 1 (bottom edge).
         public var notchPosition: CGFloat
 
-        public init(fill: Color = .white, foreground: Color = Color(red: 0.039, green: 0.039, blue: 0.039), sheen: Double = 0.5, shadowOpacity: Double = 0.1, pressScale: CGFloat = 0.97, notchRadius: CGFloat = 0, notchPosition: CGFloat = 0.5) {
+        public init(fill: Color = Color(red: 1, green: 0, blue: 0), foreground: Color = Color(red: 0.039, green: 0.039, blue: 0.039), sheen: Double = 0.5, shadowOpacity: Double = 0.1, pressScale: CGFloat = 0.97, notchRadius: CGFloat = 0, notchPosition: CGFloat = 0.5) {
             self.fill = fill
             self.foreground = foreground
             self.sheen = sheen
@@ -84,7 +84,7 @@ public struct MotionCard<Content: View>: View {
             self.notchPosition = min(max(notchPosition, 0), 1)
         }
 
-        /// House default (Clear glass): a white card with ink, white in both appearances like a printed ticket.
+        /// House default: an accent red card (`#FF0000`) with dark ink, red in both appearances like a printed ticket.
         public static var standard: Style { Style() }
     }
 
@@ -301,7 +301,7 @@ private struct CardShape: Shape {
 
 // MARK: - Example
 
-/// A film ticket: a white card with a large title, seat numerals, liquid glass caption chips, and a tear line between
+/// A film ticket: an accent red card with a large title, seat numerals, liquid glass caption chips, and a tear line between
 /// two notches cut clean through the card.
 private struct MotionCardExample: View {
     @Environment(\.colorScheme) private var colorScheme
@@ -727,7 +727,7 @@ Attitude-driven card with a fixed-light sheen, tracking shadow, and press feedba
 - A lift within 10pt runs `action` if one is set. Slide further and the card lets go on the quicker snap spring, with far less give than a lift, so it never lingers in a press that would not count; come back within 10pt and it presses again, without a second haptic. A touch the system cancels (a scroll or an alert taking over) lets go the same way.
 - Reduce Motion keeps the card flat: no device tilt, sink or lean. A press darkens the card slightly (lightens it in dark mode) and tightens its shadow instead, and lets go without overshoot. The haptic stays.
 - The motion source is a nested `@Observable` class marked `fileprivate`, because the macro's generated extension cannot see a `private` nested type.
-- **v2:** the card draws a solid block (`style.fill`, white by default, as of Clear glass) with dark ink, a soft-light sheen plus a faint far-side shade whose center moves opposite the tilt, as a reflection of a fixed light would, and one soft shadow that slides the same way and widens with the tilt. Pressing settles the tilt halfway to flat, tightens the shadow, and scales to `pressScale`. Disabled cards desaturate.
+- **v2:** the card draws a solid block (`style.fill`, the accent red `#FF0000` by default) with dark ink, a soft-light sheen plus a faint far-side shade whose center moves opposite the tilt, as a reflection of a fixed light would, and one soft shadow that slides the same way and widens with the tilt. Pressing settles the tilt halfway to flat, tightens the shadow, and scales to `pressScale`. Disabled cards desaturate.
 - `style:` (`MotionCard.Style`) sets `fill`, `foreground`, `sheen`, `shadowOpacity`, and `pressScale`; `cornerRadius` now defaults to 26.
 - **v2.2:** `notchRadius` and `notchPosition` cut half-circle notches from both side edges, as on a ticket's tear line. They are real holes in the card: the page shows through, the sheen stops at their edge, the shadow follows them and they take no touches. `notchRadius: 0`, the default, cuts none.
 - **v2.3:** liquid glass. The card itself stays a solid block (it is content, not chrome), and everything you lay on it takes medium type: the piece sets `.fontWeight(.medium)` on its content. Caption chips on the card's face read as light liquid glass, as the example's "ADMIT ONE" and ticket number do: small capsules 12pt in from the edges and 28pt tall, so their ends are concentric with the 26pt corners. They tilt with the card (glass follows its small tilt cleanly), catch the same fixed light as its sheen, and keep the ticket's dark ink in either appearance. The card's shadow is cast from its outline alone, so glass on its face never takes that shadow as a dark halo. On iOS 26 they are Liquid Glass; before that a frosted material with a light rim, and a solid fill under Reduce Transparency.
@@ -748,6 +748,6 @@ MotionCardExample()
 | `maxAngle` | Maximum tilt in degrees on each axis. |
 | `cornerRadius` | Corner radius of the card surface (continuous). |
 | `attitude` | Optional fixed tilt, -1...1 on each axis, that replaces device motion. Useful for previews, tests, and the simulator. |
-| `style` | The card's fill, ink, sheen, shadow, and press. `.standard` is a white card with ink. |
+| `style` | The card's fill, ink, sheen, shadow, and press. `.standard` is an accent red card with dark ink. |
 | `action` | Optional tap handler. The card always scales on press; this runs on a clean tap. |
 | `content` | Card content, laid over the card's own surface. It inherits `style.foreground` and medium type. |
