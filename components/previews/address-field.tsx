@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { blocks, font, ground, ink, signal } from "./palette";
+import { font, ground, signal } from "./palette";
 import { curve, ms, pressScale, reduced, t } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, budStyle, liquid } from "./piece-liquid";
 
@@ -15,6 +15,10 @@ import { BudContent, Liquid, LiquidGroup, budStyle, liquid } from "./piece-liqui
  */
 
 const u = (px: number) => `${(px / 5.6).toFixed(3)}cqw`;
+
+/** Status colours, as glyph or word only: mixed toward ink, so each lands on its light or dark value (skill §1). */
+const RED = "color-mix(in srgb, #e03a2c 88%, var(--pv-ink, #fafafa))";
+const GREEN = "color-mix(in srgb, #2cb057 82%, var(--pv-ink, #fafafa))";
 /** A dense 418 x 56 row sinks about a point (`piecePress(depth: 1)`), so the list stays steady under the finger. */
 const ROW_PRESS = pressScale(418, 56, 1);
 /** The field's height at rest, and the diameter of the bubbles beside the field and the list. */
@@ -100,7 +104,7 @@ const steps: readonly Step[] = [
   { typed: "", focused: false, clearing: true, ms: ms("morph") },
 ];
 
-function Icon({ d, size, stroke = 2.2, fill }: { d: string; size: number; stroke?: number; fill?: boolean }) {
+function Icon({ d, size, stroke = 1.7, fill }: { d: string; size: number; stroke?: number; fill?: boolean }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" fill={fill ? "currentColor" : "none"} stroke={fill ? "none" : "currentColor"} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" style={{ width: u(size), height: u(size), flexShrink: 0 }}>
       <path d={d} />
@@ -119,7 +123,7 @@ function Spinner({ size }: { size: number }) {
   return (
     <svg data-motion aria-hidden viewBox="0 0 24 24" style={{ width: u(size), height: u(size), flexShrink: 0, animation: "af-spin .8s steps(8) infinite" }}>
       {Array.from({ length: 8 }, (_, k) => (
-        <line key={k} x1="12" y1="3" x2="12" y2="7.5" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" opacity={0.25 + (0.75 * k) / 7} transform={`rotate(${k * 45} 12 12)`} />
+        <line key={k} x1="12" y1="3" x2="12" y2="7.5" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" opacity={0.25 + (0.75 * k) / 7} transform={`rotate(${k * 45} 12 12)`} />
       ))}
     </svg>
   );
@@ -179,18 +183,18 @@ export function AddressFieldPreview() {
   const placed = budStyle({ out: listOut, home: [0, -LIST_HOME] }, u(1));
   const listBud: CSSProperties = { ...placed, opacity: listOut ? 1 : 0, transition: `${placed.transition}, opacity 0s linear ${listOut ? 0 : ms(liquid.home) + 40}ms` };
   return (
-    <div className="absolute inset-0" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 600 }}>
+    <div className="absolute inset-0" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 400 }}>
       <style>{`@keyframes af-spin{to{transform:rotate(360deg)}}@keyframes af-caret{0%,49%{opacity:1}50%,100%{opacity:0}}@keyframes af-pop{from{transform:scale(.6);opacity:0;filter:blur(4px)}to{transform:none;opacity:1;filter:none}}@keyframes af-in{from{opacity:0}to{opacity:1}}@keyframes af-out{from{opacity:1}to{opacity:0}}`}</style>
       <div style={{ position: "absolute", left: "50%", top: u(60), width: u(430), transform: "translateX(-50%)" }}>
         <LiquidGroup unit={u(1)} axis="both">
           {/* The field, above the list so the list at home slips under it, with the accessory bubble beside its end. */}
           <div className="relative" style={{ zIndex: 1 }}>
             <span className="absolute right-0 top-0" style={{ width: u(H), height: u(H) }}>
-              <Liquid bud={{ out: accessoryOut, home: [rowOut ? TUCKED : AT_EDGE, 0] }} className="relative flex items-center justify-center" style={{ width: u(H), height: u(H), color: ground.text }}>
+              <Liquid radius={H * 0.42} bud={{ out: accessoryOut, home: [rowOut ? TUCKED : AT_EDGE, 0] }} className="relative flex items-center justify-center" style={{ width: u(H), height: u(H), color: ground.text }}>
                 <BudContent out={accessoryOut}>
                   <span className="relative flex" style={{ width: u(20), height: u(20), color: s.loading ? ground.muted : ground.text }}>
                     <Swap show={!!s.loading}><Spinner size={16} /></Swap>
-                    <Swap show={!s.loading}><Icon d={XMARK} size={16} stroke={2.6} /></Swap>
+                    <Swap show={!s.loading}><Icon d={XMARK} size={16} stroke={1.7} /></Swap>
                   </span>
                 </BudContent>
               </Liquid>
@@ -204,7 +208,7 @@ export function AddressFieldPreview() {
               <span data-motion aria-hidden className="pointer-events-none absolute" style={{
                 inset: u(3), borderRadius: u(15), boxShadow: `inset 0 0 0 ${u(2)} ${s.focused ? signal.fill : "transparent"}`, transition: t("box-shadow", s.resolved ? "morph" : "snap"),
               }} />
-              <span style={{ color: signal.fill, display: "flex", width: u(32), justifyContent: "center" }}><Icon d={PIN_ELLIPSE} size={21} stroke={2.2} /></span>
+              <span style={{ color: signal.fill, display: "flex", width: u(32), justifyContent: "center" }}><Icon d={PIN_ELLIPSE} size={21} stroke={1.7} /></span>
               <div style={{ flex: 1, minWidth: 0, position: "relative" }}>
                 <div ref={street} data-motion className="flex items-center" style={{ fontSize: u(17), height: u(24), whiteSpace: "nowrap" }}>
                   {s.typed ? <span>{s.typed}</span> : null}
@@ -219,8 +223,8 @@ export function AddressFieldPreview() {
               </div>
               {shown ? (
                 // The resolved outcome, a status inside the glass: it blurs in on its own `success` spring, with the success haptic.
-                <span data-motion style={{ flexShrink: 0, width: u(26), height: u(26), borderRadius: "50%", background: blocks.sage, color: ink, display: "grid", placeItems: "center", animation: s.clearing ? fadeOut : `af-pop ${ms("success")}ms ${curve("success").easing} both` }}>
-                  <Icon d={CHECK} size={15} stroke={3} />
+                <span data-motion style={{ flexShrink: 0, width: u(26), height: u(26), color: GREEN, display: "grid", placeItems: "center", animation: s.clearing ? fadeOut : `af-pop ${ms("success")}ms ${curve("success").easing} both` }}>
+                  <Icon d={CHECK} size={20} stroke={1.7} />
                 </span>
               ) : null}
             </Liquid>
@@ -232,7 +236,7 @@ export function AddressFieldPreview() {
           <div data-motion className="relative" style={{ marginTop: u(liquid.apart), ...listBud, transformOrigin: "center" }}>
             {/* While the list heads home the bubble rides up with its shrinking edge, so it melts in with the list. */}
             <span data-motion className="absolute right-0" style={{ top: u((listOut ? PAD + ROW / 2 : SLIVER / 2) - H / 2), width: u(H), height: u(H), transition: t("top", listOut ? liquid.split : liquid.home) }}>
-              <Liquid bud={{ out: rowOut, home: [accessoryOut ? TUCKED : AT_EDGE, 0] }} className="flex items-center justify-center" style={{ width: u(H), height: u(H), color: ground.text }}>
+              <Liquid radius={H * 0.42} bud={{ out: rowOut, home: [accessoryOut ? TUCKED : AT_EDGE, 0] }} className="flex items-center justify-center" style={{ width: u(H), height: u(H), color: ground.text }}>
                 <BudContent out={rowOut}><Spinner size={16} /></BudContent>
               </Liquid>
             </span>
@@ -253,7 +257,7 @@ export function AddressFieldPreview() {
                         transform: pressed ? `scale(${ROW_PRESS})` : "none",
                         transition: [...highlight, t("opacity", "snap"), t("transform", pressed ? "press" : "release")].join(", "),
                       }}>
-                        <span style={{ flexShrink: 0, width: u(32), display: "flex", justifyContent: "center", color: ground.muted }}><Icon d={PIN} size={18} stroke={2.6} /></span>
+                        <span style={{ flexShrink: 0, width: u(32), display: "flex", justifyContent: "center", color: ground.muted }}><Icon d={PIN} size={18} stroke={1.7} /></span>
                         <div style={{ flex: 1, minWidth: 0, paddingBlock: u(8), textAlign: "left" }}>
                           <div style={{ fontSize: u(17), lineHeight: u(22), whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}><Title text={sg.title} query={query} /></div>
                           <div style={{ fontSize: u(15), lineHeight: u(20), color: ground.muted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{sg.subtitle}</div>
