@@ -322,7 +322,7 @@ private struct MapExpandPin: View {
                 .fill(color)
                 .overlay { MapExpandDrop().stroke(Color(uiColor: .systemBackground), lineWidth: 2) }
                 .overlay(alignment: .top) {
-                    Circle().fill(Color(uiColor: .systemBackground)).frame(width: 9, height: 9).padding(.top, 7.5)
+                    Circle().fill(.white).frame(width: 9, height: 9).padding(.top, 7.5)
                 }
                 .frame(width: 26, height: 34)
         }

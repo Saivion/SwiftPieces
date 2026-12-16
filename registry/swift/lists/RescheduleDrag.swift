@@ -38,23 +38,20 @@ public struct RescheduleDragStyle: Sendable {
     public var grid: Color
     /// The fill of events at rest.
     public var event: Color
-    /// The fill of the event being moved: the accent red by default.
+    /// The fill of the event being moved: ink by default.
     public var accent: Color
-    /// Text on the event being moved.
-    public var onAccent: Color
     /// Text on events at rest.
     public var label: Color
     /// Their times.
     public var secondary: Color
 
     /// Pass only what you want to change; `nil` keeps the house value.
-    public init(hourHeight: CGFloat = 64, snapMinutes: Int = 15, grid: Color? = nil, event: Color? = nil, accent: Color? = nil, onAccent: Color? = nil, label: Color? = nil, secondary: Color? = nil) {
+    public init(hourHeight: CGFloat = 64, snapMinutes: Int = 15, grid: Color? = nil, event: Color? = nil, accent: Color? = nil, label: Color? = nil, secondary: Color? = nil) {
         self.hourHeight = hourHeight
         self.snapMinutes = max(1, snapMinutes)
         self.grid = grid ?? rescheduleDragColor(light: 0x737373, dark: 0x777777)
         self.event = event ?? rescheduleDragColor(light: 0xFFFFFF, dark: 0x1C1C1C)
-        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
-        self.onAccent = onAccent ?? .white
+        self.accent = accent ?? Color.primary
         self.label = label ?? rescheduleDragColor(light: 0x0A0A0A, dark: 0xFAFAFA)
         self.secondary = secondary ?? rescheduleDragColor(light: 0x404040, dark: 0xA6A49F)
     }
@@ -161,11 +158,11 @@ public struct RescheduleDrag: View {
         return VStack(alignment: .leading, spacing: 2) {
             Text(event.title)
                 .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(isLifted ? style.onAccent : style.label)
+                .foregroundStyle(isLifted ? Color(uiColor: .systemBackground) : style.label)
             Text(timeRange(start, start.addingTimeInterval(TimeInterval(length * 60))))
                 .font(.system(size: 12, weight: .medium))
                 .monospacedDigit()
-                .foregroundStyle(isLifted ? style.onAccent.opacity(0.75) : style.secondary)
+                .foregroundStyle(isLifted ? Color(uiColor: .systemBackground).opacity(0.75) : style.secondary)
                 .contentTransition(.numericText())
         }
         .lineLimit(1)

@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Photo Cropper
-// description: "A crop step for profile photos, posts and listings that keeps the picked photo covering a frame of the chosen aspect at every zoom and offset, pinches around the fingers while it pans, rubber-bands past its limits and springs back with a red flash on the frame and a rigid tick at a zoom limit, morphs between circle, square, 4:5, 16:9 and the photo's own shape without losing the subject as a red liquid glass puck stretches along the aspect chips' glass track, turns a quarter at a time, fades in a rule-of-thirds grid under the finger, floats its zoom level over the photo on glass, and renders the crop off the main thread at the original's full resolution together with its pixel rect and rotation for cropping again on a server."
+// description: "A crop step for profile photos, posts and listings that keeps the picked photo covering a frame of the chosen aspect at every zoom and offset, pinches around the fingers while it pans, rubber-bands past its limits and springs back with an ink flash on the frame and a rigid tick at a zoom limit, morphs between circle, square, 4:5, 16:9 and the photo's own shape without losing the subject as an ink liquid glass puck stretches along the aspect chips' glass track, turns a quarter at a time, fades in a rule-of-thirds grid under the finger, floats its zoom level over the photo on glass, and renders the crop off the main thread at the original's full resolution together with its pixel rect and rotation for cropping again on a server."
 // category: media
 // minIOSVersion: "17.0"
 // version: "1.2.0"
@@ -215,15 +215,12 @@ public struct PhotoCropper: View {
         public var scrim: Color
         /// The frame's edge, its corner marks and the thirds grid.
         public var edge: Color
-        /// The glass tint of the selected aspect's puck, the frame's flash at a zoom limit and the notice discs: the accent
-        /// red by default.
+        /// The glass tint of Choose and of the selected aspect's puck, and the frame's flash at a zoom limit.
         public var accent: Color
         /// Text, glyphs and the spinner on `accent`.
         public var accentInk: Color
-        /// The glass tint of Choose, the main action. Ink by default.
-        public var action: Color
-        /// Text, glyphs and the spinner on `action`.
-        public var actionInk: Color
+        /// The frame glyph of the selected aspect chip: the accent red by default.
+        public var selectedGlyph: Color
         /// Unused since the liquid glass refactor: the chips, Rotate, Reset and Cancel are neutral liquid glass. Kept so
         /// existing code still compiles.
         public var control: Color
@@ -240,15 +237,14 @@ public struct PhotoCropper: View {
         public var frameInset: CGFloat
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(background: Color? = nil, canvas: Color? = nil, scrim: Color? = nil, edge: Color? = nil, accent: Color? = nil, accentInk: Color? = nil, action: Color? = nil, actionInk: Color? = nil, control: Color? = nil, selectedControl: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, cornerRadius: CGFloat = 26, frameInset: CGFloat = 18) {
+        public init(background: Color? = nil, canvas: Color? = nil, scrim: Color? = nil, edge: Color? = nil, accent: Color? = nil, accentInk: Color? = nil, selectedGlyph: Color? = nil, control: Color? = nil, selectedControl: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, cornerRadius: CGFloat = 26, frameInset: CGFloat = 18) {
             self.background = background ?? adaptive(light: 0xF5F5F5, dark: 0x121212)
             self.canvas = canvas ?? Color(red: 0.071, green: 0.071, blue: 0.071)
             self.scrim = scrim ?? Color(red: 0.071, green: 0.071, blue: 0.071).opacity(0.62)
             self.edge = edge ?? Color(red: 0.98, green: 0.98, blue: 0.98)
-            self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
-            self.accentInk = accentInk ?? .white
-            self.action = action ?? .primary
-            self.actionInk = actionInk ?? Color(uiColor: .systemBackground)
+            self.accent = accent ?? .primary
+            self.accentInk = accentInk ?? Color(uiColor: .systemBackground)
+            self.selectedGlyph = selectedGlyph ?? Color(red: 1, green: 0, blue: 0)
             self.control = control ?? adaptive(light: 0xECECEC, dark: 0x262626)
             self.selectedControl = selectedControl ?? adaptive(light: 0xFFFFFF, dark: 0x262626)
             self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
@@ -587,7 +583,7 @@ public struct PhotoCropper: View {
     }
 
     /// A photo that can't be shown: an `accent` disc and one line in the frame. The well is dark in both appearances,
-    /// so the disc reads the same in light and dark.
+    /// so it resolves dark and the default ink accent reads as a light disc.
     private func failure(in layout: CropLayout) -> some View {
         VStack(spacing: 10) {
             Image(systemName: "exclamationmark")
@@ -682,13 +678,13 @@ public struct PhotoCropper: View {
     }
 
     /// An aspect chip: a small picture of the frame over its name. Selected, the puck slides under it and the picture
-    /// turns solid in `accentInk` on the `accent` glass.
+    /// turns solid in `selectedGlyph` on the `accent` glass.
     private func chip(_ aspect: Aspect, in row: Namespace.ID) -> some View {
         let selected = aspect == framing.aspect
         let lit = selected && !failed
         return Button { select(aspect) } label: {
             VStack(spacing: 4) {
-                CropAspectGlyph(ratio: glyphRatio(aspect), isCircle: aspect.isCircle, filled: selected, color: lit ? style.accentInk : style.secondaryLabel, side: glyphSide)
+                CropAspectGlyph(ratio: glyphRatio(aspect), isCircle: aspect.isCircle, filled: selected, color: lit ? style.selectedGlyph : style.secondaryLabel, side: glyphSide)
                 Text(title(for: aspect))
                     .font(.caption.weight(.medium))
                     .lineLimit(1)
@@ -815,7 +811,7 @@ public struct PhotoCropper: View {
                     .blur(radius: phase == .editing || reduceMotion ? 0 : 6)
                 if phase == .rendering {
                     ProgressView()
-                        .tint(style.actionInk)
+                        .tint(style.accentInk)
                         .transition(motion.swap)
                 } else if phase == .done {
                     Image(systemName: "checkmark")
@@ -823,11 +819,11 @@ public struct PhotoCropper: View {
                 }
             }
             .font(.body.weight(.medium))
-            .foregroundStyle(available ? style.actionInk : style.secondaryLabel)
+            .foregroundStyle(available ? style.accentInk : style.secondaryLabel)
             .padding(.horizontal, 18)
             .padding(.vertical, 10)
             .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: buttonSide)
-            .pieceLiquid(PieceSquircle(), tint: available ? style.action : nil, interactive: false)
+            .pieceLiquid(PieceSquircle(), tint: available ? style.accent : nil, interactive: false)
             .contentShape(PieceSquircle())
         }
         .buttonStyle(PieceLiquidPressStyle())

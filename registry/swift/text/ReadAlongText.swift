@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Read-Along Text
-// description: "Text that follows a recording word by word, like karaoke for audiobooks, podcasts and lessons. The word being spoken sits on an even red pill with the same room on both sides, sized to the word and centred on its line, so it never clips a letter or touches the next word. The pill glides to each new word, words already read turn solid and the rest stay quiet. Tap any word to seek there. Drive it with your player's time; it wraps like text and scales with Dynamic Type."
+// description: "Text that follows a recording word by word, like karaoke for audiobooks, podcasts and lessons. The word being spoken sits on an even ink pill with the same room on both sides, sized to the word and centred on its line, so it never clips a letter or touches the next word. The pill glides to each new word, words already read turn solid and the rest stay quiet. Tap any word to seek there. Drive it with your player's time; it wraps like text and scales with Dynamic Type."
 // category: text
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -26,8 +26,8 @@ public struct ReadAlongTextStyle: Sendable {
     public var size: CGFloat
 
     public init(
-        accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = .white,
+        accent: Color = .primary,
+        onAccent: Color = Color(uiColor: .systemBackground),
         read: Color = ReadAlongTextStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         unread: Color = ReadAlongTextStyle.adaptive(light: 0x9D9D9D, dark: 0x8C8C8C),
         font: Font = .title3,
@@ -235,7 +235,7 @@ private struct ReadAlongTextExample: View {
                 }
                 .buttonStyle(.plain)
                 ProgressView(value: min(time / 9, 1))
-                    .tint(.primary)
+                    .tint(Color(red: 1, green: 0, blue: 0))
                 Text(Duration.seconds(time).formatted(.time(pattern: .minuteSecond)))
                     .font(.footnote)
                     .monospacedDigit()

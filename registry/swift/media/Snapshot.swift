@@ -23,10 +23,8 @@ public struct SnapshotStyle: Sendable {
     public var holdDuration: Double
     /// The thumbnail's frame.
     public var frame: Color
-    /// The disc behind the check in the note: the accent red by default.
+    /// The check in the note.
     public var accent: Color
-    /// The check on `accent`.
-    public var onAccent: Color
     /// The note's text.
     public var label: Color
 
@@ -37,8 +35,7 @@ public struct SnapshotStyle: Sendable {
         thumbnailTilt: Double = -5,
         holdDuration: Double = 4,
         frame: Color = .white,
-        accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = .white,
+        accent: Color = .primary,
         label: Color = Color(UIColor.label)
     ) {
         self.cornerRadius = cornerRadius
@@ -48,7 +45,6 @@ public struct SnapshotStyle: Sendable {
         self.holdDuration = holdDuration
         self.frame = frame
         self.accent = accent
-        self.onAccent = onAccent
         self.label = label
     }
 
@@ -137,7 +133,7 @@ public struct Snapshot<Trigger: Equatable, Content: View>: View {
                             HStack(spacing: 8) {
                                 Image(systemName: "checkmark")
                                     .font(.caption.weight(.medium))
-                                    .foregroundStyle(style.onAccent)
+                                    .foregroundStyle(Color(uiColor: .systemBackground))
                                     .frame(width: 20, height: 20)
                                     .background(style.accent, in: .circle)
                                 Text(message)
@@ -221,7 +217,7 @@ private struct RunCard: View {
                 }
                 Spacer()
                 RunTrace()
-                    .stroke(Color.primary, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                    .stroke(Color(red: 1, green: 0, blue: 0), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
                     .frame(width: 70, height: 40)
             }
             HStack(spacing: 22) {

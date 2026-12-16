@@ -122,8 +122,10 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
 
     /// Colors and the island's widest size. `.standard` is the house palette.
     public struct Style: Sendable {
-        /// The read arc of the ring and the puck under the current section in the contents: the accent red by default.
+        /// The read arc of the ring: the accent red by default.
         public var accent: Color
+        /// The puck under the current section in the contents. Ink by default.
+        public var puck: Color
         /// Text on the puck.
         public var onAccent: Color
         /// Titles.
@@ -136,9 +138,10 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
         public var maxWidth: CGFloat
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(accent: Color? = nil, onAccent: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, track: Color? = nil, maxWidth: CGFloat = 360) {
+        public init(accent: Color? = nil, puck: Color? = nil, onAccent: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, track: Color? = nil, maxWidth: CGFloat = 360) {
             self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
-            self.onAccent = onAccent ?? .white
+            self.puck = puck ?? .primary
+            self.onAccent = onAccent ?? Color(uiColor: .systemBackground)
             self.label = label ?? scrollIslandAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? scrollIslandAdaptive(light: 0x404040, dark: 0xB8B8B8)
             self.track = track ?? scrollIslandAdaptive(light: 0xD7D7D7, dark: 0x484848)
@@ -627,7 +630,7 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
     private var puck: some View {
         edges { top, bottom in
             PieceSquircle()
-                .fill(style.accent)
+                .fill(style.puck)
                 .frame(height: max(bottom - top, 0) * rowHeight)
                 .offset(y: top * rowHeight)
         }

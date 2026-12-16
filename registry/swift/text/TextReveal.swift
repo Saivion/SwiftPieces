@@ -31,9 +31,9 @@ public struct TextReveal: View {
 
     /// Visual tuning. `standard` uses the SwiftPieces house palette.
     public struct Style: Sendable {
-        /// Glass tint of the highlight: the accent red by default.
+        /// Glass tint of the highlight.
         public var highlight: Color
-        /// Text color on the highlight. White reads on the default accent red highlight.
+        /// Text color on the highlight. The page colour reads on the default ink highlight.
         public var highlightInk: Color
         /// When true, `.rise` units slide up from behind their own baseline instead of floating up 10pt.
         public var masksRise: Bool
@@ -43,8 +43,8 @@ public struct TextReveal: View {
         public var highlightDuration: Double
 
         public init(
-            highlight: Color = Color(red: 1, green: 0, blue: 0),
-            highlightInk: Color = .white,
+            highlight: Color = .primary,
+            highlightInk: Color = Color(uiColor: .systemBackground),
             masksRise: Bool = true,
             blurRadius: CGFloat = 8,
             highlightDuration: Double = 0.5

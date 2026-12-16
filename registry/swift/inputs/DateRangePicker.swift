@@ -72,7 +72,7 @@ public struct DateRangePicker: View {
             self.band = band ?? .clear
             self.endpoint = endpoint ?? Color(red: 1, green: 0, blue: 0)
             self.ink = ink ?? .white
-            self.today = today ?? Color(red: 1, green: 0, blue: 0)
+            self.today = today ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.disabled = disabled ?? adaptive(light: 0xB3B3B3, dark: 0x5E5E5E)
             self.control = control ?? .clear
             self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)

@@ -186,8 +186,10 @@ public struct LocationPicker: View {
         public var field: Color
         /// The pin's head: the one accent on the map, the accent red by default.
         public var pin: Color
-        /// The pin's centre dot and stem, and the mark at the exact spot.
+        /// The pin's stem and the mark at the exact spot.
         public var pinInk: Color
+        /// The dot in the middle of the pin's head.
+        public var pinCenter: Color
         /// The glass tint of the Confirm button.
         public var confirm: Color
         /// Text and the spinner on `confirm`.
@@ -201,13 +203,14 @@ public struct LocationPicker: View {
         public var mutesMap: Bool
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(surface: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, field: Color? = nil, pin: Color? = nil, pinInk: Color? = nil, confirm: Color? = nil, confirmInk: Color? = nil, cornerRadius: CGFloat = 26, showsPointsOfInterest: Bool = false, mutesMap: Bool = true) {
+        public init(surface: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, field: Color? = nil, pin: Color? = nil, pinInk: Color? = nil, pinCenter: Color? = nil, confirm: Color? = nil, confirmInk: Color? = nil, cornerRadius: CGFloat = 26, showsPointsOfInterest: Bool = false, mutesMap: Bool = true) {
             self.surface = surface ?? .clear
             self.label = label ?? pickerColor(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? pickerColor(light: 0x404040, dark: 0xA6A49F)
             self.field = field ?? pickerColor(light: 0xE9E9E9, dark: 0x3A3A3A)
             self.pin = pin ?? Color(red: 1, green: 0, blue: 0)
             self.pinInk = pinInk ?? pickerColor(light: 0x737373, dark: 0x8C8C8C)
+            self.pinCenter = pinCenter ?? .white
             self.confirm = confirm ?? pickerColor(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.confirmInk = confirmInk ?? pickerColor(light: 0xFFFFFF, dark: 0x0A0A0A)
             self.cornerRadius = cornerRadius
@@ -1088,7 +1091,7 @@ private struct PickerPin: View {
                     .frame(width: head, height: head)
                     .overlay {
                         Circle()
-                            .fill(style.pinInk)
+                            .fill(style.pinCenter)
                             .frame(width: dot, height: dot)
                     }
                     .shadow(color: .black.opacity(0.16), radius: 2, y: 1)

@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Filter Rail
-// description: A scrolling rail of liquid glass filter chips with optional counts, resting apart as their own bubbles. Single-select marks the pick with a red glass puck that stretches between chips, its leading edge first, melting into each chip it crosses while every label turns white exactly under its edge; multi-select picks take the ink tint with a red check, file to the leading edge, and a counting Clear chip buds out of the first pick and melts back into the rail when cleared; the chosen chip scrolls into view, and edges fade only when content overflows.
+// description: A scrolling rail of liquid glass filter chips with optional counts, resting apart as their own bubbles. Single-select marks the pick with an ink glass puck that stretches between chips, its leading edge first, melting into each chip it crosses while every label turns red exactly under its edge; multi-select picks take the ink tint with a red check, file to the leading edge, and a counting Clear chip buds out of the first pick and melts back into the rail when cleared; the chosen chip scrolls into view, and edges fade only when content overflows.
 // category: inputs
 // pro: command-palette
 // minIOSVersion: "17.0"
@@ -30,9 +30,9 @@ public struct FilterRail: View {
         public var label: Color
         /// Counts on unselected chips.
         public var secondaryLabel: Color
-        /// The glass tint of the single-select puck that travels between chips: the accent red by default.
+        /// The glass tint of the single-select puck that travels between chips.
         public var indicator: Color
-        /// Text on the single-select puck.
+        /// Text on the single-select puck: the accent red by default.
         public var onIndicator: Color
         /// Glass tints of multi-select picks, assigned by option position so a chip keeps its color. The house palette is ink: a pick is a selection.
         public var blocks: [Color]
@@ -48,8 +48,8 @@ public struct FilterRail: View {
             self.chip = chip ?? .clear
             self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xA6A49F)
-            self.indicator = indicator ?? Color(red: 1, green: 0, blue: 0)
-            self.onIndicator = onIndicator ?? .white
+            self.indicator = indicator ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.onIndicator = onIndicator ?? Color(red: 1, green: 0, blue: 0)
             self.blocks = (blocks?.isEmpty == false ? blocks : nil) ?? [adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)]
             self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
             self.check = check ?? Color(red: 1, green: 0, blue: 0)

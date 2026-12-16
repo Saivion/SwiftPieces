@@ -181,7 +181,7 @@ public struct AddressField: View {
         public var error: Color
         /// Glyphs on solid blocks and tinted glass.
         public var ink: Color
-        /// The pin at the front of the field: the one accent at rest, the accent red by default.
+        /// The pin at the front of the field: the one accent at rest.
         public var pin: Color
         /// Suggestion tiles: solid blocks behind each suggestion's pin, which is then drawn in ink. Each suggestion keeps
         /// the same block (picked from its text), so one color gives uniform tiles. Empty, the default, draws the pin
@@ -203,7 +203,7 @@ public struct AddressField: View {
             self.success = success ?? adaptive(light: 0x1F8F45, dark: 0x3CCF6A)
             self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)
             self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
-            self.pin = pin ?? Color(red: 1, green: 0, blue: 0)
+            self.pin = pin ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.tiles = tiles ?? []
             self.height = max(height, 44)
             self.cornerRadius = cornerRadius
