@@ -101,7 +101,7 @@ function Pill({ label, pressed }: { label: string; pressed: boolean }) {
   return (
     <span data-motion className="flex" style={{ transform: `scale(${pressed ? 1.06 : 1})`, transition: t("transform", pressed ? "press" : "release") }}>
       <LiquidGroup unit={u(1)}>
-        <Liquid style={{ ...pillBox, color: link }}>
+        <Liquid radius={PILL_H * 0.42} style={{ ...pillBox, color: link }}>
           <span data-motion style={{ display: "inline-flex", opacity: pressed ? 0.45 : 1, transition: t("opacity", pressed ? "press" : "release") }}>
             <MorphText text={label} />
           </span>

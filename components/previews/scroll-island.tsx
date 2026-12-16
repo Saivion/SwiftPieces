@@ -246,7 +246,7 @@ export function ScrollIslandPreview() {
             leading end and melts into it, shrunk, while the reader is in the first section or the contents are open. */}
         <span data-motion className="absolute bottom-0 left-0" style={{ width: u(BAR), height: u(BAR), transform: `translateX(${u(islandX - ROOM)})`, transition: placeT }}>
           <span data-motion className="block h-full w-full" style={{ transform: `scale(${pressTop ? pressScale(BAR, BAR) : 1})`, transition: t("transform", pressTop ? "press" : "release") }}>
-            <Liquid bud={{ out: step.top, home: [liquid.joined + BAR / 2 + (BAR * liquid.homeScale) / 2, 0] }} className="flex h-full w-full items-center justify-center" style={{ color: ground.text }}>
+            <Liquid radius={BAR * 0.42} bud={{ out: step.top, home: [liquid.joined + BAR / 2 + (BAR * liquid.homeScale) / 2, 0] }} className="flex h-full w-full items-center justify-center" style={{ color: ground.text }}>
               <span className="flex" style={fade(step.top)}><Glyph name="arrowUp" size={18} stroke={1.7} /></span>
             </Liquid>
           </span>

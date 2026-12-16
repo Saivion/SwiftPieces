@@ -217,7 +217,7 @@ export function IndexScrubberPreview() {
               <div data-motion className="absolute inset-0" style={{ transform: `translateY(${u(pull)})`, transition: touching ? fingerMove : t("transform", "dismiss") }}>
                 {/* The bud's own transform with one more shrink on the way home, to a drop the rail can hold, so this
                     bubble places itself rather than through `bud`. */}
-                <Liquid tint={out ? signal.fill : undefined} className="absolute inset-0 flex items-center justify-center overflow-hidden" style={{
+                <Liquid radius={BUBBLE * 0.42} tint={out ? signal.fill : undefined} className="absolute inset-0 flex items-center justify-center overflow-hidden" style={{
                   ...bubble, transform: `${bubble.transform}${drop}`,
                   transition: [bubble.transition, t("background-color", out ? liquid.split : liquid.home)].join(", "),
                   color: signal.on, fontSize: u(32), fontWeight: 400, letterSpacing: "-0.01em",

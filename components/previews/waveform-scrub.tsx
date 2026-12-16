@@ -265,7 +265,7 @@ export function WaveformScrubPreview() {
                   </BudContent>
                 </Liquid>
               </span>
-              <Liquid className="relative flex h-full w-full items-center" style={{ paddingLeft: u(PAD_L), paddingRight: u(PAD_R), gap: u(GAP) }}>
+              <Liquid radius={H * 0.42} className="relative flex h-full w-full items-center" style={{ paddingLeft: u(PAD_L), paddingRight: u(PAD_R), gap: u(GAP) }}>
                 <span className="relative" style={{ width: u(WAVE_W), height: u(WAVE_H) }}>
                   <span className="absolute inset-0">{bars(ground.subtle)}</span>
                   {/* The same bars inked and cut at the playhead, so the split falls mid-bar. */}

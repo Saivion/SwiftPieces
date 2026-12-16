@@ -295,13 +295,13 @@ function Callout({ stop, press, phase, pairOut }: { stop: Stop; press?: Beat["pr
         <Nub up={false} x={card.nub - card.x} y={panelTop + PANEL_H - 1} shown={!card.below} motion={nubMotion} />
         {/* The pair: separate actions resting apart, on wrappers that carry the flow so each capsule keeps its own bud. */}
         <span data-motion style={{ position: "absolute", left: u(CARD_W - NEXT_W - liquid.apart - SKIP_W), top: u(pairTop), width: u(SKIP_W), height: u(PAIR_H), transition: flow }}>
-          <Liquid bud={{ out: skipOut, home: skipHome }} className="flex h-full w-full items-center justify-center" style={{ fontSize: u(13.5), fontWeight: 500, color: ground.muted }}>
+          <Liquid radius={PAIR_H * 0.42} bud={{ out: skipOut, home: skipHome }} className="flex h-full w-full items-center justify-center" style={{ fontSize: u(13.5), fontWeight: 500, color: ground.muted }}>
             <BudContent out={skipOut && !flowing}>Skip</BudContent>
           </Liquid>
         </span>
         <span data-motion style={{ position: "absolute", left: u(CARD_W - NEXT_W), top: u(pairTop), width: u(NEXT_W), height: u(PAIR_H), zIndex: 1, transition: flow }}>
           <span data-motion className="flex h-full w-full" style={{ transform: press ? `scale(${NEXT_PRESS})` : "none", transition: t("transform", press ? "press" : "release") }}>
-            <Liquid tint={pairOut && !flowing ? signal.fill : undefined} bud={{ out: pairOut, home: fromPanel }} className="flex h-full w-full items-center justify-center" style={{ fontSize: u(13.5), fontWeight: 500, color: signal.on }}>
+            <Liquid radius={PAIR_H * 0.42} tint={pairOut && !flowing ? signal.fill : undefined} bud={{ out: pairOut, home: fromPanel }} className="flex h-full w-full items-center justify-center" style={{ fontSize: u(13.5), fontWeight: 500, color: signal.on }}>
               <BudContent out={pairOut && !flowing}><MorphText text={last ? "Done" : "Next"} /></BudContent>
             </Liquid>
           </span>

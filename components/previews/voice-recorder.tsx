@@ -349,7 +349,7 @@ export function VoiceRecorderPreview() {
 
           {/* The bin, joined to the capsule's leading end. */}
           <span data-motion className="absolute" style={{ left: 0, top: u(ABOVE), width: u(SIDE), height: u(SIDE), transform: `scale(${binScale})`, transition: binMotion }}>
-            <Liquid bud={{ out: trashOut, rest: [0, 0], home: binHome }} className="grid h-full w-full place-items-center">
+            <Liquid radius={SIDE * 0.42} bud={{ out: trashOut, rest: [0, 0], home: binHome }} className="grid h-full w-full place-items-center">
               <BudContent out={trashOut}>
                 <span key={s.tip ? "tip" : "still"} data-motion style={{ display: "flex", color: ground.text, transformOrigin: "50% 90%", animation: s.tip ? "vr-tip 440ms cubic-bezier(.3,.7,.3,1) both" : undefined }}>
                   <Glyph name="trash" size={20} stroke={1.9} />
@@ -400,7 +400,7 @@ export function VoiceRecorderPreview() {
 
           {/* The mic: neutral glass at rest, red while recording, the red send button while hands-free. */}
           <span data-motion className="absolute" style={{ left: u(W - SIDE), top: u(ABOVE), width: u(SIDE), height: u(SIDE), translate: `${u(-s.slide)} 0`, scale: String(micScale), transition: micMotion }}>
-            <Liquid
+            <Liquid radius={SIDE * 0.42}
               tint={recording ? signal.fill : undefined}
               className="grid h-full w-full place-items-center"
               style={{ color: recording ? signal.on : ground.text, transition: `background-color ${recording ? 140 : 160}ms ease-out, color 160ms` }}

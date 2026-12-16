@@ -255,7 +255,7 @@ function Trail({ titles, at, reached, titled, from, press, shakeAt, shakeKey, gr
         {titles.map((title, k) => (
           <span key={title} className="absolute top-0" style={{ left: u(stops[k].x), width: u(stops[k].w), height: u(D), transition: t(["left", "width"], "morph"), ...shakeAnim(k) }}>
             <span className="block h-full w-full" style={{ transform: `scale(${sink(k, stops[k].w)})`, transition: t("transform", press === k ? "press" : "release") }}>
-              <Liquid className="relative h-full w-full overflow-hidden" style={{ color: colorOf(k), transition: t("color", "snap") }}>
+              <Liquid radius={D * 0.42} className="relative h-full w-full overflow-hidden" style={{ color: colorOf(k), transition: t("color", "snap") }}>
                 <Face n={k + 1} title={title} done={status(k) === "done"} open={k === at} titled={titled} titleWidth={widths[k]} />
               </Liquid>
             </span>
@@ -268,7 +268,7 @@ function Trail({ titles, at, reached, titled, from, press, shakeAt, shakeKey, gr
           transition: [...edges, ...pulls].join(", "),
         } as CSSProperties}>
           <span className="block h-full w-full" style={{ transform: `scale(${grab ? 1.06 : sink(at, cur.w)})`, transition: t("transform", grab || press === at ? "press" : "release") }}>
-            <Liquid tint={signal.fill} className="relative h-full w-full overflow-hidden">
+            <Liquid radius={D * 0.42} tint={signal.fill} className="relative h-full w-full overflow-hidden">
               <span className="absolute top-0" style={{ left: "calc((var(--st-lo) + var(--st-pl)) * -1)", width: u(width), height: u(D) }}>
                 {faces(() => signal.on)}
               </span>

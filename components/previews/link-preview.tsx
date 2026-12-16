@@ -158,7 +158,7 @@ const meta: CSSProperties = { fontSize: u(10.5), fontWeight: 500, letterSpacing:
 function HostChip({ host }: { host: string }) {
   return (
     <LiquidGroup unit={u(1)} style={{ display: "inline-block", maxWidth: "100%" }}>
-      <Liquid style={{ display: "inline-flex", maxWidth: "100%", padding: `${u(4)} ${u(8)}` }}>
+      <Liquid radius={8} style={{ display: "inline-flex", maxWidth: "100%", padding: `${u(4)} ${u(8)}` }}>
         <span style={meta}>{host}</span>
       </Liquid>
     </LiquidGroup>

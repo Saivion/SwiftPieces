@@ -484,7 +484,7 @@ export function PhotoCropperPreview() {
             }}
           >
             <LiquidGroup unit={u(1)} lift={false} appearance="dark">
-              <Liquid style={{ padding: `${u(5)} ${u(10)}`, color: PAPER, fontSize: u(13), fontWeight: 500, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
+              <Liquid radius={11} style={{ padding: `${u(5)} ${u(10)}`, color: PAPER, fontSize: u(13), fontWeight: 500, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
                 {zoomText}
               </Liquid>
             </LiquidGroup>
