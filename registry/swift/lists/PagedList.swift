@@ -842,7 +842,7 @@ private actor ReceiptsAPI {
     private var firstPageRequests = 0
     private static let merchants = ["Juniper Coffee", "Riverside Books", "Northline Transit", "Maison Bakery", "Studio Nine", "Fieldhouse Gym", "Almanac Market", "Sprig Florist", "Harbor Hardware", "Drift Records"]
     /// Merchant tiles in the subtle palette: pastels in light, deep muted tones in dark.
-    private static let blocks: [(light: UInt32, dark: UInt32)] = [(0xFFD9DC, 0x4A2326), (0xD8E4F3, 0x26303D), (0xF4EAD2, 0x3D3625), (0xD3EFE8, 0x213A35), (0xEAD8F4, 0x362A3E), (0xF9DFCF, 0x3F2D24)]
+    private static let blocks: [(light: UInt32, dark: UInt32)] = [(0xF4EAD2, 0x3D3625), (0xD8E4F3, 0x26303D), (0xD3EFE8, 0x213A35), (0xEAD8F4, 0x362A3E), (0xF9DFCF, 0x3F2D24), (0xFFD9DC, 0x4A2326)]
 
     func fetch(page: Int) async throws -> [Receipt] {
         try await Task.sleep(for: .milliseconds(page == 1 ? 1200 : 800))

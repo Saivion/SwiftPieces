@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Filter Rail
-// description: A scrolling rail of liquid glass filter chips with optional counts, resting apart as their own bubbles. Single-select marks the pick with an ink glass puck that stretches between chips, its leading edge first, melting into each chip it crosses while every label turns red exactly under its edge; multi-select picks take a soft red tint with a red check, file to the leading edge, and a counting Clear chip buds out of the first pick and melts back into the rail when cleared; the chosen chip scrolls into view, and edges fade only when content overflows.
+// description: A scrolling rail of liquid glass filter chips with optional counts, resting apart as their own bubbles. Single-select marks the pick with a brighter glass lens that stretches between chips, its leading edge first, melting into each chip it crosses while every label turns red exactly under its edge; multi-select picks take the lens with a red check, file to the leading edge, and a counting Clear chip buds out of the first pick and melts back into the rail when cleared; the chosen chip scrolls into view, and edges fade only when content overflows.
 // category: inputs
 // pro: command-palette
 // minIOSVersion: "17.0"
@@ -30,11 +30,11 @@ public struct FilterRail: View {
         public var label: Color
         /// Counts on unselected chips.
         public var secondaryLabel: Color
-        /// The glass tint of the single-select puck that travels between chips.
+        /// The glass tint of the single-select puck that travels between chips: a brighter glass lens by default.
         public var indicator: Color
         /// Text on the single-select puck: the accent red by default.
         public var onIndicator: Color
-        /// Glass tints of multi-select picks, assigned by option position so a chip keeps its color. The house palette is the quiet accent (the accent red at 9% in light, 18% in dark): a pick is a selection.
+        /// Glass tints of multi-select picks, assigned by option position so a chip keeps its color. The house palette is the brighter glass lens: a pick is a selection.
         public var blocks: [Color]
         /// Text on multi-select picks: the label ink by default.
         public var ink: Color
@@ -48,9 +48,9 @@ public struct FilterRail: View {
             self.chip = chip ?? .clear
             self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xA6A49F)
-            self.indicator = indicator ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.indicator = indicator ?? adaptive(light: 0xFFFFFF, dark: 0x3A3A3C)
             self.onIndicator = onIndicator ?? Color(red: 1, green: 0, blue: 0)
-            self.blocks = (blocks?.isEmpty == false ? blocks : nil) ?? [Color(uiColor: UIColor { @Sendable traits in UIColor(red: 1, green: 0, blue: 0, alpha: traits.userInterfaceStyle == .dark ? 0.18 : 0.09) })]
+            self.blocks = (blocks?.isEmpty == false ? blocks : nil) ?? [adaptive(light: 0xFFFFFF, dark: 0x3A3A3C)]
             self.ink = ink ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.check = check ?? Color(red: 1, green: 0, blue: 0)
             self.chipHeight = chipHeight

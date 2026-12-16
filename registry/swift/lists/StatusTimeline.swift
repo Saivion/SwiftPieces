@@ -239,7 +239,7 @@ public struct StatusTimeline: View {
         let status = drawn(step, key: key)
         let isLast = index == steps.count - 1
         let isExpanded = expanded == key && step.detail != nil
-        // Text on a tinted panel: the title colour on the live step's quiet panel (unless a `tint` replaces it), `ink`
+        // Text on a panel: the title colour on the live step's plain glass panel (unless a `tint` replaces it), `ink`
         // on a failed one's.
         let panelTint = self.panelTint(status)
         let onTint = panelTint != nil && buds.isOut(key)
@@ -474,9 +474,9 @@ public extension StatusTimeline {
         public var current: Color = Color(red: 1, green: 0, blue: 0)
         /// The number on the live step's node.
         public var currentInk: Color = .white
-        /// Glass tint of the live step's open panel: the quiet accent by default, the accent red at 9% in light and 18% in
-        /// dark, with the title colour (`text`) on it, so the panel stays soft and only the node is full red.
-        public var currentPanel: Color = Color(uiColor: UIColor { @Sendable traits in UIColor(red: 1, green: 0, blue: 0, alpha: traits.userInterfaceStyle == .dark ? 0.18 : 0.09) })
+        /// Glass tint of the live step's open panel: `.clear` by default, plain glass with the title colour (`text`) on
+        /// it, so only the node is red.
+        public var currentPanel: Color = .clear
         /// Glass tint of completed nodes.
         public var complete: Color = Style.adaptive(0x1F8F45, 0x3CCF6A)
         /// Glass tint of a failed step's node and its open panel.

@@ -626,13 +626,20 @@ private struct PhotoViewerExample: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var shown = true
 
-    private static let ink = Color(red: 0.039, green: 0.039, blue: 0.039)
-    private let prints = [
-        // Prints in the subtle palette's pastels, with ink on them. A print looks the same in either appearance.
-        Print(id: 0, title: "Noon", ground: Color(red: 0.957, green: 0.918, blue: 0.824), shape: Color(red: 1, green: 0.851, blue: 0.863)),
-        Print(id: 1, title: "Tide", ground: Color(red: 0.847, green: 0.894, blue: 0.953), shape: Color(red: 0.827, green: 0.937, blue: 0.91)),
-        Print(id: 2, title: "Dusk", ground: Color(red: 0.918, green: 0.847, blue: 0.957), shape: Color(red: 0.976, green: 0.875, blue: 0.812))
-    ]
+    // Prints in the subtle palette, with the scheme's ink on them: pastels in light, deep muted tones in dark. Picked
+    // from this view's own appearance, so a print reads the same in the grid and in the viewer.
+    private func tone(_ light: UInt32, _ dark: UInt32) -> Color {
+        let hex = colorScheme == .dark ? dark : light
+        return Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
+    }
+    private var ink: Color { tone(0x0A0A0A, 0xFAFAFA) }
+    private var prints: [Print] {
+        [
+            Print(id: 0, title: "Noon", ground: tone(0xFFD9DC, 0x4A2326), shape: tone(0xF4EAD2, 0x3D3625)),
+            Print(id: 1, title: "Tide", ground: tone(0xD8E4F3, 0x26303D), shape: tone(0xD3EFE8, 0x213A35)),
+            Print(id: 2, title: "Dusk", ground: tone(0xEAD8F4, 0x362A3E), shape: tone(0xFFD9DC, 0x4A2326)),
+        ]
+    }
 
     var body: some View {
         ZStack {
@@ -640,7 +647,7 @@ private struct PhotoViewerExample: View {
                 .ignoresSafeArea()
             if shown {
                 PhotoViewer(items: prints, onDismiss: { shown = false }) { print in
-                    PrintArt(print: print, ink: Self.ink)
+                    PrintArt(print: print, ink: ink)
                         .aspectRatio(3 / 4, contentMode: .fit)
                         .clipShape(.rect(cornerRadius: 12, style: .continuous))
                         .padding(.horizontal, 20)

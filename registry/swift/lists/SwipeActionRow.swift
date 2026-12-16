@@ -533,7 +533,7 @@ private struct SwipeActionRowExample: View {
     @State private var open: AnyHashable? = nil
     @State private var messages: [(String, String, String, String, Color)] = [
         // Avatars in the subtle palette: pastels in light, deep muted tones in dark.
-        ("MA", "Mara Lindqvist", "Final cut of the launch film", "9:41", ExampleInk.tone(0xFFD9DC, 0x4A2326)),
+        ("MA", "Mara Lindqvist", "Final cut of the launch film", "9:41", ExampleInk.tone(0xF9DFCF, 0x3F2D24)),
         ("JO", "Jonas Okafor", "Studio booking for Thursday", "8:12", ExampleInk.tone(0xD3EFE8, 0x213A35)),
         ("PR", "Priya Raman", "Notes from the pricing review", "Mon", ExampleInk.tone(0xEAD8F4, 0x362A3E)),
     ]

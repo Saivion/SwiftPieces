@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Interest Chips
-// description: "Wrapping chips on liquid glass for picking several things at once: interests, dietary needs, topics, tags. A picked chip floods with a soft red from its leading edge as a red check grows in beside its ink label. With a limit, a counter keeps score, the rest dim once it is reached, and tapping one shakes it with a firm tick instead of picking it. Chips wrap to the width and grow with Dynamic Type, and VoiceOver reads each as a selected or unselected button."
+// description: "Wrapping chips on liquid glass for picking several things at once: interests, dietary needs, topics, tags. A picked chip floods with a brighter glass lens from its leading edge as a red check grows in beside its ink label. With a limit, a counter keeps score, the rest dim once it is reached, and tapping one shakes it with a firm tick instead of picking it. Chips wrap to the width and grow with Dynamic Type, and VoiceOver reads each as a selected or unselected button."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -9,9 +9,9 @@
 
 import SwiftUI
 
-/// Colors and metrics for `InterestChips`. `.standard` is the house palette: ink on neutral glass, a soft red flood and an accent red check.
+/// Colors and metrics for `InterestChips`. `.standard` is the house palette: ink on neutral glass, a brighter glass lens flood and an accent red check.
 public struct InterestChipsStyle: Sendable {
-    /// A picked chip: the quiet accent by default, the accent red at 9% in light and 18% in dark.
+    /// A picked chip: a brighter glass lens by default.
     public var accent: Color
     /// The label on a picked chip: ink by default.
     public var onAccent: Color
@@ -29,7 +29,7 @@ public struct InterestChipsStyle: Sendable {
     public var spacing: CGFloat
 
     public init(
-        accent: Color = Color(uiColor: UIColor { @Sendable traits in UIColor(red: 1, green: 0, blue: 0, alpha: traits.userInterfaceStyle == .dark ? 0.18 : 0.09) }),
+        accent: Color = InterestChipsStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3C),
         onAccent: Color = InterestChipsStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         check: Color = Color(red: 1, green: 0, blue: 0),
         label: Color = InterestChipsStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
@@ -59,7 +59,7 @@ public struct InterestChipsStyle: Sendable {
     }
 }
 
-/// Wrapping chips for a multiple choice, each flooding with a soft red when picked, with an optional limit.
+/// Wrapping chips for a multiple choice, each flooding with a brighter glass lens when picked, with an optional limit.
 ///
 /// - Parameters:
 ///   - title: An optional heading above the chips, such as `"Pick up to 4"`. VoiceOver reads it as the group's label.
@@ -182,7 +182,7 @@ private struct InterestChipsChip: View {
             .padding(.trailing, 16)
             .frame(height: height)
             .background(alignment: .leading) {
-                // The flood: a soft red dot at the leading end that widens to the whole chip.
+                // The flood: a dot of the lens at the leading end that widens to the whole chip.
                 PieceSquircle()
                     .fill(style.accent)
                     .frame(width: isOn ? max(width, height) : height)

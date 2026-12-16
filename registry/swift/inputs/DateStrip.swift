@@ -9,9 +9,10 @@
 
 import SwiftUI
 
-/// Colors and metrics for `DateStrip`. `.standard` is the house palette: a soft red pill with ink on it, and a red dot for today.
+/// Colors and metrics for `DateStrip`. `.standard` is the house palette: a soft red pill with a thin red edge and ink on it, and a red dot for today.
 public struct DateStripStyle: Sendable {
-    /// Today's dot, and the selected day's pill, which it fills quietly (at 9% in light and 18% in dark).
+    /// Today's dot, and the selected day's pill, which it fills quietly (at 9% in light and 18% in dark) inside a thin
+    /// edge at full strength.
     public var accent: Color
     /// The day on the pill: ink by default.
     public var onAccent: Color
@@ -208,9 +209,11 @@ public struct DateStrip: View {
         let still = reduceMotion
         return DateStripEdge(value: lower) { lower in
             DateStripEdge(value: upper) { upper in
-                // The quiet accent: the accent at 9% in light and 18% in dark, under ink text.
+                // The quiet accent: the accent at 9% in light and 18% in dark with a thin edge of it at full strength,
+                // under ink text.
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .fill(style.accent.opacity(colorScheme == .dark ? 0.18 : 0.09))
+                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(style.accent, lineWidth: 1.5))
                     .frame(width: max((upper - lower) * pitch - style.spacing, 0))
                     // A bud: from a small dot of ink to the full pill, with a little overshoot. Fades in under Reduce Motion.
                     .keyframeAnimator(initialValue: CGFloat(1), trigger: buds) { content, grown in

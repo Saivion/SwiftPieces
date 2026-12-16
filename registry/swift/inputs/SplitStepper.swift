@@ -238,9 +238,9 @@ public struct SplitStepper: View {
     }
 }
 
-/// The light: five soft lights from the Foundation Light shader (blush, lilac, pearl, teal and a little red) drifting
-/// slowly round the stepper's edge as one blended gradient. A wide dim bloom and a faint edge, gathered toward `focus`.
-/// Still under Reduce Motion, and a thin red edge under Reduce Transparency.
+/// The light: the Foundation Light shader's soft lights (blush, lilac, teal and pearl, with one short run of hot pink
+/// and red) drifting slowly round the stepper's edge as one blended gradient. A wide dim bloom and a faint edge,
+/// gathered toward `focus`. Still under Reduce Motion, and a thin red edge under Reduce Transparency.
 private struct SplitStepperAura: View, Animatable {
     var focus: CGPoint
     var gather: Double
@@ -301,20 +301,23 @@ private struct SplitStepperAura: View, Animatable {
         }
     }
 
-    /// The five lights at time `t`, their stops drifting a little and the whole ring turning slowly.
+    /// The lights at time `t`, the Foundation Light shader's run (the same as Slide to Pay's aura): blush, lilac, teal,
+    /// pearl and blush, then one short run of hot pink and red. Their stops drift a little and the whole ring turns slowly.
     static func glow(at t: TimeInterval) -> AngularGradient {
-        let colors: [Color] = [
-            Color(red: 1, green: 0.757, blue: 0.839),
-            Color(red: 0.831, green: 0.627, blue: 0.902),
-            Color(red: 1, green: 0.945, blue: 0.961),
-            Color(red: 0.769, green: 0.965, blue: 0.933),
-            Color(red: 1, green: 0, blue: 0).opacity(0.55),
+        let lights: [(color: Color, location: Double)] = [
+            (Color(red: 1, green: 0.757, blue: 0.839), 0),
+            (Color(red: 0.831, green: 0.627, blue: 0.902), 0.22),
+            (Color(red: 0.769, green: 0.965, blue: 0.933), 0.42),
+            (Color(red: 1, green: 0.945, blue: 0.961), 0.58),
+            (Color(red: 1, green: 0.757, blue: 0.839), 0.7),
+            (Color(red: 1, green: 0, blue: 0.361), 0.8),
+            (Color(red: 1, green: 0, blue: 0), 0.86),
         ]
-        var stops = colors.enumerated().map { index, color in
-            Gradient.Stop(color: color, location: Double(index) * 0.2 + 0.05 * sin(t * 0.45 + Double(index) * 1.7))
+        // A drift of 0.02 at most, under half the closest gap (0.06), so the stops never cross.
+        var stops = lights.enumerated().map { index, light in
+            Gradient.Stop(color: light.color, location: light.location + (index == 0 ? 0 : 0.02 * sin(t * 0.45 + Double(index) * 1.7)))
         }
-        stops[0].location = 0
-        stops.append(Gradient.Stop(color: colors[0], location: 1))
+        stops.append(Gradient.Stop(color: lights[0].color, location: 1))
         return AngularGradient(stops: stops, center: .center, angle: .degrees(t * 14))
     }
 }

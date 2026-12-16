@@ -698,22 +698,22 @@ private struct SceneArt: View {
     }
 }
 
-/// Subtle palette for the scenes: the subtle content pastels and the Foundation Light shader's soft hues. Pictures
-/// look the same in either appearance, like photos.
+/// Subtle palette for the scenes: the subtle content pastels plus a few deeper muted tones, and a soft blush mascot
+/// sun with ink features. Pictures look the same in either appearance, like photos.
 private enum Art {
     // The names are kept from the house blocks.
     static let butter = Color(red: 0.957, green: 0.918, blue: 0.824)
     static let sand = Color(red: 0.976, green: 0.875, blue: 0.812)
     static let red = Color(red: 1, green: 0.757, blue: 0.839)
     static let sky = Color(red: 0.847, green: 0.894, blue: 0.953)
-    static let deepSky = Color(red: 0.769, green: 0.965, blue: 0.933)
-    static let paleSage = Color(red: 0.847, green: 0.894, blue: 0.953)
+    static let deepSky = Color(red: 0.663, green: 0.737, blue: 0.839)
+    static let paleSage = Color(red: 0.902, green: 0.957, blue: 0.937)
     static let sage = Color(red: 0.827, green: 0.937, blue: 0.91)
-    static let deepSage = Color(red: 0.976, green: 0.875, blue: 0.812)
-    static let lilac = Color(red: 0.831, green: 0.627, blue: 0.902)
-    /// The moon's sky: a deep muted blue, so the frame reads on dark grounds as well as light.
-    static let night = Color(red: 0.149, green: 0.188, blue: 0.239)
-    static let ink = Color(red: 0.039, green: 0.039, blue: 0.039)
+    static let deepSage = Color(red: 0.62, green: 0.78, blue: 0.733)
+    static let lilac = Color(red: 0.918, green: 0.847, blue: 0.957)
+    /// The moon's sky: a deep muted violet, so the frame reads on dark grounds as well as light.
+    static let night = Color(red: 0.231, green: 0.212, blue: 0.282)
+    static let ink = Color(red: 0.102, green: 0.102, blue: 0.102)
 }
 
 // MARK: - Layout

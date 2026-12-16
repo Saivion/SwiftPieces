@@ -409,7 +409,7 @@ private struct StoryStripExample: View {
     // Slides in the subtle palette: pastels in light, deep muted tones in dark, with the scheme's ink on them.
     private let ink = StoryStripExample.tone(0x0A0A0A, 0xFAFAFA)
     private let slides = [
-        Slide(meta: "SATURDAY MARKET", headline: "Out early for the good peaches", figure: nil, fill: StoryStripExample.tone(0xF9DFCF, 0x3F2D24)),
+        Slide(meta: "SATURDAY MARKET", headline: "Out early for the good peaches", figure: nil, fill: StoryStripExample.tone(0xFFD9DC, 0x4A2326)),
         Slide(meta: "STALLS VISITED", headline: "and one very long queue", figure: "12", fill: StoryStripExample.tone(0xF4EAD2, 0x3D3625)),
         Slide(meta: "SPENT", headline: "on bread, figs and flowers", figure: "€18.40", fill: StoryStripExample.tone(0xD3EFE8, 0x213A35)),
         Slide(meta: "NEXT WEEK", headline: "Same time. Bring a bigger bag.", figure: nil, fill: StoryStripExample.tone(0xEAD8F4, 0x362A3E))

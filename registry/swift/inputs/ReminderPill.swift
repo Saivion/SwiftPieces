@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Reminder Pill
-// description: "A glass Remind me pill that grows the times people actually pick out of itself, joined beneath it as one piece of liquid glass: later today, tomorrow morning, this weekend, next week. A soft red row flows to your tap, the panel drains back in, and the pill reads the time you chose beside a bell that turns red. For to-dos, saved posts, carts and anything worth a nudge later."
+// description: "A glass Remind me pill that grows the times people actually pick out of itself, joined beneath it as one piece of liquid glass: later today, tomorrow morning, this weekend, next week. A glass lens row flows to your tap, the panel drains back in, and the pill reads the time you chose beside a bell that turns red. For to-dos, saved posts, carts and anything worth a nudge later."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.1.0"
@@ -11,7 +11,7 @@ import SwiftUI
 
 /// Colors for `ReminderPill`. `.standard` is the house palette.
 public struct ReminderPillStyle: Sendable {
-    /// The row under the chosen time: the quiet accent by default, the accent red at 9% in light and 18% in dark.
+    /// The row under the chosen time: a brighter glass lens by default.
     public var accent: Color
     /// A row's text while it sits on the accent: ink by default.
     public var onAccent: Color
@@ -29,7 +29,7 @@ public struct ReminderPillStyle: Sendable {
     public var sounds: Bool
 
     public init(
-        accent: Color = Color(uiColor: UIColor { @Sendable traits in UIColor(red: 1, green: 0, blue: 0, alpha: traits.userInterfaceStyle == .dark ? 0.18 : 0.09) }),
+        accent: Color = ReminderPillStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3C),
         onAccent: Color = ReminderPillStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         glyph: Color = Color(red: 1, green: 0, blue: 0),
         label: Color = ReminderPillStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
@@ -111,7 +111,7 @@ public struct ReminderPill: View {
     @State private var isOpen = false
     /// The date the pill reads. It changes once the panel has drained back, so the new time lands in the pill.
     @State private var shown: Date?
-    /// The row under the soft red highlight, while the panel is open.
+    /// The row under the lens, while the panel is open.
     @State private var picked: String?
     @State private var options: [Option]
     @State private var closing: Task<Void, Never>?

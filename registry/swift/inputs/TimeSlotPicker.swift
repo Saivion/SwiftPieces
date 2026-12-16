@@ -9,9 +9,10 @@
 
 import SwiftUI
 
-/// Colors and metrics for `TimeSlotPicker`. `.standard` is the house palette: a soft red selection with an ink time on neutral glass.
+/// Colors and metrics for `TimeSlotPicker`. `.standard` is the house palette: a soft red selection with a thin red edge and an ink time, on neutral glass.
 public struct TimeSlotPickerStyle: Sendable {
-    /// The selection: the quiet accent by default, the accent red at 9% in light and 18% in dark.
+    /// The selection: drawn quietly, a ground of this colour at 9% in light and 18% in dark with a thin edge of it at
+    /// full strength. The accent red by default.
     public var accent: Color
     /// The time on the selection: ink by default.
     public var onAccent: Color
@@ -25,7 +26,7 @@ public struct TimeSlotPickerStyle: Sendable {
     public var spacing: CGFloat
 
     public init(
-        accent: Color = Color(uiColor: UIColor { @Sendable traits in UIColor(red: 1, green: 0, blue: 0, alpha: traits.userInterfaceStyle == .dark ? 0.18 : 0.09) }),
+        accent: Color = Color(red: 1, green: 0, blue: 0),
         onAccent: Color = TimeSlotPickerStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         label: Color = TimeSlotPickerStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         unavailable: Color = TimeSlotPickerStyle.adaptive(light: 0x737373, dark: 0x6F6D69),
@@ -76,6 +77,7 @@ public struct TimeSlotPicker: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.colorScheme) private var colorScheme
     @ScaledMetric(relativeTo: .body) private var typeScale: CGFloat = 1
     @Binding private var selection: Date?
     /// Every slot's frame in the grid, measured, so the selection flows between real frames at any text size.
@@ -181,8 +183,10 @@ public struct TimeSlotPicker: View {
             TimeSlotPickerEdge(value: maxX) { maxX in
                 TimeSlotPickerEdge(value: minY) { minY in
                     TimeSlotPickerEdge(value: maxY) { maxY in
+                        // The quiet accent: a soft ground of the accent with a thin edge of it at full strength.
                         PieceSquircle()
-                            .fill(style.accent)
+                            .fill(style.accent.opacity(colorScheme == .dark ? 0.18 : 0.09))
+                            .overlay(PieceSquircle().strokeBorder(style.accent, lineWidth: 1.5))
                             .frame(width: max(maxX - minX, 0), height: max(maxY - minY, 0))
                             .scaleEffect(shown ? 1 : 0.6)
                             .opacity(shown ? 1 : 0)
