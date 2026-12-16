@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Drag Select Grid
-// description: A multi-select photo and file grid where one drag paints a whole reading-order range the way the system photo library does, a sideways drag or a short hold starts painting while vertical swipes still scroll, dragging back unpaints, starting on a selected item deselects, the grid auto-scrolls faster the deeper the finger sits in the top or bottom edge, and selected cells inset under a liquid glass badge that buds out of the print's corner, floods signal red as the check stamps down and melts back into the corner, with a haptic tick per item.
+// description: A multi-select photo and file grid where one drag paints a whole reading-order range the way the system photo library does, a sideways drag or a short hold starts painting while vertical swipes still scroll, dragging back unpaints, starting on a selected item deselects, the grid auto-scrolls faster the deeper the finger sits in the top or bottom edge, and selected cells inset under a liquid glass badge that buds out of the print's corner, floods with ink as the check stamps down and melts back into the corner, with a haptic tick per item.
 // category: lists
 // minIOSVersion: "17.0"
 // version: "1.3.0"
@@ -281,9 +281,9 @@ public struct DragSelectGridStyle: Sendable {
         self.spacing = max(spacing, 0)
         self.cornerRadius = max(cornerRadius, 0)
         self.selectedScale = min(max(selectedScale, 0.6), 1)
-        // The house signal red with dark ink: the one action colour, so a picked print reads at a glance on any thumbnail.
-        self.badge = badge ?? Color(red: 1, green: 0, blue: 0)
-        self.badgeInk = badgeInk ?? Color(red: 0x14 / 255, green: 0x14 / 255, blue: 0x14 / 255)
+        // Ink with a white check inside the white rim: no hue, and a picked print still reads at a glance on any thumbnail.
+        self.badge = badge ?? Color(red: 0x0A / 255, green: 0x0A / 255, blue: 0x0A / 255)
+        self.badgeInk = badgeInk ?? .white
         self.ring = ring ?? .white
         self.edgeZone = max(edgeZone, 24)
         self.autoscrollSpeed = max(autoscrollSpeed, 0)
@@ -326,7 +326,7 @@ private struct DragSelectGridBadge: View {
                     // on the success spring with a visible give, and lifts off quickly when cleared. Under Reduce
                     // Motion it fades in place.
                     Image(systemName: "checkmark")
-                        .font(.system(size: size * 0.46, weight: .semibold))
+                        .font(.system(size: size * 0.46, weight: .medium))
                         .foregroundStyle(style.badgeInk)
                         .scaleEffect(isSelected || reduceMotion ? 1 : 1.4)
                         .opacity(isSelected ? 1 : 0)
@@ -719,9 +719,10 @@ private struct SampleThumbnail: View {
         Color(red: Double((value >> 16) & 0xFF) / 255, green: Double((value >> 8) & 0xFF) / 255, blue: Double(value & 0xFF) / 255)
     }
 
-    private static let red = hex(0xFF0000), sky = hex(0x2E8BFF), butter = hex(0xFFC21A), sage = hex(0x00C4A7)
-    private static let lilac = hex(0xFF005C), sand = hex(0xFF8A1F), ink = hex(0x141414), dusk = hex(0x262626)
-    private static let night = hex(0x1C1C1C), star = hex(0xF4F3EF)
+    // Black and white stand-ins for photos: tints of ink under the old block names (Clear glass look: no poster colours).
+    private static let red = hex(0x5E5E60), sky = hex(0xBCBCBA), butter = hex(0xE4E4E2), sage = hex(0x9A9A98)
+    private static let lilac = hex(0x767674), sand = hex(0xD4D4D2), ink = hex(0x0A0A0A), dusk = hex(0x262626)
+    private static let night = hex(0x1C1C1C), star = hex(0xFAFAFA)
 
     var body: some View {
         Canvas { context, size in
@@ -733,7 +734,7 @@ private struct SampleThumbnail: View {
         .overlay(alignment: .bottomLeading) {
             if let duration = sample.duration {
                 Text(duration)
-                    .font(.caption.weight(.semibold))
+                    .font(.caption.weight(.medium))
                     .monospacedDigit()
                     .foregroundStyle(.white)
                     .padding(8)
@@ -805,8 +806,8 @@ private struct DragSelectGridExample: View {
     @State private var doneWidth: CGFloat = 0
     @State private var countWidth: CGFloat = 0
 
-    private static let ink = Color(red: 0x14 / 255, green: 0x14 / 255, blue: 0x14 / 255)
-    private static let signal = Color(red: 1, green: 0, blue: 0)
+    private static let ink = Color(uiColor: .systemBackground)
+    private static let signal = Color.primary
     private var motion: PieceMotion { PieceMotion(reduceMotion: reduceMotion) }
     private var counts: Bool { isSelecting && !selection.isEmpty }
 
@@ -823,7 +824,7 @@ private struct DragSelectGridExample: View {
             bar
                 .padding(.bottom, 12)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .onAppear { if counts { buds.place(["count"]) } }
         .task(id: counts) {
             if counts {
@@ -835,7 +836,7 @@ private struct DragSelectGridExample: View {
         }
     }
 
-    /// The selection toolbar: Done (Select outside selection mode) in signal glass, and the live count in a glass pill
+    /// The selection toolbar: Done (Select outside selection mode) in ink glass, and the live count in a glass pill
     /// joined to it. The count buds out of Done with the first pick and melts back into it when the selection empties
     /// or selection mode ends. It is round while home, so it hides inside Done, and opens to its full width as it
     /// leaves.
@@ -853,8 +854,8 @@ private struct DragSelectGridExample: View {
                     .foregroundStyle(Self.ink)
                     .padding(.horizontal, 20)
                     .frame(height: 48)
-                    .pieceLiquid(.capsule, tint: Self.signal)
-                    .contentShape(.capsule)
+                    .pieceLiquid(PieceSquircle(), tint: Self.signal)
+                    .contentShape(PieceSquircle())
             }
             .buttonStyle(.plain)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { doneWidth = $0 }
@@ -874,7 +875,7 @@ private struct DragSelectGridExample: View {
     /// The live count. It rolls on the `value` spring: it is read, so it never overshoots.
     private func countPill(out: Bool) -> some View {
         Text("\(selection.count) Selected")
-            .font(.headline)
+            .font(.headline.weight(.medium))
             .monospacedDigit()
             .contentTransition(.numericText(value: Double(selection.count)))
             .animation(motion.value, value: selection.count)
@@ -884,8 +885,8 @@ private struct DragSelectGridExample: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { countWidth = $0 }
             .pieceBudContent(out: out)
             .frame(width: out ? max(countWidth, 48) : 48, height: 48)
-            .clipShape(.capsule)
-            .pieceLiquid(.capsule, interactive: false)
+            .clipShape(PieceSquircle())
+            .pieceLiquid(PieceSquircle(), interactive: false)
     }
 }
 
@@ -896,6 +897,25 @@ private struct DragSelectGridExample: View {
 #Preview("Dark") {
     DragSelectGridExample()
         .preferredColorScheme(.dark)
+}
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
 }
 
 // MARK: - Piece motion

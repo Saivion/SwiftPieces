@@ -128,11 +128,11 @@ private struct FilterReflowExampleNote: Identifiable {
 private struct FilterReflowExample: View {
     @State private var query = ""
     private let notes = [
-        FilterReflowExampleNote(title: "Rent receipt", detail: "March · PDF", color: Color(red: 0.18, green: 0.545, blue: 1)),
-        FilterReflowExampleNote(title: "Recipes", detail: "12 saved", color: Color(red: 1, green: 0.761, blue: 0.102)),
-        FilterReflowExampleNote(title: "Flight to Lisbon", detail: "Itinerary", color: Color(red: 0, green: 0.769, blue: 0.655)),
-        FilterReflowExampleNote(title: "Reading list", detail: "8 books", color: Color(red: 1, green: 0, blue: 0.361)),
-        FilterReflowExampleNote(title: "Tax return", detail: "Draft", color: Color(red: 1, green: 0.541, blue: 0.122)),
+        FilterReflowExampleNote(title: "Rent receipt", detail: "March · PDF", color: Color(uiColor: .systemGray3)),
+        FilterReflowExampleNote(title: "Recipes", detail: "12 saved", color: Color(uiColor: .systemGray5)),
+        FilterReflowExampleNote(title: "Flight to Lisbon", detail: "Itinerary", color: Color(uiColor: .systemGray4)),
+        FilterReflowExampleNote(title: "Reading list", detail: "8 books", color: Color(uiColor: .systemGray2)),
+        FilterReflowExampleNote(title: "Tax return", detail: "Draft", color: Color(uiColor: .systemGray4)),
     ]
 
     var body: some View {
@@ -144,7 +144,7 @@ private struct FilterReflowExample: View {
                             RoundedRectangle(cornerRadius: 8, style: .continuous).fill(note.color).frame(width: 28, height: 28)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(note.title)
-                                Text(note.detail).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                                Text(note.detail).font(.caption.weight(.medium)).foregroundStyle(.secondary)
                             }
                             Spacer(minLength: 0)
                         }
@@ -154,8 +154,8 @@ private struct FilterReflowExample: View {
                 }
                 .padding(20)
             }
-            .fontWeight(.semibold)
-            .background(filterReflowColor(light: 0xF3F2EE, dark: 0x121212))
+            .fontWeight(.medium)
+            .background(filterReflowColor(light: 0xF5F5F5, dark: 0x121212))
             .navigationTitle("Notes")
             .searchable(text: $query)
         }

@@ -25,7 +25,7 @@ public struct DoneSinksStyle: Sendable {
 
     /// Pass only what you want to change; `nil` keeps the house value.
     public init(muted: Color? = nil, doneTitle: String? = "Done", strikes: Bool = true, pause: Double = 0.45, stagger: Double = 0.03) {
-        self.muted = muted ?? doneSinksColor(light: 0xB3B1AC, dark: 0x6F6D69)
+        self.muted = muted ?? doneSinksColor(light: 0xB3B3B3, dark: 0x6F6D69)
         self.doneTitle = doneTitle
         self.strikes = strikes
         self.pause = pause
@@ -110,7 +110,7 @@ public struct DoneSinks<Data: RandomAccessCollection, Row: View>: View where Dat
     private var line: some View {
         HStack(spacing: 8) {
             if let title = style.doneTitle {
-                Text(title).font(.footnote.weight(.semibold))
+                Text(title).font(.footnote.weight(.medium))
             }
             Rectangle().frame(height: 1).opacity(0.6)
         }
@@ -181,7 +181,7 @@ private struct DoneSinksExample: View {
                         } label: {
                             Image(systemName: task.isDone ? "checkmark.circle.fill" : "circle")
                                 .font(.title2)
-                                .foregroundStyle(task.isDone ? Color.red : Color.secondary)
+                                .foregroundStyle(task.isDone ? Color.primary : Color.secondary)
                         }
                         .buttonStyle(.plain)
                         .sensoryFeedback(.impact(weight: .light), trigger: task.isDone)
@@ -194,8 +194,8 @@ private struct DoneSinksExample: View {
             }
             .padding(20)
         }
-        .fontWeight(.semibold)
-        .background(doneSinksColor(light: 0xF3F2EE, dark: 0x121212))
+        .fontWeight(.medium)
+        .background(doneSinksColor(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 

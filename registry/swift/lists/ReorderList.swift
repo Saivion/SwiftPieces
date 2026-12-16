@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Reorder List
-// description: "Rows you reorder by holding the grip and dragging. The row lifts in glass under your finger, its grip turns red, and the other rows part on a spring as it passes, with a tick at each new slot. Let go and it settles into place and writes the new order back to your array. For lists, playlists, priorities and home screen sections. VoiceOver gets Move up and Move down actions on every row."
+// description: "Rows you reorder by holding the grip and dragging. The row lifts in glass under your finger, its grip darkens to ink, and the other rows part on a spring as it passes, with a tick at each new slot. Let go and it settles into place and writes the new order back to your array. For lists, playlists, priorities and home screen sections. VoiceOver gets Move up and Move down actions on every row."
 // category: lists
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -21,8 +21,8 @@ public struct ReorderListStyle: Sendable {
     public var cornerRadius: CGFloat
 
     public init(
-        accent: Color = Color(red: 1, green: 0, blue: 0),
-        grip: Color = ReorderListStyle.adaptive(light: 0x8B8984, dark: 0x6F6D69),
+        accent: Color = .primary,
+        grip: Color = ReorderListStyle.adaptive(light: 0x737373, dark: 0x6F6D69),
         spacing: CGFloat = 8,
         cornerRadius: CGFloat = 18
     ) {
@@ -90,7 +90,7 @@ public struct ReorderList<Item: Identifiable, Row: View>: View {
                     .animation(isDragged ? nil : motion.snap, value: to)
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .sensoryFeedback(.selection, trigger: to)
         .sensoryFeedback(.impact(weight: .medium), trigger: lifted)
         .sensoryFeedback(.success, trigger: drops)
@@ -111,7 +111,7 @@ public struct ReorderList<Item: Identifiable, Row: View>: View {
             row(item)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "line.3.horizontal")
-                .font(.body.weight(.semibold))
+                .font(.body.weight(.medium))
                 .foregroundStyle(up ? style.accent : style.grip)
                 .frame(width: 44, height: 44)
                 .contentShape(.rect)
@@ -125,7 +125,7 @@ public struct ReorderList<Item: Identifiable, Row: View>: View {
             if index == 0 { rowHeight = height }
         }
         .background { PieceLiquidGroup(lift: false) { Color.clear.pieceLiquid(shape, interactive: false) } }
-        .shadow(color: .black.opacity(up ? (colorScheme == .dark ? 0.45 : 0.16) : 0), radius: up ? 18 : 0, y: up ? 10 : 0)
+        .shadow(color: .black.opacity(up ? (colorScheme == .dark ? 0.3 : 0.08) : 0), radius: up ? 14 : 0, y: up ? 8 : 0)
         .scaleEffect(up && !reduceMotion ? 1.03 : 1)
         .animation(up ? PieceMotion(reduceMotion: reduceMotion).press : PieceMotion(reduceMotion: reduceMotion).release, value: up)
         .accessibilityElement(children: .combine)
@@ -211,10 +211,10 @@ private struct ReorderListExampleList: Identifiable {
 /// Four task lists, in the order you want them.
 private struct ReorderListExample: View {
     @State private var lists = [
-        ReorderListExampleList(name: "Inbox", color: Color(red: 0.18, green: 0.545, blue: 1), count: 12),
-        ReorderListExampleList(name: "Today", color: Color(red: 1, green: 0.761, blue: 0.102), count: 5),
-        ReorderListExampleList(name: "Upcoming", color: Color(red: 0, green: 0.769, blue: 0.655), count: 8),
-        ReorderListExampleList(name: "Someday", color: Color(red: 1, green: 0, blue: 0.361), count: 21),
+        ReorderListExampleList(name: "Inbox", color: Color(uiColor: .systemGray3), count: 12),
+        ReorderListExampleList(name: "Today", color: Color(uiColor: .systemGray5), count: 5),
+        ReorderListExampleList(name: "Upcoming", color: Color(uiColor: .systemGray4), count: 8),
+        ReorderListExampleList(name: "Someday", color: Color(uiColor: .systemGray2), count: 21),
     ]
 
     var body: some View {
@@ -230,7 +230,7 @@ private struct ReorderListExample: View {
         }
         .frame(width: 300)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(ReorderListStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(ReorderListStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 

@@ -102,7 +102,7 @@ public struct TaskRow: View {
             .background {
                 cardShape
                     .fill(style.surface)
-                    .animation(motion.follow(rank: 1)) { $0.shadow(color: .black.opacity(lifted ? 0.2 : 0), radius: lifted ? 22 : 8, y: lifted ? 12 : 3) }
+                    .animation(motion.follow(rank: 1)) { $0.shadow(color: .black.opacity(lifted ? 0.1 : 0), radius: lifted ? 14 : 8, y: lifted ? 8 : 3) }
             }
             // Held, the card presses into the table as the long press builds; picked up, it springs off it. Not under
             // Reduce Motion, where the shadow and the haptic carry the lift.
@@ -119,7 +119,7 @@ public struct TaskRow: View {
                     Rail(base: offset, pull: pull) { actionBubbles(at: $0) }
                 }
             }
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
             .opacity(isEnabled ? 1 : 0.5)
             .contentShape(.rect)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowHeight = $0 }
@@ -166,7 +166,7 @@ public struct TaskRow: View {
                 checkControl
                 VStack(alignment: .leading, spacing: 5) {
                     Text(title)
-                        .font(compact ? .subheadline.weight(.semibold) : .body.weight(.semibold))
+                        .font(compact ? .subheadline.weight(.medium) : .body.weight(.medium))
                         .foregroundStyle(completing ? style.ink : status == .open ? style.text : style.muted)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -217,15 +217,15 @@ public struct TaskRow: View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
         if status == .snoozed {
             Label("Snoozed", systemImage: "moon.zzz.fill")
-                .font(.caption.weight(.semibold))
+                .font(.caption.weight(.medium))
                 .foregroundStyle(style.ink)
                 .padding(.horizontal, 9)
                 .padding(.vertical, 4)
-                .pieceLiquid(Capsule(), tint: style.snooze, interactive: false)
+                .pieceLiquid(PieceSquircle(), tint: style.snooze, interactive: false)
                 .transition(motion.swap)
         } else if let due {
             Label(due, systemImage: "clock")
-                .font(.footnote.weight(.semibold))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(completing ? style.ink.opacity(0.7) : style.muted)
                 .labelStyle(TightLabel())
                 .transition(motion.swap)
@@ -240,12 +240,12 @@ public struct TaskRow: View {
         case .high: ("HIGH", style.high)
         }
         return Text(label)
-            .font(.caption2.weight(.semibold))
+            .font(.caption2.weight(.medium))
             .tracking(0.8)
             .foregroundStyle(style.ink)
             .padding(.horizontal, 9)
             .frame(minHeight: 22)
-            .pieceLiquid(Capsule(), tint: color, interactive: false)
+            .pieceLiquid(PieceSquircle(), tint: color, interactive: false)
             .fixedSize()
             .accessibilityHidden(true)
     }
@@ -274,7 +274,7 @@ public struct TaskRow: View {
                     .animation(status == .completed ? nil : motion.morph, value: status)
                 if status == .snoozed {
                     Image(systemName: "moon.zzz.fill")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(style.ink)
                         .transition(motion.swap)
                 } else {
@@ -344,7 +344,7 @@ public struct TaskRow: View {
             // The glyph arrives once the bubble is mostly clear of the card, and blurs away the moment the card heads home.
             let out = revealed - center >= bubble * 0.3 && offset + pull > 0
             Image(systemName: tileReopens ? "arrow.uturn.backward" : "checkmark")
-                .font(.system(size: 20, weight: .semibold))
+                .font(.system(size: 20, weight: .medium))
                 .foregroundStyle(style.ink)
                 // Stamps on with give as the swipe arms and lets go firmly if pulled back. Under Reduce Motion it
                 // brightens instead.
@@ -387,9 +387,9 @@ public struct TaskRow: View {
         return Button { settle(0); action() } label: {
             VStack(spacing: 2) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.system(size: 17, weight: .medium))
                 Text(label)
-                    .font(.caption2.weight(.semibold))
+                    .font(.caption2.weight(.medium))
                     .lineLimit(1)
             }
             .foregroundStyle(style.ink)
@@ -663,27 +663,27 @@ public extension TaskRow {
         /// Card fill. Adapts to light and dark.
         public var surface: Color = Style.adaptive(0xFFFFFF, 0x1C1C1C)
         /// Title color for open tasks.
-        public var text: Color = Style.adaptive(0x141414, 0xF4F3EF)
+        public var text: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
         /// Due label, strike-through and finished titles.
-        public var muted: Color = Style.adaptive(0x5C5A56, 0xA6A49F)
-        /// Dark ink used on every tint and on the flashed card.
-        public var ink: Color = Color(red: 0.078, green: 0.078, blue: 0.078)
+        public var muted: Color = Style.adaptive(0x404040, 0xA6A49F)
+        /// Ink used on every tint and on the flashed card: the background colour, so it reads on deep tints.
+        public var ink: Color = Color(uiColor: .systemBackground)
         /// Check tint, completion flash and complete bubble, unless `tint` is passed.
-        public var complete: Color = Color(red: 0, green: 0.769, blue: 0.655)
+        public var complete: Color = Style.adaptive(0x1F8F45, 0x3CCF6A)
         /// Snooze bubble, snoozed check and Snoozed chip.
-        public var snooze: Color = Color(red: 1, green: 0, blue: 0.361)
+        public var snooze: Color = Style.adaptive(0x767674, 0x9A9A9C)
         /// Delete bubble.
-        public var delete: Color = Color(red: 1, green: 0, blue: 0)
-        /// Priority chip tints.
-        public var high: Color = Color(red: 1, green: 0, blue: 0)
-        public var medium: Color = Color(red: 1, green: 0.761, blue: 0.102)
-        public var low: Color = Color(red: 0.18, green: 0.545, blue: 1)
+        public var delete: Color = Style.adaptive(0xD12F22, 0xE5483A)
+        /// Priority chip tints: ink, then lighter ink tints.
+        public var high: Color = Color.primary
+        public var medium: Color = Style.adaptive(0x4A4A48, 0xC4C4C6)
+        public var low: Color = Style.adaptive(0x767674, 0x9A9A9C)
         /// Corner radius of the card. The swipe bubbles are round.
         public var cornerRadius: CGFloat = 22
 
         public init() {}
 
-        /// The house palette: white or charcoal cards, a sage check, lilac snooze, signal delete, all on glass.
+        /// The house palette: white or charcoal cards, a green check, grey snooze, red delete, ink priorities, all on glass.
         public static let standard = Style()
 
         private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -714,7 +714,7 @@ private struct TaskRowExample: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.953, green: 0.949, blue: 0.933, alpha: 1) }))
+        .background(Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1) }))
     }
 }
 
@@ -724,6 +724,25 @@ private struct TaskRowExample: View {
 
 #Preview("Dark") {
     TaskRowExample().preferredColorScheme(.dark)
+}
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
 }
 
 // MARK: - Piece motion

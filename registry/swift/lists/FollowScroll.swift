@@ -35,11 +35,11 @@ public struct FollowScrollStyle: Sendable {
 
     /// Pass only what you want to change; `nil` keeps the house palette value.
     public init(label: Color? = nil, signal: Color? = nil, signalInk: Color? = nil, surface: Color? = nil, muted: Color? = nil, spacing: CGFloat = 8, horizontalPadding: CGFloat = 16, verticalPadding: CGFloat = 12, followThreshold: CGFloat = 48, showsJumpButton: Bool = true) {
-        self.label = label ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-        self.signal = signal ?? Color(red: 1, green: 0, blue: 0)
-        self.signalInk = signalInk ?? adaptive(light: 0x141414, dark: 0x141414)
+        self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+        self.signal = signal ?? Color.primary
+        self.signalInk = signalInk ?? Color(uiColor: .systemBackground)
         self.surface = surface ?? adaptive(light: 0xFFFFFF, dark: 0x262626)
-        self.muted = muted ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
+        self.muted = muted ?? adaptive(light: 0x404040, dark: 0xA6A49F)
         self.spacing = max(spacing, 0)
         self.horizontalPadding = max(horizontalPadding, 0)
         self.verticalPadding = max(verticalPadding, 0)
@@ -231,7 +231,7 @@ public struct FollowScroll<Item: Identifiable, Row: View, Empty: View>: View {
         // isn't true.
         .animation(motion.morph, value: count > 0)
         .animation(motion.value, value: count)
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
     }
 
     /// One pill that changes form: news grows the signal dot behind the same arrow and opens the count beside it,
@@ -240,7 +240,7 @@ public struct FollowScroll<Item: Identifiable, Row: View, Empty: View>: View {
         let hasNews = count > 0
         return HStack(spacing: 10) {
             Image(systemName: "arrow.down")
-                .font(.system(size: dotSize * 0.54, weight: .semibold))
+                .font(.system(size: dotSize * 0.54, weight: .medium))
                 .foregroundStyle(hasNews ? style.signalInk : style.label)
                 .scaleEffect(hasNews && !reduceMotion ? 0.85 : 1)
                 .frame(width: dotSize, height: dotSize)
@@ -253,7 +253,7 @@ public struct FollowScroll<Item: Identifiable, Row: View, Empty: View>: View {
                 }
             if hasNews {
                 Text(newItemLabel(count))
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .monospacedDigit()
                     .foregroundStyle(style.label)
                     .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(count)))
@@ -270,8 +270,8 @@ public struct FollowScroll<Item: Identifiable, Row: View, Empty: View>: View {
         .padding(.vertical, hasNews ? (pillHeight - dotSize) / 2 : 0)
         .frame(minWidth: pillHeight, minHeight: pillHeight)
         // Neutral glass: the signal dot says there is news. Under Reduce Transparency it is the style's solid surface.
-        .pieceLiquid(.capsule, tint: reduceTransparency ? style.surface : nil)
-        .contentShape(.capsule)
+        .pieceLiquid(PieceSquircle(), tint: reduceTransparency ? style.surface : nil)
+        .contentShape(PieceSquircle())
     }
 
     /// While older items load, a small glass bubble with a spinner buds down out of the top edge, and melts back up into
@@ -751,15 +751,15 @@ private struct FollowScrollExample: View {
         FollowScroll(messages, alwaysFollow: \.isMine) { message in
             Text(message.text)
                 .font(.body)
-                .foregroundStyle(adaptive(light: 0x141414, dark: 0x141414))
+                .foregroundStyle(message.isMine ? Color(uiColor: .systemBackground) : Color.primary)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
-                .background(message.isMine ? adaptive(light: 0xFF0000, dark: 0xFF0000) : adaptive(light: 0xFF8A1F, dark: 0xFF8A1F), in: .rect(cornerRadius: 18, style: .continuous))
+                .background(message.isMine ? Color.primary : adaptive(light: 0xFFFFFF, dark: 0x3A3A3C), in: .rect(cornerRadius: 18, style: .continuous))
                 .frame(maxWidth: .infinity, alignment: message.isMine ? .trailing : .leading)
         }
         // The house type: one weight for every string. The piece sets it on its own pill; rows are yours.
-        .fontWeight(.semibold)
-        .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .fontWeight(.medium)
+        .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(2))
@@ -777,6 +777,25 @@ private struct FollowScrollExample: View {
 #Preview("Dark") {
     FollowScrollExample()
         .preferredColorScheme(.dark)
+}
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
 }
 
 // MARK: - Piece motion

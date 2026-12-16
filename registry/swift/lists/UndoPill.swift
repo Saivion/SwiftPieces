@@ -27,8 +27,8 @@ public struct UndoPillStyle: Sendable {
     public init(title: String = "Undo", duration: Double = 5, label: Color? = nil, accent: Color? = nil, bottomPadding: CGFloat = 16) {
         self.title = title
         self.duration = duration
-        self.label = label ?? undoPillColor(light: 0x141414, dark: 0xF4F3EF)
-        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
+        self.label = label ?? undoPillColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+        self.accent = accent ?? Color.primary
         self.bottomPadding = bottomPadding
     }
 
@@ -149,14 +149,14 @@ private struct UndoPillModifier<Item: Identifiable>: ViewModifier {
                 ring
                     .frame(width: 18, height: 18)
                 Text(style.title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(style.label)
             }
             .padding(.leading, 14)
             .padding(.trailing, 18)
             .frame(minHeight: 46)
-            .contentShape(.capsule)
-            .pieceLiquid(.capsule)
+            .contentShape(PieceSquircle())
+            .pieceLiquid(PieceSquircle())
         }
         .buttonStyle(.plain)
         .matchedGeometryEffect(id: AnyHashable(deleted.id), in: namespace, properties: .frame)
@@ -214,10 +214,10 @@ private struct UndoPillExampleFile: Identifiable, Equatable {
 /// Four files. Swipe one away and Undo brings it back where it was.
 private struct UndoPillExample: View {
     @State private var files = [
-        UndoPillExampleFile(name: "Flight to Lisbon", detail: "Itinerary · PDF", color: Color(red: 1, green: 0.761, blue: 0.102)),
-        UndoPillExampleFile(name: "Meeting notes", detail: "Edited 2h ago", color: Color(red: 0, green: 0.769, blue: 0.655)),
-        UndoPillExampleFile(name: "Rent receipt", detail: "March · PDF", color: Color(red: 1, green: 0, blue: 0.361)),
-        UndoPillExampleFile(name: "Tax return", detail: "Draft", color: Color(red: 1, green: 0.541, blue: 0.122)),
+        UndoPillExampleFile(name: "Flight to Lisbon", detail: "Itinerary · PDF", color: Color(uiColor: .systemGray5)),
+        UndoPillExampleFile(name: "Meeting notes", detail: "Edited 2h ago", color: Color(uiColor: .systemGray4)),
+        UndoPillExampleFile(name: "Rent receipt", detail: "March · PDF", color: Color(uiColor: .systemGray2)),
+        UndoPillExampleFile(name: "Tax return", detail: "Draft", color: Color(uiColor: .systemGray4)),
     ]
     @State private var deleted: UndoPillExampleFile?
     @State private var deletedIndex = 0
@@ -232,7 +232,7 @@ private struct UndoPillExample: View {
                             .frame(width: 38, height: 38)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(file.name)
-                            Text(file.detail).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                            Text(file.detail).font(.caption.weight(.medium)).foregroundStyle(.secondary)
                         }
                         Spacer()
                         Button("Delete", systemImage: "trash") { delete(file) }
@@ -246,11 +246,11 @@ private struct UndoPillExample: View {
             }
             .padding(20)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .undoPill(item: $deleted) { file in
             files.insert(file, at: min(deletedIndex, files.count))
         }
-        .background(undoPillColor(light: 0xF3F2EE, dark: 0x121212))
+        .background(undoPillColor(light: 0xF5F5F5, dark: 0x121212))
     }
 
     private func delete(_ file: UndoPillExampleFile) {
@@ -270,6 +270,25 @@ private struct UndoPillExample: View {
 #Preview("Dark") {
     UndoPillExample()
         .preferredColorScheme(.dark)
+}
+
+// MARK: - Squircle
+
+/// A continuous rounded rectangle whose corners are 42% of its shorter side: the house squircle for controls
+/// (Clear glass look), used where a capsule used to be.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        return RoundedRectangle(cornerRadius: Swift.max(Swift.min(r.width, r.height), 0) * 0.42, style: .continuous).path(in: r)
+    }
+
+    nonisolated func inset(by amount: CGFloat) -> PieceSquircle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
 }
 
 // MARK: - Piece motion

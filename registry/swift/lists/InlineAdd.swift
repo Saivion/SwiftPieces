@@ -21,7 +21,7 @@ public struct InlineAddStyle: Sendable {
 
     /// Pass only what you want to change; `nil` keeps the house value.
     public init(accent: Color? = nil, prompt: Color? = nil, cornerRadius: CGFloat = 16) {
-        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
+        self.accent = accent ?? Color.primary
         self.prompt = prompt ?? Color.secondary
         self.cornerRadius = cornerRadius
     }
@@ -67,7 +67,7 @@ public struct InlineAddRow: View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
         HStack(spacing: 12) {
             Image(systemName: "plus")
-                .font(.system(size: 15, weight: .semibold))
+                .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(editing ? style.prompt : style.accent)
                 .rotationEffect(.degrees(editing ? 90 : 0))
                 .frame(width: 28, height: 28)
@@ -161,8 +161,8 @@ private struct InlineAddExample: View {
             }
             .padding(20)
         }
-        .fontWeight(.semibold)
-        .background(inlineAddColor(light: 0xF3F2EE, dark: 0x121212))
+        .fontWeight(.medium)
+        .background(inlineAddColor(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
