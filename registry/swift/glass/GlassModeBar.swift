@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Glass Mode Bar
-// description: "One liquid glass body that turns into whatever mode you pick. At rest a capsule of mode icons spans the width; tap one and an accent red anchor carrying that mode buds out of the capsule's leading end while the capsule draws back to make room and trades its icons for that mode's own controls, a waveform for voice, thumbnails for photos, chips for a timer. Tap the anchor and it melts home as the icons come back. The body keeps its footprint the whole time."
+// description: "One liquid glass body that turns into whatever mode you pick. At rest a capsule of mode icons spans the width; tap one and an ink anchor carrying that mode buds out of the capsule's leading end while the capsule draws back to make room and trades its icons for that mode's own controls, a waveform for voice, thumbnails for photos, chips for a timer. Tap the anchor and it melts home as the icons come back. The body keeps its footprint the whole time."
 // category: glass
 // minIOSVersion: "17.0"
 // version: "1.1.0"
@@ -12,7 +12,7 @@ import UIKit
 
 /// One liquid glass body that becomes the controls of the mode you pick, without leaving its place.
 ///
-/// At rest a capsule spans the width offered, its mode icons spread evenly across it. Tapping a mode buds a red
+/// At rest a capsule spans the width offered, its mode icons spread evenly across it. Tapping a mode buds an ink
 /// anchor out of the capsule's leading end, carrying that mode's icon, while the capsule draws its leading edge back
 /// to make room and trades its icons for the mode's controls, which you build. The two rest joined, one body. Tapping
 /// the anchor melts it home into the capsule as the icons return. The outer edges never move.
@@ -139,7 +139,7 @@ public struct GlassModeBar<Panel: View>: View {
 
     // MARK: Anchor
 
-    /// The red bubble carrying the open mode's icon. Born just inside the capsule's leading end, shrunk, and budded
+    /// The ink bubble carrying the open mode's icon. Born just inside the capsule's leading end, shrunk, and budded
     /// out to rest joined beside it; tapping it closes the mode.
     private func anchor(_ mode: Mode) -> some View {
         let out = buds.isOut("anchor")
@@ -207,7 +207,7 @@ public struct GlassModeBarStyle: Sendable {
     public var label: Color
     /// The glyph on the tinted anchor.
     public var ink: Color
-    /// The anchor's tint: the accent, `#FF0000`, with `ink` (the background colour) on it.
+    /// The anchor's tint: the house ink (`.primary`), with `ink` (the background colour) on it.
     public var anchor: Color
     /// The accent, `#FF0000`, for the one live or picked spot in your panels: a recording waveform, the chosen
     /// duration. The bar itself never draws it.
@@ -220,7 +220,7 @@ public struct GlassModeBarStyle: Sendable {
     public init(label: Color? = nil, ink: Color? = nil, anchor: Color? = nil, sounds: Bool = true, accent: Color? = nil) {
         self.label = label ?? glassModeBarColor(light: 0x0A0A0A, dark: 0xFAFAFA)
         self.ink = ink ?? Color(uiColor: .systemBackground)
-        self.anchor = anchor ?? Color(red: 1, green: 0, blue: 0)
+        self.anchor = anchor ?? .primary
         self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
         self.sounds = sounds
     }
