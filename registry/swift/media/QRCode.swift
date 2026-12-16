@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: QR Code
-// description: "Turns any string, link or Wi-Fi login into a styled QR code: round dots, soft corner eyes with red centres, and your icon in the middle, with error correction raised to the highest level so it still scans. When the content changes, the dots ripple out from the centre into the new code. It draws with Core Image's own encoder and Canvas, so it is crisp at any size, and it renders with ImageRenderer for sharing. For tickets, invites, pairing and sharing."
+// description: "Turns any string, link or Wi-Fi login into a styled QR code: round dots, soft corner eyes with ink centres, and your icon in the middle on a red tile, with error correction raised to the highest level so it still scans. When the content changes, the dots ripple out from the centre into the new code. It draws with Core Image's own encoder and Canvas, so it is crisp at any size, and it renders with ImageRenderer for sharing. For tickets, invites, pairing and sharing."
 // category: media
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -15,20 +15,20 @@ import SwiftUI
 public struct QRCodeStyle: Sendable {
     /// The dots and the eyes' rings.
     public var dots: Color
-    /// The eyes' centres: the accent red `#FF0000`. It stays dark enough on white for scanners to read.
+    /// The eyes' centres.
     public var accent: Color
     /// The card under the code.
     public var background: Color
-    /// The tile under the logo.
+    /// The tile under the logo: the accent red `#FF0000`, with a white logo on it.
     public var logoBackground: Color
     /// The logo's tint, for template images and symbols.
     public var logoTint: Color
 
     public init(
         dots: Color = Color(red: 0.039, green: 0.039, blue: 0.039),
-        accent: Color = Color(red: 1, green: 0, blue: 0),
+        accent: Color = Color(red: 0.039, green: 0.039, blue: 0.039),
         background: Color = .white,
-        logoBackground: Color = Color(red: 0.039, green: 0.039, blue: 0.039),
+        logoBackground: Color = Color(red: 1, green: 0, blue: 0),
         logoTint: Color = .white
     ) {
         self.dots = dots
@@ -48,7 +48,7 @@ public struct QRCodeStyle: Sendable {
 /// - Parameters:
 ///   - content: What the code encodes: a URL, text, or a `WIFI:S:name;T:WPA;P:password;;` login.
 ///   - logo: An image for the middle. Symbols and template images take `style.logoTint`.
-///   - style: Colors. Defaults to ink dots, red eye centres and a white card.
+///   - style: Colors. Defaults to ink dots, ink eye centres, a red logo tile and a white card.
 public struct QRCode: View {
     public typealias Style = QRCodeStyle
 

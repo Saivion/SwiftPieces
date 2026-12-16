@@ -44,7 +44,7 @@ public struct RescheduleDragStyle: Sendable {
     public var label: Color
     /// Their times.
     public var secondary: Color
-    /// The leading edge on the event being moved: the accent red `#FF0000`.
+    /// The leading edge on each event you can move, at rest and while lifted: the accent red `#FF0000`.
     public var edge: Color
 
     /// Pass only what you want to change; `nil` keeps the house value.
@@ -178,14 +178,14 @@ public struct RescheduleDrag: View {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(style.grid.opacity(isLifted ? 0 : 0.25), lineWidth: 0.5)
         }
-        // The lifted event's leading edge carries the accent red; the block itself stays ink.
+        // A movable event's leading edge carries the accent red, at rest and lifted; the lifted block itself stays ink.
         .overlay(alignment: .leading) {
             Capsule()
                 .fill(style.edge)
-                .frame(width: 4)
-                .padding(.vertical, 6)
+                .frame(width: 3.5)
+                .padding(.vertical, 8)
                 .padding(.leading, 4)
-                .opacity(isLifted ? 1 : 0)
+                .opacity(event.movable ? 1 : 0)
         }
         .scaleEffect(isLifted && !reduceMotion ? 1.03 : 1)
         .shadow(color: .black.opacity(isLifted ? 0.08 : 0), radius: 14, y: 8)

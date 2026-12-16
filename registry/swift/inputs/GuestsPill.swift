@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Guests Pill
-// description: "A glass guests pill that grows a panel of steppers out of itself, joined beneath it as one piece of liquid glass: adults, children and, if you want them, pets. Each tap flashes its button red and rolls the count, a count at its limit dims its button, and when the panel drains back in the pill reads the party in words and resizes to fit. For bookings, reservations, tickets and any headcount in a form."
+// description: "A glass guests pill that grows a panel of steppers out of itself, joined beneath it as one piece of liquid glass: adults, children and, if you want them, pets. Each tap flashes its button ink with a red symbol and rolls the count, a count at its limit dims its button, and when the panel drains back in the pill reads the party in words and resizes to fit. For bookings, reservations, tickets and any headcount in a form."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.1.0"
@@ -11,9 +11,9 @@ import SwiftUI
 
 /// Colors for `GuestsPill`. `.standard` is the house palette.
 public struct GuestsPillStyle: Sendable {
-    /// The flash on a stepper button as it is tapped: the accent red `#FF0000`.
+    /// The flash on a stepper button as it is tapped.
     public var accent: Color
-    /// The button's symbol during the flash: white.
+    /// The button's symbol during the flash: the accent red `#FF0000`.
     public var onAccent: Color
     /// The summary in the pill, the row titles and the counts.
     public var label: Color
@@ -31,8 +31,8 @@ public struct GuestsPillStyle: Sendable {
     public var sounds: Bool
 
     public init(
-        accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = .white,
+        accent: Color = .primary,
+        onAccent: Color = Color(red: 1, green: 0, blue: 0),
         label: Color = GuestsPillStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
         secondaryLabel: Color = GuestsPillStyle.adaptive(light: 0x404040, dark: 0xA6A49F),
         control: Color = GuestsPillStyle.adaptive(light: 0xEBEBEB, dark: 0x2E2E2E),

@@ -443,7 +443,8 @@ private struct ScrubStepperExample: View {
         VStack(spacing: 24) {
             ScrubStepper(value: $guests, in: 1...10)
                 .accessibilityLabel("Guests")
-            ScrubStepper(value: $chairs, in: 0...3)
+            // Only the headline count carries the red; the second stepper keeps an ink numeral.
+            ScrubStepper(value: $chairs, in: 0...3, style: .init(numeral: adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)))
                 .accessibilityLabel("High chairs")
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
