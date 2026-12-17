@@ -1188,8 +1188,8 @@ html.dark .bg-fd-overlay { background: rgb(0 0 0 / 0.5); }
 }
 
 /* ---------- The landing frame (components/landing/frame.tsx), Clear glass (2026-12-16) ----------
-   Plain gutter hairlines and nothing else: a line at each content edge and a second one 48px further
-   out, running the whole page, the footer included. The old mosaic, textures, travelling glows and
+   Plain gutter hairlines and nothing else: a dashed line 24px outside each content edge and a solid one
+   48px further out, running the whole page, the footer included. The old mosaic, textures, travelling glows and
    shooting stars are retired (their files stay). lg and up only. */
 .landing-frame {
   --lf-half: min(50% - 48px, calc(var(--container) / 2 - 48px));
@@ -1201,12 +1201,14 @@ html.dark .bg-fd-overlay { background: rgb(0 0 0 / 0.5); }
 @media (min-width: 1024px) {
   body:has(.landing-frame) { position: relative; }
   main:has(.landing-frame), .landing-frame { position: static; }
+  /* The inner pair is dashed (Saivion, 2026-12-17) so the two lines read as different: 4px dash, 4px gap. */
   .landing-frame::before {
+    --lf-dash: repeating-linear-gradient(to bottom, var(--line-strong) 0 4px, transparent 4px 8px);
     content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
     background:
       linear-gradient(var(--line), var(--line)) calc(var(--lf-l) - 72px) 0 / 1px 100% no-repeat,
-      linear-gradient(var(--line-strong), var(--line-strong)) calc(var(--lf-l) - 24px) 0 / 1px 100% no-repeat,
-      linear-gradient(var(--line-strong), var(--line-strong)) calc(var(--lf-r) + 24px) 0 / 1px 100% no-repeat,
+      var(--lf-dash) calc(var(--lf-l) - 24px) 0 / 1px 100% no-repeat,
+      var(--lf-dash) calc(var(--lf-r) + 24px) 0 / 1px 100% no-repeat,
       linear-gradient(var(--line), var(--line)) calc(var(--lf-r) + 72px) 0 / 1px 100% no-repeat;
   }
 }
