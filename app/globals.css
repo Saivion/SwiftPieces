@@ -1147,10 +1147,11 @@ html.dark [role="dialog"].bg-fd-popover { background: linear-gradient(180deg, #2
 .bg-fd-overlay { background: rgb(10 10 10 / 0.18); }
 html.dark .bg-fd-overlay { background: rgb(0 0 0 / 0.5); }
 
-/* Create tool pills (Clear glass, 2026-12-16): no tool colours; each open tool is a fill chip in ink,
-   its icon tile a step stronger. components/create/tools.tsx on both sites. */
+/* Create tool pills (Clear glass, 2026-12-16): each open tool is a fill chip in ink, its icon tile a
+   step stronger. Since 2026-12-17 the icon itself is the accent red (#ff0000), as on the Create menu
+   rows. components/create/tools.tsx on both sites. */
 .tool-pill { background: var(--fill); color: var(--foreground); border: 1px solid transparent; }
-.tool-pill > span { background: var(--fill); }
+.tool-pill > span { background: var(--fill); color: #ff0000; }
 
 /* Two-tone icons (components/icons/duo.tsx; 2026-12-01, Saivion picked A2 "Contrast"): a near-ink
    shape over a solid mid grey fill, both a step darker on the current row. A tinted context (the
