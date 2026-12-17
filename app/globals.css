@@ -1188,8 +1188,8 @@ html.dark .bg-fd-overlay { background: rgb(0 0 0 / 0.5); }
 }
 
 /* ---------- The landing frame (components/landing/frame.tsx), Clear glass (2026-12-16) ----------
-   Plain gutter hairlines and nothing else: a line at each content edge and a second one 48px further
-   out, running the whole page, the footer included. The old mosaic, textures, travelling glows and
+   Plain gutter hairlines and nothing else: a hatched band between a line 24px outside each content edge
+   and a second one 48px further out, running the whole page, the footer included. The old mosaic, textures, travelling glows and
    shooting stars are retired (their files stay). lg and up only. */
 .landing-frame {
   --lf-half: min(50% - 48px, calc(var(--container) / 2 - 48px));
@@ -1201,13 +1201,23 @@ html.dark .bg-fd-overlay { background: rgb(0 0 0 / 0.5); }
 @media (min-width: 1024px) {
   body:has(.landing-frame) { position: relative; }
   main:has(.landing-frame), .landing-frame { position: static; }
+  /* The two rails hold a hatched band between them (Saivion's pick E, 2026-12-17): two hairlines with
+     fine 45 degree lines filling the 47px strip, so the gutter reads as one quiet band, not two lines. */
   .landing-frame::before {
     content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
     background:
       linear-gradient(var(--line), var(--line)) calc(var(--lf-l) - 72px) 0 / 1px 100% no-repeat,
-      linear-gradient(var(--line-strong), var(--line-strong)) calc(var(--lf-l) - 24px) 0 / 1px 100% no-repeat,
-      linear-gradient(var(--line-strong), var(--line-strong)) calc(var(--lf-r) + 24px) 0 / 1px 100% no-repeat,
+      linear-gradient(var(--line), var(--line)) calc(var(--lf-l) - 24px) 0 / 1px 100% no-repeat,
+      linear-gradient(var(--line), var(--line)) calc(var(--lf-r) + 24px) 0 / 1px 100% no-repeat,
       linear-gradient(var(--line), var(--line)) calc(var(--lf-r) + 72px) 0 / 1px 100% no-repeat;
+  }
+  /* The hatch lives on its own box: a percentage background-position resolves against the box minus the
+     layer's width, so a 47px layer placed like the 1px lines would land 23px off. */
+  .landing-frame::after {
+    --lf-hatch: repeating-linear-gradient(-45deg, var(--line) 0 1px, transparent 1px 7px);
+    content: ""; position: absolute; top: 0; bottom: 0; z-index: -1; pointer-events: none;
+    left: calc(var(--lf-l) - 71px); right: calc(100% - var(--lf-r) - 72px);
+    background: var(--lf-hatch) left top / 47px 100% no-repeat, var(--lf-hatch) right top / 47px 100% no-repeat;
   }
 }
 /* A landing tile: the tray, no ring and no shadow (Clear glass). */
