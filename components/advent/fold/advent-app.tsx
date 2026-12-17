@@ -236,7 +236,7 @@ export const CSS = `
 .spa .tear .foot{flex:0 0 120px;display:flex;align-items:center;justify-content:center;border-top:3px dashed rgba(20,20,20,.12);font-size:38px;font-weight:500;letter-spacing:-.02em;color:rgba(20,20,20,.5)}
 .spa.cover .app{flex-direction:column;justify-content:center;gap:8px;text-align:center}
 .spa.cover .app .txt{align-items:center}
-@media (prefers-reduced-motion:reduce){.spa .ic path{transition:none}.spa .wig{animation:none}`;
+@media (prefers-reduced-motion:reduce){.spa .ic path{transition:none}.spa .wig{animation:none}}`;
 
 type Look = "open" | "shut" | "gift";
 
