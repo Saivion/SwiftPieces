@@ -6,11 +6,11 @@ type Token = { word: string; accent?: boolean } | { phone: number };
 
 /**
  * "Apps [ ] you love, [ ] remixed / screen by [ ] screen in SwiftUI.": a sentence rather than a count, so it
- * never goes stale as apps are added, the last word in the accent, as the landing ends on "feature.".
+ * never goes stale as apps are added, all in ink with the phones in black and white (Saivion, 2026-12-17).
  */
 const lines: Token[][] = [
   [{ word: "Apps" }, { phone: 0 }, { word: "you" }, { word: "love," }, { phone: 1 }, { word: "remixed" }],
-  [{ word: "screen" }, { word: "by" }, { phone: 2 }, { word: "screen" }, { word: "in" }, { word: "SwiftUI.", accent: true }],
+  [{ word: "screen" }, { word: "by" }, { phone: 2 }, { word: "screen" }, { word: "in" }, { word: "SwiftUI." }],
 ];
 
 /**
