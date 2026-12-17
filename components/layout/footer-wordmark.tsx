@@ -14,7 +14,7 @@ const REST = 1;
 const POINTER = "M0 0 L5.6 21.5 L9.6 11.2 L19.8 10.6 Z";
 /** The middle of a capital's top stroke: cap height is ~0.72em, and at weight 800 the stroke is ~0.14em. */
 const INK_Y = CAP - SIZE * 0.72 + SIZE * 0.065;
-const WORD: CSSProperties = { fontSize: SIZE, fontWeight: 600, letterSpacing: "-0.05em", fontFamily: "var(--font-sans)" };
+const WORD: CSSProperties = { fontSize: SIZE, fontWeight: 800, letterSpacing: "-0.05em", fontFamily: "var(--font-sans)" };
 
 type Point = { x: number; y: number };
 /** Where each letter of PIECES starts, and the point on it the cursor clicks. */
