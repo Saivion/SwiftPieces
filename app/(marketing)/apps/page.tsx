@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Container } from "@/components/ui/container";
-import { Statement, statementGap, statementSection } from "@/components/ui/statement";
+import { NewBadge } from "@/components/ui/new-badge";
+import { Button, Arrow } from "@/components/ui/button";
 import { Reveal } from "@/components/effects/reveal";
 import { JsonLd } from "@/components/seo/json-ld";
 import { AppGrid, type AppCard } from "@/components/apps/app-grid";
 import { ScreenDirectory } from "@/components/apps/screen-directory";
 import { RemixNotice } from "@/components/apps/remix-notice";
+import { RemixHeadline } from "@/components/apps/remix-headline";
 import { APPS_PATH, appCategories, appPath, apps, cdn, categoryId, isProApp } from "@/lib/apps";
 import { breadcrumbJsonLd, pageMetadata, WEBSITE_ID } from "@/lib/seo";
 import { site } from "@/lib/site";
-import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = pageMetadata({
   title: "Playground: iOS App Screens, Remixed in SwiftUI",
@@ -19,7 +19,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 /**
- * The library: the site's two-tone page header, App Store apps
+ * The library: a headline with phones showing screens we remixed set into its words, App Store apps
  * as the App Store shows them, each with the screens we recreated and marked Free or Pro, then every
  * remixed screen browsed by kind and what these remixes are. Static: built from reviewed data at
  * build time.
@@ -60,25 +60,36 @@ export default function AppsPage() {
           ],
         }}
       />
-      <section className={cn("relative pb-24 md:pb-32", statementSection)}>
+      <section className="relative pt-14 pb-24 md:pt-20 md:pb-32 lg:pt-24">
         <Container>
-          {/* The site's page header (Statement, as on /components and /patterns, 2026-12-17): one h1 in two
-              tones, what is here in ink and the promise in grey, the filters right under it. */}
-          <Reveal priority>
-            <Statement
-              quiet={
-                <>
-                  The screens each one does well, rebuilt to try in your browser and make your own, or{" "}
-                  <Link href="#screens-title" className="link-underline text-accent">
-                    browse by screen.
-                  </Link>
-                </>
-              }
-            >
-              {`${apps.length} apps you love, remixed in SwiftUI.`}
-            </Statement>
-          </Reveal>
-          <div id="apps" className={cn("scroll-mt-24", statementGap)}>
+          {/* Centred like the landing's hero, in its type: the page's name, the headline with our remixes
+              set into its words, then the way in. */}
+          <div className="flex flex-col items-center text-center">
+            {/* The Playground is in beta, as the navbar's Apps entry says. */}
+            <Reveal priority>
+              <p className="flex items-center gap-2 text-[13px] font-medium text-muted">
+                Playground <NewBadge>Beta</NewBadge>
+              </p>
+            </Reveal>
+            <RemixHeadline className="mt-5" />
+            {/* Under the headline, the landing's body type (Saivion, 2026-11-25). */}
+            <Reveal priority delay={0.35}>
+              <p className="mx-auto mt-6 max-w-[520px] text-[15px] leading-[24px] text-pretty text-muted">
+                Apps from the App Store as inspiration, and the screens each one does well, rebuilt from scratch in the SwiftPieces style. Try them in the browser, then make them your own.
+              </p>
+            </Reveal>
+            <Reveal priority delay={0.45} className="mt-6 flex flex-wrap items-center justify-center gap-2">
+              <Button href="#apps" size="sm">
+                Browse {apps.length} apps <Arrow />
+              </Button>
+              {/* The quiet second way in: words and an arrow that nudges, as on the landing. */}
+              <a href="#screens-title" className="btn-glass group inline-flex h-9 items-center gap-2 rounded-[15px] px-4 text-[13.5px] font-medium">
+                Browse by screen
+                <Arrow />
+              </a>
+            </Reveal>
+          </div>
+          <div id="apps" className="mt-24 scroll-mt-24 sm:mt-[136px]">
             <AppGrid cards={cards} categories={appCategories} />
           </div>
           <ScreenDirectory />
