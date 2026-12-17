@@ -156,7 +156,7 @@ export default function ScreenshotStudio({ onReady, refs }: { onReady?: () => vo
         <>
 
         <div className="flex h-[58px] flex-none items-center gap-2.5 pr-3 pl-5">
-          <Link href="/" aria-label="SwiftPieces home" className="flex-none [&_img]:size-[22px]"><span className="logo-ink contents"><LogoMark /></span></Link>
+          <Link href="/" aria-label="SwiftPieces home" className="flex-none [&_img]:size-[22px]"><span className="contents"><LogoMark /></span></Link>
           <span className="min-w-0 flex-1 truncate text-[15.5px] font-medium tracking-[-0.03em]">Screenshot Studio</span>
           {!plan.known ? null : pro ? <ProBadge size="sm" tone={ownsPro ? "pro" : "addon"} label={ownsPro ? "Pro" : "Add-On"} /> : <span className="inline-flex h-5 items-center rounded-[8.5px] bg-surface px-2 text-[11px] font-medium text-muted">Free</span>}
         </div>

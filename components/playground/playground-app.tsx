@@ -162,7 +162,7 @@ export default function PlaygroundApp({ page, project, onReady }: Props) {
       track,
       storageKey: "sp:play",
       back: { href: `/apps/${current.slug}`, label: current.name },
-      brand: { href: "/", name: "SwiftPieces", mark: <span className="logo-ink contents"><LogoMark /></span> },
+      brand: { href: "/", name: "SwiftPieces", mark: <span className="contents"><LogoMark /></span> },
       // The Build sheet shows the app itself, its screens in its own style, on the plain stage (Clear glass:
       // nothing sits behind the pieces).
       art: <BuildArt backdrop={<div aria-hidden className="absolute inset-0 bg-stage" />} />,
