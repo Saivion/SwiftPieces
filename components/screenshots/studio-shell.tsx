@@ -117,7 +117,7 @@ export function StudioShell() {
       </div>
       <aside className={`${toolPanel} overflow-hidden`}>
         <div className="flex h-[58px] flex-none items-center gap-2.5 pr-3 pl-5">
-          <span className="flex-none [&_img]:size-[22px]"><span className="logo-ink contents"><LogoMark /></span></span>
+          <span className="flex-none [&_img]:size-[22px]"><span className="contents"><LogoMark /></span></span>
           <h1 className="min-w-0 flex-1 truncate text-[15.5px] font-medium tracking-[-0.03em]">Screenshot Studio</h1>
           <Sk className="h-5 w-10 rounded-[8.5px]" />
         </div>

@@ -1224,9 +1224,3 @@ html.dark .bg-fd-overlay { background: rgb(0 0 0 / 0.5); }
 .landing-tile { box-shadow: none; }
 /* The added line in the landing's agent window diff (components/landing/agent-window.tsx). */
 .agent-add { background: var(--fill); color: var(--success); }
-
-/* The brand mark in chrome (components/ui/logo.tsx, the footer): the official tile drawn in ink with its
-   glyph knocked out in the page colour (Clear glass, 2026-12-16: chrome carries no hue). The PNG's red
-   falls to black and its white glyph stays white; dark mode inverts the pair. */
-.logo-ink > img, img.logo-ink { filter: grayscale(1) contrast(40) invert(1); }
-html.light .logo-ink > img, html.light img.logo-ink { filter: grayscale(1) contrast(40); }
