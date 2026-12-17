@@ -1181,10 +1181,10 @@ html.dark .bg-fd-overlay { background: rgb(0 0 0 / 0.5); }
 
 /* Foundation Light (the foundation-light.tsx component) carries ink type (Clear glass, 2026-12-16). A
    pale veil sits over the canvas and the still (::after paints after the canvas the module appends), so
-   the light reads as soft pastel folds and ink stays legible on its reds. Keep in step across both sites. */
+   ink stays legible on its reds. Light since 2026-12-17 (Chrome red, ~20%) so the accent leads. Keep in step across both sites. */
 .foundation-light::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(180deg, rgb(255 247 249 / 0.56), rgb(255 247 249 / 0.44));
+  background: linear-gradient(180deg, rgb(255 247 249 / 0.22), rgb(255 247 249 / 0.18));
 }
 
 /* ---------- The landing frame (components/landing/frame.tsx), Clear glass (2026-12-16) ----------
