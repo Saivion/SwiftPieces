@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { FoundationLight } from "@/components/visual/foundation-light";
+import { Parallax, Tilt } from "@/components/sections/stage";
 import { cn } from "@/lib/cn";
 
 /*
@@ -250,33 +251,41 @@ function PiecePhone({ d, className }: { d: PieceDemo; className?: string }) {
 function PieceScene({ piece }: { piece: AgentPiece }) {
   const d = PIECES[piece];
   return (
-    <Stage className="px-4 pt-12 sm:px-12 lg:px-20">
+    <Stage tilt className="px-4 pt-12 sm:px-12 lg:px-20">
       {/* Clear glass (2026-12-16, the C10-Home boards): one window, the chat on a white well and the running
-          app on the stage beside it, on Foundation Light. Ink type throughout. */}
-      <div className="flex h-[500px] overflow-hidden rounded-t-[22px] bg-surface-2 sm:h-[540px]">
-        <div className="flex w-full flex-col md:w-[52%]">
-          <div className="flex gap-1.5 px-6 pt-5">{[0, 1, 2].map((i) => <i key={i} className="size-2.5 rounded-full bg-foreground/[0.12]" />)}</div>
-          <div className="flex flex-1 flex-col gap-5 px-5 py-6 sm:px-6">
-            <Ask>{d.ask}</Ask>
-            <Reply>{d.done}</Reply>
-            <Ask>{d.ask2}</Ask>
-            <Reply>{d.done2}</Reply>
+          app on the stage beside it, on Foundation Light. Ink type throughout.
+          The pointer moves it as on Pro's flows panel: the window drifts with it, the phone inside drifts
+          against it. The window runs 16px past the stage's bottom edge, so drifting up never shows its foot. */}
+      <Parallax depth={10} className="-mb-4">
+        <div className="flex h-[516px] overflow-hidden rounded-t-[22px] bg-surface-2 sm:h-[556px]">
+          <div className="flex w-full flex-col pb-4 md:w-[52%]">
+            <div className="flex gap-1.5 px-6 pt-5">{[0, 1, 2].map((i) => <i key={i} className="size-2.5 rounded-full bg-foreground/[0.12]" />)}</div>
+            <div className="flex flex-1 flex-col gap-5 px-5 py-6 sm:px-6">
+              <Ask>{d.ask}</Ask>
+              <Reply>{d.done}</Reply>
+              <Ask>{d.ask2}</Ask>
+              <Reply>{d.done2}</Reply>
+            </div>
+            <Composer className="mx-5 mb-5 sm:mx-6" />
           </div>
-          <Composer className="mx-5 mb-5 sm:mx-6" />
+          <div className="relative hidden flex-1 items-end justify-center overflow-hidden bg-stage md:flex">
+            <Parallax depth={-14}>
+              <PiecePhone d={d} className="h-[460px] w-[260px] translate-y-6" />
+            </Parallax>
+          </div>
         </div>
-        <div className="relative hidden flex-1 items-end justify-center overflow-hidden bg-stage md:flex">
-          <PiecePhone d={d} className="h-[460px] w-[260px] translate-y-10" />
-        </div>
-      </div>
+      </Parallax>
     </Stage>
   );
 }
 
-function Stage({ children, className }: { children: ReactNode; className?: string }) {
+/** Foundation Light under the scene. `tilt` makes it track the pointer for the `Parallax` layers inside. */
+function Stage({ children, className, tilt }: { children: ReactNode; className?: string; tilt?: boolean }) {
+  const body = <div className={cn("relative", className)}>{children}</div>;
   return (
     <div aria-hidden className="relative overflow-hidden rounded-[28px]">
       <FoundationLight seed="landing-agent" mode="move" />
-      <div className={cn("relative", className)}>{children}</div>
+      {tilt ? <Tilt>{body}</Tilt> : body}
     </div>
   );
 }
