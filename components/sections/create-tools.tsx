@@ -73,7 +73,10 @@ export function CreateTools({ className }: { className?: string }) {
         </p>
         <ul aria-label="Creative tools: live and on the way" className="mt-4 flex flex-wrap gap-2">
           {LIVE.map((t) => <li key={t.id}><a href={t.href} className="chip transition-colors hover:text-foreground">{t.name} · ${proPlans.tool}</a></li>)}
-          {COMING.map((t) => <li key={t.id} className="chip">{t.name}, soon</li>)}
+          {/* Not out yet: the name is blurred as on Pro's suite card; "Soon" stays sharp. */}
+          {COMING.map((t) => (
+            <li key={t.id} className="flex items-center"><span className="chip-outline gap-1.5 text-subtle"><span className="sr-only">Unreleased tool, </span><span aria-hidden className="blur-[4px] select-none">{t.name}</span>Soon</span></li>
+          ))}
         </ul>
       </div>
       <div>
