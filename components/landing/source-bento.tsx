@@ -900,25 +900,35 @@ function GlassWords({ title, line }: { title: ReactNode; line: ReactNode }) {
     </div>
   );
 }
-const GLASS_STAYS = [{ name: "Hotel Alma", where: "Lisbon · 2 nights", price: "$158" }, { name: "Casa Mar", where: "Porto · 1 night", price: "$94" }, { name: "Quinta Sol", where: "Sintra · 3 nights", price: "$312" }];
-/** The phone: a booking screen with Date Strip picking Thursday, cut by the tile's foot. */
+const GLASS_STAYS = [
+  { name: "Hotel Alma", where: "Lisbon · 2 nights", price: "$158", g: "from-[#4a0a08] via-[#ff0000] to-[#ffc1d6]" },
+  { name: "Casa Mar", where: "Porto · 1 night", price: "$94", g: "from-[#ff0000] to-[#ffc1d6]" },
+  { name: "Quinta Sol", where: "Sintra · 3 nights", price: "$312", g: "from-[#ffc1d6] via-[#ff0000] to-[#4a0a08]" },
+];
+/** The phone: a booking screen with Date Strip picking Thursday, cut by the tile's foot. The accent red
+ * marks the picked day, the busy days, the avatar and each stay's thumb (Saivion, 2026-12-18). */
 function GlassPhone({ className }: { className?: string }) {
   return (
     <div className={cn("flex h-[300px] w-[236px] flex-col overflow-hidden rounded-t-[36px] md:h-[420px] border-[5px] border-b-0 border-foreground bg-background px-3.5 pt-7 [&>*]:shrink-0", className)}>
-      <p className="text-[20px] tracking-[-0.02em]">Bookings</p>
+      <div className="flex items-end justify-between">
+        <p className="text-[20px] tracking-[-0.02em]">Bookings</p>
+        <i className="size-6 rounded-full bg-gradient-to-br from-[#ff0000] to-[#ffc1d6]" />
+      </div>
       <p className="mt-1 text-[11px] text-subtle">November 2026</p>
       <div className="mt-3 grid grid-cols-7 gap-1 text-center">
         {[["M", 2], ["T", 3], ["W", 4], ["T", 5], ["F", 6], ["S", 7], ["S", 8]].map(([d, n], i) => (
-          <div key={i} className={cn("flex flex-col items-center gap-0.5 rounded-[11px] py-1.5", i === 3 ? "bg-foreground text-background" : "text-foreground")}>
-            <span className={cn("text-[8.5px]", i === 3 ? "text-background/70" : "text-subtle")}>{d}</span>
+          <div key={i} className={cn("flex flex-col items-center gap-0.5 rounded-[11px] py-1.5", i === 3 ? "bg-[#ff0000] text-[#fff]" : "text-foreground")}>
+            <span className={cn("text-[8.5px]", i === 3 ? "text-[#fff]/80" : "text-subtle")}>{d}</span>
             <span className="text-[13px] tabular-nums">{n}</span>
+            <i className={cn("size-[3px] rounded-full", i === 3 ? "bg-[#fff]" : [1, 4].includes(i) ? "bg-[#ff0000]" : "bg-transparent")} />
           </div>
         ))}
       </div>
       <div className="glass mt-3 rounded-[14px] px-3">
         {GLASS_STAYS.map((x, i) => (
-          <div key={x.name} className={cn("flex items-center justify-between py-2.5", i > 0 && "border-t border-line")}>
-            <div><p className="text-[12px]">{x.name}</p><p className="text-[10.5px] text-subtle">{x.where}</p></div>
+          <div key={x.name} className={cn("flex items-center gap-2.5 py-2.5", i > 0 && "border-t border-line")}>
+            <i className={cn("size-8 shrink-0 rounded-[9px] bg-gradient-to-br", x.g)} />
+            <div className="min-w-0 flex-1"><p className="text-[12px]">{x.name}</p><p className="text-[10.5px] text-subtle">{x.where}</p></div>
             <span className="text-[11.5px] tabular-nums">{x.price}</span>
           </div>
         ))}
@@ -940,7 +950,7 @@ function VariantE() {
           <p>DateStrip.swift · 377 lines</p>
           <p>struct DateStrip: View {"{"}</p>
           <p className="pl-4">@Binding var selection</p>
-          <p className="pl-4">var tint = .primary</p>
+          <p className="pl-4">var tint = <span className="text-[#ff0000]">.red</span></p>
           <p>{"}"}</p>
         </CodeCard>
       </WellTile>
