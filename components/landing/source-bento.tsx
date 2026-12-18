@@ -901,12 +901,12 @@ function GlassWords({ title, line }: { title: ReactNode; line: ReactNode }) {
   );
 }
 const GLASS_STAYS = [
-  { name: "Hotel Alma", where: "Lisbon · 2 nights", price: "$158", g: "from-[#4a0a08] via-[#ff0000] to-[#ffc1d6]" },
-  { name: "Casa Mar", where: "Porto · 1 night", price: "$94", g: "from-[#ff0000] to-[#ffc1d6]" },
-  { name: "Quinta Sol", where: "Sintra · 3 nights", price: "$312", g: "from-[#ffc1d6] via-[#ff0000] to-[#4a0a08]" },
+  { name: "Hotel Alma", where: "Lisbon · 2 nights", price: "$158" },
+  { name: "Casa Mar", where: "Porto · 1 night", price: "$94" },
+  { name: "Quinta Sol", where: "Sintra · 3 nights", price: "$312" },
 ];
 /** The phone: a booking screen with Date Strip picking Thursday, cut by the tile's foot. The accent red
- * marks the picked day, the busy days, the avatar and each stay's thumb (Saivion, 2026-12-18). */
+ * marks the picked day, the busy days, and the avatar (Saivion, 2026-12-18). */
 function GlassPhone({ className }: { className?: string }) {
   return (
     <div className={cn("flex h-[300px] w-[236px] flex-col overflow-hidden rounded-t-[36px] md:h-[420px] border-[5px] border-b-0 border-foreground bg-background px-3.5 pt-7 [&>*]:shrink-0", className)}>
@@ -927,7 +927,6 @@ function GlassPhone({ className }: { className?: string }) {
       <div className="glass mt-3 rounded-[14px] px-3">
         {GLASS_STAYS.map((x, i) => (
           <div key={x.name} className={cn("flex items-center gap-2.5 py-2.5", i > 0 && "border-t border-line")}>
-            <i className={cn("size-8 shrink-0 rounded-[9px] bg-gradient-to-br", x.g)} />
             <div className="min-w-0 flex-1"><p className="text-[12px]">{x.name}</p><p className="text-[10.5px] text-subtle">{x.where}</p></div>
             <span className="text-[11.5px] tabular-nums">{x.price}</span>
           </div>
