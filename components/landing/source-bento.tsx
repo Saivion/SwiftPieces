@@ -138,6 +138,7 @@ const T = {
   use: { title: "One line to use it.", line: "It binds to your own state." },
   deps: { title: "No SDK to trust.", line: "Plain Swift that goes through review like your own code." },
   looks: { title: "Light and dark, built in.", line: "Every piece ships both looks." },
+  agent: { title: "Ask your agent.", line: "The MCP server finds the piece and drops it in." },
   done: { title: "Finished, not a demo.", line: "Every piece moves, taps back and reads aloud." },
 };
 
@@ -903,8 +904,8 @@ function GlassWords({ title, line }: { title: ReactNode; line: ReactNode }) {
 function CodeCard({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn("glass rounded-[22px] px-4 py-3.5 font-mono text-[12.5px] leading-[1.6] text-foreground", className)}>{children}</div>;
 }
-/* ---------- 2026-12-18 (Saivion picked 1 + 1): the file tile shows the editor mid-edit, the looks tile one
-   settings card cut into its light and dark halves. ---------- */
+/* ---------- 2026-12-18 (Saivion): the file tile shows the editor mid-edit; the light-and-dark tile became
+   the agent tile. ---------- */
 const red = "text-[#ff0000]";
 
 /** The file tile: the editor, mid-edit. One line out, one line in, the cursor on it. */
@@ -941,22 +942,19 @@ function GlassEditor({ className }: { className?: string }) {
   );
 }
 
-/** The looks tile: one settings card, cut in two: the light half and the dark half of the same screen. */
-function LooksSettings({ className }: { className?: string }) {
-  const rows: [string, boolean][] = [["Wi-Fi", true], ["Dark mode", false], ["Sounds", true]];
-  const half = (t: "light" | "dark") => (
-    <div className={cn("flex-1 space-y-0 px-4 py-2", t === "light" ? "bg-[#fff] text-[#0a0a0a]" : "bg-[#111] text-[#fafafa]")}>
-      {rows.map(([n, on], i) => (
-        <div key={n} className={cn("flex items-center justify-between py-2", i > 0 && (t === "light" ? "border-t border-[#0a0a0a]/8" : "border-t border-[#fff]/10"))}>
-          <span className="text-[13px]">{n}</span>
-          <span className={cn("relative h-[20px] w-[34px] rounded-full", on ? "bg-[#ff0000]" : t === "light" ? "bg-[#0a0a0a]/12" : "bg-[#fff]/18")}><i className={cn("absolute top-[2px] size-[16px] rounded-full bg-[#fff]", on ? "right-[2px]" : "left-[2px]")} /></span>
-        </div>
-      ))}
+
+/** The agent tile (Saivion, 2026-12-18, in place of light and dark): the ask, and the MCP install as the reply. */
+function AgentAsk({ className }: { className?: string }) {
+  return (
+    <div className={cn("flex flex-col gap-2 text-[12.5px]", className)}>
+      <p className="self-end rounded-[16px] rounded-br-[6px] bg-foreground/[0.07] px-3.5 py-2">Add a slide to pay to checkout</p>
+      <div className="glass self-start rounded-[16px] rounded-bl-[6px] px-3.5 py-2.5">
+        <p className="font-mono text-[11.5px] text-subtle">install_piece(&quot;SlideToPay&quot;)</p>
+        <p className="mt-1 flex items-center gap-2"><i className="size-1.5 rounded-full bg-[#ff0000]" />Added SlideToPay.swift</p>
+      </div>
     </div>
   );
-  return <div className={cn("flex overflow-hidden rounded-[20px] shadow-[0_0_0_1px_var(--line)]", className)}>{half("light")}{half("dark")}</div>;
 }
-
 function VariantE() {
   const { total, byCat } = useCounts();
   return (
@@ -980,9 +978,9 @@ function VariantE() {
           <p>]</p>
         </CodeCard>
       </WellTile>
-      <WellTile href={pageOf("LiquidSwitch")} className="h-[300px] md:col-span-4">
-        <GlassWords {...T.looks} />
-        <LooksSettings className="mx-[22px] mt-auto mb-[22px]" />
+      <WellTile href="/docs/mcp" className="h-[300px] md:col-span-4">
+        <GlassWords {...T.agent} />
+        <AgentAsk className="mx-[22px] mt-auto mb-[22px]" />
       </WellTile>
       <WellTile href={pageOf("TimerDial")} className="h-[300px] md:col-span-4">
         <GlassWords {...T.done} />
