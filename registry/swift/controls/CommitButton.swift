@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Commit Button
-// description: "A liquid glass async action button driven by one idle/loading/success/error/disabled phase: the signal glass capsule draws in around its label as a glass bubble buds out of its end carrying a spinning ring; on success the ring closes on a check and both turn sage, then the bubble melts home as the label morphs to its success title; an error morphs the label to the message on butter glass, turns the bubble into a retry and shakes."
+// description: "A liquid glass async action button driven by one idle/loading/success/error/disabled phase: the ink glass squircle draws in around its label as a glass bubble buds out of its end carrying a spinning ring; on success the ring closes on a check, then the bubble melts home as the label morphs to its success title; an error morphs the label to the message, turns the bubble into a retry and shakes."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "2.3.1"
@@ -11,7 +11,7 @@ import SwiftUI
 
 /// Liquid glass async action button whose whole lifecycle is one bound `phase`.
 ///
-/// The capsule is glass, tinted for what it says: signal to act, sage once the work is done, butter on an error. While
+/// The capsule is glass in ink, the main action color, through every outcome; the check, the message and the shake say what happened. While
 /// the work runs a glass bubble buds out of the capsule's end carrying the progress ring, joined to it by a liquid
 /// neck, and melts back in once the outcome has landed; on an error it stays out as the retry. The label morphs letter
 /// by letter from one message to the next.
@@ -25,7 +25,7 @@ import SwiftUI
 ///   - successHold: How long the success state stays before the button returns to idle.
 ///   - successTitle: Text the label morphs to on success, such as "Saved", with a check beside it. `nil` keeps the check in its bubble until the hold ends.
 ///   - collapses: Draws the capsule in around its label while it works (the default), so the ring bubble buds out beside it. `false` keeps the capsule full width and makes room for the bubble at its end.
-///   - style: Tints, ink, height and type. `.standard` is the house palette: signal, sage for success, butter for errors.
+///   - style: Tints, ink, height and type. `.standard` is the house palette: ink with the background color as its label.
 ///   - action: Tap handler. Set `phase` to `.loading` inside it and to `.success` or `.error` when the work finishes.
 public struct CommitButton: View {
     public enum Phase: Equatable {
@@ -36,7 +36,7 @@ public struct CommitButton: View {
 
     /// Glass tints and metrics for every phase. Colors adapt to light and dark.
     public struct Style: Sendable {
-        /// The capsule's glass tint while idle and loading: the primary action color. It also colors the spinning arc.
+        /// The capsule's glass tint while idle and loading: the primary action color.
         public var fill: Color
         /// Ink on `fill`, `successFill` and `errorFill`.
         public var ink: Color
@@ -52,8 +52,11 @@ public struct CommitButton: View {
         public var height: CGFloat
         /// Label font.
         public var font: Font
+        /// The spinning arc on the clear glass bubble while the work runs: the accent, `#FF0000`. A `tint` passed to the
+        /// button colors the arc instead.
+        public var arc: Color
 
-        public init(fill: Color = House.hex(0xFF0000), ink: Color = House.hex(0x141414), successFill: Color = House.hex(0x00C4A7), errorFill: Color = House.hex(0xFFC21A), disabledFill: Color = House.adaptive(light: 0xEAE8E2, dark: 0x262626), disabledInk: Color = House.adaptive(light: 0x8B8984, dark: 0x6F6D69), height: CGFloat = 56, font: Font = .body.weight(.semibold)) {
+        public init(fill: Color = .primary, ink: Color = Color(uiColor: .systemBackground), successFill: Color = .primary, errorFill: Color = .primary, disabledFill: Color = House.adaptive(light: 0xEEEEEE, dark: 0x262626), disabledInk: Color = House.adaptive(light: 0x737373, dark: 0x6F6D69), height: CGFloat = 56, font: Font = .body.weight(.medium), arc: Color = Color(red: 1, green: 0, blue: 0)) {
             self.fill = fill
             self.ink = ink
             self.successFill = successFill
@@ -62,9 +65,10 @@ public struct CommitButton: View {
             self.disabledInk = disabledInk
             self.height = Swift.max(height, 44)
             self.font = font
+            self.arc = arc
         }
 
-        /// The Free house palette: signal, sage success, butter error, dark ink.
+        /// The Free house palette (Clear glass): ink fill with the background color as its label, in every phase.
         public static let standard = Style()
 
         /// Builds house colors. Public so `Style` defaults can use it.
@@ -152,7 +156,7 @@ public struct CommitButton: View {
     /// Working, and set to draw the capsule in around its label.
     private var collapsed: Bool { collapses && working }
 
-    /// The capsule's glass tint: signal to act, sage once done, butter on an error, clear while disabled.
+    /// The capsule's glass tint: ink to act, once done and on an error; clear while disabled.
     private var capsuleTint: Color? {
         switch phase {
         case .error: errorTint ?? style.errorFill
@@ -171,7 +175,7 @@ public struct CommitButton: View {
         }
     }
 
-    /// The bubble's tint while it is out: clear glass around the spinning ring, sage once it closes, butter as the retry.
+    /// The bubble's tint while it is out: clear glass around the spinning ring, ink once it closes and as the retry.
     private var bubbleTint: Color? {
         switch phase {
         case .error: errorTint ?? style.errorFill
@@ -200,7 +204,7 @@ public struct CommitButton: View {
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(Press())
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .disabled(working || phase == .success || phase == .disabled)
         .pieceShake(trigger: shakes, distance: 10)
         .sensoryFeedback(.impact(flexibility: .soft), trigger: pressTicks)
@@ -250,8 +254,8 @@ public struct CommitButton: View {
         .frame(minHeight: style.height)
         .frame(maxWidth: collapsed ? nil : .infinity)
         .background { PressShade() }
-        .pieceLiquid(Capsule(), tint: capsuleTint, interactive: false)
-        .contentShape(.capsule)
+        .pieceLiquid(PieceSquircle(), tint: capsuleTint, interactive: false)
+        .contentShape(PieceSquircle())
         // Width, tint and label change together and land with the morph spring's small give.
         .animation(motion.morph, value: collapsed)
         .animation(motion.morph, value: shownTitle)
@@ -279,7 +283,7 @@ public struct CommitButton: View {
         return ZStack {
             if phase.isError {
                 Image(systemName: "arrow.clockwise")
-                    .font(.system(size: style.height * 0.32, weight: .semibold))
+                    .font(.system(size: style.height * 0.32, weight: .medium))
                     .foregroundStyle(errorTint == nil ? style.ink : .white)
                     .transition(motion.swap)
             } else {
@@ -306,8 +310,8 @@ public struct CommitButton: View {
         let side = style.height * 0.46
         // Copied out of state for the timeline, which re-runs its closure every frame while the arc turns or breathes.
         let start = spinStart, rest = restAngle, closed = ringClosed
-        // The arc carries the action's color on clear glass, and the ink once the bubble turns sage.
-        let arcInk = closed ? style.ink : (tint ?? style.fill)
+        // The arc carries the accent on clear glass (or the button's own tint), and the ink once the bubble fills.
+        let arcInk = closed ? style.ink : (tint ?? style.arc)
         let turning = spinning && !reduceMotion
         // Under Reduce Motion the arc holds still and breathes in opacity instead, so it still reads as working.
         let breathing = spinning && reduceMotion
@@ -472,7 +476,7 @@ public struct CommitButton: View {
 
         var body: some View {
             let motion = PieceMotion(reduceMotion: reduceMotion)
-            Capsule()
+            PieceSquircle()
                 .fill(.black.opacity(pressed ? 0.1 : 0))
                 .animation(pressed ? motion.press : motion.release, value: pressed)
         }
@@ -522,7 +526,7 @@ private struct CommitButtonExample: View {
         }
         .frame(maxWidth: 340)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(House.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(House.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -744,7 +748,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, bud, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, bud, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -784,8 +788,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -802,8 +815,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -846,16 +859,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -882,6 +896,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -1013,7 +1047,7 @@ private final class PieceBuds {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

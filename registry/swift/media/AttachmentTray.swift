@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Attachment Tray
-// description: "A horizontal attachment strip for composers, support forms and listings: a liquid glass add tile opens the photo picker with the remaining limit, picks drop onto the strip as their own tiles carrying a glass status bubble with a live progress ring, and the remove badge buds out of it; the ring closes before the thumbnail, downsampled off the main thread, develops in place and the bubble melts into the badge, failures flood the bubble red as a retry, the remove badge cancels an in-flight load, duplicates and over-limit picks are caught, and the caller owns every attachment for upload."
+// description: "A horizontal attachment strip for composers, support forms and listings: a liquid glass add tile opens the photo picker with the remaining limit, picks drop onto the strip as their own tiles carrying a glass status bubble with a live progress ring, and the remove badge buds out of it; the ring closes before the thumbnail, downsampled off the main thread, develops in place and the bubble melts into the badge, failures flood the bubble with ink as a retry, the remove badge cancels an in-flight load, duplicates and over-limit picks are caught, and the caller owns every attachment for upload."
 // category: media
 // minIOSVersion: "17.0"
 // version: "1.2.0"
@@ -143,7 +143,7 @@ public struct AttachmentTray: View {
     public struct Style: Sendable {
         /// The placeholder under a tile while it loads, or after it fails. The add tile is liquid glass.
         public var tile: Color
-        /// Progress rings, the add tile's title and the Retry label.
+        /// The add tile's title and the Retry label.
         public var label: Color
         /// The count on the add tile and the empty-state subtitle.
         public var secondary: Color
@@ -157,6 +157,8 @@ public struct AttachmentTray: View {
         public var signalInk: Color
         /// The glass tint of the check bubble a tile shows once `uploadProgress` reaches 1.
         public var uploaded: Color
+        /// Loading and upload progress rings: the accent red by default.
+        public var progress: Color
         /// Tile corner radius.
         public var cornerRadius: CGFloat
         /// Tile side at the default text size. Tiles grow with Dynamic Type, up to 1.5 times this.
@@ -165,15 +167,16 @@ public struct AttachmentTray: View {
         public var spacing: CGFloat
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(tile: Color? = nil, label: Color? = nil, secondary: Color? = nil, badge: Color? = nil, badgeInk: Color? = nil, signal: Color? = nil, signalInk: Color? = nil, uploaded: Color? = nil, cornerRadius: CGFloat = 18, tileSize: CGFloat = 76, spacing: CGFloat = 10) {
-            self.tile = tile ?? adaptive(light: 0xE9E7E1, dark: 0x262626)
-            self.label = label ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.secondary = secondary ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
+        public init(tile: Color? = nil, label: Color? = nil, secondary: Color? = nil, badge: Color? = nil, badgeInk: Color? = nil, signal: Color? = nil, signalInk: Color? = nil, uploaded: Color? = nil, progress: Color? = nil, cornerRadius: CGFloat = 18, tileSize: CGFloat = 76, spacing: CGFloat = 10) {
+            self.tile = tile ?? adaptive(light: 0xECECEC, dark: 0x262626)
+            self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondary = secondary ?? adaptive(light: 0x404040, dark: 0xB8B8B8)
             self.badge = badge ?? .clear
-            self.badgeInk = badgeInk ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.signal = signal ?? adaptive(light: 0xFF0000, dark: 0xFF0000)
-            self.signalInk = signalInk ?? adaptive(light: 0x141414, dark: 0x141414)
-            self.uploaded = uploaded ?? adaptive(light: 0x00C4A7, dark: 0x00C4A7)
+            self.badgeInk = badgeInk ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.signal = signal ?? .primary
+            self.signalInk = signalInk ?? Color(uiColor: .systemBackground)
+            self.uploaded = uploaded ?? adaptive(light: 0x1F8F45, dark: 0x3CCF6A)
+            self.progress = progress ?? Color(red: 1, green: 0, blue: 0)
             self.cornerRadius = cornerRadius
             self.tileSize = max(tileSize, 56)
             self.spacing = spacing
@@ -277,7 +280,7 @@ public struct AttachmentTray: View {
             .padding(.vertical, 6)
         }
         .scrollIndicators(.hidden)
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         // A strip is as tall as its tiles, however much height it is offered.
         .fixedSize(horizontal: false, vertical: true)
         .scrollPosition(id: $scrolledID, anchor: .trailing)
@@ -551,10 +554,10 @@ private struct AddTileLabel: View {
                 if isEmpty {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.subheadline.weight(.medium))
                             .foregroundStyle(style.label)
                         Text("Up to \(limit)")
-                            .font(.caption.weight(.semibold))
+                            .font(.caption.weight(.medium))
                             .foregroundStyle(style.secondary)
                     }
                     .lineLimit(2)
@@ -563,7 +566,7 @@ private struct AddTileLabel: View {
                     .transition(words)
                 } else {
                     Text(verbatim: "\(count)/\(limit)")
-                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .font(.caption.weight(.medium).monospacedDigit())
                         .foregroundStyle(isFull ? style.label : style.secondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -597,7 +600,7 @@ private struct PlusDisc: View {
             .frame(width: diameter, height: diameter)
             .overlay {
                 Image(systemName: "plus")
-                    .font(.system(size: diameter * 0.44, weight: .semibold))
+                    .font(.system(size: diameter * 0.44, weight: .medium))
                     .foregroundStyle(style.signalInk)
             }
     }
@@ -608,7 +611,7 @@ private struct PlusDisc: View {
 /// A thumbnail with liquid glass chrome floating over it. While the tile loads, retries or uploads, a status bubble
 /// sits at its centre (the ring, the retry arrow on signal, the upload ring), joined to the remove badge in the
 /// corner. The badge buds out of the status bubble when the tile drops onto the strip, and the bubble melts into the
-/// badge once the photo has developed. A finished upload carries the bubble to the opposite corner as a sage check.
+/// badge once the photo has developed. A finished upload carries the bubble to the opposite corner as a green check.
 private struct TileView: View {
     let attachment: AttachmentTray.Attachment
     let position: Int
@@ -744,7 +747,7 @@ private struct TileView: View {
                     .frame(width: bubble, height: bubble)
                     .overlay(alignment: .bottom) {
                         Text("Retry")
-                            .font(.caption.weight(.semibold))
+                            .font(.caption.weight(.medium))
                             .foregroundStyle(style.label)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
@@ -805,19 +808,19 @@ private struct TileView: View {
         let swap = motion.swap.animation(motion.snap)
         switch status {
         case .ring(let progress):
-            LoadingRing(progress: progress, color: style.label, diameter: ringSide)
+            LoadingRing(progress: progress, color: style.progress, diameter: ringSide)
                 .transition(swap)
         case .upload(let progress):
-            LoadingRing(progress: progress, color: style.label, diameter: ringSide)
+            LoadingRing(progress: progress, color: style.progress, diameter: ringSide)
                 .transition(swap)
         case .retry:
             Image(systemName: "arrow.clockwise")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(style.signalInk)
                 .transition(swap)
         case .uploaded:
             Image(systemName: "checkmark")
-                .font(.system(size: 10, weight: .semibold))
+                .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(style.signalInk)
                 .transition(swap)
         }
@@ -830,7 +833,7 @@ private struct TileView: View {
         let parent = buds.isOut("status")
         return Button(action: remove) {
             Image(systemName: "xmark")
-                .font(.system(size: 10, weight: .semibold))
+                .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(style.badgeInk)
                 .pieceBudContent(out: out)
                 .frame(width: badge, height: badge)
@@ -853,11 +856,11 @@ private struct TileView: View {
         if attachment.kind == .video, let duration = attachment.duration, developed {
             PieceLiquidGroup(lift: false) {
                 Text(Duration.seconds(duration.rounded()).formatted(.time(pattern: .minuteSecond)))
-                    .font(.caption2.weight(.semibold).monospacedDigit())
+                    .font(.caption2.weight(.medium).monospacedDigit())
                     .foregroundStyle(style.badgeInk)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 3)
-                    .pieceLiquid(.capsule, tint: style.badge == .clear ? nil : style.badge, interactive: false)
+                    .pieceLiquid(PieceSquircle(), tint: style.badge == .clear ? nil : style.badge, interactive: false)
             }
             .padding(6)
             // The poster's own caption, not a control: it rises in a beat after the poster develops, with the poster
@@ -1172,7 +1175,7 @@ private struct AttachmentTrayExample: View {
         AttachmentTray(attachments: $attachments, limit: 6)
             .contentMargins(.horizontal, 20, for: .scrollContent)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+            .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -1198,7 +1201,7 @@ private enum ExamplePhoto {
     }
 
     nonisolated static func data(_ index: Int) -> Data {
-        let palette: [(UInt32, UInt32, UInt32)] = [(0x2E8BFF, 0xFFC21A, 0x00C4A7), (0xFF8A1F, 0xFF0000, 0xFF005C), (0x00C4A7, 0xF4F3EF, 0x2E8BFF)]
+        let palette: [(UInt32, UInt32, UInt32)] = [(0xD4D4D2, 0xF2F2F0, 0x767674), (0x9A9A98, 0x4A4A48, 0xBCBCBA), (0x767674, 0xFAFAFA, 0xD4D4D2)]
         let (sky, sun, land) = palette[index % palette.count]
         let size = CGSize(width: 1200, height: 900)
         let format = UIGraphicsImageRendererFormat()
@@ -1412,7 +1415,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -1452,8 +1455,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -1470,8 +1482,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -1514,16 +1526,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1550,6 +1563,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

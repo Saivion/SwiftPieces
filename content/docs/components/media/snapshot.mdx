@@ -70,7 +70,7 @@ public struct SnapshotStyle: Sendable {
         thumbnailTilt: Double = -5,
         holdDuration: Double = 4,
         frame: Color = .white,
-        accent: Color = Color(red: 1, green: 0, blue: 0),
+        accent: Color = .primary,
         label: Color = Color(UIColor.label)
     ) {
         self.cornerRadius = cornerRadius
@@ -133,7 +133,7 @@ public struct Snapshot<Trigger: Equatable, Content: View>: View {
         let shape = RoundedRectangle(cornerRadius: style.cornerRadius, style: .continuous)
         content()
             .overlay { shape.fill(.white).opacity(flash).allowsHitTesting(false) }
-            .overlay(alignment: .bottomLeading) { thumbnail.fontWeight(.semibold) }
+            .overlay(alignment: .bottomLeading) { thumbnail.fontWeight(.medium) }
             .onChange(of: trigger) { capture() }
             .sensoryFeedback(.impact(weight: .medium), trigger: shot)
     }
@@ -154,7 +154,7 @@ public struct Snapshot<Trigger: Equatable, Content: View>: View {
                             .padding(border)
                             .background(style.frame, in: .rect(cornerRadius: style.cornerRadius + border, style: .continuous))
                             .padding(-border)
-                            .shadow(color: .black.opacity(shrunk ? 0.28 : 0), radius: 14 / s, y: 6 / s)
+                            .shadow(color: .black.opacity(shrunk ? 0.1 : 0), radius: 14 / s, y: 8 / s)
                             .overlay { RoundedRectangle(cornerRadius: style.cornerRadius, style: .continuous).fill(.white).opacity(flash) }
                     }
                     .buttonStyle(.plain)
@@ -167,18 +167,18 @@ public struct Snapshot<Trigger: Equatable, Content: View>: View {
                         PieceLiquidGroup {
                             HStack(spacing: 8) {
                                 Image(systemName: "checkmark")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(Color(red: 0.078, green: 0.078, blue: 0.078))
+                                    .font(.caption.weight(.medium))
+                                    .foregroundStyle(Color(uiColor: .systemBackground))
                                     .frame(width: 20, height: 20)
                                     .background(style.accent, in: .circle)
                                 Text(message)
-                                    .font(.footnote.weight(.semibold))
+                                    .font(.footnote.weight(.medium))
                                     .foregroundStyle(style.label)
                             }
                             .padding(.leading, 7)
                             .padding(.trailing, 14)
                             .frame(height: 36)
-                            .pieceLiquid(Capsule())
+                            .pieceLiquid(PieceSquircle())
                         }
                         .offset(x: proxy.size.width * style.thumbnailScale + 14, y: style.thumbnailDrop - proxy.size.height * style.thumbnailScale / 2 + 18)
                         .transition(motion.transition(.move(edge: .leading).combined(with: .opacity)))
@@ -236,7 +236,7 @@ private struct SnapshotExample: View {
         .frame(width: 300)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(UIColor { @Sendable traits in
-            traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.953, green: 0.949, blue: 0.933, alpha: 1)
+            traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1)
         }))
     }
 }
@@ -247,8 +247,8 @@ private struct RunCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Morning run").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-                    Text("5.20 km").font(.system(size: 40, weight: .semibold)).monospacedDigit()
+                    Text("Morning run").font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
+                    Text("5.20 km").font(.system(size: 40, weight: .regular)).monospacedDigit()
                 }
                 Spacer()
                 RunTrace()
@@ -258,8 +258,8 @@ private struct RunCard: View {
             HStack(spacing: 22) {
                 ForEach([("28:14", "Time"), ("5'26\"", "Pace"), ("412", "kcal")], id: \.1) { value, name in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(value).font(.subheadline.weight(.semibold)).monospacedDigit()
-                        Text(name).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                        Text(value).font(.subheadline.weight(.medium)).monospacedDigit()
+                        Text(name).font(.caption.weight(.medium)).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -369,7 +369,7 @@ private struct PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -409,8 +409,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -427,8 +436,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -471,16 +480,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -510,6 +520,26 @@ private extension View {
     }
 }
 
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
+    }
+}
+
 // swiftpieces-liquid: end
 ```
 
@@ -527,7 +557,7 @@ Sizes, timing and colors for `Snapshot`.
 - Captures its content with `ImageRenderer` at the screen's scale each time `trigger` changes, so the image is as crisp as the screen. `onCapture` hands you the `UIImage` to copy, save or upload.
 - The content is drawn a second time, off screen, for the image, in the current colour scheme. Build it from values, not from state that only lives inside it, or the picture can differ from the screen.
 - A white flash runs over the view, then the picture shrinks to `thumbnailScale` with a slight tilt into a white-framed thumbnail `thumbnailDrop` points below the view. Leave room there: it draws outside the view's frame.
-- The thumbnail is a `ShareLink`, so a tap opens the share sheet with the image. A glass note beside it shows `message` with a red check, and both slide away after `holdDuration` seconds.
+- The thumbnail is a `ShareLink`, so a tap opens the share sheet with the image. A glass note beside it shows `message` with an ink check, and both slide away after `holdDuration` seconds.
 - A medium haptic fires as the picture is taken, and VoiceOver announces `message`.
 - Under Reduce Motion the flash is softer, the thumbnail does not tilt and every move runs without bounce.
 

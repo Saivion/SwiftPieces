@@ -11,7 +11,7 @@ export function WebBridgeNote({ className }: { className?: string }) {
     <p className={cn("flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] leading-6 text-muted", className)}>
       <span className="font-medium text-foreground">New to SwiftUI?</span>
       <span>If you know React, CSS or Tailwind, SwiftUI is easier to pick up than it looks.</span>
-      <Link href="/apps" className="group inline-flex items-center gap-1.5 font-semibold text-foreground no-underline">Try real app patterns first <Arrow className="size-3.5" /></Link>
+      <Link href="/apps" className="group inline-flex items-center gap-1.5 font-medium text-foreground no-underline">Try real app patterns first <Arrow className="size-3.5" /></Link>
     </p>
   );
 }

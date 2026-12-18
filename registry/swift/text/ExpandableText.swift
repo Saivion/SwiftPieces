@@ -36,7 +36,7 @@ import SwiftUI
 public struct ExpandableText: View {
     /// The pill's label color and weight, and how the last line fades. `.standard` is the house palette.
     public struct Style: Sendable {
-        /// The label on the "more" and "less" pill.
+        /// The label on the "more" and "less" pill: the accent red `#FF0000`.
         public var link: Color
         /// Weight of the pill's label, applied on top of the environment font. Semibold, the house weight, by default.
         public var linkWeight: Font.Weight
@@ -47,8 +47,8 @@ public struct ExpandableText: View {
         public var fade: Color?
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(link: Color? = nil, linkWeight: Font.Weight = .semibold, fadeWidth: CGFloat = 40, fade: Color? = nil) {
-            self.link = link ?? adaptive(light: 0xD70000, dark: 0xFF3B30)
+        public init(link: Color? = nil, linkWeight: Font.Weight = .medium, fadeWidth: CGFloat = 40, fade: Color? = nil) {
+            self.link = link ?? Color(red: 1, green: 0, blue: 0)
             self.linkWeight = linkWeight
             self.fadeWidth = max(fadeWidth, 0)
             self.fade = fade
@@ -190,7 +190,7 @@ public struct ExpandableText: View {
                     .accessibilityHidden(true)
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         // A change made inside withAnimation keeps the caller's curve, so the text and its container move as one.
         // An outside binding set without animation still folds on the piece's own curve.
         .transaction(value: expanded) { transaction in
@@ -324,7 +324,7 @@ public struct ExpandableText: View {
         }
         .buttonStyle(.plain)
         // Neutral glass: it is a quiet link inside reading text, so it carries no tint. It swells under a press.
-        .pieceLiquid(.capsule)
+        .pieceLiquid(PieceSquircle())
         // Where it hangs off the text's bottom edge: centred on the last line while collapsed, a gap below it when open.
         .alignmentGuide(.bottom) { collapsed ? $0[VerticalAlignment.center] + lastLine / 2 : $0[.top] - gap }
         .accessibilityHidden(true)
@@ -426,28 +426,28 @@ private struct ExpandableTextExample: View {
                 ForEach(reviews) { review in
                     VStack(alignment: .leading, spacing: 8) {
                         Text(review.title)
-                            .font(.headline.weight(.semibold))
-                            .foregroundStyle(adaptive(light: 0x141414, dark: 0xF4F3EF))
+                            .font(.headline.weight(.medium))
+                            .foregroundStyle(adaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
                         HStack(spacing: 6) {
                             Text(String(repeating: "\u{2605}", count: review.stars) + String(repeating: "\u{2606}", count: 5 - review.stars))
                                 .accessibilityLabel("\(review.stars) out of 5 stars")
                             Text(review.author)
                         }
                         .font(.footnote)
-                        .foregroundStyle(adaptive(light: 0x5C5A56, dark: 0xA6A49F))
+                        .foregroundStyle(adaptive(light: 0x404040, dark: 0xB8B8B8))
                         ExpandableText(review.body)
                             .font(.subheadline)
-                            .foregroundStyle(adaptive(light: 0x141414, dark: 0xF4F3EF))
+                            .foregroundStyle(adaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
                     }
                     .padding(18)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(adaptive(light: 0xE9E7E1, dark: 0x262626), in: .rect(cornerRadius: 18, style: .continuous))
+                    .background(adaptive(light: 0xECECEC, dark: 0x262626), in: .rect(cornerRadius: 18, style: .continuous))
                 }
             }
             .padding(20)
         }
-        .fontWeight(.semibold)
-        .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .fontWeight(.medium)
+        .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -541,7 +541,7 @@ private struct PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -581,8 +581,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -599,8 +608,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -643,16 +652,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -682,6 +692,26 @@ private extension View {
     }
 }
 
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
+    }
+}
+
 /// A label that changes letter by letter: letters both strings share hold still, the rest blur out and the new ones
 /// blur in a few milliseconds apart. Under Reduce Motion it cross-fades. VoiceOver reads the whole string.
 ///
@@ -692,7 +722,7 @@ private extension View {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

@@ -5,8 +5,8 @@ import { cn } from "@/lib/cn";
 /**
  * Live shader grounds for landing tiles (Saivion, 2026-12-15: bento tiles on shaders like MobileShaders,
  * "complementing it in a different way so we're not overdoing it with the same shader"). Foundation
- * Light stays the brand's glossy light; these three are its quieter companions, in the hero ribbon's
- * warm-to-iris colours on ink, and each echoes the gutter grid's own marks:
+ * Light stays the brand's glossy light; these three are its quieter companions, in Foundation Light's
+ * red, blush and pearl on ink, and each echoes the gutter grid's own marks:
  *
  * - `dither`: a slow colour field printed through a 4x4 Bayer dither (the grid's hatched blocks).
  * - `contour`: the same kind of field drawn as hairline contours (the grid's lines).
@@ -21,7 +21,7 @@ import { cn } from "@/lib/cn";
 export type TileShaderMode = "dither" | "contour" | "halftone" | "aura" | "fluted" | "mesh";
 
 const MODES: Record<TileShaderMode, number> = { dither: 0, contour: 1, halftone: 2, aura: 3, fluted: 4, mesh: 5 };
-const FALLBACK = "radial-gradient(90% 80% at 30% 30%, #ff4a3a55, transparent 60%), radial-gradient(80% 70% at 75% 75%, #d4a0e655, transparent 60%), #120b0c";
+const FALLBACK = "radial-gradient(90% 80% at 30% 30%, #ff000055, transparent 60%), radial-gradient(80% 70% at 75% 75%, #ffc1d655, transparent 60%), #120b0c";
 
 const VERT = `#version 300 es
 in vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }`;
@@ -34,10 +34,11 @@ float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7)) + seed) * 43758.54
 float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
 float fbm(vec2 p) { float v = 0., a = .5; for (int k = 0; k < 4; k++) { v += a * n(p); p = p * 2.03 + 7.1; a *= .5; } return v; }
-// Ink, wine, red, coral, lilac, teal: the hero ribbon's stops on the site's dark ground.
+// Ink, wine, the one red #ff0000, a lit red, blush, pearl: Foundation Light's Chrome red colours on the
+// site's dark ground (2026-12-17; lilac and teal retired).
 vec3 pal(float v) {
-  vec3 c0 = vec3(.071, .043, .047), c1 = vec3(.29, .04, .03), c2 = vec3(.95, .21, .11),
-       c3 = vec3(1., .29, .23), c4 = vec3(.83, .63, .9), c5 = vec3(.77, .96, .93);
+  vec3 c0 = vec3(.071, .043, .047), c1 = vec3(.29, .04, .03), c2 = vec3(1., 0., 0.),
+       c3 = vec3(1., .32, .32), c4 = vec3(1., .757, .839), c5 = vec3(1., .945, .961);
   v = clamp(v, 0., 1.) * 5.;
   if (v < 1.) return mix(c0, c1, v); if (v < 2.) return mix(c1, c2, v - 1.);
   if (v < 3.) return mix(c2, c3, v - 2.); if (v < 4.) return mix(c3, c4, v - 3.); return mix(c4, c5, v - 4.);

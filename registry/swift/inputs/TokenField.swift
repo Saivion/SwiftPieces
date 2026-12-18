@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Token Field
-// description: A liquid glass tag and recipient field where each committed entry buds out of the glass input as a glass chip, born where it was typed while the input slides on, and chips wrap across lines resting apart while the input takes the rest of the last line. Return, comma or a paste of a whole list commits trimmed tokens with duplicate, limit and validation checks; backspace on an empty input highlights the last chip in the brand red and a second press melts it back into the input; and a glass suggestion list buds out of the input and filters as you type.
+// description: A liquid glass tag and recipient field where each committed entry buds out of the glass input as a glass chip, born where it was typed while the input slides on, and chips wrap across lines resting apart while the input takes the rest of the last line. Return, comma or a paste of a whole list commits trimmed tokens with duplicate, limit and validation checks; backspace on an empty input highlights the last chip in ink and a second press melts it back into the input; and a glass suggestion list buds out of the input and filters as you type.
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.2.0"
@@ -52,7 +52,7 @@ public struct TokenField: View {
         public var chips: [Color]
         /// Text and the remove glyph on tinted glass.
         public var ink: Color
-        /// Typed text, suggestions, chip text on neutral glass and the focus ring.
+        /// Typed text, suggestions and chip text on neutral glass.
         public var label: Color
         /// Placeholder, the limit count and the unmatched part of a suggestion.
         public var placeholder: Color
@@ -60,20 +60,23 @@ public struct TokenField: View {
         public var error: Color
         /// The tint of a highlighted chip, armed for removal.
         public var selection: Color
-        /// Corner radius of the suggestion list. The chips and the input are capsules.
+        /// The text caret and the focus ring on neutral glass: the accent red by default. On tinted glass they take `ink`.
+        public var focus: Color
+        /// Corner radius of the suggestion list. The chips and the input are squircles, their corners 42% of their height.
         public var cornerRadius: CGFloat
         /// Minimum height of the field. Its chips and input are centred in it.
         public var minHeight: CGFloat
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(field: Color? = nil, chips: [Color]? = nil, ink: Color? = nil, label: Color? = nil, placeholder: Color? = nil, error: Color? = nil, selection: Color? = nil, cornerRadius: CGFloat = 18, minHeight: CGFloat = 56) {
+        public init(field: Color? = nil, chips: [Color]? = nil, ink: Color? = nil, label: Color? = nil, placeholder: Color? = nil, error: Color? = nil, selection: Color? = nil, focus: Color? = nil, cornerRadius: CGFloat = 18, minHeight: CGFloat = 56) {
             self.field = field ?? .clear
             self.chips = (chips?.isEmpty == false ? chips : nil) ?? [.clear]
-            self.ink = ink ?? adaptive(light: 0x141414, dark: 0x141414)
-            self.label = label ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.placeholder = placeholder ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
-            self.error = error ?? adaptive(light: 0xFFC21A, dark: 0xFFC21A)
-            self.selection = selection ?? adaptive(light: 0xFF0000, dark: 0xFF0000)
+            self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
+            self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.placeholder = placeholder ?? adaptive(light: 0x404040, dark: 0xA6A49F)
+            self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)
+            self.selection = selection ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.focus = focus ?? Color(red: 1, green: 0, blue: 0)
             self.cornerRadius = cornerRadius
             self.minHeight = max(minHeight, 44)
         }
@@ -217,7 +220,7 @@ public struct TokenField: View {
             .background(alignment: .topLeading) { meltLayer }
             .coordinateSpace(.named("tokenField"))
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         .sensoryFeedback(.selection, trigger: addTick)
         .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.6), trigger: armTick)
@@ -294,11 +297,11 @@ public struct TokenField: View {
     private func chipFace(_ text: String) -> some View {
         HStack(spacing: 0) {
             Text(text)
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .lineLimit(1)
                 .truncationMode(.middle)
             Image(systemName: "xmark")
-                .font(.caption2.weight(.semibold))
+                .font(.caption2.weight(.medium))
                 .frame(width: 28)
         }
         .padding(.leading, 14)
@@ -328,12 +331,12 @@ public struct TokenField: View {
         let swells = !still && room > 0.004
         return HStack(spacing: 0) {
             Text(item.text)
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .lineLimit(1)
                 .truncationMode(.middle)
             Button { remove(id: item.id) } label: {
                 Image(systemName: "xmark")
-                    .font(.caption2.weight(.semibold))
+                    .font(.caption2.weight(.medium))
                     .frame(width: 28, height: chipHeight)
                     // The glyph is small; the hit area grows to at least 44pt around it.
                     .contentShape(.rect.inset(by: -8))
@@ -348,7 +351,7 @@ public struct TokenField: View {
         .padding(.trailing, 4)
         .frame(minHeight: chipHeight)
         // A tinted chip passes its tint only while out, so it drains as it melts into the input.
-        .pieceLiquid(.capsule, tint: out ? tint : nil, interactive: false)
+        .pieceLiquid(PieceSquircle(), tint: out ? tint : nil, interactive: false)
         .pieceLiquidScale(isSelected && swells ? 1 + swellBeat * room : 1)
         // A highlighted chip lifts slightly. It answers a tap or a key, so it snaps rather than settling elastically.
         .pieceLiquidScale(isSelected && !reduceMotion ? 1.04 : 1)
@@ -379,7 +382,7 @@ public struct TokenField: View {
                 chipFace(melt.text)
                     .foregroundStyle(melt.tint == nil ? style.label : style.ink)
                     .pieceBudContent(out: out)
-                    .pieceLiquid(.capsule, tint: out ? melt.tint : nil, interactive: false)
+                    .pieceLiquid(PieceSquircle(), tint: out ? melt.tint : nil, interactive: false)
                     .fixedSize()
                     .pieceBud(out: out, home: CGSize(width: home.x - melt.frame.midX, height: home.y - melt.frame.midY))
                     .position(x: melt.frame.midX, y: melt.frame.midY)
@@ -399,10 +402,10 @@ public struct TokenField: View {
         let motion = self.motion
         let tint = isInvalid ? style.error : fieldTint
         let ink = tint == nil ? style.label : style.ink
-        // A capsule while it holds one line, rounding off as wrapped text grows it.
-        let shape = RoundedRectangle(cornerRadius: chipHeight / 2, style: .continuous)
+        // A squircle while it holds one line, keeping that corner as wrapped text grows it.
+        let shape = RoundedRectangle(cornerRadius: chipHeight * 0.42, style: .continuous)
         return Text(draft.isEmpty ? hint : draft)
-            .font(.body.weight(.semibold))
+            .font(.body.weight(.medium))
             .lineLimit(draft.isEmpty ? 1 : 4)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { draftWidth = $0 }
             .padding(.trailing, 6)
@@ -413,7 +416,7 @@ public struct TokenField: View {
                     // Hidden rather than removed while typing: a refused keystroke renders once with its character
                     // before the field puts the text back, and a removed hint would lose the bump it triggers.
                     Text(hint)
-                        .font(showsCount ? .body.weight(.semibold).monospacedDigit() : .body.weight(.semibold))
+                        .font(showsCount ? .body.weight(.medium).monospacedDigit() : .body.weight(.medium))
                         .foregroundStyle(tint == nil ? style.placeholder : style.ink.opacity(0.6))
                         .lineLimit(1)
                         // A keystroke refused at the limit pushes the count against its bound and it rebounds. Reduce
@@ -432,10 +435,10 @@ public struct TokenField: View {
                     // Vertical axis: return inserts a line break we can see and handle in `fieldChanged`,
                     // instead of `onSubmit`, which ends editing and drops the keyboard between tokens.
                     TextField("", text: $fieldText, axis: .vertical)
-                        .font(.body.weight(.semibold))
+                        .font(.body.weight(.medium))
                         .lineLimit(1...4)
                         .foregroundStyle(ink)
-                        .tint(ink)
+                        .tint(tint == nil ? style.focus : ink)
                         .focused($isFocused)
                         .onSubmit(commitTyped)
                         .accessibilityLabel(inputLabel)
@@ -445,8 +448,8 @@ public struct TokenField: View {
             // The ring is the glass's own content: glass drawn over a separate ring would blur it. It sits a few
             // points in from the edge, so chips budding from the field meet clean glass and their necks never cut it.
             .overlay {
-                RoundedRectangle(cornerRadius: max(chipHeight / 2 - 3, 0), style: .continuous)
-                    .strokeBorder(ink, lineWidth: 2)
+                RoundedRectangle(cornerRadius: max(chipHeight * 0.42 - 3, 0), style: .continuous)
+                    .strokeBorder(tint == nil ? style.focus : ink, lineWidth: 2)
                     .padding(3)
                     .opacity(isFocused || isInvalid ? 1 : 0)
                     // A refusal with nothing else on screen dims the ring for a beat, even when it was already showing:
@@ -516,12 +519,12 @@ public struct TokenField: View {
                                 Circle().fill(tint).frame(width: 10, height: 10)
                             } else {
                                 Image(systemName: "plus")
-                                    .font(.caption.weight(.semibold))
+                                    .font(.caption.weight(.medium))
                                     .foregroundStyle(style.placeholder)
                                     .frame(width: 10)
                             }
                             Text(highlight(query, in: candidate))
-                                .font(.body.weight(.semibold))
+                                .font(.body.weight(.medium))
                                 .multilineTextAlignment(.leading)
                         }
                         .padding(.horizontal, 16)
@@ -914,7 +917,7 @@ private struct TokenFieldExample: View {
         }
         .padding(.horizontal, 24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -1089,7 +1092,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -1129,8 +1132,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -1147,8 +1159,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -1191,16 +1203,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1227,6 +1240,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

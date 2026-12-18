@@ -22,7 +22,7 @@ import SwiftUI
 ///   - format: Number format for the center value and legend, for example `.number` or `.currency(code: "USD")`. Defaults to `.number`.
 ///   - showsLegend: Show the tappable legend rows below the ring.
 ///   - selection: Optional binding to the selected slice id, for driving selection from outside.
-///   - style: Slice blocks, ink, and surface colors. Defaults to `.standard`: red, sky, butter, sage, lilac, and sand.
+///   - style: Slice blocks, ink, and surface colors. Defaults to `.standard`: six tints of ink, the first in full ink.
 public struct RingBreakdown<Format: FormatStyle>: View where Format.FormatInput == Double, Format.FormatOutput == String {
     /// Colors for the ring and legend. See `RingBreakdownStyle`.
     public typealias Style = RingBreakdownStyle
@@ -125,7 +125,7 @@ public struct RingBreakdown<Format: FormatStyle>: View where Format.FormatInput 
                 .aspectRatio(1, contentMode: .fit)
             if showsLegend { legend }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         // New values slide the seams to their new angles on the value spring, with no overshoot: a bouncing seam would
         // show a share the data never had. Inside the selection's snap, so the seams keep it when a parent changes the
         // data and the selection together.
@@ -219,7 +219,7 @@ public struct RingBreakdown<Format: FormatStyle>: View where Format.FormatInput 
                     let stepped = anySelected && !isSelected
                     let mid = (arc.start.radians + arc.end.radians) / 2
                     let lift: CGFloat = isSelected && !reduceMotion ? 6 : 0
-                    let fill = stepped ? style.rest : color(for: index)
+                    let fill = stepped ? style.rest : (isSelected ? style.selected ?? color(for: index) : color(for: index))
                     // Where that seam falls within this wedge: where the slices before it end without it.
                     let others = total - arc.slice.value
                     let pivot = others > 0 ? min((arc.start.degrees + 90) / 360 * total / others, 1) : 0
@@ -236,7 +236,7 @@ public struct RingBreakdown<Format: FormatStyle>: View where Format.FormatInput 
                     // firm, on the snap. Only the lift and its shadow, so the seams never take the bounce.
                     .animation(isSelected ? motion.follow(PieceMotion.elastic, rank: 0) : motion.snap) { wedge in
                         wedge
-                            .shadow(color: .black.opacity(isSelected ? 0.18 : 0), radius: 12, y: 6)
+                            .shadow(color: .black.opacity(isSelected ? 0.1 : 0), radius: 14, y: 8)
                             .offset(x: cos(mid) * lift, y: sin(mid) * lift)
                     }
                     .zIndex(isSelected ? 1 : 0)
@@ -284,7 +284,7 @@ public struct RingBreakdown<Format: FormatStyle>: View where Format.FormatInput 
             // A readout: whatever moves it (the selection's snap, new data), the figure rolls without overshoot. A
             // change with no animation stays instant.
             Text("\(Text(parts.whole))\(Text(parts.fraction).foregroundStyle(style.muted))")
-                .font(.system(size: 34 * numeralScale, weight: .semibold))
+                .font(.system(size: 34 * numeralScale, weight: .medium))
                 .tracking(-0.8)
                 .monospacedDigit()
                 .contentTransition(rolling(value))
@@ -301,12 +301,12 @@ public struct RingBreakdown<Format: FormatStyle>: View where Format.FormatInput 
         let gap = PieceLiquid.joined
         let shift = buds.isOut("share") ? -(gap + shareWidth) / 2 : 0
         return PieceLiquidGroup {
-            PieceMorphText(text: (current?.label ?? "Total").uppercased(), font: .system(size: 12, weight: .semibold))
+            PieceMorphText(text: (current?.label ?? "Total").uppercased(), font: .system(size: 12, weight: .medium))
                 .tracking(1.2)
                 .foregroundStyle(style.muted)
                 .padding(.horizontal, 12)
                 .frame(height: 28)
-                .pieceLiquid(Capsule(), interactive: false)
+                .pieceLiquid(PieceSquircle(), interactive: false)
                 // Its own glass shape beside the pill, not the pill's content, so the two melt through a neck. Behind,
                 // so the share melting home slips under the name.
                 .background(alignment: .trailing) {
@@ -328,7 +328,7 @@ public struct RingBreakdown<Format: FormatStyle>: View where Format.FormatInput 
         let motion = PieceMotion(reduceMotion: reduceMotion)
         let home = -(PieceLiquid.joined + shareWidth * (1 + PieceLiquid.homeScale) / 2)
         return Text(shownShare.value, format: .percent.precision(.fractionLength(0)))
-            .font(.system(size: 13, weight: .semibold))
+            .font(.system(size: 13, weight: .medium))
             .monospacedDigit()
             .contentTransition(rolling(shownShare.value))
             // The share is a figure too; the glass around it resizes and recolors with the snap's give.
@@ -340,7 +340,7 @@ public struct RingBreakdown<Format: FormatStyle>: View where Format.FormatInput 
             .padding(.horizontal, 10)
             .frame(height: 28)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { shareWidth = $0 }
-            .pieceLiquid(Capsule(), tint: out ? shownShare.color : nil, interactive: false)
+            .pieceLiquid(PieceSquircle(), tint: out ? RingBreakdownStyle.lens : nil, interactive: false)
             .pieceBud(out: out, home: CGSize(width: home, height: 0))
     }
 
@@ -352,7 +352,7 @@ public struct RingBreakdown<Format: FormatStyle>: View where Format.FormatInput 
         return (String(text[..<range.lowerBound]), String(text[range.lowerBound...]))
     }
 
-    /// The legend: one glass chip per slice, resting apart. The picked chip takes its slice's tint with ink on it, and
+    /// The legend: one glass chip per slice, resting apart. The picked chip becomes a brighter glass lens, and
     /// the others' text steps back a beat later while their glass stays whole.
     private var legend: some View {
         // As on the ring, an id the data lacks dims nothing.
@@ -367,13 +367,13 @@ public struct RingBreakdown<Format: FormatStyle>: View where Format.FormatInput 
                     } label: {
                         HStack(spacing: 12) {
                             RoundedRectangle(cornerRadius: 5, style: .continuous)
-                                .fill(isSelected ? style.ink : color(for: index))
+                                .fill(isSelected ? style.selected ?? color(for: index) : color(for: index))
                                 .frame(width: 14, height: 14)
-                            Text(slice.label).font(.body.weight(.semibold))
+                            Text(slice.label).font(.body.weight(isSelected ? .medium : .regular))
                             Spacer(minLength: 8)
-                            Text(slice.value, format: format).font(.body.weight(.semibold)).monospacedDigit()
+                            Text(slice.value, format: format).font(.body.weight(.medium)).monospacedDigit()
                             Text(total > 0 ? slice.value / total : 0, format: .percent.precision(.fractionLength(0)))
-                                .font(.system(.subheadline, design: .monospaced, weight: .semibold))
+                                .font(.system(.subheadline, design: .monospaced, weight: .medium))
                                 .foregroundStyle(isSelected ? style.ink.opacity(0.7) : style.muted)
                                 .frame(width: 44, alignment: .trailing)
                         }
@@ -381,8 +381,9 @@ public struct RingBreakdown<Format: FormatStyle>: View where Format.FormatInput 
                         .opacity(stepped ? 0.62 : 1)
                         .padding(.horizontal, 16)
                         .frame(minHeight: 44)
-                        .contentShape(Capsule())
-                        .pieceLiquid(Capsule(), tint: isSelected ? color(for: index) : nil, interactive: false)
+                        .contentShape(PieceSquircle())
+                        // The pick is a brighter glass lens (Clear glass), its swatch keeping the slice's tint.
+                        .pieceLiquid(PieceSquircle(), tint: isSelected ? RingBreakdownStyle.lens : nil, interactive: false)
                         // Keyed on the selection, so a tapped chip lands with its wedge, not on the press's bouncier release.
                         .animation(stepBack(stepped), value: selected)
                     }
@@ -489,7 +490,7 @@ extension EnvironmentValues {
 
 /// Colors and seams for `RingBreakdown`, built from the Free house palette.
 public struct RingBreakdownStyle: Sendable {
-    /// Slice fills in order; they repeat past the last one. The share chip and a picked legend chip take them as glass tints.
+    /// Slice fills in order; they repeat past the last one. The legend swatches take them; the share chip and a picked legend chip are a brighter glass lens.
     public var blocks: [Color]
     /// Fill of unselected slices while one is selected, one solid step off the surface.
     public var rest: Color
@@ -503,8 +504,11 @@ public struct RingBreakdownStyle: Sendable {
     public var gap: CGFloat
     /// Corner radius of each slice's ends in points.
     public var cornerRadius: CGFloat
+    /// The selected slice's fill, while the rest step back, and its legend swatch: the accent, `#FF0000`, on `.standard`.
+    /// `nil` keeps the slice's own block.
+    public var selected: Color?
 
-    public init(blocks: [Color], rest: Color, ink: Color, text: Color, muted: Color, gap: CGFloat = 4, cornerRadius: CGFloat = 5) {
+    public init(blocks: [Color], rest: Color, ink: Color, text: Color, muted: Color, gap: CGFloat = 4, cornerRadius: CGFloat = 5, selected: Color? = nil) {
         self.blocks = blocks
         self.rest = rest
         self.ink = ink
@@ -512,16 +516,23 @@ public struct RingBreakdownStyle: Sendable {
         self.muted = muted
         self.gap = gap
         self.cornerRadius = cornerRadius
+        self.selected = selected
     }
 
-    /// The six house blocks with ink, on white or charcoal. Copy it and change one property to customize.
+    /// Six tints of ink, the first slice in full ink, on white or charcoal, and the selected slice in the accent red,
+    /// `#FF0000`. Copy it and change one property to customize.
     public static let standard = RingBreakdownStyle(
-        blocks: [0xFF0000, 0x2E8BFF, 0xFFC21A, 0x00C4A7, 0xFF005C, 0xFF8A1F].map { adaptive($0, $0) },
-        rest: adaptive(0xE9E7E1, 0x2E2E2E),
-        ink: adaptive(0x141414, 0x141414),
-        text: adaptive(0x141414, 0xF4F3EF),
-        muted: adaptive(0x5C5A56, 0xA6A49F)
+        blocks: zip([0x0A0A0A, 0x4A4A48, 0x767674, 0x9A9A98, 0xBCBCBA, 0xD4D4D2] as [UInt32],
+                    [0xFAFAFA, 0xC4C4C6, 0x9A9A9C, 0x7A7A7C, 0x5E5E60, 0x4A4A4C] as [UInt32]).map { adaptive($0, $1) },
+        rest: adaptive(0xECECEC, 0x2E2E2E),
+        ink: adaptive(0x0A0A0A, 0xFAFAFA),
+        text: adaptive(0x0A0A0A, 0xFAFAFA),
+        muted: adaptive(0x404040, 0xB8B8B8),
+        selected: Color(red: 1, green: 0, blue: 0)
     )
+
+    /// The picked chip's glass: a step brighter than the glass around it.
+    fileprivate static let lens = adaptive(0xFFFFFF, 0x3A3A3C)
 
     fileprivate static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { @Sendable traits in
@@ -547,7 +558,7 @@ private struct RingBreakdownExample: View {
         )
         .padding(28)
         .frame(maxHeight: .infinity)
-        .background(RingBreakdownStyle.adaptive(0xF3F2EE, 0x121212))
+        .background(RingBreakdownStyle.adaptive(0xF5F5F5, 0x121212))
     }
 }
 
@@ -579,7 +590,7 @@ private struct RingBreakdownLiveExample: View {
         }
         .padding(28)
         .frame(maxHeight: .infinity)
-        .background(RingBreakdownStyle.adaptive(0xF3F2EE, 0x121212))
+        .background(RingBreakdownStyle.adaptive(0xF5F5F5, 0x121212))
     }
 
     private var slices: [Slice] {
@@ -704,7 +715,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, bud, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -744,8 +755,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -762,8 +782,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -806,16 +826,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -842,6 +863,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -1022,7 +1063,7 @@ private final class PieceBuds {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

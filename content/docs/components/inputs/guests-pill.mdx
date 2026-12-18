@@ -48,12 +48,14 @@ import SwiftUI
 public struct GuestsPillStyle: Sendable {
     /// The flash on a stepper button as it is tapped.
     public var accent: Color
-    /// The button's symbol during the flash.
+    /// The button's symbol during the flash: the accent red `#FF0000`.
     public var onAccent: Color
     /// The summary in the pill, the row titles and the counts.
     public var label: Color
-    /// The icon and the row details.
+    /// The row details.
     public var secondaryLabel: Color
+    /// The person glyph in the pill: the accent red `#FF0000`.
+    public var glyph: Color
     /// The stepper buttons' fill.
     public var control: Color
     /// The hairline between rows.
@@ -64,14 +66,16 @@ public struct GuestsPillStyle: Sendable {
     public var sounds: Bool
 
     public init(
-        accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = GuestsPillStyle.adaptive(light: 0x141414, dark: 0x141414),
-        label: Color = GuestsPillStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        secondaryLabel: Color = GuestsPillStyle.adaptive(light: 0x5C5A56, dark: 0xA6A49F),
-        control: Color = GuestsPillStyle.adaptive(light: 0xEBEAE5, dark: 0x2E2E2E),
-        divider: Color = GuestsPillStyle.adaptive(light: 0xE2E0DB, dark: 0x2E2E2E),
-        sounds: Bool = true
+        accent: Color = .primary,
+        onAccent: Color = Color(red: 1, green: 0, blue: 0),
+        label: Color = GuestsPillStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        secondaryLabel: Color = GuestsPillStyle.adaptive(light: 0x404040, dark: 0xA6A49F),
+        control: Color = GuestsPillStyle.adaptive(light: 0xEBEBEB, dark: 0x2E2E2E),
+        divider: Color = GuestsPillStyle.adaptive(light: 0xE3E3E3, dark: 0x2E2E2E),
+        sounds: Bool = true,
+        glyph: Color = Color(red: 1, green: 0, blue: 0)
     ) {
+        self.glyph = glyph
         self.accent = accent
         self.onAccent = onAccent
         self.label = label
@@ -178,8 +182,8 @@ public struct GuestsPill: View {
         GuestsPillShell(isOpen: isOpen, panelSize: CGSize(width: Self.width, height: CGFloat(rows.count) * Self.rowHeight + 12), toggle: toggle) {
             HStack(spacing: 8) {
                 Image(systemName: "person")
-                    .foregroundStyle(style.secondaryLabel)
-                PieceMorphText(text: shown, font: .body.weight(.semibold))
+                    .foregroundStyle(style.glyph)
+                PieceMorphText(text: shown, font: .body.weight(.medium))
                     .foregroundStyle(style.label)
             }
             .accessibilityElement(children: .ignore)
@@ -198,7 +202,7 @@ public struct GuestsPill: View {
             }
             .padding(.vertical, 6)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         .sensoryFeedback(.increase, trigger: taps)
         .onChange(of: isOpen) { _, open in PieceSound.play(open ? .open : .close, if: style.sounds) }
@@ -216,7 +220,7 @@ public struct GuestsPill: View {
                 Text(row.title)
                     .foregroundStyle(style.label)
                 Text(row.detail)
-                    .font(.caption.weight(.semibold))
+                    .font(.caption.weight(.medium))
                     .foregroundStyle(style.secondaryLabel)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -230,7 +234,7 @@ public struct GuestsPill: View {
                 .accessibilityHidden(true)
             stepButton(row, by: 1, enabled: value < row.range.upperBound)
         }
-        .font(.body.weight(.semibold))
+        .font(.body.weight(.medium))
         .padding(.leading, 18)
         .padding(.trailing, 12)
         .frame(height: Self.rowHeight - 1)
@@ -251,7 +255,7 @@ public struct GuestsPill: View {
         let lit = flash == key
         return Button { step(row, by: delta) } label: {
             Image(systemName: delta > 0 ? "plus" : "minus")
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(lit ? style.onAccent : style.label)
                 .frame(width: 36, height: 36)
                 .background(lit ? style.accent : style.control, in: .circle)
@@ -316,8 +320,8 @@ private struct GuestsPillShell<Label: View, Panel: View>: View {
                 label
                     .padding(.horizontal, 16)
                     .frame(height: height)
-                    .pieceLiquid(Capsule())
-                    .contentShape(Capsule())
+                    .pieceLiquid(PieceSquircle())
+                    .contentShape(PieceSquircle())
             }
             .buttonStyle(PieceLiquidPressStyle())
             .onGeometryChange(for: CGSize.self) { $0.size } action: { pillSize = $0 }
@@ -333,8 +337,8 @@ private struct GuestsPillShell<Label: View, Panel: View>: View {
                 .frame(width: panelSize.width, height: panelSize.height, alignment: .top)
                 .pieceBudContent(out: out)
                 .frame(width: size.width, height: size.height, alignment: .top)
-                .clipShape(RoundedRectangle(cornerRadius: out ? 28 : size.height / 2, style: .continuous))
-                .pieceLiquid(RoundedRectangle(cornerRadius: out ? 28 : size.height / 2, style: .continuous), interactive: false)
+                .clipShape(RoundedRectangle(cornerRadius: out ? 22 : size.height * 0.42, style: .continuous))
+                .pieceLiquid(RoundedRectangle(cornerRadius: out ? 22 : size.height * 0.42, style: .continuous), interactive: false)
                 .offset(y: out ? pillSize.height + PieceLiquid.joined : 0)
                 .animation(PieceMotion(reduceMotion: reduceMotion).morph, value: panelSize)
         }
@@ -378,7 +382,7 @@ private struct GuestsPillExample: View {
     var body: some View {
         VStack(spacing: 14) {
             Text("Who's coming")
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(GuestsPillStyle.standard.secondaryLabel)
             GuestsPill(adults: $adults, children: $children, pets: $pets)
                 .zIndex(1)
@@ -386,7 +390,7 @@ private struct GuestsPillExample: View {
         }
         .padding(.top, 120)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(GuestsPillStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(GuestsPillStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -540,7 +544,7 @@ private struct PiecePressStyle: ButtonStyle {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, bud, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -580,8 +584,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -598,8 +611,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -642,16 +655,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -678,6 +692,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -858,7 +892,7 @@ private final class PieceBuds {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -1140,7 +1174,7 @@ Colors for `GuestsPill`. `.standard` is the house palette.
 
 - It has sound built in: a ratchet as the panel opens and closes, and a tick for each count that climbs with the party. They are short Detent clicks rendered from code inside this file, so there are no audio files to add. They play beside the haptics, go quiet with the ringer switch and mix under music. Turn them off with the style's `sounds: false`, or for every piece at once with `@AppStorage("SwiftPiecesSoundsOff")`.
 - Tap the pill and a panel of steppers grows out of it, joined beneath it by a short neck of liquid glass: adults, children and, when you pass `pets`, pets.
-- Each tap flashes its button red, rolls the count and plays a soft haptic. A count at its limit dims its button. Adults and children together never pass `maximum`, and there is always at least one adult.
+- The person glyph in the pill is the accent red `#FF0000` (`Style.glyph`). Each tap flashes its button ink with a red symbol (`Style.onAccent`), rolls the count and plays a soft haptic. A count at its limit dims its button. Adults and children together never pass `maximum`, and there is always at least one adult.
 - The pill reads the party in words, "3 guests, 1 pet" by default, and resizes to fit once the panel has drained back. Pass `summary` for your own wording.
 - The panel opens over the content below, centred under the pill. Give the pill a higher `zIndex` than the views after it.
 - On iOS 26 the pill and panel are Liquid Glass; before that they are frosted. Under Reduce Transparency they are solid.

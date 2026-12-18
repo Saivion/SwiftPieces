@@ -121,15 +121,15 @@ export function ExportSheet({ studio, session, onClose }: { studio: Studio; sess
         </div>
         <div className="flex flex-none items-center gap-3 border-t border-[var(--line)] px-6 py-4">
           <p className="min-w-0 flex-1 text-[12.5px] leading-[18px] text-muted" aria-live="polite">
-            {error ? <span className="text-accent">{error}</span> : busy ? `Drawing ${busy.done} of ${busy.total}…` : done ? `${done} ${done === 1 ? "file" : "files"} saved to your downloads.` : pro ? `${count} ${count === 1 ? "file" : "files"}${count > 1 ? ", one zip for fastlane" : ""}` : <>{count} {count === 1 ? "file" : "files"}, ready once export is unlocked.</>}
+            {error ? <span className="text-danger">{error}</span> : busy ? `Drawing ${busy.done} of ${busy.total}…` : done ? `${done} ${done === 1 ? "file" : "files"} saved to your downloads.` : pro ? `${count} ${count === 1 ? "file" : "files"}${count > 1 ? ", one zip for fastlane" : ""}` : <>{count} {count === 1 ? "file" : "files"}, ready once export is unlocked.</>}
           </p>
           {pro || session === "checking" ? (
-          <button type="button" disabled={!!busy || !pro} onClick={() => void run()} className={cn("relative inline-flex h-10 flex-none items-center gap-2 overflow-hidden rounded-[17px] bg-foreground px-4 text-[13.5px] font-semibold text-background transition-opacity disabled:opacity-40", focus)}>
+          <button type="button" disabled={!!busy || !pro} onClick={() => void run()} className={cn("relative inline-flex h-10 flex-none items-center gap-2 overflow-hidden rounded-[17px] bg-foreground px-4 text-[13.5px] font-medium text-background transition-opacity disabled:opacity-40", focus)}>
             {busy ? <span aria-hidden className="absolute inset-y-0 left-0 bg-background/20 transition-[width]" style={{ width: `${(busy.done / Math.max(1, busy.total)) * 100}%` }} /> : null}
             <span className="relative flex items-center gap-2">{Icon.download}{busy ? "Exporting" : "Export"}</span>
           </button>
           ) : (
-            <a href={proSite.create} className={cn("inline-flex h-10 flex-none items-center gap-2 rounded-[17px] bg-foreground px-4 text-[13.5px] font-semibold text-background transition-opacity hover:opacity-90", focus)}>{Icon.download}Unlock Export</a>
+            <a href={proSite.create} className={cn("inline-flex h-10 flex-none items-center gap-2 rounded-[17px] bg-foreground px-4 text-[13.5px] font-medium text-background transition-opacity hover:opacity-90", focus)}>{Icon.download}Unlock Export</a>
           )}
         </div>
       </div>

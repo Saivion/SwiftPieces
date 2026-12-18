@@ -21,10 +21,10 @@ export function DoorLock({
         data-door-lock={door}
         className="mx-auto flex min-h-[60vh] max-w-[560px] flex-col items-center justify-center px-4 py-24 text-center"
       >
-        <p className="text-[13px] font-semibold tracking-[0.08em] text-muted uppercase">
+        <p className="chip-outline">
           Advent · Day {door}
         </p>
-        <h1 className="mt-3 text-[32px] leading-[1.15] font-semibold tracking-[-0.03em] text-balance sm:text-[40px]">
+        <h1 className="mt-4 text-[32px] leading-[1.2] font-normal tracking-[-0.025em] text-balance">
           This one opens on December {door}.
         </h1>
         <p className="mt-3 text-[15px] leading-[24px] text-muted">
@@ -32,7 +32,7 @@ export function DoorLock({
         </p>
         <Link
           href="/advent"
-          className="mt-7 inline-flex h-11 items-center rounded-[18px] bg-foreground px-5 text-[14.5px] font-semibold text-background"
+          className="mt-7 inline-flex h-11 items-center rounded-[18px] bg-foreground px-5 text-[14.5px] font-medium text-background"
         >
           See the calendar
         </Link>

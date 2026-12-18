@@ -49,7 +49,7 @@ export function Hero() {
         <Reveal priority delay={0.45} className="mt-9 flex flex-wrap items-center justify-center gap-2.5">
           <Button href="/components">Explore the library <Arrow /></Button>
           {/* The quiet second way in: words, the Beta badge and an arrow that nudges. */}
-          <Link href="/apps" className="group inline-flex h-[46px] items-center gap-2 px-2 text-[15px] font-semibold text-foreground">
+          <Link href="/apps" className="btn-glass group inline-flex h-11 items-center gap-2 rounded-[18px] px-5 text-[14.5px] font-medium">
             Try the new Playground
             <NewBadge>Beta</NewBadge>
             <Arrow />

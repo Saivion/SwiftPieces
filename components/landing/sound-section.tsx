@@ -70,7 +70,7 @@ export function SoundSection({ pieces }: { pieces: SoundPiece[] }) {
                   aria-pressed={live}
                   className={cn(
                     "relative block overflow-hidden rounded-[16px] transition-shadow duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40",
-                    live ? "ring-2 ring-[#ff0000]" : "ring-1 ring-[var(--line)]",
+                    live ? "ring-2 ring-foreground" : "ring-1 ring-[var(--line)]",
                   )}
                 >
                   <PreviewFrame
@@ -108,7 +108,7 @@ function Playing({ live }: { live: boolean }) {
   return (
     <span aria-hidden className={cn("flex h-3 items-end gap-[2px] transition-opacity duration-200", live ? "opacity-100" : "opacity-0")}>
       {[0, 150, 300].map((delay) => (
-        <span key={delay} className="sound-bar w-[3px] rounded-[1px] bg-[#ff0000]" style={{ animationDelay: `${delay}ms`, animationPlayState: live ? "running" : "paused" }} />
+        <span key={delay} className="sound-bar w-[3px] rounded-[1px] bg-foreground" style={{ animationDelay: `${delay}ms`, animationPlayState: live ? "running" : "paused" }} />
       ))}
     </span>
   );

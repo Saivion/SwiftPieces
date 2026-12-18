@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { blocks, font, ground, ink, signal } from "./palette";
+import { accent, font, ground, ink, status, surface } from "./palette";
 import { curve, follow, ms, pop, pressScale, reduced, rubberBand, shake, t, tiers } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -71,7 +71,7 @@ function Stage({ children, width = 440, scale = 1 }: { children: ReactNode; widt
   );
 }
 
-const meta: CSSProperties = { fontSize: u(11), fontWeight: 600, letterSpacing: "0.1em", color: ground.muted, textTransform: "uppercase", lineHeight: 1 };
+const meta: CSSProperties = { fontSize: u(11), fontWeight: 500, letterSpacing: "0.1em", color: ground.muted, textTransform: "uppercase", lineHeight: 1 };
 
 /** The digit roll `.numericText` plays: new digits rise in when the number grows and drop in when it shrinks. */
 const rollKeyframes = "@keyframes in-roll{from{transform:translateY(var(--roll,40%));opacity:0;filter:blur(2px)}to{transform:none;opacity:1;filter:none}}";
@@ -190,7 +190,7 @@ function Track({ lo = 0, hi, fill, active, move, moveMs, over = 0, width, handle
                 transition: t("transform", out ? liquid.split : liquid.home),
               }}>
                 <BudContent out={out}>
-                  <span className="tabular-nums" style={{ fontFamily: font.rounded, fontSize: u(15), fontWeight: 600, lineHeight: 1, color: ground.text }}>{readout}</span>
+                  <span className="tabular-nums" style={{ fontFamily: font.stack, fontSize: u(15), fontWeight: 500, lineHeight: 1, color: ground.text }}>{readout}</span>
                 </BudContent>
               </Liquid>
             </span>
@@ -204,14 +204,14 @@ function Track({ lo = 0, hi, fill, active, move, moveMs, over = 0, width, handle
             <Liquid radius={12} className="relative w-full overflow-hidden" style={{ height: u(FULL), clipPath: `inset(${u((FULL - h) / 2)} 0 round ${u(r)})`, transition: t("clip-path", band) }}>
               {dotRow(`color-mix(in srgb, ${ground.text} 22%, transparent)`)}
               <span data-motion className="absolute inset-0" style={{ background: fill, clipPath: span, transition: moveT("clip-path") }} />
-              <span data-motion className="absolute inset-0" style={{ clipPath: span, transition: moveT("clip-path") }}>{dotRow("rgba(20,20,20,.35)")}</span>
+              <span data-motion className="absolute inset-0" style={{ clipPath: span, transition: moveT("clip-path") }}>{dotRow(`color-mix(in srgb, ${accent.on} 45%, transparent)`)}</span>
               {handles ? (["lo", "hi"] as const).map((k) => {
                 const sunk = active && k === "lo";
                 const grow = (sunk ? 0.5 : 1) * (Math.max(h * 0.5, 4) / (FULL * 0.5));
                 return (
                   <span key={k} data-motion className="absolute inset-0" style={{ transform: `translateX(${(k === "lo" ? lo : hi) * 100}%)`, transition: moveT("transform") }}>
                     {/* Grows and sinks on the band's own beat, while its position tracks the fill edge. */}
-                    <span data-motion className="absolute top-1/2 rounded-full" style={{ left: u(k === "lo" ? 7 : -7), width: u(3), height: u(FULL * 0.5), background: ink, opacity: sunk ? 0.4 : 0.85, transform: `translate(-50%, -50%) scale(${sunk ? 0.5 : 1}, ${grow})`, transition: t(["transform", "opacity"], band) }} />
+                    <span data-motion className="absolute top-1/2 rounded-full" style={{ left: u(k === "lo" ? 7 : -7), width: u(3), height: u(FULL * 0.5), background: accent.on, opacity: sunk ? 0.4 : 0.85, transform: `translate(-50%, -50%) scale(${sunk ? 0.5 : 1}, ${grow})`, transition: t(["transform", "opacity"], band) }} />
                   </span>
                 );
               }) : null}
@@ -242,10 +242,10 @@ export function ExpandingTrackPreview() {
       <style>{rollKeyframes}</style>
       <div className="flex flex-col" style={{ gap: u(26) }}>
         {/* Untitled, as the Swift example's first track: its value buds out of the bar while it is held. */}
-        <Track hi={s.vol} fill={blocks.tangerine} active={s.active === "vol"} move={s.move} moveMs={s.ms} over={s.active === "vol" ? s.over : 0} width={412} dots={10} symbol="speaker" readout={String(Math.round(s.vol * 100))} />
+        <Track hi={s.vol} fill={accent.main} active={s.active === "vol"} move={s.move} moveMs={s.ms} over={s.active === "vol" ? s.over : 0} width={412} dots={10} symbol="speaker" readout={String(Math.round(s.vol * 100))} />
         <div>
           <TrackHeader label="Warmth"><Numeral value="3400K" size={36} /></TrackHeader>
-          <Track hi={0.18} fill={blocks.butter} active={false} moveMs={s.ms} width={412} dots={38} symbol="sun" />
+          <Track hi={0.18} fill={accent.main} active={false} moveMs={s.ms} width={412} dots={38} symbol="sun" />
         </div>
         <div>
           <TrackHeader label="Price per night">
@@ -253,7 +253,7 @@ export function ExpandingTrackPreview() {
               <Roll text={`$${lo}`} n={lo} roll={roll} /><span style={{ color: ground.muted }}> – </span>$160
             </span>
           </TrackHeader>
-          <Track lo={s.lo} hi={0.8} fill={blocks.sage} active={s.active === "lo"} move={s.move} moveMs={s.ms} width={448} handles dots={40} />
+          <Track lo={s.lo} hi={0.8} fill={accent.main} active={s.active === "lo"} move={s.move} moveMs={s.ms} width={448} handles dots={40} />
         </div>
       </div>
     </Stage>
@@ -287,14 +287,14 @@ const stepperSteps: readonly StepperState[] = [
 ];
 
 /**
- * The liquid stepper, as the Swift piece: signal minus and plus bubbles joined to a glass numeral pill by liquid necks.
+ * The liquid stepper, as the Swift piece: clear glass minus and plus bubbles joined to a glass numeral pill by liquid necks.
  * At a bound that button melts into the pill (its tint draining as it goes) and buds back out the moment it can act;
  * its slot keeps its width, so the stepper never changes size.
  */
-/** Ink on tinted glass: the house ink reads on signal, sage and butter alike. */
-const inkOnTint = ink;
+/** Ink on clear glass (Clear glass D1: the stepper's keys are glass, their glyphs ink). */
+const inkOnTint = ground.text;
 
-function Stepper({ value, min, max, block, press, tap, tapKey, scrub, ruler = 0, past = 0, track, stepMs }: { value: number; min: number; max: number; block?: string; press?: Key; tap?: Key; tapKey?: object; scrub?: boolean; ruler?: number; past?: number; track?: boolean; stepMs: number }) {
+function Stepper({ value, min, max, block, hot, press, tap, tapKey, scrub, ruler = 0, past = 0, track, stepMs }: { value: number; min: number; max: number; block?: string; hot?: boolean; press?: Key; tap?: Key; tapKey?: object; scrub?: boolean; ruler?: number; past?: number; track?: boolean; stepMs: number }) {
   const H = 50, gap = liquid.joined;
   const minusRef = useRef<HTMLSpanElement>(null), plusRef = useRef<HTMLSpanElement>(null);
   // A tap bounces its glyph once it commits; a scrub steps too fast for a bounce to read.
@@ -306,7 +306,7 @@ function Stepper({ value, min, max, block, press, tap, tapKey, scrub, ruler = 0,
   }, [tap, tapKey]);
   // Past a bound the pill strains against the stop with rubber-band resistance, about 4pt at most.
   const pull = rubberBand(past, 8);
-  const numeralInk = block ? inkOnTint : ground.text;
+  const numeralInk = hot ? accent.main : block ? inkOnTint : ground.text;
   const button = (name: Key, out: boolean) => {
     const down = press === name;
     // Home is just inside the pill's nearest end, shrunk, where the two are one shape.
@@ -314,8 +314,8 @@ function Stepper({ value, min, max, block, press, tap, tapKey, scrub, ruler = 0,
     return (
       <span className="flex items-center justify-center" style={{ width: u(H), height: u(H) }}>
         <span data-motion className="flex" style={{ transform: `scale(${down ? 0.9 : 1})`, transition: t("transform", down ? "press" : "release") }}>
-          <Liquid tint={out ? signal.fill : undefined} bud={{ out, home: [name === "minus" ? home : -home, 0] }} className="flex items-center justify-center" style={{ width: u(H), height: u(H), color: inkOnTint }}>
-            <BudContent out={out}><span ref={name === "plus" ? plusRef : minusRef} data-motion style={{ display: "flex" }}><Glyph name={name} size={17} stroke={3} /></span></BudContent>
+          <Liquid bud={{ out, home: [name === "minus" ? home : -home, 0] }} className="flex items-center justify-center" style={{ width: u(H), height: u(H), color: inkOnTint }}>
+            <BudContent out={out}><span ref={name === "plus" ? plusRef : minusRef} data-motion style={{ display: "flex" }}><Glyph name={name} size={17} stroke={2} /></span></BudContent>
           </Liquid>
         </span>
       </span>
@@ -332,7 +332,7 @@ function Stepper({ value, min, max, block, press, tap, tapKey, scrub, ruler = 0,
             // Grabbed, the tab lifts; let go, it lands with a little give.
             transform: `scale(${scrub ? 1.04 : 1})`, transition: t("transform", scrub ? "press" : "release"),
           }}>
-            <span className="tabular-nums" style={{ fontFamily: font.rounded, fontSize: u(22), fontWeight: 600, lineHeight: 1 }}><Roll text={String(value)} n={value} roll={!scrub} /></span>
+            <span className="tabular-nums" style={{ fontFamily: font.stack, fontSize: u(22), fontWeight: 400, lineHeight: 1 }}><Roll text={String(value)} n={value} roll={!scrub} /></span>
             {/* The ruler follows the lift a beat behind and runs with the finger; at a stop it holds still. */}
             <span data-motion className="absolute inset-x-0 bottom-0 overflow-hidden" style={{ height: u(12), opacity: scrub ? 1 : 0, transition: t("opacity", follow("press", 1)), maskImage: "linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)", WebkitMaskImage: "linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)" }}>
               <span data-motion className="absolute bottom-0 flex items-end" style={{ left: u(-70), bottom: u(2), gap: u(5.5), transform: `translateX(${u(ruler)})`, transition: track ? tracking("transform", stepMs) : "none" }}>
@@ -353,8 +353,8 @@ export function ScrubStepperPreview() {
     <Stage width={200} scale={2.6}>
       <style>{rollKeyframes}</style>
       <div className="flex flex-col items-center" style={{ gap: u(14) }}>
-        <Stepper value={s.guests} min={1} max={10} press={s.press} tap={s.tap} tapKey={s} scrub={s.scrub} ruler={s.ruler} past={s.past} track={s.track} stepMs={s.ms} />
-        <Stepper value={s.chairs} min={0} max={3} block={blocks.sage} press={s.pressChairs ? "plus" : undefined} tap={s.tapChairs ? "plus" : undefined} tapKey={s} stepMs={s.ms} />
+        <Stepper hot value={s.guests} min={1} max={10} press={s.press} tap={s.tap} tapKey={s} scrub={s.scrub} ruler={s.ruler} past={s.past} track={s.track} stepMs={s.ms} />
+        <Stepper value={s.chairs} min={0} max={3} press={s.pressChairs ? "plus" : undefined} tap={s.tapChairs ? "plus" : undefined} tapKey={s} stepMs={s.ms} />
       </div>
     </Stage>
   );
@@ -420,7 +420,7 @@ function Rail({ options, selected, from, multi, counts, pressed }: { options: st
   const trail = follow("snap", 2);
   // Home for the Clear chip: just inside the leading end of the chip at the front.
   const clearHome = (clear ? CLEAR_W + GAP : 0) + (CLEAR_W * liquid.homeScale) / 2 - CLEAR_W / 2;
-  const label: CSSProperties = { fontSize: u(14), fontWeight: 600 };
+  const label: CSSProperties = { fontSize: u(14), fontWeight: 500 };
   return (
     // Drawn a little taller than its row and pulled back by the same amount, so the glass's lift has room inside the clip.
     <div className="relative overflow-hidden" style={{ height: u(ROW + RAIL_LIFT * 2), marginBlock: u(-RAIL_LIFT), maskImage: mask, WebkitMaskImage: mask }}>
@@ -434,7 +434,7 @@ function Rail({ options, selected, from, multi, counts, pressed }: { options: st
               <span data-motion className="block h-full w-full" style={{ transform: `scale(${pressed === "Clear" ? pressScale(CLEAR_W, H) : 1})`, transition: t("transform", pressed === "Clear" ? "press" : "release") }}>
                 <Liquid bud={{ out: clear, home: [clearHome, 0] }} className="flex h-full w-full items-center justify-center tabular-nums" style={{ ...label, color: ground.text }}>
                   <BudContent out={clear}>
-                    <span className="flex items-center" style={{ gap: u(5) }}><Glyph name="xmark" size={12} stroke={3.2} /><Roll text={String(count)} n={count} roll={showing.current} /></span>
+                    <span className="flex items-center" style={{ gap: u(5) }}><Glyph name="xmark" size={12} stroke={2.2} /><Roll text={String(count)} n={count} roll={showing.current} /></span>
                   </BudContent>
                 </Liquid>
               </span>
@@ -452,30 +452,30 @@ function Rail({ options, selected, from, multi, counts, pressed }: { options: st
               <span key={o} data-motion className="absolute" style={{ left: 0, top: u(TOP), width: u(p.w), height: u(H), zIndex: multi ? (picked ? options.length - i : options.length + 1) : undefined, transform: `translateX(${u(p.x)})`, transition: [t("transform", follow("snap", picked ? 0 : 2)), t("width", "morph")].join(", ") }}>
                 {/* The shared press sinks with no bounce and springs back through rest; a pick's tint comes on with it. */}
                 <span data-motion className="block h-full w-full" style={{ transform: `scale(${down ? pressScale(p.w, H) : 1})`, transition: t("transform", down ? "press" : "release") }}>
-                  <Liquid tint={picked ? signal.fill : undefined} className="flex h-full w-full items-center justify-center whitespace-nowrap" style={{ ...label, gap: u(6), color: picked ? ink : ground.text, transition: t(["background-color", "color"], "snap") }}>
+                  <Liquid tint={picked ? surface.lensSolid : surface.trackSolid} className="flex h-full w-full items-center justify-center whitespace-nowrap" style={{ ...label, gap: u(6), color: ground.text, fontWeight: picked ? 500 : 400, transition: t(["background-color", "color"], "snap") }}>
                     {/* A glyph arriving inside the glass blurs in. */}
-                    {picked ? <span data-motion style={{ display: "flex", animation: `fr-swap ${curve("snap").ms}ms ${curve("snap").easing} both` }}><Glyph name="check" size={12} stroke={3.4} /></span> : null}
+                    {picked ? <span data-motion style={{ display: "flex", color: accent.main, animation: `fr-swap ${curve("snap").ms}ms ${curve("snap").easing} both` }}><Glyph name="check" size={12} stroke={2.2} /></span> : null}
                     {o}
-                    {counts ? <span className="tabular-nums" style={{ fontSize: u(12), fontWeight: 600, color: picked ? "rgba(20,20,20,.62)" : ground.muted, transition: t("color", "snap") }}>{counts[o]}</span> : null}
+                    {counts ? <span className="tabular-nums" style={{ fontSize: u(12), fontWeight: 500, color: ground.muted, transition: t("color", "snap") }}>{counts[o]}</span> : null}
                   </Liquid>
                 </span>
               </span>
             );
           })}
           {sel ? (
-            // Single-select: one red glass puck between its live edges, melting into each chip it crosses. Inside it
+            // Single-select: one brighter glass lens between its live edges, melting into each chip it crosses. Inside it
             // every label is drawn in its ink, cut to the same outline, so a label turns exactly under the puck's
             // edge as it passes instead of crossfading.
-            <Liquid tint={signal.fill} className="absolute overflow-hidden" style={{
+            <Liquid tint={surface.lensSolid} className="absolute overflow-hidden" style={{
               top: u(TOP), height: u(H), left: "var(--fr-lo)", width: "calc(var(--fr-hi) - var(--fr-lo))",
               "--fr-lo": u(sel.x), "--fr-hi": u(sel.x + sel.w),
               transition: [t("--fr-hi", rightward ? "snap" : trail), t("--fr-lo", rightward ? trail : "snap")].join(", "),
             } as CSSProperties}>
               {/* The puck's own face over the chips' labels, as the glass hides what is under it. */}
-              <span className="absolute inset-0" style={{ background: signal.fill }} />
+              <span className="absolute inset-0" style={{ background: surface.lensSolid }} />
               <span className="absolute top-0" style={{ left: "calc(var(--fr-lo) * -1)", width: u(contentW), height: u(H) }}>
                 {pos.map((p) => (
-                  <span key={p.o} className="absolute flex items-center justify-center whitespace-nowrap" style={{ ...label, left: u(p.x), top: 0, width: u(p.w), height: u(H), color: signal.on }}>{p.o}</span>
+                  <span key={p.o} className="absolute flex items-center justify-center whitespace-nowrap" style={{ ...label, left: u(p.x), top: 0, width: u(p.w), height: u(H), color: accent.main, fontWeight: 500 }}>{p.o}</span>
                 ))}
               </span>
             </Liquid>
@@ -520,8 +520,8 @@ const secureSteps: readonly SecureState[] = [
   { typed: 10, focus: "none", error: true, ms: 2000 },
   { typed: 10, focus: "none", error: false, ms: 900 },
 ];
-/** Weak and fair warn in butter; good and strong read sage, as the Swift piece's house strength tints. */
-const LEVELS = [["Weak", blocks.butter], ["Fair", blocks.butter], ["Good", blocks.sage], ["Strong", blocks.sage]] as const;
+/** The level as a word in its status colour (Clear glass: red and green only as a word); the gauge itself is ink. */
+const LEVELS = [["Weak", status.bad], ["Fair", ground.muted], ["Good", status.ok], ["Strong", status.ok]] as const;
 const SE_W = 452, FIELD_H = 48, RULE_H = 30, METER_H = 22, ERROR_H = 26;
 /** Everything below the field lines up with it; the reveal bubble alone sits beyond it. */
 const COLUMN = SE_W - FIELD_H - liquid.joined;
@@ -547,19 +547,19 @@ function Room({ open, height, children }: { open: boolean; height: number; child
 
 /** The glass field and the round reveal bubble joined to it. The field's tint carries its state. */
 function FieldRow({ text, focused, tint, check, revealed, pressed }: { text: string; focused?: boolean; tint?: string; check?: boolean; revealed?: boolean; pressed?: boolean }) {
-  const inked = tint ? ink : ground.text;
+  const inked = ground.text;
   return (
     // Over the rooms below it, so a bubble at home sits under the field and melts into it.
     <div className="relative flex items-center" style={{ gap: u(liquid.joined), height: u(FIELD_H), zIndex: 1 }}>
       <Liquid radius={16} tint={tint} className="relative flex h-full flex-1 items-center" style={{ paddingInline: u(16), transition: t("background-color", check ? "success" : "dismiss") }}>
         <span className="flex flex-1 items-center" style={{ gap: u(4), color: inked }}>
           {revealed
-            ? <span style={{ fontSize: u(16), fontWeight: 600, lineHeight: 1 }}>{text}</span>
+            ? <span style={{ fontSize: u(16), fontWeight: 500, lineHeight: 1 }}>{text}</span>
             : Array.from({ length: text.length }, (_, i) => <span key={i} className="rounded-full" style={{ width: u(7), height: u(7), background: "currentColor" }} />)}
-          {focused ? <span data-motion style={{ width: u(2), height: u(20), marginLeft: u(2), background: "currentColor", animation: "in-caret 1s steps(1) infinite" }} /> : null}
+          {focused ? <span data-motion style={{ width: u(2), height: u(20), marginLeft: u(2), background: accent.main, animation: "in-caret 1s steps(1) infinite" }} /> : null}
         </span>
         {/* The outcome blurs into the sage glass on the success beat, and out as it drains. */}
-        <span data-motion className="flex" style={{ color: ink, opacity: check ? 1 : 0, filter: `blur(${check ? 0 : 4}px)`, transition: t(["opacity", "filter"], check ? "success" : "dismiss") }}><Glyph name="check" size={16} stroke={3} /></span>
+        <span data-motion className="flex" style={{ color: status.ok, opacity: check ? 1 : 0, filter: `blur(${check ? 0 : 4}px)`, transition: t(["opacity", "filter"], check ? "success" : "dismiss") }}><Glyph name="check" size={16} stroke={2.2} /></span>
         {/* The focus ring, a few points in from the edge so the reveal bubble's neck never cuts it. */}
         <span data-motion className="pointer-events-none absolute" style={{ inset: u(3), borderRadius: u(13), boxShadow: `inset 0 0 0 ${u(2)} ${inked}`, opacity: focused ? 1 : 0, transition: t("opacity", "snap") }} />
       </Liquid>
@@ -585,15 +585,15 @@ function Rule({ label, met, pops, out, index, above }: { label: string; met: boo
   return (
     // The pop wraps the bubble, as `.piecePop` wraps the glass, so the click and the swell add up.
     <span data-motion className="absolute" style={{ left: u(col * (cw + liquid.apart)), top: u(top), width: u(cw), height: u(RULE_H), animation: met && pops ? "se-pop 640ms ease-out" : undefined }}>
-      <Liquid tint={out && met ? blocks.sage : undefined} className="flex h-full w-full items-center" style={{
-        ...budUp(out, rise, delay), paddingInline: u(12), color: met ? ink : ground.muted, fontSize: u(12.5), fontWeight: 600,
+      <Liquid className="flex h-full w-full items-center" style={{
+        ...budUp(out, rise, delay), paddingInline: u(12), color: met ? ground.text : ground.muted, fontSize: u(12.5), fontWeight: 500,
         transition: [budUp(out, rise, delay).transition, t(["background-color", "color"], met ? "snap" : "dismiss")].join(", "),
       }}>
         <BudContent out={out}>
           <span className="flex items-center" style={{ gap: u(6) }}>
             <svg aria-hidden viewBox="0 0 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round" style={{ width: u(14), height: u(14), flexShrink: 0 }}>
-              <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2.4" style={{ opacity: met ? 0 : 0.6, transition: t("opacity", met ? "snap" : "dismiss") }} />
-              <path data-motion d="M5 12.5l4.5 4.5L19 7" stroke={ink} strokeWidth="3.4" pathLength={1} strokeDasharray={1} strokeDashoffset={met ? 0 : 1} style={{ transition: met ? t("stroke-dashoffset", "snap", 80) : t("stroke-dashoffset", "dismiss") }} />
+              <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" style={{ opacity: met ? 0 : 0.6, transition: t("opacity", met ? "snap" : "dismiss") }} />
+              <path data-motion d="M5 12.5l4.5 4.5L19 7" stroke={status.ok} strokeWidth="2.6" pathLength={1} strokeDasharray={1} strokeDashoffset={met ? 0 : 1} style={{ transition: met ? t("stroke-dashoffset", "snap", 80) : t("stroke-dashoffset", "dismiss") }} />
             </svg>
             {label}
           </span>
@@ -625,20 +625,20 @@ export function SecureEntryPreview() {
       <div className="flex flex-col">
         <p style={meta}>New password</p>
         <LiquidGroup unit={u(1)} axis="both" style={{ marginTop: u(8) }}>
-          <FieldRow text={pw} focused={s.focus === "new"} tint={complete ? blocks.sage : undefined} check={complete} revealed={s.reveal} pressed={s.pressEye} />
+          <FieldRow text={pw} focused={s.focus === "new"} check={complete} revealed={s.reveal} pressed={s.pressEye} />
           <div style={{ width: u(COLUMN) }}>
             <Room open={meterOpen} height={liquid.apart + METER_H}>
               {/* The gauge is a reading, not glass: transparent in the glass pass, so nothing melts into it. */}
               <Liquid tint="transparent" radius={0} className="absolute left-0 flex items-center" style={{ top: u(liquid.apart), width: u(COLUMN - 64 - 10), height: u(METER_H), opacity: meterOpen ? 1 : 0, transition: t("opacity", meterOpen ? "reveal" : "dismiss") }}>
                 {/* A gauge, not a toy: the fill changes length on `value`, without overshoot, so the reading never wobbles. */}
                 <span className="relative w-full overflow-hidden rounded-full" style={{ height: u(8), background: `color-mix(in srgb, ${ground.muted} 22%, transparent)` }}>
-                  <span data-motion className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${score * 25}%`, background: levelColor, transition: t(["width", "background-color"], "value") }} />
+                  <span data-motion className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${score * 25}%`, background: ink, transition: t(["width", "background-color"], "value") }} />
                 </span>
               </Liquid>
-              <Liquid tint={meterOpen ? levelColor : undefined} className="absolute right-0 flex items-center justify-center" style={{
+              <Liquid className="absolute right-0 flex items-center justify-center" style={{
                 ...budUp(meterOpen, homeRise(liquid.apart + METER_H / 2, METER_H)), top: u(liquid.apart), width: u(64), height: u(METER_H),
-                color: ink, fontSize: u(10), fontWeight: 600, letterSpacing: "0.08em",
-                transition: [budUp(meterOpen, 0).transition, t("background-color", "value")].join(", "),
+                color: levelColor, fontSize: u(10), fontWeight: 500, letterSpacing: "0.08em",
+                transition: [budUp(meterOpen, 0).transition, t("color", "value")].join(", "),
               }}>
                 {/* The level's label morphs letter by letter as the score changes. */}
                 <BudContent out={meterOpen}><MorphText text={level.toUpperCase()} /></BudContent>
@@ -652,16 +652,16 @@ export function SecureEntryPreview() {
         <p style={{ ...meta, marginTop: u(26) }}>Confirm password</p>
         <div ref={shakeRef} style={{ marginTop: u(8) }}>
           <LiquidGroup unit={u(1)} axis="both">
-            <FieldRow text={TARGET} tint={s.error ? blocks.butter : undefined} />
+            <FieldRow text={TARGET} />
             <div style={{ width: u(COLUMN) }}>
               <Room open={s.error} height={liquid.joined + ERROR_H}>
                 {/* The ring of tint and the shake lead; the chip buds out of the field's bottom edge and stays joined to it. */}
-                <Liquid tint={s.error ? blocks.butter : undefined} className="absolute left-0 inline-flex items-center whitespace-nowrap" style={{
+                <Liquid className="absolute left-0 inline-flex items-center whitespace-nowrap" style={{
                   ...budUp(s.error, homeRise(liquid.joined + ERROR_H / 2, ERROR_H)), top: u(liquid.joined), height: u(ERROR_H), paddingInline: u(12),
-                  color: ink, fontSize: u(12.5), fontWeight: 600,
-                  transition: [budUp(s.error, 0).transition, t("background-color", s.error ? "error" : "dismiss")].join(", "),
+                  color: status.bad, fontSize: u(12.5), fontWeight: 500,
+                  transition: budUp(s.error, 0).transition,
                 }}>
-                  <BudContent out={s.error}><span className="flex items-center" style={{ gap: u(5) }}><Glyph name="bang" size={12} stroke={3.2} />Passwords do not match</span></BudContent>
+                  <BudContent out={s.error}><span className="flex items-center" style={{ gap: u(5) }}><Glyph name="bang" size={12} stroke={2.2} />Passwords do not match</span></BudContent>
                 </Liquid>
               </Room>
             </div>

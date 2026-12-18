@@ -184,9 +184,9 @@ public struct SignaturePad: View {
         public var label: Color
         /// The baseline and the hint.
         public var secondary: Color
-        /// The sign-here cross: the one accent on the pad.
+        /// The sign-here cross: the accent red `#FF0000`, the one red spot.
         public var mark: Color
-        /// The glass tint of the Signed chip that appears once the signature counts.
+        /// The check and word of the clear glass Signed chip that appears once the signature counts: the status green.
         public var signed: Color
         /// The glass tint of the Type instead, Undo and Clear bubbles. `.clear`, the default, leaves them neutral glass.
         public var control: Color
@@ -200,11 +200,11 @@ public struct SignaturePad: View {
         /// Pass only what you want to change; `nil` colors keep the house palette value.
         public init(pad: Color? = nil, ink: Color? = nil, label: Color? = nil, secondary: Color? = nil, mark: Color? = nil, signed: Color? = nil, control: Color? = nil, lineWidth: CGFloat = 5, cornerRadius: CGFloat = 26, height: CGFloat? = 200) {
             self.pad = pad ?? adaptive(light: 0xFFFFFF, dark: 0x1C1C1C)
-            self.ink = ink ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.label = label ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.secondary = secondary ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
-            self.mark = mark ?? adaptive(light: 0xFF0000, dark: 0xFF0000)
-            self.signed = signed ?? adaptive(light: 0x00C4A7, dark: 0x00C4A7)
+            self.ink = ink ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondary = secondary ?? adaptive(light: 0x404040, dark: 0xA6A49F)
+            self.mark = mark ?? Color(red: 1, green: 0, blue: 0)
+            self.signed = signed ?? adaptive(light: 0x1F8F45, dark: 0x3CCF6A)
             self.control = control ?? .clear
             self.lineWidth = max(lineWidth, 0.5)
             self.cornerRadius = cornerRadius
@@ -302,7 +302,7 @@ public struct SignaturePad: View {
                 .overlay(alignment: .topTrailing) { signedChip.padding(14) }
             controls
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         .animation(motion.snap, value: typing)
         // The chip pops in with the success tap the first time a signature counts, lands on a snap after later pauses,
@@ -363,20 +363,20 @@ public struct SignaturePad: View {
         .onGeometryChange(for: CGSize.self) { $0.size } action: { padSize = $0 }
     }
 
-    /// A small sage glass Signed chip in the paper's top trailing corner once the signing is done: the signature
+    /// A small clear glass Signed chip, its check and word green, in the paper's top trailing corner once the signing is done: the signature
     /// counts (a stray dot never shows it) and the pad has been still for a moment. It never takes a touch. Nothing on the pad is glass for it to bud from, so it rises in on its own. VoiceOver
     /// already reads Signed as the pad's value, so the chip stays out of the tree.
     @ViewBuilder private var signedChip: some View {
         if showsSigned {
             PieceLiquidGroup {
                 Label(String(localized: "Signed"), systemImage: "checkmark")
-                    .font(.caption.weight(.semibold))
+                    .font(.caption.weight(.medium))
                     .labelStyle(SignedLabelStyle())
-                    // House ink: it reads on sage, in light and dark alike.
-                    .foregroundStyle(Color(red: 0x14 / 255, green: 0x14 / 255, blue: 0x14 / 255))
+                    // Success is a green word and check on clear glass.
+                    .foregroundStyle(style.signed)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
-                    .pieceLiquid(.capsule, tint: style.signed, interactive: false)
+                    .pieceLiquid(PieceSquircle(), interactive: false)
             }
             // Grows from its trailing end, out of the corner it sits in.
             .transition(LiquidRise(scale: 0.6, shift: 12, reduceMotion: reduceMotion))
@@ -391,7 +391,7 @@ public struct SignaturePad: View {
             Spacer(minLength: 0)
             HStack(alignment: .lastTextBaseline, spacing: 10) {
                 Image(systemName: "xmark")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(style.mark)
                     .padding(.bottom, 9)
                     .accessibilityHidden(true)
@@ -406,7 +406,7 @@ public struct SignaturePad: View {
             // The status line: the hint while the pad is empty.
             HStack(alignment: .top, spacing: 8) {
                 Text(prompt)
-                    .font(.footnote.weight(.semibold))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(style.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
@@ -532,7 +532,7 @@ public struct SignaturePad: View {
                 toolbar(stacked: true)
             }
         }
-        .font(.subheadline.weight(.semibold))
+        .font(.subheadline.weight(.medium))
         .frame(maxWidth: .infinity)
     }
 
@@ -605,7 +605,7 @@ public struct SignaturePad: View {
                             .id(typing)
                             .transition(motion.swap)
                     }
-                    PieceMorphText(text: typing ? String(localized: "Draw instead") : String(localized: "Type instead"), font: .subheadline.weight(.semibold))
+                    PieceMorphText(text: typing ? String(localized: "Draw instead") : String(localized: "Type instead"), font: .subheadline.weight(.medium))
                 }
             }
             .buttonStyle(PadButtonStyle(color: style.label, tint: controlTint))
@@ -928,7 +928,7 @@ private struct PadButtonStyle: ButtonStyle {
             .pieceBudContent(out: out)
             .padding(.horizontal, round ? 0 : 16)
             .frame(minWidth: 40, minHeight: 40)
-            .pieceLiquid(.capsule, tint: tint, interactive: false)
+            .pieceLiquid(PieceSquircle(), tint: tint, interactive: false)
             // A shallower sink than the default, about 1.5pt a side: the chrome stays quiet next to the ink.
             .modifier(LiquidPress(pressed: configuration.isPressed, depth: 1.5))
             .padding(2)
@@ -1030,7 +1030,7 @@ private struct SignaturePadExample: View {
         SignaturePad(signature: $signature)
             .padding(.horizontal, 20)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+            .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -1140,7 +1140,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, bud, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, bud, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -1180,8 +1180,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -1198,8 +1207,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -1242,16 +1251,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1278,6 +1288,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -1409,7 +1439,7 @@ private final class PieceBuds {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -1502,11 +1532,11 @@ Signature capture that feels like ink, bound to a `SignaturePad.Signature` value
 - Ink is weighted by speed, the way a pen behaves: each sample's width falls from `Style.lineWidth` toward about half of it as the finger speeds up, eased over 35 ms so strokes swell and thin smoothly. The line runs through the midpoints of the touch samples as quadratic curves, cut into short pieces whose widths interpolate, so there are no corners or width steps, and long gaps from very fast strokes are bridged by the same curves.
 - Each stroke is its own `Canvas` layer, grouped into a few paths by width. Finished strokes never redraw while you sign, so long signatures stay smooth.
 - A tap draws a dot. `isEmpty` stays `true` until there is at least `Signature.minimumInk` of ink (12% of the pad width, about 40pt on a phone) or a typed name, so a stray tap or speck never enables your submit button. `strokes.isEmpty` tells you whether anything is on the pad at all, and `inkLength` lets you set a stricter rule.
-- Points are stored in the pad's coordinates together with the pad size they were captured at (`canvasSize`). When the pad changes size (rotation, split view, a different `Style.height`) the signature scales uniformly, anchored to the bottom and the leading edge so it stays on the line next to the cross. Strokes added after a resize join the same space.
+- Points are stored in the pad's coordinates together with the pad size they were captured at (`canvasSize`). When the pad changes size (rotation, split view, a different `Style.height`) the signature scales uniformly, anchored to the bottom and the leading edge so it stays on the line next to the cross (the sign-here mark, in the accent red `#FF0000`, `Style.mark`). Strokes added after a resize join the same space.
 - Undo removes the last stroke with a short fade and a rigid tick. Clear fades out the whole signature at once with a medium tick, and Undo right after Clear fades it all back in, until anything else changes. A soft tick marks the first touch of each stroke. With a hardware keyboard, Command-Z undoes and Command-Delete clears.
 - The ink itself is never animated: each stroke draws under the finger as it moves and stays exactly as drawn when the finger lifts, so the export matches the screen. Only the chrome around it moves, and quietly.
 - The "Sign here" hint fades and drops a few points on the first touch, and settles back in when the pad is empty again.
-- Once the signature counts and the pad has been still for a moment, a small sage glass Signed chip pops in at the far end of the status line under the baseline, where the hint sat, with a bounce and a success tap, the first time for each signature. When it comes back after a later pause it lands with just a little give and no tap, so a signature written in parts doesn't celebrate on every pause. Ink and a typed name arm apart: the tap re-arms once the ink no longer counts or the name is blank, so Type instead and back never replays it for the same strokes, and a draft passed in already signed doesn't tap on appear. It steps out quickly when the finger comes back, and a stroke that starts under it still draws.
+- Once the signature counts and the pad has been still for a moment, a small clear glass Signed chip, its check and word green, pops in at the far end of the status line under the baseline, where the hint sat, with a bounce and a success tap, the first time for each signature. When it comes back after a later pause it lands with just a little give and no tap, so a signature written in parts doesn't celebrate on every pause. Ink and a typed name arm apart: the tap re-arms once the ink no longer counts or the name is blank, so Type instead and back never replays it for the same strokes, and a draft passed in already signed doesn't tap on appear. It steps out quickly when the finger comes back, and a stroke that starts under it still draws.
 - The toolbar is one liquid glass shape floating centred under the paper, on the page rather than on the paper, where clear glass would all but vanish. Type instead is the pill in the middle; Undo (a round bubble) rests joined to its leading end and Clear (a capsule) to its trailing end, so liquid necks hold the three together and they read as one control. Each bubble is there only while it can act. The moment there is something to take back or clear, it buds out of its end of the pill, born inside it and springing to its place; when there is nothing left to undo or clear it melts back into the pill on a spring with no bounce, its label going first. Clear melts home after Clear, while Undo stays out to bring the signature back. Both side slots keep their width while a bubble is away, so the pill never moves.
 - The bubbles sink about 1.5 pt a side under the finger and spring back with a little bounce, and their labels dim while pressed. Glass is neutral; `Style.control` tints it.
 - A drag that starts in the pad draws from the first touch and never scrolls an enclosing `ScrollView` or `Form`; a drag that starts outside the pad scrolls as usual. If the system cancels a touch (a call, a presented sheet), the stroke so far is kept.

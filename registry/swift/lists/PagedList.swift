@@ -248,13 +248,13 @@ public struct PagedList<Item: Identifiable & Sendable, Cursor: Sendable, Row: Vi
         .padding(.vertical, 8)
     }
 
-    /// The first page failed: a butter glass bubble with the warning, the message, and a signal glass Try again button.
+    /// The first page failed: a red glass bubble with the warning, the message, and an ink glass Try again button.
     /// The bubble and the button sit far apart by design, so each is its own group and the lift falls on the glass alone.
     private func failure(_ error: any Error) -> some View {
         VStack(spacing: 14) {
             PieceLiquidGroup {
                 Image(systemName: "exclamationmark")
-                    .font(.title3.weight(.semibold))
+                    .font(.title3.weight(.medium))
                     .foregroundStyle(style.ink)
                     .frame(width: avatar * 1.3, height: avatar * 1.3)
                     .pieceLiquid(.circle, tint: style.error, interactive: false)
@@ -262,7 +262,7 @@ public struct PagedList<Item: Identifiable & Sendable, Cursor: Sendable, Row: Vi
             .accessibilityHidden(true)
             VStack(spacing: 6) {
                 Text("Couldn't load")
-                    .font(.headline)
+                    .font(.headline.weight(.medium))
                     .foregroundStyle(style.text)
                 Text(errorMessage(error))
                     .font(.subheadline)
@@ -280,7 +280,7 @@ public struct PagedList<Item: Identifiable & Sendable, Cursor: Sendable, Row: Vi
             }
             .opacity(isEnabled ? 1 : 0.5)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .padding(32)
         .frame(maxWidth: 420)
     }
@@ -289,14 +289,14 @@ public struct PagedList<Item: Identifiable & Sendable, Cursor: Sendable, Row: Vi
         VStack(spacing: 12) {
             PieceLiquidGroup {
                 Image(systemName: "tray")
-                    .font(.title3.weight(.semibold))
+                    .font(.title3.weight(.medium))
                     .foregroundStyle(style.secondaryText)
                     .frame(width: avatar * 1.3, height: avatar * 1.3)
                     .pieceLiquid(.circle, tint: reduceTransparency ? style.field : nil, interactive: false)
             }
             .accessibilityHidden(true)
             Text(emptyMessage)
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(style.secondaryText)
                 .multilineTextAlignment(.center)
         }
@@ -308,16 +308,16 @@ public struct PagedList<Item: Identifiable & Sendable, Cursor: Sendable, Row: Vi
 public struct PagedListStyle: Sendable {
     /// Titles in the empty and error views, and the failure pill's title.
     public var text: Color
-    /// Messages, the end footer and the spinner.
+    /// Messages and the end footer.
     public var secondaryText: Color
     /// Skeleton blocks, and the status pill's solid fill under Reduce Transparency (it is liquid glass otherwise).
     public var field: Color
-    /// The warning disc on a failure pill and the glass tint of the first-page error bubble. Butter by default: the
-    /// house colour for warnings and errors.
+    /// The warning disc on a failure pill and the glass tint of the first-page error bubble. Status red by default:
+    /// the house colour for an error badge.
     public var error: Color
-    /// The glass tint of the Retry bubble and the Try again button. Signal red by default: the primary action.
+    /// The glass tint of the Retry bubble and the Try again button. Ink by default: the primary action.
     public var retry: Color
-    /// The disc behind the check on the end footer.
+    /// The disc behind the check on the end footer. Status green by default: success.
     public var end: Color
     /// Text and glyphs on tints and discs.
     public var ink: Color
@@ -327,19 +327,22 @@ public struct PagedListStyle: Sendable {
     public var contentPadding: CGFloat
     /// Skeleton rows shown while the first page loads.
     public var skeletonRows: Int
+    /// The accent red `#FF0000`: the footer's loading spinner, and the glyph and spinner inside the ink Retry bubble.
+    public var accent: Color
 
     /// Pass only what you want to change; `nil` keeps the house palette value.
-    public init(text: Color? = nil, secondaryText: Color? = nil, field: Color? = nil, error: Color? = nil, retry: Color? = nil, end: Color? = nil, ink: Color? = nil, rowSpacing: CGFloat = 8, contentPadding: CGFloat = 16, skeletonRows: Int = 8) {
-        self.text = text ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-        self.secondaryText = secondaryText ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
-        self.field = field ?? adaptive(light: 0xE9E7E1, dark: 0x262626)
-        self.error = error ?? adaptive(light: 0xFFC21A, dark: 0xFFC21A)
-        self.retry = retry ?? adaptive(light: 0xFF0000, dark: 0xFF0000)
-        self.end = end ?? adaptive(light: 0x00C4A7, dark: 0x00C4A7)
-        self.ink = ink ?? adaptive(light: 0x141414, dark: 0x141414)
+    public init(text: Color? = nil, secondaryText: Color? = nil, field: Color? = nil, error: Color? = nil, retry: Color? = nil, end: Color? = nil, ink: Color? = nil, rowSpacing: CGFloat = 8, contentPadding: CGFloat = 16, skeletonRows: Int = 8, accent: Color? = nil) {
+        self.text = text ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+        self.secondaryText = secondaryText ?? adaptive(light: 0x404040, dark: 0xA6A49F)
+        self.field = field ?? adaptive(light: 0xE9E9E9, dark: 0x262626)
+        self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)
+        self.retry = retry ?? Color.primary
+        self.end = end ?? adaptive(light: 0x1F8F45, dark: 0x3CCF6A)
+        self.ink = ink ?? Color(uiColor: .systemBackground)
         self.rowSpacing = rowSpacing
         self.contentPadding = contentPadding
         self.skeletonRows = max(skeletonRows, 1)
+        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
     }
 
     public static let standard = PagedListStyle()
@@ -618,7 +621,7 @@ private struct PagedListStatus: View {
         // Centred here, under the morph, so the pill widens and narrows about its centre instead of from one side.
         .frame(maxWidth: .infinity)
         .animation(motion.morph, value: kind)
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         // Only the latest change acts, so a failure that clears at once never leaves Retry out of step.
         .task(id: failed) {
             if failed {
@@ -649,8 +652,8 @@ private struct PagedListStatus: View {
         .padding(.trailing, title == nil ? inset : 16)
         .padding(.vertical, 10)
         .frame(minHeight: height)
-        // A capsule while it is one line; a rounded rectangle if a large text size wraps its title.
-        .pieceLiquid(RoundedRectangle(cornerRadius: height / 2, style: .continuous), tint: reduceTransparency ? style.field : nil, interactive: false)
+        // A squircle while it is one line; a rounded rectangle if a large text size wraps its title.
+        .pieceLiquid(RoundedRectangle(cornerRadius: height * 0.42, style: .continuous), tint: reduceTransparency ? style.field : nil, interactive: false)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
         .accessibilitySortPriority(1)
@@ -669,7 +672,7 @@ private struct PagedListStatus: View {
         ZStack {
             switch kind {
             case .loading:
-                Spinner(color: style.secondaryText, reduceMotion: reduceMotion)
+                Spinner(color: style.accent, reduceMotion: reduceMotion)
                     .transition(motion.swap)
             case .failed:
                 mark("exclamationmark", fill: style.error)
@@ -686,24 +689,24 @@ private struct PagedListStatus: View {
     /// A warning or check on a solid disc, inside the glass like an icon.
     private func mark(_ symbol: String, fill: Color) -> some View {
         Image(systemName: symbol)
-            .font(.system(size: disc * 0.5, weight: .semibold))
+            .font(.system(size: disc * 0.5, weight: .medium))
             .foregroundStyle(style.ink)
             .frame(width: disc, height: disc)
             .background(fill, in: Circle())
     }
 
-    /// Retry: a signal glass bubble, the pill's primary action. Its glyph is hidden and its tint drained while it is
+    /// Retry: an ink glass bubble, the pill's primary action. Its glyph is hidden and its tint drained while it is
     /// home, so it melts into the pill as clear glass.
     private func retryBubble(out: Bool) -> some View {
         Button(action: retry) {
             ZStack {
                 if busy {
-                    Spinner(color: style.ink, reduceMotion: reduceMotion, diameter: 18)
+                    Spinner(color: style.accent, reduceMotion: reduceMotion, diameter: 18)
                         .transition(motion.swap)
                 } else {
                     Image(systemName: "arrow.clockwise")
-                        .font(.system(size: height * 0.38, weight: .semibold))
-                        .foregroundStyle(style.ink)
+                        .font(.system(size: height * 0.38, weight: .medium))
+                        .foregroundStyle(style.accent)
                         .transition(motion.swap)
                 }
             }
@@ -743,7 +746,7 @@ private struct LiquidPress: ButtonStyle {
     }
 }
 
-/// A glass capsule with ink text, tinted for the primary action. 44pt tap target.
+/// A glass squircle with ink text, tinted for the primary action. 44pt tap target.
 private struct LiquidButtonStyle: ButtonStyle {
     let tint: Color
     let ink: Color
@@ -751,12 +754,12 @@ private struct LiquidButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.subheadline.weight(.semibold))
+            .font(.subheadline.weight(.medium))
             .foregroundStyle(ink)
             .padding(.horizontal, 20)
             .frame(minHeight: 44)
-            .pieceLiquid(.capsule, tint: tint)
-            .contentShape(.capsule)
+            .pieceLiquid(PieceSquircle(), tint: tint)
+            .contentShape(PieceSquircle())
             .pieceLiquidPress(configuration.isPressed && !glassPresses)
     }
 }
@@ -840,7 +843,7 @@ private actor ReceiptsAPI {
     private var failedOnce = false
     private var firstPageRequests = 0
     private static let merchants = ["Juniper Coffee", "Riverside Books", "Northline Transit", "Maison Bakery", "Studio Nine", "Fieldhouse Gym", "Almanac Market", "Sprig Florist", "Harbor Hardware", "Drift Records"]
-    private static let blocks: [UInt32] = [0xFFC21A, 0x2E8BFF, 0x00C4A7, 0xFF005C, 0xFF8A1F, 0xFF0000]
+    private static let blocks: [UInt32] = [0xE4E4E2, 0xD4D4D2, 0xBCBCBA, 0xECECEC, 0xDCDCDA, 0xC8C8C6]
 
     func fetch(page: Int) async throws -> [Receipt] {
         try await Task.sleep(for: .milliseconds(page == 1 ? 1200 : 800))
@@ -868,24 +871,24 @@ private struct ReceiptRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Text(String(receipt.merchant.prefix(1)))
-                .font(.headline)
-                .foregroundStyle(adaptive(light: 0x141414, dark: 0x141414))
+                .font(.headline.weight(.medium))
+                .foregroundStyle(adaptive(light: 0x404040, dark: 0xD4D4D4))
                 .frame(width: tile, height: tile)
-                .background(adaptive(light: receipt.block, dark: receipt.block), in: .rect(cornerRadius: tile * 0.3, style: .continuous))
+                .background(adaptive(light: receipt.block, dark: 0x3A3A3C), in: .rect(cornerRadius: tile * 0.3, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(receipt.merchant)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(adaptive(light: 0x141414, dark: 0xF4F3EF))
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(adaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
                 Text(receipt.detail)
                     .font(.subheadline)
-                    .foregroundStyle(adaptive(light: 0x5C5A56, dark: 0xA6A49F))
+                    .foregroundStyle(adaptive(light: 0x404040, dark: 0xA6A49F))
             }
             Spacer(minLength: 8)
             Text(receipt.amount, format: .currency(code: "USD"))
-                .font(.body.weight(.semibold))
+                .font(.body.weight(.medium))
                 .monospacedDigit()
-                .foregroundStyle(adaptive(light: 0x141414, dark: 0xF4F3EF))
+                .foregroundStyle(adaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
         }
         .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
@@ -907,8 +910,8 @@ private struct PagedListExample: View {
         }
         .scrollContentBackground(.hidden)
         // The house type: one weight for every string. The piece sets it on its own states; rows are yours.
-        .fontWeight(.semibold)
-        .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .fontWeight(.medium)
+        .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -1048,7 +1051,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -1088,8 +1091,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -1106,8 +1118,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -1150,16 +1162,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1186,6 +1199,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

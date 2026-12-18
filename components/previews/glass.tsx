@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { blocks, font, ground, ink, signal } from "./palette";
+import { accent, blocks, font, ground, ink, signal, surface } from "./palette";
 import { pressScale, reduced, roles, rubberBand, t as tr, tiers, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, budStyle, liquid } from "./piece-liquid";
 import { usePieceSound, type Cue } from "./piece-sound";
@@ -20,7 +20,7 @@ function Stage({ children, style }: { children: ReactNode; style?: CSSProperties
   return <div className="absolute inset-0 flex items-center justify-center overflow-hidden" style={{ background: ground.bg, color: ground.text, fontFamily: font.stack, ...style }}>{children}</div>;
 }
 
-function Glyph({ d, size, fill = false, stroke = 2.4 }: { d: string; size: number; fill?: boolean; stroke?: number }) {
+function Glyph({ d, size, fill = false, stroke = 2 }: { d: string; size: number; fill?: boolean; stroke?: number }) {
   return <svg aria-hidden viewBox="0 0 24 24" style={{ width: p(size), height: p(size), flexShrink: 0 }} fill={fill ? "currentColor" : "none"} stroke={fill ? "none" : "currentColor"} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 }
 const G = {
@@ -36,19 +36,6 @@ const G = {
 
 // MARK: Glass Surface
 
-/** The blocks the glass floats on, in stage points (400 x 300), drifting so the refraction moves. */
-function Cover({ t }: { t: number }) {
-  const drift = Math.sin(t * 0.45);
-  return (
-    <svg aria-hidden viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full">
-      <rect width="400" height="300" fill={blocks.lilac} />
-      <circle cx={200 + 96 + drift * 34} cy={76 + Math.cos(t * 0.3) * 16} r="115" fill={blocks.butter} />
-      <rect x={200 - 94 - drift * 26 - 125} y={169} width="250" height="170" rx="34" fill={blocks.sage} transform={`rotate(-8 ${200 - 94 - drift * 26} 254)`} />
-      <rect x={200 + 46 - drift * 44 - 150} y={203} width="300" height="50" rx="25" fill={blocks.sky} />
-    </svg>
-  );
-}
-
 /** Surface sizes in points: circle, capsule, circle. */
 const SURFACES: [number, number][] = [[76, 76], [190, 76], [76, 76]];
 /** The scripted touches: which surface, where the finger lands (unit point), where it slides to, and how long it holds. */
@@ -63,7 +50,7 @@ const POOL_SPAN = 210;
 
 /**
  * The component alone: three surfaces in one `GlassSurface.Group`, resting joined (6pt apart, inside the merge
- * distance) so liquid necks hold them together as one transport control, floating on full-bleed color blocks. The
+ * distance) so liquid necks hold them together as one transport control, on the plain stage (Clear glass: nothing sits behind glass). The
  * capsule is signal-tinted glass with the house ink; the circles are neutral glass. Each surface takes a press in
  * turn, as iOS 26's interactive glass answers one: it swells about 2pt an edge on the press spring with no overshoot,
  * so the necks beside it thicken, and light pools under the finger and follows it (the first press slides). On lift
@@ -73,14 +60,6 @@ export function GlassSurfacePreview() {
   const [pressed, setPressed] = useState(-1);
   const [pools, setPools] = useState<[number, number][]>(() => SURFACES.map(() => [0.5, 0.5]));
   const [slide, setSlide] = useState(0);
-  const [t, setT] = useState(0);
-  useEffect(() => {
-    if (reduced()) return;
-    let raf = 0; const start = performance.now();
-    const tick = (now: number) => { setT(Math.max(0, now - start) / 1000); raf = requestAnimationFrame(tick); };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, []);
   useEffect(() => {
     let n = 0;
     const timers = new Set<number>();
@@ -104,7 +83,7 @@ export function GlassSurfacePreview() {
     return (
       <span aria-hidden className="pointer-events-none absolute left-0 top-0" style={{
         width: p(POOL_SPAN * 2), height: p(POOL_SPAN * 2), marginLeft: p(-POOL_SPAN), marginTop: p(-POOL_SPAN),
-        background: `radial-gradient(circle ${p(r)} at center, rgba(255,255,255,.3), rgba(255,255,255,.1) ${p(r)})`,
+        background: `radial-gradient(circle ${p(r)} at center, color-mix(in srgb, ${ground.text} 12%, transparent), color-mix(in srgb, ${ground.text} 4%, transparent) ${p(r)})`,
         transform: `translate(${p(x * w)}, ${p(y * h)})`, opacity: down ? 1 : 0,
         // Arrives on the press spring and fades on the release one.
         transition: [tr("opacity", down ? "press" : "release"), down && slide ? `transform ${slide}ms linear` : ""].filter(Boolean).join(", "),
@@ -114,7 +93,6 @@ export function GlassSurfacePreview() {
   const glyphs = [<Glyph key="prev" d={G.prev} size={28} />, <Glyph key="play" d={G.play} size={30} fill />, <Glyph key="next" d={G.next} size={28} />];
   return (
     <Stage>
-      <Cover t={t} />
       <LiquidGroup unit={UNIT} axis="x">
         <div className="flex items-center" style={{ gap: p(liquid.joined) }}>
           {SURFACES.map(([w, h], i) => {
@@ -126,7 +104,7 @@ export function GlassSurfacePreview() {
                 {/* The light pools behind the glyph, inside the glass, clipped to its shape. */}
                 <Liquid tint={i === 1 ? signal.fill : undefined} className="relative flex items-center justify-center overflow-hidden" style={{ width: p(w), height: p(h), color: i === 1 ? signal.on : ground.text }}>
                   {pool(i)}
-                  <span className="relative grid">{glyphs[i]}</span>
+                  <span className="relative grid" style={i === 1 ? { color: accent.main } : undefined}>{glyphs[i]}</span>
                 </Liquid>
               </span>
             );
@@ -235,7 +213,7 @@ export function GlassActionMenuPreview() {
       <div key={item.label} data-motion className="absolute left-1/2 top-1/2" style={{ width: p(ITEM), height: p(ITEM), marginLeft: p(-ITEM / 2), marginTop: p(-ITEM / 2), zIndex: lifted ? 2 : 1, ...bud }}>
         {/* The name rides its action's bud, behind it, joined to it by a neck. */}
         <div className="absolute flex" style={above ? { left: 0, right: 0, bottom: `calc(100% + ${p(liquid.joined)})`, justifyContent: "center" } : { right: `calc(100% + ${p(liquid.joined)})`, top: 0, bottom: 0, alignItems: "center" }}>
-          <Liquid className="flex items-center whitespace-nowrap" style={{ height: p(NAME_H), paddingInline: p(16), fontSize: p(NAME_TYPE), fontWeight: 600, lineHeight: 1, color: ground.text, ...name }}>
+          <Liquid className="flex items-center whitespace-nowrap" style={{ height: p(NAME_H), paddingInline: p(16), fontSize: p(NAME_TYPE), fontWeight: 500, lineHeight: 1, color: ground.text, ...name }}>
             <BudContent out={named}>{item.label}</BudContent>
           </Liquid>
         </div>
@@ -270,7 +248,7 @@ export function GlassActionMenuPreview() {
                   {/* Turns to close on a snap, lands the check as the outcome, and turns back firmly. */}
                   <span data-motion style={{ display: "grid", transform: `rotate(${glyph === "open" ? 45 : 0}deg)`, transition: tr("transform", glyph === "open" ? "snap" : glyph === "confirm" ? "success" : "dismiss") }}>
                     {/* A new glyph blurs in where the old one was. */}
-                    <span key={check ? "check" : "plus"} className="pv-lq-in" style={{ display: "grid" }}><Glyph d={check ? G.check : G.plus} size={26} stroke={3} /></span>
+                    <span key={check ? "check" : "plus"} className="pv-lq-in" style={{ display: "grid", color: accent.main }}><Glyph d={check ? G.check : G.plus} size={26} stroke={2.2} /></span>
                   </span>
                 </Liquid>
               </span>
@@ -328,14 +306,14 @@ const LOOP = 6.4;
 const pts = (expr: string) => `calc(${UNIT} * (${expr}))`;
 /** The indicator's live outline in the track, in points: its lifted edges `--l` and `--u` along the row, and `--g` of lift above and below. */
 const indicatorBox: CSSProperties = {
-  position: "absolute", borderRadius: 9999,
+  position: "absolute", borderRadius: pts(`${ROW_H * 0.42}`),
   left: pts(`${INSET} + var(--l)`), width: pts("var(--u) - var(--l)"),
   top: pts(`${INSET} - var(--g)`), height: pts(`${ROW_H} + 2 * var(--g)`),
 };
 
 /**
- * The component alone. Track and indicator are glass in one group: a neutral glass track with a signal-tinted glass
- * indicator melted into it, the house ink on the red. The indicator moves like liquid. A tap on Month hands it over
+ * The component alone. Track and indicator are glass in one group: a quiet filled track with a brighter glass lens
+ * melted into it, its label in ink at weight 500. The indicator moves like liquid. A tap on Month hands it over
  * edge by edge: the edge facing Month leads on a tight spring and lands crisply, the far edge follows on the responsive
  * one, so it reaches across and gathers in. Then a finger grabs it (lift 1.04 with no bounce, deeper shadow) and pushes
  * it past the end, where the wall edge gives no more than the inset and the far edge rubber-bands, so it flattens; let
@@ -448,28 +426,23 @@ export function GlassSegmentsPreview() {
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
   }, []);
-  const row = (color: string) => PERIODS.map((o) => <span key={o} className="flex flex-1 items-center justify-center" style={{ color, fontSize: p(16), fontWeight: 600 }}>{o}</span>);
+  const row = (color: string, weight: number) => PERIODS.map((o) => <span key={o} className="flex flex-1 items-center justify-center" style={{ color, fontSize: p(16), fontWeight: weight }}>{o}</span>);
   const rowBox: CSSProperties = { position: "absolute", left: p(INSET), top: p(INSET), width: p(ROW_W), height: p(ROW_H), display: "flex" };
   // The indicator's resting place on Week, so the first paint matches the loop's start.
   const resting = { "--l": SEG, "--u": 2 * SEG, "--g": 0, "--a": 0 } as CSSProperties;
   return (
     <Stage>
-      <svg aria-hidden viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full">
-        <rect width="400" height="300" fill={blocks.lilac} />
-        <circle cx="328" cy="108" r="160" fill={blocks.butter} />
-        <rect x="-90" y="170" width="320" height="110" rx="40" fill={blocks.sage} transform="rotate(-8 70 225)" />
-        <rect x="40" y="152" width="360" height="64" rx="32" fill={blocks.sky} />
-      </svg>
       <div ref={control} className="relative" style={{ width: p(400), height: p(50), ...resting }}>
         <LiquidGroup unit={UNIT} axis="x">
           {/* The track, in flow, gives the group its box; the indicator melts into it. */}
-          <Liquid style={{ width: p(400), height: p(50) }} />
-          <Liquid tint={signal.fill} style={indicatorBox} />
+          {/* Clear glass: the track is a quiet fill inside the glass, the indicator a brighter glass lens. */}
+          <Liquid tint={surface.trackSolid} style={{ width: p(400), height: p(50) }} />
+          <Liquid tint={surface.lensSolid} style={indicatorBox} />
         </LiquidGroup>
         {/* The indicator's shadow, deeper while it is grabbed. A box shadow draws only outside its box, so it falls on the track around the indicator. */}
         <div aria-hidden data-motion style={{ ...indicatorBox, boxShadow: `0 ${pts("1 + 4 * var(--a)")} ${pts("3 + 7 * var(--a)")} rgba(0,0,0,calc(0.08 + 0.12 * var(--a)))` }} />
-        <div aria-hidden style={rowBox}>{row(ground.muted)}</div>
-        <div data-motion style={{ ...rowBox, clipPath: `inset(${pts("0 - var(--g)")} ${pts(`${ROW_W} - var(--u)`)} ${pts("0 - var(--g)")} ${pts("var(--l)")} round 999px)` }}>{row(ink)}</div>
+        <div aria-hidden style={rowBox}>{row(ground.muted, 400)}</div>
+        <div data-motion style={{ ...rowBox, clipPath: `inset(${pts("0 - var(--g)")} ${pts(`${ROW_W} - var(--u)`)} ${pts("0 - var(--g)")} ${pts("var(--l)")} round ${pts(`${ROW_H * 0.42}`)})` }}>{row(accent.main, 500)}</div>
       </div>
     </Stage>
   );
@@ -496,7 +469,7 @@ const MB_REST = 800, MB_HOLD = 2100, MB_HOME_MS = 520, MB_CYCLE = MB_REST + MB_H
 const MB_ICONS_BACK = 160;
 
 function MbGlyph({ d, size }: { d: string; size: number }) {
-  return <svg aria-hidden viewBox="0 0 24 24" style={{ width: mb(size), height: mb(size), flexShrink: 0 }} fill="none" stroke="currentColor" strokeWidth={2.1} strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
+  return <svg aria-hidden viewBox="0 0 24 24" style={{ width: mb(size), height: mb(size), flexShrink: 0 }} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 }
 
 /** Each mode's controls, plain content spanning the whole inside of the capsule, as the Swift example builds them. */
@@ -505,7 +478,7 @@ function MbPanel({ mode }: { mode: MbMode }) {
     return (
       <span className="flex w-full items-center" style={{ gap: mb(12) }}>
         <span className="flex flex-1 items-center justify-between">
-          {Array.from({ length: 28 }, (_, i) => <span key={i} className="rounded-full" style={{ width: mb(3), height: mb(6 + 18 * Math.abs(Math.sin(i * 0.9))), background: signal.fill, animation: `mb-wave 1.1s ${(i * 60) % 1100}ms ease-in-out infinite alternate` }} />)}
+          {Array.from({ length: 28 }, (_, i) => <span key={i} className="rounded-full" style={{ width: mb(3), height: mb(6 + 18 * Math.abs(Math.sin(i * 0.9))), background: accent.main, animation: `mb-wave 1.1s ${(i * 60) % 1100}ms ease-in-out infinite alternate` }} />)}
         </span>
         <span style={{ fontVariantNumeric: "tabular-nums" }}>0:07</span>
       </span>
@@ -514,13 +487,13 @@ function MbPanel({ mode }: { mode: MbMode }) {
   if (mode === "photo") {
     return (
       <span className="flex w-full items-center" style={{ gap: mb(6) }}>
-        {[blocks.sky, blocks.butter, blocks.sage, blocks.lilac, blocks.sand].map((c) => <span key={c} className="flex-1" style={{ height: mb(38), borderRadius: mb(8), background: c }} />)}
+        {[blocks.sand, blocks.butter, blocks.lilac, blocks.sky, blocks.sage].map((c) => <span key={c} className="flex-1" style={{ height: mb(38), borderRadius: mb(8), background: c }} />)}
       </span>
     );
   }
   return (
     <span className="flex w-full items-center" style={{ gap: mb(8) }}>
-      {["5m", "15m", "25m", "45m"].map((m) => <span key={m} className="grid flex-1 place-items-center rounded-full" style={{ height: mb(34), background: `color-mix(in srgb, ${ground.text} ${m === "15m" ? 18 : 8}%, transparent)` }}>{m}</span>)}
+      {["5m", "15m", "25m", "45m"].map((m) => <span key={m} className="grid flex-1 place-items-center" style={{ height: mb(34), borderRadius: mb(34 * 0.42), fontWeight: m === "15m" ? 500 : 400, color: m === "15m" ? accent.main : undefined, background: `color-mix(in srgb, ${ground.text} ${m === "15m" ? 18 : 8}%, transparent)` }}>{m}</span>)}
     </span>
   );
 }
@@ -566,11 +539,11 @@ export function GlassModeBarPreview() {
           <div className="relative" style={{ height: mb(MB.h) }}>
             {/* The anchor, first so at home it sits under the capsule: born inside its leading end, it buds out to rest
                 joined beside it, signal while out, carrying the open mode's icon. */}
-            <Liquid radius="capsule" tint={out ? signal.fill : undefined} bud={{ out, home: [MB_HOME, 0] }} className="absolute left-0 top-0 grid place-items-center" style={{ width: mb(MB.h), height: mb(MB.h), color: ink }}>
+            <Liquid radius="capsule" tint={out ? signal.fill : undefined} bud={{ out, home: [MB_HOME, 0] }} className="absolute left-0 top-0 grid place-items-center" style={{ width: mb(MB.h), height: mb(MB.h), color: out ? signal.on : ground.text }}>
               <BudContent out={out}><MbGlyph d={MB_ICONS[anchored]} size={22} /></BudContent>
             </Liquid>
             {/* The capsule: draws its leading edge back to make room for the anchor while a mode is open. */}
-            <Liquid radius="capsule" className="absolute right-0 top-0 flex items-center" style={{ left: mb(shown ? MB.h + liquid.joined : 0), height: mb(MB.h), color: ground.text, fontSize: mb(16), fontWeight: 600, transition: tr("left", "morph") }}>
+            <Liquid radius="capsule" className="absolute right-0 top-0 flex items-center" style={{ left: mb(shown ? MB.h + liquid.joined : 0), height: mb(MB.h), color: ground.text, fontSize: mb(16), fontWeight: 500, transition: tr("left", "morph") }}>
               <span className="absolute inset-0 flex items-center" style={{ paddingInline: mb(6), ...swap(!shown) }}>
                 {(Object.keys(MB_ICONS) as MbMode[]).map((m) => <span key={m} className="grid flex-1 place-items-center"><MbGlyph d={MB_ICONS[m]} size={22} /></span>)}
               </span>
@@ -591,10 +564,10 @@ export function GlassModeBarPreview() {
 /** One iOS point for this vignette: the open card is 360pt wide. */
 const qa = (n: number) => `${+(n * 0.21).toFixed(3)}cqw`;
 const QA_KINDS = [
-  { title: "Note", tint: blocks.sky, d: "M6 4h9l3 3v13H6zM9 10h6M9 14h6M9 18h3" },
-  { title: "Task", tint: blocks.butter, d: "M5 12.5l4.5 4.5L19 7.5" },
-  { title: "Link", tint: blocks.lilac, d: "M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1" },
-  { title: "Reminder", tint: blocks.sage, d: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4" },
+  { title: "Note", tint: ground.field, d: "M6 4h9l3 3v13H6zM9 10h6M9 14h6M9 18h3" },
+  { title: "Task", tint: ground.field, d: "M5 12.5l4.5 4.5L19 7.5" },
+  { title: "Link", tint: ground.field, d: "M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1" },
+  { title: "Reminder", tint: ground.field, d: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4" },
 ];
 /** Sizes of the one glass card at each stage, in points: the pill, the menu, the Task capture. */
 const QA_SIZE = { closed: [140, 52], menu: [360, 254], capture: [360, 162] } as const;
@@ -609,8 +582,8 @@ type QaStage = keyof typeof QA_SIZE;
 
 function QaDisc({ d, tint, size }: { d: string; tint: string; size: number }) {
   return (
-    <span className="grid shrink-0 place-items-center rounded-full" style={{ width: qa(size), height: qa(size), background: tint, color: ink }}>
-      <svg aria-hidden viewBox="0 0 24 24" style={{ width: qa(size * 0.46), height: qa(size * 0.46) }} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+    <span className="grid shrink-0 place-items-center" style={{ width: qa(size), height: qa(size), borderRadius: qa(size * 0.42), background: tint, color: ground.text }}>
+      <svg aria-hidden viewBox="0 0 24 24" style={{ width: qa(size * 0.46), height: qa(size * 0.46) }} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
     </span>
   );
 }
@@ -654,8 +627,8 @@ export function GlassQuickAddPreview() {
     transition: tr(["opacity", "filter"], on ? "reveal" : "dismiss", on ? 140 : 0),
   });
   const close = (
-    <span className="grid place-items-center rounded-full" style={{ width: qa(32), height: qa(32), background: `color-mix(in srgb, ${ground.text} 7%, transparent)`, color: ground.muted }}>
-      <svg aria-hidden viewBox="0 0 24 24" style={{ width: qa(13), height: qa(13) }} fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+    <span className="grid place-items-center" style={{ width: qa(32), height: qa(32), borderRadius: qa(32 * 0.42), background: `color-mix(in srgb, ${ground.text} 7%, transparent)`, color: ground.muted }}>
+      <svg aria-hidden viewBox="0 0 24 24" style={{ width: qa(13), height: qa(13) }} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
     </span>
   );
   return (
@@ -665,9 +638,9 @@ export function GlassQuickAddPreview() {
         <LiquidGroup unit={qa(1)} axis="y">
           <div className="flex flex-col items-end" style={{ gap: qa(liquid.joined) }}>
             {/* The one glass card: a 26pt corner makes the 52pt pill a capsule and the card a rounded panel. */}
-            <Liquid radius={26} className="relative overflow-hidden" style={{ width: qa(w), height: qa(h), color: ground.text, fontWeight: 600, transition: morph }}>
+            <Liquid radius={22} className="relative overflow-hidden" style={{ width: qa(w), height: qa(h), color: ground.text, fontWeight: 400, transition: morph }}>
               <span className="flex items-center justify-center" style={{ ...layer(stage === "closed"), gap: qa(8), fontSize: qa(16) }}>
-                <svg aria-hidden viewBox="0 0 24 24" style={{ width: qa(16), height: qa(16) }} fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                <svg aria-hidden viewBox="0 0 24 24" style={{ width: qa(16), height: qa(16) }} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
                 Quick add
               </span>
               <span className="flex flex-col" style={{ ...layer(stage === "menu"), width: qa(QA_SIZE.menu[0]), padding: `${qa(12)} ${qa(16)}`, gap: qa(4) }}>
@@ -682,21 +655,21 @@ export function GlassQuickAddPreview() {
                 </span>
                 <span className="flex items-center" style={{ height: qa(28), fontSize: qa(20) }}>
                   {typed ? <span>{typed}</span> : null}
-                  <span aria-hidden style={{ width: qa(2), height: qa(22), marginInline: qa(1), background: ground.text, animation: "ab-caret 1s steps(1) infinite" }} />
+                  <span aria-hidden style={{ width: qa(2), height: qa(22), marginInline: qa(1), background: accent.main, animation: "ab-caret 1s steps(1) infinite" }} />
                   {typed ? null : <span style={{ color: ground.muted }}>What needs doing?</span>}
                 </span>
                 <span className="flex" style={{ gap: qa(8), fontSize: qa(14), color: ground.muted }}>
-                  {["Today", "Tomorrow", "Flag"].map((c) => <span key={c} className="grid place-items-center rounded-full" style={{ height: qa(34), paddingInline: qa(14), background: `color-mix(in srgb, ${ground.text} 7%, transparent)` }}>{c}</span>)}
+                  {["Today", "Tomorrow", "Flag"].map((c) => <span key={c} className="grid place-items-center" style={{ height: qa(34), borderRadius: qa(34 * 0.42), paddingInline: qa(14), background: `color-mix(in srgb, ${ground.text} 7%, transparent)` }}>{c}</span>)}
                 </span>
               </span>
             </Liquid>
             {/* Save: a signal bubble under the card's trailing corner, joined, budding out only when there is text. */}
-            <Liquid radius="capsule" tint={saveOut ? (beat === "saved" ? blocks.sage : signal.fill) : undefined} bud={{ out: saveOut, home: [0, QA_SAVE_HOME] }} className="grid place-items-center" style={{ height: qa(QA_SAVE_H), paddingInline: qa(22), color: ink, fontSize: qa(16), fontWeight: 600, transition: tr("background-color", "success") }}>
+            <Liquid radius="capsule" tint={saveOut ? signal.fill : undefined} bud={{ out: saveOut, home: [0, QA_SAVE_HOME] }} className="grid place-items-center" style={{ height: qa(QA_SAVE_H), paddingInline: qa(22), color: signal.on, fontSize: qa(16), fontWeight: 500, transition: tr("background-color", "success") }}>
               <BudContent out={saveOut}>
                 {/* The beat after a tap: a spinner while it saves, a check on sage once saved. */}
                 <span className="flex items-center" style={{ gap: qa(8) }}>
-                  {beat === "saving" ? <span aria-hidden className="rounded-full" style={{ width: qa(14), height: qa(14), border: `${qa(2)} solid color-mix(in srgb, ${ink} 30%, transparent)`, borderTopColor: ink, animation: "qa-spin .7s linear infinite" }} /> : null}
-                  {beat === "saved" ? <svg aria-hidden viewBox="0 0 24 24" style={{ width: qa(15), height: qa(15) }} fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> : null}
+                  {beat === "saving" ? <span aria-hidden className="rounded-full" style={{ width: qa(14), height: qa(14), border: `${qa(2)} solid color-mix(in srgb, ${signal.on} 30%, transparent)`, borderTopColor: signal.on, animation: "qa-spin .7s linear infinite" }} /> : null}
+                  {beat === "saved" ? <svg aria-hidden viewBox="0 0 24 24" style={{ width: qa(15), height: qa(15) }} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> : null}
                   <MorphText text={beat === "saved" ? "Saved" : beat === "saving" ? "Saving" : "Save"} />
                 </span>
               </BudContent>

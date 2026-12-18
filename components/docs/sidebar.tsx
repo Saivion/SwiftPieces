@@ -97,8 +97,8 @@ function TierPills() {
           aria-checked={tier === t}
           onClick={() => setTier(t)}
           className={cn(
-            "h-7 rounded-[12px] text-[12.5px] font-medium capitalize transition-colors max-md:h-9 max-md:rounded-[15px] max-md:text-[13px]",
-            tier === t ? "bg-surface-3 text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.15)]" : "text-muted hover:text-foreground",
+            "h-7 rounded-[12px] text-[12.5px] capitalize transition-colors max-md:h-9 max-md:rounded-[15px] max-md:text-[13px]",
+            tier === t ? "lens" : "text-muted hover:text-foreground",
           )}
         >
           {t}
@@ -130,12 +130,12 @@ export function SidebarFilter({ title = "Docs", meta, studio = false }: { title?
       {studio ? (
         // The studios' head (Styles, Screenshot Studio, the Playground): the panel's name; the mark is in the navbar above.
         <div className="flex h-[58px] items-center gap-2.5 pr-3 pl-5">
-          <p className="mr-auto text-[15.5px] font-semibold tracking-[-0.03em] text-foreground">{title}</p>
+          <p className="mr-auto text-[15.5px] font-medium tracking-[-0.03em] text-foreground">{title}</p>
           <DrawerClose />
         </div>
       ) : (
       <div className="flex h-12 items-center gap-2.5 border-b border-[var(--docs-line)] px-4">
-        <p className="mr-auto text-[13px] font-semibold tracking-[-0.01em] text-foreground">{title}</p>
+        <p className="mr-auto text-[13px] font-medium tracking-[-0.01em] text-foreground">{title}</p>
         {meta ? <span className="text-[11.5px] text-subtle">{meta}</span> : null}
         <DrawerClose />
       </div>
@@ -146,7 +146,7 @@ export function SidebarFilter({ title = "Docs", meta, studio = false }: { title?
     <label className="flex h-9 items-center gap-2 rounded-[15px] bg-[var(--docs-fill)] pl-3 pr-1.5 text-[13px] text-muted ring-1 ring-transparent transition-shadow focus-within:ring-[var(--line-strong)] max-md:h-10 max-md:rounded-[17px]">
       <svg aria-hidden viewBox="0 0 16 16" className="ai ai-search size-3.5 shrink-0 overflow-visible" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5L14 14" strokeLinecap="round" /></svg>
       <input ref={ref} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter…" className="min-w-0 flex-1 bg-transparent text-foreground placeholder:text-subtle focus:outline-none max-md:text-[16px]" aria-label="Filter sidebar" />
-      <button type="button" onClick={() => setOpenSearch(true)} title="Search docs" className="shrink-0 rounded-[8px] bg-white/[.06] px-2 py-0.5 font-sans text-[10.5px] text-subtle transition-colors hover:bg-white/[.12] hover:text-foreground max-md:px-2 max-md:py-1 max-md:font-sans max-md:text-[11.5px]">
+      <button type="button" onClick={() => setOpenSearch(true)} title="Search docs" className="shrink-0 rounded-[8px] px-1.5 py-0.5 font-sans text-[10.5px] text-subtle shadow-[inset_0_0_0_1px_var(--line-strong)] transition-colors hover:bg-fill hover:text-foreground max-md:px-2 max-md:py-1 max-md:font-sans max-md:text-[11.5px]">
         <span className="max-md:hidden">⌘K</span>
         <span className="md:hidden">Search</span>
       </button>

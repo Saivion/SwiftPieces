@@ -8,32 +8,31 @@ import { getRegistryIndex } from "@/lib/registry";
 import { cn } from "@/lib/cn";
 
 /**
- * The close of the library pages (components, a hub, blocks): one centred panel on a tray, the same
- * shape as the landing's GetStarted, on the same rising-core Signature grain with white type.
+ * The close of the library pages (components, a hub, blocks), the same shape as the landing's close band
+ * (Clear glass): Foundation Light under its pale veil, ink type, an ink primary beside a glass secondary.
  */
 export function CTA() {
   return (
     <section className="relative pt-12 pb-24 sm:pt-[68px] sm:pb-[136px]">
       <Container>
-        <Reveal className="tray">
-          <div className="panel grain-ink relative isolate px-6 py-20 text-center sm:py-28">
-            {/* Foundation Light, moving slowly under white type (.grain-ink, app/globals.css). */}
+        <Reveal>
+          <div className="grain-ink relative isolate flex min-h-[300px] flex-col items-center justify-center overflow-hidden rounded-[28px] px-6 py-16 text-center">
+            {/* Foundation Light, moving slowly under ink type (.grain-ink, app/globals.css). */}
             <FoundationLight seed="library-cta" mode="move" className="-z-10" />
-            <h2 className="mx-auto max-w-[920px] text-[36px] leading-[1.04] font-normal tracking-[-0.04em] text-balance sm:text-[48px] lg:text-[58px] lg:tracking-[-0.045em]">
+            <h2 className="mx-auto max-w-[640px] text-[26px] leading-[1.2] font-normal tracking-[-0.02em] text-balance sm:text-[30px] lg:text-[32px] lg:tracking-[-0.025em]">
               Ready to build something better?
             </h2>
-            <p className={cn("mx-auto mt-4 max-w-[520px]", sectionBody)}>
+            <p className={cn("mx-auto mt-3 max-w-[520px]", sectionBody)}>
               {getRegistryIndex().length} pieces, one file each, yours to keep. Start with the
               library or see what the whole app looks like.
             </p>
-            <div className="mt-[38px] flex flex-wrap items-center justify-center gap-2.5">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
               <Button href="/docs/components">
                 Get started <Arrow />
               </Button>
-              <a href={pro.home} className="group inline-flex h-[46px] items-center gap-2 px-2 text-[15px] font-semibold text-foreground">
-                Explore Pro
-                <Arrow />
-              </a>
+              <Button href={pro.home} variant="secondary">
+                Explore Pro <Arrow />
+              </Button>
             </div>
           </div>
         </Reveal>

@@ -8,7 +8,7 @@ import { FONT_CATEGORIES, bodyFonts, fontById, fonts, type Theme } from "@swiftp
 import { cn } from "@/lib/cn";
 import { field } from "./studio-frame";
 
-const row = `ai-host relative flex h-9 items-center justify-between gap-3 rounded-full px-3.5 text-[13px] focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent ${field}`;
+const row = `ai-host relative flex h-9 items-center justify-between gap-3 rounded-[15px] px-3.5 text-[13px] focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent ${field}`;
 
 function Chevrons() {
   return (
@@ -95,7 +95,7 @@ export function ColorStrip({ setting, swatches, custom, onCustom }: { setting?: 
     <div className="flex items-center gap-1.5" data-setting={setting}>
       {/* isolate: the picked swatch's z-index lifts it above its neighbours only, never above the
           canvas that stays pinned over the scrolling settings on a phone. */}
-      <div role="radiogroup" aria-label="Accent" className="isolate flex h-9 min-w-0 flex-1 items-stretch overflow-visible rounded-full">
+      <div role="radiogroup" aria-label="Accent" className="isolate flex h-9 min-w-0 flex-1 items-stretch overflow-visible rounded-[15px]">
         {swatches.map((s, i) => (
           <button
             key={s.key}
@@ -215,7 +215,7 @@ export function Chip({ pressed, onClick, title, children }: { pressed?: boolean;
       aria-pressed={pressed}
       title={title}
       onClick={onClick}
-      className="ai-host inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-full bg-surface px-1.5 text-[11.5px] font-medium text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent aria-pressed:bg-foreground aria-pressed:text-background"
+      className="ai-host inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-[12px] bg-surface px-1.5 text-[11.5px] font-medium text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent aria-pressed:bg-foreground aria-pressed:text-background"
     >
       {children}
     </button>

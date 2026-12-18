@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { blocks, font, ground, ink, signal } from "./palette";
+import { accent, blocks, font, ground, ink, signal } from "./palette";
 import { cascade, curve, ms, pressScale, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, budStyle, liquid } from "./piece-liquid";
 
 /*
  * Drag Select Grid: a grid in selection mode. A resting finger sinks the print as a hold builds, then
- * one drag paints a reading-order range: each print presses in as its glass badge floods signal red and
+ * one drag paints a reading-order range: each print presses in as its glass badge floods ink and
  * the check stamps down a beat later. The grid auto-scrolls while the finger sits at the bottom edge,
  * dragging back releases each print to what it was before, and a tap toggles a single cell. Done ends
  * selection mode: every badge melts back into its print's corner and the count melts into Done. A hold
@@ -166,7 +166,7 @@ const sceneOf = (i: number) => SCENES[ORDER[i % ORDER.length]](Math.floor(i / OR
 
 function Check() {
   return (
-    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke={signal.on} strokeWidth={3.6} strokeLinecap="round" strokeLinejoin="round" style={{ width: "56%", height: "56%" }}>
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke={accent.on} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" style={{ width: "56%", height: "56%" }}>
       <path d="M6 12.5l4 4 8-9" />
     </svg>
   );
@@ -229,8 +229,8 @@ function Cell({ i, selected, pressed, held, shown, ring }: { i: number; selected
         >
           {/* The bud: out of the corner on the split spring, home past it on the bounceless one. */}
           <span data-motion style={{ display: "block", ...budStyle({ out: shown, home: [REACH, REACH] }, u(1)), transition: t("transform", shown ? liquid.split : liquid.home, delay) }}>
-            {/* Clear glass with a light rim so it reads on any thumbnail; picked, it floods signal red. */}
-            <Liquid tint={selected && shown ? signal.fill : undefined} className="relative flex items-center justify-center" style={{ width: u(BADGE), height: u(BADGE), transition: t("background-color", inset) }}>
+            {/* Clear glass with a light rim so it reads on any thumbnail; picked, it floods ink. */}
+            <Liquid tint={selected && shown ? accent.main : undefined} className="relative flex items-center justify-center" style={{ width: u(BADGE), height: u(BADGE), transition: t("background-color", inset) }}>
               <span aria-hidden style={{ position: "absolute", inset: 0, borderRadius: "50%", boxShadow: `inset 0 0 0 ${u(1.8)} #fff` }} />
               {/* The stamp: a beat after the print starts pressing in, the check comes down onto the flooded badge and
                   lands with a visible give; cleared, it lifts off quickly. */}
@@ -254,11 +254,11 @@ function Cell({ i, selected, pressed, held, shown, ring }: { i: number; selected
   );
 }
 
-/** Done's width at 16 px semibold, in points, so it can ease between its two labels. */
+/** Done's width at 16 px, in points, so it can ease between its two labels. */
 const DONE_W = { Done: 80, Select: 88 } as const;
 
 /**
- * The example's selection toolbar, as in Swift: Done (Select outside selection mode) in signal glass, and the live count
+ * The example's selection toolbar, as in Swift: Done (Select outside selection mode) in ink glass, and the live count
  * in a glass pill joined to it. The count buds out of Done with the first pick, round while home and opening to its
  * width as it leaves, and melts back in when the selection empties or selection mode ends. It rolls on `value`: it is
  * read, so it never overshoots.
@@ -303,12 +303,12 @@ function Bar({ count, selecting, pressed }: { count: number; selecting: boolean;
           <div className="relative flex">
             {/* At Done's trailing end and under it, so at home, round and shrunk, it sits inside Done. */}
             <span data-motion style={{ position: "absolute", top: 0, right: out ? `calc(100% + ${u(liquid.joined)})` : "0px", transform: `scale(${out ? 1 : liquid.homeScale})`, transition: t(["right", "transform"], spring) }}>
-              <Liquid className="flex items-center overflow-hidden" style={{ height: u(48), width: out && width ? `${width}px` : u(48), transition: ready ? t("width", spring) : "none", color: ground.text }}>
+              <Liquid radius={20} className="flex items-center overflow-hidden" style={{ height: u(48), width: out && width ? `${width}px` : u(48), transition: ready ? t("width", spring) : "none", color: ground.text }}>
                 <BudContent out={out}>{text}</BudContent>
               </Liquid>
             </span>
             <span data-motion className="flex" style={{ transform: `scale(${pressed ? pressScale(DONE_W[label], 48) : 1})`, transition: t("transform", pressed ? "press" : "release") }}>
-              <Liquid tint={signal.fill} className="flex items-center justify-center" style={{ height: u(48), width: u(DONE_W[label]), color: ink, fontSize: u(16), transition: t("width", "morph") }}>
+              <Liquid radius={20} tint={signal.fill} className="flex items-center justify-center" style={{ height: u(48), width: u(DONE_W[label]), color: signal.on, fontSize: u(16), transition: t("width", "morph") }}>
                 <MorphText text={label} />
               </Liquid>
             </span>
@@ -328,7 +328,7 @@ export function DragSelectGridPreview() {
   // and stops when the finger leaves. Bringing the top back into view after the lift lands on the snap spring.
   const glide = s.press !== undefined ? `transform ${s.glide ?? s.ms}ms linear` : t("transform", "snap");
   return (
-    <div data-dsg className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, fontFamily: font.stack, fontWeight: 600 }}>
+    <div data-dsg className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, fontFamily: font.stack, fontWeight: 400 }}>
       <div data-motion style={{ position: "absolute", inset: 0, transform: `translateY(${u(-s.scroll * PITCH)})`, transition: glide }}>
         {Array.from({ length: COUNT }, (_, i) => <Cell key={i} i={i} selected={sel.has(i)} pressed={s.press === i} held={!!s.hold && s.press === i} shown={selecting || sel.has(i)} ring={s.ring} />)}
       </div>

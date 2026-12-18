@@ -15,7 +15,7 @@ import SwiftUI
 ///
 /// ```swift
 /// PictureHeadline(["Slow", .art(.sun), "mornings, long", .art(.waves), "walks and early", .art(.moon), "nights."])
-///     .font(.system(size: 40, weight: .semibold))
+///     .font(.system(size: 40, weight: .medium))
 /// ```
 ///
 /// Words are set in the house weight, semibold. Pictures are sized from the font, so they follow Dynamic Type and every
@@ -53,7 +53,7 @@ public struct PictureHeadline: View {
         }
 
         /// An SF Symbol on a solid block, square by default.
-        public static func symbol(_ systemName: String, fill: Color, ink: Color = Color(red: 0.078, green: 0.078, blue: 0.078), width: CGFloat = 1.3, label: String? = nil) -> Segment {
+        public static func symbol(_ systemName: String, fill: Color, ink: Color = Color(red: 0.039, green: 0.039, blue: 0.039), width: CGFloat = 1.3, label: String? = nil) -> Segment {
             .picture(.symbol(systemName, fill: fill, ink: ink), width: width, label: label)
         }
     }
@@ -65,17 +65,17 @@ public struct PictureHeadline: View {
         case symbol(String, fill: Color, ink: Color)
     }
 
-    /// Built-in scenes, drawn in the house palette so a headline looks finished before you have artwork.
+    /// Built-in scenes, drawn in neutral ink tints (Clear glass) so a headline looks finished before you have artwork.
     public enum Scene: CaseIterable, Sendable {
-        /// Our red mascot as a sun, settling into sand.
+        /// Our mascot as a sun, settling into sand.
         case sun
         /// Bands of sea sliding past each other.
         case waves
         /// A crescent with twinkling stars on a night sky.
         case moon
-        /// Layered green hills in slow parallax.
+        /// Layered hills in slow parallax.
         case hills
-        /// A white bloom turning on lilac.
+        /// A white bloom turning on graphite.
         case bloom
     }
 
@@ -178,7 +178,7 @@ public struct PictureHeadline: View {
                 .transition(Outgoing())
         }
         .animation(PieceMotion(reduceMotion: reduceMotion).dismiss, value: trigger)
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
         .accessibilityAddTraits(.isHeader)
@@ -445,7 +445,7 @@ public struct PictureHeadline: View {
                     .modifier(Opening(width: shown ? size.width : size.height, radius: shown ? radius : size.height / 2, size: size, rim: rim, rimColor: style.rimColor))
                     .animation(frameIn, value: open)
                     // Held, it lifts off the page: a deeper, softer shadow. It doesn't move, so it stays under Reduce Motion.
-                    .shadow(color: .black.opacity(pressed ? 0.26 : 0.14), radius: size.height * (pressed ? 0.24 : 0.1), y: size.height * (pressed ? 0.16 : 0.06))
+                    .shadow(color: .black.opacity(pressed ? 0.12 : 0.08), radius: size.height * (pressed ? 0.24 : 0.14), y: size.height * (pressed ? 0.16 : 0.08))
                     // An overlay, so the marks reach past the frame without changing its layout. They contract onto the
                     // corners as they appear.
                     .overlay {
@@ -510,7 +510,7 @@ public struct PictureHeadline: View {
                     ZStack {
                         fill
                         Image(systemName: name)
-                            .font(.system(size: size.height * 0.5, weight: .semibold))
+                            .font(.system(size: size.height * 0.5, weight: .medium))
                             .foregroundStyle(ink)
                             .offset(y: sin(t * 1.4) * size.height * 0.04)
                     }
@@ -606,7 +606,7 @@ private struct SceneArt: View {
 
     private func sun(_ c: inout GraphicsContext, _ s: CGSize) {
         c.fill(Path(CGRect(origin: .zero, size: s)), with: .color(Art.butter))
-        // Our red mascot as the sun: it bobs, blinks now and then, and smiles over the sand.
+        // Our mascot as the sun: it bobs, blinks now and then, and smiles over the sand.
         let r = s.height * 0.3
         let center = CGPoint(x: s.width * 0.6, y: s.height * 0.5 + sin(time * 0.7) * s.height * 0.05)
         c.fill(Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2)), with: .color(Art.red))
@@ -627,7 +627,7 @@ private struct SceneArt: View {
             let w = s.width * (0.18 - Double(k) * 0.04)
             let x = (s.width * (0.15 + Double(k) * 0.3) + time * 6).truncatingRemainder(dividingBy: s.width + w) - w
             let y = horizon + s.height * (0.07 + Double(k) * 0.05)
-            c.fill(Path(roundedRect: CGRect(x: x, y: y, width: w, height: max(1, s.height * 0.03)), cornerRadius: s.height * 0.015), with: .color(Art.red.opacity(0.35)))
+            c.fill(Path(roundedRect: CGRect(x: x, y: y, width: w, height: max(1, s.height * 0.03)), cornerRadius: s.height * 0.015), with: .color(Art.glint.opacity(0.35)))
         }
     }
 
@@ -698,20 +698,23 @@ private struct SceneArt: View {
     }
 }
 
-/// House palette for the scenes (mirrors the web previews' blocks).
+/// Neutral palette for the scenes (mirrors the web previews' ink-tint blocks).
 private enum Art {
-    static let butter = Color(red: 1, green: 0.761, blue: 0.102)
-    static let sand = Color(red: 1, green: 0.541, blue: 0.122)
-    static let red = Color(red: 1, green: 0.231, blue: 0.188)
-    static let sky = Color(red: 0.18, green: 0.545, blue: 1)
-    static let deepSky = Color(red: 0.31, green: 0.52, blue: 0.95)
-    static let paleSage = Color(red: 0.86, green: 0.95, blue: 0.88)
-    static let sage = Color(red: 0, green: 0.769, blue: 0.655)
-    static let deepSage = Color(red: 0.36, green: 0.66, blue: 0.46)
-    static let lilac = Color(red: 1, green: 0, blue: 0.361)
-    /// The moon's sky: a deep blue, so the frame reads on dark grounds as well as light.
-    static let night = Color(red: 0.149, green: 0.184, blue: 0.369)
-    static let ink = Color(red: 0.078, green: 0.078, blue: 0.078)
+    // Clear glass: the scenes are drawn in neutral ink tints with one hue, the accent red #FF0000: the mascot sun. Its
+    // glints on the sand stay grey. The other names are kept from the house blocks.
+    static let butter = Color(red: 0.894, green: 0.894, blue: 0.886)
+    static let sand = Color(red: 0.737, green: 0.737, blue: 0.729)
+    static let red = Color(red: 1, green: 0, blue: 0)
+    static let glint = Color(red: 0.604, green: 0.604, blue: 0.596)
+    static let sky = Color(red: 0.831, green: 0.831, blue: 0.824)
+    static let deepSky = Color(red: 0.463, green: 0.463, blue: 0.455)
+    static let paleSage = Color(red: 0.812, green: 0.812, blue: 0.804)
+    static let sage = Color(red: 0.659, green: 0.659, blue: 0.651)
+    static let deepSage = Color(red: 0.463, green: 0.463, blue: 0.455)
+    static let lilac = Color(red: 0.29, green: 0.29, blue: 0.282)
+    /// The moon's sky: graphite, so the frame reads on dark grounds as well as light.
+    static let night = Color(red: 0.11, green: 0.11, blue: 0.11)
+    static let ink = Color(red: 0.039, green: 0.039, blue: 0.039)
 }
 
 // MARK: - Layout
@@ -809,7 +812,7 @@ private struct PictureHeadlineExample: View {
             alignment: .center,
             trigger: replay
         )
-        .font(.system(size: 40, weight: .semibold))
+        .font(.system(size: 40, weight: .medium))
         .tracking(-1.2)
         .foregroundStyle(PictureHeadlinePalette.text)
         .frame(maxWidth: 360)
@@ -826,8 +829,8 @@ private struct PictureHeadlineExample: View {
 
 /// House palette values for the example, adapting to light and dark.
 private enum PictureHeadlinePalette {
-    static let ground = adaptive(light: 0xF3F2EE, dark: 0x121212)
-    static let text = adaptive(light: 0x141414, dark: 0xF4F3EF)
+    static let ground = adaptive(light: 0xF5F5F5, dark: 0x121212)
+    static let text = adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
 
     private static func adaptive(light: UInt32, dark: UInt32) -> Color {
         Color(UIColor { @Sendable traits in

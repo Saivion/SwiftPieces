@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Secure Entry
-// description: A liquid glass password field with a focus ring and a round glass reveal bubble joined to it that keeps focus. Typing buds a strength chip out of the field that morphs its label from weak to strong beside a growing gauge, requirement chips bud out of the field and turn sage with drawn checks as each rule passes, and when all pass the field takes a sage tint with a check while the chips melt back into it; a refused entry shakes the field, tints it butter and buds an error chip joined below it.
+// description: A liquid glass password field with a focus ring and a round glass reveal bubble joined to it that keeps focus. Typing buds a strength chip out of the field that morphs its label from weak to strong beside a growing gauge, requirement chips bud out of the field and fill with ink and drawn checks as each rule passes, and when all pass the field takes an ink tint with a check while the chips melt back into it; a refused entry shakes the field, tints it red and buds an error chip joined below it.
 // category: inputs
 // pro: code-entry
 // minIOSVersion: "17.0"
@@ -37,6 +37,8 @@ public struct SecureEntry: View {
         public var button: Color
         /// Text and glyphs on tinted glass.
         public var ink: Color
+        /// The text caret on neutral glass: the accent red by default. On tinted glass the caret takes `ink`.
+        public var caret: Color
         /// Strength tints from weak to strong, for the gauge and its chip. Four colors; shorter arrays repeat their last color.
         public var strength: [Color]
         /// The success tint: met requirement chips, and the field once every rule passes.
@@ -49,16 +51,17 @@ public struct SecureEntry: View {
         public var cornerRadius: CGFloat
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(field: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, button: Color? = nil, ink: Color? = nil, strength: [Color]? = nil, success: Color? = nil, error: Color? = nil, height: CGFloat = 56, cornerRadius: CGFloat = 18) {
+        public init(field: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, button: Color? = nil, ink: Color? = nil, caret: Color? = nil, strength: [Color]? = nil, success: Color? = nil, error: Color? = nil, height: CGFloat = 56, cornerRadius: CGFloat = 18) {
             self.field = field ?? .clear
-            self.label = label ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
+            self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xA6A49F)
             self.button = button ?? .clear
-            self.ink = ink ?? adaptive(light: 0x141414, dark: 0x141414)
-            // Butter warns while the password is weak or fair; sage says it is good.
-            self.strength = (strength?.isEmpty == false ? strength : nil) ?? [0xFFC21A, 0xFFC21A, 0x00C4A7, 0x00C4A7].map { adaptive(light: $0, dark: $0) }
-            self.success = success ?? adaptive(light: 0x00C4A7, dark: 0x00C4A7)
-            self.error = error ?? adaptive(light: 0xFFC21A, dark: 0xFFC21A)
+            self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
+            self.caret = caret ?? Color(red: 1, green: 0, blue: 0)
+            // Data in ink tints: a mid grey while the password is weak or fair, full ink once it is good.
+            self.strength = (strength?.isEmpty == false ? strength : nil) ?? [adaptive(light: 0x737373, dark: 0x8C8C8C), adaptive(light: 0x737373, dark: 0x8C8C8C), adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)]
+            self.success = success ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)
             self.height = max(height, 44)
             self.cornerRadius = cornerRadius
         }
@@ -188,7 +191,7 @@ public struct SecureEntry: View {
 
         VStack(alignment: .leading, spacing: 10) {
             Text(label.uppercased())
-                .font(.caption.weight(.semibold))
+                .font(.caption.weight(.medium))
                 .tracking(0.8)
                 .foregroundStyle(style.secondaryLabel)
 
@@ -207,9 +210,9 @@ public struct SecureEntry: View {
                                         .focused($focus, equals: .secure)
                                 }
                             }
-                            .font(.body.weight(.semibold))
+                            .font(.body.weight(.medium))
                             .foregroundStyle(ink)
-                            .tint(ink)
+                            .tint(fieldTint == nil ? style.caret : ink)
                             .textContentType(.password)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
@@ -220,9 +223,9 @@ public struct SecureEntry: View {
 
                             if checked {
                                 Image(systemName: "checkmark")
-                                    .font(.body.weight(.semibold))
+                                    .font(.body.weight(.medium))
                                     .foregroundStyle(style.ink)
-                                    // The outcome blurs into the sage glass on the success haptic's beat.
+                                    // The outcome blurs into the ink glass on the success haptic's beat.
                                     .transition(motion.swap)
                                     .accessibilityLabel("All requirements met")
                             }
@@ -267,7 +270,7 @@ public struct SecureEntry: View {
                 }
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         // When several change in one update the first listed wins, so an error keeps its own role. The field's tint and
         // check are the outcome, on the success haptic's beat; the chips keep their own springs.
@@ -307,7 +310,7 @@ public struct SecureEntry: View {
         return Button(action: toggleReveal) {
             ZStack {
                 Image(systemName: isRevealed ? "eye.slash" : "eye")
-                    .font(.body.weight(.semibold))
+                    .font(.body.weight(.medium))
                     .foregroundStyle(style.button == .clear ? style.label : style.ink)
                     .id(isRevealed)
                     .transition(motion.swap)
@@ -353,15 +356,15 @@ public struct SecureEntry: View {
         return CGSize(width: 0, height: -(rooms + depth + shrunk / 2) + max(shrunk - bubble, 0))
     }
 
-    /// The error chip: butter glass joined just under the field. Its message blurs from one wording to the next, and
+    /// The error chip: red glass joined just under the field. Its message blurs from one wording to the next, and
     /// it keeps the last one while it melts home.
     @ViewBuilder private var errorChip: some View {
         let message = error ?? shownError ?? ""
         let face = HStack(spacing: 6) {
             Image(systemName: "exclamationmark")
-                .font(.caption2.weight(.semibold))
+                .font(.caption2.weight(.medium))
             Text(message)
-                .font(.footnote.weight(.semibold))
+                .font(.footnote.weight(.medium))
                 .id(message)
                 .transition(PieceMotion(reduceMotion: reduceMotion).swap)
         }
@@ -408,7 +411,7 @@ public struct SecureEntry: View {
             ZStack {
                 ForEach(Self.levels, id: \.self) { level in
                     Text(level.uppercased())
-                        .font(.caption2.weight(.semibold))
+                        .font(.caption2.weight(.medium))
                         .tracking(0.8)
                 }
             }
@@ -419,12 +422,12 @@ public struct SecureEntry: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { strengthChip = $0 }
             .overlay {
                 if buds.contains("strength") {
-                    PieceMorphText(text: Self.levels[score - 1].uppercased(), font: .caption2.weight(.semibold))
+                    PieceMorphText(text: Self.levels[score - 1].uppercased(), font: .caption2.weight(.medium))
                         .tracking(0.8)
                         .foregroundStyle(style.ink)
                         .pieceBudContent(out: out)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .pieceLiquid(.capsule, tint: out ? color : nil, interactive: false)
+                        .pieceLiquid(PieceSquircle(), tint: out ? color : nil, interactive: false)
                         .pieceBud(out: out, home: homeOffset(above: [.error], depth: PieceLiquid.apart + (stacked ? gaugeHeight + meterSpacing : 0) + strengthChip / 2, height: strengthChip))
                 }
             }
@@ -453,7 +456,7 @@ public struct SecureEntry: View {
         }
     }
 
-    /// Unmet: neutral glass with an empty ring. Met: sage glass whose check draws in after the tint lands.
+    /// Unmet: neutral glass with an empty ring. Met: ink glass whose check draws in after the tint lands.
     /// `pops` is off for the rule that completes the set: the field's tint and check are that outcome, so they land alone.
     private func rule(_ requirement: Requirement, index: Int, pops: Bool) -> some View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
@@ -482,7 +485,7 @@ public struct SecureEntry: View {
             }
             .frame(width: min(ruleMark, 24), height: min(ruleMark, 24))
             Text(requirement.id)
-                .font(.footnote.weight(.semibold))
+                .font(.footnote.weight(.medium))
                 // One line beside its neighbour; stacked at accessibility sizes, a long label wraps rather than cut short.
                 .lineLimit(stacked ? nil : 1)
                 .minimumScaleFactor(0.8)
@@ -497,7 +500,7 @@ public struct SecureEntry: View {
                 face
                     .pieceBudContent(out: out)
                     // A met rule clicks into its tint on its tick's beat; a lost one drains back. The tint drains at
-                    // home too, so a sage chip never sits over the field as it melts in. A capsule while its label fits
+                    // home too, so a tinted chip never sits over the field as it melts in. A capsule while its label fits
                     // on one line.
                     .pieceLiquid(ChipShape(maxRadius: max(32, footnoteLine) / 2 + 4), tint: out && requirement.met ? style.success : nil, interactive: false)
                     .pieceLiquidScale(requirement.met && !reduceMotion ? 1 : 0.98)
@@ -569,15 +572,13 @@ public struct SecureEntry: View {
         }
     }
 
-    /// A capsule whose ends stop rounding at `maxRadius`, so a chip whose label wraps onto more lines becomes a rounded
-    /// rectangle rather than an oval whose curve cuts into its text. A chip of one line is a plain capsule.
+    /// A squircle (corners at 42% of its height) whose corners stop growing at `maxRadius`, so a chip whose label wraps
+    /// onto more lines keeps a rounded rectangle's corners rather than a curve that cuts into its text.
     private struct ChipShape: Shape {
         var maxRadius: CGFloat
 
         nonisolated func path(in rect: CGRect) -> Path {
-            rect.height / 2 <= maxRadius
-                ? Capsule().path(in: rect)
-                : RoundedRectangle(cornerRadius: maxRadius, style: .continuous).path(in: rect)
+            RoundedRectangle(cornerRadius: min(rect.height * 0.42, maxRadius), style: .continuous).path(in: rect)
         }
     }
 
@@ -651,7 +652,7 @@ private struct SecureEntryExample: View {
         }
         .padding(.horizontal, 30)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -791,7 +792,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, liquidPop, bud, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, liquidPop, bud, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -831,8 +832,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -849,8 +859,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -893,16 +903,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -929,6 +940,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -1146,7 +1177,7 @@ private final class PieceBuds {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

@@ -1,7 +1,7 @@
 "use client";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Center } from "./frame";
-import { blocks, font, ground, ink, groundHex, signal } from "./palette";
+import { accent, blocks, font, ground, ink, groundHex, signal, status, surface } from "./palette";
 import { curve, pop, pressScale, reduced, roles, settleTime, springValue, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, glass, liquid } from "./piece-liquid";
 import { SIRI, SiriWaveOrb, type OrbPalette } from "./siri-wave-orb";
@@ -131,7 +131,7 @@ function Stage({ children }: { children: ReactNode }) {
  */
 const Dots = ({ t, s, still = false }: { t: number; s: number; still?: boolean }) => (
   <span className="flex items-center" style={{ height: pt(22, s), gap: pt(6, s) }}>
-    {[blocks.tangerine, blocks.sky, blocks.lilac].map((c, i) => {
+    {[accent.main, accent.main, accent.main].map((c, i) => {
       const ph = (((t * 0.9 - i * 0.16) % 1) + 1) % 1, wave = ph < 0.45 ? Math.sin((ph / 0.45) * Math.PI) : 0, lift = wave * wave;
       return <span key={i} data-motion className="rounded-full" style={{ width: pt(9, s), height: pt(9, s), background: c, opacity: still ? 0.5 + 0.5 * lift : 1, transform: still ? "scale(.8)" : `translateY(${pt(-5 * lift, s)}) scale(${0.8 + 0.2 * lift})` }} />;
     })}
@@ -159,9 +159,9 @@ function ReplyHeader({ s, label, prefix, breath = 0, glyph = 1, glyphMotion }: {
         <span data-motion className="absolute inset-0 rounded-full" style={{ background: ground.text, transform: `scale(${1 - 0.16 * breath})` }} />
         <Sparkle size={pt(11, s)} style={{ position: "relative", color: ground.bg, opacity: glyph, transform: `rotate(${breath * 45}deg)`, transition: glyphMotion }} />
       </span>
-      <span style={{ marginLeft: pt(8, s), fontSize: pt(15, s), fontWeight: 600, lineHeight: 1 }}>Assistant</span>
+      <span style={{ marginLeft: pt(8, s), fontSize: pt(15, s), fontWeight: 500, lineHeight: 1 }}>Assistant</span>
       {label ? (
-        <span className="inline-flex whitespace-pre" style={{ marginLeft: pt(8, s), fontSize: pt(11, s), fontWeight: 600, lineHeight: 1, letterSpacing: "0.07em", color: ground.muted, fontVariantNumeric: "tabular-nums" }}>
+        <span className="inline-flex whitespace-pre" style={{ marginLeft: pt(8, s), fontSize: pt(11, s), fontWeight: 500, lineHeight: 1, letterSpacing: "0.07em", color: ground.muted, fontVariantNumeric: "tabular-nums" }}>
           {prefix}<MorphText text={label} />
         </span>
       ) : null}
@@ -240,10 +240,10 @@ export function StreamingReplyPreview() {
   const action = (name: "copy" | "regenerate", x: number) => {
     const isCopy = name === "copy", done = isCopy && copied;
     return (
-      <Liquid radius="capsule" tint={lifted && done ? blocks.sage : undefined} bud={{ out: lifted, home: homeOf(x) }} style={{ flexShrink: 0 }}>
+      <Liquid radius="capsule" bud={{ out: lifted, home: homeOf(x) }} style={{ flexShrink: 0 }}>
         <BudContent out={lifted}>
           <span data-motion className="flex" style={{ transform: isCopy && copyDown && !still ? `scale(${ACTION_PRESS})` : "none", transition: t("transform", copyDown ? "press" : "release") }}>
-            <span ref={isCopy ? copyPop : undefined} className="flex items-center whitespace-nowrap" style={{ height: pt(ACTION_H, s), width: pt(isCopy ? copyW : regenW, s), paddingInline: pt(14, s), gap: pt(6, s), color: done ? ink : ground.text, fontSize: pt(15, s), fontWeight: 600, transition: isCopy ? t("width", "morph") : undefined }}>
+            <span ref={isCopy ? copyPop : undefined} className="flex items-center whitespace-nowrap" style={{ height: pt(ACTION_H, s), width: pt(isCopy ? copyW : regenW, s), paddingInline: pt(14, s), gap: pt(6, s), color: done ? status.ok : ground.text, fontSize: pt(15, s), fontWeight: 500, transition: isCopy ? t("width", "morph") : undefined }}>
               <Icon key={isCopy ? String(copied) : "redo"} d={isCopy ? (copied ? CHECK : COPY) : REDO} size={pt(15, s)} stroke={2.4} style={{ animation: `ai-swap ${curve("snap").ms}ms ${curve("snap").easing} both` }} />
               <MorphText text={isCopy ? (copied ? "Copied" : "Copy") : "Regenerate"} />
             </span>
@@ -254,11 +254,11 @@ export function StreamingReplyPreview() {
   };
   return (
     <Stage>
-      <span aria-hidden className="pointer-events-none absolute" style={{ fontSize: pt(15, s), fontWeight: 600 }}>{measure}</span>
-      <div ref={column} className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col" style={{ width: pt(COLUMN, s), gap: pt(24, s), fontSize: pt(17, s), lineHeight: 1.4, fontWeight: 600 }}>
+      <span aria-hidden className="pointer-events-none absolute" style={{ fontSize: pt(15, s), fontWeight: 500 }}>{measure}</span>
+      <div ref={column} className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col" style={{ width: pt(COLUMN, s), gap: pt(24, s), fontSize: pt(17, s), lineHeight: 1.4, fontWeight: 500 }}>
         {/* The prompt: a signal-tinted glass bubble with house ink. It steps back while the reply is lifted. */}
         <LiquidGroup unit={U} className="self-end" style={{ marginLeft: pt(48, s), opacity: lifted ? 0.35 : 1, transition: t("opacity", lifted ? "reveal" : "dismiss") }}>
-          <Liquid tint={signal.fill} style={{ paddingInline: pt(16, s), paddingBlock: pt(11, s), color: ink, borderRadius: `${pt(22, s)} ${pt(22, s)} ${pt(6, s)} ${pt(22, s)}` }}>
+          <Liquid tint={signal.fill} style={{ paddingInline: pt(16, s), paddingBlock: pt(11, s), color: signal.on, borderRadius: `${pt(22, s)} ${pt(22, s)} ${pt(6, s)} ${pt(22, s)}` }}>
             Summarize the Q3 report in two lines.
           </Liquid>
         </LiquidGroup>
@@ -298,7 +298,7 @@ export function StreamingReplyPreview() {
                       );
                     })}
                     {/* A small tinted bubble: solid while words land, like a caret while typing; it breathes 0.4s after the last one settles. */}
-                    {phase === "streaming" && <span key={n} data-motion className="inline-block rounded-full align-baseline" style={{ width: pt(7, s), height: "0.78em", marginLeft: n ? pt(4, s) : 0, background: blocks.tangerine, animation: `ai-breathe 1200ms ease-in-out ${n ? INK + 48 + 400 : 400}ms infinite` }} />}
+                    {phase === "streaming" && <span key={n} data-motion className="inline-block rounded-full align-baseline" style={{ width: pt(7, s), height: "0.78em", marginLeft: n ? pt(4, s) : 0, background: accent.main, animation: `ai-breathe 1200ms ease-in-out ${n ? INK + 48 + 400 : 400}ms infinite` }} />}
                   </p>
                 </div>
               </Plain>
@@ -367,7 +367,7 @@ export function ThinkingStatePreview() {
   );
   return (
     <Stage>
-      <div className="absolute left-1/2 top-1/2 grid -translate-x-1/2 -translate-y-1/2 grid-cols-2" style={{ width: pt(460, s), columnGap: pt(40, s), rowGap: pt(34, s), fontSize: pt(17, s), fontWeight: 600 }}>
+      <div className="absolute left-1/2 top-1/2 grid -translate-x-1/2 -translate-y-1/2 grid-cols-2" style={{ width: pt(460, s), columnGap: pt(40, s), rowGap: pt(34, s), fontSize: pt(17, s), fontWeight: 500 }}>
         <div className="flex flex-col" style={{ gap: pt(10, s) }}>
           {header}
           <Dots t={local} s={s} still={still} />
@@ -387,7 +387,7 @@ export function ThinkingStatePreview() {
         <p data-motion className="self-center" style={{ color: ground.muted, ...glyphSheen(pass, ground.text, ground.muted, still) }}>Reading the Q3 report</p>
         {/* The modifier on a glass status pill: the sweep runs through the label's glyphs, so the glass stays clear. */}
         <LiquidGroup unit={U} className="self-center justify-self-start">
-          <Liquid radius="capsule" className="flex items-center" style={{ height: pt(44, s), paddingInline: pt(16, s), gap: pt(8, s), fontSize: pt(15, s), fontWeight: 600, color: ground.text }}>
+          <Liquid radius="capsule" className="flex items-center" style={{ height: pt(44, s), paddingInline: pt(16, s), gap: pt(8, s), fontSize: pt(15, s), fontWeight: 500, color: ground.text }}>
             <Sparkle size={pt(14, s)} />
             <span className="relative">
               Drafting reply
@@ -472,11 +472,11 @@ export function PromptChipsPreview() {
                   <Liquid key={c} radius="capsule" className="flex min-w-0" style={{ transform: `translate(${x}, ${y}) scale(${scale})`, transition, zIndex: me ? 1 : 0 }}>
                     {/* The content blurs away before the glass moves, so it never rides over the chosen chip's title. */}
                     <span className="flex w-full items-center whitespace-nowrap" style={{
-                      height: pt(CHIP_H, s), paddingLeft: pt(10, s), paddingRight: pt(14, s), gap: pt(10, s), fontSize: pt(15, s), fontWeight: 600, color: ground.text,
+                      height: pt(CHIP_H, s), paddingLeft: pt(10, s), paddingRight: pt(14, s), gap: pt(10, s), fontSize: pt(15, s), fontWeight: 500, color: ground.text,
                       opacity: gone ? 0 : 1, filter: `blur(${gone ? pt(6, s) : "0px"})`,
                       transition: step === 0 ? "none" : gone ? "opacity 140ms ease-out, filter 140ms ease-out" : "opacity 300ms ease-out 100ms, filter 300ms ease-out 100ms",
                     }}>
-                      <span ref={me ? disc : undefined} className="grid shrink-0 place-items-center rounded-full" style={{ width: pt(32, s), height: pt(32, s), background: block, color: ink }}><Icon d={d} size={pt(14, s)} stroke={2.6} /></span>
+                      <span ref={me ? disc : undefined} className="grid shrink-0 place-items-center rounded-full" style={{ width: pt(32, s), height: pt(32, s), background: ground.field, color: accent.main }}><Icon d={d} size={pt(14, s)} stroke={2} /></span>
                       <span className="truncate">{c}</span>
                     </span>
                   </Liquid>
@@ -513,7 +513,7 @@ const badgeAt = (i: number, open: boolean, slot: number) =>
 
 function SourceBadge({ s, site, color, size }: { s: number; site: string; color: string; size: number }) {
   return (
-    <span className="grid place-items-center rounded-full" style={{ width: "100%", height: "100%", background: color, color: ink, border: `${pt(2, s)} solid ${ground.surface}`, fontFamily: font.rounded, fontSize: pt(size * 0.42, s), fontWeight: 700, lineHeight: 1 }}>
+    <span className="grid place-items-center rounded-full" style={{ width: "100%", height: "100%", background: ground.field, color: ground.muted, border: `${pt(2, s)} solid ${ground.surface}`, fontFamily: font.stack, fontSize: pt(size * 0.42, s), fontWeight: 500, lineHeight: 1 }}>
       {site[0]}
     </span>
   );
@@ -597,17 +597,17 @@ export function SourceStackPreview() {
         <span
           ref={pillRef}
           data-motion
-          className="relative inline-flex items-center rounded-full"
+          className="relative inline-flex items-center"
           style={{
-            height: pt(SS.pill, s), paddingLeft: pt(open ? 16 : 7, s), paddingRight: pt(14, s), gap: pt(10, s), background: ground.surface,
+            height: pt(SS.pill, s), borderRadius: pt(SS.pill * 0.42, s), paddingLeft: pt(open ? 16 : 7, s), paddingRight: pt(14, s), gap: pt(10, s), ...surface.glass,
             transform: step === 1 || step === 5 ? `scale(${PILL_PRESS})` : "none",
             transition: `${t("transform", step === 1 || step === 5 ? "press" : "release")}, ${t("padding-left", flight)}`,
           }}
         >
           {/* Room for the stack; the badges themselves fly on their own layer. */}
           <span data-motion style={{ width: pt(open ? 0 : slot, s), marginRight: pt(open ? -10 : 0, s), height: 1, transition: t(["width", "margin-right"], flight) }} />
-          <span style={{ fontSize: pt(15, s), fontWeight: 600, whiteSpace: "nowrap" }}>{SOURCES.length} sources</span>
-          <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" style={{ width: pt(12, s), height: pt(12, s), color: ground.muted, transform: open ? "rotate(180deg)" : "none", transition: t("transform", "snap") }}>
+          <span style={{ fontSize: pt(15, s), fontWeight: 500, whiteSpace: "nowrap" }}>{SOURCES.length} sources</span>
+          <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" style={{ width: pt(12, s), height: pt(12, s), color: accent.main, transform: open ? "rotate(180deg)" : "none", transition: t("transform", "snap") }}>
             <path d="M6 9l6 6 6-6" />
           </svg>
         </span>
@@ -633,10 +633,10 @@ export function SourceStackPreview() {
                 {i >= STACKED ? <SourceBadge s={s} site={site} color={color} size={SS.big} /> : null}
               </span>
               <span className="flex min-w-0 flex-1 flex-col" style={{ gap: pt(2, s) }}>
-                <span className="truncate" style={{ fontSize: pt(15, s), fontWeight: 600, lineHeight: 1.25 }}>{title}</span>
+                <span className="truncate" style={{ fontSize: pt(15, s), fontWeight: 500, lineHeight: 1.25 }}>{title}</span>
                 <span className="truncate" style={{ fontSize: pt(12, s), fontWeight: 500, color: ground.muted }}>{[site, detail].filter(Boolean).join("  ·  ")}</span>
               </span>
-              <span className="grid shrink-0 place-items-center rounded-full" style={{ width: pt(24, s), height: pt(24, s), fontSize: pt(12, s), fontWeight: 700, color: ground.muted, background: `color-mix(in srgb, ${ground.muted} 12%, transparent)`, fontVariantNumeric: "tabular-nums" }}>{i + 1}</span>
+              <span className="grid shrink-0 place-items-center rounded-full" style={{ width: pt(24, s), height: pt(24, s), fontSize: pt(12, s), fontWeight: 500, color: accent.on, background: accent.main, fontVariantNumeric: "tabular-nums" }}>{i + 1}</span>
             </div>
           );
         })}
@@ -667,8 +667,8 @@ export function AssistantOrbPreview() {
   return (
     <Stage>
       <Center className="flex-col gap-[4cqw]">
-        <SiriWaveOrb size="min(46cqw, 60cqh)" palette={SIRI} />
-        <span className="text-[13px]" style={{ color: ground.muted, fontWeight: 600 }}>Thinking</span>
+        <SiriWaveOrb size="min(46cqw, 60cqh)" palette={CHROME} />
+        <span className="text-[13px]" style={{ color: ground.muted, fontWeight: 500 }}>Thinking</span>
       </Center>
     </Stage>
   );
@@ -677,10 +677,14 @@ export function AssistantOrbPreview() {
 // MARK: Thought Orb
 
 /** The Swift `ThoughtOrb.Palette` presets, same hex values: the mark's colour is the kind of work. */
-const SEARCHING: OrbPalette = { bands: ["#2b5cff", "#22d3ee", "#34d399", "#7c3aed"], ground: "#06122a", cool: "#67e8f9", warm: "#a78bfa" };
-const READING: OrbPalette = { bands: ["#4c1dff", "#a855f7", "#14b8a6", "#818cf8"], ground: "#0b0724", cool: "#c7d2fe", warm: "#99f6e4" };
-const WRITING: OrbPalette = { bands: ["#e3170a", "#ffb020", "#ff4f8a", "#8b5cf6"], ground: "#1c0907", cool: "#ffcf7a", warm: "#ff5a3c" };
-const STEPS: [string, OrbPalette][] = [["Thinking", SIRI], ["Searching sources", SEARCHING], ["Reading the thread", READING], ["Drafting a reply", WRITING]];
+/* Accent pass 3: the orb's kernel in the house red family, the Foundation Light way (red #ff0000, hot pink #ff005c,
+   blush #ffc1d6 and wine #4a0a08) on the near-black glass ball: a red and blush core, not Siri neon. The steps differ
+   only in how bright the bands run, so the fade between them still shows. `CHROME` keeps its name for the callers. */
+const CHROME: OrbPalette = { bands: ["#ff0000", "#ffc1d6", "#4a0a08", "#ff0000"], ground: "#140808", crest: "#ffffff", cool: "#ffc1d6", warm: "#ff005c" };
+const SEARCHING: OrbPalette = { bands: ["#a30000", "#ff8fb0", "#3a0806", "#e0004f"], ground: "#120707", cool: "#ff8fb0", warm: "#e0004f" };
+const READING: OrbPalette = { bands: ["#ff3b3b", "#ffe0ea", "#6a100c", "#ff4f86"], ground: "#160909", cool: "#ffe0ea", warm: "#ff4f86" };
+const WRITING: OrbPalette = { bands: ["#7a0000", "#ff9fbd", "#2a0504", "#b8003f"], ground: "#100606", cool: "#ff9fbd", warm: "#b8003f" };
+const STEPS: [string, OrbPalette][] = [["Thinking", CHROME], ["Searching sources", SEARCHING], ["Reading the thread", READING], ["Drafting a reply", WRITING]];
 /** Swift's label beat: the letters, the capsule and the dots reshape together, quicker than morph for a toolbar pill. */
 const PILL_BEAT: Spring = { duration: 0.3, bounce: 0.2 };
 /** Swift's demo steps every 1.8s. */
@@ -710,16 +714,16 @@ export function ThoughtOrbPreview() {
     <Stage>
       <Center className="flex-col gap-5">
         <SiriWaveOrb size="min(38cqw, 50cqh)" palette={STEPS[step][1]} />
-        <span aria-hidden className="pointer-events-none absolute" style={{ fontSize: pt(PILL_FONT, s), fontWeight: 600 }}>{measure}</span>
+        <span aria-hidden className="pointer-events-none absolute" style={{ fontSize: pt(PILL_FONT, s), fontWeight: 500 }}>{measure}</span>
         <div className="relative">
           <LiquidGroup unit={U}>
             {/* Two parts of one control, so they rest joined: the neck between the bubble and the capsule holds. */}
             <div className="flex items-center" style={{ gap: pt(liquid.joined, s) }}>
               <Liquid radius="capsule" style={{ width: pt(PILL_H, s), height: pt(PILL_H, s), flexShrink: 0 }} />
-              <Liquid radius="capsule" className="flex items-center whitespace-nowrap" style={{ height: pt(PILL_H, s), width: pt(capsule, s), paddingLeft: pt(MARK * 0.5, s), paddingRight: pt(MARK * 0.55, s), fontSize: pt(PILL_FONT, s), fontWeight: 600, color: `color-mix(in srgb, ${ground.text} 85%, transparent)`, transition: t("width", PILL_BEAT) }}>
+              <Liquid radius="capsule" className="flex items-center whitespace-nowrap" style={{ height: pt(PILL_H, s), width: pt(capsule, s), paddingLeft: pt(MARK * 0.5, s), paddingRight: pt(MARK * 0.55, s), fontSize: pt(PILL_FONT, s), fontWeight: 500, color: `color-mix(in srgb, ${ground.text} 85%, transparent)`, transition: t("width", PILL_BEAT) }}>
                 <MorphText text={STEPS[step][0]} />
                 <span className="flex shrink-0" style={{ marginLeft: "auto", paddingLeft: pt(PILL_FONT * 0.3, s), gap: pt(PILL_FONT * 0.12, s) }} aria-hidden>
-                  {[0, 1, 2, 3].map((i) => <span key={i} data-motion className="rounded-full" style={{ width: pt(PILL_FONT * 0.16, s), height: pt(PILL_FONT * 0.16, s), background: ground.text, opacity: dotOpacity(i) }} />)}
+                  {[0, 1, 2, 3].map((i) => <span key={i} data-motion className="rounded-full" style={{ width: pt(PILL_FONT * 0.16, s), height: pt(PILL_FONT * 0.16, s), background: accent.main, opacity: dotOpacity(i) }} />)}
                 </span>
               </Liquid>
             </div>

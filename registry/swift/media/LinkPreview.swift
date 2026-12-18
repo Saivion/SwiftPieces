@@ -66,7 +66,7 @@ public struct LinkPreview: View {
         public var title: Color
         /// The host on its glass chip, and the glyph on the fallback tile.
         public var secondary: Color
-        /// Solid blocks for a page with no image and no icon; the block and its letter are picked from the host, so a site keeps its color.
+        /// Solid blocks for a page with no image and no icon; the block and its letter are picked from the host, so a site keeps its tone. Neutral ink tints by default (Clear glass).
         public var tiles: [Color]
         /// The letter on a tile.
         public var ink: Color
@@ -76,12 +76,12 @@ public struct LinkPreview: View {
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(card: Color? = nil, placeholder: Color? = nil, highlight: Color? = nil, title: Color? = nil, secondary: Color? = nil, tiles: [Color]? = nil, ink: Color? = nil, cornerRadius: CGFloat = 18) {
             self.card = card ?? adaptive(light: 0xFFFFFF, dark: 0x1C1C1C)
-            self.placeholder = placeholder ?? adaptive(light: 0xEAE8E2, dark: 0x2A2A2A)
-            self.highlight = highlight ?? adaptive(light: 0xF8F7F3, dark: 0x3A3A3A)
-            self.title = title ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.secondary = secondary ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
-            self.tiles = (tiles?.isEmpty == false ? tiles : nil) ?? [0x2E8BFF, 0xFFC21A, 0x00C4A7, 0xFF005C, 0xFF8A1F].map { adaptive(light: $0, dark: $0) }
-            self.ink = ink ?? adaptive(light: 0x141414, dark: 0x141414)
+            self.placeholder = placeholder ?? adaptive(light: 0xE7E7E7, dark: 0x2A2A2A)
+            self.highlight = highlight ?? adaptive(light: 0xF6F6F6, dark: 0x3A3A3A)
+            self.title = title ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondary = secondary ?? adaptive(light: 0x404040, dark: 0xB8B8B8)
+            self.tiles = (tiles?.isEmpty == false ? tiles : nil) ?? zip([0xE4E4E2, 0xD4D4D2, 0xBCBCBA, 0xDADAD8, 0xCACAC8] as [UInt32], [0x3A3A3C, 0x4A4A4C, 0x5E5E60, 0x444446, 0x525254] as [UInt32]).map { adaptive(light: $0, dark: $1) }
+            self.ink = ink ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.cornerRadius = max(cornerRadius, 0)
         }
 
@@ -152,7 +152,7 @@ public struct LinkPreview: View {
         }
         // Centered, so a card in a feed or chat never fights the scroll.
         .buttonStyle(PiecePressStyle())
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .contentShape(.contextMenuPreview, shape)
         .contextMenu { menu(phase) }
         .opacity(isEnabled ? 1 : 0.5)
@@ -222,7 +222,7 @@ public struct LinkPreview: View {
                     .transition(reveal)
             case .fallback:
                 Image(systemName: LinkPreviewLoader.glyph(for: url))
-                    .font(.system(size: thumbnail * 0.34, weight: .semibold))
+                    .font(.system(size: thumbnail * 0.34, weight: .medium))
                     .foregroundStyle(style.secondary)
             }
         }
@@ -263,7 +263,7 @@ public struct LinkPreview: View {
         } else {
             style.tile(for: host).overlay {
                 Text(LinkPreviewLoader.monogram(for: host))
-                    .font(.system(size: compact ? thumbnail * 0.44 : 64, weight: .semibold, design: .rounded))
+                    .font(.system(size: compact ? thumbnail * 0.44 : 64, weight: .medium, design: .rounded))
                     .foregroundStyle(style.ink)
                     .minimumScaleFactor(0.5)
                     .accessibilityHidden(true)
@@ -285,7 +285,7 @@ public struct LinkPreview: View {
 
     @ViewBuilder
     private func text(_ phase: Phase, large: Bool) -> some View {
-        let titleFont: Font = large ? .headline : .subheadline.weight(.semibold)
+        let titleFont: Font = large ? .headline : .subheadline.weight(.medium)
         // The large card reserves every title line so a short title never changes its height after the skeleton.
         // The compact row is as tall as its thumbnail, which already holds the chip and two lines.
         VStack(alignment: .leading, spacing: textSpacing) {
@@ -351,7 +351,7 @@ public struct LinkPreview: View {
         PieceLiquidGroup {
             ZStack {
                 Text(verbatim: text)
-                    .font(.caption.weight(.semibold))
+                    .font(.caption.weight(.medium))
                     .textCase(.uppercase)
                     .tracking(0.4)
                     .foregroundStyle(style.secondary)
@@ -362,7 +362,7 @@ public struct LinkPreview: View {
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .pieceLiquid(.capsule, interactive: false)
+            .pieceLiquid(PieceSquircle(), interactive: false)
         }
     }
 
@@ -789,17 +789,18 @@ private struct LinkPreviewExample: View {
             }
             .padding(20)
         }
-        .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
-/// Sample cover art drawn in code: a red tram under its wire, in front of Lisbon rooftops.
+/// Sample cover art drawn in neutral greys with one red element: a red tram under its wire, in front of Lisbon rooftops.
 @MainActor
 private enum LinkPreviewExampleArt {
     static let cover: Image? = {
         let art = Canvas { context, _ in
-            let butter = Color(red: 1, green: 0.761, blue: 0.102), lilac = Color(red: 1, green: 0, blue: 0.361)
-            let red = Color(red: 1, green: 0, blue: 0), ink = Color(red: 0.078, green: 0.078, blue: 0.078)
+            let butter = Color(red: 0.949, green: 0.949, blue: 0.941), lilac = Color(red: 0.737, green: 0.737, blue: 0.729)
+            // The tram is the one red element, in the accent red #FF0000; everything else stays grey and ink.
+            let red = Color(red: 1, green: 0, blue: 0), ink = Color(red: 0.039, green: 0.039, blue: 0.039)
             func rect(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ r: CGFloat = 0) -> Path {
                 Path(roundedRect: CGRect(x: x, y: y, width: w, height: h), cornerRadius: r, style: .continuous)
             }
@@ -998,7 +999,7 @@ private struct PiecePressStyle: ButtonStyle {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -1038,8 +1039,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -1056,8 +1066,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -1100,16 +1110,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1136,6 +1147,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

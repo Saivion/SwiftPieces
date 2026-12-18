@@ -32,7 +32,7 @@ export const BACKGROUNDS: Background[] = [
   solid("butter", "Butter", "#fbefc4"),
   solid("blush", "Blush", "#fbe1de"),
   solid("lilac", "Lilac", "#e9e2fb"),
-  solid("tomato", "Tomato", "#f2361c", true),
+  solid("tomato", "Tomato", "#ff0000", true),
   solid("clay", "Clay", "#c4613f", true),
   solid("cobalt", "Cobalt", "#2346d6", true),
   solid("forest", "Forest", "#1d3b2d", true),
@@ -54,7 +54,7 @@ export const BACKGROUNDS: Background[] = [
   radial("halo", "Halo", ["#ffffff", "#e7eaf0"], [0.5, 0.42]),
   radial("glow", "Glow", ["#fff8f1", "#ffd3bd"], [0.5, 0.36]),
   linear("sunset", "Sunset", ["#ffd49d", "#ff7d6a", "#b5478e"], true),
-  linear("ember", "Ember", ["#ff8a5c", "#d8241c"], true, 165),
+  linear("ember", "Ember", ["#ff0000", "#d8241c"], true, 165),
   linear("ocean", "Ocean", ["#14b8a6", "#0a5b8a"], true, 160),
   linear("cobalt-fade", "Cobalt fade", ["#5b86ff", "#1a2b9c"], true),
   linear("pine", "Pine", ["#2f6d50", "#0e271c"], true),
@@ -65,7 +65,7 @@ export const BACKGROUNDS: Background[] = [
   radial("spotlight", "Spotlight", ["#3b3b42", "#0b0b0d"], [0.5, 0.45], true),
 
   // Meshes: soft fields of three or four colours.
-  mesh("peach", "Peach", "#ffe7dc", [[0.1, 0.1, 0.7, "#ffc1d6"], [0.95, 0.3, 0.6, "#ffb07a"], [0.4, 1, 0.8, "#ff8a5c"]]),
+  mesh("peach", "Peach", "#ffe7dc", [[0.1, 0.1, 0.7, "#ffc1d6"], [0.95, 0.3, 0.6, "#ffb07a"], [0.4, 1, 0.8, "#ff0000"]]),
   mesh("iris", "Iris", "#efe9ff", [[0.05, 0.1, 0.7, "#e0d4ff"], [1, 0.35, 0.6, "#ffc1d6"], [0.5, 1.05, 0.8, "#9d7bff"]]),
   mesh("sorbet", "Sorbet", "#fff3ec", [[0.05, 0.05, 0.7, "#ffc4d8"], [1, 0.45, 0.65, "#ffc49b"], [0.3, 1.05, 0.75, "#fff0a3"]]),
   mesh("glacier", "Glacier", "#eef5ff", [[0.1, 0.1, 0.7, "#c6e4ff"], [0.95, 0.5, 0.65, "#dad3ff"], [0.35, 1, 0.75, "#bdf1e6"]]),
@@ -76,12 +76,12 @@ export const BACKGROUNDS: Background[] = [
   mesh("aurora", "Aurora", "#0d1030", [[0.1, 0.05, 0.7, "#6b33c9"], [1, 0.4, 0.7, "#2f6bff"], [0.3, 1, 0.8, "#12b8a6"]], true),
   mesh("nebula", "Nebula", "#0b0820", [[0.1, 0.1, 0.65, "#5a2bd0"], [1, 0.35, 0.6, "#e0408a"], [0.35, 1, 0.8, "#1c6bff"]], true),
   mesh("deep-sea", "Deep sea", "#04131c", [[0.9, 0.1, 0.7, "#0b6f7b"], [0.05, 0.6, 0.6, "#1347a8"], [0.6, 1.05, 0.7, "#0a3b2c"]], true),
-  mesh("lava", "Lava", "#1a0505", [[0.15, 0.1, 0.65, "#f2361c"], [1, 0.45, 0.6, "#ff8a5c"], [0.4, 1.05, 0.8, "#6b0f2a"]], true),
+  mesh("lava", "Lava", "#1a0505", [[0.15, 0.1, 0.65, "#ff0000"], [1, 0.45, 0.6, "#ff0000"], [0.4, 1.05, 0.8, "#6b0f2a"]], true),
   mesh("canopy", "Canopy", "#0d1a12", [[0.85, 0.05, 0.65, "#2f7a4c"], [0.05, 0.45, 0.55, "#9fbf52"], [0.55, 1.05, 0.8, "#0f3a2a"]], true),
   mesh("orchid", "Orchid", "#170b20", [[0.1, 0.05, 0.65, "#a236c9"], [1, 0.5, 0.6, "#ff5aa8"], [0.3, 1.05, 0.75, "#2f1a6b"]], true),
 
   // Grain: the site's own stages, and gradients with film grain over them.
-  { id: "signature", name: "Signature", kind: "grain", grain: "brand", swatch: "radial-gradient(90% 90% at 50% 100%, #4a0a08, #f2361c 45%, #ff8a5c 70%, #ffc1d6)", dark: true, pro: true },
+  { id: "signature", name: "Signature", kind: "grain", grain: "brand", swatch: "radial-gradient(90% 90% at 50% 100%, #4a0a08, #ff0000 45%, #ff0000 70%, #ffc1d6)", dark: true, pro: true },
   { id: "dusk", name: "Dusk", kind: "grain", grain: "template", swatch: "linear-gradient(180deg, #ffc2da, #e07ad0 45%, #6b33c9 75%, #170a36)", dark: true, pro: true },
   { id: "tide", name: "Tide", kind: "grain", grain: "flow", swatch: "linear-gradient(180deg, #b9cdff, #4d8dff 50%, #1f3fa8 78%, #070d2b)", dark: true, pro: true },
   { id: "flare", name: "Flare", kind: "grain", grain: "kit", swatch: "linear-gradient(180deg, #ffd9b0, #ff9a4a 50%, #e0561c 78%, #3a1205)", dark: true, pro: true },
@@ -93,7 +93,7 @@ export const BACKGROUNDS: Background[] = [
   { id: "film-navy", name: "Film navy", kind: "linear", stops: ["#2c3c6b", "#0a0f22"], noise: 0.6, dark: true, pro: true },
   { id: "film-smoke", name: "Film smoke", kind: "radial", stops: ["#56565c", "#0f0f11"], at: [0.5, 0.35], noise: 0.6, dark: true, pro: true },
   { id: "film-riso", name: "Risograph", kind: "mesh", base: "#fff3e8", blobs: [[0.05, 0.1, 0.6, "#ff7aa2"], [1, 0.55, 0.65, "#4a7bff"], [0.4, 1.05, 0.55, "#ffd34d"]], noise: 0.7, dark: false, pro: true },
-  { id: "film-ember", name: "Film ember", kind: "radial", stops: ["#ff8a5c", "#c8101e", "#2c0308"], at: [0.5, 1], noise: 0.6, dark: true, pro: true },
+  { id: "film-ember", name: "Film ember", kind: "radial", stops: ["#ff0000", "#c8101e", "#2c0308"], at: [0.5, 1], noise: 0.6, dark: true, pro: true },
 
   // Patterns: a fine motif over a solid, kept low in contrast so the device stays the subject.
   pattern("dot-grid", "Dot grid", "#f5f5f3", "#cfcfc9", "dots", 22),
@@ -101,7 +101,7 @@ export const BACKGROUNDS: Background[] = [
   pattern("ruled", "Ruled", "#fffbf0", "#e5dcc4", "lines", 24),
   pattern("pinstripe", "Pinstripe", "#f3efe8", "#e2dacd", "diagonal", 14),
   pattern("gingham", "Gingham", "#fff6d9", "#f7e2a4", "checks", 40),
-  pattern("halftone", "Halftone", "#ffe9e4", "#f2361c", "halftone", 18),
+  pattern("halftone", "Halftone", "#ffe9e4", "#ff0000", "halftone", 18),
   pattern("ripple", "Ripple", "#e9f2ff", "#c6d8f7", "waves", 36),
   pattern("plus", "Plus", "#f1f0ff", "#d6d0f6", "plus", 30),
   pattern("blueprint", "Blueprint", "#1e48c9", "#4f74e0", "grid", 28, true),
@@ -346,15 +346,15 @@ const look = (id: string, name: string, group: string, s: Partial<Style>): Prese
 export const PRESETS: Preset[] = [
   // Quiet: light grounds, ink words, one highlight.
   look("paper", "Paper", "Quiet", { background: "paper", font: "manrope", accent: "#ff0000" }),
-  look("bone", "Bone & tomato", "Quiet", { background: "bone", font: "manrope", weight: 800, accent: "#f2361c", emphasis: "color" }),
+  look("bone", "Bone & tomato", "Quiet", { background: "bone", font: "manrope", weight: 800, accent: "#ff0000", emphasis: "color" }),
   look("mist", "Mist", "Quiet", { background: "mist", font: "intertight", weight: 800, accent: "#ff0000", tracking: -0.045, leading: 1 }),
   look("sage", "Sage", "Quiet", { background: "sage", font: "fraunces", weight: 700, accent: "#4a0a08", emphasis: "italic", tracking: -0.03 }),
   look("halo", "Halo", "Quiet", { background: "halo", font: "system", weight: 700, accent: "#ff0000", glow: "soft" }),
-  look("editorial", "Editorial", "Quiet", { background: "white", frame: "none", font: "serif", weight: 600, accent: "#f2361c" }),
-  look("gallery", "Gallery", "Quiet", { background: "stone", frame: "clay-white", font: "instrumentserif", accent: "#f2361c", emphasis: "italic", tracking: -0.02, leading: 1 }),
+  look("editorial", "Editorial", "Quiet", { background: "white", frame: "none", font: "serif", weight: 600, accent: "#ff0000" }),
+  look("gallery", "Gallery", "Quiet", { background: "stone", frame: "clay-white", font: "instrumentserif", accent: "#ff0000", emphasis: "italic", tracking: -0.02, leading: 1 }),
   look("blueprint", "Notebook", "Quiet", { background: "graph", frame: "line", font: "spacemono", accent: "#ff0000", emphasis: "underline", tracking: -0.04, shadow: false }),
   // Colour: grounds with weight, words that hold on them.
-  look("dawn", "Dawn", "Colour", { background: "dawn", font: "system", accent: "#f2361c" }),
+  look("dawn", "Dawn", "Colour", { background: "dawn", font: "system", accent: "#ff0000" }),
   look("butter", "Butter", "Colour", { background: "butter", font: "poppins", weight: 800, accent: "#ff0000", emphasis: "marker" }),
   look("cobalt", "Cobalt", "Colour", { background: "cobalt", font: "dmsans", weight: 800, accent: "#ffc1d6", emphasis: "color" }),
   look("tomato", "Tomato", "Colour", { background: "tomato", font: "outfit", weight: 800, accent: "#ffc1d6", emphasis: "underline" }),
@@ -364,10 +364,10 @@ export const PRESETS: Preset[] = [
   look("glacier", "Glacier", "Colour", { background: "glacier", frame: "silver", font: "instrument", weight: 700, accent: "#ff0000", shadowKind: "lifted" }),
   look("pop", "Pop", "Colour", { background: "butter", frame: "line-heavy", font: "archivoblack", accent: "#ff0000", emphasis: "marker", shadowKind: "hard", tracking: -0.03, leading: 1.02 }),
   // Night: dark grounds, light words.
-  look("ink", "Ink", "Night", { background: "ink", font: "manrope", accent: "#ff4a3a" }),
+  look("ink", "Ink", "Night", { background: "ink", font: "manrope", accent: "#ff0000" }),
   look("forest", "Forest", "Night", { background: "forest", font: "dmsans", accent: "#ffc1d6", emphasis: "color" }),
   look("plum", "Plum", "Night", { background: "midnight-plum", font: "playfair", accent: "#ffc1d6", emphasis: "italic", glow: "tint" }),
-  look("spotlight", "Spotlight", "Night", { background: "spotlight", frame: "graphite", font: "sora", weight: 700, accent: "#ff4a3a", glow: "soft" }),
+  look("spotlight", "Spotlight", "Night", { background: "spotlight", frame: "graphite", font: "sora", weight: 700, accent: "#ff0000", glow: "soft" }),
   look("aurora", "Aurora", "Night", { background: "aurora", font: "manrope", weight: 800, accent: "#ffc1d6" }),
   look("nebula", "Nebula", "Night", { background: "nebula", frame: "midnight", font: "unbounded", weight: 700, accent: "#ffc1d6", glow: "tint", tracking: -0.04 }),
   look("lava", "Lava", "Night", { background: "lava", font: "bebas", accent: "#ffc1d6", emphasis: "color", case: "upper", tracking: 0.01, leading: 0.98 }),
@@ -378,6 +378,6 @@ export const PRESETS: Preset[] = [
   look("tide", "Tide", "Texture", { background: "tide", frame: "natural", font: "system", weight: 600, accent: "#ffc1d6" }),
   look("film-navy", "Film", "Texture", { background: "film-navy", frame: "glass", font: "newsreader", weight: 600, accent: "#ffc1d6", emphasis: "italic" }),
   look("riso", "Riso", "Texture", { background: "film-riso", frame: "band", font: "syne", weight: 800, accent: "#ff0000", emphasis: "marker", shadowKind: "hard" }),
-  look("halftone", "Halftone", "Texture", { background: "halftone", frame: "clay-white", font: "anton", accent: "#f2361c", case: "upper", tracking: 0, leading: 1.02 }),
+  look("halftone", "Halftone", "Texture", { background: "halftone", frame: "clay-white", font: "anton", accent: "#ff0000", case: "upper", tracking: 0, leading: 1.02 }),
   look("dune", "Dune", "Texture", { background: "film-dune", frame: "desert", font: "garamond", weight: 600, accent: "#4a0a08", emphasis: "italic" }),
 ];

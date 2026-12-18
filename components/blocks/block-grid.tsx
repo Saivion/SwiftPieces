@@ -42,7 +42,7 @@ export function BlockCard({ card, priority = false }: { card: Card; priority?: b
           <p className="text-[12.5px] text-subtle">{pro ? "Inside" : "Built from"}</p>
           <p className="mt-2 flex flex-wrap gap-1.5">
             {card.parts.map((p) => (
-              <span key={p.label} className="inline-flex h-[26px] items-center rounded-full border border-[var(--line-strong)] px-2.5 text-[12px] text-muted">{p.label}</span>
+              <span key={p.label} className="inline-flex h-[26px] items-center rounded-[11px] border border-[var(--line-strong)] px-2.5 text-[12px] text-muted">{p.label}</span>
             ))}
           </p>
         </div>

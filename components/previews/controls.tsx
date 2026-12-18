@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { blocks, font, ground, ink, shade, signal } from "./palette";
+import { accent, font, ground, ink, shade, signal, status } from "./palette";
 import { curve, follow, ms, pop, pressScale, reduced, roles, rubberBand, shake, springValue, stretch, t, tiers, type Role, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -91,7 +91,7 @@ const swapIn: CSSProperties = { display: "inline-flex" };
    The style itself, on liquid glass. The signal glass button presses toward the finger (the squash leans
    60% of the way to it), deepens after 350ms, then the finger pulls right: the shape stretches along the
    pull and thins across it with rubber-band resistance, and lets go with more give the harder it was
-   pulled. Then the lilac glass takes a held tap, from its own lean. Each surface floats on a lift that
+   pulled. Then the clear glass takes a held tap, from its own lean. Each surface floats on a lift that
    flattens under the finger; the disabled one is clear glass. */
 
 /** One iOS point on this stage: the 56pt button is 58 px tall. */
@@ -114,7 +114,7 @@ function releaseSpring(bounce: number, pull: number): Spring {
   return { duration: roles.release.duration, bounce: Math.min(0.28 + bounce * (0.5 + 0.5 * energy), 0.6) };
 }
 
-function ElasticSurface({ step, mine, squash = 0.96, bounce = 0.2, lean, fill, children, disabled, still }: { step?: ElasticStep; mine?: boolean; squash?: number; bounce?: number; lean?: [number, number]; fill: string; children: ReactNode; disabled?: boolean; still?: boolean }) {
+function ElasticSurface({ step, mine, squash = 0.96, bounce = 0.2, lean, fill, children, disabled, still }: { step?: ElasticStep; mine?: boolean; squash?: number; bounce?: number; lean?: [number, number]; fill?: string; children: ReactNode; disabled?: boolean; still?: boolean }) {
   const p = mine && step ? step.p : "idle";
   const down = p === "press" || p === "deep" || p === "drag";
   const base = still || !down ? 1 : p === "press" ? squash : squash - 0.03;
@@ -129,13 +129,13 @@ function ElasticSurface({ step, mine, squash = 0.96, bounce = 0.2, lean, fill, c
   // The squash leans toward the finger and keeps that lean through the release, so it re-expands from there.
   const origin = lean ? `${(50 + (lean[0] - 0.5) * 60).toFixed(1)}% ${(50 + (lean[1] - 0.5) * 60).toFixed(1)}%` : "50% 50%";
   // The glass floats on its own lift, which presses flat under the finger. Clear disabled glass has none.
-  const lift = disabled ? "none" : down ? `drop-shadow(0 ${u(1)} ${u(3)} ${shade(0.13)})` : `drop-shadow(0 ${u(8)} ${u(16)} ${shade(0.42)})`;
+  const lift = disabled ? "none" : down ? `drop-shadow(0 ${u(1)} ${u(3)} ${shade(0.1)})` : `drop-shadow(0 ${u(6)} ${u(12)} ${shade(0.28)})`;
   return (
     <div data-motion className="relative flex-1" style={{ transform, transformOrigin: origin, filter: lift, transition: `${move}, ${t("filter", p === "drag" ? "value" : spring)}` }}>
       <LiquidGroup unit={u(EP)} lift={false}>
-        <Liquid tint={disabled ? undefined : fill} className="relative flex items-center justify-center" style={{ height: u(58), fontSize: u(17), fontWeight: 600, color: disabled ? ground.muted : ink }}>
+        <Liquid tint={disabled ? undefined : fill} className="relative flex items-center justify-center" style={{ height: u(58), fontSize: u(17), fontWeight: 500, color: disabled ? ground.subtle : fill ? signal.on : ground.text }}>
           {/* The press darkens the glass; the hold deepens it. */}
-          <span data-motion className="absolute inset-0 rounded-full" style={{ background: ink, opacity: !down ? 0 : p === "press" ? 0.09 : 0.16, transition: t("opacity", p === "drag" ? "value" : spring) }} />
+          <span data-motion className="absolute inset-0 rounded-[inherit]" style={{ background: ink, opacity: !down ? 0 : p === "press" ? 0.09 : 0.16, transition: t("opacity", p === "drag" ? "value" : spring) }} />
           <span className="relative flex items-center" style={{ gap: u(9) }}>{children}</span>
         </Liquid>
       </LiquidGroup>
@@ -150,11 +150,11 @@ export function ElasticButtonPreview() {
     <Stage width={382}>
       <div className="relative flex w-full flex-col" style={{ gap: u(13) }}>
         <div className="relative flex">
-          <ElasticSurface step={step} mine={step.b === 0} still={still} lean={[0.64, 0.58]} fill={signal.fill}>Reserve table<Glyph name="arrow" size={18} /></ElasticSurface>
+          <ElasticSurface step={step} mine={step.b === 0} still={still} lean={[0.64, 0.58]} fill={signal.fill}>Reserve table<Glyph name="arrow" size={18} width={1.9} style={{ color: accent.main }} /></ElasticSurface>
           <Touch show={step.b === 0 && touching} x="64%" y="58%" dx={u(step.b === 0 ? step.pull : 0)} move={step.p === "drag" ? `transform ${DRAG_MS}ms ${hand}` : undefined} />
         </div>
         <div className="relative flex" style={{ gap: u(13) }}>
-          <ElasticSurface step={step} mine={step.b === 1} still={still} squash={0.94} bounce={0.3} lean={[0.62, 0.56]} fill={blocks.lilac}><Glyph name="plus" size={17} />Add guest</ElasticSurface>
+          <ElasticSurface step={step} mine={step.b === 1} still={still} squash={0.94} bounce={0.3} lean={[0.62, 0.56]} ><Glyph name="plus" size={17} width={1.9} />Add guest</ElasticSurface>
           <ElasticSurface fill={signal.fill} disabled>Waitlist</ElasticSurface>
           <Touch show={step.b === 1 && touching} x="30%" y="56%" />
         </div>
@@ -201,13 +201,15 @@ export function CommitButtonPreview() {
   const failed = p === "error", pressed = p === "press", landed = p === "check" || p === "saved";
   // The bubble is out while the ring shows and while the error offers the retry.
   const out = working || failed;
-  const tint = failed ? blocks.butter : success ? blocks.sage : signal.fill;
-  const bubbleTint = !out ? undefined : failed ? blocks.butter : success ? blocks.sage : undefined;
+  // Clear glass: the capsule stays ink while it works and once saved; a failure opens it as glass with a red word.
+  const tint = failed ? undefined : signal.fill;
+  const bubbleTint = undefined;
   const slot = out ? C_H + liquid.joined : 0;
   // Working, the capsule draws in around its label; otherwise it fills the width the bubble leaves it.
   const width = working ? labelWidth + C_PAD * 2 : C_W - slot;
   const label = p === "saved" ? "Saved" : failed ? "Couldn't save" : "Save changes";
-  const arcInk = success ? ink : signal.fill;
+  // The working arc is the one accent spot: progress in the house red, green once saved.
+  const arcInk = success ? status.ok : accent.main;
 
   // The arc turns on its own clock: it spins up from where it rests, and coasts to rest at the speed it was turning.
   useEffect(() => {
@@ -258,7 +260,7 @@ export function CommitButtonPreview() {
   const C = 2 * Math.PI * 10;
   return (
     <Stage>
-      <span ref={measure} aria-hidden className="pointer-events-none absolute whitespace-pre" style={{ visibility: "hidden", fontSize: cpt(C_FONT), fontWeight: 600 }}>Save changes</span>
+      <span ref={measure} aria-hidden className="pointer-events-none absolute whitespace-pre" style={{ visibility: "hidden", fontSize: cpt(C_FONT), fontWeight: 500 }}>Save changes</span>
       <span ref={probe} aria-hidden className="pointer-events-none absolute" style={{ visibility: "hidden", width: cpt(100), height: 0 }} />
       <div ref={shaker} data-motion className="flex justify-center" style={{ width: cpt(C_W) }}>
         <div data-motion style={{ transform: pressed ? `scale(${COMMIT_PRESS})` : "none", transition: t("transform", pressed ? "press" : "release") }}>
@@ -266,12 +268,12 @@ export function CommitButtonPreview() {
             <div className="flex items-center" style={{ height: cpt(C_H) }}>
               {/* Above the slot, so the bubble melting home slips under the capsule's end. */}
               <Liquid tint={tint} className="relative flex shrink-0 items-center justify-center overflow-hidden whitespace-nowrap" style={{
-                zIndex: 1, width: cpt(width), height: cpt(C_H), gap: cpt(8), color: ink, fontSize: cpt(C_FONT), fontWeight: 600,
+                zIndex: 1, width: cpt(width), height: cpt(C_H), gap: cpt(8), color: failed ? status.bad : signal.on, fontSize: cpt(C_FONT), fontWeight: 500,
                 // Width, tint and label change together and land with the morph spring's small give.
                 transition: t(["width", "background-color"], "morph"),
               }}>
-                <span data-motion className="absolute inset-0 rounded-full" style={{ background: "#000", opacity: pressed ? 0.1 : 0, transition: t("opacity", pressed ? "press" : "release") }} />
-                {p === "saved" ? <span key="check" className="pv-lq-in relative" style={swapIn}><Glyph name="check" size={C_FONT * CP} width={2.8} /></span> : null}
+                <span data-motion className="absolute inset-0 rounded-[inherit]" style={{ background: "#000", opacity: pressed ? 0.1 : 0, transition: t("opacity", pressed ? "press" : "release") }} />
+                {p === "saved" ? <span key="check" className="pv-lq-in relative" style={swapIn}><Glyph name="check" size={C_FONT * CP} width={2.2} /></span> : null}
                 <MorphText text={label} className="relative" />
               </Liquid>
               {/* The bubble's slot opens as it buds out and closes as it melts home, on the bubble's own spring. */}
@@ -279,16 +281,16 @@ export function CommitButtonPreview() {
                 <Liquid tint={bubbleTint} bud={{ out, home: [0, 0] }} className="absolute right-0 top-0 grid place-items-center" style={{ width: cpt(C_H), height: cpt(C_H), color: ink, transition: t("background-color", "morph") }}>
                   <BudContent out={out}>
                     {failed ? (
-                      <span key="retry" className="pv-lq-in" style={swapIn}><Glyph name="retry" size={18 * CP} width={2.6} /></span>
+                      <span key="retry" className="pv-lq-in" style={swapIn}><Glyph name="retry" size={18 * CP} width={2} /></span>
                     ) : (
                       <span key="ring" ref={popper} data-motion className="grid place-items-center">
-                        <svg viewBox="0 0 26 26" fill="none" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" style={{ width: cpt(C_H * 0.46), height: cpt(C_H * 0.46) }} aria-hidden>
-                          <circle data-motion cx="13" cy="13" r="10" stroke={success ? ink : ground.text} opacity={success ? 0.22 : 0.14} style={{ transition: t("stroke", "morph") }} />
+                        <svg viewBox="0 0 26 26" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: cpt(C_H * 0.46), height: cpt(C_H * 0.46) }} aria-hidden>
+                          <circle data-motion cx="13" cy="13" r="10" stroke={success ? status.ok : ground.text} opacity={success ? 0.22 : 0.14} style={{ transition: t("stroke", "morph") }} />
                           <circle ref={arc} data-motion cx="13" cy="13" r="10" stroke={arcInk} strokeDasharray={C} style={{
                             strokeDashoffset: success ? 0 : C * 0.72, transformBox: "fill-box", transformOrigin: "center", transform: "rotate(-90deg)",
                             transition: `${t("stroke-dashoffset", success ? "morph" : "dismiss")}, ${t("stroke", "morph")}`,
                           }} />
-                          <path data-motion d="M8.4 13.6l3.2 3.2 6-6.6" stroke={ink} pathLength={1} strokeDasharray={1} style={{ strokeDashoffset: landed ? 0 : 1, transition: t("stroke-dashoffset", landed ? "reveal" : "dismiss") }} />
+                          <path data-motion d="M8.4 13.6l3.2 3.2 6-6.6" stroke={status.ok} pathLength={1} strokeDasharray={1} style={{ strokeDashoffset: landed ? 0 : 1, transition: t("stroke-dashoffset", landed ? "reveal" : "dismiss") }} />
                         </svg>
                       </span>
                     )}
@@ -354,7 +356,7 @@ function holdAt(n: number): HoldState {
 /** The title, centred in the space after the puck, morphing letter by letter to the committed title and back. */
 function HoldTitle({ text, color }: { text: string; color: string }) {
   return (
-    <span className="absolute inset-0 flex items-center justify-center whitespace-nowrap" style={{ paddingInline: u(PUCK + 5), color, fontSize: u(18), fontWeight: 600 }}>
+    <span className="absolute inset-0 flex items-center justify-center whitespace-nowrap" style={{ paddingInline: u(PUCK + 5), color, fontSize: u(17), fontWeight: 500 }}>
       <MorphText text={text} />
     </span>
   );
@@ -373,7 +375,7 @@ function HoldDots({ color, on, hidden, hideRole, still }: { color: string; on: (
   );
 }
 
-function HoldCapsule({ title, icon, done, fill, s, disabled, still }: { title: string; icon: string; done?: string; fill: string; s: HoldState; disabled?: boolean; still?: boolean }) {
+function HoldCapsule({ title, icon, done, fill, on = signal.on, s, disabled, still }: { title: string; icon: string; done?: string; fill: string; on?: string; s: HoldState; disabled?: boolean; still?: boolean }) {
   const popper = useRef<HTMLDivElement>(null);
   // The channel clicks shut: a 2% swell on the success beat, at most, since this guards destructive actions.
   useEffect(() => {
@@ -381,7 +383,7 @@ function HoldCapsule({ title, icon, done, fill, s, disabled, still }: { title: s
     const a = popper.current.animate(...pop(0.02));
     return () => a.cancel();
   }, [s.committed]);
-  const tone = s.sealed ? blocks.sage : fill;
+  const tone = fill;
   // At rest the channel is exactly the puck; it wells out to the capsule's height. Under Reduce Motion it fades in
   // and out over the puck instead.
   const r = PUCK / HOLD_H;
@@ -407,21 +409,21 @@ function HoldCapsule({ title, icon, done, fill, s, disabled, still }: { title: s
               <HoldTitle text={text} color={ground.text} />
               {/* The puck: where the liquid starts and drains back to. It stays under the fill, so the confirmed
                   block fades out over it rather than taking it along. */}
-              <span className="absolute grid place-items-center rounded-full" style={{ left: u(5), top: u(5), width: u(PUCK), height: u(PUCK), background: fill, color: ink }}><Glyph name={icon} size={22} width={2.4} /></span>
+              <span className="absolute grid place-items-center" style={{ left: u(5), top: u(5), width: u(PUCK), height: u(PUCK), borderRadius: u(PUCK * 0.42), background: fill, color: on }}><Glyph name={icon} size={22} width={1.9} /></span>
               <div data-motion className="absolute inset-0" style={{
                 opacity: shown, transition: s.fading ? t("opacity", "dismiss") : still && s.wellRole ? t("opacity", s.wellRole) : "none",
               }}>
                 {/* The fill and an ink copy of everything on it, cut to the channel, so they invert exactly under its edge. */}
                 <div data-motion className="absolute inset-0" style={{ clipPath: clip, background: tone, transition: s.sealed ? t("background-color", "value") : "none" }}>
-                  <HoldDots color={`color-mix(in srgb, ${ink} 60%, transparent)`} on={(i) => s.passed >= i && s.level >= i / 4} hidden={s.sealed} hideRole={s.sealed ? "value" : null} still={still} />
-                  <HoldTitle text={text} color={ink} />
-                  <span className="absolute grid place-items-center" style={{ left: u(5), top: u(5), width: u(PUCK), height: u(PUCK), color: ink }}><Glyph name={icon} size={22} width={2.4} /></span>
+                  <HoldDots color={`color-mix(in srgb, ${on} 60%, transparent)`} on={(i) => s.passed >= i && s.level >= i / 4} hidden={s.sealed} hideRole={s.sealed ? "value" : null} still={still} />
+                  <HoldTitle text={text} color={on} />
+                  <span className="absolute grid place-items-center" style={{ left: u(5), top: u(5), width: u(PUCK), height: u(PUCK), color: on }}><Glyph name={icon} size={22} width={1.9} /></span>
                 </div>
               </div>
             </Liquid>
             <div className="relative shrink-0" style={{ width: u(slot), height: u(HOLD_H), transition: t("width", budSpring) }}>
-              <Liquid tint={s.check ? blocks.sage : undefined} bud={{ out: s.check, home: [0, 0] }} className="absolute right-0 top-0 grid place-items-center" style={{ width: u(HOLD_H), height: u(HOLD_H), color: ink, transition: t("background-color", "morph") }}>
-                <BudContent out={s.check}><Glyph name="check" size={22} width={2.6} /></BudContent>
+              <Liquid bud={{ out: s.check, home: [0, 0] }} className="absolute right-0 top-0 grid place-items-center" style={{ width: u(HOLD_H), height: u(HOLD_H), color: status.ok }}>
+                <BudContent out={s.check}><Glyph name="check" size={22} width={2} /></BudContent>
               </Liquid>
             </div>
           </div>
@@ -438,10 +440,10 @@ export function HoldToConfirmPreview() {
     <Stage width={382}>
       <div className="relative flex w-full flex-col" style={{ gap: u(13) }}>
         <div className="relative">
-          <HoldCapsule title="Hold to delete" icon="trash" s={s} still={still} fill={signal.fill} done="Deleted" />
+          <HoldCapsule title="Hold to delete" icon="trash" s={s} still={still} fill={accent.main} on={accent.on} done="Deleted" />
           <Touch show={s.holding} x={u(34)} y="62%" />
         </div>
-        <HoldCapsule title="Hold to transfer" icon="arrow" s={holdRest} still={still} fill={blocks.butter} disabled />
+        <HoldCapsule title="Hold to transfer" icon="arrow" s={holdRest} still={still} fill={signal.fill} disabled />
       </div>
     </Stage>
   );
@@ -457,7 +459,8 @@ export function HoldToConfirmPreview() {
    fold follows 100ms later, last avatar first, the hidden faces melting home into the "+2" bubble. */
 
 const people = ["Priya Raman", "Jonas Weber", "Amara Diallo", "Leo Brandt", "Sofia Marin"];
-const faces = [blocks.tangerine, blocks.sky, blocks.butter, blocks.sage, blocks.lilac];
+/** Neutral avatars: one quiet fill with initials (Clear glass: no colour squares as content). */
+const faces = people.map(() => ground.field);
 /** One iOS point on this stage: the 44pt avatars are 50 px. Small enough that the name tag, centred over an end avatar,
  *  still fits inside the stage with room to spare. */
 const FP = 50 / 44;
@@ -538,7 +541,7 @@ export function FanStackPreview() {
     <Stage width={FAN_W}>
       <style>{cutProperty}</style>
       <span ref={tagMeasure} aria-hidden className="pointer-events-none absolute flex" style={{ visibility: "hidden" }}>
-        {people.map((name) => <span key={name} className="whitespace-nowrap" style={{ paddingInline: u(10 * FP), fontSize: u(13 * FP), fontWeight: 600 }}>{name}</span>)}
+        {people.map((name) => <span key={name} className="whitespace-nowrap" style={{ paddingInline: u(10 * FP), fontSize: u(13 * FP), fontWeight: 500 }}>{name}</span>)}
       </span>
       <div className="relative w-full" style={{ height: u(TAG_ROOM + FACE + 34) }}>
         {/* The frame moves halfway through the cascade, with the morph's small give opening and firm closing, keeping
@@ -557,21 +560,21 @@ export function FanStackPreview() {
                   <div key={name} data-motion className="absolute left-0" style={{ top: u(TAG_ROOM), width: u(FACE), height: u(FACE), transform: `translateX(${u(x(i))})`, zIndex: z(i), transition: fan("transform", i) }}>
                     {/* First, so a tag melting home slips under its avatar's face. */}
                     <Liquid className="absolute left-1/2 top-0 flex items-center whitespace-nowrap" style={{
-                      height: u(TAG_H), paddingInline: u(10 * FP), fontSize: u(13 * FP), fontWeight: 600, color: ground.text,
+                      height: u(TAG_H), paddingInline: u(10 * FP), fontSize: u(13 * FP), fontWeight: 500, color: ground.text,
                       transform: `translate(-50%, ${u(tagOut || still ? -TAG_ROOM : (FACE - TAG_H) / 2)}) scale(${tagOut || still ? 1 : fit})`,
                       opacity: still && !tagOut ? 0 : 1,
                       transition: still ? t("opacity", tagOut ? "reveal" : "dismiss") : t("transform", tagOut ? liquid.split : liquid.home),
                     }}>
                       <BudContent out={tagOut}>{name}</BudContent>
                     </Liquid>
-                    <Liquid className="absolute inset-0 grid place-items-center" style={{
+                    <Liquid radius="circle" className="absolute inset-0 grid place-items-center" style={{
                       transform: `translateY(${u(still ? 0 : -RISE * r)}) scale(${grow})`, opacity: still && hidden ? 0 : 1,
                       transition: toggled && !scrubbed ? fan(["transform", "opacity"], i) : t(["transform", "opacity"], liftSpring(i)),
                     }}>
                       <BudContent out={!hidden}>
                         <span data-motion className="grid place-items-center rounded-full" style={{
-                          width: u(FACE - RIM * 2), height: u(FACE - RIM * 2), background: faces[i], color: ink, fontFamily: font.rounded, fontSize: u(17.6 * FP), fontWeight: 600,
-                          boxShadow: still && lifted ? `inset 0 0 0 ${u(2 * FP)} ${ground.text}` : undefined,
+                          width: u(FACE - RIM * 2), height: u(FACE - RIM * 2), background: faces[i], color: ground.muted, fontFamily: font.stack, fontSize: u(14 * FP), fontWeight: 500,
+                          boxShadow: still && lifted ? `inset 0 0 0 ${u(2 * FP)} ${ground.text}` : i === 0 ? `inset 0 0 0 ${u(2 * FP)} ${accent.main}` : undefined,
                           ...(i > 0 ? { "--fs-cut": u(cut), maskImage: `radial-gradient(circle ${u(FACE / 2)} at calc(50% + var(--fs-cut)) 50%, transparent 99%, #000 100%)`, WebkitMaskImage: `radial-gradient(circle ${u(FACE / 2)} at calc(50% + var(--fs-cut)) 50%, transparent 99%, #000 100%)`, transition: fan("--fs-cut", i) } : {}),
                         } as CSSProperties}>{name.split(" ").map((w) => w[0]).join("")}</span>
                       </BudContent>
@@ -582,8 +585,8 @@ export function FanStackPreview() {
               {/* The "+2" bubble: it travels out with the first hidden face and melts into it, and buds back out as
                   the fan folds. */}
               <div data-motion className="absolute left-0" style={{ top: u(TAG_ROOM), width: u(FACE), height: u(FACE), zIndex: 0, transform: `translateX(${u(SHOWN * CLOSED_STEP + (open && !still ? homeX : 0))})`, transition: t("transform", open ? liquid.home : liquid.split, delay(SHOWN)) }}>
-                <Liquid className="absolute inset-0 grid place-items-center tabular-nums" style={{
-                  color: ground.text, fontFamily: font.rounded, fontSize: u(15.8 * FP), fontWeight: 600,
+                <Liquid radius="circle" className="absolute inset-0 grid place-items-center tabular-nums" style={{
+                  color: ground.muted, fontFamily: font.stack, fontSize: u(14 * FP), fontWeight: 500,
                   transform: `scale(${open && !still ? liquid.homeScale : 1})`, opacity: still && open ? 0 : 1,
                   transition: t(["transform", "opacity"], open ? liquid.home : liquid.split, delay(SHOWN)),
                 }}>
@@ -597,7 +600,7 @@ export function FanStackPreview() {
               return (
                 <div key={name} data-motion className="absolute left-0" style={{ top: u(TAG_ROOM + FACE + 8 * FP), width: u(FACE), transform: `translateX(${u(x(i))})`, transition: fan("transform", i) }}>
                   <span data-motion className="absolute left-1/2 whitespace-nowrap" style={{
-                    transform: "translateX(-50%)", fontSize: u(12 * FP), fontWeight: 600, color: lifted ? ground.text : ground.muted, opacity: open ? 1 : 0,
+                    transform: "translateX(-50%)", fontSize: u(12 * FP), fontWeight: 500, color: lifted ? ground.text : ground.muted, opacity: open ? 1 : 0,
                     transition: `${open && !still ? t("opacity", "reveal", i * STAGGER + 220) : t("opacity", "dismiss")}, ${t("color", liftSpring(i, "snap"))}`,
                   }}>{name.split(" ")[0]}</span>
                 </div>
@@ -679,7 +682,7 @@ function Dial({ side, lw, fraction, lit, color, ticks, children, direct = false,
           strokeDashoffset: C * (1 - fraction), opacity: fraction > 0.0005 ? 1 : 0, transition: [land("stroke-dashoffset"), t("stroke", "morph")].filter(Boolean).join(", "),
         }} />
         {/* The finish: a full sage ring springs in over the track, and leaves quickly. */}
-        <circle data-motion cx={c} cy={c} r={r} fill="none" stroke={blocks.sage} strokeWidth={lw} style={{ opacity: finished ? 1 : 0, transform: finished ? "scale(1)" : "scale(0.94)", transformOrigin: `${c}px ${c}px`, transition: t(["opacity", "transform"], finished ? "success" : "dismiss") }} />
+        <circle data-motion cx={c} cy={c} r={r} fill="none" stroke={ink} strokeWidth={lw} style={{ opacity: finished ? 1 : 0, transform: finished ? "scale(1)" : "scale(0.94)", transformOrigin: `${c}px ${c}px`, transition: t(["opacity", "transform"], finished ? "success" : "dismiss") }} />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>
       {/* The knob: a clear glass bubble riding the ring's leading edge, always on it. */}
@@ -690,7 +693,7 @@ function Dial({ side, lw, fraction, lit, color, ticks, children, direct = false,
             <div ref={seat} data-motion className="h-full w-full">
               {/* Held, it lifts: a little larger again, and drops back with give. */}
               <div data-motion className="h-full w-full" style={{ transform: `scale(${held ? 1.12 : 1})`, transition: t("transform", held ? "press" : "release") }}>
-                <Liquid className="h-full w-full" />
+                <Liquid radius="circle" className="h-full w-full" />
               </div>
             </div>
           </div>
@@ -736,12 +739,12 @@ export function TimerDialPreview() {
   return (
     <Stage>
       <div className="relative flex flex-col items-center">
-        <Dial side={DIAL} lw={15} fraction={fraction} lit={finished ? 1 : value} color={signal.fill} ticks direct={held || running} finished={finished} held={held} settable={!running} breathe={breathe}>
+        <Dial side={DIAL} lw={15} fraction={fraction} lit={finished ? 1 : value} color={accent.main} ticks direct={held || running} finished={finished} held={held} settable={!running} breathe={breathe}>
           <span className="tabular-nums" style={{ fontSize: u(52), fontWeight: font.numeralWeight, letterSpacing: "-0.03em", lineHeight: 1 }}>
             <span style={{ color: ground.muted, opacity: 0.6 }}>0:</span>
-            <span style={{ color: warning ? signal.fill : ground.text, transition: t("color", "morph") }}><Roll value={shown} instant={held} /></span>
+            <span style={{ color: warning ? accent.main : ground.text, transition: t("color", "morph") }}><Roll value={shown} instant={held} /></span>
           </span>
-          <MorphText text={caption} style={{ marginTop: u(6), fontSize: u(10.5), fontWeight: 600, letterSpacing: "0.1em", color: ground.muted }} />
+          <MorphText text={caption} style={{ marginTop: u(6), fontSize: u(10.5), fontWeight: 500, letterSpacing: "0.1em", color: ground.muted }} />
         </Dial>
         <Touch show={held} x={u(DIAL / 2)} y={u(DIAL / 2)} dx={u(Math.sin(turn * Math.PI * 2) * (DIAL / 2 - 7.5))} dy={u(-Math.cos(turn * Math.PI * 2) * (DIAL / 2 - 7.5))} />
         <div className="relative" style={{ marginTop: u(CTRL_GAP), width: u(CTRL + HALF * 2), height: u(CTRL) }}>
@@ -751,7 +754,7 @@ export function TimerDialPreview() {
               <div className="absolute top-0" style={{ left: u(HALF), width: u(CTRL), height: u(CTRL) }}>
                 <div data-motion className="h-full w-full" style={{ transform: `scale(${pressingReset ? 1.06 : 1})`, transition: t("transform", pressingReset ? "press" : "release") }}>
                   <Liquid bud={{ out: resetOut, rest: [-HALF / TP, 0], home: [0, 0] }} className="grid h-full w-full place-items-center" style={{ color: ground.text }}>
-                    <BudContent out={resetOut}><Glyph name="reset" size={19 * TP} width={2.4} /></BudContent>
+                    <BudContent out={resetOut}><Glyph name="reset" size={19 * TP} width={1.9} /></BudContent>
                   </Liquid>
                 </div>
               </div>
@@ -759,7 +762,7 @@ export function TimerDialPreview() {
                   and stays centred. */}
               <div data-motion className="absolute top-0" style={{ left: u(HALF), width: u(CTRL), height: u(CTRL), transform: `translateX(${u(resetOut && !still ? HALF : 0)})`, transition: t("transform", resetOut ? liquid.split : liquid.home) }}>
                 <div data-motion className="h-full w-full" style={{ transform: `scale(${pressingPlay ? 1.06 : 1})`, transition: t("transform", pressingPlay ? "press" : "release") }}>
-                  <Liquid tint={signal.fill} className="grid h-full w-full place-items-center" style={{ color: ink }}>
+                  <Liquid tint={signal.fill} className="grid h-full w-full place-items-center" style={{ color: signal.on }}>
                     <span key={running ? "pause" : "play"} className="pv-lq-in" style={swapIn}><Glyph name={running ? "pause" : "play"} size={20 * TP} width={running ? 2.8 : 1.6} fill={!running} /></span>
                   </Liquid>
                 </div>
@@ -770,9 +773,9 @@ export function TimerDialPreview() {
         <Touch show={pressingPlay} x={`calc(50% + ${u(resetOut ? HALF : 0)})`} y={u(controlsTop + CTRL / 2)} />
         <Touch show={pressingReset} x={`calc(50% - ${u(HALF)})`} y={u(controlsTop + CTRL / 2)} />
         <div style={{ marginTop: u(14) }}>
-          <Dial side={RING} lw={7} fraction={0.72} lit={0.72} color={blocks.sky} ticks={false} small>
+          <Dial side={RING} lw={7} fraction={0.72} lit={0.72} color={accent.main} ticks={false} small>
             <span className="tabular-nums" style={{ fontSize: u(17), fontWeight: font.numeralWeight, lineHeight: 1 }}>72<span style={{ color: ground.muted, opacity: 0.6 }}>%</span></span>
-            <span style={{ marginTop: u(2), fontSize: u(6.5), fontWeight: 600, letterSpacing: "0.1em", color: ground.muted }}>UPLOADED</span>
+            <span style={{ marginTop: u(2), fontSize: u(6.5), fontWeight: 500, letterSpacing: "0.1em", color: ground.muted }}>UPLOADED</span>
           </Dial>
         </div>
       </div>

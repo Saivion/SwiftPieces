@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { blocks, font, ground, ink, signal } from "./palette";
+import { accent, font, ground, signal } from "./palette";
 import { pressScale, rubberBand, t, type Role } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, budStyle, liquid } from "./piece-liquid";
 
@@ -76,7 +76,10 @@ const steps: readonly Step[] = [
 ];
 
 const MERCHANTS = ["Juniper Coffee", "Riverside Books", "Northline Transit", "Maison Bakery", "Studio Nine", "Fieldhouse Gym", "Almanac Market", "Sprig Florist", "Harbor Hardware", "Drift Records"];
-const TILES = [blocks.butter, blocks.sky, blocks.sage, blocks.lilac, blocks.sand, blocks.tangerine];
+
+/** Status colours, as glyph or word only: mixed toward ink, so each lands on its light or dark value (skill §1). */
+const RED = "color-mix(in srgb, #e03a2c 88%, var(--pv-ink, #fafafa))";
+const GREEN = "color-mix(in srgb, #2cb057 82%, var(--pv-ink, #fafafa))";
 const money = (n: number) => `$${(((n * 37) % 90) + 4.5).toFixed(2)}`;
 
 /** Rows never animate: a page lands in place, so nothing moves under the reader. */
@@ -84,7 +87,7 @@ function Row({ i }: { i: number }) {
   const name = MERCHANTS[i % MERCHANTS.length];
   return (
     <div className="flex items-center" style={{ height: u(60), gap: u(12) }}>
-      <span className="flex shrink-0 items-center justify-center" style={{ width: u(44), height: u(44), borderRadius: u(13), background: TILES[i % TILES.length], color: ink, fontSize: u(17) }}>{name[0]}</span>
+      <span className="flex shrink-0 items-center justify-center" style={{ width: u(44), height: u(44), borderRadius: "50%", background: "color-mix(in srgb, var(--pv-ink, #fafafa) 7%, transparent)", color: ground.muted, fontSize: u(14), fontWeight: 500, letterSpacing: "0.02em" }}>{name.split(" ").map((w) => w[0]).join("")}</span>
       <span className="flex min-w-0 flex-1 flex-col" style={{ gap: u(3) }}>
         <span className="truncate" style={{ fontSize: u(16), lineHeight: 1.15 }}>{name}</span>
         <span style={{ fontSize: u(13), color: ground.muted, lineHeight: 1.15 }}>Receipt {1040 + i}</span>
@@ -98,11 +101,11 @@ const icon = (d: string, size: number, stroke: number) => (
   <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" style={{ width: u(size), height: u(size) }}><path d={d} /></svg>
 );
 
-/** A warning or check on a solid disc, inside the glass like an icon. */
+/** A warning or check glyph, in its status colour, inside the glass like an icon. */
 function Disc({ fill, d }: { fill: string; d: string }) {
   return (
-    <span className="flex items-center justify-center rounded-full" style={{ width: u(22), height: u(22), background: fill, color: ink }}>
-      {icon(d, 12, 3)}
+    <span className="flex items-center justify-center" style={{ width: u(22), height: u(22), color: fill }}>
+      {icon(d, 20, 1.7)}
     </span>
   );
 }
@@ -145,21 +148,21 @@ function FooterView({ state, pressed }: { state: Footer; pressed?: boolean }) {
             <div data-motion style={{ transform: `scale(${pressed ? RETRY_PRESS : 1})`, transition: t("transform", pressed ? "press" : "release") }}>
               <div data-motion style={budStyle({ out: failed, rest: [reach, 0], home: [0, 0] }, u(1))}>
                 {/* Signal while out; the tint drains as it melts home, so it dissolves into the pill as clear glass. */}
-                <Liquid tint={failed ? signal.fill : undefined} className="flex items-center justify-center" style={{ width: u(H), height: u(H), color: signal.on, transition: t("background-color", failed ? liquid.split : liquid.home) }}>
-                  <BudContent out={failed}>{icon("M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.2h-4.2", 18, 2.6)}</BudContent>
+                <Liquid radius={H * 0.42} tint={failed ? signal.fill : undefined} className="flex items-center justify-center" style={{ width: u(H), height: u(H), color: accent.main, transition: t("background-color", failed ? liquid.split : liquid.home) }}>
+                  <BudContent out={failed}>{icon("M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.2h-4.2", 18, 1.7)}</BudContent>
                 </Liquid>
               </div>
             </div>
           </div>
-          <Liquid radius={H / 2} className="relative flex items-center" style={{ height: u(H), paddingLeft: u((H - DISC) / 2), paddingRight: u(titled ? 16 : (H - DISC) / 2), transition: t("padding", morph) }}>
+          <Liquid radius={H * 0.42} className="relative flex items-center" style={{ height: u(H), paddingLeft: u((H - DISC) / 2), paddingRight: u(titled ? 16 : (H - DISC) / 2), transition: t("padding", morph) }}>
             <span className="relative shrink-0" style={{ width: u(DISC), height: u(DISC) }}>
               <Swap on={state === "spin"}>
                 <svg aria-hidden viewBox="0 0 24 24" style={{ width: u(DISC), height: u(DISC), animation: "pl-spin .9s linear infinite" }}>
-                  <circle cx="12" cy="12" r="10" fill="none" stroke={ground.muted} strokeWidth={2.6} strokeLinecap="round" strokeDasharray="45 63" />
+                  <circle cx="12" cy="12" r="10" fill="none" stroke={accent.main} strokeWidth={1.7} strokeLinecap="round" strokeDasharray="45 63" />
                 </svg>
               </Swap>
-              <Swap on={failed}><Disc fill={blocks.butter} d="M12 6v7.5M12 17.6v.2" /></Swap>
-              <Swap on={state === "end"}><Disc fill={blocks.sage} d="M5 12.5l4.5 4.5L19 7.5" /></Swap>
+              <Swap on={failed}><Disc fill={RED} d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 8v4.5M12 16v.01" /></Swap>
+              <Swap on={state === "end"}><Disc fill={GREEN} d="M5 12.5l4.5 4.5L19 7.5" /></Swap>
             </span>
             {/* The label opens and folds with the pill, blurring in and out. */}
             <span data-motion className="grid" style={{ gridTemplateColumns: titled ? "1fr" : "0fr", transition: t("grid-template-columns", morph) }}>
@@ -182,7 +185,7 @@ export function PagedListPreview() {
   // A flick coasts to rest; from past the end it rebounds home. The scene fades out quickly and back calmly.
   const scroll = s.jump ? "none" : `${s.back ? t("transform", "rebound") : coast(s.glide ?? s.ms)}, ${t("opacity", s.hidden ? "dismiss" : "reveal")}`;
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, color: ground.text, fontFamily: font.stack, fontWeight: 600, maskImage: "linear-gradient(to bottom, transparent, #000 8%, #000 90%, transparent)", WebkitMaskImage: "linear-gradient(to bottom, transparent, #000 8%, #000 90%, transparent)" }}>
+    <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, color: ground.text, fontFamily: font.stack, fontWeight: 400, maskImage: "linear-gradient(to bottom, transparent, #000 8%, #000 90%, transparent)", WebkitMaskImage: "linear-gradient(to bottom, transparent, #000 8%, #000 90%, transparent)" }}>
       <style>{"@keyframes pl-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){[data-pl] *{animation:none!important}}"}</style>
       <div data-pl className="absolute left-1/2" style={{
         top: u(TOP), width: u(440), marginLeft: u(-220),

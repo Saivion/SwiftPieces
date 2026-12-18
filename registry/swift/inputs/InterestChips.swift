@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Interest Chips
-// description: "Wrapping chips on liquid glass for picking several things at once: interests, dietary needs, topics, tags. A picked chip floods red from its leading edge as a check grows in beside its label. With a limit, a counter keeps score, the rest dim once it is reached, and tapping one shakes it with a firm tick instead of picking it. Chips wrap to the width and grow with Dynamic Type, and VoiceOver reads each as a selected or unselected button."
+// description: "Wrapping chips on liquid glass for picking several things at once: interests, dietary needs, topics, tags. A picked chip floods with ink from its leading edge as a red check grows in beside its label. With a limit, a counter keeps score, the rest dim once it is reached, and tapping one shakes it with a firm tick instead of picking it. Chips wrap to the width and grow with Dynamic Type, and VoiceOver reads each as a selected or unselected button."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -9,12 +9,14 @@
 
 import SwiftUI
 
-/// Colors and metrics for `InterestChips`. `.standard` is the house palette: the brand red on neutral glass.
+/// Colors and metrics for `InterestChips`. `.standard` is the house palette: ink on neutral glass, with an accent red check.
 public struct InterestChipsStyle: Sendable {
     /// A picked chip.
     public var accent: Color
-    /// The label and check on a picked chip.
+    /// The label on a picked chip.
     public var onAccent: Color
+    /// The check on a picked chip: the accent red by default.
+    public var check: Color
     /// Labels on unpicked chips.
     public var label: Color
     /// The title and counter.
@@ -27,16 +29,18 @@ public struct InterestChipsStyle: Sendable {
     public var spacing: CGFloat
 
     public init(
-        accent: Color = InterestChipsStyle.adaptive(light: 0xFF0000, dark: 0xFF0000),
-        onAccent: Color = InterestChipsStyle.adaptive(light: 0x141414, dark: 0x141414),
-        label: Color = InterestChipsStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        secondary: Color = InterestChipsStyle.adaptive(light: 0x6F6D69, dark: 0x9C9A95),
-        dimmed: Color = InterestChipsStyle.adaptive(light: 0xB8B6B0, dark: 0x4F4D4A),
+        accent: Color = .primary,
+        onAccent: Color = Color(uiColor: .systemBackground),
+        check: Color = Color(red: 1, green: 0, blue: 0),
+        label: Color = InterestChipsStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        secondary: Color = InterestChipsStyle.adaptive(light: 0x737373, dark: 0x9C9C9C),
+        dimmed: Color = InterestChipsStyle.adaptive(light: 0xB8B8B8, dark: 0x4F4F4F),
         chipHeight: CGFloat = 40,
         spacing: CGFloat = 8
     ) {
         self.accent = accent
         self.onAccent = onAccent
+        self.check = check
         self.label = label
         self.secondary = secondary
         self.dimmed = dimmed
@@ -55,7 +59,7 @@ public struct InterestChipsStyle: Sendable {
     }
 }
 
-/// Wrapping chips for a multiple choice, each flooding red when picked, with an optional limit.
+/// Wrapping chips for a multiple choice, each flooding with ink when picked, with an optional limit.
 ///
 /// - Parameters:
 ///   - title: An optional heading above the chips, such as `"Pick up to 4"`. VoiceOver reads it as the group's label.
@@ -100,7 +104,7 @@ public struct InterestChips<Option: Hashable>: View {
                 }
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         .sensoryFeedback(.selection, trigger: picks)
         .sensoryFeedback(.impact(flexibility: .rigid), trigger: refusals)
@@ -164,7 +168,8 @@ private struct InterestChipsChip: View {
         Button(action: action) {
             HStack(spacing: 0) {
                 Image(systemName: "checkmark")
-                    .font(.system(size: check * 0.85, weight: .semibold))
+                    .font(.system(size: check * 0.85, weight: .medium))
+                    .foregroundStyle(style.check)
                     .frame(width: isOn ? check : 0)
                     .padding(.trailing, isOn ? 6 : 0)
                     .scaleEffect(isOn ? 1 : 0.3, anchor: .leading)
@@ -177,16 +182,16 @@ private struct InterestChipsChip: View {
             .padding(.trailing, 16)
             .frame(height: height)
             .background(alignment: .leading) {
-                // The flood: a dot of red at the leading end that widens to the whole chip.
-                Capsule()
+                // The flood: a dot of ink at the leading end that widens to the whole chip.
+                PieceSquircle()
                     .fill(style.accent)
                     .frame(width: isOn ? max(width, height) : height)
                     .opacity(isOn ? 1 : 0)
             }
-            .background { PieceLiquidGroup { Color.clear.pieceLiquid(.capsule, interactive: false) } }
+            .background { PieceLiquidGroup { Color.clear.pieceLiquid(PieceSquircle(), interactive: false) } }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             // Half the gap on every side counts as the chip, so taps between chips still land.
-            .contentShape(Capsule().inset(by: -style.spacing / 2))
+            .contentShape(PieceSquircle().inset(by: -style.spacing / 2))
             .animation(PieceMotion(reduceMotion: reduceMotion).morph, value: isOn)
             .animation(.easeOut(duration: 0.2), value: isDimmed)
         }
@@ -256,13 +261,13 @@ private struct InterestChipsExample: View {
         VStack(alignment: .leading, spacing: 24) {
             InterestChips("Pick up to 4", options: options, selection: $topics, limit: 4)
             Text(topics.isEmpty ? "Pick a few to tune your feed." : "We'll start with \(topics.sorted().formatted()).")
-                .fontWeight(.semibold)
+                .fontWeight(.medium)
                 .foregroundStyle(.secondary)
         }
         .padding(24)
         .frame(maxWidth: 440)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(InterestChipsStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(InterestChipsStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -446,7 +451,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -486,8 +491,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -504,8 +518,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -548,16 +562,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -584,6 +599,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

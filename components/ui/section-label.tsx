@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
  */
 export function SectionLabel({ children, className }: { children: string; className?: string }) {
   return (
-    <span className={cn("inline-flex h-[26px] w-fit items-center rounded-full border border-[var(--line-strong)] px-2.5 text-[12.5px] text-muted", className)}>
+    <span className={cn("chip-outline w-fit", className)}>
       {children}
     </span>
   );

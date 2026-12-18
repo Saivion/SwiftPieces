@@ -1,6 +1,13 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { blocks, groundHex } from "./palette";
+import { ground, groundHex } from "./palette";
+
+/** Accent pass 3: both fields carry the house red, the Foundation Light way. Silk is a red silk (#ff0000) with a blush
+ *  sheen (#ffc1d6) in either theme, and Touch Grid's dots lift from the theme's ink into the red under the finger. */
+const SILK = "#ff0000";
+const SHEEN = "#ffc1d6";
+/** The accent red as an rgb triple for the canvas (the same #FF0000 as `accent.main`). */
+const LIFT_RGB = "255,0,0";
 import { reduced, roles, type Spring } from "./piece-motion";
 
 /* Backgrounds. Each preview is the field itself, full bleed, with nothing on top of it: these pieces are surfaces,
@@ -71,12 +78,12 @@ function silkShade(tint: number[], sheen: number[], depth: number, shine: number
   };
 }
 
-/** Silk, `.tangerine`: the brand red block fabric with a white sheen, filling the stage. The fabric is the piece, so the folds
+/** Silk, in the house red: a red fabric with a blush sheen, filling the stage. The fabric is the piece, so the folds
     and the sheen are the whole preview. Like the piece, the folds ease up from rest each time the stage appears. */
 export function SilkPreview() {
-  const ref = useShader(silkShade(hexRgb(blocks.tangerine), [1, 1, 1], 0.3, 22, 2.6, { x: 0.25, y: 0.15 }), 128, 96);
+  const ref = useShader(silkShade(hexRgb(SILK), hexRgb(SHEEN), 0.3, 22, 2.6, { x: 0.25, y: 0.15 }), 128, 96);
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ background: blocks.tangerine }}>
+    <div className="absolute inset-0 overflow-hidden" style={{ background: SILK }}>
       <canvas ref={ref} data-motion aria-hidden className="absolute inset-0 h-full w-full" />
     </div>
   );
@@ -93,7 +100,7 @@ function springAt(s: Spring, target: number, v0: number, t: number): [number, nu
   return [target + e * (a * c + b * sn), e * ((b * wd - z * w * a) * c - (a * wd + z * w * b) * sn)];
 }
 
-/** Touch Grid, `.standard` style: resting dots are the text color at 0.18 and lift into the brand red under the finger,
+/** Touch Grid, `.standard` style: resting dots are the text color at 0.18 and lift into the accent red under the finger,
     swelling 3.2x with a smoothstep falloff. As in the piece, the field swells in on the press spring, springs back on
     the release spring with a slight dip below rest, coasts on along a flick, and a tap sends one ripple out (under
     Reduce Motion it glows in place). A lifted field plays out where it was let go while a new touch swells. The grid
@@ -143,9 +150,17 @@ export function TouchGridPreview() {
       else if (s < 3.75) press(w * 0.5, h * 0.5);
       else lift();
     };
-    const tan = hexRgb(blocks.tangerine).map((c) => Math.round(c * 255)).join(","), dot = hexRgb(groundHex.text).map((c) => Math.round(c * 255)).join(",");
+    // The dots follow the theme's text colour; a change of theme forces one redraw.
+    let tan = "", dot = "", frame = 0;
+    const ink = () => {
+      if ((frame++ & 31) && dot) return;
+      const v = getComputedStyle(canvas).getPropertyValue("--pv-text").trim();
+      const rgb = hexRgb(/^#[0-9a-f]{6}$/i.test(v) ? v : groundHex.text).map((c) => Math.round(c * 255)).join(",");
+      if (rgb !== dot) { dot = rgb; tan = LIFT_RGB; drewIdle = false; }
+    };
     const draw = (now: number) => {
       if (!pointer && now > hold && !reduce) probe(now);
+      ink();
       lifted = lifted.filter((f) => now - f.at < f.life * 1000);
       ripples = ripples.filter((r) => now - r.at < (r.bloom ? 450 : 1100));
       // Nothing pressed, springing or rippling: the last frame drawn is still true, so skip the redraw.
@@ -204,7 +219,7 @@ export function TouchGridPreview() {
     return () => { cancelAnimationFrame(raf); ro.disconnect(); canvas.removeEventListener("pointerdown", down); canvas.removeEventListener("pointermove", move); canvas.removeEventListener("pointerup", up); canvas.removeEventListener("pointerleave", up); canvas.removeEventListener("pointercancel", cancel); };
   }, []);
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ background: groundHex.bg }}>
+    <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg }}>
       <canvas ref={ref} data-motion className="absolute inset-0 h-full w-full touch-none" aria-hidden />
     </div>
   );

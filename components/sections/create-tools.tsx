@@ -31,7 +31,7 @@ const PAPER = ["#fff3b8", "#ffd8a0"];
 const COUNT = ["", "one", "two", "three", "four", "five", "six", "seven", "eight"];
 
 /** The shelf: live tools in marigold paper with their price, the tools on the way as empty dashed slots. */
-function Shelf() {
+export function Shelf() {
   const spines = [...LIVE.map((t) => ({ ...t, live: true })), ...COMING.map((t) => ({ ...t, live: false, href: undefined }))];
   return (
     <ul aria-label="Creative tools: live and on the way" className="flex items-end gap-1.5 border-b-[6px] border-[var(--line)] sm:gap-2.5">
@@ -42,10 +42,10 @@ function Shelf() {
             <svg aria-hidden viewBox="0 0 24 24" className={cn("size-[22px]", !t.live && "blur-[4px]")} {...stroke}>{GLYPH[t.id]}</svg>
             <span aria-hidden={!t.live || undefined} className={cn("rotate-180 text-[13.5px] whitespace-nowrap [writing-mode:vertical-rl]", !t.live && "blur-[5px] select-none")}>{t.name}</span>
             {!t.live && <span className="sr-only">Unreleased tool</span>}
-            <span className="text-[11px] font-semibold">{t.live ? `$${proPlans.tool}` : "Soon"}</span>
+            <span className="text-[11px] font-medium">{t.live ? `$${proPlans.tool}` : "Soon"}</span>
           </>
         );
-        const cls = cn("flex w-[50px] flex-none flex-col items-center justify-between rounded-t-[16px] rounded-b-[4px] py-3.5 sm:w-[88px]", t.live ? "font-semibold text-[#141414] transition-transform duration-300 hover:-translate-y-1.5" : "border-[1.5px] border-b-0 border-dashed border-[var(--line-strong)] font-medium text-subtle");
+        const cls = cn("flex w-[50px] flex-none flex-col items-center justify-between rounded-t-[16px] rounded-b-[4px] py-3.5 sm:w-[88px]", t.live ? "font-medium text-[#141414] transition-transform duration-300 hover:-translate-y-1.5" : "border-[1.5px] border-b-0 border-dashed border-[var(--line-strong)] font-medium text-subtle");
         return (
           <li key={t.id} style={{ height: HEIGHTS[i % HEIGHTS.length] }} className="flex">
             {t.live ? <a href={t.href} className={cls} style={{ background: PAPER[i % PAPER.length] }} aria-label={`${t.name}, $${proPlans.tool} add-on: open it`}>{body}</a> : <span className={cls}>{body}</span>}
@@ -65,28 +65,27 @@ function Shelf() {
 export function CreateTools({ className }: { className?: string }) {
   const all = LIVE.length + COMING.length;
   return (
-    <div id="create" className={cn("tray scroll-mt-24", className)}>
-      <div className="panel grid items-end gap-x-10 gap-y-8 px-7 pt-8 pb-7 lg:grid-cols-[minmax(0,1fr)_300px] lg:px-10 lg:py-10">
-        <div className="min-w-0">
-          <p className="text-[12.5px] text-subtle">Create suite</p>
-          <p className="mt-2.5 flex items-center gap-2.5 text-[22px] leading-tight font-medium tracking-[-0.02em]">Creative Suite<ProBadge tone="addon" size="sm" label="Every Tool" /></p>
-          <p className="mt-1.5 max-w-[560px] text-[14px] leading-[22px] text-muted">
-            Every creative tool, now and later. Pro, Pro and Games, and Team include them all. On its own, a tool is ${proPlans.tool}, once, for life. Every tool is free to try here. Exporting from Screenshot Studio comes with its add-on, the suite or Pro.
-          </p>
-          <div className="mt-7"><Shelf /></div>
-        </div>
-        <div>
-          <p className="flex items-baseline gap-2.5">
-            <span className="text-[56px] leading-none font-normal tracking-[-0.05em] tabular-nums">${proPlans.suite}</span>
-            <span className="text-[18px] text-muted tabular-nums line-through decoration-1">${proPlans.suiteFull}</span>
-          </p>
-          <p className="mt-2 text-[13px] leading-5 text-muted">Today&apos;s price for all {COUNT[all] ?? all}. It rises as each tool lands; yours never does. Own one already? ${proPlans.suite - proPlans.tool} for you.</p>
-          <Button href={pro.create} size="md" className="mt-5 w-full">Get the suite <Arrow /></Button>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <Button href={pro.create} size="md" variant="outline" className="w-full px-3">Studio ${proPlans.tool}</Button>
-            <Button href={pro.create} size="md" variant="outline" className="w-full px-3">Playground ${proPlans.tool}</Button>
-          </div>
-        </div>
+    <div id="create" className={cn("glass grid scroll-mt-24 items-center gap-x-10 gap-y-6 rounded-[22px] p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_260px]", className)}>
+      <div className="min-w-0">
+        <p className="flex items-center gap-2 text-[18px] leading-tight font-medium tracking-[-0.015em]">Creative Suite<ProBadge tone="addon" size="sm" label="Add-on" /></p>
+        <p className="mt-2 max-w-[560px] text-[14px] leading-5 text-muted">
+          Every creative tool, now and later. Pro, Pro and Games, and Team include them all. On its own, a tool is ${proPlans.tool}, once, for life. Every tool is free to try here. Exporting from Screenshot Studio comes with its add-on, the suite or Pro.
+        </p>
+        <ul aria-label="Creative tools: live and on the way" className="mt-4 flex flex-wrap gap-2">
+          {LIVE.map((t) => <li key={t.id}><a href={t.href} className="chip transition-colors hover:text-foreground">{t.name} · ${proPlans.tool}</a></li>)}
+          {/* Not out yet: the name is blurred as on Pro's suite card; "Soon" stays sharp. */}
+          {COMING.map((t) => (
+            <li key={t.id} className="flex items-center"><span className="chip-outline gap-1.5 text-subtle"><span className="sr-only">Unreleased tool, </span><span aria-hidden className="blur-[4px] select-none">{t.name}</span>Soon</span></li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <p className="flex items-baseline gap-2">
+          <span className="text-[34px] leading-none font-normal tracking-[-0.03em] tabular-nums">${proPlans.suite}</span>
+          <span className="text-[14px] text-subtle tabular-nums line-through decoration-1">${proPlans.suiteFull}</span>
+        </p>
+        <p className="mt-2 text-[13px] leading-5 text-subtle">Today&apos;s price for all {COUNT[all] ?? all}. It rises as each tool lands; yours never does. Own one already? ${proPlans.suite - proPlans.tool} for you.</p>
+        <Button href={pro.create} size="md" className="mt-4 w-full">Get the suite <Arrow /></Button>
       </div>
     </div>
   );

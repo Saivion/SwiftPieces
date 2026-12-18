@@ -13,14 +13,14 @@ import SwiftUI
 public struct SmartTextStyle: Sendable {
     /// The body text.
     public var text: Color
-    /// Links, dates, phone numbers and addresses, and the underline under mentions and tags.
+    /// Links, dates, phone numbers and addresses, and the underline under mentions and tags: the accent red by default.
     public var accent: Color
     /// The font.
     public var font: Font
 
     public init(
-        text: Color = SmartTextStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        accent: Color = SmartTextStyle.adaptive(light: 0xE00000, dark: 0xFF3B30),
+        text: Color = SmartTextStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        accent: Color = Color(red: 1, green: 0, blue: 0),
         font: Font = .body
     ) {
         self.text = text
@@ -108,7 +108,7 @@ public struct SmartText: View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
         Text(attributed)
             .font(style.font)
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
             .foregroundStyle(style.text)
             .tint(style.accent)
             .environment(\.openURL, OpenURLAction { url in handle(url) })
@@ -134,7 +134,7 @@ public struct SmartText: View {
             out[range].link = URL(string: "smarttext:\(index)")
             switch match.match.kind {
             case .mention, .hashtag:
-                // People and topics stay in the text color, underlined in red.
+                // People and topics stay in the text color, underlined in the accent.
                 out[range].foregroundColor = style.text
                 out[range].underlineStyle = Text.LineStyle(pattern: .solid, color: style.accent)
             default:
@@ -242,13 +242,13 @@ private struct SmartTextExample: View {
             .background(.background, in: .rect(cornerRadius: 24, style: .continuous))
             Text(opened)
                 .font(.footnote)
-                .fontWeight(.semibold)
+                .fontWeight(.medium)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 6)
         }
         .frame(width: 300)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(SmartTextStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(SmartTextStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 

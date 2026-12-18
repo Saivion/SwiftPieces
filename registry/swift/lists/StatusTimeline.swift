@@ -93,7 +93,7 @@ public struct StatusTimeline: View {
                 row(steps[index], at: index, key: mark.key)
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .onAppear {
             // Appearing shows the trail as it stands, without replaying the relay or its haptics. If the live step
             // moved on while the timeline was off screen, the detail follows it here instead.
@@ -259,19 +259,19 @@ public struct StatusTimeline: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(step.title)
-                        .font(.body.weight(.semibold))
+                        .font(.body.weight(.medium))
                         .foregroundStyle(ink)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
                     if let timestamp = step.timestamp {
                         Text(timestamp)
-                            .font(.footnote.weight(.semibold))
+                            .font(.footnote.weight(.medium))
                             .monospacedDigit()
                             .foregroundStyle(onTint ? style.ink.opacity(0.7) : style.muted)
                     }
                     if step.detail != nil {
                         Image(systemName: "chevron.down")
-                            .font(.caption.weight(.semibold))
+                            .font(.caption.weight(.medium))
                             .foregroundStyle(onTint ? style.ink : style.muted)
                             .rotationEffect(.degrees(isExpanded ? -180 : 0))
                     }
@@ -354,7 +354,7 @@ public struct StatusTimeline: View {
     /// The tint an open row's panel takes: the live color for the current step, the warning color for a failed one.
     private func panelTint(_ status: Status) -> Color? {
         switch status {
-        case .current: currentBlock
+        case .current: tint ?? style.currentPanel
         case .failed: style.failed
         case .pending, .complete: nil
         }
@@ -404,13 +404,13 @@ public struct StatusTimeline: View {
             switch status {
             case .failed:
                 Image(systemName: "xmark")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(style.ink)
                     .transition(motion.swap)
             case .current, .pending:
                 Text("\(number)")
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    .foregroundStyle(status == .current ? style.ink : style.muted)
+                    .font(.system(size: 14, weight: .medium, design: .rounded))
+                    .foregroundStyle(status == .current ? style.currentInk : style.muted)
                     .transition(motion.swap)
             case .complete:
                 EmptyView()
@@ -468,25 +468,29 @@ public struct StatusTimeline: View {
 public extension StatusTimeline {
     /// Look of a `StatusTimeline`. Start from `.standard` and change what you need.
     struct Style: Sendable {
-        /// Glass tint of the live step's node, its breathing ring and its open panel.
+        /// Glass tint of the live step's node and its breathing ring: the accent red by default.
         public var current: Color = Color(red: 1, green: 0, blue: 0)
+        /// The number on the live step's node.
+        public var currentInk: Color = .white
+        /// Glass tint of the live step's open panel. Ink by default, so the panel stays quiet and only the node is red.
+        public var currentPanel: Color = Color.primary
         /// Glass tint of completed nodes.
-        public var complete: Color = Color(red: 0, green: 0.769, blue: 0.655)
+        public var complete: Color = Style.adaptive(0x1F8F45, 0x3CCF6A)
         /// Glass tint of a failed step's node and its open panel.
-        public var failed: Color = Color(red: 1, green: 0.761, blue: 0.102)
-        /// Dark ink used on every tint.
-        public var ink: Color = Color(red: 0.078, green: 0.078, blue: 0.078)
+        public var failed: Color = Style.adaptive(0xD12F22, 0xE5483A)
+        /// Ink used on every tint but the live node: the background colour, so it reads on the ink panel.
+        public var ink: Color = Color(uiColor: .systemBackground)
         /// Titles and the filled connector.
-        public var text: Color = Style.adaptive(0x141414, 0xF4F3EF)
+        public var text: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
         /// Pending titles, timestamps, numbers and the empty connector.
-        public var muted: Color = Style.adaptive(0x5C5A56, 0xA6A49F)
+        public var muted: Color = Style.adaptive(0x404040, 0xA6A49F)
         /// Unused since the liquid glass refactor: an open step's detail sits on a glass panel budded from its node.
         /// Kept so existing code still compiles.
         public var surface: Color = Style.adaptive(0xFFFFFF, 0x1C1C1C)
 
         public init() {}
 
-        /// The house palette: a signal live step, sage checks, butter failures, all on glass.
+        /// The house palette: an accent red live node, green checks, status red failures, all on glass.
         public static let standard = Style()
 
         private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -513,7 +517,7 @@ private struct StatusTimelineExample: View {
         ])
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.953, green: 0.949, blue: 0.933, alpha: 1) }))
+        .background(Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1) }))
         .onTapGesture { stage = (stage + 1) % 5 }
     }
 }
@@ -680,7 +684,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPop, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, liquidPop, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -720,8 +724,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -738,8 +751,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -782,16 +795,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 

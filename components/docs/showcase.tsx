@@ -53,7 +53,7 @@ export function Showcase({
   return (
     <section id="preview" className="not-prose mb-10 scroll-mt-28" aria-label={`${name} preview and code`}>
       <div className="flex items-center justify-between gap-4">
-        <div role="tablist" aria-label="View" className="flex gap-0.5 rounded-[16px] bg-surface p-[3px]">
+        <div role="tablist" aria-label="View" className="fill-track flex gap-0.5 rounded-[16px] p-[3px]">
           <TabButton active={tab === "preview"} onClick={() => setTab("preview")} icon={<EyeIcon />}>Preview</TabButton>
           <TabButton active={tab === "code"} onClick={() => setTab("code")} icon={<CodeIcon />}>Code</TabButton>
         </div>
@@ -61,8 +61,8 @@ export function Showcase({
       </div>
 
       {/* The preview sits on a tray, its own ground (--pv-bg) the panel inside it. */}
-      <div role="tabpanel" hidden={tab !== "preview"} className="mt-3 rounded-[30px] bg-surface p-2">
-        <div className={cn("overflow-hidden rounded-[23px] px-4 py-6 sm:px-10 sm:py-10", tone === "black" ? "bg-black" : "bg-[var(--pv-bg)]")}>
+      <div role="tabpanel" hidden={tab !== "preview"} className="tray mt-3">
+        <div className={cn("overflow-hidden rounded-[20px] px-4 py-6 sm:px-10 sm:py-10", tone === "black" ? "bg-black" : "bg-[var(--pv-bg)]")}>
           <div className={cn("mx-auto w-full", block ? "max-w-[560px]" : "max-w-[600px]")}>
             <PreviewFrame aspect={block ? "aspect-square" : "aspect-[4/3]"} tone={tone} className="w-full" placeholder={poster ? <PosterStill poster={poster} /> : undefined}>
               {still && loop ? (
@@ -79,14 +79,14 @@ export function Showcase({
         {poster ? <p className="px-3 pt-2.5 pb-1 text-[12.5px] leading-snug text-subtle">{poster.caption}</p> : null}
       </div>
 
-      <div role="tabpanel" hidden={tab !== "code"} className="mt-3 rounded-[30px] bg-surface p-2">
+      <div role="tabpanel" hidden={tab !== "code"} className="tray mt-3">
         {children ? (
-          <div className="showcase-code max-h-[680px] overflow-auto rounded-[23px] bg-surface-2 p-2 [&_figure]:my-0">{children}</div>
+          <div className="showcase-code max-h-[680px] overflow-auto rounded-[20px] bg-surface-2 p-2 [&_figure]:my-0">{children}</div>
         ) : (
-          <div className="flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-[23px] bg-surface-2 px-6 text-center">
-            <p className="text-[14px] font-semibold text-foreground">The SwiftUI source comes with SwiftPieces Pro.</p>
+          <div className="flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-[20px] bg-surface-2 px-6 text-center">
+            <p className="text-[15px] font-medium text-foreground">The SwiftUI source comes with SwiftPieces Pro.</p>
             <p className="max-w-sm text-[12.5px] text-muted">Every Pro pattern installs with one command once your license is signed in, and re-skins with Pro&apos;s design system.</p>
-            {proHref ? <a href={proHref} className="u-link mt-1 text-[13px] font-semibold text-foreground">Open it in the Pro library ↗</a> : null}
+            {proHref ? <a href={proHref} className="u-link mt-1 text-[13px] font-medium text-foreground">Open it in the Pro library ↗</a> : null}
           </div>
         )}
       </div>
@@ -123,8 +123,8 @@ function TabButton({ active, onClick, icon, children }: { active: boolean; onCli
       aria-selected={active}
       onClick={onClick}
       className={cn(
-        "flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium transition-colors",
-        active ? "bg-surface-3 text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.15)]" : "text-muted hover:text-foreground",
+        "flex h-8 items-center gap-1.5 rounded-[13px] px-3.5 text-[13px] transition-colors",
+        active ? "lens" : "text-muted hover:text-foreground",
       )}
     >
       {icon}

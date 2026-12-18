@@ -17,7 +17,7 @@ export function Byline({ path }: { path: string }) {
   return (
     <p className="not-prose -mt-2 mb-8 text-[13px] text-subtle">
       By{" "}
-      <Link href={AUTHOR.path} rel="author" className="u-link font-semibold text-foreground">
+      <Link href={AUTHOR.path} rel="author" className="u-link font-medium text-foreground">
         {AUTHOR.name}
       </Link>
       {updated ? (

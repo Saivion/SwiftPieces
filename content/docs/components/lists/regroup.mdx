@@ -120,7 +120,7 @@ public struct Regroup<Data: RandomAccessCollection, Grouping: Hashable, Row: Vie
                         .id(text)
                         .transition(motion.swap)
                 }
-                .font(.footnote.weight(.semibold))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(style.title)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 4)
@@ -197,11 +197,11 @@ private struct RegroupExampleTask: Identifiable {
 private struct RegroupExample: View {
     @State private var grouping = RegroupExampleGrouping.date
     private let tasks = [
-        RegroupExampleTask(title: "Pay rent", day: "Today", project: "Home", color: Color(red: 0.18, green: 0.545, blue: 1)),
-        RegroupExampleTask(title: "Draft report", day: "Today", project: "Work", color: Color(red: 1, green: 0.761, blue: 0.102)),
-        RegroupExampleTask(title: "Fix the sink", day: "This week", project: "Home", color: Color(red: 0, green: 0.769, blue: 0.655)),
-        RegroupExampleTask(title: "Team review", day: "This week", project: "Work", color: Color(red: 1, green: 0, blue: 0.361)),
-        RegroupExampleTask(title: "Buy paint", day: "Today", project: "Home", color: Color(red: 1, green: 0.541, blue: 0.122)),
+        RegroupExampleTask(title: "Pay rent", day: "Today", project: "Home", color: Color(uiColor: .systemGray3)),
+        RegroupExampleTask(title: "Draft report", day: "Today", project: "Work", color: Color(uiColor: .systemGray5)),
+        RegroupExampleTask(title: "Fix the sink", day: "This week", project: "Home", color: Color(uiColor: .systemGray4)),
+        RegroupExampleTask(title: "Team review", day: "This week", project: "Work", color: Color(uiColor: .systemGray2)),
+        RegroupExampleTask(title: "Buy paint", day: "Today", project: "Home", color: Color(uiColor: .systemGray4)),
     ]
 
     var body: some View {
@@ -227,9 +227,9 @@ private struct RegroupExample: View {
             }
         }
         .padding(20)
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(regroupColor(light: 0xF3F2EE, dark: 0x121212))
+        .background(regroupColor(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 

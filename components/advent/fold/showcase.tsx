@@ -193,7 +193,7 @@ const STAGES: ((t: number) => ReactNode)[] = [
           {['PHOTO', 'SQUARE', 'VIDEO'].map((m, i) => <span key={m} style={{ opacity: i === mode ? 1 : 0.35 }}>{m}</span>)}
         </div>
         <div style={{ position: 'absolute', left: '50%', bottom: 12, width: 34, height: 34, marginLeft: -17, borderRadius: '50%', boxShadow: `inset 0 0 0 2px ${INK}`, display: 'grid', placeItems: 'center' }}>
-          <div style={{ width: blink ? 22 : 26, height: blink ? 22 : 26, borderRadius: mode === 2 ? 6 : '50%', background: mode === 2 ? '#f2361c' : INK }} />
+          <div style={{ width: blink ? 22 : 26, height: blink ? 22 : 26, borderRadius: mode === 2 ? 6 : '50%', background: mode === 2 ? '#ff6f8f' : INK }} />
         </div>
       </Phone>
     )
@@ -264,7 +264,7 @@ const STAGES: ((t: number) => ReactNode)[] = [
           <svg width="100%" height="100%" viewBox="0 0 126 170" preserveAspectRatio="none">
             <circle cx={88} cy={48} r={14} fill="none" stroke={INK} strokeWidth={2.5} />
             <path d="M0 140 L40 92 L68 122 L88 102 L126 140" fill="none" stroke={INK} strokeWidth={2.5} />
-            {tab === 3 && <path d={`M20 40 Q40 ${20 + f * 30} 60 40`} fill="none" stroke="#f2361c" strokeWidth={4} strokeLinecap="round" strokeDasharray={80} strokeDashoffset={80 - f * 80} />}
+            {tab === 3 && <path d={`M20 40 Q40 ${20 + f * 30} 60 40`} fill="none" stroke="#ff6f8f" strokeWidth={4} strokeLinecap="round" strokeDasharray={80} strokeDashoffset={80 - f * 80} />}
           </svg>
           {tab === 0 && <div style={{ position: 'absolute', inset: crop, boxShadow: `0 0 0 999px rgba(20,20,20,.35), inset 0 0 0 2px #fff` }} />}
         </div>
@@ -306,7 +306,7 @@ const STAGES: ((t: number) => ReactNode)[] = [
         <div style={{ position: 'relative', height: 44, ...row(4) }}>
           <div style={{ ...card, borderRadius: 10, height: 40, flex: split ? 0.45 : 1, transition: 'flex .2s' }} />
           {split && <div style={{ ...card, borderRadius: 10, height: 40, flex: 0.55 }} />}
-          <div style={{ position: 'absolute', top: -6, bottom: -6, left: `${p * 100}%`, width: 2.5, background: '#f2361c', borderRadius: 2 }} />
+          <div style={{ position: 'absolute', top: -6, bottom: -6, left: `${p * 100}%`, width: 2.5, background: '#ff6f8f', borderRadius: 2 }} />
         </div>
         <div style={{ ...row(8), justifyContent: 'center', fontSize: 11, fontWeight: 700 }}>
           {['Trim', 'Split', '2×', 'Title'].map((m, i) => <span key={m} style={{ ...card, borderRadius: 12, padding: '6px 10px', opacity: (i === 1 && split && p < 0.6) || (i === 3 && p > 0.6) ? 1 : 0.5 }}>{m}</span>)}
@@ -366,7 +366,7 @@ const STAGES: ((t: number) => ReactNode)[] = [
     const k = ease(clamp((t % 4) / 0.8))
     return (
       <div style={{ position: 'relative', width: 290, height: 190, borderRadius: 14, background: '#fbf8f1', boxShadow: 'inset 0 0 0 1.5px rgba(20,20,20,.12)', overflow: 'hidden', transform: `rotate(${-3 + k * 3}deg)` }}>
-        <div style={{ position: 'absolute', inset: 0, borderRadius: 14, padding: 7, background: 'repeating-linear-gradient(135deg,#f2361c 0 14px,#fbf8f1 14px 22px,#1f3a93 22px 36px,#fbf8f1 36px 44px)' }}>
+        <div style={{ position: 'absolute', inset: 0, borderRadius: 14, padding: 7, background: 'repeating-linear-gradient(135deg,#ff6f8f 0 14px,#fbf8f1 14px 22px,#1f3a93 22px 36px,#fbf8f1 36px 44px)' }}>
           <div style={{ width: '100%', height: '100%', borderRadius: 9, background: '#fbf8f1' }} />
         </div>
         <div style={{ position: 'absolute', right: 22, top: 22, width: 52, height: 62, borderRadius: 4, background: '#fff', boxShadow: `0 0 0 2px #fff, 0 0 0 3.5px ${INK}`, display: 'grid', placeItems: 'center' }}>
@@ -428,9 +428,9 @@ const STAGES: ((t: number) => ReactNode)[] = [
     return (
       <div style={{ position: 'relative', width: 280, height: 250 }}>
         <div style={{ position: 'absolute', left: 20, right: 20, top: 70, bottom: 10, borderRadius: 18, background: '#fbf8f1', boxShadow: 'inset 0 0 0 1.5px rgba(20,20,20,.12)', overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', left: '50%', top: '50%', width: 300 * spread, height: 300 * spread, marginLeft: -150 * spread, marginTop: -150 * spread, borderRadius: '50%', background: 'radial-gradient(circle,#4a0a08 0%,#f2361c 35%,#ff8a5c 60%,rgba(255,193,214,0) 72%)', opacity: c > 3.6 ? 1 - (c - 3.6) / 0.4 : 1 }} />
+          <div style={{ position: 'absolute', left: '50%', top: '50%', width: 300 * spread, height: 300 * spread, marginLeft: -150 * spread, marginTop: -150 * spread, borderRadius: '50%', background: 'radial-gradient(circle,#dccbf2 0%,#ff6f8f 35%,#ffd3bf 60%,rgba(255,193,214,0) 72%)', opacity: c > 3.6 ? 1 - (c - 3.6) / 0.4 : 1 }} />
         </div>
-        {fall < 1 && <div style={{ position: 'absolute', left: 132, top: fall * 130, width: 16, height: 22, borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%', background: '#f2361c' }} />}
+        {fall < 1 && <div style={{ position: 'absolute', left: 132, top: fall * 130, width: 16, height: 22, borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%', background: '#ff6f8f' }} />}
       </div>
     )
   },
@@ -589,8 +589,8 @@ const STAGES: ((t: number) => ReactNode)[] = [
   ),
   // 25 Daily Doors: the template itself, a month of doors opening one a day.
   (t) => {
-    const RAMP = ['#ffc1d6', '#ff8a5c', '#f2361c', '#4a0a08']
-    const INKS = ['#4a0a08', '#2a0605', '#fff', '#ffc1d6']
+    const RAMP = ['#f9c3d6', '#ffd3bf', '#ff6f8f', '#dccbf2']
+    const INKS = ['#0a0a0a', '#0a0a0a', '#0a0a0a', '#0a0a0a']
     const open = 1 + Math.floor((t * 2.2) % 30) // 1..25, then a short hold on 25
     const shown = Math.min(25, open)
     return (
@@ -602,7 +602,7 @@ const STAGES: ((t: number) => ReactNode)[] = [
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(25,1fr)', gap: 1.5, margin: '8px 0 12px' }}>
             {Array.from({ length: 25 }, (_, i) => (
-              <i key={`t${i}`} style={{ height: 3, borderRadius: 2, background: i < shown ? (i + 1 === shown ? '#f2361c' : INK) : 'rgba(20,20,20,.09)' }} />
+              <i key={`t${i}`} style={{ height: 3, borderRadius: 2, background: i < shown ? (i + 1 === shown ? '#ff6f8f' : INK) : 'rgba(20,20,20,.09)' }} />
             ))}
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 6 }}>
@@ -623,7 +623,7 @@ const STAGES: ((t: number) => ReactNode)[] = [
                     background: on ? RAMP[i % 4] : '#f1f0ed',
                     color: on ? INKS[i % 4] : 'rgba(20,20,20,.3)',
                     transform: now ? 'scale(1.08)' : 'none',
-                    boxShadow: now ? '0 0 0 1.5px #fff, 0 0 0 3px #f2361c' : 'none',
+                    boxShadow: now ? '0 0 0 1.5px #fff, 0 0 0 3px #0a0a0a' : 'none',
                     transition: 'background .3s, transform .3s'
                   }}
                 >

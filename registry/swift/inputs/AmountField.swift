@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Amount Field
-// description: A currency amount entry that formats live in the user's locale as each digit lands (grouping, decimal separator, symbol before or after, the currency's own fraction digits), with a large auto-fitting semibold figure whose digits roll in, a blinking signal caret right after the digits, robust paste of amounts like "$1,234.56" or "1 234,56 €", and a limit that refuses the keystroke with a damped shake, an error haptic and a butter glass pill with the limit, budding out of the compact field's liquid glass block, all backed by a `Decimal` binding.
+// description: A currency amount entry that formats live in the user's locale as each digit lands (grouping, decimal separator, symbol before or after, the currency's own fraction digits), with a large auto-fitting regular-weight figure whose digits roll in, a blinking ink caret right after the digits, robust paste of amounts like "$1,234.56" or "1 234,56 €", and a limit that refuses the keystroke with a damped shake, an error haptic and a red glass pill with the limit, budding out of the compact field's liquid glass block, all backed by a `Decimal` binding.
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.2.0"
@@ -15,7 +15,7 @@ import SwiftUI
 /// locale separators never break parsing. Formatting follows `\.locale`; fraction digits come from the currency.
 ///
 /// The figure is content and stays on your ground. The compact block is a liquid glass shape, and the limit shows on
-/// a butter glass pill: it buds down out of the compact block and melts back into it, and rises in under the hero
+/// a red glass pill: it buds down out of the compact block and melts back into it, and rises in under the hero
 /// figure, which has no glass of its own to come from.
 ///
 /// - Parameters:
@@ -46,9 +46,9 @@ public struct AmountField: View {
         public var amount: Color
         /// Currency symbol, caption and the empty "0".
         public var secondaryLabel: Color
-        /// The blinking caret: the signal red by default.
+        /// The blinking caret: the accent red by default.
         public var caret: Color
-        /// The limit pill's tint and the compact ring over the limit. Butter by default: a warning, never the signal red.
+        /// The limit pill's tint and the compact ring over the limit. The status red by default, as an error badge.
         public var error: Color
         /// Text on the tinted limit pill.
         public var ink: Color
@@ -60,11 +60,11 @@ public struct AmountField: View {
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(field: Color? = nil, amount: Color? = nil, secondaryLabel: Color? = nil, caret: Color? = nil, error: Color? = nil, ink: Color? = nil, height: CGFloat = 56, cornerRadius: CGFloat = 18) {
             self.field = field ?? .clear
-            self.amount = amount ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
-            self.caret = caret ?? adaptive(light: 0xFF0000, dark: 0xFF0000)
-            self.error = error ?? adaptive(light: 0xFFC21A, dark: 0xFFC21A)
-            self.ink = ink ?? adaptive(light: 0x141414, dark: 0x141414)
+            self.amount = amount ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xA6A49F)
+            self.caret = caret ?? Color(red: 1, green: 0, blue: 0)
+            self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)
+            self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
             self.height = max(height, 44)
             self.cornerRadius = cornerRadius
         }
@@ -163,7 +163,7 @@ public struct AmountField: View {
             if size == .hero { hero(message) } else { compact }
         }
         .frame(maxWidth: .infinity, alignment: size == .hero ? .center : .leading)
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .contentShape(.rect)
         .onTapGesture { if isEnabled { focused = true } }
         .opacity(isEnabled ? 1 : 0.45)
@@ -265,7 +265,7 @@ public struct AmountField: View {
         }
     }
 
-    /// The limit on a glass capsule, butter with house ink while it speaks. Heading home, its words go at once and
+    /// The limit on a glass squircle, red with light text while it speaks. Heading home, its words go at once and
     /// its tint drains, so it melts into the block as clear glass.
     private func limitPill(_ text: String, out: Bool) -> some View {
         Text(text)
@@ -276,7 +276,7 @@ public struct AmountField: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 4)
             .frame(minHeight: pillHeight)
-            .pieceLiquid(.capsule, tint: out ? style.error : nil, interactive: false)
+            .pieceLiquid(PieceSquircle(), tint: out ? style.error : nil, interactive: false)
             .accessibilityHidden(true)
     }
 
@@ -348,8 +348,8 @@ public struct AmountField: View {
 
     /// Symbol and digits in logical order, with the caret placed right after the digits whatever the layout direction.
     private func display(_ parts: AmountEngine.Parts) -> some View {
-        let font: Font = size == .hero ? .system(size: min(heroSize, 150), weight: .semibold) : .title2.weight(.semibold)
-        // Over the limit the digits keep their colour (butter would not read on a light ground); the pill and the
+        let font: Font = size == .hero ? .system(size: min(heroSize, 150), weight: .regular) : .title2
+        // Over the limit the digits keep their colour (a tint would not read as well on a light ground); the pill and the
         // compact ring say it. The empty "0" stays quiet.
         let digits = buffer.isEmpty ? style.secondaryLabel : style.amount
         let rtl = layoutDirection == .rightToLeft
@@ -372,6 +372,8 @@ public struct AmountField: View {
             }
         }
         .font(font)
+        // The figure is a big numeral: regular weight, under the field's medium labels.
+        .fontWeight(.regular)
         .monospacedDigit()
         .lineLimit(1)
         .tracking(size == .hero ? -1 : 0)
@@ -728,12 +730,12 @@ private struct AmountFieldExample: View {
                             chipTaps += 1
                         } label: {
                             Text(preset, format: .currency(code: "USD").precision(.fractionLength(0)).locale(Locale(identifier: "en_US")))
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(adaptive(light: 0x141414, dark: 0xF4F3EF))
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(adaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
                                 .padding(.horizontal, 18)
                                 .frame(minHeight: 44)
-                                .contentShape(.capsule)
-                                .pieceLiquid(.capsule, interactive: false)
+                                .contentShape(PieceSquircle())
+                                .pieceLiquid(PieceSquircle(), interactive: false)
                         }
                         .buttonStyle(PieceLiquidPressStyle())
                     }
@@ -746,7 +748,7 @@ private struct AmountFieldExample: View {
         }
         .padding(.horizontal, 30)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -901,7 +903,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -941,8 +943,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -959,8 +970,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -1003,16 +1014,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1039,6 +1051,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

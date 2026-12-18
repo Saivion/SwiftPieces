@@ -38,10 +38,10 @@ public struct SwipeActionRow<Content: View>: View {
         /// - Parameters:
         ///   - title: Label under the glyph, and the VoiceOver action name.
         ///   - systemImage: SF Symbol for the bubble.
-        ///   - tint: The bubble's glass tint. Light tints read best with the default dark ink.
+        ///   - tint: The bubble's glass tint, ink by default. Deep tints read best with the default ink, the background colour.
         ///   - role: Pass `.destructive` for delete-style actions.
         ///   - handler: Runs when the bubble is tapped, the full swipe fires, or VoiceOver performs the action.
-        public init(_ title: String, systemImage: String, tint: Color = Color(red: 0.18, green: 0.545, blue: 1), role: ButtonRole? = nil, handler: @escaping () -> Void) {
+        public init(_ title: String, systemImage: String, tint: Color = .primary, role: ButtonRole? = nil, handler: @escaping () -> Void) {
             self.title = title
             self.systemImage = systemImage
             self.tint = tint
@@ -98,7 +98,7 @@ public struct SwipeActionRow<Content: View>: View {
 
     public var body: some View {
         surface
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
             // Clip sideways only, outside the glass group: a group draws its shapes in a pass of its own, so a clip
             // inside it does nothing. Past each edge the clip fades out over the reach of the glass's shadow, so it never
             // cuts a hard line through it, and a card slid past the edge slips away under the fade.
@@ -259,14 +259,15 @@ public struct SwipeActionRow<Content: View>: View {
         return Button(role: action.role) { perform(action) } label: {
             VStack(spacing: 6) {
                 Image(systemName: action.systemImage)
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(.system(size: 20, weight: .medium))
                     .symbolEffect(.bounce, value: isEdge && !reduceMotion ? arms : 0)
                     .scaleEffect(swells ? 1.12 : 1)
                 Text(action.title)
-                    .font(.caption.weight(.semibold))
+                    .font(.caption.weight(.medium))
                     .lineLimit(1)
             }
-            .foregroundStyle(style.tileInk)
+            // White on the accent red, the background colour on any other tint.
+            .foregroundStyle(action.tint == style.destructive ? style.destructiveInk : style.tileInk)
             .pieceBudContent(out: out)
             .frame(width: style.tileWidth)
             .frame(width: place.width)
@@ -503,8 +504,8 @@ public struct SwipeActionRowStyle: Sendable {
     /// Unused since the liquid glass refactor: the card is liquid glass, tinted by `background:` when you pass a color.
     /// Kept so existing code still compiles.
     public var surface: Color = SwipeActionRowStyle.adaptive(0xFFFFFF, 0x1C1C1C)
-    /// Ink for bubble glyphs and labels. Dark, so it reads on every tint.
-    public var tileInk: Color = Color(red: 0.078, green: 0.078, blue: 0.078)
+    /// Ink for bubble glyphs and labels: the background colour, so it reads on the ink default tint.
+    public var tileInk: Color = Color(uiColor: .systemBackground)
     /// Corner radius of the card and the bubbles.
     public var cornerRadius: CGFloat = 26
     /// Width of one bubble.
@@ -512,10 +513,15 @@ public struct SwipeActionRowStyle: Sendable {
     /// Gap between the card and the bubbles, and between bubbles. The default, 6, sits inside the liquid merge
     /// distance, so necks hold the open row together as one surface.
     public var tileGap: CGFloat = 6
+    /// A tint for a destructive action such as delete: the accent red `#FF0000`, the SwiftPieces red, with the white
+    /// glyph and label `destructiveInk`. Pass it as that action's `tint`.
+    public var destructive: Color = Color(red: 1, green: 0, blue: 0)
+    /// Glyph and label on `destructive`: white.
+    public var destructiveInk: Color = .white
 
     public init() {}
 
-    /// The house palette: neutral glass cards, 26pt radius, tinted bubbles with dark ink.
+    /// The house palette: neutral glass cards, 26pt radius, ink bubbles with background-coloured glyphs.
     public static let standard = SwipeActionRowStyle()
 
     private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -532,9 +538,9 @@ public struct SwipeActionRowStyle: Sendable {
 private struct SwipeActionRowExample: View {
     @State private var open: AnyHashable? = nil
     @State private var messages: [(String, String, String, String, Color)] = [
-        ("MA", "Mara Lindqvist", "Final cut of the launch film", "9:41", Color(red: 1, green: 0.541, blue: 0.122)),
-        ("JO", "Jonas Okafor", "Studio booking for Thursday", "8:12", Color(red: 0, green: 0.769, blue: 0.655)),
-        ("PR", "Priya Raman", "Notes from the pricing review", "Mon", Color(red: 1, green: 0, blue: 0.361)),
+        ("MA", "Mara Lindqvist", "Final cut of the launch film", "9:41", Color(uiColor: .systemGray5)),
+        ("JO", "Jonas Okafor", "Studio booking for Thursday", "8:12", Color(uiColor: .systemGray4)),
+        ("PR", "Priya Raman", "Notes from the pricing review", "Mon", Color(uiColor: .systemGray6)),
     ]
 
     var body: some View {
@@ -542,23 +548,23 @@ private struct SwipeActionRowExample: View {
             ForEach(messages, id: \.1) { initials, name, subject, time, color in
                 SwipeActionRow(
                     id: name,
-                    leading: [.init("Read", systemImage: "envelope.open", tint: Color(red: 0.18, green: 0.545, blue: 1)) {}],
+                    leading: [.init("Read", systemImage: "envelope.open") {}],
                     trailing: [
-                        .init("Delete", systemImage: "trash", tint: Color(red: 1, green: 0, blue: 0), role: .destructive) {
+                        .init("Delete", systemImage: "trash", tint: SwipeActionRowStyle.standard.destructive, role: .destructive) {
                             withAnimation { messages.removeAll { $0.1 == name } }
                         },
-                        .init("Snooze", systemImage: "moon.zzz", tint: Color(red: 1, green: 0.761, blue: 0.102)) {},
+                        .init("Snooze", systemImage: "moon.zzz", tint: Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.769, green: 0.769, blue: 0.776, alpha: 1) : UIColor(red: 0.290, green: 0.290, blue: 0.282, alpha: 1) })) {},
                     ],
                     open: $open
                 ) {
                     HStack(spacing: 14) {
                         Text(initials)
-                            .font(.system(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundStyle(Color(red: 0.078, green: 0.078, blue: 0.078))
+                            .font(.system(size: 15, weight: .medium, design: .rounded))
+                            .foregroundStyle(ExampleInk.muted)
                             .frame(width: 46, height: 46)
                             .background(color, in: Circle())
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(name).font(.headline)
+                            Text(name).font(.headline.weight(.medium))
                             Text(subject).font(.subheadline).foregroundStyle(ExampleInk.muted).lineLimit(1)
                         }
                         Spacer(minLength: 8)
@@ -580,8 +586,8 @@ private struct SwipeActionRowExample: View {
 }
 
 private enum ExampleInk {
-    static let ground = Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.953, green: 0.949, blue: 0.933, alpha: 1) })
-    static let muted = Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.651, green: 0.643, blue: 0.624, alpha: 1) : UIColor(red: 0.361, green: 0.353, blue: 0.337, alpha: 1) })
+    static let ground = Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1) })
+    static let muted = Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.651, green: 0.643, blue: 0.624, alpha: 1) : UIColor(red: 0.251, green: 0.251, blue: 0.251, alpha: 1) })
 }
 
 #Preview("Light") {
@@ -731,7 +737,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, liquidPress, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -771,8 +777,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -789,8 +804,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -833,16 +848,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 

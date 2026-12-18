@@ -24,7 +24,7 @@ import SwiftUI
 ///   - progress: Optional binding that receives the dismiss progress (0 at rest, 1 armed) so the presenter can scale its background from 0.94 back to 1.
 ///   - scrollOffset: Vertical offset of a scroll view inside the content. The drag is only captured at 0. On iOS 18 the modifier observes the inner scroll view itself.
 ///   - phase: Optional binding that receives the current phase (idle, dragging, armed, returning, committing), to dim chrome while dragging or drive a hint of your own (set `style.hint` to `nil` then).
-///   - style: Scrim color and opacity at rest, how much the view shrinks at full progress, and the hint's words. `.standard` is a near-black `#141414` scrim at 0.5 with a 0.15 shrink and a "Release to close" hint.
+///   - style: Scrim color and opacity at rest, how much the view shrinks at full progress, and the hint's words. `.standard` is a near-black `#0A0A0A` scrim at 0.5 with a 0.15 shrink and a "Release to close" hint.
 ///   - onDismiss: Called once the view has flown off (faded, under Reduce Motion); end the presentation here.
 public extension View {
     func dragToDismiss(
@@ -57,14 +57,14 @@ public struct DragToDismiss: ViewModifier {
         /// altogether, for a presenter that draws its own from `phase`.
         public var hint: String?
 
-        public init(scrim: Color = Color(red: 20 / 255, green: 20 / 255, blue: 20 / 255), scrimOpacity: Double = 0.5, shrink: CGFloat = 0.15, hint: String? = "Release to close") {
+        public init(scrim: Color = Color(red: 10 / 255, green: 10 / 255, blue: 10 / 255), scrimOpacity: Double = 0.5, shrink: CGFloat = 0.15, hint: String? = "Release to close") {
             self.scrim = scrim
             self.scrimOpacity = scrimOpacity
             self.shrink = shrink
             self.hint = hint
         }
 
-        /// Near-black `#141414` scrim at 0.5, 0.15 shrink, "Release to close" hint.
+        /// Near-black `#0A0A0A` scrim at 0.5, 0.15 shrink, "Release to close" hint.
         public static let standard = Style()
         /// No scrim, for cards that sit over live content.
         public static let clear = Style(scrimOpacity: 0)
@@ -200,7 +200,7 @@ public struct DragToDismiss: ViewModifier {
                     ZStack(alignment: .leading) {
                         if hintBuds.contains("label") { hintLabel(text, out: out) }
                         Image(systemName: "xmark")
-                            .font(.system(size: hintHeight * 0.36, weight: .semibold))
+                            .font(.system(size: hintHeight * 0.36, weight: .medium))
                             .foregroundStyle(hintInk)
                             .frame(width: hintHeight, height: hintHeight)
                             .pieceLiquid(.circle, interactive: false)
@@ -211,7 +211,7 @@ public struct DragToDismiss: ViewModifier {
                 }
             }
             .padding(.top, 12)
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
         }
@@ -223,20 +223,20 @@ public struct DragToDismiss: ViewModifier {
     private func hintLabel(_ text: String, out: Bool) -> some View {
         let wide = out || reduceMotion
         return Text(text)
-            .font(.subheadline.weight(.semibold))
+            .font(.subheadline.weight(.medium))
             .foregroundStyle(hintInk)
             .fixedSize()
             .padding(.horizontal, hintHeight * 0.4)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { hintWidth = $0 }
             .pieceBudContent(out: out)
             .frame(width: wide ? max(hintWidth, hintHeight) : hintHeight, height: hintHeight)
-            .clipShape(.capsule)
-            .pieceLiquid(.capsule, interactive: false)
+            .clipShape(PieceSquircle())
+            .pieceLiquid(PieceSquircle(), interactive: false)
             .pieceBud(out: out, rest: CGSize(width: hintHeight + PieceLiquid.joined, height: 0), home: .zero)
     }
 
     /// Ink on the neutral glass: dark in light mode, near white in dark.
-    private var hintInk: Color { dragColor(light: 0x141414, dark: 0xF4F3EF) }
+    private var hintInk: Color { dragColor(light: 0x0A0A0A, dark: 0xFAFAFA) }
 
     /// The content as it travels: rounded, shrunk toward the finger, offset and, once tossed, faded.
     private func surface(_ content: Content) -> some View {
@@ -439,7 +439,7 @@ private struct DragToDismissExample: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(dragColor(light: 0xF3F2EE, dark: 0x121212))
+        .background(dragColor(light: 0xF5F5F5, dark: 0x121212))
         .ignoresSafeArea()
         .task(id: shown) {
             guard !shown else { return }
@@ -448,28 +448,30 @@ private struct DragToDismissExample: View {
         }
     }
 
-    /// A butter boarding pass with the route as a large headline and the times as numerals.
+    /// A white (graphite in dark) boarding pass with the route as a large headline and the times as numerals; the gate
+    /// is the one red number.
     static var pass: some View {
-        let ink = dragColor(0x141414)
+        let ink = dragColor(light: 0x0A0A0A, dark: 0xFAFAFA)
         return VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Text("BOARDING PASS")
-                    .font(.caption.weight(.semibold))
+                    .font(.caption.weight(.medium))
                     .tracking(1)
                 Spacer()
                 Text("Group 2")
-                    .font(.footnote.weight(.semibold))
+                    .font(.footnote.weight(.medium))
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
-                    .background(dragColor(0x2E8BFF), in: .capsule)
+                    .foregroundStyle(Color(uiColor: .systemBackground))
+                    .background(Color.primary, in: PieceSquircle())
             }
             Text("SFO\n\(Text("to LIS").foregroundStyle(ink.opacity(0.55)))")
-                .font(.system(size: 56, weight: .semibold))
+                .font(.system(size: 56, weight: .regular))
                 .tracking(-2.4)
                 .padding(.top, 28)
             HStack(alignment: .firstTextBaseline, spacing: 28) {
                 field("DEPARTS", "07:45")
-                field("GATE", "B12")
+                field("GATE", "B12", accent: true)
                 field("SEAT", "14A")
             }
             .padding(.top, 28)
@@ -484,24 +486,30 @@ private struct DragToDismissExample: View {
                 }
                 Spacer()
                 Image(systemName: "qrcode")
-                    .font(.system(size: 40, weight: .semibold))
+                    .font(.system(size: 40, weight: .medium))
             }
         }
         .foregroundStyle(ink)
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .padding(24)
         .frame(width: 330)
-        .background(dragColor(0xFFC21A), in: .rect(cornerRadius: 34, style: .continuous))
-        .shadow(color: .black.opacity(0.28), radius: 30, y: 16)
+        .background(dragColor(light: 0xFFFFFF, dark: 0x1C1C1C), in: .rect(cornerRadius: 34, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 34, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.1), lineWidth: 0.5)
+        }
+        .shadow(color: .black.opacity(0.08), radius: 14, y: 8)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Boarding pass, San Francisco to Lisbon, departs 7:45, gate B12, seat 14A")
         .accessibilityHint("Drag or use the escape gesture to close")
     }
 
-    private static func field(_ label: String, _ value: String) -> some View {
+    /// A label over a value. `accent` sets the value in the accent red #FF0000: the gate, the one number to look for.
+    private static func field(_ label: String, _ value: String, accent: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.caption2.weight(.semibold)).tracking(1).opacity(0.6)
-            Text(value).font(.system(size: 30, weight: .semibold)).monospacedDigit().tracking(-0.8)
+            Text(label).font(.caption2.weight(.medium)).tracking(1).opacity(0.6)
+            Text(value).font(.system(size: 30, weight: .regular)).monospacedDigit().tracking(-0.8)
+                .foregroundStyle(accent ? AnyShapeStyle(Color(red: 1, green: 0, blue: 0)) : AnyShapeStyle(.foreground))
         }
     }
 }
@@ -637,7 +645,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -677,8 +685,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -695,8 +712,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -739,16 +756,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -775,6 +793,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

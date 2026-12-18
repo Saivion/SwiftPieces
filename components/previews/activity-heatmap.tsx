@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
-import { font, ground, signal } from "./palette";
+import { accent, font, ground } from "./palette";
 import { curve, follow, ms, reduced as prefersReduced, roles, springValue, t, tiers } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
@@ -58,7 +58,7 @@ const TODAY_INDEX = 19 * 7 + 4; // Thursday in the last week
 /** Light and dark shades, as Swift mixes them: the accent into the ground, never transparency. */
 const MIX = { light: [20, 40, 60], dark: [45, 62, 80] } as const;
 const shade = (level: number, tone: "light" | "dark") =>
-  level <= 0 ? ground.field : level >= 4 ? signal.fill : `color-mix(in srgb, ${signal.fill} ${MIX[tone][level - 1]}%, ${ground.bg})`;
+  level <= 0 ? ground.field : level >= 4 ? accent.main : `color-mix(in srgb, ${accent.main} ${MIX[tone][level - 1]}%, ${ground.bg})`;
 
 // ---------------------------------------------------------------- Motion
 
@@ -234,7 +234,7 @@ function useTone(ref: RefObject<HTMLElement | null>) {
 function Flame() {
   return (
     <svg aria-hidden viewBox="0 0 24 24" style={{ width: u(14), height: u(14), flex: "none" }}>
-      <path fill={signal.fill} d="M12.4 2.2c.4 3-1.2 4.6-2.9 6.4C7.6 10.6 6 12.6 6 15.4 6 19 8.7 22 12.2 22c3.6 0 6.2-2.8 6.2-6.6 0-2.5-1.1-4.4-2.4-5.9-.2 1.3-.8 2.4-1.9 3 .4-3.9-.4-7.6-1.7-10.3zM12.3 20.2c-1.6 0-2.8-1.2-2.8-2.9 0-1.5.9-2.4 1.8-3.4.6-.6 1.1-1.3 1.3-2.2 1.3 1.1 2.5 2.7 2.5 4.6 0 2.2-1.2 3.9-2.8 3.9z" />
+      <path fill={accent.main} d="M12.4 2.2c.4 3-1.2 4.6-2.9 6.4C7.6 10.6 6 12.6 6 15.4 6 19 8.7 22 12.2 22c3.6 0 6.2-2.8 6.2-6.6 0-2.5-1.1-4.4-2.4-5.9-.2 1.3-.8 2.4-1.9 3 .4-3.9-.4-7.6-1.7-10.3zM12.3 20.2c-1.6 0-2.8-1.2-2.8-2.9 0-1.5.9-2.4 1.8-3.4.6-.6 1.1-1.3 1.3-2.2 1.3 1.1 2.5 2.7 2.5 4.6 0 2.2-1.2 3.9-2.8 3.9z" />
     </svg>
   );
 }
@@ -286,11 +286,11 @@ function PoppedShade({ background }: { background: string }) {
 function Figure({ label, value }: { label: string; value: number }) {
   return (
     <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: u(4) }}>
-      <span style={{ display: "flex", alignItems: "baseline", lineHeight: 1, fontSize: u(20), fontWeight: 600, color: ground.text, fontVariantNumeric: "tabular-nums" }}>
+      <span style={{ display: "flex", alignItems: "baseline", lineHeight: 1, fontSize: u(20), fontWeight: 500, color: ground.text, fontVariantNumeric: "tabular-nums" }}>
         <Roll value={value} />
         &nbsp;days
       </span>
-      <span style={{ fontSize: u(13), fontWeight: 600, color: ground.muted, lineHeight: 1 }}>{label}</span>
+      <span style={{ fontSize: u(13), fontWeight: 500, color: ground.muted, lineHeight: 1 }}>{label}</span>
     </span>
   );
 }
@@ -314,7 +314,7 @@ export function ActivityHeatmapPreview() {
   const shown = selected ?? dayAt(prev.finger) ?? TODAY_INDEX;
   const cellX = (i: number) => GRID_X + Math.floor(i / 7) * STRIDE;
   const cellY = (i: number) => GRID_Y + (i % 7) * STRIDE;
-  const caption: CSSProperties = { fontSize: u(13), fontWeight: 600, color: ground.muted, whiteSpace: "nowrap" };
+  const caption: CSSProperties = { fontSize: u(13), fontWeight: 500, color: ground.muted, whiteSpace: "nowrap" };
   const waveIn = grow();
 
   // The callout rests a neck's width above the lifted day, kept inside the grid's width. Home is the middle of the
@@ -354,7 +354,7 @@ export function ActivityHeatmapPreview() {
       <div style={{ position: "absolute", left: u(LEFT), width: u(WIDTH), top: u(TOP), height: u(SUMMARY_H), display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: u(8) }}>
           <LiquidGroup unit={UNIT}>
-            <Liquid className="flex items-center" style={{ gap: u(6), height: u(30), paddingInline: u(12), fontSize: u(14), fontWeight: 600, color: ground.muted, whiteSpace: "nowrap" }}>
+            <Liquid radius={12.6} className="flex items-center" style={{ gap: u(6), height: u(30), paddingInline: u(12), fontSize: u(14), fontWeight: 500, color: ground.muted, whiteSpace: "nowrap" }}>
               <Flame />
               Current streak
             </Liquid>
@@ -362,7 +362,7 @@ export function ActivityHeatmapPreview() {
           <span style={{ display: "flex", alignItems: "baseline", gap: u(5), lineHeight: 1 }}>
             {/* Keyed by loop: the reset to 11 at the start of a loop is not a change to roll. */}
             <Roll key={loop} value={m.streak} style={{ fontSize: u(58), fontWeight: font.numeralWeight, letterSpacing: u(-1.2) }} />
-            <span style={{ fontSize: u(21), fontWeight: 600, color: ground.muted }}>days</span>
+            <span style={{ fontSize: u(21), fontWeight: 500, color: ground.muted }}>days</span>
           </span>
         </div>
         {/* Longest and active days: two figures side by side, a hairline between them, on the streak's baseline. */}
@@ -422,7 +422,7 @@ export function ActivityHeatmapPreview() {
 
       {/* The legend on a glass chip under the grid's trailing edge. */}
       <LiquidGroup unit={UNIT} style={{ position: "absolute", right: u(560 - LEFT - WIDTH), top: u(GRID_Y + 7 * STRIDE - GAP + LEGEND_GAP) }}>
-        <Liquid className="flex items-center" style={{ ...caption, gap: u(7), height: u(LEGEND_H), paddingInline: u(11) }}>
+        <Liquid radius={LEGEND_H * 0.42} className="flex items-center" style={{ ...caption, gap: u(7), height: u(LEGEND_H), paddingInline: u(11) }}>
           Less
           <span style={{ display: "flex", gap: u(3.5) }}>
             {[0, 1, 2, 3, 4].map((level) => (
@@ -458,8 +458,8 @@ export function ActivityHeatmapPreview() {
             <Liquid radius={14} className="flex flex-col justify-center" style={{ width: "100%", height: "100%", boxSizing: "border-box", padding: `${u(7)} ${u(11)}`, gap: u(2), color: ground.text }}>
               <BudContent out={touching}>
                 <span className="flex flex-col" style={{ gap: u(2) }}>
-                  <span style={{ fontSize: u(12.5), fontWeight: 600, opacity: 0.6, whiteSpace: "nowrap" }}>{dateLabel(shown)}</span>
-                  <span style={{ display: "flex", alignItems: "center", gap: u(7), fontSize: u(17), fontWeight: 600, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
+                  <span style={{ fontSize: u(12.5), fontWeight: 500, opacity: 0.6, whiteSpace: "nowrap" }}>{dateLabel(shown)}</span>
+                  <span style={{ display: "flex", alignItems: "center", gap: u(7), fontSize: u(17), fontWeight: 500, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
                     <span data-motion style={{ width: u(11), height: u(11), borderRadius: u(3), background: shade(m.levels[shown], tone), flex: "none", transition: tint }} />
                     {m.values[shown] > 0 ? `${m.values[shown]} min` : "No activity"}
                   </span>

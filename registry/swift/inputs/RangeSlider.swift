@@ -27,20 +27,22 @@ import SwiftUI
 ///   - readout: Where the values print: `.thumbs` (glass chips joined above each thumb that melt into one when they would touch), `.header` (a "lower – upper" line above the track), or `.hidden`.
 ///   - lowerLabel: VoiceOver label of the lower thumb. Defaults to "Minimum".
 ///   - upperLabel: VoiceOver label of the upper thumb. Defaults to "Maximum".
-///   - style: Colors and metrics. Defaults to the SwiftPieces house palette (a brand red span joining neutral glass thumbs over a quiet line), adapting to light and dark.
+///   - style: Colors and metrics. Defaults to the SwiftPieces house palette (a red span joining neutral glass thumbs over a quiet line), adapting to light and dark.
 ///   - format: Turns a value into the text shown in the readouts and spoken by VoiceOver. A `FormatStyle` (such as `.currency(code:)` or `.percent`) or a closure. Defaults to a plain number with as many decimals as `step` has (up to two without a step).
 public struct RangeSlider<V: BinaryFloatingPoint>: View where V.Stride: BinaryFloatingPoint {
     /// Colors and metrics. `.standard` is the house palette.
     public struct Style: Sendable {
         /// The quiet line the thumbs ride, outside the span.
         public var track: Color
-        /// The glass tint of the selected span between the thumbs. Also tints the readout chip of a grabbed thumb.
+        /// The glass tint of the selected span between the thumbs: the accent red by default.
         public var fill: Color
+        /// The glass tint of the readout chip of a grabbed thumb.
+        public var heldChip: Color
         /// The glass tint of the thumbs. `.clear`, the default, leaves them neutral glass.
         public var thumb: Color
         /// Unused since the liquid glass refactor: the thumbs are glass bubbles with no ring. Kept so existing code still compiles.
         public var thumbBorder: Color
-        /// Text on `fill`, used by the readout chip of a grabbed thumb.
+        /// Text on `heldChip`, the readout chip of a grabbed thumb.
         public var ink: Color
         /// Readout text at rest and the header values.
         public var label: Color
@@ -54,14 +56,15 @@ public struct RangeSlider<V: BinaryFloatingPoint>: View where V.Stride: BinaryFl
         public var thumbSize: CGFloat
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(track: Color? = nil, fill: Color? = nil, thumb: Color? = nil, thumbBorder: Color? = nil, ink: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, chip: Color? = nil, trackHeight: CGFloat = 8, thumbSize: CGFloat = 28) {
-            self.track = track ?? adaptive(light: 0xE6E4DE, dark: 0x2A2A2A)
-            self.fill = fill ?? adaptive(light: 0xFF0000, dark: 0xFF0000)
+        public init(track: Color? = nil, fill: Color? = nil, thumb: Color? = nil, thumbBorder: Color? = nil, ink: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, chip: Color? = nil, heldChip: Color? = nil, trackHeight: CGFloat = 8, thumbSize: CGFloat = 28) {
+            self.track = track ?? adaptive(light: 0xE6E6E6, dark: 0x2A2A2A)
+            self.fill = fill ?? Color(red: 1, green: 0, blue: 0)
+            self.heldChip = heldChip ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.thumb = thumb ?? .clear
-            self.thumbBorder = thumbBorder ?? adaptive(light: 0x141414, dark: 0x141414)
-            self.ink = ink ?? adaptive(light: 0x141414, dark: 0x141414)
-            self.label = label ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
+            self.thumbBorder = thumbBorder ?? adaptive(light: 0x0A0A0A, dark: 0x0A0A0A)
+            self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
+            self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xA6A49F)
             self.chip = chip ?? .clear
             self.trackHeight = max(trackHeight, 2)
             self.thumbSize = max(thumbSize, 16)
@@ -209,7 +212,7 @@ public struct RangeSlider<V: BinaryFloatingPoint>: View where V.Stride: BinaryFl
             .environment(\.layoutDirection, .leftToRight)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .accessibilityElement(children: .contain)
         .saturation(isEnabled ? 1 : 0)
         .opacity(isEnabled ? 1 : 0.45)
@@ -233,7 +236,7 @@ public struct RangeSlider<V: BinaryFloatingPoint>: View where V.Stride: BinaryFl
             HStack(spacing: 8) { ForEach(values.indices, id: \.self) { values[$0] } }
             VStack(alignment: .leading, spacing: 2) { ForEach(values.indices, id: \.self) { values[$0] } }
         }
-        .font(.title3.weight(.semibold).monospacedDigit())
+        .font(.title3.weight(.medium).monospacedDigit())
         .foregroundStyle(style.label)
         .contentTransition(active != nil ? .identity : reduceMotion ? .opacity : .numericText())
         // Numbers roll without overshoot, whatever spring moves the thumbs; a change with no animation stays instant.
@@ -323,10 +326,10 @@ public struct RangeSlider<V: BinaryFloatingPoint>: View where V.Stride: BinaryFl
         return min(max(x, chip / 2), width - chip / 2)
     }
 
-    /// A chip's text, padded to its capsule. `lit` sets the ink a grabbed thumb's chip uses on the span's tint.
+    /// A chip's text, padded to its capsule. `lit` sets the ink a grabbed thumb's chip uses on `heldChip`.
     private func chip(_ text: Text, lit: Bool) -> some View {
         text
-            .font(.footnote.weight(.semibold).monospacedDigit())
+            .font(.footnote.weight(.medium).monospacedDigit())
             .lineLimit(1)
             .foregroundStyle(lit ? style.ink : style.label)
             // Digits roll as the chips merge or split; under the finger they change in place.
@@ -336,11 +339,11 @@ public struct RangeSlider<V: BinaryFloatingPoint>: View where V.Stride: BinaryFl
             .fixedSize()
     }
 
-    /// Puts a chip on its glass capsule, tinted with the span's colour while its thumb is held. The tint comes on a
+    /// Puts a chip on its glass capsule, tinted with `heldChip` while its thumb is held. The tint comes on a
     /// beat after the thumb lifts and drains with it; scoped here, so the chip's position keeps its own transaction.
     private func glassChip(_ content: some View, lit: Bool) -> some View {
         content
-            .pieceLiquid(.capsule, tint: lit ? style.fill : style.chip == .clear ? nil : style.chip, interactive: false)
+            .pieceLiquid(PieceSquircle(), tint: lit ? style.heldChip : style.chip == .clear ? nil : style.chip, interactive: false)
             .animation(motion.follow(PieceMotion.tight, rank: 1), value: lit)
     }
 
@@ -724,11 +727,11 @@ private struct RangeSliderExample: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 40) {
             RangeSlider(value: $price, in: 0...1000, step: 10, readout: .header, lowerLabel: "Minimum price", upperLabel: "Maximum price", format: .currency(code: "USD").precision(.fractionLength(0)))
-            RangeSlider(value: $age, in: 18...80, step: 1, minimumDistance: 5, lowerLabel: "Youngest age", upperLabel: "Oldest age", style: .init(fill: adaptive(light: 0x00C4A7, dark: 0x00C4A7))) { "\(Int($0))" }
+            RangeSlider(value: $age, in: 18...80, step: 1, minimumDistance: 5, lowerLabel: "Youngest age", upperLabel: "Oldest age") { "\(Int($0))" }
         }
         .padding(.horizontal, 30)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -879,7 +882,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -919,8 +922,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -937,8 +949,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -981,16 +993,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1017,6 +1030,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

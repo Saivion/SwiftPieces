@@ -70,19 +70,12 @@ fi
 # "Piece liquid" block; the foundation's code inside those blocks is allowed what pieces are not.
 own() { awk '/^\/\/ MARK: - Piece (motion|liquid)$/ { exit } { print FILENAME ":" FNR ": " $0 }' "$1"; }
 pieces=$(find registry/swift $( [ -d registry/blocks ] && echo registry/blocks ) -name '*.swift' | sort)
-# One font weight: semibold, for every string and SF Symbol. Haptic weights (`.impact(weight: .light)`) are not fonts.
-weights=$(for f in $pieces; do own "$f"; done | grep -E 'weight: *\.(ultraLight|thin|light|regular|medium|bold|heavy|black)\b|\.(weight|fontWeight)\(\.(ultraLight|thin|light|regular|medium|bold|heavy|black)\)|\.bold\(\)|Font\.Weight\.(ultraLight|thin|light|regular|medium|bold|heavy|black)\b' | grep -vE 'impact\(|SensoryFeedback|sensoryFeedback' || true)
+# Two font weights (Clear glass, 2026-12-16): regular and medium, for every string and SF Symbol. Nothing
+# lighter, nothing heavier. Haptic weights (`.impact(weight: .light)`) are not fonts.
+weights=$(for f in $pieces; do own "$f"; done | grep -E 'weight: *\.(ultraLight|thin|light|semibold|bold|heavy|black)\b|\.(weight|fontWeight)\(\.(ultraLight|thin|light|semibold|bold|heavy|black)\)|\.bold\(\)|Font\.Weight\.(ultraLight|thin|light|semibold|bold|heavy|black)\b' | grep -vE 'impact\(|SensoryFeedback|sensoryFeedback' || true)
 if [ -n "$weights" ]; then
-  echo "  FAIL  font weights other than semibold (LIQUID_GLASS.md, rule 13):"; echo "$weights"; fail=1
+  echo "  FAIL  font weights other than regular and medium (LIQUID_GLASS.md, rule 13):"; echo "$weights"; fail=1
 fi
-# Every piece that shows text sets semibold at its root. Read into a variable first: under pipefail, `grep -q`
-# quitting early would SIGPIPE awk on a long piece and fail the pipeline whatever grep found.
-for f in $pieces; do
-  body=$(own "$f")
-  if grep -q 'Text(' <<<"$body" && ! grep -q 'fontWeight(\.semibold)' <<<"$body"; then
-    echo "  FAIL  $f shows text but never sets .fontWeight(.semibold) (LIQUID_GLASS.md, rule 13)"; fail=1
-  fi
-done
 # Glass only through the foundation, except a piece whose subject is glass itself, marked on the line.
 raw=$(for f in $pieces; do own "$f"; done | grep -E '\.glassEffect\(|GlassEffectContainer|\.(ultraThin|thin|regular|thick|ultraThick)Material\b' | grep -v 'liquid: native' || true)
 if [ -n "$raw" ]; then

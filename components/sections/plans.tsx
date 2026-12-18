@@ -4,7 +4,7 @@ import { Arrow, Button } from "@/components/ui/button";
 import { NewBadge } from "@/components/ui/new-badge";
 import { EmberStage } from "@/components/visual/ember-stage";
 import { PLAN_COVER } from "@/lib/plan-cover";
-import { SectionHead, Glyph } from "@/components/sections/feature-row";
+import { SectionHead } from "@/components/sections/feature-row";
 import { proCatalog, proGames, proGamesPricingList, proPlans } from "@/lib/pro-catalog";
 import { pro } from "@/lib/site";
 import { cn } from "@/lib/cn";
@@ -58,7 +58,7 @@ function plans(): Plan[] {
 
 /**
  * Pricing on the free site: the three plans exactly as pro.swiftpieces.com shows them, Pro and Games
- * in the middle on the ember cover. Checkout happens on Pro, so each button opens Pro's pricing.
+ * in the middle under a short band of the ember cover, the sides on glass. Checkout happens on Pro, so each button opens Pro's pricing.
  */
 export function Plans({ className }: { className?: string }) {
   return (
@@ -66,36 +66,40 @@ export function Plans({ className }: { className?: string }) {
       <Container>
         <SectionHead
           centered
-          tags={[{ label: "One payment", icon: <Glyph.tag /> }, { label: "Lifetime access", icon: <Glyph.bolt /> }]}
           title="Pick apps, games, or both."
           body={`Pay once and keep everything, including what we add later. Own one already? The other is $${proPlans.upgrade}.`}
         />
-        <Reveal className="tray grid gap-2 lg:grid-cols-3">
+        <Reveal className="grid gap-4 lg:grid-cols-3">
           {plans().map((p) => (
-            <div key={p.id} className={cn("panel isolate flex flex-col px-7 pt-8 pb-7", p.featured && "plan-ink relative lg:-my-3 lg:py-11")}>
-              <div className={cn(p.featured && "relative text-[#fff]")}>
-                {/* Pro's cover exactly: one fixed seed, shipped as a still so it is whole on the first frame (lib/plan-cover.ts). */}
-                {p.featured ? <div aria-hidden className="plan-cover"><EmberStage seed={PLAN_COVER.seed} still={PLAN_COVER.still} /></div> : null}
-                <p className={cn("text-[12.5px]", p.featured ? "font-medium text-[rgb(255_255_255/0.85)]" : "text-subtle")}>{p.eyebrow}</p>
-                <p className="mt-2.5 flex items-center gap-2.5 text-[22px] leading-tight font-medium tracking-[-0.02em]">{p.name}{p.isNew ? <NewBadge /> : null}</p>
-                <p className={cn("mt-1.5 min-h-[44px] text-[14px] leading-[22px]", p.featured ? "text-[rgb(255_255_255/0.85)]" : "text-muted")}>{p.line}</p>
-              </div>
-              <p className="mt-6 flex items-baseline gap-2.5">
-                <span className="text-[56px] leading-none font-normal tracking-[-0.05em] tabular-nums">${p.price}</span>
-                {p.was ? <span className="text-[18px] text-muted tabular-nums line-through decoration-1">${p.was}</span> : null}
-              </p>
-              <p className="mt-2 text-[13px] text-muted">One-time purchase · Lifetime access</p>
-              <ul className="mt-6 flex flex-col gap-3 border-t border-[var(--line)] pt-6">
-                {p.items.map((v) => <li key={v} className="flex gap-2.5 text-[14px] leading-5"><Check /><span>{v}</span></li>)}
-              </ul>
-              <div className="mt-8 lg:mt-auto lg:pt-8">
-                <Button href={p.href} size="md" className="w-full">{p.cta} <Arrow /></Button>
+            <div key={p.id} className="glass isolate flex flex-col overflow-hidden rounded-[22px]">
+              {/* Pro's cover, kept to a short band on the featured plan: the shader is a signature surface (lib/plan-cover.ts). */}
+              {p.featured ? (
+                <div className="grain-ink relative h-24 overflow-hidden">
+                  <div aria-hidden className="absolute inset-0"><EmberStage seed={PLAN_COVER.seed} still={PLAN_COVER.still} /></div>
+                  <p className="absolute bottom-5 left-5 text-[13px] font-medium text-foreground">{p.eyebrow}</p>
+                </div>
+              ) : null}
+              <div className="flex flex-1 flex-col px-5 pt-6 pb-5">
+                {p.featured ? null : <p className="mb-6 text-[13px] text-subtle">{p.eyebrow}</p>}
+                <p className="flex items-center gap-2 text-[18px] leading-tight font-medium tracking-[-0.015em]">{p.name}{p.isNew ? <NewBadge /> : null}</p>
+                <p className="mt-2 min-h-[40px] text-[14px] leading-5 text-muted">{p.line}</p>
+                <p className="mt-6 flex items-baseline gap-2">
+                  <span className="text-[34px] leading-none font-normal tracking-[-0.03em] tabular-nums">${p.price}</span>
+                  {p.was ? <span className="text-[14px] text-subtle tabular-nums line-through decoration-1">${p.was}</span> : null}
+                </p>
+                <p className="mt-2 text-[13px] text-subtle">One-time purchase · Lifetime access</p>
+                <ul className="mt-5 flex flex-col gap-2">
+                  {p.items.map((v) => <li key={v} className="flex gap-2.5 text-[14px] leading-5"><Check /><span>{v}</span></li>)}
+                </ul>
+                <div className="mt-8 lg:mt-auto lg:pt-8">
+                  <Button href={p.href} size="md" variant={p.featured ? "primary" : "secondary"} className="w-full">{p.cta} <Arrow /></Button>
+                </div>
               </div>
             </div>
           ))}
         </Reveal>
         {/* The Create suite: included with Pro, or a $29 add-on each (Pro's CreateTools). */}
-        <CreateTools className="mt-6" />
+        <CreateTools className="mt-4" />
       </Container>
     </section>
   );

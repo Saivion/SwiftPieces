@@ -9,12 +9,15 @@
 
 import SwiftUI
 
-/// Colors and type for `LiquidSwitch`. `.standard` is the house palette: the brand red on neutral glass.
+/// Colors and type for `LiquidSwitch`. `.standard` is the house palette (Clear glass): the accent red floods the track while on, under a
+/// white thumb in both appearances.
 public struct LiquidSwitchStyle: Sendable {
-    /// The fill that floods the track while on.
+    /// The fill that floods the track while on: the accent, `#FF0000`.
     public var onTint: Color
     /// The thumb.
     public var thumb: Color
+    /// The thumb while on: it cross-fades from `thumb` as the switch turns on. White, on the red track.
+    public var onThumb: Color
     /// The symbol in the thumb while on.
     public var symbol: Color
     /// The title.
@@ -28,16 +31,18 @@ public struct LiquidSwitchStyle: Sendable {
     public var sounds: Bool
 
     public init(
-        onTint: Color = LiquidSwitchStyle.adaptive(light: 0xFF0000, dark: 0xFF0000),
-        thumb: Color = LiquidSwitchStyle.adaptive(light: 0xFFFFFF, dark: 0xF4F3EF),
-        symbol: Color = LiquidSwitchStyle.adaptive(light: 0x141414, dark: 0x141414),
-        label: Color = LiquidSwitchStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        font: Font = .body.weight(.semibold),
+        onTint: Color = Color(red: 1, green: 0, blue: 0),
+        thumb: Color = LiquidSwitchStyle.adaptive(light: 0xFFFFFF, dark: 0xFAFAFA),
+        onThumb: Color = LiquidSwitchStyle.adaptive(light: 0xFFFFFF, dark: 0xFFFFFF),
+        symbol: Color = LiquidSwitchStyle.adaptive(light: 0x0A0A0A, dark: 0x0A0A0A),
+        label: Color = LiquidSwitchStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        font: Font = .body.weight(.medium),
         disabledOpacity: Double = 0.45,
         sounds: Bool = true
     ) {
         self.onTint = onTint
         self.thumb = thumb
+        self.onThumb = onThumb
         self.symbol = symbol
         self.label = label
         self.font = font
@@ -111,7 +116,7 @@ public struct LiquidSwitch: View {
             }
             track
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .contentShape(.rect)
         .onTapGesture { if isEnabled { flip(to: !isOn) } }
         .opacity(isEnabled ? 1 : style.disabledOpacity)
@@ -134,7 +139,7 @@ public struct LiquidSwitch: View {
             LiquidSwitchEdge(value: upper) { up in trackFill(lo: lo, up: up) }
         }
         .background {
-            PieceLiquidGroup(lift: false) { Color.clear.pieceLiquid(.capsule, interactive: false) }
+            PieceLiquidGroup(lift: false) { Color.clear.pieceLiquid(PieceSquircle(), interactive: false) }
         }
         .frame(minHeight: 44)
         .contentShape(.rect)
@@ -156,18 +161,19 @@ public struct LiquidSwitch: View {
         let reached: CGFloat = up - inset - thumb
         let on: CGFloat = min(max(reached / travel, 0), 1)
         return ZStack(alignment: .leading) {
-            Capsule()
+            PieceSquircle()
                 .fill(style.onTint)
                 .frame(width: max(up + inset, height), height: height)
                 .opacity(on)
             Capsule()
                 .fill(style.thumb)
+                .overlay { Capsule().fill(style.onThumb).opacity(on) }
                 .frame(width: max(up - lo, thumb * 0.6), height: thumb)
-                .shadow(color: .black.opacity(0.18), radius: 3, y: 1.5)
+                .shadow(color: .black.opacity(0.12), radius: 2, y: 1)
                 .overlay {
                     if let symbol {
                         Image(systemName: symbol)
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(style.symbol)
                             .scaleEffect(0.6 + 0.4 * on)
                             .opacity(on)
@@ -292,7 +298,7 @@ private struct LiquidSwitchExample: View {
         .padding(24)
         .frame(maxWidth: 400)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(LiquidSwitchStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(LiquidSwitchStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -428,7 +434,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -468,8 +474,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -486,8 +501,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -530,16 +545,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -566,6 +582,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

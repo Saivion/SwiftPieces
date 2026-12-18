@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Outcome Screen
-// description: A success, failure or empty outcome view sharing one choreography, where a ring draws, floods into a solid color block, the mark strokes in dark ink, one pulse lands with a haptic, and the headline and a signal-tinted liquid glass action rise. On failure an async retry morphs the action's label to "Retrying" while a progress bubble buds out of its end on a liquid neck, and a glass details block opens to the technical text.
+// description: A success, failure or empty outcome view sharing one choreography, where a ring draws, floods into a quiet neutral block, the mark strokes in ink, one pulse lands with a haptic, and the headline and an ink liquid glass action rise. On failure an async retry morphs the action's label to "Retrying" while a progress bubble buds out of its end on a liquid neck, and a glass details block opens to the technical text.
 // category: feedback
 // minIOSVersion: "17.0"
 // version: "2.2.0"
@@ -12,7 +12,7 @@ import SwiftUI
 /// Success, failure or empty outcome view with one shared choreography: a ring, a solid block, an ink mark and one
 /// liquid glass action.
 ///
-/// The action is a signal-tinted glass capsule. While a retry runs, its label morphs to "Retrying" and it gives up a
+/// The action is an ink glass capsule. While a retry runs, its label morphs to "Retrying" and it gives up a
 /// little of its width to a progress bubble that buds out of its trailing end and rests joined to it by a liquid
 /// neck; when the retry returns, the bubble melts back in and the capsule takes its width back.
 ///
@@ -27,7 +27,7 @@ import SwiftUI
 ///   - details: Optional technical text behind a "Details" disclosure on failures, on a glass panel.
 ///   - accent: Overrides the block color behind the mark. Defaults to the outcome's color in `style`.
 ///   - eyebrow: Optional small uppercase line above the title, such as "Synced 10:42".
-///   - style: Block, signal and text colors. `.standard` is sage for success, butter for failure and sky for empty, with the brand red tinting the primary button's glass.
+///   - style: Block, signal and text colors. `.standard` is quiet neutral blocks with ink marks for all three outcomes (Clear glass: the mark, not a colour, says which), with ink (`.primary`) tinting the primary button's glass.
 public struct OutcomeScreen: View {
     public enum Outcome: Sendable { case success, failure, empty }
 
@@ -56,23 +56,26 @@ public struct OutcomeScreen: View {
         public var signal: Color
         /// Primary button text.
         public var signalInk: Color
-        /// Headline, drawing ring, progress bubble and details text color.
+        /// Headline, drawing ring and details text color.
         public var text: Color
         /// Message, eyebrow and secondary action color.
         public var muted: Color
         /// The glass tint of the details block. `.clear`, the default, leaves it neutral glass.
         public var raised: Color
+        /// The accent red `#FF0000`: the empty tray's mark and the retry spinner in the progress bubble.
+        public var highlight: Color
 
         public init(
             success: Color = Style.sage,
             failure: Color = Style.butter,
             empty: Color = Style.sky,
             ink: Color = Style.blockInk,
-            signal: Color = Style.signalRed,
-            signalInk: Color = Style.blockInk,
-            text: Color = Style.adaptive(0x141414, 0xF4F3EF),
-            muted: Color = Style.adaptive(0x5C5A56, 0xA6A49F),
-            raised: Color = .clear
+            signal: Color = .primary,
+            signalInk: Color = Color(uiColor: .systemBackground),
+            text: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA),
+            muted: Color = Style.adaptive(0x404040, 0xB8B8B8),
+            raised: Color = .clear,
+            highlight: Color = Color(red: 1, green: 0, blue: 0)
         ) {
             self.success = success
             self.failure = failure
@@ -83,18 +86,22 @@ public struct OutcomeScreen: View {
             self.text = text
             self.muted = muted
             self.raised = raised
+            self.highlight = highlight
         }
 
         public static let standard = Style()
 
-        public static let sage = Color(red: 0xA9 / 255, green: 0xDC / 255, blue: 0xB7 / 255)
-        /// The brand red, `#FF0000`, kept under its earlier name so existing code still compiles.
-        public static let tangerine = Color(red: 1, green: 0, blue: 0)
-        public static let butter = Color(red: 1, green: 0xD9 / 255, blue: 0x76 / 255)
-        public static let sky = Color(red: 0x9C / 255, green: 0xC2 / 255, blue: 1)
-        /// The brand red, `#FF0000`: the one action color.
-        public static let signalRed = Color(red: 1, green: 0, blue: 0)
-        public static let blockInk = Color(red: 0x14 / 255, green: 0x14 / 255, blue: 0x14 / 255)
+        // The house blocks, Clear glass: quiet ink tints that follow the appearance. The names are kept so existing
+        // code still compiles; pass your own colours for tinted blocks.
+        public static let sage = Style.adaptive(0xDADAD8, 0x444446)
+        /// The house ink (was the brand red), kept under its earlier name so existing code still compiles.
+        public static let tangerine = Style.adaptive(0x0A0A0A, 0xFAFAFA)
+        public static let butter = Style.adaptive(0xE4E4E2, 0x3A3A3C)
+        public static let sky = Style.adaptive(0xD4D4D2, 0x4A4A4C)
+        /// The house ink, the one action colour (was the brand red), kept under its earlier name.
+        public static let signalRed = Style.adaptive(0x0A0A0A, 0xFAFAFA)
+        /// Marks on the quiet blocks: ink that follows the appearance.
+        public static let blockInk = Style.adaptive(0x0A0A0A, 0xFAFAFA)
 
         /// A color that resolves to `light` or `dark` hex by the current appearance.
         public static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -188,12 +195,12 @@ public struct OutcomeScreen: View {
             VStack(spacing: 10) {
                 if let eyebrow {
                     Text(eyebrow.uppercased())
-                        .font(.caption.weight(.semibold))
+                        .font(.caption.weight(.medium))
                         .tracking(1)
                         .foregroundStyle(style.muted)
                 }
                 Text(title)
-                    .font(.system(.largeTitle, weight: .semibold))
+                    .font(.system(.largeTitle, weight: .regular))
                     .tracking(-1.2)
                     .foregroundStyle(style.text)
                     .accessibilityAddTraits(.isHeader)
@@ -215,7 +222,7 @@ public struct OutcomeScreen: View {
 
                     if let secondary {
                         Button(secondary.title, action: secondary.handler)
-                            .font(.body.weight(.semibold))
+                            .font(.body.weight(.medium))
                             .foregroundStyle(style.muted)
                             .frame(maxWidth: .infinity, minHeight: 48)
                             .contentShape(.rect)
@@ -236,7 +243,7 @@ public struct OutcomeScreen: View {
         }
         .padding(28)
         .frame(maxWidth: .infinity)
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         // A new outcome passed in place swaps the copy and actions and reflows them together, without a jump.
         .animation(motion.morph, value: outcome)
         .onChange(of: isRetrying) { _, retrying in
@@ -287,8 +294,9 @@ public struct OutcomeScreen: View {
                     .rotationEffect(.degrees(-90))
                     .padding(line / 2)
                 ForEach(Self.kinds, id: \.self) { kind in
+                    // The empty tray is drawn in the accent red; the check and cross stay ink.
                     Glyph(outcome: kind, progress: drawn[kind] ?? 0, lineWidth: markSize * 0.075)
-                        .fill(style.ink)
+                        .fill(kind == .empty ? style.highlight : style.ink)
                         .padding(markSize * (kind == .failure ? 0.34 : 0.3))
                 }
             }
@@ -312,7 +320,7 @@ public struct OutcomeScreen: View {
         }
     }
 
-    /// The one signal action on tinted glass. Its label morphs letter by letter: "Try again" to "Retrying" and back, or
+    /// The one ink action on tinted glass. Its label morphs letter by letter: "Try again" to "Retrying" and back, or
     /// to the new title when a retry lands as a success.
     private var primaryButton: some View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
@@ -320,13 +328,13 @@ public struct OutcomeScreen: View {
         return Button {
             if usesRetry { Task { await performRetry() } } else { primaryAction() }
         } label: {
-            PieceMorphText(text: label, font: .headline.weight(.semibold))
+            PieceMorphText(text: label, font: .headline.weight(.medium))
                 .foregroundStyle(style.signalInk)
                 .animation(motion.morph, value: label)
                 .padding(.horizontal, 20)
                 .frame(maxWidth: .infinity, minHeight: buttonHeight)
-                .pieceLiquid(.capsule, tint: style.signal, interactive: false)
-                .contentShape(.capsule)
+                .pieceLiquid(PieceSquircle(), tint: style.signal, interactive: false)
+                .contentShape(PieceSquircle())
         }
         // The liquid press, so the label sinks with its glass.
         .buttonStyle(PieceLiquidPressStyle())
@@ -339,7 +347,7 @@ public struct OutcomeScreen: View {
     private func progressBubble(out: Bool) -> some View {
         let home = buttonHeight / 2 + PieceLiquid.joined + buttonHeight * PieceLiquid.homeScale / 2
         return ProgressView()
-            .tint(style.text)
+            .tint(style.highlight)
             .pieceBudContent(out: out)
             .frame(width: buttonHeight, height: buttonHeight)
             .pieceLiquid(.circle, interactive: false)
@@ -355,10 +363,10 @@ public struct OutcomeScreen: View {
                 withAnimation(showsDetails ? motion.dismiss : motion.reveal) { showsDetails.toggle() }
             } label: {
                 HStack {
-                    Text("Details").font(.subheadline.weight(.semibold))
+                    Text("Details").font(.subheadline.weight(.medium))
                     Spacer()
                     Image(systemName: "chevron.down")
-                        .font(.caption.weight(.semibold))
+                        .font(.caption.weight(.medium))
                         .rotationEffect(.degrees(showsDetails ? 180 : 0))
                 }
                 .foregroundStyle(style.text)
@@ -560,7 +568,7 @@ private struct OutcomeScreenExample: View {
         .id(run)
         .padding(.horizontal, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(OutcomeScreen.Style.adaptive(0xF3F2EE, 0x121212))
+        .background(OutcomeScreen.Style.adaptive(0xF5F5F5, 0x121212))
         .onTapGesture {
             synced = false
             run += 1
@@ -723,7 +731,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, bud, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -763,8 +771,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -781,8 +798,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -825,16 +842,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -861,6 +879,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -1041,7 +1079,7 @@ private final class PieceBuds {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

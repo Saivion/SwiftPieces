@@ -126,7 +126,7 @@ export function Templates({ studio, pro, onUsed, refs }: { studio: Studio; pro: 
   return (
     <div className="size-full overflow-y-auto px-4 pt-[144px] @min-[992px]/stage:pt-[92px] pb-6 [scrollbar-width:thin]">
       <div className="px-2 pt-2">
-        <h2 className="text-[20px] font-semibold tracking-[-0.025em]">Templates</h2>
+        <h2 className="text-[20px] font-medium tracking-[-0.025em]">Templates</h2>
         <p className="mt-1 text-[13.5px] text-muted">{ALL_TEMPLATES.length} sets. App sets show that app's own screens; using one keeps your screenshots and changes layout, colours and type, all of it editable.</p>
       </div>
       <div role="radiogroup" aria-label="Show" className="mt-4 flex flex-wrap gap-1.5 px-1">

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { font, ground, ink, signal } from "./palette";
+import { accent, font, ground, signal } from "./palette";
 import { curve, ms, pressScale, t, type Role } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
@@ -113,7 +113,7 @@ const OPEN_ROWS = Math.max(...steps.map((s) => matches(s.typed, s.tokens).length
 
 function Cross({ size }: { size: number }) {
   return (
-    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.6} strokeLinecap="round" style={{ width: u(size), height: u(size), flexShrink: 0 }}>
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" style={{ width: u(size), height: u(size), flexShrink: 0 }}>
       <path d="M7 7l10 10M17 7L7 17" />
     </svg>
   );
@@ -121,7 +121,7 @@ function Cross({ size }: { size: number }) {
 
 function Plus({ size }: { size: number }) {
   return (
-    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" style={{ width: u(size), height: u(size), flexShrink: 0 }}>
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" style={{ width: u(size), height: u(size), flexShrink: 0 }}>
       <path d="M12 6v12M6 12h12" />
     </svg>
   );
@@ -153,7 +153,7 @@ function Chip({ text, box, selected, home, melt }: { text: string; box: Box; sel
   const tinted = selected && out;
   const style: CSSProperties = {
     width: u(box.w), height: u(PILL_H), paddingLeft: u(14), paddingRight: u(4),
-    color: tinted ? ink : ground.text, fontSize: u(15), fontWeight: 600, whiteSpace: "nowrap",
+    color: tinted ? signal.on : ground.text, fontSize: u(15), fontWeight: 500, whiteSpace: "nowrap",
     ...(home ? { "--tf-hx": u(home[0]), "--tf-hy": u(home[1]), animation: budKeyframes.bud } as CSSProperties : null),
     transform: melt ? `translate(${u(melt[0])}, ${u(melt[1])}) scale(${liquid.homeScale})` : undefined,
     transition: [melt ? t("transform", liquid.home) : null, t(["background-color", "color"], "snap")].filter(Boolean).join(", "),
@@ -162,7 +162,7 @@ function Chip({ text, box, selected, home, melt }: { text: string; box: Box; sel
     // A highlighted chip lifts 4% and snaps, as it answers a key.
     <span data-motion className="absolute left-0 top-0 block" style={{ transform: `translate(${u(box.x)}, ${u(box.y)})`, transition: melt ? undefined : t("transform", "snap") }}>
       <span data-motion className="block" style={{ transform: `scale(${selected && out ? 1.04 : 1})`, transition: t("transform", "snap") }}>
-        <Liquid tint={tinted ? signal.fill : undefined} className="flex items-center" style={style}>
+        <Liquid radius={PILL_H * 0.42} tint={tinted ? signal.fill : undefined} className="flex items-center" style={style}>
           <BudContent out={out}>
             <span className="flex items-center" style={{ animation: home ? budKeyframes.label : undefined }}>
               {text}<span className="flex justify-center" style={{ width: u(28) }}><Cross size={11} /></span>
@@ -237,7 +237,7 @@ export function TokenFieldPreview() {
                     {rows.map((m) => {
                       const picked = s.pick === m;
                       return (
-                        <span key={m} className="flex items-center" style={{ height: u(ROW), gap: u(12), paddingInline: u(16), fontSize: u(16), fontWeight: 600, background: picked ? ground.control : "transparent", transform: picked ? `scale(${press})` : "none", transition: t(["transform", "background-color"], picked ? "press" : "release") }}>
+                        <span key={m} className="flex items-center" style={{ height: u(ROW), gap: u(12), paddingInline: u(16), fontSize: u(16), fontWeight: 500, background: picked ? ground.control : "transparent", transform: picked ? `scale(${press})` : "none", transition: t(["transform", "background-color"], picked ? "press" : "release") }}>
                           <span className="flex" style={{ width: u(10), color: ground.muted }}><Plus size={12} /></span>
                           <span><Highlight text={m} query={query} /></span>
                         </span>
@@ -252,12 +252,12 @@ export function TokenFieldPreview() {
             {s.tokens.filter((k) => !removing.has(k)).map(chip)}
             {/* The input: a glass capsule taking the rest of the last line. Only a commit or a removal moves it. */}
             <span data-motion className="absolute left-0 top-0 block" style={{ transform: `translate(${u(now.input.x)}, ${u(now.input.y)})`, transition: t("transform", "snap") }}>
-              <Liquid className="relative flex items-center" style={{ width: u(now.input.w), height: u(PILL_H), paddingInline: u(16), fontSize: u(17), fontWeight: 600, whiteSpace: "nowrap", transition: t("width", "snap") }}>
+              <Liquid radius={PILL_H * 0.42} className="relative flex items-center" style={{ width: u(now.input.w), height: u(PILL_H), paddingInline: u(16), fontSize: u(17), fontWeight: 500, whiteSpace: "nowrap", transition: t("width", "snap") }}>
                 {s.typed ? s.typed : null}
-                <span data-motion style={{ width: u(2), height: u(21), marginInline: u(1), background: ground.text, animation: "tf-caret 1s steps(1) infinite" }} />
+                <span data-motion style={{ width: u(2), height: u(21), marginInline: u(1), background: accent.main, animation: "tf-caret 1s steps(1) infinite" }} />
                 {s.typed ? null : <span style={{ color: ground.muted }}>{PLACEHOLDER}</span>}
                 {/* The focus ring, a few points in from the edge so a budding chip's neck never cuts it. */}
-                <span className="pointer-events-none absolute rounded-full" style={{ inset: u(3), boxShadow: `inset 0 0 0 ${u(2)} ${ground.text}` }} />
+                <span className="pointer-events-none absolute" style={{ inset: u(3), borderRadius: u(PILL_H * 0.42 - 3), boxShadow: `inset 0 0 0 ${u(2)} ${accent.main}` }} />
               </Liquid>
             </span>
           </LiquidGroup>

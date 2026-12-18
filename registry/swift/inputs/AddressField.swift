@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Address Field
-// description: A liquid glass address field for checkout, delivery and sign-up. Type-ahead suggestions pour down out of the field as a glass list with the matched text picked out, a clear or searching bubble buds from the field's end, and picking a row with a tap or the hardware keyboard buds a spinner bubble beside it while it resolves into a structured address with street, city, state, postal code, country and coordinate; the list then melts back into the field as the address settles in with the locality on a second line and a sage check, keeping the typed text usable with a "Use as typed" row and a butter retry bubble when a lookup fails.
+// description: A liquid glass address field for checkout, delivery and sign-up. Type-ahead suggestions pour down out of the field as a glass list with the matched text picked out, a clear or searching bubble buds from the field's end, and picking a row with a tap or the hardware keyboard buds a spinner bubble beside it while it resolves into a structured address with street, city, state, postal code, country and coordinate; the list then melts back into the field as the address settles in with the locality on a second line and a green check, keeping the typed text usable with a "Use as typed" row and a red retry bubble when a lookup fails.
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.2.0"
@@ -171,13 +171,13 @@ public struct AddressField: View {
         public var label: Color
         /// Placeholder, icons, the locality line and suggestion subtitles.
         public var secondaryLabel: Color
-        /// The 2pt ring while focused.
+        /// The 2pt ring while focused, and the caret: the accent red by default.
         public var focusRing: Color
         /// The highlighted and pressed suggestion row, a quiet wash inside the glass list.
         public var highlight: Color
         /// The verified check block.
         public var success: Color
-        /// Lookup errors: the warning mark on a failed row and the tint of its retry bubble. Butter by default.
+        /// Lookup errors: the warning mark on a failed row and the tint of its retry bubble. The status red by default.
         public var error: Color
         /// Glyphs on solid blocks and tinted glass.
         public var ink: Color
@@ -196,14 +196,14 @@ public struct AddressField: View {
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(field: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, focusRing: Color? = nil, highlight: Color? = nil, success: Color? = nil, error: Color? = nil, ink: Color? = nil, pin: Color? = nil, tiles: [Color]? = nil, height: CGFloat = 56, cornerRadius: CGFloat = 18) {
             self.field = field ?? .clear
-            self.label = label ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
-            self.focusRing = focusRing ?? adaptive(light: 0xFF0000, dark: 0xFF0000)
+            self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xA6A49F)
+            self.focusRing = focusRing ?? Color(red: 1, green: 0, blue: 0)
             self.highlight = highlight ?? Color.primary.opacity(0.08)
-            self.success = success ?? adaptive(light: 0x00C4A7, dark: 0x00C4A7)
-            self.error = error ?? adaptive(light: 0xFFC21A, dark: 0xFFC21A)
-            self.ink = ink ?? adaptive(light: 0x141414, dark: 0x141414)
-            self.pin = pin ?? adaptive(light: 0xFF0000, dark: 0xFF0000)
+            self.success = success ?? adaptive(light: 0x1F8F45, dark: 0x3CCF6A)
+            self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)
+            self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
+            self.pin = pin ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.tiles = tiles ?? []
             self.height = max(height, 44)
             self.cornerRadius = cornerRadius
@@ -336,7 +336,7 @@ public struct AddressField: View {
                 }
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         // When several of these change in one update the first listed wins, so a failed lookup keeps the error role as
         // its row grows. The list refining as you type is text being read and moves on `value`, which never overshoots,
@@ -449,7 +449,7 @@ public struct AddressField: View {
                     .font(.body)
                     .lineLimit(1...3)
                     .foregroundStyle(style.label)
-                    .tint(style.label)
+                    .tint(style.focusRing)
                     .focused($isFocused)
                     .textContentType(.fullStreetAddress)
                     .textInputAutocapitalization(.words)
@@ -504,7 +504,7 @@ public struct AddressField: View {
         let size = min(badgeSize, 36)
         let arrive = motion.swap.animation(address == resolvedHere ? motion.success : motion.snap)
         return Image(systemName: "checkmark")
-            .font(.system(size: size * 0.46, weight: .semibold))
+            .font(.system(size: size * 0.46, weight: .medium))
             .foregroundStyle(style.ink)
             .frame(width: size, height: size)
             .background(style.success, in: .circle)
@@ -525,7 +525,7 @@ public struct AddressField: View {
                         .transition(motion.swap)
                 } else {
                     Image(systemName: "xmark")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(size: 16, weight: .medium))
                         .foregroundStyle(style.label)
                         .transition(motion.swap)
                 }
@@ -648,7 +648,7 @@ public struct AddressField: View {
     }
 
     /// Beside the chosen row, out of the list's end: it spins while the pick resolves, and when a lookup fails and can
-    /// be tried again it turns butter with a retry arrow. Tapping it then tries again.
+    /// be tried again it turns red with a retry arrow. Tapping it then tries again.
     private var rowBubble: some View {
         let out = buds.isOut("row")
         let resolving = resolvingID != nil
@@ -664,7 +664,7 @@ public struct AddressField: View {
                         .transition(motion.swap)
                 } else {
                     Image(systemName: "arrow.clockwise")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(size: 16, weight: .medium))
                         .foregroundStyle(style.ink)
                         .transition(motion.swap)
                 }
@@ -709,7 +709,7 @@ public struct AddressField: View {
         }
     }
 
-    /// The warning mark in a row's glyph column: a small butter disc with an ink exclamation mark.
+    /// The warning mark in a row's glyph column: a small red disc with an exclamation mark.
     private var warningMark: some View {
         Image(systemName: "exclamationmark")
             .font(.caption)
@@ -824,7 +824,7 @@ public struct AddressField: View {
             .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
     }
 
-    /// The suggestions request failed. Its retry is the butter bubble that buds out of the list beside this row.
+    /// The suggestions request failed. Its retry is the red bubble that buds out of the list beside this row.
     private func failedRow(_ message: String) -> some View {
         HStack(spacing: 12) {
             if showsRowGlyphs { warningMark }
@@ -1347,7 +1347,7 @@ private struct AddressFieldExample: View {
             .padding(.vertical, 40)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -1492,7 +1492,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, liquidPress, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -1532,8 +1532,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -1550,8 +1559,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -1594,16 +1603,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 

@@ -22,8 +22,11 @@ function screensByKind() {
   for (const app of apps) {
     const steps = app.pattern.steps ?? [];
     const kinds = SCREEN_KINDS[app.slug];
-    if (!kinds || kinds.length !== steps.length) throw new Error(`lib/apps/screen-kinds.ts: ${app.slug} lists ${kinds?.length ?? 0} screens, its remix has ${steps.length}`);
-    steps.forEach((s, step) => groups.set(kinds[step], [...(groups.get(kinds[step]) ?? []), { app, step, title: s.title }]));
+    // A stale builder build (packages/builder/dist) can hand an app fewer steps than screen-kinds.ts lists. Warn and
+    // list the screens both sides agree on, rather than taking down /apps; `npm run builder:build` brings them level.
+    if (!kinds || kinds.length !== steps.length) console.warn(`lib/apps/screen-kinds.ts: ${app.slug} lists ${kinds?.length ?? 0} screens, its remix has ${steps.length}`);
+    if (!kinds) continue;
+    steps.slice(0, kinds.length).forEach((s, step) => groups.set(kinds[step], [...(groups.get(kinds[step]) ?? []), { app, step, title: s.title }]));
   }
   return (Object.keys(SCREEN_KIND_INFO) as ScreenKind[]).flatMap((kind) => {
     const list = groups.get(kind);
@@ -54,7 +57,7 @@ export function ScreenDirectory() {
             <ul className="flex flex-wrap content-start gap-1.5">
               {r.list.map((s) => (
                 <li key={`${s.app.slug}-${s.step}`}>
-                  <Link href={screenPath(s.app, s.step)} className="inline-flex h-[34px] items-center gap-2 rounded-full border border-transparent bg-surface-2 py-1 pr-3.5 pl-1.5 text-[13px] text-foreground transition-colors duration-200 hover:border-[var(--line-strong)] hover:bg-surface-3">
+                  <Link href={screenPath(s.app, s.step)} className="inline-flex h-[34px] items-center gap-2 rounded-[14px] border border-transparent bg-surface-2 py-1 pr-3.5 pl-1.5 text-[13px] text-foreground transition-colors duration-200 hover:border-[var(--line-strong)] hover:bg-surface-3">
                     <img src={cdn(s.app.store.icon, 64)} alt="" width={22} height={22} loading="lazy" className="size-[22px] rounded-full" />
                     <span className="font-medium">{s.title}</span>
                     <span className="text-muted">· {s.app.name}</span>

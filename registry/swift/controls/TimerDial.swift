@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Timer Dial
-// description: "A countdown ring you set by dragging a liquid glass knob around it like the Timer dial, with a tick per step and a heavier detent every 5s. A solid ring over a minute-tick scale, semibold display numerals, a breathing signal warning zone, a sage finish, optional glass start, pause and reset bubbles that bud out of each other, and a determinate progress mode."
+// description: "A countdown ring you set by dragging a liquid glass knob around it like the Timer dial, with a tick per step and a heavier detent every 5s. A solid red ring over a minute-tick scale, regular display numerals, a breathing warning zone, a full ring on finish, optional glass start, pause and reset bubbles that bud out of each other, and a determinate progress mode."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "2.2.0"
@@ -22,7 +22,7 @@ import SwiftUI
 ///   - lineWidth: Ring thickness in points.
 ///   - colors: Overrides `style.fill`: one color for a flat ring, or several for an angular gradient. `nil` uses the style.
 ///   - caption: Text under the digits. Defaults to the phase (Ready, Remaining, Paused, Done).
-///   - style: Ring, track, knob, tick, warning and finish colors plus the numeral size. `.standard` is the house palette with a tangerine ring.
+///   - style: Ring, track, knob, tick, warning and finish colors plus the numeral size. `.standard` is the house palette with an ink ring.
 ///   - onFinish: Called once when the ring reaches zero.
 ///   - progress: Determinate mode: a 0–1 value with a percent readout and no clock.
 public struct TimerDial: View {
@@ -31,13 +31,13 @@ public struct TimerDial: View {
 
     /// Colors and type for the dial. Colors adapt to light and dark.
     public struct Style: Sendable {
-        /// The solid ring, and the glass tint of the start bubble.
+        /// The solid ring, in the countdown and in progress mode: the accent, `#FF0000`.
         public var fill: Color
         /// The unfilled track under the ring.
         public var track: Color
-        /// Ring and digit color inside the warning zone.
+        /// Ring and digit color inside the warning zone: the accent, `#FF0000`.
         public var warning: Color
-        /// Ring color once the countdown finishes.
+        /// Ring color once the countdown finishes: ink.
         public var finished: Color
         /// Unused since the liquid glass refactor: the knob is a clear glass bubble. Kept so existing code still compiles.
         public var knob: Color
@@ -51,8 +51,10 @@ public struct TimerDial: View {
         /// Draws start, pause and reset as liquid glass bubbles under the countdown dial. They drive `isRunning`, and
         /// reset sets the dial back to `seconds`. Off by default, so a dial with your own controls looks as it did.
         public var showsControls: Bool
+        /// The glass tint of the start, pause and resume bubble: ink, the main action, with the background as its glyph.
+        public var control: Color
 
-        public init(fill: Color = House.hex(0xFF0000), track: Color = House.adaptive(light: 0xEAE8E2, dark: 0x262626), warning: Color = House.hex(0xFF0000), finished: Color = House.hex(0x00C4A7), knob: Color = House.adaptive(light: 0x141414, dark: 0xF4F3EF), text: Color = House.adaptive(light: 0x141414, dark: 0xF4F3EF), secondaryText: Color = House.adaptive(light: 0x5C5A56, dark: 0xA6A49F), showsTicks: Bool = true, digitSize: CGFloat = 52, showsControls: Bool = false) {
+        public init(fill: Color = Color(red: 1, green: 0, blue: 0), track: Color = House.adaptive(light: 0xE6E6E6, dark: 0x2A2A2A), warning: Color = Color(red: 1, green: 0, blue: 0), finished: Color = .primary, knob: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), text: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), secondaryText: Color = House.adaptive(light: 0x404040, dark: 0xA6A49F), showsTicks: Bool = true, digitSize: CGFloat = 52, showsControls: Bool = false, control: Color = .primary) {
             self.fill = fill
             self.track = track
             self.warning = warning
@@ -63,12 +65,13 @@ public struct TimerDial: View {
             self.showsTicks = showsTicks
             self.digitSize = digitSize
             self.showsControls = showsControls
+            self.control = control
         }
 
-        /// The Free house palette: signal ring and warning, sage finish.
+        /// The Free house palette (Clear glass): the accent red ring and warning, an ink finish, on a quiet trough.
         public static let standard = Style()
-        /// The same dial with a sky ring, for secondary timers and progress.
-        public static let sky = Style(fill: House.hex(0x2E8BFF))
+        /// The same dial with a lighter grey ring, for secondary timers and progress.
+        public static let sky = Style(fill: House.adaptive(light: 0x767674, dark: 0x9A9A9C))
 
         /// Builds house colors. Public so `Style` defaults can use it.
         public enum House {
@@ -176,7 +179,7 @@ public struct TimerDial: View {
                 }
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .sensoryFeedback(.selection, trigger: dialTicks)
         .sensoryFeedback(.impact(flexibility: .rigid), trigger: detents)
         .sensoryFeedback(.success, trigger: finishCount)
@@ -311,7 +314,7 @@ public struct TimerDial: View {
             .frame(width: diameter, height: diameter)
             .pieceLiquid(Circle(), interactive: false)
             .animation(motion.morph, value: isSettable)
-            .shadow(color: .black.opacity(held ? 0.24 : 0.14), radius: held ? 10 : 5, y: held ? 4 : 2)
+            .shadow(color: .black.opacity(held ? 0.16 : 0.08), radius: held ? 10 : 5, y: held ? 4 : 2)
             .pieceLiquidScale(held && !reduceMotion ? 1.12 : 1)
             .animation(held ? motion.press : motion.release, value: held)
             // Let go on a detent, it seats with a small pop. Scale only, so the ring and the value stay true.
@@ -377,7 +380,8 @@ public struct TimerDial: View {
             let main = Text(verbatim: parts.main).foregroundStyle(warning ? style.warning : style.text)
             let unit = Text(verbatim: parts.unit).foregroundStyle(style.secondaryText.opacity(0.6))
             Text("\(dim)\(main)\(unit)")
-                .font(.system(size: size, weight: .semibold))
+                .font(.system(size: size, weight: .regular))
+                .fontWeight(.regular)
                 .tracking(-size * 0.03)
                 .monospacedDigit()
                 .minimumScaleFactor(0.4)
@@ -387,7 +391,7 @@ public struct TimerDial: View {
                 .contentTransition(dialing ? .identity : reduceMotion ? .opacity : .numericText(value: count))
                 .animation(dialing ? nil : motion.value, value: count)
             // The caption morphs letter by letter from one phase to the next.
-            PieceMorphText(text: captionText.uppercased(), font: .caption2.weight(.semibold))
+            PieceMorphText(text: captionText.uppercased(), font: .caption2.weight(.medium))
                 .tracking(1.1)
                 .foregroundStyle(style.secondaryText)
         }
@@ -436,7 +440,7 @@ public struct TimerDial: View {
             if buds.contains("reset") {
                 Button(action: reset) {
                     Image(systemName: "arrow.counterclockwise")
-                        .font(.system(size: 19, weight: .semibold))
+                        .font(.system(size: 19, weight: .medium))
                         .foregroundStyle(style.text)
                         .pieceBudContent(out: resetOut)
                         .frame(width: controlSize, height: controlSize)
@@ -451,17 +455,17 @@ public struct TimerDial: View {
             Button { isRunning.toggle() } label: {
                 ZStack {
                     Image(systemName: running ? "pause.fill" : "play.fill")
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(.system(size: 20, weight: .medium))
                         .id(running)
                         .transition(motion.swap)
                 }
-                .foregroundStyle(Style.House.hex(0x141414))
+                .foregroundStyle(Color(uiColor: .systemBackground))
                 .frame(width: controlSize, height: controlSize)
                 .contentShape(.circle)
                 .animation(motion.morph, value: running)
             }
             .buttonStyle(.plain)
-            .pieceLiquid(Circle(), tint: style.fill)
+            .pieceLiquid(Circle(), tint: style.control)
             // Moves aside on the reset bubble's own spring, so the pair splits apart and stays centred.
             .offset(x: resetOut ? half : 0)
             .accessibilityLabel(running ? "Pause" : phase == .paused ? "Resume" : phase == .finished ? "Restart" : "Start")
@@ -598,11 +602,11 @@ private struct TimerDialExample: View {
         VStack(spacing: 28) {
             TimerDial(seconds: $seconds, isRunning: $running, step: 5, maxSeconds: 60, style: .init(showsControls: true))
                 .frame(width: 232)
-            TimerDial(progress: 0.72, lineWidth: 10, caption: "Uploaded", style: .init(fill: House.hex(0x2E8BFF), showsTicks: false, digitSize: 26))
+            TimerDial(progress: 0.72, lineWidth: 10, caption: "Uploaded", style: .init(showsTicks: false, digitSize: 26))
                 .frame(width: 104)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(House.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(House.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -732,7 +736,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPop, bud, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, liquidPop, bud, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -772,8 +776,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -790,8 +803,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -834,16 +847,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1038,7 +1052,7 @@ private final class PieceBuds {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

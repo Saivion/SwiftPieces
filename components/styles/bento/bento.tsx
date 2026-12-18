@@ -239,7 +239,7 @@ function BentoTile({ def, ground, ink, scheme, style, wave, leaving, flash, spot
         {children}
         <span ref={ring} aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-200" style={{ boxShadow: `inset 0 0 0 1.5px ${ink}`, opacity: lit ? 0.55 : 0 }} />
       </div>
-      <div className={`pointer-events-none absolute top-1.5 right-1.5 z-10 flex max-w-[calc(100%-12px)] items-center gap-1.5 rounded-full px-2 py-1 text-[10.5px] leading-none font-semibold shadow-[0_1px_3px_rgb(0_0_0/.12)] transition-opacity duration-200 group-hover/tile:opacity-100 ${parts.length ? "opacity-100" : "opacity-0"}`} style={{ background: ink, color: ground }}>
+      <div className={`pointer-events-none absolute top-1.5 right-1.5 z-10 flex max-w-[calc(100%-12px)] items-center gap-1.5 rounded-full px-2 py-1 text-[10.5px] leading-none font-medium shadow-[0_1px_3px_rgb(0_0_0/.12)] transition-opacity duration-200 group-hover/tile:opacity-100 ${parts.length ? "opacity-100" : "opacity-0"}`} style={{ background: ink, color: ground }}>
         {def.docs ? (
           <a href={def.docs} className="pointer-events-auto truncate hover:underline">
             {def.name}

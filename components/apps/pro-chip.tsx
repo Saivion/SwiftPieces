@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 export function PlanChip({ pro, className }: { pro: boolean; className?: string }) {
   if (pro) return <ProBadge size="sm" className={className} />;
   return (
-    <span className={cn("inline-flex h-5 flex-none items-center rounded-full border border-[var(--line-strong)] px-2 text-[11px] leading-none font-semibold text-muted", className)}>
+    <span className={cn("chip-outline flex-none leading-none text-muted", className)}>
       Free
     </span>
   );

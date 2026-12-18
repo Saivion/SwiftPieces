@@ -5,19 +5,21 @@ import { cn } from "@/lib/cn";
 type Variant = "primary" | "secondary" | "ghost" | "outline" | "dark" | "pro";
 type Size = "sm" | "md" | "lg";
 
-// Graphite: every control is a pill. Primary is the ink pill (brand `.btn-solid`); red is never a button colour.
-const base = "group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold tracking-[-0.01em] select-none transition-[background-color,color,opacity,transform,border-color] duration-300 ease-[var(--ease-out)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 active:scale-[0.985]";
+// Clear glass (2026-12-16): squircle corners at about 42% of the height (36 → 15, 44 → 18, 48 → 20), never a
+// capsule. Primary is ink (brand `.btn-solid`), secondary clear glass (`.btn-glass`), weight 500. Red is never a button colour.
+const base = "group inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium tracking-[-0.01em] select-none transition-[background-color,color,opacity,transform,box-shadow] duration-300 ease-[var(--ease-out)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 active:scale-[0.985]";
 const variants: Record<Variant, string> = {
   primary: "btn-solid",
-  // The soft pill: a panel with a hairline, for the second action beside a primary.
-  secondary: "border border-[var(--line-strong)] bg-surface-2 text-foreground hover:bg-surface-3",
-  ghost: "bg-surface text-foreground hover:bg-surface-3",
-  outline: "border border-[var(--line-strong)] bg-transparent text-foreground hover:bg-surface",
-  dark: "btn-dark",
-  // Get Pro: black with white type, the Pro mark and the badge's die-cut edge (`.btn-pro` in app/globals.css).
+  // Clear glass, for the second action beside a primary.
+  secondary: "btn-glass",
+  // A quiet fill, for a third action or a toolbar.
+  ghost: "bg-fill text-foreground hover:bg-[color-mix(in_srgb,var(--foreground)_9%,transparent)]",
+  outline: "bg-transparent text-foreground shadow-[inset_0_0_0_1px_var(--line-strong)] hover:bg-fill",
+  dark: "btn-glass",
+  // Get Pro: the ink primary (`.btn-pro` in app/globals.css).
   pro: "btn-pro",
 };
-const sizes: Record<Size, string> = { sm: "h-[38px] px-4 text-[13.5px]", md: "h-[46px] px-[22px] text-[15px]", lg: "h-12 px-6 text-[15px]" };
+const sizes: Record<Size, string> = { sm: "h-9 rounded-[15px] px-4 text-[13.5px]", md: "h-11 rounded-[18px] px-5 text-[14.5px]", lg: "h-12 rounded-[20px] px-6 text-[15px]" };
 
 type Props = { variant?: Variant; size?: Size; href?: string; children: ReactNode; className?: string } & Omit<ComponentProps<"button">, "children">;
 
@@ -44,7 +46,7 @@ export function Arrow({ className, motion = false }: { className?: string; motio
 }
 
 export function TextLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
-  const cls = cn("group/l inline-flex items-center gap-2 text-sm font-semibold text-foreground", className);
+  const cls = cn("group/l inline-flex items-center gap-2 text-sm font-medium text-foreground", className);
   const inner = (<><span className="u-link">{children}</span><Arrow className="group-hover/l:translate-x-1" /></>);
   return href.startsWith("http") ? <a href={href} className={cls}>{inner}</a> : <Link href={href} className={cls}>{inner}</Link>;
 }

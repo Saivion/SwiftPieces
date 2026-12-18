@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Hold To Confirm
-// description: "A press-and-hold liquid glass capsule for destructive or important actions: the signal tint wells out of the leading puck while held and sweeps through the glass, passing three milestone dots with rising haptics and inverting the label under it, drains back into the puck on an early release, and on completion turns sage, morphs its label and buds a sage check bubble out of its end."
+// description: "A press-and-hold liquid glass squircle for destructive or important actions: the accent red wells out of the leading puck while held and sweeps through the glass, passing three milestone dots with rising haptics and inverting the label under it, drains back into the puck on an early release, and on completion morphs its label and buds a check bubble out of its end."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "2.2.1"
@@ -10,7 +10,7 @@
 import SwiftUI
 
 /// Hold to confirm, in liquid glass. The tint sweeps through the glass from the leading puck and the label inverts as
-/// it passes; letting go or dragging off drains it back. Completing turns the capsule sage and buds a check bubble out
+/// it passes; letting go or dragging off drains it back. Completing fills the capsule with the red and buds a check bubble out
 /// of its end, joined to it by a liquid neck.
 ///
 /// - Parameters:
@@ -20,7 +20,7 @@ import SwiftUI
 ///   - tint: Overrides the style's fill, with white ink on it. `nil` uses `style`.
 ///   - phase: Optional binding that mirrors `idle`, `holding`, `committed` and `cancelled`; set it to `.holding` to start a sweep programmatically, `.idle` to cancel one.
 ///   - committedTitle: Text the label morphs to once the hold completes, such as "Deleted". `nil` lets the label go and leaves the check to speak.
-///   - style: Label, fill, ink and committed colors plus height. `.standard` is the house palette with a signal fill.
+///   - style: Label, fill, ink and committed colors plus height. `.standard` is the house palette with the accent red fill and white ink.
 ///   - action: Called once when the hold completes. VoiceOver's activate action calls it directly.
 public struct HoldToConfirm: View {
     public enum Phase { case idle, holding, committed, cancelled, disabled }
@@ -42,7 +42,7 @@ public struct HoldToConfirm: View {
         /// Shows three dots at 25, 50 and 75% that swell as the fill passes them.
         public var milestones: Bool
 
-        public init(track: Color = House.adaptive(light: 0xEAE8E2, dark: 0x262626), label: Color = House.adaptive(light: 0x141414, dark: 0xF4F3EF), fill: Color = House.hex(0xFF0000), ink: Color = House.hex(0x141414), committedFill: Color = House.hex(0x00C4A7), height: CGFloat = 60, milestones: Bool = true) {
+        public init(track: Color = House.adaptive(light: 0xEEEEEE, dark: 0x262626), label: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), fill: Color = Color(red: 1, green: 0, blue: 0), ink: Color = .white, committedFill: Color = Color(red: 1, green: 0, blue: 0), height: CGFloat = 60, milestones: Bool = true) {
             self.track = track
             self.label = label
             self.fill = fill
@@ -52,10 +52,13 @@ public struct HoldToConfirm: View {
             self.milestones = milestones
         }
 
-        /// The Free house palette: clear glass, a signal fill, sage when confirmed.
+        /// The Free house palette (Clear glass): clear glass with the accent red `#FF0000` sweeping through it and white
+        /// ink on the red, for destructive holds such as "Hold to delete".
         public static let standard = Style()
-        /// A calmer confirm for non-destructive actions: the butter block sweeps instead of signal.
-        public static let butter = Style(fill: House.hex(0xFFC21A))
+        /// The earlier ink sweep, with the background color as its ink, for important actions that aren't destructive.
+        public static let signal = Style(fill: .primary, ink: Color(uiColor: .systemBackground), committedFill: .primary)
+        /// A calmer confirm for non-destructive actions: a mid grey sweeps instead of the red.
+        public static let butter = Style(fill: House.adaptive(light: 0x767674, dark: 0x9A9A9C), ink: Color(uiColor: .systemBackground), committedFill: House.adaptive(light: 0x767674, dark: 0x9A9A9C))
 
         /// Builds house colors. Public so `Style` defaults can use it.
         public enum House {
@@ -152,9 +155,9 @@ public struct HoldToConfirm: View {
                 checkSlot
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
-        .contentShape(.capsule)
+        .contentShape(PieceSquircle())
         // In at once without overshoot, out with give. A shallow 2%, so the label stays easy to read through a long
         // hold. Scoped to the scale, so the fill and its colors keep their own timing.
         .animation(holding ? motion.press : motion.release) { content in
@@ -217,8 +220,8 @@ public struct HoldToConfirm: View {
                     fillLayer(level: level, inset: inset)
                 }
             }
-            .clipShape(Capsule())
-            .pieceLiquid(Capsule(), interactive: false)
+            .clipShape(PieceSquircle())
+            .pieceLiquid(PieceSquircle(), interactive: false)
         // Confirmed, the label morphs as the capsule draws its end in to let the check bud out.
         .animation(committed ? motion.cascade(motion.morph, index: 1, step: beat) : motion.dismiss, value: committed)
     }
@@ -226,7 +229,7 @@ public struct HoldToConfirm: View {
     /// The puck's symbol.
     private func symbol(ink: Color) -> some View {
         Image(systemName: systemImage ?? "hand.tap")
-            .font(.system(size: puck * 0.36, weight: .semibold))
+            .font(.system(size: puck * 0.36, weight: .medium))
             .foregroundStyle(ink)
     }
 
@@ -274,7 +277,7 @@ public struct HoldToConfirm: View {
             .overlay(alignment: .trailing) {
                 if buds.contains("check") {
                     Image(systemName: "checkmark")
-                        .font(.system(size: style.height * 0.34, weight: .semibold))
+                        .font(.system(size: style.height * 0.34, weight: .medium))
                         .foregroundStyle(style.ink)
                         .pieceBudContent(out: out)
                         .frame(width: style.height, height: style.height)
@@ -541,7 +544,9 @@ public struct HoldToConfirm: View {
             let scale = height / full
             let center = puckCenter + (full / 2 - puckCenter) * well
             let width = (full + (rect.width - full) * min(max(level, 0), 1)) * scale
-            return Capsule().path(in: CGRect(x: rect.minX + center - height / 2, y: rect.midY - height / 2, width: width, height: height))
+            // Round at the puck, and the squircle's 42% corner once it fills the control, so it meets the glass's edge.
+            let radius = height * (0.5 - 0.08 * min(max(well, 0), 1))
+            return RoundedRectangle(cornerRadius: radius, style: .circular).path(in: CGRect(x: rect.minX + center - height / 2, y: rect.midY - height / 2, width: width, height: height))
         }
     }
 
@@ -581,7 +586,7 @@ public struct HoldToConfirm: View {
 
 // MARK: - Example
 
-/// Just the capsule: the signal hold and a disabled second one.
+/// Just the capsule: the ink hold and a disabled second one.
 private struct HoldToConfirmExample: View {
     private typealias House = HoldToConfirm.Style.House
 
@@ -593,7 +598,7 @@ private struct HoldToConfirmExample: View {
         }
         .frame(maxWidth: 340)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(House.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(House.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -724,7 +729,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, bud, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, bud, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -764,8 +769,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -782,8 +796,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -826,16 +840,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -862,6 +877,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -993,7 +1028,7 @@ private final class PieceBuds {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: QR Code
-// description: "Turns any string, link or Wi-Fi login into a styled QR code: round dots, soft corner eyes with red centres, and your icon in the middle, with error correction raised to the highest level so it still scans. When the content changes, the dots ripple out from the centre into the new code. It draws with Core Image's own encoder and Canvas, so it is crisp at any size, and it renders with ImageRenderer for sharing. For tickets, invites, pairing and sharing."
+// description: "Turns any string, link or Wi-Fi login into a styled QR code: round dots, soft corner eyes with ink centres, and your icon in the middle on a red tile, with error correction raised to the highest level so it still scans. When the content changes, the dots ripple out from the centre into the new code. It draws with Core Image's own encoder and Canvas, so it is crisp at any size, and it renders with ImageRenderer for sharing. For tickets, invites, pairing and sharing."
 // category: media
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -19,17 +19,17 @@ public struct QRCodeStyle: Sendable {
     public var accent: Color
     /// The card under the code.
     public var background: Color
-    /// The tile under the logo.
+    /// The tile under the logo: the accent red `#FF0000`, with a white logo on it.
     public var logoBackground: Color
     /// The logo's tint, for template images and symbols.
     public var logoTint: Color
 
     public init(
-        dots: Color = Color(red: 0.078, green: 0.078, blue: 0.078),
-        accent: Color = Color(red: 1, green: 0, blue: 0),
+        dots: Color = Color(red: 0.039, green: 0.039, blue: 0.039),
+        accent: Color = Color(red: 0.039, green: 0.039, blue: 0.039),
         background: Color = .white,
         logoBackground: Color = Color(red: 1, green: 0, blue: 0),
-        logoTint: Color = Color(red: 0.078, green: 0.078, blue: 0.078)
+        logoTint: Color = .white
     ) {
         self.dots = dots
         self.accent = accent
@@ -48,7 +48,7 @@ public struct QRCodeStyle: Sendable {
 /// - Parameters:
 ///   - content: What the code encodes: a URL, text, or a `WIFI:S:name;T:WPA;P:password;;` login.
 ///   - logo: An image for the middle. Symbols and template images take `style.logoTint`.
-///   - style: Colors. Defaults to ink dots, red eye centres and a white card.
+///   - style: Colors. Defaults to ink dots, ink eye centres, a red logo tile and a white card.
 public struct QRCode: View {
     public typealias Style = QRCodeStyle
 
@@ -78,7 +78,11 @@ public struct QRCode: View {
             ZStack {
                 RoundedRectangle(cornerRadius: side * 0.12, style: .continuous)
                     .fill(style.background)
-                    .shadow(color: .black.opacity(0.1), radius: side * 0.04, y: side * 0.015)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: side * 0.12, style: .continuous)
+                            .strokeBorder(.black.opacity(0.08), lineWidth: 0.5)
+                    }
+                    .shadow(color: .black.opacity(0.08), radius: side * 0.06, y: side * 0.035)
                 QRCodeDots(progress: progress, old: previous, new: modules, hole: hole, style: style)
                     .frame(width: code, height: code)
                 if let logo, hole > 0 {
@@ -251,13 +255,13 @@ private struct QRCodeExample: View {
                 }
                 .padding(.horizontal, 16)
                 .frame(height: 40)
-                .background(.background, in: .capsule)
+                .background(.background, in: PieceSquircle())
             }
             .buttonStyle(.plain)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(white: 0.07, alpha: 1) : UIColor(red: 0.953, green: 0.949, blue: 0.933, alpha: 1) }))
+        .background(Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(white: 0.07, alpha: 1) : UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1) }))
     }
 }
 
@@ -269,3 +273,33 @@ private struct QRCodeExample: View {
     QRCodeExample()
         .preferredColorScheme(.dark)
 }
+
+// MARK: - Piece liquid
+//
+// The SwiftPieces liquid glass language: glass shapes that merge through a neck, bubbles that bud out of
+// and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
+// the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
+// SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
+// swiftpieces-liquid: 1.9.0 (squircle)
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
+    }
+}
+
+// swiftpieces-liquid: end
