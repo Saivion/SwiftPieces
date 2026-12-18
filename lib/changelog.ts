@@ -7,6 +7,24 @@ import type { ChangelogEntry } from "@/components/changelog/changelog-grid";
  */
 export const changelog: ChangelogEntry[] = [
   {
+    slug: "clear-glass",
+    date: "Dec 18, 2026",
+    title: "A new design",
+    summary: "Every piece and every page is redrawn in one calmer, sharper language: clear glass, squircle corners, two type weights and a single red accent, with Foundation Light as the one signature surface.",
+    points: [
+      "All 120 pieces are redrawn in Clear glass: neutral glass with a hairline edge and one soft shadow, squircle corners at 42% of the short side in place of capsules, and type in regular and medium weights only. The liquid foundation every piece embeds is now 1.9.0, and main actions are ink.",
+      "One accent, red `#FF0000`, used in one to three places per piece: a selection, a caret, a live dot, a destructive action. No other accent colours. Every still and live preview was recaptured in the new look.",
+      "The site follows the pieces: neutral ink and greys, tray-and-well surfaces, squircle buttons, and one outline chip for New, Pro, Games and Beta. The logo mark keeps its red.",
+      "Foundation Light replaces the ember grain as the one signature surface: a liquid shader in red, blush, pearl and wine on the plan cover, the docs Pro card and the closing band. The Pro, Games and Add-on badges are frosted glass chips with the shader glowing through their edge.",
+      "The home page is rebuilt in a single landing frame, with hairline rails and a hatched band down the gutters: a calm hero over a wall of live pieces, Source code not a package, the library by category, your agent adding a piece in a chat, and three steps to get started.",
+      "/pro sits in the same frame: Free as a strip above three roomier plan cards, and the two gallery rows drifting in opposite directions again.",
+      "Create keeps its colour where it is the point: the Styles studio opens on the Clear glass look, the Playground and Screenshot Studio chrome is clear glass, and the Create tools wear their icons in the red.",
+      "The docs and changelog chrome are clear glass too, and the changelog now lines up with every other docs page.",
+    ],
+    visual: "palette",
+    tint: "red",
+  },
+  {
     slug: "advent-calendar",
     date: "Nov 30, 2026",
     title: "The SwiftPieces Advent Calendar",
