@@ -9,7 +9,7 @@ export const changelog: ChangelogEntry[] = [
   {
     slug: "clear-glass",
     date: "Dec 18, 2026",
-    title: "A new look: Clear glass and one red",
+    title: "A new design",
     summary: "Every piece and every page is redrawn in one calmer, sharper language: clear glass, squircle corners, two type weights and a single red accent, with Foundation Light as the one signature surface.",
     points: [
       "All 120 pieces are redrawn in Clear glass: neutral glass with a hairline edge and one soft shadow, squircle corners at 42% of the short side in place of capsules, and type in regular and medium weights only. The liquid foundation every piece embeds is now 1.9.0, and main actions are ink.",
