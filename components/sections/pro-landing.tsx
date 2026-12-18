@@ -136,21 +136,22 @@ function Tile({ item, i }: { item: (typeof catalog)[number]; i: number }) {
 }
 
 export function ProGallery() {
-  const a = catalog.slice(0, 6);
-  const b = catalog.slice(6, 12);
+  const a = catalog.slice(0, 9);
+  const b = catalog.slice(9);
   const tabs: { label: string; n: string }[] = [
     { label: "Screens", n: String(screens) }, { label: "Flows", n: String(proCatalog.flows.total) }, { label: "Templates", n: String(templates) },
   ];
   return (
     <section className="relative">
-      {/* Two still rows of library cards, offset, inside the content edges (Clear glass: no drifting marquee). */}
+      {/* Two rows of library cards drifting in opposite directions inside the content edges; hover pauses them. */}
       <Container>
-        <div className="space-y-4 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
-          <div className="-ml-[150px] flex w-max gap-4">
-            {a.map((item, i) => <Tile key={item.name} item={item} i={i} />)}
+        <div className="marquee-pause space-y-4 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
+          {/* pr-4 keeps the gap after the last card so the -50% loop lands exactly on the copy. */}
+          <div className="marquee flex w-max gap-4 pr-4" style={{ ["--marquee-duration" as string]: "70s" }}>
+            {[...a, ...a].map((item, i) => <Tile key={`${item.name}-${i}`} item={item} i={i % a.length} />)}
           </div>
-          <div className="-ml-[20px] flex w-max gap-4">
-            {b.map((item, i) => <Tile key={item.name} item={item} i={i + 6} />)}
+          <div className="marquee marquee-reverse flex w-max gap-4 pr-4" style={{ ["--marquee-duration" as string]: "80s" }}>
+            {[...b, ...b].map((item, i) => <Tile key={`${item.name}-${i}`} item={item} i={(i % b.length) + a.length} />)}
           </div>
         </div>
       </Container>
