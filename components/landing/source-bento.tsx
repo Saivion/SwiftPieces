@@ -900,58 +900,70 @@ function GlassWords({ title, line }: { title: ReactNode; line: ReactNode }) {
     </div>
   );
 }
-const GLASS_STAYS = [
-  { name: "Hotel Alma", where: "Lisbon · 2 nights", price: "$158" },
-  { name: "Casa Mar", where: "Porto · 1 night", price: "$94" },
-  { name: "Quinta Sol", where: "Sintra · 3 nights", price: "$312" },
-];
-/** The phone: a booking screen with Date Strip picking Thursday, cut by the tile's foot. The accent red
- * marks the picked day, the busy days, and the avatar (Saivion, 2026-12-18). */
-function GlassPhone({ className }: { className?: string }) {
+function CodeCard({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn("glass rounded-[22px] px-4 py-3.5 font-mono text-[12.5px] leading-[1.6] text-foreground", className)}>{children}</div>;
+}
+/* ---------- 2026-12-18 (Saivion picked 1 + 1): the file tile shows the editor mid-edit, the looks tile one
+   settings card cut into its light and dark halves. ---------- */
+const red = "text-[#ff0000]";
+
+/** The file tile: the editor, mid-edit. One line out, one line in, the cursor on it. */
+function GlassEditor({ className }: { className?: string }) {
+  const rows: [string, string, ""|"del"|"add"|"dim"][] = [
+    ["38", "func release(at x: CGFloat) {", ""],
+    ["39", "  if x > track * 0.9 {", ""],
+    ["40", "    complete()", ""],
+    ["41", "  } else {", ""],
+    ["42", "    springBack()", "del"],
+    ["42", "    snap(to: x > track / 2)", "add"],
+    ["43", "  }", ""],
+    ["44", "}", ""],
+    ["45", "", ""],
+    ["46", "// your copy, your rules", "dim"],
+  ];
   return (
-    <div className={cn("flex h-[300px] w-[236px] flex-col overflow-hidden rounded-t-[36px] md:h-[420px] border-[5px] border-b-0 border-foreground bg-background px-3.5 pt-7 [&>*]:shrink-0", className)}>
-      <div className="flex items-end justify-between">
-        <p className="text-[20px] tracking-[-0.02em]">Bookings</p>
-        <i className="size-6 rounded-full bg-gradient-to-br from-[#ff0000] to-[#ffc1d6]" />
+    <div className={cn("glass flex flex-col overflow-hidden rounded-t-[22px]", className)}>
+      <div className="flex h-10 shrink-0 items-center gap-1.5 border-b border-line px-4">
+        {[0, 1, 2].map((i) => <i key={i} className="size-2.5 rounded-full bg-foreground/15" />)}
+        <span className="ml-3 rounded-[8px] bg-foreground/[0.06] px-2 py-0.5 font-mono text-[11.5px]">SlideToPay.swift</span>
+        <span className="font-mono text-[11.5px] text-subtle">CheckoutView.swift</span>
+        <span className="ml-auto text-[11px] text-subtle">Edited</span>
       </div>
-      <p className="mt-1 text-[11px] text-subtle">November 2026</p>
-      <div className="mt-3 grid grid-cols-7 gap-1 text-center">
-        {[["M", 2], ["T", 3], ["W", 4], ["T", 5], ["F", 6], ["S", 7], ["S", 8]].map(([d, n], i) => (
-          <div key={i} className={cn("flex flex-col items-center gap-0.5 rounded-[11px] py-1.5", i === 3 ? "bg-[#ff0000] text-[#fff]" : "text-foreground")}>
-            <span className={cn("text-[8.5px]", i === 3 ? "text-[#fff]/80" : "text-subtle")}>{d}</span>
-            <span className="text-[13px] tabular-nums">{n}</span>
-            <i className={cn("size-[3px] rounded-full", i === 3 ? "bg-[#fff]" : [1, 4].includes(i) ? "bg-[#ff0000]" : "bg-transparent")} />
-          </div>
-        ))}
-      </div>
-      <div className="glass mt-3 rounded-[14px] px-3">
-        {GLASS_STAYS.map((x, i) => (
-          <div key={x.name} className={cn("flex items-center gap-2.5 py-2.5", i > 0 && "border-t border-line")}>
-            <div className="min-w-0 flex-1"><p className="text-[12px]">{x.name}</p><p className="text-[10.5px] text-subtle">{x.where}</p></div>
-            <span className="text-[11.5px] tabular-nums">{x.price}</span>
-          </div>
+      <div className="py-3 font-mono text-[12.5px] leading-[1.75]">
+        {rows.map(([n, code, k], i) => (
+          <p key={i} className={cn("flex gap-4 px-4 whitespace-pre", k === "del" && "bg-[#ff0000]/[0.07] text-subtle line-through decoration-[#ff0000]/50", k === "add" && "bg-foreground/[0.05]", k === "dim" && "text-subtle")}>
+            <span className={cn("w-5 shrink-0 text-right text-subtle", k === "del" && red)}>{k === "del" ? "−" : k === "add" ? "+" : n}</span>{code}
+            {k === "add" && <i className="ml-0.5 inline-block h-[16px] w-[2px] translate-y-[3px] animate-pulse bg-[#ff0000]" />}
+          </p>
         ))}
       </div>
     </div>
   );
 }
-function CodeCard({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("glass rounded-[22px] px-4 py-3.5 font-mono text-[12.5px] leading-[1.6] text-foreground", className)}>{children}</div>;
+
+/** The looks tile: one settings card, cut in two: the light half and the dark half of the same screen. */
+function LooksSettings({ className }: { className?: string }) {
+  const rows: [string, boolean][] = [["Wi-Fi", true], ["Dark mode", false], ["Sounds", true]];
+  const half = (t: "light" | "dark") => (
+    <div className={cn("flex-1 space-y-0 px-4 py-2", t === "light" ? "bg-[#fff] text-[#0a0a0a]" : "bg-[#111] text-[#fafafa]")}>
+      {rows.map(([n, on], i) => (
+        <div key={n} className={cn("flex items-center justify-between py-2", i > 0 && (t === "light" ? "border-t border-[#0a0a0a]/8" : "border-t border-[#fff]/10"))}>
+          <span className="text-[13px]">{n}</span>
+          <span className={cn("relative h-[20px] w-[34px] rounded-full", on ? "bg-[#ff0000]" : t === "light" ? "bg-[#0a0a0a]/12" : "bg-[#fff]/18")}><i className={cn("absolute top-[2px] size-[16px] rounded-full bg-[#fff]", on ? "right-[2px]" : "left-[2px]")} /></span>
+        </div>
+      ))}
+    </div>
+  );
+  return <div className={cn("flex overflow-hidden rounded-[20px] shadow-[0_0_0_1px_var(--line)]", className)}>{half("light")}{half("dark")}</div>;
 }
+
 function VariantE() {
   const { total, byCat } = useCounts();
   return (
     <>
-      <WellTile href={pageOf("DateStrip")} className="h-[440px] md:col-span-8">
+      <WellTile href={pageOf("SlideToPay")} className="h-[440px] md:col-span-8">
         <GlassWords {...T.file} />
-        <GlassPhone className="absolute bottom-0 left-1/2 max-md:-translate-x-1/2 md:left-[34%]" />
-        <CodeCard className="absolute top-[100px] right-6 hidden w-[250px] lg:block">
-          <p>DateStrip.swift · 377 lines</p>
-          <p>struct DateStrip: View {"{"}</p>
-          <p className="pl-4">@Binding var selection</p>
-          <p className="pl-4">var tint = <span className="text-[#ff0000]">.red</span></p>
-          <p>{"}"}</p>
-        </CodeCard>
+        <GlassEditor className="absolute right-6 bottom-0 left-6 h-[330px] md:left-[38%]" />
       </WellTile>
       <WellTile href="/components" className="h-[260px] md:col-span-4 md:h-[440px]">
         <GlassWords {...T.count} />
@@ -968,15 +980,9 @@ function VariantE() {
           <p>]</p>
         </CodeCard>
       </WellTile>
-      <WellTile href={pageOf("AmountField")} className="h-[300px] md:col-span-4">
+      <WellTile href={pageOf("LiquidSwitch")} className="h-[300px] md:col-span-4">
         <GlassWords {...T.looks} />
-        <div className="relative mx-[22px] mt-auto mb-[22px] flex h-[120px] overflow-hidden rounded-[20px] shadow-[0_0_0_1px_var(--line)]">
-          <div className="flex-1 bg-[#fff]" />
-          <div className="flex-1 bg-[#111]" />
-          <span aria-hidden className="absolute inset-0 grid place-items-center text-[44px] tracking-[-0.04em] tabular-nums">
-            <span className="bg-[linear-gradient(90deg,#0a0a0a_50%,#fafafa_50%)] bg-clip-text text-transparent">$500</span>
-          </span>
-        </div>
+        <LooksSettings className="mx-[22px] mt-auto mb-[22px]" />
       </WellTile>
       <WellTile href={pageOf("TimerDial")} className="h-[300px] md:col-span-4">
         <GlassWords {...T.done} />
