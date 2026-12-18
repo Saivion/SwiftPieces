@@ -69,7 +69,7 @@ export function AgentSection({ variant = "C", screen = 1, piece = "amount" }: { 
 
 const STEPS: { n: string; title: string; line: ReactNode; piece: string; href: string }[] = [
   { n: "1", title: "Pick a piece", line: "Play with each one live.", piece: "ReactionToggle", href: "/components" },
-  { n: "2", title: "Add it", line: "npx swiftpieces add liquid-switch", piece: "LiquidSwitch", href: "/docs/installation" },
+  { n: "2", title: "Add it", line: "npx swiftpieces add thought-orb", piece: "ThoughtOrb", href: "/docs/installation" },
   { n: "3", title: "Ship it", line: "It is your code now.", piece: "TaskRow", href: "/docs/installation" },
 ];
 
