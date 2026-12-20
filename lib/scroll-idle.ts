@@ -36,22 +36,17 @@ export function isLite(): boolean {
   return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(LITE_QUERY).matches;
 }
 
-/** Starts the one shared listener. Until it runs nothing is tracked, so everything that asks calls it first. */
-function bind() {
-  if (bound || typeof window === "undefined") return;
-  window.addEventListener("scroll", onScroll, { passive: true, capture: true });
-  bound = true;
-}
-
 /** Whether a scroll is in progress right now. */
 export function isScrolling(): boolean {
-  bind();
   return scrolling;
 }
 
 /** Calls `fn(true)` when a scroll starts and `fn(false)` when it settles. Returns the unsubscribe. */
 export function onScrollState(fn: (scrolling: boolean) => void): () => void {
-  bind();
+  if (!bound && typeof window !== "undefined") {
+    window.addEventListener("scroll", onScroll, { passive: true, capture: true });
+    bound = true;
+  }
   subs.add(fn);
   return () => {
     subs.delete(fn);
@@ -59,18 +54,15 @@ export function onScrollState(fn: (scrolling: boolean) => void): () => void {
 }
 
 /**
- * `value`, except that a change waits until the page stops scrolling. Mounting a live preview (its
- * code, its canvas, its frame loop) or tearing one down mid-scroll is main-thread work the scroll has
- * to wait for, and a long grid did that for every card it passed. Phones first (2026-12-15), then
- * every device (2026-12-20): on a desktop the same scroll down /components spent 22 s of main-thread
- * work with previews mounting as they passed and 7 s without.
+ * `value`, except that on a phone a change waits until the page stops scrolling. Mounting a live
+ * preview (its code, its canvas, its frame loop) or tearing one down mid-scroll is main-thread work
+ * the scroll has to wait for; on a phone a long grid did that for every card it passed. Desktop
+ * follows `value` at once.
  */
 export function useSettled(value: boolean): boolean {
   const [settled, setSettled] = useState(value);
-  // Bound as soon as anything uses this, so the first scroll is already being tracked when it starts.
-  useEffect(bind, []);
   useEffect(() => {
-    if (!isScrolling()) {
+    if (!isLite() || !isScrolling()) {
       setSettled(value);
       return;
     }

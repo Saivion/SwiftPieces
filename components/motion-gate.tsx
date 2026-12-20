@@ -49,9 +49,9 @@ export function MotionGate() {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let idle: number | undefined;
     let offScroll: (() => void) | undefined;
-    // A scroll still in progress when the moment comes gets to finish first.
+    // On a phone, a scroll still in progress when the moment comes gets to finish first.
     const settledGo = () => {
-      if (!isScrolling()) return go();
+      if (!isLite() || !isScrolling()) return go();
       offScroll = onScrollState((scrolling) => {
         if (scrolling) return;
         offScroll?.();
