@@ -30,9 +30,9 @@ export function FoundationLight({ seed, mode = "still", still, className }: { se
     let gone = false;
     import("@/lib/foundation-light").then(({ mount }) => {
       if (gone) return;
-      stop = mount(el, { mode, seed });
-      // The live frame is painted as soon as it mounts; the pre-painted still can step aside.
-      if (still && el.querySelector("canvas")) el.querySelector("img")?.style.setProperty("visibility", "hidden");
+      // The live frame is painted at the next idle moment (lib/foundation-light.js); the pre-painted still
+      // steps aside only then, so there is never a frame with neither.
+      stop = mount(el, { mode, seed, onReady: () => { if (still) el.querySelector("img")?.style.setProperty("visibility", "hidden"); } });
     });
     return () => {
       gone = true;

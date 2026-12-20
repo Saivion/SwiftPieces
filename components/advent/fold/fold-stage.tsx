@@ -362,6 +362,9 @@ export function FoldStage({
                 className="fixed inset-0 z-[60]"
                 style={{
                   opacity: active && phase !== "returning" ? 1 : 0,
+                  // Hidden outright while closed: at opacity 0 its full-screen backdrop blur was still a
+                  // layer over every page for the browser to carry through each scroll.
+                  visibility: active ? "visible" : "hidden",
                   pointerEvents: active ? "auto" : "none",
                   transition: motion ?? "opacity .5s",
                 }}
