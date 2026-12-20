@@ -1,6 +1,6 @@
 "use client";
 import { NewBadge } from "@/components/ui/new-badge";
-import Link from "next/link";
+import { HoverLink } from "@/components/ui/hover-link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { RegistryIndexEntry } from "@/lib/registry-schema";
 import { PreviewFrame } from "@/components/previews/frame";
@@ -84,6 +84,20 @@ function useMasonry(ratios: number[]) {
 }
 
 /**
+ * The piece's own still (public/previews, scripts/capture-previews.ts), in the card until its live preview
+ * mounts and again once it has scrolled away. The stills are the 4:3 stage, so they sit where the stage does:
+ * filling a 4:3 tile, centred in the taller ones. Lazy, so a card far down the page costs nothing.
+ */
+function Still({ item, fill }: { item: RegistryIndexEntry; fill: boolean }) {
+  const src = (t: "light" | "dark") => `/previews/${item.category}/${item.slug}/${item.slug}-${t}.webp`;
+  const img = (t: "light" | "dark") => (
+    <img src={src(t)} alt="" width={1200} height={900} loading="lazy" decoding="async" className={cn("absolute inset-0 size-full object-cover", t === "light" ? "dark:hidden" : "hidden dark:block")} />
+  );
+  const pair = <>{img("light")}{img("dark")}</>;
+  return fill ? pair : <div className="absolute inset-x-0 top-[calc(50%-37.5cqw)] aspect-[4/3]">{pair}</div>;
+}
+
+/**
  * One card (Graphite's library card): the live preview on a panel inset in a tray, the name under it
  * with the New badge, or the category, on the right. The whole card is the link and lifts to the
  * raised surface on hover.
@@ -94,8 +108,9 @@ export function ComponentCard({ item, style }: { item: RegistryIndexEntry; style
   const fill = item.category === "backgrounds" || shape === SHAPES[0];
   return (
     <RevealItem style={style}>
-      <Link href={piecePath(item)} className="group relative block rounded-[28px] bg-surface p-2 transition-colors duration-200 hover:bg-surface-3">
-        <PreviewFrame aspect={shape.aspect} tone={item.category === "backgrounds" ? "black" : "dark"}>
+      {/* Prefetched on hover, not on view: a grid of 120 cards asked for 120 docs pages as it scrolled past. */}
+      <HoverLink href={piecePath(item)} className="group relative block rounded-[28px] bg-surface p-2 transition-colors duration-200 hover:bg-surface-3">
+        <PreviewFrame aspect={shape.aspect} tone={item.category === "backgrounds" ? "black" : "dark"} placeholder={<Still item={item} fill={fill} />}>
           {fill ? (
             <PiecePreview name={item.name} />
           ) : (
@@ -110,7 +125,7 @@ export function ComponentCard({ item, style }: { item: RegistryIndexEntry; style
           <span className="truncate text-[14px] font-medium text-foreground">{item.title}</span>
           {item.isNew ? <NewBadge /> : <span className="shrink-0 text-[12.5px] text-subtle">{categoryTitle(item.category)}</span>}
         </span>
-      </Link>
+      </HoverLink>
     </RevealItem>
   );
 }

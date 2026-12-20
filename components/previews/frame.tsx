@@ -26,7 +26,7 @@ export function PreviewFrame({
   placeholder?: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  // On a phone the preview mounts (and unmounts) once a scroll settles, not mid-scroll (lib/scroll-idle.ts).
+  // The preview mounts (and unmounts) once a scroll settles, not mid-scroll (lib/scroll-idle.ts).
   const inView = useSettled(useInView(ref, { margin: "20% 0px 20% 0px" }));
   return (
     <div
