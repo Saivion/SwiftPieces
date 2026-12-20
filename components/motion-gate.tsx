@@ -2,7 +2,11 @@
 import { useEffect } from "react";
 import { isLite, isScrolling, onScrollState } from "@/lib/scroll-idle";
 
-const EVENTS = ["pointerdown", "pointermove", "keydown", "touchstart", "scroll", "wheel"] as const;
+/**
+ * Not the first scroll or wheel turn (2026-12-20): that started every loop on the page at the moment the
+ * scroll most needs the main thread. A page that is only scrolled opens on the idle path below.
+ */
+const EVENTS = ["pointerdown", "pointermove", "keydown", "touchstart"] as const;
 /**
  * Phones (lib/scroll-idle.ts) open only on the idle path below, never on the first touch or scroll:
  * that started every loop on the page at the same moment as the visitor's first swipe, the moment
@@ -45,9 +49,9 @@ export function MotionGate() {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let idle: number | undefined;
     let offScroll: (() => void) | undefined;
-    // On a phone, a scroll still in progress when the moment comes gets to finish first.
+    // A scroll still in progress when the moment comes gets to finish first.
     const settledGo = () => {
-      if (!isLite() || !isScrolling()) return go();
+      if (!isScrolling()) return go();
       offScroll = onScrollState((scrolling) => {
         if (scrolling) return;
         offScroll?.();
