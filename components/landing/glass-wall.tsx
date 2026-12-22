@@ -1,5 +1,6 @@
 import { PreviewFrame } from "@/components/previews/frame";
 import { PiecePreview } from "@/components/previews";
+import { Parallax, Tilt } from "@/components/sections/stage";
 import { cn } from "@/lib/cn";
 
 /**
@@ -22,8 +23,10 @@ const TILT = "perspective(3200px) rotateX(48deg) rotateZ(-30deg)";
 
 export function GlassWall({ className }: { className?: string }) {
   return (
-    <div aria-hidden className={cn("relative overflow-hidden rounded-[20px] bg-stage", className)}>
-      <div className="absolute top-1/2 left-1/2 size-0 origin-top-left scale-[0.5] sm:scale-[0.72] lg:scale-100">
+    <Tilt className={cn("relative overflow-hidden rounded-[20px] bg-stage", className)}>
+      {/* The wall drifts against the pointer, as the agent scene's phone does. */}
+      <Parallax depth={-18} className="absolute inset-0">
+      <div aria-hidden className="absolute top-1/2 left-1/2 size-0 origin-top-left scale-[0.5] sm:scale-[0.72] lg:scale-100">
         <div className="grid w-[1940px] grid-cols-7 gap-4" style={{ transform: `translate(-50%, -50%) ${TILT}` }}>
           {WALL.map((name) => (
             <div key={name} className="h-[262px] overflow-hidden rounded-[24px] bg-background shadow-[0_0_0_1px_var(--line)]">
@@ -34,6 +37,7 @@ export function GlassWall({ className }: { className?: string }) {
           ))}
         </div>
       </div>
-    </div>
+      </Parallax>
+    </Tilt>
   );
 }
