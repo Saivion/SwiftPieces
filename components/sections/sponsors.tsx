@@ -23,7 +23,7 @@ export async function SponsorHero() {
     "MIT + Commons Clause",
   ].filter(Boolean) as string[];
   return (
-    <section className="relative pt-16 pb-12 md:pt-28 sm:pb-[68px] lg:pt-[120px]">
+    <section className="relative pt-14 pb-12 sm:pt-20">
       <Container className="flex flex-col items-center text-center">
         <Reveal priority>
           <div className="flex items-center justify-center gap-1.5">
@@ -31,7 +31,7 @@ export async function SponsorHero() {
             <span className="chip-outline">Free SwiftUI library</span>
           </div>
         </Reveal>
-        {/* Same title and subtitle styles as the homepage and /pro heroes. */}
+        {/* Same spacing, title and chip rhythm as the /pro hero. */}
         <Reveal priority delay={0.1}>
           <h1 className={cn("mt-5 max-w-[640px]", heroTitle)}>
             Keep the pieces free. <span className="text-subtle">Sponsorship pays for new free pieces, updates for every iOS release, and the docs, CLI and MCP server.</span>
@@ -42,7 +42,7 @@ export async function SponsorHero() {
           {/* Companies see the tiers first; the invoice email sits under the tier cards. */}
           <Button href="#tiers" variant="secondary">Company sponsorship <Arrow /></Button>
         </Reveal>
-        <Reveal priority delay={0.55}>
+        <Reveal priority delay={0.3}>
           <ul className="mt-9 flex flex-wrap items-center justify-center gap-2">
             {reach.map((r) => <li key={r} className="chip whitespace-nowrap">{r}</li>)}
           </ul>
@@ -108,9 +108,11 @@ export function SponsorTiers({ sponsors }: { sponsors: Sponsor[] }) {
   return (
     <section id="tiers" className={cn("relative scroll-mt-16", band)}>
       <Container>
+        {/* Centred heads throughout, as every section on /pro. */}
         <SectionHead
+          centered
           title={<>Four tiers, one for giving <span className="text-subtle">and three for being seen.</span></>}
-          body={<>Individual sponsorship is a thank-you. Company tiers buy placement where iOS developers read: the homepage, every docs page and the README.<span className="mt-4 flex gap-2"><span className="chip">Monthly</span><span className="chip">Cancel any time</span></span></>}
+          body="Individual sponsorship is a thank-you. Company tiers buy placement where iOS developers read: the homepage, every docs page and the README. Monthly, cancel any time."
         />
         <Reveal>
           <RevealGroup className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" stagger={0.08}>
@@ -122,7 +124,7 @@ export function SponsorTiers({ sponsors }: { sponsors: Sponsor[] }) {
           </RevealGroup>
         </Reveal>
         <Reveal>
-          <p className="mt-5 text-[13.5px] text-subtle">Need an invoice, a yearly plan or a custom amount? <a href={sponsorLinks.email} className="u-link font-medium text-foreground">Email saivion@swiftpieces.com</a>.</p>
+          <p className="mt-5 text-center text-[13px] text-subtle">Need an invoice, a yearly plan or a custom amount? <a href={sponsorLinks.email} className="u-link font-medium text-foreground">Email saivion@swiftpieces.com</a>.</p>
         </Reveal>
       </Container>
     </section>
@@ -207,6 +209,7 @@ export function SponsorWall({ sponsors }: { sponsors: Sponsor[] }) {
     <section className={band}>
       <Container>
         <SectionHead
+          centered
           title={sponsors.length ? "Thank you to the sponsors keeping it free." : "Be the first to sponsor SwiftPieces."}
           body={sponsors.length ? "Every name here pays for work that stays free for everyone." : "Every seat below is open. The first sponsors are listed first, and stay at the top of their tier."}
         />
@@ -274,15 +277,15 @@ export function SponsorUse() {
   return (
     <section className={band}>
       <Container>
-        <SectionHead title="What sponsorship pays for." />
+        <SectionHead centered title={<>What sponsorship pays for. <span className="text-subtle">All of it stays free.</span></>} />
         <RevealGroup className="grid gap-4 md:grid-cols-3" stagger={0.08}>
           {items.map((it, i) => (
             <RevealItem key={it.title} className="h-full">
-              {/* Numbered tiles, as on pro.swiftpieces.com: the index, then the point well below it. */}
-              <div className="tray-card flex h-full min-h-[200px] flex-col px-[22px] pt-5 pb-6">
-                <span className="text-[13px] text-subtle tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="mt-auto pt-12 text-[18px] font-medium tracking-[-0.015em]">{it.title}</h3>
-                <p className="mt-1.5 text-[13.5px] leading-5 text-pretty text-muted">{it.body}</p>
+              {/* The /pro "What you get" tile: the large number at the top, the name and line at the foot. */}
+              <div className="tray-card flex h-full min-h-[220px] flex-col p-[22px] text-foreground">
+                <span className="text-[56px] leading-none font-normal tracking-[-0.04em] tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="mt-auto pt-10 text-[15px] font-medium tracking-[-0.01em]">{it.title}</h3>
+                <p className="mt-1 text-[13px] leading-[19px] text-pretty text-muted">{it.body}</p>
               </div>
             </RevealItem>
           ))}
