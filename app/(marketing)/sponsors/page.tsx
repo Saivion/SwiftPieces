@@ -27,10 +27,8 @@ export default async function SponsorsPage() {
       <SponsorTiers sponsors={sponsors} />
       <SponsorWall sponsors={sponsors} />
       <SponsorUse />
-      {/* The FAQ closes this page (on /pro an offer card follows it), so it carries the closing gap below itself. */}
-      <div className="pb-12 sm:pb-[68px]">
-        <Questions items={sponsorFaqs} spacing={band} body="How sponsorship works, what each tier gets and how it relates to Pro." />
-      </div>
+      {/* Stacked and centred with the same closing gap, as the FAQ that ends /pro. */}
+      <Questions items={sponsorFaqs} spacing={`${band} pb-24 sm:pb-32`} stacked title="Questions before you sponsor" body="How sponsorship works, what each tier gets and how it relates to Pro." />
     </LandingFrame>
   );
 }
