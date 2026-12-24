@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HoverLink } from "@/components/ui/hover-link";
 import { Container } from "@/components/ui/container";
 import { Logo } from "@/components/ui/logo";
 import { pro, site } from "@/lib/site";
@@ -44,9 +45,9 @@ export function Footer() {
                 <ul className="flex flex-col">
                   {col.links.map((l) => (
                     <li key={l.label}>
-                      <Link href={l.href} className="block text-[13px] leading-[27px] font-medium text-subtle transition-colors duration-200 hover:text-foreground">
+                      <HoverLink href={l.href} className="block text-[13px] leading-[27px] font-medium text-subtle transition-colors duration-200 hover:text-foreground">
                         {l.label}
-                      </Link>
+                      </HoverLink>
                     </li>
                   ))}
                 </ul>

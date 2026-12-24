@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { Reveal } from "@/components/effects/reveal";
 import { Band, LandingHead, Tile } from "@/components/landing/frame";
+import { Parallax, Tilt } from "@/components/sections/stage";
 import { TileShader, type TileShaderMode } from "@/components/landing/tile-shader";
 import { getRegistryIndex, getRegistryItem, piecePath } from "@/lib/registry";
 import { categories, categoryTitle } from "@/lib/categories";
@@ -887,11 +887,12 @@ function VariantD() {
 
 /* ---------- E: Clear glass (2026-12-16, the C10-Home boards). Tray-and-well tiles, ink and greys, no
    shaders: a phone with Date Strip and its file, the count, the empty dependencies, both looks, the craft. ---------- */
-/** A tray-and-well tile: the well framed by an 8px tray, radius 28; its words at the top left. */
+/**
+ * A tray-and-well tile: the well framed by an 8px tray, radius 28; its words at the top left. It tracks the
+ * pointer like the agent scene (Saivion, 2026-12-22), and its visual sits in a `Parallax` layer that drifts with it.
+ */
 function WellTile({ href, className, children }: { href?: string; className?: string; children: ReactNode }) {
-  const cls = cn("tray-card group relative flex min-w-0 flex-col overflow-hidden text-foreground", className);
-  if (!href) return <div className={cls}>{children}</div>;
-  return <Link href={href} className={cls}>{children}</Link>;
+  return <Tilt href={href} className={cn("tray-card group relative flex min-w-0 flex-col overflow-hidden text-foreground", className)}>{children}</Tilt>;
 }
 function GlassWords({ title, line }: { title: ReactNode; line: ReactNode }) {
   return (
@@ -961,32 +962,41 @@ function VariantE() {
     <>
       <WellTile href={pageOf("SlideToPay")} className="h-[440px] md:col-span-8">
         <GlassWords {...T.file} />
-        <GlassEditor className="absolute right-6 bottom-0 left-6 h-[330px] md:left-[38%]" />
+        {/* Runs 16px past the well's bottom edge, so drifting up never shows its foot. */}
+        <Parallax depth={10} className="absolute right-6 -bottom-4 left-6 md:left-[38%]">
+          <GlassEditor className="h-[346px]" />
+        </Parallax>
       </WellTile>
       <WellTile href="/components" className="h-[260px] md:col-span-4 md:h-[440px]">
         <GlassWords {...T.count} />
-        <div className="relative mt-auto flex items-baseline gap-3 px-[22px] pb-[22px]">
+        <Parallax depth={10} className="relative mt-auto flex items-baseline gap-3 px-[22px] pb-[22px]">
           <span className="text-[72px] leading-none tracking-[-0.05em] tabular-nums">{total}</span>
           <span className="text-[13px] text-muted">pieces in {byCat.length} categories</span>
-        </div>
+        </Parallax>
       </WellTile>
       <WellTile className="h-[300px] md:col-span-4">
         <GlassWords {...T.deps} />
-        <CodeCard className="mx-[22px] mt-auto mb-[22px]">
-          <p>dependencies: [</p>
-          <p className="pl-4 text-subtle">// nothing</p>
-          <p>]</p>
-        </CodeCard>
+        <Parallax depth={10} className="mx-[22px] mt-auto mb-[22px]">
+          <CodeCard>
+            <p>dependencies: [</p>
+            <p className="pl-4 text-subtle">// nothing</p>
+            <p>]</p>
+          </CodeCard>
+        </Parallax>
       </WellTile>
       <WellTile href="/docs/mcp" className="h-[300px] md:col-span-4">
         <GlassWords {...T.agent} />
-        <AgentAsk className="mx-[22px] mt-auto mb-[22px]" />
+        <Parallax depth={10} className="mx-[22px] mt-auto mb-[22px]">
+          <AgentAsk />
+        </Parallax>
       </WellTile>
       <WellTile href={pageOf("TimerDial")} className="h-[300px] md:col-span-4">
         <GlassWords {...T.done} />
-        <ul className="relative mt-auto flex flex-wrap gap-1.5 px-[22px] pb-[22px]">
-          {CHIPS.map((c) => <li key={c} className="chip h-7 rounded-[11px] px-2.5 text-[12.5px]">{c}</li>)}
-        </ul>
+        <Parallax depth={10} className="relative mt-auto px-[22px] pb-[22px]">
+          <ul className="flex flex-wrap gap-1.5">
+            {CHIPS.map((c) => <li key={c} className="chip h-7 rounded-[11px] px-2.5 text-[12.5px]">{c}</li>)}
+          </ul>
+        </Parallax>
       </WellTile>
     </>
   );
