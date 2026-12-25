@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { useSearchContext } from "fumadocs-ui/contexts/search";
+import { prefetchSearch } from "@/components/search/search-dialog";
 import type * as PageTree from "fumadocs-core/page-tree";
 import { cn } from "@/lib/cn";
 import { SidebarFolder, SidebarFolderContent, SidebarFolderLink, SidebarFolderTrigger, useFolder, useFolderDepth, useSidebar } from "fumadocs-ui/components/sidebar/base";
@@ -146,7 +147,7 @@ export function SidebarFilter({ title = "Docs", meta, studio = false }: { title?
     <label className="flex h-9 items-center gap-2 rounded-[15px] bg-[var(--docs-fill)] pl-3 pr-1.5 text-[13px] text-muted ring-1 ring-transparent transition-shadow focus-within:ring-[var(--line-strong)] max-md:h-10 max-md:rounded-[17px]">
       <svg aria-hidden viewBox="0 0 16 16" className="ai ai-search size-3.5 shrink-0 overflow-visible" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5L14 14" strokeLinecap="round" /></svg>
       <input ref={ref} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter…" className="min-w-0 flex-1 bg-transparent text-foreground placeholder:text-subtle focus:outline-none max-md:text-[16px]" aria-label="Filter sidebar" />
-      <button type="button" onClick={() => setOpenSearch(true)} title="Search docs" className="shrink-0 rounded-[8px] px-1.5 py-0.5 font-sans text-[10.5px] text-subtle shadow-[inset_0_0_0_1px_var(--line-strong)] transition-colors hover:bg-fill hover:text-foreground max-md:px-2 max-md:py-1 max-md:font-sans max-md:text-[11.5px]">
+      <button type="button" onClick={() => setOpenSearch(true)} onPointerEnter={prefetchSearch} onFocus={prefetchSearch} title="Search docs" className="shrink-0 rounded-[8px] px-1.5 py-0.5 font-sans text-[10.5px] text-subtle shadow-[inset_0_0_0_1px_var(--line-strong)] transition-colors hover:bg-fill hover:text-foreground max-md:px-2 max-md:py-1 max-md:font-sans max-md:text-[11.5px]">
         <span className="max-md:hidden">⌘K</span>
         <span className="md:hidden">Search</span>
       </button>

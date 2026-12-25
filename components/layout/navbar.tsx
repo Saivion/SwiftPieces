@@ -14,6 +14,7 @@ import { ThemeButton, ThemeToggle } from "@/components/layout/theme-toggle";
 import { cn } from "@/lib/cn";
 import { pro } from "@/lib/site";
 import { PromoBar } from "@/components/announce/promo-bar";
+import { prefetchSearch } from "@/components/search/search-dialog";
 import type { Promo } from "@/lib/promo";
 
 type NavLink = { label: string; href: string; badge?: string };
@@ -215,6 +216,8 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
             <button
               type="button"
               onClick={() => setOpenSearch(true)}
+              onPointerEnter={prefetchSearch}
+              onFocus={prefetchSearch}
               className={cn(NAV_ICON, "hidden md:flex")}
               aria-label="Search"
               title="Search (⌘K)"
