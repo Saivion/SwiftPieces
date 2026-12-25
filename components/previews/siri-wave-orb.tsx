@@ -12,8 +12,12 @@ import { useEffect, useRef } from "react";
 /** Eight hex colours in kernel order: four bands, ground wash, crest, rim cool, rim warm. */
 export type OrbPalette = { bands: [string, string, string, string]; ground: string; crest?: string; cool: string; warm: string };
 
-/** The Siri Wave colours, same as the Metal pieces' `.siri`. */
-export const SIRI: OrbPalette = { bands: ["#2b5cff", "#ff4fa3", "#ff6a2b", "#e3170a"], ground: "#12082e", crest: "#ffffff", cool: "#4d8aff", warm: "#ff4a1a" };
+/** The default orb colours (Clear glass look): pearl membranes in a graphite glass ball, the faintest cool and warm
+ *  rims so it still reads as glass. The Metal pieces' original `.siri` colours are kept as `SIRI_COLOR`. */
+export const SIRI: OrbPalette = { bands: ["#8e949c", "#e4e0da", "#b4b8c0", "#f6f4f0"], ground: "#17171a", crest: "#ffffff", cool: "#c9ced6", warm: "#e3ddd5" };
+
+/** The Siri Wave colours, same as the Metal pieces' `.siri`, for a host that opts into colour. */
+export const SIRI_COLOR: OrbPalette = { bands: ["#2b5cff", "#ff4fa3", "#ff6a2b", "#e3170a"], ground: "#12082e", crest: "#ffffff", cool: "#4d8aff", warm: "#ff4a1a" };
 
 const UNIFORMS = ["C0", "C1", "C2", "C3", "BG", "HI", "COOL", "WARM"] as const;
 

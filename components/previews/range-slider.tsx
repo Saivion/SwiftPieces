@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
-import { blocks, font, ground, ink } from "./palette";
+import { accent, font, ground, signal } from "./palette";
 import { curve, follow, ms, reduced, rubberBand, t } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -248,7 +248,7 @@ function Track({ lower, upper, fill }: { lower: Place; upper: Place; fill: strin
   return (
     <div className="relative" style={{ width: u(W), height: u(TARGET) }}>
       {/* Resting a neck's width from each thumb, so it joins them through necks and the thumbs stay clear glass. */}
-      <Liquid tint={fill} className="absolute" style={{
+      <Liquid radius={TRACK * 0.42} tint={fill} className="absolute" style={{
         top: u((TARGET - TRACK) / 2), height: u(TRACK), left: `calc(var(--rs-lo) + ${u(SPAN_INSET)})`, width: `max(0px, calc(var(--rs-hi) - var(--rs-lo) - ${u(SPAN_INSET * 2)}))`,
         "--rs-lo": u(lower.x), "--rs-hi": u(upper.x),
         transition: [lower.moveFor("--rs-lo"), upper.moveFor("--rs-hi")].join(", "),
@@ -284,7 +284,7 @@ export function RangeSliderPreview() {
       <style>{sliderProperties}</style>
       <div className="flex flex-col" style={{ width: u(W), gap: u(40) }}>
         <div className="flex flex-col" style={{ gap: u(10) }}>
-          <div className="flex items-baseline tabular-nums" style={{ gap: u(8), fontSize: u(20), fontWeight: 600, lineHeight: 1.2 }}>
+          <div className="flex items-baseline tabular-nums" style={{ gap: u(8), fontSize: u(20), fontWeight: 500, lineHeight: 1.2 }}>
             <span><Roll text={money(pl.v)} roll={!s.grab} /></span>
             <span style={{ color: ground.muted }}>–</span>
             <span><Roll text={money(pu.v)} roll={!s.grab} /></span>
@@ -292,7 +292,7 @@ export function RangeSliderPreview() {
           <div className="relative">
             <Line top={0} />
             <LiquidGroup unit={u(1)} axis="both">
-              <Track lower={pl} upper={pu} fill={blocks.tangerine} />
+              <Track lower={pl} upper={pu} fill={accent.main} />
             </LiquidGroup>
           </div>
         </div>
@@ -304,7 +304,7 @@ export function RangeSliderPreview() {
                   the lower chip, shrinking first, its number blurring away. */}
               <span data-motion className="absolute left-0 top-0" style={{ transform: `translateX(${u(uc)})`, transition: au.move }}>
                 <span className="absolute left-0 top-0" style={{ transform: `translateX(calc(${u(mc - uc)} * var(--rs-merge))) scale(calc(1 - ${1 - liquid.homeScale} * var(--rs-merge)))` }}>
-                  <Liquid tint={au.held && !merged ? blocks.sage : undefined} className="absolute top-0 flex items-center justify-center tabular-nums whitespace-nowrap" style={{ left: 0, width: u(uw), height: u(CHIP_H), transform: "translateX(-50%)", fontSize: u(13), fontWeight: 600, color: au.held && !merged ? ink : ground.text, transition: chipTint }}>
+                  <Liquid radius={CHIP_H * 0.42} tint={au.held && !merged ? signal.fill : undefined} className="absolute top-0 flex items-center justify-center tabular-nums whitespace-nowrap" style={{ left: 0, width: u(uw), height: u(CHIP_H), transform: "translateX(-50%)", fontSize: u(13), fontWeight: 500, color: au.held && !merged ? signal.on : ground.text, transition: chipTint }}>
                     <BudContent out={!merged}>{au.v}</BudContent>
                   </Liquid>
                 </span>
@@ -312,9 +312,9 @@ export function RangeSliderPreview() {
               {/* The lower chip rides its thumb and, merged, the midpoint, widening to read the whole range. */}
               <span data-motion className="absolute left-0 top-0" style={{ transform: `translateX(${u(lc)})`, transition: al.move }}>
                 <span className="absolute left-0 top-0" style={{ transform: `translateX(calc(${u(mc - lc)} * var(--rs-merge)))` }}>
-                  <Liquid tint={(merged ? ageHeld : al.held) ? blocks.sage : undefined} className="absolute top-0 flex items-center justify-center tabular-nums whitespace-nowrap" style={{
-                    left: 0, width: u(merged ? mw : lw), height: u(CHIP_H), transform: "translateX(-50%)", fontSize: u(13), fontWeight: 600,
-                    color: (merged ? ageHeld : al.held) ? ink : ground.text,
+                  <Liquid radius={CHIP_H * 0.42} tint={(merged ? ageHeld : al.held) ? signal.fill : undefined} className="absolute top-0 flex items-center justify-center tabular-nums whitespace-nowrap" style={{
+                    left: 0, width: u(merged ? mw : lw), height: u(CHIP_H), transform: "translateX(-50%)", fontSize: u(13), fontWeight: 500,
+                    color: (merged ? ageHeld : al.held) ? signal.on : ground.text,
                     transition: [t("width", merged ? liquid.home : liquid.split), chipTint].join(", "),
                   }}>
                     {al.v}{merged ? <MorphText text={` – ${au.v}`} /> : null}
@@ -322,7 +322,7 @@ export function RangeSliderPreview() {
                 </span>
               </span>
             </div>
-            <Track lower={al} upper={au} fill={blocks.sage} />
+            <Track lower={al} upper={au} fill={accent.main} />
           </LiquidGroup>
         </div>
       </div>

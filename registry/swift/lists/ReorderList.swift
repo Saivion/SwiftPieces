@@ -11,7 +11,7 @@ import SwiftUI
 
 /// Colors and spacing for `ReorderList`. `.standard` is the house palette.
 public struct ReorderListStyle: Sendable {
-    /// The grip of the row being dragged.
+    /// The grip of the row being dragged: the accent red by default.
     public var accent: Color
     /// The grip at rest.
     public var grip: Color
@@ -22,7 +22,7 @@ public struct ReorderListStyle: Sendable {
 
     public init(
         accent: Color = Color(red: 1, green: 0, blue: 0),
-        grip: Color = ReorderListStyle.adaptive(light: 0x8B8984, dark: 0x6F6D69),
+        grip: Color = ReorderListStyle.adaptive(light: 0x737373, dark: 0x6F6D69),
         spacing: CGFloat = 8,
         cornerRadius: CGFloat = 18
     ) {
@@ -90,7 +90,7 @@ public struct ReorderList<Item: Identifiable, Row: View>: View {
                     .animation(isDragged ? nil : motion.snap, value: to)
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .sensoryFeedback(.selection, trigger: to)
         .sensoryFeedback(.impact(weight: .medium), trigger: lifted)
         .sensoryFeedback(.success, trigger: drops)
@@ -111,7 +111,7 @@ public struct ReorderList<Item: Identifiable, Row: View>: View {
             row(item)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "line.3.horizontal")
-                .font(.body.weight(.semibold))
+                .font(.body.weight(.medium))
                 .foregroundStyle(up ? style.accent : style.grip)
                 .frame(width: 44, height: 44)
                 .contentShape(.rect)
@@ -125,7 +125,7 @@ public struct ReorderList<Item: Identifiable, Row: View>: View {
             if index == 0 { rowHeight = height }
         }
         .background { PieceLiquidGroup(lift: false) { Color.clear.pieceLiquid(shape, interactive: false) } }
-        .shadow(color: .black.opacity(up ? (colorScheme == .dark ? 0.45 : 0.16) : 0), radius: up ? 18 : 0, y: up ? 10 : 0)
+        .shadow(color: .black.opacity(up ? (colorScheme == .dark ? 0.3 : 0.08) : 0), radius: up ? 14 : 0, y: up ? 8 : 0)
         .scaleEffect(up && !reduceMotion ? 1.03 : 1)
         .animation(up ? PieceMotion(reduceMotion: reduceMotion).press : PieceMotion(reduceMotion: reduceMotion).release, value: up)
         .accessibilityElement(children: .combine)
@@ -211,10 +211,10 @@ private struct ReorderListExampleList: Identifiable {
 /// Four task lists, in the order you want them.
 private struct ReorderListExample: View {
     @State private var lists = [
-        ReorderListExampleList(name: "Inbox", color: Color(red: 0.18, green: 0.545, blue: 1), count: 12),
-        ReorderListExampleList(name: "Today", color: Color(red: 1, green: 0.761, blue: 0.102), count: 5),
-        ReorderListExampleList(name: "Upcoming", color: Color(red: 0, green: 0.769, blue: 0.655), count: 8),
-        ReorderListExampleList(name: "Someday", color: Color(red: 1, green: 0, blue: 0.361), count: 21),
+        ReorderListExampleList(name: "Inbox", color: Color(uiColor: .systemGray3), count: 12),
+        ReorderListExampleList(name: "Today", color: Color(uiColor: .systemGray5), count: 5),
+        ReorderListExampleList(name: "Upcoming", color: Color(uiColor: .systemGray4), count: 8),
+        ReorderListExampleList(name: "Someday", color: Color(uiColor: .systemGray2), count: 21),
     ]
 
     var body: some View {
@@ -230,7 +230,7 @@ private struct ReorderListExample: View {
         }
         .frame(width: 300)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(ReorderListStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(ReorderListStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -324,7 +324,7 @@ private struct PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -364,8 +364,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -382,8 +391,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -426,16 +435,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 

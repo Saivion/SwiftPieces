@@ -89,12 +89,12 @@ Every piece moves with one shared language, `PieceMotion`: five spring tiers, na
 - Web previews (`components/previews/`) use the same language through `components/previews/piece-motion.ts`, which turns each spring into a CSS `linear()` easing: `transition: t("transform", "snap")`. A preview should move the way its piece does, so change both together, and keep `piece-motion.ts` in step with `PieceMotion.swift`.
 ## Liquid glass
 
-Every piece is liquid glass: its controls are glass shapes that melt into each other through a neck, anything that appears buds out of the shape that caused it and melts back into it, and all text is semibold. [LIQUID_GLASS.md](LIQUID_GLASS.md) is the rulebook, with a map of how each piece applies it; read it before you change how a piece looks or moves, or make a new one. The `liquid-glass` agent (`.github/agents/liquid-glass.agent.md`) follows it for you.
+Every piece is liquid glass: its controls are glass shapes that melt into each other through a neck, anything that appears buds out of the shape that caused it and melts back into it, and text is set in two weights, regular and medium. [LIQUID_GLASS.md](LIQUID_GLASS.md) is the rulebook, with a map of how each piece applies it; read it before you change how a piece looks or moves, or make a new one. The `liquid-glass` agent (`.github/agents/liquid-glass.agent.md`) follows it for you.
 
 - Draw every control surface with `.pieceLiquid(...)` inside one `PieceLiquidGroup`, never `glassEffect` or a Material by hand: the foundation owns the iOS 26 check, the fallback and Reduce Transparency.
 - Parts of one control rest `PieceLiquid.joined` apart; separate actions rest `PieceLiquid.apart` apart.
 - Anything that appears or leaves buds and melts with `PieceBuds`: born inside its parent, out on the split spring, home with no bounce.
-- One font weight, semibold, for every string and SF Symbol. `swift:typecheck` fails on any other weight and on glass written outside the foundation.
+- Two font weights, regular and medium, for every string and SF Symbol. `swift:typecheck` fails on any other weight and on glass written outside the foundation.
 - The source is `registry/foundation/PieceLiquid.swift`; `npm run motion:sync` copies the sections a piece uses into a `// MARK: - Piece liquid` block, the same way as the motion language. Web previews use `components/previews/piece-liquid.tsx`.
 
 - No secrets, no entitlement code, no database. `npm run audit:public` enforces this.

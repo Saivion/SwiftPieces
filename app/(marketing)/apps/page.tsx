@@ -83,7 +83,7 @@ export default function AppsPage() {
                 Browse {apps.length} apps <Arrow />
               </Button>
               {/* The quiet second way in: words and an arrow that nudges, as on the landing. */}
-              <a href="#screens-title" className="group inline-flex h-[38px] items-center gap-2 px-2 text-[13.5px] font-semibold text-foreground">
+              <a href="#screens-title" className="btn-glass group inline-flex h-9 items-center gap-2 rounded-[15px] px-4 text-[13.5px] font-medium">
                 Browse by screen
                 <Arrow />
               </a>

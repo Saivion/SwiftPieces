@@ -52,7 +52,7 @@ import SwiftUI
 ///
 /// - Parameters:
 ///   - names: Full names, in display order. First name is drawn on top while collapsed.
-///   - images: Optional parallel array of images; `nil` entries fall back to initials on a block color.
+///   - images: Optional parallel array of images; `nil` entries fall back to initials on a neutral fill.
 ///   - size: Diameter of each avatar in points.
 ///   - max: Avatars shown while collapsed before the rest fold into "+N". All fan open.
 ///   - overlap: Fraction of `size` each avatar overlaps the previous one while collapsed, 0–1.
@@ -62,7 +62,7 @@ import SwiftUI
 public struct FanStack: View {
     /// Colors for avatars, the overflow bubble and labels. Colors adapt to light and dark.
     public struct Style: Sendable {
-        /// Avatar fills for initials, picked by a stable hash of the name.
+        /// Avatar fills for initials, picked by a stable hash of the name. Neutral greys by default.
         public var colors: [Color]
         /// Initials color on the fills.
         public var ink: Color
@@ -79,9 +79,11 @@ public struct FanStack: View {
         public var tagFill: Color
         /// The name tag's text on its clear glass.
         public var tagInk: Color
+        /// A 2pt ring inside the top (first) avatar's face: the accent red `#FF0000`. `.clear` leaves it out.
+        public var accent: Color
 
-        public init(colors: [Color] = [0xFF0000, 0x2E8BFF, 0xFFC21A, 0x00C4A7, 0xFF005C, 0xFF8A1F].map(House.hex), ink: Color = House.hex(0x141414), ring: Color = House.adaptive(light: 0xFFFFFF, dark: 0x1C1C1C), overflowFill: Color = House.adaptive(light: 0xEAE8E2, dark: 0x262626), overflowInk: Color = House.adaptive(light: 0x141414, dark: 0xF4F3EF), caption: Color = House.adaptive(light: 0x5C5A56, dark: 0xA6A49F), tagFill: Color = House.adaptive(light: 0x141414, dark: 0xF4F3EF), tagInk: Color = House.adaptive(light: 0x141414, dark: 0xF4F3EF)) {
-            self.colors = colors.isEmpty ? [House.hex(0x2E8BFF)] : colors
+        public init(colors: [Color] = [House.adaptive(light: 0xE4E4E2, dark: 0x3A3A3C), House.adaptive(light: 0xECECEC, dark: 0x2E2E2E), House.adaptive(light: 0xD4D4D2, dark: 0x4A4A4C)], ink: Color = House.adaptive(light: 0x404040, dark: 0xD4D4D4), ring: Color = House.adaptive(light: 0xFFFFFF, dark: 0x1C1C1C), overflowFill: Color = House.adaptive(light: 0xEEEEEE, dark: 0x262626), overflowInk: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), caption: Color = House.adaptive(light: 0x404040, dark: 0xA6A49F), tagFill: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), tagInk: Color = House.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA), accent: Color = Color(red: 1, green: 0, blue: 0)) {
+            self.colors = colors.isEmpty ? [House.adaptive(light: 0xE4E4E2, dark: 0x3A3A3C)] : colors
             self.ink = ink
             self.ring = ring
             self.overflowFill = overflowFill
@@ -89,9 +91,10 @@ public struct FanStack: View {
             self.caption = caption
             self.tagFill = tagFill
             self.tagInk = tagInk
+            self.accent = accent
         }
 
-        /// The Free house palette.
+        /// The Free house palette: neutral avatars with initials, clear glass.
         public static let standard = Style()
 
         /// Builds house colors. Public so `Style` defaults can use it.
@@ -180,7 +183,7 @@ public struct FanStack: View {
             .frame(width: width, height: size + (fanned ? captionRoom : 0), alignment: .topLeading)
             .animation(frameAnimation, value: fanned)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         // The closed stack sinks under the finger, so the 300ms hold answers before the fan opens. Under Reduce Motion it
         // shades instead (darker in light mode, lighter in dark).
         .piecePress(touching && !fanned)
@@ -233,9 +236,12 @@ public struct FanStack: View {
         let grow = reduceMotion ? 1 : (1 + liftScale * rise) * (hidden ? PieceLiquid.homeScale : 1)
         return Face(name: name, image: images?[safe: index] ?? nil, size: size - rim * 2, style: style)
             .overlay {
-                // Reduce Motion doesn't lift, so the avatar under the finger shows a ring instead.
+                // Reduce Motion doesn't lift, so the avatar under the finger shows a ring instead. The top avatar
+                // otherwise carries the accent ring.
                 if reduceMotion, lifted {
                     Circle().strokeBorder(style.overflowInk, lineWidth: 2)
+                } else if index == 0 {
+                    Circle().strokeBorder(style.accent, lineWidth: 2)
                 }
             }
             .padding(rim)
@@ -263,7 +269,7 @@ public struct FanStack: View {
             }
             .overlay(alignment: .top) {
                 Text(name.split(separator: " ").first.map(String.init) ?? name)
-                    .font(.caption.weight(.semibold))
+                    .font(.caption.weight(.medium))
                     .foregroundStyle(lifted ? style.overflowInk : style.caption)
                     .animation(liftAnimation(index, PieceMotion.responsive), value: lifted)
                     .lineLimit(1)
@@ -290,7 +296,7 @@ public struct FanStack: View {
         let home = CGFloat(visibleCount) * (fannedStep - collapsedStep)
         let grow = fanned && !reduceMotion ? PieceLiquid.homeScale : 1
         return Text("+\(overflow)")
-            .font(.system(size: size * 0.36, weight: .semibold, design: .rounded))
+            .font(.system(size: size * 0.36, weight: .medium, design: .rounded))
             .monospacedDigit()
             .foregroundStyle(style.overflowInk)
             .pieceBudContent(out: !fanned)
@@ -496,7 +502,7 @@ public struct FanStack: View {
                     image.resizable().scaledToFill()
                 } else {
                     Text(initials)
-                        .font(.system(size: size * 0.4, weight: .semibold, design: .rounded))
+                        .font(.system(size: size * 0.4, weight: .medium, design: .rounded))
                         .foregroundStyle(style.ink)
                         .frame(width: size, height: size)
                         .background(color)
@@ -538,7 +544,7 @@ public struct FanStack: View {
             // Shrunk by its frame with the name scaled inside, as the avatars are. Under Reduce Motion it fades in place.
             let grow = out || reduceMotion ? 1 : fit
             Text(name)
-                .font(.footnote.weight(.semibold))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(ink)
                 .lineLimit(1)
                 .fixedSize()
@@ -548,7 +554,7 @@ public struct FanStack: View {
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
                 .scaleEffect(grow)
                 .frame(width: width * grow, height: height * grow)
-                .pieceLiquid(Capsule(), interactive: false)
+                .pieceLiquid(PieceSquircle(), interactive: false)
                 // Centred on its rest place or on the avatar's centre: the frame shrinks about the top otherwise.
                 .frame(height: height)
                 .offset(y: out || reduceMotion ? rest : home)
@@ -576,7 +582,7 @@ private struct FanStackExample: View {
             max: 3
         )
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(House.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(House.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -730,7 +736,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -770,8 +776,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -788,8 +803,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -832,16 +847,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -868,6 +884,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -1008,7 +1044,7 @@ Avatar group that expands into a selectable fan of liquid glass bubbles. Collaps
 - Fanned, the avatars are separate choices and rest apart, each its own bubble, so opening pulls them apart through necks that thin and snap. Avatars past `max` wait inside the "+N" bubble, shrunk with their faces hidden; as the fan opens they bud out of it while the "+N" bubble travels out with the first of them and melts into it, its count blurring away. Folding reverses: the hidden avatars melt home into the "+N" bubble as it buds back out.
 - While fanned, the avatar under the finger lifts with a little give (14% larger, a 4pt rise) and the avatars either side rise a little after it on looser springs, so a scrub rolls along the hand instead of hopping. Its full name buds out of it in a clear glass tag that rests a neck's width above it, joined to it, and melts back in when the finger moves on; its first name below turns to the stronger ink, and `.selection` ticks per crossing. The lift is height only, never sideways, so the avatar that looks lifted is the one a release picks.
 - Releasing on an avatar calls `onSelect` at once with a solid impact; the avatar drops back into the hand and the fold follows 100ms later, so the choice reads before the stack closes. Releasing a hold on empty space leaves the fan open; a tap on empty space closes it. A touch the system cancels (a scroll takes over) lets go without picking.
-- Initials sit on solid house blocks with dark ink, picked by a stable FNV-1a hash of the name. `Style` sets the block list, ink, the "+N" text, the captions and the tag's text. `ring`, `overflowFill` and `tagFill` no longer do anything: the cut, the "+N" bubble and the tag are glass.
+- Initials sit on solid house blocks with dark ink, picked by a stable FNV-1a hash of the name. The top (first) avatar's face carries a 2pt ring inside its edge in the accent red `#FF0000` (`Style.accent`; pass `.clear` to leave it out). `Style` sets the block list, ink, the "+N" text, the captions, the tag's text and that accent. `ring`, `overflowFill` and `tagFill` no longer do anything: the cut, the "+N" bubble and the tag are glass.
 - Every name is in the hierarchy at all times. Opening staggers 35ms per avatar: the shown avatars spring apart on an elastic spring, the fan's signature give, firmed up so none swings into its neighbour's merge distance; the hidden ones bud out on the bud's split spring. Closing reverses, last avatar first, the shown ones on a quick spring with no overshoot and the hidden ones melting home with no bounce. Larger groups stagger tighter so the whole cascade stays within 200ms, and the frame moves halfway through it (with a small give opening, firm closing), so the layout around the stack moves with the avatars rather than ahead of them. First names arrive once their avatar has nearly landed.
 - Fanned, the avatars sit 26pt apart, so six at the default 44pt take about 394pt: give a big group the room, or a smaller `size`. The tag draws about 40pt above the avatars and first names 24pt below while fanned (the frame grows for the names only), so leave room above the stack. The tag is centred over its avatar, so on an end avatar a long name reaches past the stack's end by up to half its width: leave room beside the stack too.
 - `images` is a parallel array; it may be shorter than `names`, and `nil` entries fall back to initials.
@@ -1026,7 +1062,7 @@ FanStackExample().preferredColorScheme(.light)
 | Parameter | Description |
 | --- | --- |
 | `names` | Full names, in display order. First name is drawn on top while collapsed. |
-| `images` | Optional parallel array of images; `nil` entries fall back to initials on a block color. |
+| `images` | Optional parallel array of images; `nil` entries fall back to initials on a neutral fill. |
 | `size` | Diameter of each avatar in points. |
 | `max` | Avatars shown while collapsed before the rest fold into "+N". All fan open. |
 | `overlap` | Fraction of `size` each avatar overlaps the previous one while collapsed, 0–1. |

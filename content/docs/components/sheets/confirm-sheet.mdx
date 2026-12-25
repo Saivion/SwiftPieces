@@ -54,9 +54,9 @@ import SwiftUI
 ///   - message: Supporting copy under the title.
 ///   - confirmTitle: Primary button title.
 ///   - cancelTitle: Secondary button title, on a neutral glass capsule that buds out of the primary as the card lands.
-///   - isDestructive: Uses the destructive tile and the signal-tinted primary button, and plays a `.warning` haptic on present.
+///   - isDestructive: Uses the destructive tile and the red primary button, and plays a `.warning` haptic on present.
 ///   - style: Colors and corner radius. Defaults to the SwiftPieces house palette, adapting to light and dark.
-///   - confirm: Async handler for the primary button. Cancel melts back into the button, which spins and reads Working until it returns, then turns sage with a check and Done that the tile answers a beat later, then the card dismisses.
+///   - confirm: Async handler for the primary button. Cancel melts back into the button, which spins and reads Working until it returns, then turns green with a check and Done that the tile answers a beat later, then the card dismisses.
 public extension View {
     func confirmSheet(isPresented: Binding<Bool>, inline: Bool = false, systemImage: String, title: String, message: String, confirmTitle: String = "Confirm", cancelTitle: String = "Cancel", isDestructive: Bool = false, style: ConfirmSheet.Style = .standard, confirm: @escaping () async -> Void) -> some View {
         modifier(ConfirmSheet.Presenter(isPresented: isPresented, inline: inline, style: style, card: ConfirmSheet(isPresented: isPresented, systemImage: systemImage, title: title, message: message, confirmTitle: confirmTitle, cancelTitle: cancelTitle, isDestructive: isDestructive, style: style, confirm: confirm)))
@@ -77,13 +77,14 @@ public struct ConfirmSheet: View {
         public var onLabel: Color
         /// The grabber. Since the liquid glass refactor the cancel button is neutral glass, so this no longer colors it.
         public var quiet: Color
-        /// Glyphs and text on solid blocks and tinted glass.
+        /// Text on the destructive and done primary button, and the tile's check once done (white on red and green).
         public var ink: Color
-        /// Icon tile for non-destructive cards.
+        /// Icon tile for non-destructive cards: a neutral fill with the label-coloured glyph.
         public var tile: Color
-        /// Icon tile for destructive cards.
+        /// Icon tile for destructive cards: a neutral fill with the glyph in `destructive` red.
         public var destructiveTile: Color
-        /// The glass tint of the primary button on destructive cards.
+        /// The glass tint of the primary button on destructive cards, and the destructive tile's glyph. The accent red
+        /// `#FF0000`, the SwiftPieces red: the one filled red button the house allows, inside a delete confirm.
         public var destructive: Color
         /// The tile, and the primary button's glass tint, once `confirm` has finished.
         public var success: Color
@@ -91,17 +92,17 @@ public struct ConfirmSheet: View {
         public var cornerRadius: CGFloat
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(surface: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, onLabel: Color? = nil, quiet: Color? = nil, ink: Color? = nil, tile: Color? = nil, destructiveTile: Color? = nil, destructive: Color? = nil, success: Color? = nil, cornerRadius: CGFloat = 34) {
+        public init(surface: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, onLabel: Color? = nil, quiet: Color? = nil, ink: Color? = nil, tile: Color? = nil, destructiveTile: Color? = nil, destructive: Color? = nil, success: Color? = nil, cornerRadius: CGFloat = 30) {
             self.surface = surface ?? adaptive(light: 0xFFFFFF, dark: 0x1C1C1C)
-            self.label = label ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
-            self.onLabel = onLabel ?? adaptive(light: 0xF4F3EF, dark: 0x141414)
-            self.quiet = quiet ?? adaptive(light: 0xEEECE7, dark: 0x2A2A2A)
-            self.ink = ink ?? adaptive(light: 0x141414, dark: 0x141414)
-            self.tile = tile ?? adaptive(light: 0x2E8BFF, dark: 0x2E8BFF)
-            self.destructiveTile = destructiveTile ?? adaptive(light: 0xFF0000, dark: 0xFF0000)
-            self.destructive = destructive ?? adaptive(light: 0xFF0000, dark: 0xFF0000)
-            self.success = success ?? adaptive(light: 0x00C4A7, dark: 0x00C4A7)
+            self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xB8B8B8)
+            self.onLabel = onLabel ?? adaptive(light: 0xFAFAFA, dark: 0x0A0A0A)
+            self.quiet = quiet ?? adaptive(light: 0xEBEBEB, dark: 0x2A2A2A)
+            self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0xFFFFFF)
+            self.tile = tile ?? adaptive(light: 0xECECEC, dark: 0x2A2A2A)
+            self.destructiveTile = destructiveTile ?? adaptive(light: 0xECECEC, dark: 0x2A2A2A)
+            self.destructive = destructive ?? Color(red: 1, green: 0, blue: 0)
+            self.success = success ?? adaptive(light: 0x1F8F45, dark: 0x1F8F45)
             self.cornerRadius = cornerRadius
         }
 
@@ -143,7 +144,7 @@ public struct ConfirmSheet: View {
     }
 
     private var busy: Bool { phase == .confirming || phase == .done }
-    /// The primary's glass: signal on a destructive card, the label color on any other, sage once it is done.
+    /// The primary's glass: red on a destructive card, ink (the label color) on any other, green once it is done.
     private var primaryTint: Color { phase == .done ? style.success : (isDestructive ? style.destructive : style.label) }
     private var primaryText: Color { phase == .done || isDestructive ? style.ink : style.onLabel }
     private var primaryTitle: String {
@@ -157,17 +158,17 @@ public struct ConfirmSheet: View {
     public var body: some View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
         VStack(alignment: .leading, spacing: 0) {
-            Capsule()
+            PieceSquircle()
                 .fill(style.quiet)
                 .frame(width: 36, height: 5)
                 .frame(maxWidth: .infinity)
                 .padding(.bottom, 18)
                 .accessibilityHidden(true)
 
-            // The tile answers the button: it turns into a sage check a beat after the button's own check, and pops.
+            // The tile answers the button: it turns into a green check a beat after the button's own check, and pops.
             Image(systemName: tileDone ? "checkmark" : systemImage)
-                .font(.system(size: 24, weight: .semibold))
-                .foregroundStyle(style.ink)
+                .font(.system(size: 24, weight: .medium))
+                .foregroundStyle(tileDone ? style.ink : (isDestructive ? style.destructive : style.label))
                 .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
                 .symbolEffect(.bounce.down, options: reduceMotion ? .speed(100) : .default, value: presentTick)
                 .frame(width: 60, height: 60)
@@ -177,13 +178,13 @@ public struct ConfirmSheet: View {
                 .accessibilityHidden(true)
 
             Text(title)
-                .font(.system(size: titleSize, weight: .semibold))
+                .font(.system(size: titleSize, weight: .medium))
                 .tracking(-0.6)
                 .foregroundStyle(style.label)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 20)
             Text(message)
-                .font(.body.weight(.semibold))
+                .font(.body.weight(.medium))
                 .foregroundStyle(style.secondaryLabel)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
@@ -205,7 +206,7 @@ public struct ConfirmSheet: View {
         .padding(.top, 10)
         .padding(.bottom, 20)
         .frame(maxWidth: .infinity)
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         // The card resolves its geometry as one piece, so its glass leaves with it when the inline card slides away.
         // Without it the budded cancel capsule's glass was left behind for a moment on iOS 26.
         .geometryGroup()
@@ -226,7 +227,7 @@ public struct ConfirmSheet: View {
     }
 
     /// The primary action on a capsule of glass. While `confirm` runs a spinner sharpens in beside a label that morphs to
-    /// Working; when it returns the spinner gives way to a check, the label morphs to Done and the glass turns sage.
+    /// Working; when it returns the spinner gives way to a check, the label morphs to Done and the glass turns green.
     private var primaryButton: some View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
         return Button(role: isDestructive ? .destructive : nil) {
@@ -258,15 +259,15 @@ public struct ConfirmSheet: View {
                     case .done: Image(systemName: "checkmark").transition(motion.swap)
                     default: EmptyView()
                     }
-                    ConfirmSheetLabel(text: primaryTitle, font: .headline.weight(.semibold))
+                    ConfirmSheetLabel(text: primaryTitle, font: .headline.weight(.medium))
                 }
             }
-            .font(.headline.weight(.semibold))
+            .font(.headline.weight(.medium))
             .foregroundStyle(primaryText)
             .padding(.horizontal, 20)
             .frame(maxWidth: .infinity, minHeight: 56)
-            .contentShape(.capsule)
-            .pieceLiquid(.capsule, tint: primaryTint, interactive: false)
+            .contentShape(PieceSquircle())
+            .pieceLiquid(PieceSquircle(), tint: primaryTint, interactive: false)
         }
         .buttonStyle(PieceLiquidPressStyle())
         .disabled(busy)
@@ -286,7 +287,7 @@ public struct ConfirmSheet: View {
 
     private func cancelLabel(out: Bool) -> some View {
         Text(cancelTitle)
-            .font(.headline.weight(.semibold))
+            .font(.headline.weight(.medium))
             .foregroundStyle(style.label)
             .pieceBudContent(out: out)
             .padding(.horizontal, 20)
@@ -303,8 +304,8 @@ public struct ConfirmSheet: View {
             isPresented = false
         } label: {
             cancelLabel(out: out)
-                .contentShape(.capsule)
-                .pieceLiquid(.capsule, interactive: false)
+                .contentShape(PieceSquircle())
+                .pieceLiquid(PieceSquircle(), interactive: false)
         }
         .buttonStyle(PieceLiquidPressStyle())
         .disabled(busy)
@@ -370,7 +371,11 @@ public struct ConfirmSheet: View {
                                 .accessibilityHidden(true)
                             measured
                                 .background(style.surface, in: .rect(cornerRadius: style.cornerRadius, style: .continuous))
-                                .shadow(color: .black.opacity(0.22), radius: 34, y: 14)
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: style.cornerRadius, style: .continuous)
+                                        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+                                }
+                                .shadow(color: .black.opacity(0.12), radius: 24, y: 12)
                                 .padding(.horizontal, 10)
                                 .padding(.bottom, 10)
                                 .offset(y: dragOffset)
@@ -533,7 +538,7 @@ private struct ConfirmSheetExample: View {
     var body: some View {
         Color.clear
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+            .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
             .contentShape(.rect)
             .onTapGesture { confirming = true }
             .confirmSheet(isPresented: $confirming, inline: true, systemImage: "trash", title: "Delete this note?", message: "It will be removed from your iPhone, iPad and Mac. This can't be undone.", confirmTitle: "Delete note", isDestructive: true) {
@@ -718,7 +723,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, bud, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -758,8 +763,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -776,8 +790,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -820,16 +834,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -856,6 +871,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -1036,7 +1071,7 @@ private final class PieceBuds {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -1130,8 +1165,8 @@ Presents a confirmation card as a bottom sheet, or inline as an overlay in the c
 - Inline mode floats the card at the bottom of the view it is applied to, over a dimmed backdrop. Apply it near the root so the backdrop covers the screen. The solid card slides all the way in from below the screen on a calm spring that lands with a slight give, and leaves faster and firmer than it came; the backdrop fades with it.
 - Drag the inline card down and it stays under your finger while the backdrop brightens; pull it up and it gives with rubber-band resistance. A rigid impact ticks once the moment a flick would commit. Let go past the line and the card leaves at the speed of your flick; short of it, it settles home at the speed you let go, with a small give from below and a livelier one from above. Grab it again while it is settling and it stops right where it is, without a jump. A drag the system interrupts, such as an incoming call, brings the card home too.
 - The card stays solid; its two actions are liquid glass capsules that rest apart, in one glass group. The card presents with a single primary capsule, and as it lands the cancel capsule buds down out of it, pulling a liquid neck that thins and snaps, and settles below. Cancel keeps its place in the layout while it is inside the primary, so the card and a sheet's detent never change height.
-- `confirm` is async. Tapping the primary melts cancel back up into it, and the primary disables while a spinner sharpens in and its label morphs letter by letter to Working. When `confirm` returns the spinner gives way to a check, the label morphs to Done and the glass turns sage, with a `.success` haptic. The tile follows a beat later into a sage check with a small pop, and the card leaves about half a second after that, still showing its outcome. Working and Done go through `String(localized:)`.
-- Destructive cards use a signal tile and signal-tinted glass for the primary, and play `.warning` as the card lands, or on the tap if you confirm before it does. Other cards use a sky tile and glass tinted with the label color. The tile symbol bounces as the card lands on every presentation. Both capsules sink slightly while pressed. All text is semibold.
+- `confirm` is async. Tapping the primary melts cancel back up into it, and the primary disables while a spinner sharpens in and its label morphs letter by letter to Working. When `confirm` returns the spinner gives way to a check, the label morphs to Done and the glass turns green, with a `.success` haptic. The tile follows a beat later into a green check with a small pop, and the card leaves about half a second after that, still showing its outcome. Working and Done go through `String(localized:)`.
+- Destructive cards use a neutral tile with a red glyph and red glass for the primary with a white label, both in the accent red `#FF0000`, the SwiftPieces red (the one filled red button the house allows, inside a delete confirm), and play `.warning` as the card lands, or on the tap if you confirm before it does. Other cards use a neutral tile and ink glass (the label color) for the primary, with the background colour on it. The tile symbol bounces as the card lands on every presentation. Both capsules sink slightly while pressed. All text is medium weight.
 - `Style` sets every color and the card radius (34pt by default). `quiet` colors only the grabber now; the cancel capsule is neutral glass.
 - On iOS 26 the capsules are Liquid Glass and melt into each other through the neck; before that they are frosted glass with a light rim, and with Reduce Transparency they are solid.
 - Under Reduce Motion the card and backdrop crossfade instead of sliding, a drag that falls short settles without overshoot, cancel fades in and out in place instead of budding, the labels crossfade instead of morphing, the capsules dim instead of sinking while pressed, the tile neither bounces nor pops (its color and symbol still change, by crossfade), and the success beat is shorter. The haptics are unchanged.
@@ -1155,6 +1190,6 @@ ConfirmSheetExample()
 | `message` | Supporting copy under the title. |
 | `confirmTitle` | Primary button title. |
 | `cancelTitle` | Secondary button title, on a neutral glass capsule that buds out of the primary as the card lands. |
-| `isDestructive` | Uses the destructive tile and the signal-tinted primary button, and plays a `.warning` haptic on present. |
+| `isDestructive` | Uses the destructive tile and the red primary button, and plays a `.warning` haptic on present. |
 | `style` | Colors and corner radius. Defaults to the SwiftPieces house palette, adapting to light and dark. |
-| `confirm` | Async handler for the primary button. Cancel melts back into the button, which spins and reads Working until it returns, then turns sage with a check and Done that the tile answers a beat later, then the card dismisses. |
+| `confirm` | Async handler for the primary button. Cancel melts back into the button, which spins and reads Working until it returns, then turns green with a check and Done that the tile answers a beat later, then the card dismisses. |

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { blocks, font, ground, ink, signal } from "./palette";
+import { accent, blocks, font, ground, ink, shade } from "./palette";
 import { curve, follow, ms, pressScale, t, tiers } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 
@@ -16,6 +16,16 @@ import { Liquid, LiquidGroup } from "./piece-liquid";
  */
 
 const u = (px: number) => `${(px / 5.6).toFixed(3)}cqw`;
+
+/* Clear glass, local to this preview (skill §4): one glass body with a hairline ring, a top light and one soft
+   shadow; a brighter glass lens marks the selection. */
+const GLASS = "linear-gradient(180deg, var(--pv-glass-solid, #2a2a2d), color-mix(in srgb, var(--pv-glass-solid, #2a2a2d) 70%, var(--pv-bg, #121212)))";
+const glassShadow = (lift = false) => `inset 0 1px 0 var(--pv-glass-rim, rgba(255,255,255,.12)), 0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(2)} ${shade(0.1)}, 0 ${u(lift ? 18 : 12)} ${u(lift ? 34 : 28)} -${u(16)} ${shade(lift ? 0.8 : 0.6)}`;
+const LENS = "var(--pv-glass-light, #3a3a3a)";
+const lensShadow = () => `0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(3)} ${shade(0.3)}`;
+/** A quiet fill (chips, icon tiles, tracks) and the strong hairline (outline badges), both tints of ink. */
+const FILL = "color-mix(in srgb, var(--pv-ink, #fafafa) 7%, transparent)";
+const STRONG = "color-mix(in srgb, var(--pv-ink, #fafafa) 18%, transparent)";
 /** The caption follows the picture on calm's timing without its give, so text never wobbles. */
 const caption = follow({ duration: tiers.calm.duration, bounce: 0 }, 1);
 /** The menu opens a beat behind the card lifting into it. */
@@ -74,8 +84,8 @@ function Cover() {
       </g>
       <path d="M0 46 L573 36" stroke={ink} strokeWidth="3" />
       <path d="M262 118 L292 80 L270 44 M322 118 L292 80 M254 42 H288" stroke={ink} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <rect x="170" y="114" width="230" height="22" rx="8" fill={signal.fill} />
-      <rect x="150" y="130" width="270" height="116" rx="20" fill={signal.fill} />
+      <rect x="170" y="114" width="230" height="22" rx="8" fill={accent.main} />
+      <rect x="150" y="130" width="270" height="116" rx="20" fill={accent.main} />
       <path d="M150 222 H420 V226 A20 20 0 0 1 400 246 H170 A20 20 0 0 1 150 226 Z" fill={ink} opacity="0.16" />
       <g fill={blocks.butter}>
         <rect x="168" y="148" width="40" height="42" rx="7" />
@@ -142,13 +152,13 @@ function Swap({ phase, bones, children, style }: { phase: Phase; bones: ReactNod
   );
 }
 
-const meta: CSSProperties = { fontSize: u(10.5), fontWeight: 600, letterSpacing: "0.04em", textTransform: "uppercase", color: ground.muted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", lineHeight: 1.2 };
+const meta: CSSProperties = { fontSize: u(10.5), fontWeight: 500, letterSpacing: "0.04em", textTransform: "uppercase", color: ground.muted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", lineHeight: 1.2 };
 
 /** The host on a small liquid glass chip: the card's one piece of chrome. */
 function HostChip({ host }: { host: string }) {
   return (
     <LiquidGroup unit={u(1)} style={{ display: "inline-block", maxWidth: "100%" }}>
-      <Liquid style={{ display: "inline-flex", maxWidth: "100%", padding: `${u(4)} ${u(8)}` }}>
+      <Liquid radius={8} style={{ display: "inline-flex", maxWidth: "100%", padding: `${u(4)} ${u(8)}` }}>
         <span style={meta}>{host}</span>
       </Liquid>
     </LiquidGroup>
@@ -188,7 +198,7 @@ export function LinkPreviewPreview() {
           style={{
             position: "relative", zIndex: 2, borderRadius: u(18), overflow: "hidden", background: ground.surface,
             transform: step.press ? `scale(${sink.toFixed(4)})` : lifted ? "scale(1.02)" : "none",
-            boxShadow: lifted ? `0 ${u(18)} ${u(40)} rgba(0,0,0,.28)` : "none",
+            boxShadow: lifted ? glassShadow(true) : "none",
             transition: `${t("transform", cardMotion)}, ${t("box-shadow", lifted ? "reveal" : "dismiss")}`,
           }}
         >
@@ -205,14 +215,14 @@ export function LinkPreviewPreview() {
             style={{ padding: `${u(12)} ${u(16)} ${u(14)}` }}
             bones={<div style={{ display: "flex", flexDirection: "column", gap: u(8), paddingTop: u(3) }}><Bone w="100%" h={13} /><Bone w="72%" h={13} /></div>}
           >
-            <span style={{ ...clamp2, fontSize: u(16), fontWeight: 600, lineHeight: 1.3, letterSpacing: "-0.01em", minHeight: "2.6em" }}>Twelve stops on the old tram line through Lisbon</span>
+            <span style={{ ...clamp2, fontSize: u(16), fontWeight: 500, lineHeight: 1.3, letterSpacing: "-0.01em", minHeight: "2.6em" }}>Twelve stops on the old tram line through Lisbon</span>
           </Swap>
         </div>
 
         {/* Compact card */}
         <div data-motion style={{ display: "flex", alignItems: "center", gap: u(12), padding: `${u(8)} ${u(14)} ${u(8)} ${u(8)}`, borderRadius: u(18), background: ground.surface, filter: lifted ? `blur(${u(3)})` : "none", opacity: lifted ? 0.5 : 1, transition: t(["filter", "opacity"], lifted ? "reveal" : "dismiss") }}>
           <div style={{ position: "relative", width: u(56), height: u(56), flexShrink: 0, borderRadius: u(10), overflow: "hidden", background: ground.field }}>
-            <Develop phase={phase} style={{ display: "flex", alignItems: "center", justifyContent: "center", background: blocks.sky, color: ink, fontFamily: font.rounded, fontWeight: 600, fontSize: u(25) }}>S</Develop>
+            <Develop phase={phase} style={{ display: "flex", alignItems: "center", justifyContent: "center", background: FILL, color: ground.muted, fontFamily: font.stack, fontWeight: 500, fontSize: u(25) }}>S</Develop>
             <Veil phase={phase} />
           </div>
           {/* The chip holds its place through every phase; only the title below it swaps with its bones. */}
@@ -223,7 +233,7 @@ export function LinkPreviewPreview() {
               style={{ alignSelf: "stretch" }}
               bones={<div style={{ display: "flex", flexDirection: "column", gap: u(7), paddingTop: u(2) }}><Bone w="100%" h={11} /><Bone w="66%" h={11} /></div>}
             >
-              <span style={{ ...clamp2, fontSize: u(14), fontWeight: 600, lineHeight: 1.3 }}>Quiet mornings: a note-taking routine that sticks</span>
+              <span style={{ ...clamp2, fontSize: u(14), fontWeight: 500, lineHeight: 1.3 }}>Quiet mornings: a note-taking routine that sticks</span>
             </Swap>
           </div>
         </div>
@@ -233,7 +243,7 @@ export function LinkPreviewPreview() {
           data-motion
           style={{
             position: "absolute", zIndex: 3, top: `calc(100% - ${u(76)})`, left: u(4), width: u(214), borderRadius: u(14), overflow: "hidden",
-            background: ground.raised, boxShadow: `0 ${u(14)} ${u(34)} rgba(0,0,0,.3)`, transformOrigin: "top left", pointerEvents: "none",
+            background: GLASS, boxShadow: glassShadow(true), transformOrigin: "top left", pointerEvents: "none",
             opacity: lifted ? 1 : 0, transform: lifted ? "none" : "scale(.6)", visibility: lifted ? "visible" : "hidden",
             transition: lifted ? `${t(["opacity", "transform"], opening)}, visibility 0s` : `${t(["opacity", "transform"], "dismiss")}, visibility 0s linear ${ms("dismiss")}ms`,
           }}
@@ -245,7 +255,7 @@ export function LinkPreviewPreview() {
                 key={m.label}
                 className="flex items-center justify-between"
                 style={{
-                  height: u(37), paddingInline: u(14), fontSize: u(14.5), fontWeight: 600, borderTop: k ? `1px solid ${ground.line}` : "none",
+                  height: u(37), paddingInline: u(14), fontSize: u(14.5), fontWeight: 500, borderTop: k ? `1px solid ${ground.line}` : "none",
                   // The picked row stays lit while the menu closes, then clears out of sight.
                   background: picked ? ground.control : "transparent", transition: picked ? t("background-color", "press") : `background-color 0s ${ms("dismiss")}ms`,
                 }}

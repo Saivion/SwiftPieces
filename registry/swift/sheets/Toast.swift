@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Toast
-// description: A single liquid glass toast. A glass card carries the message, an optional detail line; as it lands, a tile bubble tinted for its kind buds out of its leading end with a countdown ring that drains around its glyph and pauses while touched, and an action such as Undo buds out of its trailing end as a signal bubble, both joined to the card by liquid necks. Placed inside the safe area so it clears the Dynamic Island and rides above the keyboard.
+// description: A single liquid glass toast. A glass card carries the message, an optional detail line; as it lands, a tile bubble tinted for its kind buds out of its leading end with a countdown ring that drains around its glyph and pauses while touched, and an action such as Undo buds out of its trailing end as a glass bubble, both joined to the card by liquid necks. Placed inside the safe area so it clears the Dynamic Island and rides above the keyboard.
 // category: sheets
 // pro: toast-stack
 // minIOSVersion: "17.0"
@@ -19,7 +19,7 @@ import SwiftUI
 ///   - style: The kind of toast, which picks the tile bubble's tint and default symbol: `.info`, `.success`, `.warning`, or `.error`.
 ///   - duration: Seconds before it dismisses on its own. The countdown pauses while the toast is touched.
 ///   - position: `.top` or `.bottom` edge to slide in from.
-///   - action: Optional trailing button (for example Undo), a signal glass bubble joined to the card. Tapping it swaps its title for a check, runs the handler, then dismisses a beat later.
+///   - action: Optional trailing button (for example Undo), a glass bubble joined to the card. Tapping it swaps its title for a check, runs the handler, then dismisses a beat later.
 ///   - appearance: Colors and corner radius. Defaults to the SwiftPieces house palette, adapting to light and dark.
 public extension View {
     func toast(isPresented: Binding<Bool>, message: String, detail: String? = nil, systemImage: String? = nil, style: Toast.Style = .info, duration: Double = 3, position: Toast.Position = .top, action: Toast.Action? = nil, appearance: Toast.Appearance = .standard) -> some View {
@@ -55,41 +55,46 @@ public struct Toast: ViewModifier {
         }
     }
 
-    /// Colors and shape. `.standard` is the house palette: a neutral glass card, a tile bubble tinted for its kind (sage
-    /// for success, butter for warnings and errors, clear glass for info) and a signal action bubble.
+    /// Colors and shape. `.standard` is the house palette (Clear glass): a neutral glass card, a tile bubble for its kind
+    /// (status green for success, status red for errors, clear glass for info and warnings) and a clear glass action
+    /// bubble with the label colour on it.
     public struct Appearance: Sendable {
         /// The glass tint of the card. `.clear`, the default, leaves it neutral glass.
         public var surface: Color
-        /// Message text, the timer, and the glyph on a clear tile bubble.
+        /// Message text, the glyph on a clear tile bubble and the time-left ring's faint track.
         public var label: Color
         /// Detail text.
         public var secondaryLabel: Color
-        /// Glyphs and text on tinted bubbles.
+        /// Glyphs and text on tinted bubbles (white on the light status colours, ink on the dark ones).
         public var ink: Color
         /// The tile bubble's tint for `.info`. `.clear`, the default, leaves it neutral glass.
         public var info: Color
         /// The tile bubble's tint for `.success`.
         public var success: Color
-        /// The tile bubble's tint for `.warning`.
+        /// The tile bubble's tint for `.warning`. `.clear`, the default, leaves it neutral glass.
         public var warning: Color
         /// The tile bubble's tint for `.error`.
         public var error: Color
-        /// The action bubble's tint.
+        /// The time-left ring on a clear tile bubble: the accent red by default. On a tinted bubble the ring takes `ink`.
+        public var timer: Color
+        /// The action bubble's tint. `.clear`, the default, leaves it neutral glass with the label colour on it; pass
+        /// `.primary` for an ink action (then set `ink` to the background colour).
         public var action: Color
         /// Card corner radius.
         public var cornerRadius: CGFloat
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(surface: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, ink: Color? = nil, info: Color? = nil, success: Color? = nil, warning: Color? = nil, error: Color? = nil, action: Color? = nil, cornerRadius: CGFloat = 22) {
+        public init(surface: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, ink: Color? = nil, info: Color? = nil, success: Color? = nil, warning: Color? = nil, error: Color? = nil, action: Color? = nil, timer: Color? = nil, cornerRadius: CGFloat = 22) {
             self.surface = surface ?? .clear
-            self.label = label ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
-            self.ink = ink ?? adaptive(light: 0x141414, dark: 0x141414)
+            self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xB8B8B8)
+            self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
             self.info = info ?? .clear
-            self.success = success ?? adaptive(light: 0x00C4A7, dark: 0x00C4A7)
-            self.warning = warning ?? adaptive(light: 0xFFC21A, dark: 0xFFC21A)
-            self.error = error ?? adaptive(light: 0xFFC21A, dark: 0xFFC21A)
-            self.action = action ?? adaptive(light: 0xFF0000, dark: 0xFF0000)
+            self.success = success ?? adaptive(light: 0x1F8F45, dark: 0x3CCF6A)
+            self.warning = warning ?? .clear
+            self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)
+            self.action = action ?? .clear
+            self.timer = timer ?? Color(red: 1, green: 0, blue: 0)
             self.cornerRadius = cornerRadius
         }
 
@@ -204,7 +209,7 @@ public struct Toast: ViewModifier {
             }
         }
         .frame(maxWidth: 520)
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         // Sinks toward the finger while held (dims under Reduce Motion). Before the offset, so it presses the toast
         // where it is and the drag itself is never animated.
         .piecePress(phase == .touched, touch: touchPoint)
@@ -237,12 +242,12 @@ public struct Toast: ViewModifier {
     private var card: some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(message)
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(appearance.label)
                 .lineLimit(2)
             if let detail {
                 Text(detail)
-                    .font(.footnote.weight(.semibold))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(appearance.secondaryLabel)
                     .lineLimit(1)
             }
@@ -274,10 +279,10 @@ public struct Toast: ViewModifier {
         let clear = tint == .clear
         return ZStack {
             // The time left: a ring around the glyph that drains clockwise from the top.
-            timerRing(color: clear ? appearance.label : appearance.ink)
+            timerRing(color: clear ? appearance.timer : appearance.ink.opacity(0.62), track: clear ? appearance.label : appearance.ink)
                 .padding(5)
             Image(systemName: systemImage ?? style.symbol)
-                .font(.body.weight(.semibold))
+                .font(.body.weight(.medium))
                 .foregroundStyle(clear ? appearance.label : appearance.ink)
         }
             .pieceBudContent(out: out)
@@ -291,7 +296,7 @@ public struct Toast: ViewModifier {
     /// The action bubble's place, sized by its title, so the card keeps its width while the bubble is inside it.
     private func actionSlot(_ action: Action) -> some View {
         Text(action.title)
-            .font(.subheadline.weight(.semibold))
+            .font(.subheadline.weight(.medium))
             .padding(.horizontal, 18)
             .frame(minWidth: 64, minHeight: bubble)
             .hidden()
@@ -301,7 +306,7 @@ public struct Toast: ViewModifier {
             }
     }
 
-    /// A signal capsule. Home is just inside the card's trailing end. Tapped, its title blurs into a check and it pops.
+    /// A glass action bubble. Home is just inside the card's trailing end. Tapped, its title blurs into a check and it pops.
     private func actionButton(_ action: Action) -> some View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
         let out = buds.isOut("action")
@@ -321,13 +326,13 @@ public struct Toast: ViewModifier {
                     Text(action.title).transition(motion.swap)
                 }
             }
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(appearance.ink)
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(appearance.action == .clear ? appearance.label : appearance.ink)
             .pieceBudContent(out: out)
             .padding(.horizontal, 18)
             .frame(minWidth: 64, minHeight: bubble)
-            .contentShape(.capsule)
-            .pieceLiquid(.capsule, tint: out ? appearance.action : nil, interactive: false)
+            .contentShape(PieceSquircle())
+            .pieceLiquid(PieceSquircle(), tint: out ? appearance.action : nil, interactive: false)
             .pieceLiquidPop(trigger: actionTick)
         }
         .buttonStyle(.plain)
@@ -337,15 +342,15 @@ public struct Toast: ViewModifier {
 
     /// The countdown: a ring that drains clockwise from the top, on a faint track. It holds while touched and once
     /// the action has run, and it is a clock, so it keeps running under Reduce Motion.
-    private func timerRing(color: Color) -> some View {
+    private func timerRing(color: Color, track: Color) -> some View {
         TimelineView(.animation(paused: phase == .touched || phase == .actioned)) { context in
             let consumed = phase == .touched ? elapsed : elapsed + context.date.timeIntervalSince(resumedAt)
             let remaining = max(0, 1 - consumed / duration)
             ZStack {
-                Circle().stroke(color.opacity(0.14), lineWidth: 2.5)
+                Circle().stroke(track.opacity(0.14), lineWidth: 2.5)
                 Circle()
                     .trim(from: 0, to: remaining)
-                    .stroke(color.opacity(0.62), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                    .stroke(color, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
                     .rotationEffect(.degrees(-90))
             }
         }
@@ -482,7 +487,7 @@ private struct ToastExample: View {
     var body: some View {
         Color.clear
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+            .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
             .toast(isPresented: $shown, message: "Conversation archived", detail: "Mira Reyes · Invoice 2291", style: .success, duration: 4, action: .init("Undo") {})
             .task {
                 while !Task.isCancelled {
@@ -677,7 +682,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPop, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPop, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -717,8 +722,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -735,8 +749,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -779,16 +793,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -815,6 +830,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
-import { blocks, font, ground, ink, signal } from "./palette";
+import { accent, font, ground, ink, surface } from "./palette";
 import { curve, shake, t, tiers, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 import { usePieceSound } from "./piece-sound";
@@ -11,16 +11,17 @@ import { usePieceSound } from "./piece-sound";
  * Level Picker, Date Strip and Interest Chips, the component only. Sizes are authored in points as the Swift pieces
  * draw them, converted to `cqw` against the 560 px stage, and each stage is scaled as one picture.
  *
- * Every selection flows the way the Swift pieces' edges do: each edge of the red is its own CSS inset with its own
- * transition, the edge facing the move on the tight spring and the far edge on the responsive one, so the red
- * stretches toward the pick and gathers in. Glass sits in a `LiquidGroup` under the labels, as in Swift.
+ * Every selection flows the way the Swift pieces' edges do: each edge of the selection is its own CSS inset with its
+ * own transition, the edge facing the move on the tight spring and the far edge on the responsive one, so it
+ * stretches toward the pick and gathers in. Clear glass (2026-12-16): actions and on-states are ink with the page
+ * colour as their label, a picked chip or level is a brighter glass lens with a 500 label, tracks are a quiet fill.
  */
 
 const u = (pt: number) => `${(pt / 5.6).toFixed(3)}cqw`;
 const LEAD: Spring = tiers.tight;
 const TRAIL: Spring = tiers.responsive;
 /** Neutral controls: unselected dots, rings and boxes, as the Swift styles' `control` colour. */
-const CONTROL = "var(--pv-control, #4a4a48)";
+const CONTROL = `color-mix(in srgb, ${ground.text} 22%, transparent)`;
 /** A glass group filling its parent. Inline, since the group's own `relative` class would beat an `absolute` one. */
 const FILL: CSSProperties = { position: "absolute", inset: 0 };
 
@@ -50,7 +51,7 @@ function edges(low: string, high: string, forward: boolean): string {
 
 function Stage({ scale, children, style }: { scale: number; children: ReactNode; style?: CSSProperties }) {
   return (
-    <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 600 }}>
+    <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 400 }}>
       <div style={{ transform: `scale(${scale})`, ...style }}>{children}</div>
     </div>
   );
@@ -58,7 +59,7 @@ function Stage({ scale, children, style }: { scale: number; children: ReactNode;
 
 const Check = ({ size, color, style }: { size: number; color: string; style?: CSSProperties }) => (
   <svg viewBox="0 0 24 24" aria-hidden style={{ width: u(size), height: u(size), flex: "none", ...style }}>
-    <path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke={color} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
@@ -87,20 +88,17 @@ export function Switch({ on, unit = u }: { on: boolean; unit?: (pt: number) => s
   const forward = on && !was ? true : !on && was ? false : on;
   const travel = SW_W - SW_IN * 2 - SW_THUMB;
   return (
-    <div className="relative" style={{ width: unit(SW_W), height: unit(SW_H) }}>
-      <LiquidGroup unit={unit(1)} lift={false} style={FILL}>
-        <Liquid style={{ position: "absolute", inset: 0 }} />
-      </LiquidGroup>
-      {/* The fill floods out of the thumb as it crosses. */}
+    <div className="relative" style={{ width: unit(SW_W), height: unit(SW_H), borderRadius: unit(SW_H * 0.42), background: "var(--pv-fill-strong, color-mix(in srgb, var(--pv-text, #fafafa) 12%, transparent))" }}>
+      {/* The accent floods out of the thumb as it crosses; the knob stays white. */}
       <span className="absolute" style={{
-        top: 0, bottom: 0, left: 0, borderRadius: 9999, background: signal.fill,
+        top: 0, bottom: 0, left: 0, borderRadius: unit(SW_H * 0.42), background: accent.main,
         right: unit(on ? 0 : SW_W - SW_H), opacity: on ? 1 : 0,
         transition: [t("right", forward ? LEAD : TRAIL), t("opacity", "value")].join(", "),
       }} />
       <span className="absolute" style={{
         top: unit(SW_IN), bottom: unit(SW_IN), borderRadius: 9999, background: "#fff",
         left: unit(SW_IN + (on ? travel : 0)), right: unit(SW_IN + (on ? 0 : travel)),
-        boxShadow: "0 1px 3px rgba(0,0,0,.25)", transition: edges("left", "right", forward),
+        boxShadow: "0 1px 2px rgba(0,0,0,.18), 0 0 0 .5px rgba(0,0,0,.06)", transition: [edges("left", "right", forward), t("background-color", "value")].join(", "),
       }} />
     </div>
   );
@@ -145,11 +143,11 @@ function Dots({ count, page, timer }: { count: number; page: number; timer?: num
         return (
           <span key={i} className="relative overflow-hidden" style={{
             width: u(open ? DOT_WIDE : DOT), height: u(DOT), borderRadius: 9999,
-            background: open ? (timer === undefined ? signal.fill : "rgba(255,0,0,.32)") : CONTROL,
+            background: open ? (timer === undefined ? accent.main : `color-mix(in srgb, ${ink} 26%, transparent)`) : CONTROL,
             transition: [t("width", spring), `background-color 120ms linear ${open ? 0 : curve(TRAIL).ms * 0.35}ms`].join(", "),
           }}>
             {open && timer !== undefined ? (
-              <span key={timer} className="absolute inset-y-0 left-0" style={{ background: signal.fill, borderRadius: 9999, animation: "pk-timer 2000ms linear forwards" }} />
+              <span key={timer} className="absolute inset-y-0 left-0" style={{ background: accent.main, borderRadius: 9999, animation: "pk-timer 2000ms linear forwards" }} />
             ) : null}
           </span>
         );
@@ -223,10 +221,10 @@ function Box({ on }: { on: boolean }) {
   return (
     <span ref={ref} className="grid place-items-center" style={{
       width: u(RING), height: u(RING), borderRadius: u(7), flex: "none",
-      background: on ? signal.fill : "transparent", boxShadow: on ? "none" : `inset 0 0 0 ${u(2)} ${CONTROL}`,
+      background: on ? accent.main : "transparent", boxShadow: on ? "none" : `inset 0 0 0 ${u(2)} ${CONTROL}`,
       transition: t("background-color", "morph"),
     }}>
-      <Check size={14} color={ink} style={{ opacity: on ? 1 : 0, transition: t("opacity", "value") }} />
+      <Check size={14} color={accent.on} style={{ opacity: on ? 1 : 0, transition: t("opacity", "value") }} />
     </span>
   );
 }
@@ -243,13 +241,13 @@ export function ChoiceGroupPreview() {
           <Card rows={3}>
             {/* The drop: its top and bottom flow on their own springs from ring to ring. */}
             <span className="absolute" style={{
-              left: u(16 + (RING - DROP) / 2), width: u(DROP), borderRadius: 9999, background: signal.fill,
+              left: u(16 + (RING - DROP) / 2), width: u(DROP), borderRadius: 9999, background: accent.main,
               top: u(center(step.speed) - DROP / 2), bottom: u(3 * ROW - center(step.speed) - DROP / 2),
               transition: edges("top", "bottom", step.speed > was),
             }} />
             {SPEEDS.map(([title, price], i) => (
               <Row key={title} last={i === 2}>
-                <span style={{ width: u(RING), height: u(RING), borderRadius: 9999, flex: "none", boxShadow: `inset 0 0 0 ${u(2)} ${i === step.speed ? signal.fill : CONTROL}`, transition: "box-shadow 200ms ease-out" }} />
+                <span style={{ width: u(RING), height: u(RING), borderRadius: 9999, flex: "none", boxShadow: `inset 0 0 0 ${u(2)} ${i === step.speed ? accent.main : CONTROL}`, transition: "box-shadow 200ms ease-out" }} />
                 <span className="flex-1">{title}</span>
                 <span style={{ color: ground.muted }}>{price}</span>
               </Row>
@@ -272,8 +270,14 @@ export function ChoiceGroupPreview() {
 // MARK: - Swatch Picker
 
 const SWATCH = 34, SWATCH_GAP = 14, RING_GAP = 3, RING_W = 2.5;
-const SWATCHES = [blocks.tangerine, blocks.sky, blocks.butter, blocks.sage, blocks.lilac, blocks.sand];
-const SWATCH_STEPS = [1, 4, 2, 0, 5].map((pick) => ({ ms: 900, pick }));
+/** Accent pass 3: a palette of ink, two greys, a pale grey, white and the one accent red, fixed like real paint chips so
+ *  they read the same in both themes, each with the check colour that reads on it. The red is the selection it rests
+ *  on (it holds longest); the scripted picks visit the others and come back. */
+const SWATCHES: { color: string; check: string }[] = [
+  { color: "#0a0a0a", check: "#ffffff" }, { color: "#4a4a4c", check: "#ffffff" }, { color: "#8e8e93", check: "#ffffff" },
+  { color: "#d1d1d6", check: "#0a0a0a" }, { color: "#ffffff", check: "#0a0a0a" }, { color: accent.main, check: accent.on },
+];
+const SWATCH_STEPS = [[5, 1800], [1, 900], [3, 900], [0, 900], [4, 900]].map(([pick, ms]) => ({ ms, pick }));
 
 export function SwatchPickerPreview() {
   const { step } = useLoop(SWATCH_STEPS);
@@ -283,13 +287,13 @@ export function SwatchPickerPreview() {
   return (
     <Stage scale={1.6}>
       <div className="relative flex" style={{ gap: u(SWATCH_GAP), padding: `0 ${u(out)}` }}>
-        {SWATCHES.map((color, i) => (
-          <span key={color} className="grid place-items-center" style={{ width: u(SWATCH), height: u(SWATCH), borderRadius: 9999, background: color }}>
-            <Check size={14} color={ink} style={{ opacity: i === step.pick ? 1 : 0, transform: `scale(${i === step.pick ? 1 : 0.3})`, transition: t(["opacity", "transform"], "success") }} />
+        {SWATCHES.map(({ color, check }, i) => (
+          <span key={color} className="grid place-items-center" style={{ width: u(SWATCH), height: u(SWATCH), borderRadius: 9999, background: color, boxShadow: `inset 0 0 0 1px ${ground.line}` }}>
+            <Check size={14} color={check} style={{ opacity: i === step.pick ? 1 : 0, transform: `scale(${i === step.pick ? 1 : 0.3})`, transition: t(["opacity", "transform"], "success") }} />
           </span>
         ))}
         <span className="pointer-events-none absolute" style={{
-          top: u(-out), bottom: u(-out), borderRadius: 9999, boxShadow: `inset 0 0 0 ${u(RING_W)} ${ground.text}`,
+          top: u(-out), bottom: u(-out), borderRadius: 9999, boxShadow: `inset 0 0 0 ${u(RING_W)} ${accent.main}`,
           left: u(step.pick * pitch), right: u(total - step.pick * pitch - SWATCH),
           transition: edges("left", "right", step.pick > was),
         }} />
@@ -319,8 +323,8 @@ function Slot({ index, chosen, shakeKey }: { index: number; chosen: boolean; sha
   const taken = TAKEN.has(index);
   return (
     <span ref={ref} className="grid place-items-center" style={{
-      width: u(SLOT_W), height: u(SLOT_H), borderRadius: 9999, fontVariantNumeric: "tabular-nums",
-      color: chosen ? ink : taken ? ground.subtle : ground.text, textDecoration: taken ? "line-through" : undefined,
+      width: u(SLOT_W), height: u(SLOT_H), borderRadius: u(SLOT_H * 0.42), fontVariantNumeric: "tabular-nums",
+      color: chosen ? accent.on : taken ? ground.subtle : ground.text, fontWeight: chosen ? 500 : 400, textDecoration: taken ? "line-through" : undefined,
       boxShadow: taken ? `inset 0 0 0 1px color-mix(in srgb, ${ground.subtle} 35%, transparent)` : undefined,
       transition: "color 200ms ease-out",
     }}>{TIMES[index]}</span>
@@ -344,7 +348,7 @@ export function TimeSlotPickerPreview() {
           ))}
         </LiquidGroup>
         <span className="absolute" style={{
-          borderRadius: 9999, background: signal.fill,
+          borderRadius: u(SLOT_H * 0.42), background: accent.main,
           left: u(p.x), right: u(width - p.x - SLOT_W), top: u(p.y), bottom: u(height - p.y - SLOT_H),
           opacity: shown ? 1 : 0, transform: `scale(${shown ? 1 : 0.6})`,
           transition: first || !shown
@@ -373,22 +377,19 @@ export function LevelPickerPreview() {
   return (
     <Stage scale={1.3}>
       <div className="flex flex-col" style={{ width: u(TRACK_W), gap: u(10) }}>
-        <div className="relative" style={{ height: u(TRACK_H) }}>
-          <LiquidGroup unit={u(1)} style={FILL}>
-            <Liquid style={{ position: "absolute", inset: 0 }} />
-          </LiquidGroup>
+        <div className="relative" style={{ height: u(TRACK_H), borderRadius: u(TRACK_H * 0.42), ...surface.fill }}>
           {LEVELS.map((_, i) => (
             <span key={i} className="absolute" style={{ left: u(x(i) + KNOB_W / 2 - 2.5), top: u(TRACK_H / 2 - 2.5), width: u(5), height: u(5), borderRadius: 9999, background: CONTROL }} />
           ))}
           <span className="absolute" style={{
-            top: u(TRACK_IN), bottom: u(TRACK_IN), borderRadius: 9999, background: signal.fill,
+            top: u(TRACK_IN), bottom: u(TRACK_IN), borderRadius: u((TRACK_H - TRACK_IN * 2) * 0.42), ...surface.lens,
             left: u(x(step.level)), right: u(TRACK_W - x(step.level) - KNOB_W),
             transition: edges("left", "right", step.level > was),
           }} />
         </div>
         <div className="relative" style={{ height: u(18), fontSize: u(13) }}>
           {LEVELS.map((name, i) => (
-            <span key={name} className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: u(x(i) + KNOB_W / 2), color: i === step.level ? ground.text : ground.subtle, transition: "color 200ms ease-out" }}>{name}</span>
+            <span key={name} className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: u(x(i) + KNOB_W / 2), color: i === step.level ? accent.main : ground.subtle, fontWeight: i === step.level ? 500 : 400, transition: "color 200ms ease-out" }}>{name}</span>
           ))}
         </div>
       </div>
@@ -427,7 +428,7 @@ function DayPill({ column, forward, pitch }: { column: number; forward: boolean;
   }, [reduced]);
   return (
     <span ref={ref} className="absolute inset-y-0" style={{
-      borderRadius: u(20), background: signal.fill,
+      borderRadius: u(20), background: accent.main,
       left: u(column * pitch), right: u(STRIP_W - column * pitch - (pitch - DAY_GAP)),
       transition: edges("left", "right", forward),
     }} />
@@ -457,10 +458,10 @@ export function DateStripPreview() {
                   const chosen = selWeek === w && step.day % 7 === i;
                   const past = w === 0 && i < 2;
                   return (
-                    <span key={i} className="relative flex flex-col items-center justify-center" style={{ flex: 1, height: u(DAY_H), gap: u(4), color: chosen ? ink : past ? ground.subtle : ground.text, transition: "color 200ms ease-out" }}>
-                      <span style={{ fontSize: u(13), color: chosen ? ink : past ? ground.subtle : ground.muted }}>{WEEKDAYS[i]}</span>
+                    <span key={i} className="relative flex flex-col items-center justify-center" style={{ flex: 1, height: u(DAY_H), gap: u(4), color: chosen ? accent.on : past ? ground.subtle : ground.text, transition: "color 200ms ease-out" }}>
+                      <span style={{ fontSize: u(13), color: chosen ? accent.on : past ? ground.subtle : ground.muted }}>{WEEKDAYS[i]}</span>
                       <span style={{ fontSize: u(20), fontVariantNumeric: "tabular-nums" }}>{date}</span>
-                      <span style={{ width: u(5), height: u(5), borderRadius: 9999, background: chosen ? ink : signal.fill, opacity: w === 0 && i === 2 ? 1 : 0 }} />
+                      <span style={{ width: u(5), height: u(5), borderRadius: 9999, background: chosen ? accent.on : accent.main, opacity: w === 0 && i === 2 ? 1 : 0 }} />
                     </span>
                   );
                 })}
@@ -492,15 +493,12 @@ function Chip({ text, on, dimmed, shakeKey }: { text: string; on: boolean; dimme
   return (
     <span ref={ref} className="relative flex items-center" style={{
       height: u(CHIP_H), paddingLeft: u(on ? 12 : 16), paddingRight: u(16), whiteSpace: "nowrap",
-      color: on ? ink : dimmed ? ground.subtle : ground.text,
+      color: dimmed && !on ? ground.subtle : ground.text, fontWeight: on ? 500 : 400, borderRadius: u(CHIP_H * 0.42), ...surface.fill,
       transition: [t("padding-left", "morph"), "color 200ms ease-out"].join(", "),
     }}>
-      <LiquidGroup unit={u(1)} style={FILL}>
-        <Liquid style={{ position: "absolute", inset: 0 }} />
-      </LiquidGroup>
-      {/* The flood: a dot of red at the leading end that widens to the whole chip. */}
-      <span className="absolute inset-y-0 left-0" style={{ borderRadius: 9999, background: signal.fill, width: on ? "100%" : u(CHIP_H), opacity: on ? 1 : 0, transition: t(["width", "opacity"], "morph") }} />
-      <Check size={14} color={ink} style={{ position: "relative", width: on ? u(14) : 0, marginRight: on ? u(6) : 0, opacity: on ? 1 : 0, transition: t(["width", "margin-right", "opacity"], "morph") }} />
+      {/* The flood: a bright glass lens from the leading end that widens to the whole chip. */}
+      <span className="absolute inset-y-0 left-0" style={{ borderRadius: u(CHIP_H * 0.42), ...surface.lens, width: on ? "100%" : u(CHIP_H), opacity: on ? 1 : 0, transition: t(["width", "opacity"], "morph") }} />
+      <Check size={14} color={accent.main} style={{ position: "relative", width: on ? u(14) : 0, marginRight: on ? u(6) : 0, opacity: on ? 1 : 0, transition: t(["width", "margin-right", "opacity"], "morph") }} />
       <span className="relative">{text}</span>
     </span>
   );

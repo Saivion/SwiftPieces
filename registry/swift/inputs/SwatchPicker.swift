@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Swatch Picker
-// description: "A row of color swatches for tags, lists, calendars and themes. The selection ring flows to the swatch you tap like liquid, its leading edge reaching the new swatch first and the trailing edge following, and a check pops into the picked swatch in ink or white, whichever reads on it. Each swatch is a named color, so VoiceOver reads its name; the defaults are the SwiftPieces house blocks. A row wider than the screen scrolls."
+// description: "A row of color swatches for tags, lists, calendars and themes. The selection ring flows to the swatch you tap like liquid, its leading edge reaching the new swatch first and the trailing edge following, and a check pops into the picked swatch in ink or white, whichever reads on it. Each swatch is a named color, so VoiceOver reads its name; the defaults are six tag colors in the house palette: ink, greys, white and the accent red. A row wider than the screen scrolls."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -11,14 +11,14 @@ import SwiftUI
 
 /// Colors for `SwatchPicker`. `.standard` is the house palette.
 public struct SwatchPickerStyle: Sendable {
-    /// The selection ring.
+    /// The selection ring: the accent red by default.
     public var ring: Color
     /// The ring's line width.
     public var ringWidth: CGFloat
     /// The gap between the ring and its swatch.
     public var ringGap: CGFloat
 
-    public init(ring: Color = SwatchPickerStyle.adaptive(light: 0x141414, dark: 0xF4F3EF), ringWidth: CGFloat = 2.5, ringGap: CGFloat = 3) {
+    public init(ring: Color = Color(red: 1, green: 0, blue: 0), ringWidth: CGFloat = 2.5, ringGap: CGFloat = 3) {
         self.ring = ring
         self.ringWidth = ringWidth
         self.ringGap = ringGap
@@ -58,14 +58,15 @@ public struct SwatchPicker: View {
         }
     }
 
-    /// The SwiftPieces house blocks: the brand red and five vivid blocks.
+    /// Six tag colors in the house palette: ink, greys, white, then the accent red. The swatches are the content
+    /// here, so they keep their colour; the ring around the pick is the accent red and the check takes ink or white.
     public static let house: [Swatch] = [
+        Swatch("Ink", Color(red: 0.039, green: 0.039, blue: 0.039)),
+        Swatch("Graphite", Color(red: 0.290, green: 0.290, blue: 0.298)),
+        Swatch("Stone", Color(red: 0.557, green: 0.557, blue: 0.576)),
+        Swatch("Mist", Color(red: 0.820, green: 0.820, blue: 0.839)),
+        Swatch("White", Color(red: 1, green: 1, blue: 1)),
         Swatch("Red", Color(red: 1, green: 0, blue: 0)),
-        Swatch("Blue", Color(red: 0.18, green: 0.545, blue: 1)),
-        Swatch("Yellow", Color(red: 1, green: 0.761, blue: 0.102)),
-        Swatch("Teal", Color(red: 0, green: 0.769, blue: 0.655)),
-        Swatch("Pink", Color(red: 1, green: 0, blue: 0.361)),
-        Swatch("Orange", Color(red: 1, green: 0.541, blue: 0.122)),
     ]
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -125,9 +126,11 @@ public struct SwatchPicker: View {
         return Circle()
             .fill(swatch.color)
             .frame(width: size, height: size)
+            // A hairline, so white on a light page and ink on a dark one keep their edge.
+            .overlay { Circle().strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5) }
             .overlay {
                 Image(systemName: "checkmark")
-                    .font(.system(size: size * 0.4, weight: .semibold))
+                    .font(.system(size: size * 0.4, weight: .medium))
                     .foregroundStyle(ink(on: swatch.color))
                     .scaleEffect(chosen ? 1 : 0.3)
                     .opacity(chosen ? 1 : 0)
@@ -179,11 +182,13 @@ public struct SwatchPicker: View {
         withAnimation(.spring(forward ? PieceMotion.responsive : PieceMotion.tight)) { lower = newLower }
     }
 
-    /// The house ink on a light swatch and white on a dark one, by the swatch's luminance as it resolves here.
+    /// The house ink on a light swatch and white on a dark one, by the swatch's luminance as it resolves here. The
+    /// cut sits at 0.3, above the accent red's 0.21 and stone's 0.27, so the check on red and on stone is white, as
+    /// every label on the accent is, and ink on mist and white.
     private func ink(on color: Color) -> Color {
         let c = color.resolve(in: environment)
         let luminance = 0.2126 * Double(c.linearRed) + 0.7152 * Double(c.linearGreen) + 0.0722 * Double(c.linearBlue)
-        return luminance > 0.18 ? Color(red: 0.078, green: 0.078, blue: 0.078) : .white
+        return luminance > 0.3 ? Color(red: 0.039, green: 0.039, blue: 0.039) : .white
     }
 }
 
@@ -204,7 +209,7 @@ private struct SwatchPickerEdge<Content: View>: View, Animatable {
 
 /// A tag color, with the tag it colors.
 private struct SwatchPickerExample: View {
-    @State private var color = SwatchPicker.house[1]
+    @State private var color = SwatchPicker.house[5]
 
     var body: some View {
         VStack(spacing: 28) {
@@ -213,14 +218,14 @@ private struct SwatchPickerExample: View {
                 Circle().fill(color.color).frame(width: 12, height: 12)
                 Text("Weekend trips")
             }
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .background(.background, in: .capsule)
+            .background(.background, in: PieceSquircle())
             .animation(.easeOut(duration: 0.3), value: color)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(SwatchPickerStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(SwatchPickerStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -367,3 +372,33 @@ private struct PiecePressStyle: ButtonStyle {
 }
 
 // swiftpieces-motion: end
+
+// MARK: - Piece liquid
+//
+// The SwiftPieces liquid glass language: glass shapes that merge through a neck, bubbles that bud out of
+// and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
+// the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
+// SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
+// swiftpieces-liquid: 1.9.0 (squircle)
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
+    }
+}
+
+// swiftpieces-liquid: end

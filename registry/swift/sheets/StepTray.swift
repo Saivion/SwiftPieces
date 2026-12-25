@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Step Tray
-// description: "One tray that carries a short flow, like send, review and done, instead of three sheets. Each step resizes the same surface on a spring while the old step blurs out and the new one blurs in, and the red button stays where your thumb is and changes its words letter by letter. Place it at the bottom of a screen; it grows and shrinks upward from there."
+// description: "One tray that carries a short flow, like send, review and done, instead of three sheets. Each step resizes the same surface on a spring while the old step blurs out and the new one blurs in, and the ink button stays where your thumb is and changes its words letter by letter. Place it at the bottom of a screen; it grows and shrinks upward from there."
 // category: sheets
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -16,20 +16,23 @@ public struct StepTrayStyle: Sendable {
     public var surface: Color
     /// The hairline around the tray.
     public var edge: Color
-    /// The button's fill: signal, the brand red.
+    /// The button's fill: the house ink (`.primary`).
     public var action: Color
     /// The button's text.
     public var ink: Color
     /// The tray's corner radius.
     public var cornerRadius: CGFloat
+    /// The accent red `#FF0000`, for the one spot inside a step that matters, such as the example's "Sent" check.
+    public var accent: Color
 
     /// Pass only what you want to change; `nil` keeps the house value.
-    public init(surface: Color? = nil, edge: Color? = nil, action: Color? = nil, ink: Color? = nil, cornerRadius: CGFloat = 36) {
+    public init(surface: Color? = nil, edge: Color? = nil, action: Color? = nil, ink: Color? = nil, cornerRadius: CGFloat = 30, accent: Color? = nil) {
         self.surface = surface ?? stepTrayColor(light: 0xFFFFFF, dark: 0x1C1C1C)
-        self.edge = edge ?? Color(uiColor: .separator)
-        self.action = action ?? Color(red: 1, green: 0, blue: 0)
-        self.ink = ink ?? Color(red: 0x14 / 255, green: 0x14 / 255, blue: 0x14 / 255)
+        self.edge = edge ?? stepTrayColor(light: 0xE8E8E8, dark: 0x2E2E2E)
+        self.action = action ?? .primary
+        self.ink = ink ?? Color(uiColor: .systemBackground)
         self.cornerRadius = cornerRadius
+        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
     }
 
     public static let standard = StepTrayStyle()
@@ -97,12 +100,12 @@ public struct StepTray<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .top)
 
             Button(action: action) {
-                PieceMorphText(text: button, font: .system(size: 17, weight: .semibold))
+                PieceMorphText(text: button, font: .system(size: 17, weight: .medium))
                     .foregroundStyle(style.ink)
                     .frame(maxWidth: .infinity)
                     .frame(height: 54)
-                    .background(style.action, in: Capsule())
-                    .contentShape(Capsule())
+                    .background(style.action, in: PieceSquircle())
+                    .contentShape(PieceSquircle())
             }
             .buttonStyle(PiecePressStyle())
             .accessibilityLabel(button)
@@ -113,8 +116,8 @@ public struct StepTray<Content: View>: View {
         .background(style.surface, in: shape)
         .overlay { shape.strokeBorder(style.edge, lineWidth: 0.5) }
         .clipShape(shape)
-        .shadow(color: .black.opacity(0.08), radius: 22, y: 10)
-        .fontWeight(.semibold)
+        .shadow(color: .black.opacity(0.08), radius: 14, y: 8)
+        .fontWeight(.medium)
         .animation(motion.morph, value: step)
         .sensoryFeedback(.impact(weight: .light), trigger: step)
         .accessibilityElement(children: .contain)
@@ -160,12 +163,13 @@ private struct StepTrayExample: View {
                         Text("MC")
                             .font(.caption)
                             .frame(width: 32, height: 32)
-                            .background(Color(red: 1, green: 0.757, blue: 0.839), in: Circle())
-                            .foregroundStyle(Color(red: 0x14 / 255, green: 0x14 / 255, blue: 0x14 / 255))
+                            .background(stepTrayColor(light: 0xECECEC, dark: 0x2A2A2A), in: Circle())
+                            .foregroundStyle(stepTrayColor(light: 0x404040, dark: 0xB8B8B8))
                         Text("Send to Maya")
                     }
                     Text("$40")
-                        .font(.system(size: 56, weight: .semibold))
+                        .font(.system(size: 56, weight: .regular))
+                        .monospacedDigit()
                         .frame(maxWidth: .infinity)
                 }
             case 1:
@@ -188,8 +192,8 @@ private struct StepTrayExample: View {
             default:
                 VStack(spacing: 8) {
                     Image(systemName: "checkmark.circle")
-                        .font(.system(size: 48, weight: .semibold))
-                        .foregroundStyle(Color(red: 1, green: 0, blue: 0))
+                        .font(.system(size: 48, weight: .regular))
+                        .foregroundStyle(StepTrayStyle.standard.accent)
                         .symbolEffect(.bounce, value: step)
                     Text("Sent")
                         .font(.title2)
@@ -202,7 +206,7 @@ private struct StepTrayExample: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-        .background(stepTrayColor(light: 0xF3F2EE, dark: 0x121212))
+        .background(stepTrayColor(light: 0xF5F5F5, dark: 0x121212))
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1.8))
@@ -362,7 +366,27 @@ private struct PiecePressStyle: ButtonStyle {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (morphText)
+// swiftpieces-liquid: 1.9.0 (squircle, morphText)
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
+    }
+}
 
 /// A label that changes letter by letter: letters both strings share hold still, the rest blur out and the new ones
 /// blur in a few milliseconds apart. Under Reduce Motion it cross-fades. VoiceOver reads the whole string.
@@ -374,7 +398,7 @@ private struct PiecePressStyle: ButtonStyle {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

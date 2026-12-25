@@ -150,7 +150,7 @@ export function Pieces({ shot, hits, k, width, height, picked, onPick, onChange,
       {over ? <span aria-hidden className="pointer-events-none absolute rounded-[3px] outline outline-1 outline-[var(--pc)]/70" style={box(over)} /> : null}
       {live ? (
         <span className="pointer-events-none absolute rounded-[3px] outline outline-[1.5px] outline-[var(--pc)]" style={box(live)} data-piece={live.key}>
-          {!busy ? <span className="absolute -top-[22px] left-0 rounded-[6px] bg-[var(--pc)] px-1.5 py-px text-[10.5px] leading-[15px] font-semibold whitespace-nowrap text-white">{nameOf(live.key, shot)}</span> : null}
+          {!busy ? <span className="absolute -top-[22px] left-0 rounded-[6px] bg-[var(--pc)] px-1.5 py-px text-[10.5px] leading-[15px] font-medium whitespace-nowrap text-white">{nameOf(live.key, shot)}</span> : null}
           {([["-left-[6px] -top-[6px]", "nwse-resize"], ["-right-[6px] -top-[6px]", "nesw-resize"], ["-left-[6px] -bottom-[6px]", "nesw-resize"], ["-right-[6px] -bottom-[6px]", "nwse-resize"]] as const).map(([pos, cursor]) => (
             <span key={pos} data-gesture="scale" className={cn(dot, pos)} style={{ cursor }} />
           ))}

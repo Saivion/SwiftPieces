@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Permission Sheet
-// description: A pre-permission sheet that previews what it brings as a fanned stack of notification banners, each a tinted app tile, a line and now, that drop in one after another and deal the next to the front while it waits. A centred title and message sit under it, the request is a signal glass capsule whose label morphs through Requesting to Allowed as the stack pops and Not now melts into it, and a denial greys the stack out, swaps the copy and routes the button to Settings. Without benefits it leads with an icon tile.
+// description: A pre-permission sheet that previews what it brings as a fanned stack of notification banners, each an app tile, a line and now, that drop in one after another and deal the next to the front while it waits. A centred title and message sit under it, the request is a signal glass capsule whose label morphs through Requesting to Allowed as the stack pops and Not now melts into it, and a denial greys the stack out, swaps the copy and routes the button to Settings. Without benefits it leads with an icon tile.
 // category: sheets
 // pro: onboarding-flow
 // minIOSVersion: "17.0"
@@ -43,33 +43,38 @@ public struct PermissionSheet: View {
         public var label: Color
         /// Message, and the title of the "Not now" capsule.
         public var secondaryLabel: Color
-        /// Glyphs and text on solid blocks and tinted glass.
+        /// Glyphs and text on the ink tile and the ink request button (the background colour), and on the result fills.
         public var ink: Color
         /// The icon tile before a result.
         public var tile: Color
-        /// The icon tile and the request button's glass after a grant.
+        /// The icon tile after a grant.
         public var success: Color
         /// The icon tile after a denial.
         public var denied: Color
-        /// The banners' app tiles, assigned in order and repeated: butter, sage and lilac by default. Pass `[.clear]` for neutral tiles.
+        /// The banners' app tiles, assigned in order and repeated. `[.clear]`, the default, gives neutral tiles with the
+        /// label-coloured glyph; pass your own colours for tinted ones.
         public var benefitTiles: [Color]
-        /// The request button's glass tint.
+        /// The request button's glass tint: the house ink (`.primary`).
         public var action: Color
         /// Corner radius of the big icon tile.
         public var cornerRadius: CGFloat
+        /// The accent red `#FF0000`: the first banner's glyph on its neutral tile, and the spinner and the Allowed
+        /// check inside the ink request button.
+        public var accent: Color
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(surface: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, ink: Color? = nil, tile: Color? = nil, success: Color? = nil, denied: Color? = nil, benefitTiles: [Color]? = nil, action: Color? = nil, cornerRadius: CGFloat = 26) {
+        public init(surface: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, ink: Color? = nil, tile: Color? = nil, success: Color? = nil, denied: Color? = nil, benefitTiles: [Color]? = nil, action: Color? = nil, cornerRadius: CGFloat = 26, accent: Color? = nil) {
             self.surface = surface ?? adaptive(light: 0xFFFFFF, dark: 0x1C1C1C)
-            self.label = label ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
-            self.ink = ink ?? adaptive(light: 0x141414, dark: 0x141414)
-            self.tile = tile ?? adaptive(light: 0x2E8BFF, dark: 0x2E8BFF)
-            self.success = success ?? adaptive(light: 0x00C4A7, dark: 0x00C4A7)
-            self.denied = denied ?? adaptive(light: 0xFF8A1F, dark: 0xFF8A1F)
-            self.benefitTiles = (benefitTiles?.isEmpty == false ? benefitTiles : nil) ?? [adaptive(light: 0xFFC21A, dark: 0xFFC21A), adaptive(light: 0x00C4A7, dark: 0x00C4A7), adaptive(light: 0xFF005C, dark: 0xFF005C)]
-            self.action = action ?? adaptive(light: 0xFF0000, dark: 0xFF0000)
+            self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondaryLabel = secondaryLabel ?? adaptive(light: 0x404040, dark: 0xB8B8B8)
+            self.ink = ink ?? adaptive(light: 0xFFFFFF, dark: 0x0A0A0A)
+            self.tile = tile ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.success = success ?? adaptive(light: 0x1F8F45, dark: 0x3CCF6A)
+            self.denied = denied ?? adaptive(light: 0x737373, dark: 0x8C8C8C)
+            self.benefitTiles = (benefitTiles?.isEmpty == false ? benefitTiles : nil) ?? [.clear]
+            self.action = action ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.cornerRadius = cornerRadius
+            self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
         }
 
         public static let standard = Style()
@@ -142,7 +147,7 @@ public struct PermissionSheet: View {
         case .denied: String(localized: "Open Settings", comment: "Permission sheet button after a denial, which opens the app's settings")
         }
     }
-    private var buttonTint: Color { phase == .granted ? style.success : (phase == .denied ? style.label : style.action) }
+    private var buttonTint: Color { phase == .denied ? style.label : style.action }
     private var buttonInk: Color { phase == .denied ? style.surface : style.ink }
 
     public var body: some View {
@@ -175,7 +180,7 @@ public struct PermissionSheet: View {
         }
         .padding(24)
         .frame(maxWidth: .infinity)
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .sensoryFeedback(.success, trigger: phase) { _, new in new == .granted }
         .sensoryFeedback(.warning, trigger: phase) { _, new in new == .denied }
         .onAppear {
@@ -205,7 +210,7 @@ public struct PermissionSheet: View {
     /// grant lands with a pop on the haptic's beat. A denial only changes face: no shake, nothing celebratory.
     private var tile: some View {
         Image(systemName: tileSymbol)
-            .font(.system(size: 30, weight: .semibold))
+            .font(.system(size: 30, weight: .medium))
             .foregroundStyle(style.ink)
             .contentTransition(.symbolEffect(.replace))
             .symbolEffect(.bounce.down, options: reduceMotion ? .speed(100) : .default, value: presentTick)
@@ -249,24 +254,25 @@ public struct PermissionSheet: View {
         .accessibilityLabel(Text(benefits.map(\.text).joined(separator: ". ")))
     }
 
-    /// One benefit as a notification banner: a tinted app tile, the line, and "now", on a solid card.
+    /// One benefit as a notification banner: an app tile, the line, and "now", on a solid card.
     private func banner(_ index: Int) -> some View {
         let benefit = benefits[index]
         let tint = style.benefitTiles[index % style.benefitTiles.count]
         let clear = tint == .clear
         return HStack(alignment: .center, spacing: 12) {
             Image(systemName: benefit.symbol)
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(clear ? style.label : style.ink)
+                .font(.system(size: 16, weight: .medium))
+                // The first banner's glyph carries the accent red on its neutral tile.
+                .foregroundStyle(clear ? (index == 0 ? style.accent : style.label) : style.ink)
                 .frame(width: 38, height: 38)
                 .background(clear ? style.label.opacity(0.08) : tint, in: .rect(cornerRadius: 10, style: .continuous))
             Text(benefit.text)
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(style.label)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text("now", comment: "Time on the notification preview banners in the permission sheet")
-                .font(.caption.weight(.semibold))
+                .font(.caption.weight(.medium))
                 .foregroundStyle(style.secondaryLabel)
         }
         .padding(12)
@@ -278,10 +284,10 @@ public struct PermissionSheet: View {
     }
 
     /// The banners' card: a step off the sheet's surface, so it reads as its own layer in both appearances.
-    private var bannerFill: Color { adaptive(light: 0xF6F5F2, dark: 0x2A2A2A) }
+    private var bannerFill: Color { adaptive(light: 0xF4F4F4, dark: 0x2A2A2A) }
 
     /// The request on a capsule of glass. Its label morphs letter by letter to Requesting with a spinner, then to
-    /// Allowed with a check as the glass turns sage, or to Open Settings on glass the label's color.
+    /// Allowed with a red check on the same ink glass, or to Open Settings on glass the label's color.
     private var requestButton: some View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
         return Button {
@@ -293,18 +299,18 @@ public struct PermissionSheet: View {
         } label: {
             HStack(spacing: 8) {
                 switch phase {
-                case .requesting: ProgressView().tint(buttonInk).transition(motion.swap)
-                case .granted: Image(systemName: "checkmark").transition(motion.swap)
+                case .requesting: ProgressView().tint(style.accent).transition(motion.swap)
+                case .granted: Image(systemName: "checkmark").foregroundStyle(style.accent).transition(motion.swap)
                 default: EmptyView()
                 }
-                PermissionSheetLabel(text: buttonTitle, font: .headline.weight(.semibold))
+                PermissionSheetLabel(text: buttonTitle, font: .headline.weight(.medium))
             }
-            .font(.headline.weight(.semibold))
+            .font(.headline.weight(.medium))
             .foregroundStyle(buttonInk)
             .padding(.horizontal, 20)
             .frame(maxWidth: .infinity, minHeight: 56)
-            .contentShape(.capsule)
-            .pieceLiquid(.capsule, tint: buttonTint, interactive: false)
+            .contentShape(PieceSquircle())
+            .pieceLiquid(PieceSquircle(), tint: buttonTint, interactive: false)
             // A tap answers at once with the spinner. A result reaches the button's look two beats after the
             // tile. Only the look: its action and enabled state change at once, and its place moves with the
             // card, so it never trails its own container.
@@ -328,7 +334,7 @@ public struct PermissionSheet: View {
 
     private func skipLabel(out: Bool) -> some View {
         Text("Not now")
-            .font(.headline.weight(.semibold))
+            .font(.headline.weight(.medium))
             .foregroundStyle(style.secondaryLabel)
             .pieceBudContent(out: out)
             .padding(.horizontal, 20)
@@ -340,8 +346,8 @@ public struct PermissionSheet: View {
         let out = buds.isOut("skip")
         return Button(action: onSkip) {
             skipLabel(out: out)
-                .contentShape(.capsule)
-                .pieceLiquid(.capsule, interactive: false)
+                .contentShape(PieceSquircle())
+                .pieceLiquid(PieceSquircle(), interactive: false)
         }
         .buttonStyle(PieceLiquidPressStyle())
         .disabled(phase == .requesting || phase == .granted)
@@ -356,11 +362,11 @@ public struct PermissionSheet: View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
         return VStack(alignment: .center, spacing: 8) {
             Text(title)
-                .font(.system(size: titleSize, weight: .semibold))
+                .font(.system(size: titleSize, weight: .medium))
                 .tracking(-0.8)
                 .foregroundStyle(style.label)
             Text(message)
-                .font(.body.weight(.semibold))
+                .font(.body.weight(.medium))
                 .foregroundStyle(style.secondaryLabel)
         }
         .multilineTextAlignment(.center)
@@ -436,7 +442,7 @@ private struct PermissionSheetExample: View {
     var body: some View {
         Color.clear
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+            .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
             .sheet(isPresented: $showing) {
                 PermissionSheet(
                     systemImage: "bell.badge.fill",
@@ -616,7 +622,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, bud, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -656,8 +662,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -674,8 +689,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -718,16 +733,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -754,6 +770,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -934,7 +970,7 @@ private final class PieceBuds {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

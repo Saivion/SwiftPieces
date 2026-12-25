@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Size Picker
-// description: "A glass row of sizes with a red pill that flows to the one you tap, its leading edge reaching the new size first. Sold out sizes are struck through and shake when tapped, and a short note under the row says what is left: in stock, only two left, or that a size is sold out. For clothes, shoes, cup sizes and plan tiers. VoiceOver reads each size with its note, and sold out sizes as dimmed."
+// description: "A glass row of sizes with a brighter glass lens that flows to the one you tap, its leading edge reaching the new size first. Sold out sizes are struck through and shake when tapped, and a short note under the row says what is left: in stock, only two left, or that a size is sold out. For clothes, shoes, cup sizes and plan tiers. VoiceOver reads each size with its note, and sold out sizes as dimmed."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -11,9 +11,9 @@ import SwiftUI
 
 /// Colors for `SizePicker`. `.standard` is the house palette.
 public struct SizePickerStyle: Sendable {
-    /// The pill on the chosen size.
+    /// The pill on the chosen size: a brighter glass lens by default.
     public var accent: Color
-    /// The chosen size's label.
+    /// The chosen size's label: the accent red by default.
     public var onAccent: Color
     /// Available sizes.
     public var label: Color
@@ -23,11 +23,11 @@ public struct SizePickerStyle: Sendable {
     public var note: Color
 
     public init(
-        accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = SizePickerStyle.adaptive(light: 0x141414, dark: 0x141414),
-        label: Color = SizePickerStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        unavailable: Color = SizePickerStyle.adaptive(light: 0xA8A59F, dark: 0x5E5C59),
-        note: Color = SizePickerStyle.adaptive(light: 0x5C5A56, dark: 0xA6A49F)
+        accent: Color = SizePickerStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3C),
+        onAccent: Color = Color(red: 1, green: 0, blue: 0),
+        label: Color = SizePickerStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        unavailable: Color = SizePickerStyle.adaptive(light: 0xA8A8A8, dark: 0x5E5E5E),
+        note: Color = SizePickerStyle.adaptive(light: 0x404040, dark: 0xA6A49F)
     ) {
         self.accent = accent
         self.onAccent = onAccent
@@ -108,7 +108,7 @@ public struct SizePicker: View {
                 .animation(motion.value, value: noteText)
                 .accessibilityAddTraits(.updatesFrequently)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         .sensoryFeedback(.selection, trigger: picks)
         .sensoryFeedback(.error, trigger: shakes)
@@ -140,6 +140,7 @@ public struct SizePicker: View {
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .foregroundStyle(chosen ? style.onAccent : out ? style.unavailable : style.label)
+            .fontWeight(chosen ? Font.Weight.medium : .regular)
             .animation(.easeOut(duration: 0.2), value: chosen)
             .frame(width: cell, height: cell)
             .overlay {
@@ -160,6 +161,11 @@ public struct SizePicker: View {
             SizePickerEdge(value: upper) { upper in
                 RoundedRectangle(cornerRadius: cell * 0.42, style: .continuous)
                     .fill(style.accent)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: cell * 0.42, style: .continuous)
+                            .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+                    }
+                    .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
                     .frame(width: max((upper - lower) * pitch - gap, cell * 0.6), height: cell)
                     .offset(x: lower * pitch)
             }
@@ -228,7 +234,7 @@ private struct SizePickerExample: View {
                 Spacer()
                 Text("Size guide").foregroundStyle(.tertiary)
             }
-            .font(.subheadline.weight(.semibold))
+            .font(.subheadline.weight(.medium))
             SizePicker(selection: $size, sizes: ["XS", "S", "M", "L", "XL", "XXL"], unavailable: ["XS", "XXL"]) { size in
                 if size == "L" { return "Only 2 left" }
                 if size == "S" { return "Runs small, try a size up" }
@@ -237,7 +243,7 @@ private struct SizePickerExample: View {
         }
         .frame(width: 320)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(SizePickerStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(SizePickerStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -421,7 +427,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -461,8 +467,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -479,8 +494,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -523,16 +538,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 

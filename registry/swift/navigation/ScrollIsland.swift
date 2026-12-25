@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Scroll Island
-// description: "A floating liquid glass island for long screens such as articles, recipes, docs, settings and product pages: it names the section in view and rings it in red with how much of the page has been read, morphs the title letter by letter as the page scrolls, buds a joined back-to-top bubble once the reader leaves the first section, scrubs sections under a sideways drag with a tick for each, and on a tap or a swipe up grows the same glass into a contents panel where a red puck stretches from row to row under the finger and the pick scrolls the page straight there."
+// description: "A floating liquid glass island for long screens such as articles, recipes, docs, settings and product pages: it names the section in view and rings it in red with how much of the page has been read, morphs the title letter by letter as the page scrolls, buds a joined back-to-top bubble once the reader leaves the first section, scrubs sections under a sideways drag with a tick for each, and on a tap or a swipe up grows the same glass into a contents panel where an ink puck stretches from row to row under the finger and the pick scrolls the page straight there."
 // category: navigation
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -46,11 +46,11 @@ import SwiftUI
 /// - Parameters:
 ///   - sections: The screen's sections, in page order. Each has the `id` its view carries in the scroll view, a title and an optional short detail shown at the end of its row in the contents, such as a reading time. One section shows its title alone; none draws nothing.
 ///   - selection: The section in view, the same binding as the scroll view's `scrollPosition(id:)`. Scrolling the page updates it; picking a section, scrubbing the island or the back-to-top bubble sets it, which scrolls the page there. `nil` reads as the first section.
-///   - progress: How much of the page has been read, from 0 to 1, drawn as the red arc of the ring and read out as "62% read". Compute it from the scroll offset (on iOS 18, `onScrollGeometryChange`). `nil` estimates it from the section's place in the list.
+///   - progress: How much of the page has been read, from 0 to 1, drawn as the ink arc of the ring and read out as "62% read". Compute it from the scroll offset (on iOS 18, `onScrollGeometryChange`). `nil` estimates it from the section's place in the list.
 ///   - isExpanded: Bind it to open or close the contents from your own controls, such as a toolbar button, or to know when they are open. Omit it and the island keeps this state itself.
 ///   - showsTopButton: Buds a round back-to-top bubble out of the island's leading end while the reader is past the first section. Defaults to `true`.
 ///   - messages: The island's copy. Defaults are localizable through your String Catalog; replace any line, such as `contents` with "On this page".
-///   - style: Colors and the widest the island and its contents may grow. Defaults to the SwiftPieces house palette, adapting to light and dark, with red for the read arc and the contents' selection puck.
+///   - style: Colors and the widest the island and its contents may grow. Defaults to the SwiftPieces house palette, adapting to light and dark, with ink for the read arc and the contents' selection puck.
 public struct ScrollIsland<ID: Hashable & Sendable>: View {
 
     // MARK: Section
@@ -122,8 +122,10 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
 
     /// Colors and the island's widest size. `.standard` is the house palette.
     public struct Style: Sendable {
-        /// The read arc of the ring and the puck under the current section in the contents. The house signal red.
+        /// The read arc of the ring: the accent red by default.
         public var accent: Color
+        /// The puck under the current section in the contents. Ink by default.
+        public var puck: Color
         /// Text on the puck.
         public var onAccent: Color
         /// Titles.
@@ -136,12 +138,13 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
         public var maxWidth: CGFloat
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(accent: Color? = nil, onAccent: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, track: Color? = nil, maxWidth: CGFloat = 360) {
+        public init(accent: Color? = nil, puck: Color? = nil, onAccent: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, track: Color? = nil, maxWidth: CGFloat = 360) {
             self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
-            self.onAccent = onAccent ?? scrollIslandAdaptive(light: 0x141414, dark: 0x141414)
-            self.label = label ?? scrollIslandAdaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.secondaryLabel = secondaryLabel ?? scrollIslandAdaptive(light: 0x5C5A56, dark: 0xA6A49F)
-            self.track = track ?? scrollIslandAdaptive(light: 0xDCD9D1, dark: 0x4A4946)
+            self.puck = puck ?? .primary
+            self.onAccent = onAccent ?? Color(uiColor: .systemBackground)
+            self.label = label ?? scrollIslandAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondaryLabel = secondaryLabel ?? scrollIslandAdaptive(light: 0x404040, dark: 0xB8B8B8)
+            self.track = track ?? scrollIslandAdaptive(light: 0xD7D7D7, dark: 0x484848)
             self.maxWidth = max(maxWidth, 200)
         }
 
@@ -267,8 +270,8 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
     }
     private var scrolls: Bool { rowsViewport < rowsHeight - 0.5 }
     private var panelHeight: CGFloat { barHeight + inset + rowsViewport + rowsGap }
-    private var titleFont: Font { .system(size: titleSize, weight: .semibold) }
-    private var metaFont: Font { .system(size: metaSize, weight: .semibold).monospacedDigit() }
+    private var titleFont: Font { .system(size: titleSize, weight: .medium) }
+    private var metaFont: Font { .system(size: metaSize, weight: .medium).monospacedDigit() }
 
     private func clamp(_ index: Int) -> Int { min(max(index, 0), max(count - 1, 0)) }
 
@@ -291,7 +294,7 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .coordinateSpace(.named(space))
         .onGeometryChange(for: CGSize.self) { $0.size } action: { container = $0 }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         .sensoryFeedback(.selection, trigger: ticks)
         .sensoryFeedback(.impact(weight: .light), trigger: toggles)
@@ -452,7 +455,7 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
                             }
                     }
                     Image(systemName: "chevron.up")
-                        .font(.system(size: chevronSize, weight: .semibold))
+                        .font(.system(size: chevronSize, weight: .medium))
                         .rotationEffect(.degrees(open ? 180 : 0))
                 }
                 .foregroundStyle(style.secondaryLabel)
@@ -479,7 +482,7 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
         .accessibilityAction { setOpen(false) }
     }
 
-    /// The read fraction as a red arc over a quiet track, starting at the top.
+    /// The read fraction as an ink arc over a quiet track, starting at the top.
     private var ring: some View {
         ZStack {
             Circle()
@@ -500,7 +503,7 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
     private func topBubble(out: Bool) -> some View {
         Button { backToTop() } label: {
             Image(systemName: "arrow.up")
-                .font(.system(size: titleSize, weight: .semibold))
+                .font(.system(size: titleSize, weight: .medium))
                 .foregroundStyle(style.label)
                 .pieceBudContent(out: out)
                 .frame(width: barHeight, height: barHeight)
@@ -517,7 +520,7 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
 
     // MARK: Rows
 
-    /// The contents: every section on a row, the current one on the red puck. Laid out at the panel's width whether
+    /// The contents: every section on a row, the current one on the ink puck. Laid out at the panel's width whether
     /// it shows or not, so nothing reflows as the glass grows around it.
     private var rowsArea: some View {
         let open = isOpen
@@ -621,13 +624,13 @@ public struct ScrollIsland<ID: Hashable & Sendable>: View {
         .contentShape(.rect)
     }
 
-    /// The red puck under the current row, between its live edges. It is painted inside the panel's glass, the way
+    /// The ink puck under the current row, between its live edges. It is painted inside the panel's glass, the way
     /// the foundation paints a tint, rather than being glass of its own: nested glass lags a glass shape that is
     /// changing size, ignores the rows' fade and stays unseen inside a scroll view, so it would flash on the wrong row.
     private var puck: some View {
         edges { top, bottom in
-            Capsule()
-                .fill(style.accent)
+            PieceSquircle()
+                .fill(style.puck)
                 .frame(height: max(bottom - top, 0) * rowHeight)
                 .offset(y: top * rowHeight)
         }
@@ -960,7 +963,7 @@ private struct ScrollIslandPuckShape: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
         if inverted { path.addRect(rect.insetBy(dx: -8, dy: -8)) }
-        path.addPath(Capsule().path(in: CGRect(x: rect.minX, y: rect.minY + top, width: rect.width, height: max(bottom - top, 0))))
+        path.addPath(PieceSquircle().path(in: CGRect(x: rect.minX, y: rect.minY + top, width: rect.width, height: max(bottom - top, 0))))
         return path
     }
 }
@@ -1031,7 +1034,7 @@ private struct ScrollIslandExample: View {
                             .font(.title2)
                         ForEach(part.paragraphs, id: \.self) { paragraph in
                             Text(paragraph)
-                                .foregroundStyle(scrollIslandAdaptive(light: 0x5C5A56, dark: 0xA6A49F))
+                                .foregroundStyle(scrollIslandAdaptive(light: 0x404040, dark: 0xB8B8B8))
                         }
                     }
                     .id(part.id)
@@ -1047,9 +1050,9 @@ private struct ScrollIslandExample: View {
         .overlay(alignment: .bottom) {
             ScrollIsland(sections: ScrollIslandRecipe.parts.map { .init(id: $0.id, title: $0.title, detail: $0.readingTime) }, selection: $section, progress: read)
         }
-        .foregroundStyle(scrollIslandAdaptive(light: 0x141414, dark: 0xF4F3EF))
-        .fontWeight(.semibold)
-        .background(scrollIslandAdaptive(light: 0xF3F2EE, dark: 0x121212))
+        .foregroundStyle(scrollIslandAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
+        .fontWeight(.medium)
+        .background(scrollIslandAdaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -1271,7 +1274,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, bud, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -1311,8 +1314,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -1329,8 +1341,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -1373,16 +1385,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1409,6 +1422,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -1589,7 +1622,7 @@ private final class PieceBuds {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

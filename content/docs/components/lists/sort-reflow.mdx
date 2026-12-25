@@ -119,7 +119,7 @@ private struct SortReflowRow: ViewModifier {
         let delay = reduceMotion ? 0 : Double(index) * style.stagger
         content
             .scaleEffect(lifted ? style.lift : 1)
-            .shadow(color: .black.opacity(lifted ? 0.16 : 0), radius: lifted ? 14 : 0, y: lifted ? 8 : 0)
+            .shadow(color: .black.opacity(lifted ? 0.08 : 0), radius: lifted ? 14 : 0, y: lifted ? 8 : 0)
             .zIndex(lifted ? 1 : 0)
             // Each row moves a beat after the one above it, so the reorder reads as rows passing, not a reload.
             .transaction(value: index) { transaction in
@@ -170,11 +170,11 @@ private struct SortReflowExampleFile: Identifiable {
 private struct SortReflowExample: View {
     @State private var sort = SortReflowExampleSort.name
     private let files = [
-        SortReflowExampleFile(name: "Budget.xlsx", minutesAgo: 2880, kilobytes: 48, color: Color(red: 0.18, green: 0.545, blue: 1)),
-        SortReflowExampleFile(name: "Cover.png", minutesAgo: 60, kilobytes: 2150, color: Color(red: 1, green: 0.761, blue: 0.102)),
-        SortReflowExampleFile(name: "Draft.pages", minutesAgo: 5, kilobytes: 320, color: Color(red: 0, green: 0.769, blue: 0.655)),
-        SortReflowExampleFile(name: "Invoice.pdf", minutesAgo: 4320, kilobytes: 96, color: Color(red: 1, green: 0, blue: 0.361)),
-        SortReflowExampleFile(name: "Trailer.mov", minutesAgo: 240, kilobytes: 1_258_291, color: Color(red: 1, green: 0.541, blue: 0.122)),
+        SortReflowExampleFile(name: "Budget.xlsx", minutesAgo: 2880, kilobytes: 48, color: Color(uiColor: .systemGray3)),
+        SortReflowExampleFile(name: "Cover.png", minutesAgo: 60, kilobytes: 2150, color: Color(uiColor: .systemGray5)),
+        SortReflowExampleFile(name: "Draft.pages", minutesAgo: 5, kilobytes: 320, color: Color(uiColor: .systemGray4)),
+        SortReflowExampleFile(name: "Invoice.pdf", minutesAgo: 4320, kilobytes: 96, color: Color(uiColor: .systemGray2)),
+        SortReflowExampleFile(name: "Trailer.mov", minutesAgo: 240, kilobytes: 1_258_291, color: Color(uiColor: .systemGray4)),
     ]
 
     private var sorted: [SortReflowExampleFile] {
@@ -197,7 +197,7 @@ private struct SortReflowExample: View {
                         RoundedRectangle(cornerRadius: 8, style: .continuous).fill(file.color).frame(width: 28, height: 28)
                         Text(file.name)
                         Spacer()
-                        Text(file.meta).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                        Text(file.meta).font(.caption.weight(.medium)).foregroundStyle(.secondary)
                     }
                     .padding(12)
                     .background(.background, in: .rect(cornerRadius: 16, style: .continuous))
@@ -207,9 +207,9 @@ private struct SortReflowExample: View {
             .sortReflow(by: sort)
         }
         .padding(20)
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(sortReflowColor(light: 0xF3F2EE, dark: 0x121212))
+        .background(sortReflowColor(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 

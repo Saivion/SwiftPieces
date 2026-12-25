@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { font, ground, signal } from "./palette";
+import { accent, font, ground, signal, surface } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 import { MorphText } from "./piece-liquid";
 
@@ -11,11 +11,13 @@ import { MorphText } from "./piece-liquid";
 const p = (n: number) => `${+(n * 0.19).toFixed(3)}cqw`;
 /** How far past the control the bloom reaches, in points. */
 const SPREAD = 40;
-const LIGHTS = "#ff0000 0%, #ff8a5c 20%, #ff005c 40%, #ffc1d6 60%, #b80a05 80%, #ff0000 100%";
+/** Clear glass keeps the aura but in neutral chrome: silver, pale grey and graphite drifting as one gradient, so the
+ *  light reads on both grounds without bringing colour into a piece. */
+const LIGHTS = "#8e8e93 0%, #d1d1d6 20%, #48484a 40%, #f2f2f7 60%, #636366 80%, #8e8e93 100%";
 
 function Stage({ children }: { children: ReactNode }) {
   return (
-    <div className="absolute inset-0 flex flex-col items-center overflow-hidden" style={{ background: ground.bg, color: ground.text, fontFamily: font.stack, fontWeight: 600 }}>
+    <div className="absolute inset-0 flex flex-col items-center overflow-hidden" style={{ background: ground.bg, color: ground.text, fontFamily: font.stack, fontWeight: 400 }}>
       {children}
       <style>{`
 @property --aura-a { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
@@ -24,15 +26,13 @@ function Stage({ children }: { children: ReactNode }) {
 @property --aura-g { syntax: "<number>"; inherits: true; initial-value: 0; }
 @keyframes aura-turn { to { --aura-a: 360deg; } }
 @keyframes aura-burst { from { transform: scale(1); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
-.aura-track { background: #1c1c1f; }
-html.light .aura-track { background: #141414; }
 @media (prefers-reduced-motion: reduce) { .aura-light { animation: none !important; } }
 `}</style>
     </div>
   );
 }
 
-function Glyph({ d, size, stroke = 2.4 }: { d: string; size: number; stroke?: number }) {
+function Glyph({ d, size, stroke = 2 }: { d: string; size: number; stroke?: number }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" style={{ width: p(size), height: p(size), flexShrink: 0 }} fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round">
       <path d={d} />
@@ -118,27 +118,27 @@ export function SlideToPayPreview() {
         <span style={{ fontSize: p(14), color: ground.muted }}><MorphText text={s.folded ? "Paid · receipt sent" : "2 nights · Hotel Alma"} /></span>
       </div>
       <div className="absolute grid place-items-center" style={{ bottom: p(52), left: 0, right: 0, height: p(TRACK_H) }}>
-        <div className="relative" style={{ width: p(w), height: p(TRACK_H), transition: tr("width", { duration: 0.5, bounce: 0 }) }}>
-          <span key={s.burst} aria-hidden className="absolute inset-0 rounded-full" style={{
+        <div className="relative" style={{ width: p(w), height: p(TRACK_H), borderRadius: p(TRACK_H * 0.42), transition: tr("width", { duration: 0.5, bounce: 0 }) }}>
+          <span key={s.burst} aria-hidden className="absolute inset-0 rounded-[inherit]" style={{
             border: `${p(3)} solid transparent`, background: `conic-gradient(${LIGHTS}) border-box`, filter: `blur(${p(4)})`,
             WebkitMask: "linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0)", WebkitMaskComposite: "xor",
             mask: "linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0)",
             opacity: 0, animation: s.burst ? "aura-burst 1.3s ease-out 120ms" : undefined,
           }} />
-          <div className="aura-track absolute inset-0 rounded-full" style={{ background: s.folded ? signal.fill : undefined, boxShadow: `inset 0 0 0 1px rgba(255,255,255,${s.folded ? 0 : 0.08})`, transition: "background-color 300ms ease-out" }} />
-          <span className="absolute inset-y-0 grid place-items-center" style={{ left: p(THUMB), right: p(INSET * 2), fontSize: p(17), color: "#f4f3ef", opacity: s.folded ? 0 : Math.max(0, 1 - progress * 1.6), transition: `opacity ${s.drag || 300}ms ease-out` }}>Slide to pay</span>
-          <span className="absolute grid place-items-center rounded-full" style={{
-            width: p(THUMB), height: p(THUMB), top: p(INSET), left: p(INSET + s.x), background: "#fff", color: "#141414", opacity: s.folded ? 0 : 1,
+          <div className="absolute inset-0 rounded-[inherit]" style={{ background: signal.fill }} />
+          <span className="absolute inset-y-0 grid place-items-center" style={{ left: p(THUMB), right: p(INSET * 2), fontSize: p(17), color: signal.on, opacity: s.folded ? 0 : Math.max(0, 1 - progress * 1.6), transition: `opacity ${s.drag || 300}ms ease-out` }}>Slide to pay</span>
+          <span className="absolute grid place-items-center" style={{
+            width: p(THUMB), height: p(THUMB), borderRadius: p(THUMB * 0.42), top: p(INSET), left: p(INSET + s.x), background: signal.on, color: accent.main, opacity: s.folded ? 0 : 1,
             transition: `left ${s.drag || 400}ms cubic-bezier(.45,0,.25,1), opacity 200ms ease-out`,
           }}>
             <Glyph d={ARROW} size={20} />
             {/* The finger, so the gesture reads in an autoplay. */}
-            <span aria-hidden className="absolute rounded-full" style={{ width: p(30), height: p(30), background: "rgba(255,255,255,.35)", boxShadow: "0 0 0 1px rgba(0,0,0,.08)", opacity: s.drag > 1000 ? 1 : 0, transition: "opacity 200ms ease-out" }} />
+            <span aria-hidden className="absolute rounded-full" style={{ width: p(30), height: p(30), background: "rgba(128,128,128,.22)", boxShadow: "0 0 0 1px rgba(128,128,128,.2)", opacity: s.drag > 1000 ? 1 : 0, transition: "opacity 200ms ease-out" }} />
           </span>
-          <span className="absolute inset-0 grid place-items-center" style={{ color: signal.on, opacity: s.folded ? 1 : 0, transform: `scale(${s.folded ? 1 : 0.4})`, transition: tr(["opacity", "transform"], "success", s.folded ? 160 : 0) }}>
-            <Glyph d={CHECK} size={24} stroke={2.8} />
+          <span className="absolute inset-0 grid place-items-center" style={{ color: accent.main, opacity: s.folded ? 1 : 0, transform: `scale(${s.folded ? 1 : 0.4})`, transition: tr(["opacity", "transform"], "success", s.folded ? 160 : 0) }}>
+            <Glyph d={CHECK} size={24} stroke={2.2} />
           </span>
-          <Aura radius={TRACK_H / 2} x={focusX} y={TRACK_H / 2} gather={s.gather} energy={s.energy} ms={s.ms} />
+          <Aura radius={TRACK_H * 0.42} x={focusX} y={TRACK_H / 2} gather={s.gather} energy={s.energy} ms={s.ms} />
         </div>
       </div>
     </Stage>
@@ -148,7 +148,9 @@ export function SlideToPayPreview() {
 // MARK: Split Stepper
 
 const TOTAL = 186.4;
-const DOTS = ["#ff8a1f", "#2e8bff", "#ff005c", "#00c4a7", "#ffc21a", "#a970ff", "#16b2ff", "#ff3d8b"];
+/** One neutral disc per person, stepping through the grey tints. */
+/** The party, one accent dot a person: the live count under the share. */
+const DOTS = [accent.main];
 const STEP_W = 228, STEP_H = 56, BUTTON = 44;
 const share = (n: number) => `$${(Math.round((TOTAL / n) * 100) / 100).toFixed(2)}`;
 
@@ -185,19 +187,19 @@ export function SplitStepperPreview() {
         </span>
       </div>
       <div className="absolute" style={{ bottom: p(46), left: `calc(50% - ${p(STEP_W / 2)})`, width: p(STEP_W), height: p(STEP_H), animation: s.shake ? `aura-shake-${s.shake % 2} 380ms ease-out` : undefined }}>
-        <div className="aura-track absolute inset-0 flex items-center rounded-full" style={{ paddingInline: p((STEP_H - BUTTON) / 2), boxShadow: "inset 0 0 0 1px rgba(255,255,255,.08)", color: "#f4f3ef", fontSize: p(17) }}>
+        <div className="absolute inset-0 flex items-center" style={{ ...surface.glass, borderRadius: p(STEP_H * 0.42), paddingInline: p((STEP_H - BUTTON) / 2), color: ground.text, fontSize: p(17) }}>
           {[-1, 0, 1].map((d) => d === 0 ? (
             <span key="c" className="flex flex-1 justify-center tabular-nums" style={{ gap: p(5) }}><MorphText text={String(s.n)} />{s.n === 1 ? "person" : "people"}</span>
           ) : (
-            <span key={d} className="grid place-items-center rounded-full" style={{
-              width: p(BUTTON), height: p(BUTTON), opacity: (d < 0 ? s.n > 1 : s.n < 8) ? 1 : 0.35,
+            <span key={d} className="grid place-items-center" style={{
+              width: p(BUTTON), height: p(BUTTON), borderRadius: p(BUTTON * 0.42), opacity: (d < 0 ? s.n > 1 : s.n < 8) ? 1 : 0.35,
               transform: `scale(${s.press === d ? 0.9 : 1})`, transition: "transform 160ms ease-out, opacity 200ms ease-out",
             }}>
               <Glyph d={d > 0 ? "M12 5v14M5 12h14" : "M5 12h14"} size={18} />
             </span>
           ))}
         </div>
-        <Aura radius={STEP_H / 2} x={focusX} y={STEP_H / 2} gather={s.gather} energy={s.energy} ms={s.ms} />
+        <Aura radius={STEP_H * 0.42} x={focusX} y={STEP_H / 2} gather={s.gather} energy={s.energy} ms={s.ms} />
       </div>
       <style>{`
 @keyframes aura-dot { from { transform: scale(.2); opacity: 0; } }

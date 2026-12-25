@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Select Menu
-// description: "A glass pill that shows the current choice and opens in place into its list of options. The red row flows to the option you tap, the check follows it, and the glass closes back into the pill with the new value. For sort orders, currencies, units and any short list of choices. Opening, flowing and closing each have their own spring, VoiceOver reads it as a pop-up button with its value, and under Reduce Motion it fades."
+// description: "A glass pill that shows the current choice and opens in place into its list of options. A brighter glass lens flows to the option you tap, the red check follows it, and the glass closes back into the pill with the new value. For sort orders, currencies, units and any short list of choices. Opening, flowing and closing each have their own spring, VoiceOver reads it as a pop-up button with its value, and under Reduce Motion it fades."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -11,9 +11,9 @@ import SwiftUI
 
 /// Colors for `SelectMenu`. `.standard` is the house palette.
 public struct SelectMenuStyle: Sendable {
-    /// The selected row's fill.
+    /// The selected row's fill: a brighter glass lens by default.
     public var accent: Color
-    /// Text and check on the selected row.
+    /// Text on the selected row.
     public var onAccent: Color
     /// The value in the pill and the option titles.
     public var label: Color
@@ -21,19 +21,23 @@ public struct SelectMenuStyle: Sendable {
     public var secondaryLabel: Color
     /// The hairline between the pill's value and the list.
     public var divider: Color
+    /// The check on the selected row: the accent, `#FF0000`.
+    public var check: Color
 
     public init(
-        accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = SelectMenuStyle.adaptive(light: 0x141414, dark: 0x141414),
-        label: Color = SelectMenuStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        secondaryLabel: Color = SelectMenuStyle.adaptive(light: 0x5C5A56, dark: 0xA6A49F),
-        divider: Color = SelectMenuStyle.adaptive(light: 0xE2E0DB, dark: 0x2E2E2E)
+        accent: Color = SelectMenuStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3C),
+        onAccent: Color = SelectMenuStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        label: Color = SelectMenuStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        secondaryLabel: Color = SelectMenuStyle.adaptive(light: 0x404040, dark: 0xA6A49F),
+        divider: Color = SelectMenuStyle.adaptive(light: 0xE3E3E3, dark: 0x2E2E2E),
+        check: Color = Color(red: 1, green: 0, blue: 0)
     ) {
         self.accent = accent
         self.onAccent = onAccent
         self.label = label
         self.secondaryLabel = secondaryLabel
         self.divider = divider
+        self.check = check
     }
 
     public static let standard = SelectMenuStyle()
@@ -98,7 +102,7 @@ public struct SelectMenu<Option: Hashable>: View {
                 .overlay(alignment: .top) { panel }
                 .zIndex(1)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         .sensoryFeedback(.selection, trigger: picks)
         .onChange(of: selection) { _, new in
@@ -107,10 +111,11 @@ public struct SelectMenu<Option: Hashable>: View {
         }
     }
 
-    private var radius: CGFloat { rowHeight / 2 }
+    /// The closed pill's squircle corner, 42% of its height. Open, the panel takes the 22pt panel corner.
+    private var radius: CGFloat { rowHeight * 0.42 }
 
     private var panel: some View {
-        let shape = RoundedRectangle(cornerRadius: isOpen ? radius - 1 : radius, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: isOpen ? 22 : radius, style: .continuous)
         let motion = PieceMotion(reduceMotion: reduceMotion)
         return VStack(spacing: 0) {
             header(motion)
@@ -145,7 +150,7 @@ public struct SelectMenu<Option: Hashable>: View {
                     .transition(motion.swap)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.down")
-                    .font(.footnote.weight(.semibold))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(style.secondaryLabel)
                     .rotationEffect(.degrees(isOpen ? 180 : 0))
             }
@@ -169,18 +174,25 @@ public struct SelectMenu<Option: Hashable>: View {
                     .lineLimit(1)
                 Spacer(minLength: 0)
                 Image(systemName: "checkmark")
-                    .font(.footnote.weight(.semibold))
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(style.check)
                     .opacity(chosen ? 1 : 0)
                     .scaleEffect(chosen ? 1 : 0.4)
                     .animation(motion.success, value: chosen)
             }
             .foregroundStyle(chosen ? style.onAccent : style.label)
+            .fontWeight(chosen ? Font.Weight.medium : .regular)
             .padding(.horizontal, 14)
             .frame(height: rowHeight - 6)
             .background {
                 if chosen {
-                    RoundedRectangle(cornerRadius: (rowHeight - 6) / 2, style: .continuous)
+                    RoundedRectangle(cornerRadius: (rowHeight - 6) * 0.42, style: .continuous)
                         .fill(style.accent)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: (rowHeight - 6) * 0.42, style: .continuous)
+                                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+                        }
+                        .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
                         .matchedGeometryEffect(id: "selection", in: namespace)
                 }
             }
@@ -203,7 +215,7 @@ public struct SelectMenu<Option: Hashable>: View {
         }
     }
 
-    /// The red flows to the pick at once; the glass closes a beat later, so the flow reads before it folds away.
+    /// The lens flows to the pick at once; the glass closes a beat later, so the flow reads before it folds away.
     private func pick(_ option: Option) {
         let motion = PieceMotion(reduceMotion: reduceMotion)
         if option != selection {
@@ -247,7 +259,7 @@ private struct SelectMenuExample: View {
         .frame(width: 260)
         .padding(.top, 120)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(SelectMenuStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(SelectMenuStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -401,7 +413,7 @@ private struct PiecePressStyle: ButtonStyle {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -441,8 +453,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -459,8 +480,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -503,16 +524,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 

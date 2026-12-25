@@ -91,7 +91,7 @@ public struct DepthCarousel<Data: RandomAccessCollection, Content: View>: View w
             scroller
             if showsIndicator { indicator }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Carousel")
         .accessibilityValue("Page \(currentIndex + 1) of \(data.count)")
@@ -193,23 +193,24 @@ public struct DepthCarousel<Data: RandomAccessCollection, Content: View>: View w
         }
     }
 
-    /// "02 / 04" on a glass capsule: the current page at display size, the total dimmed.
+    /// "02 / 04" on a glass squircle: the current page at display size, the total dimmed.
     private var counter: some View {
         HStack(alignment: .firstTextBaseline, spacing: 3) {
             Text(String(format: "%02d", currentIndex + 1))
-                .font(.system(.title2, design: .rounded, weight: .semibold))
+                .font(.system(.title2, weight: .regular))
+                .fontWeight(.regular)
                 .foregroundStyle(style.indicatorActive)
                 // A short roll with no overshoot: the number is information. A fade under Reduce Motion.
                 .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(currentIndex)))
                 .animation(PieceMotion(reduceMotion: reduceMotion).value, value: currentIndex)
             Text(String(format: "/ %02d", data.count))
-                .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                .font(.system(.subheadline, weight: .regular))
                 .foregroundStyle(style.indicatorInactive)
         }
         .monospacedDigit()
         .padding(.horizontal, 16)
         .frame(minHeight: bar)
-        .pieceLiquid(Capsule(), interactive: false)
+        .pieceLiquid(PieceSquircle(), interactive: false)
         .accessibilityHidden(true)
     }
 
@@ -236,7 +237,7 @@ public struct DepthCarousel<Data: RandomAccessCollection, Content: View>: View w
                 held: touching ? fingerEdges - page - pillBase : pillHeld,
                 base: pillBase,
                 widen: active && !reduceMotion ? 2 : 0,
-                tint: style.indicatorActive
+                tint: style.indicatorPill
             )
             .frame(width: width, height: dot)
         }
@@ -245,8 +246,8 @@ public struct DepthCarousel<Data: RandomAccessCollection, Content: View>: View w
         .frame(width: width)
         .padding(.horizontal, trackInset)
         .frame(height: bar)
-        .pieceLiquid(Capsule(), interactive: false)
-        .contentShape(.capsule)
+        .pieceLiquid(PieceSquircle(), interactive: false)
+        .contentShape(PieceSquircle())
         .gesture(scrub)
         // Ended or cancelled, the gesture state resets, so the pill always lets go.
         .onChange(of: scrubbing) { _, isScrubbing in
@@ -379,17 +380,19 @@ public struct DepthCarouselStyle: Sendable {
     /// How much a page one step from center fades, 0...1.
     public var dim: Double = 0.3
     /// Shadow opacity under the centered page.
-    public var shadowOpacity: Double = 0.18
-    /// Current page number, and the glass tint of the indicator pill.
-    public var indicatorActive: Color = DepthCarouselStyle.adaptive(0x141414, 0xF4F3EF)
+    public var shadowOpacity: Double = 0.1
+    /// Current page number.
+    public var indicatorActive: Color = DepthCarouselStyle.adaptive(0x0A0A0A, 0xFAFAFA)
+    /// The glass tint of the indicator pill on the current page: the accent red by default.
+    public var indicatorPill: Color = Color(red: 1, green: 0, blue: 0)
     /// Page total and the resting dots.
-    public var indicatorInactive: Color = DepthCarouselStyle.adaptive(0xC9C7C1, 0x4A4946)
+    public var indicatorInactive: Color = DepthCarouselStyle.adaptive(0xC9C9C9, 0x4A4A4A)
     /// Show "01 / 04" on a glass capsule joined to the dots' track.
     public var showsCounter: Bool = true
 
     public init() {}
 
-    /// The house palette: an ink glass pill, soft dots, page counter on.
+    /// The house palette: an accent red glass pill, soft dots, page counter on.
     public static let standard = DepthCarouselStyle()
 
     private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -402,7 +405,7 @@ public struct DepthCarouselStyle: Sendable {
 
 // MARK: - Example
 
-/// The carousel alone: trip cards as solid blocks, a cropped ink disc drifting with the phase.
+/// The carousel alone: trip cards in quiet greys, a cropped ink disc drifting with the phase (red on Kyoto).
 private struct DepthCarouselExample: View {
     private struct Trip: Identifiable {
         let id: String
@@ -413,40 +416,41 @@ private struct DepthCarouselExample: View {
     }
 
     private let trips = [
-        Trip(id: "Lisbon", country: "Portugal", dates: "Oct 12 – 16", nights: 4, block: Color(red: 1, green: 0, blue: 0)),
-        Trip(id: "Kyoto", country: "Japan", dates: "Nov 3 – 10", nights: 7, block: Color(red: 0.18, green: 0.545, blue: 1)),
-        Trip(id: "Oaxaca", country: "Mexico", dates: "Dec 1 – 6", nights: 5, block: Color(red: 1, green: 0.761, blue: 0.102)),
-        Trip(id: "Bergen", country: "Norway", dates: "Jan 18 – 21", nights: 3, block: Color(red: 1, green: 0, blue: 0.361)),
+        Trip(id: "Lisbon", country: "Portugal", dates: "Oct 12 – 16", nights: 4, block: Color(uiColor: .systemGray5)),
+        Trip(id: "Kyoto", country: "Japan", dates: "Nov 3 – 10", nights: 7, block: Color(uiColor: .systemGray4)),
+        Trip(id: "Oaxaca", country: "Mexico", dates: "Dec 1 – 6", nights: 5, block: Color(uiColor: .systemGray6)),
+        Trip(id: "Bergen", country: "Norway", dates: "Jan 18 – 21", nights: 3, block: Color(uiColor: .systemGray3)),
     ]
-    private let ink = Color(red: 0.078, green: 0.078, blue: 0.078)
+    private let ink = Color.primary
 
     var body: some View {
         DepthCarousel(trips, itemWidth: 270) { trip, phase in
             ZStack(alignment: .topLeading) {
                 trip.block
+                // Kyoto's disc is the one red element, in the accent red; the others stay ink.
                 Circle()
-                    .fill(ink)
+                    .fill(trip.id == "Kyoto" ? Color(red: 1, green: 0, blue: 0) : ink)
                     .frame(width: 180, height: 180)
                     .offset(x: 150 + phase * 40, y: 64)
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
-                        Text(trip.country.uppercased()).font(.caption.weight(.semibold)).tracking(1.2)
+                        Text(trip.country.uppercased()).font(.caption.weight(.medium)).tracking(1.2)
                         Spacer()
-                        Text("\(trip.nights) NIGHTS").font(.caption.weight(.semibold)).tracking(1.2)
+                        Text("\(trip.nights) NIGHTS").font(.caption.weight(.medium)).tracking(1.2)
                     }
                     Spacer()
-                    Text(trip.id).font(.system(size: 44, weight: .semibold)).tracking(-1.8)
-                    Text(trip.dates).font(.subheadline.weight(.semibold)).opacity(0.7)
+                    Text(trip.id).font(.system(size: 44, weight: .regular)).tracking(-1.8)
+                    Text(trip.dates).font(.subheadline.weight(.medium)).opacity(0.7)
                 }
                 .foregroundStyle(ink)
                 .padding(22)
                 .offset(x: phase * 10)
             }
             .frame(height: 340)
-            .clipShape(.rect(cornerRadius: 34, style: .continuous))
+            .clipShape(.rect(cornerRadius: 30, style: .continuous))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.953, green: 0.949, blue: 0.933, alpha: 1) }))
+        .background(Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1) }))
     }
 }
 
@@ -556,7 +560,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -596,8 +600,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -614,8 +627,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -658,16 +671,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -694,6 +708,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

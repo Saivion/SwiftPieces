@@ -178,7 +178,7 @@ export type Style = {
   label?: "pill" | "outline";
 };
 /** The Pro badge's colours (app/globals.css .pro-badge): light pink, hot pink, red-orange, red, wine. The studio's accents come from these. */
-export const BRAND = { /** The logo's red: the studio's main accent. */ logo: "#ff0000", pink: "#ffc1d6", hot: "#ff005c", orange: "#ff4a3a", red: "#f2361c", wine: "#4a0a08" } as const;
+export const BRAND = { /** The logo's red: the studio's main accent. */ logo: "#ff0000", pink: "#ffc1d6", hot: "#ff005c", orange: "#ff0000", red: "#ff0000", wine: "#4a0a08" } as const;
 export const DEFAULT_ACCENT = BRAND.logo;
 /** A piece's accent set back to the brand ramp, over a set-wide one. */
 export const BRAND_ACCENT = "brand";

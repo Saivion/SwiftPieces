@@ -28,7 +28,7 @@ export function PlaygroundShell({ page }: { page: ShellPage; project?: Project |
             <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="ai ai-nudge" style={{ display: "block", overflow: "visible", ["--ai-x" as string]: "-2.5px" }}><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
           </Link>
           <Link className="spp-exit" href="/" aria-label="SwiftPieces home">
-            <LogoMark />
+            <span className="contents"><LogoMark /></span>
           </Link>
           <nav className="spp-crumbs" aria-label="Breadcrumb">
             {crumbs.map((c, i) => (
@@ -48,7 +48,7 @@ export function PlaygroundShell({ page }: { page: ShellPage; project?: Project |
       <aside className="spp-panel spp-left" aria-label="Apps">
         <div className="spp-panel-brand">
           <Link className="spp-panel-mark" href="/" aria-label="SwiftPieces home">
-            <LogoMark />
+            <span className="contents"><LogoMark /></span>
           </Link>
           <span className="spp-panel-title">Playground</span>
         </div>

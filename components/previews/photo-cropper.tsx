@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { blocks, font, ground, groundHex, ink, signal } from "./palette";
+import { accent, blocks, font, ground, groundHex, ink, signal, shade } from "./palette";
 import { follow, ms, pressScale, roles, rubberBand, settleTime, springValue, t, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
@@ -54,6 +54,16 @@ type Step = {
 const REST: Framing = { aspect: "square", zoom: 1, cx: 0.5, cy: 0.5, turns: 0 };
 
 const u = (px: number) => `${(px / 5.6).toFixed(3)}cqw`;
+
+/* Clear glass, local to this preview (skill §4): one glass body with a hairline ring, a top light and one soft
+   shadow; a brighter glass lens marks the selection. */
+const GLASS = "linear-gradient(180deg, var(--pv-glass-solid, #2a2a2d), color-mix(in srgb, var(--pv-glass-solid, #2a2a2d) 70%, var(--pv-bg, #121212)))";
+const glassShadow = (lift = false) => `inset 0 1px 0 var(--pv-glass-rim, rgba(255,255,255,.12)), 0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(2)} ${shade(0.1)}, 0 ${u(lift ? 18 : 12)} ${u(lift ? 34 : 28)} -${u(16)} ${shade(lift ? 0.8 : 0.6)}`;
+const LENS = "var(--pv-glass-light, #3a3a3a)";
+const lensShadow = () => `0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(3)} ${shade(0.3)}`;
+/** A quiet fill (chips, icon tiles, tracks) and the strong hairline (outline badges), both tints of ink. */
+const FILL = "color-mix(in srgb, var(--pv-ink, #fafafa) 7%, transparent)";
+const STRONG = "color-mix(in srgb, var(--pv-ink, #fafafa) 18%, transparent)";
 const PAPER = groundHex.text;
 const WELL_INK = groundHex.bg;
 
@@ -339,7 +349,7 @@ function Scene() {
   );
 }
 
-/** A chip's small picture of its frame: outlined, or solid ink on the red puck when selected. */
+/** A chip's small picture of its frame: outlined, in the accent when selected. */
 function AspectGlyph({ aspect, selected, turns, cut }: { aspect: AspectId; selected: boolean; turns: number; cut: boolean }) {
   // The photo's own shape follows its turns, as in the Swift piece.
   const ratio = RATIO[aspect] ?? (turns % 2 ? 3 / 4 : 4 / 3);
@@ -347,13 +357,13 @@ function AspectGlyph({ aspect, selected, turns, cut }: { aspect: AspectId; selec
   const long = side * (ratio === 1 ? 0.86 : 1);
   const w = ratio >= 1 ? long : long * ratio;
   const h = ratio >= 1 ? long / ratio : long;
-  const color = selected ? signal.on : ground.muted;
+  const color = selected ? accent.main : ground.muted;
   return (
     <span className="grid place-items-center" style={{ width: u(side), height: u(side) }}>
       <span
         style={{
           width: u(w), height: u(h), boxSizing: "border-box", borderRadius: aspect === "circle" ? "50%" : u(2.5),
-          border: `${u(1.6)} solid ${color}`, background: selected ? color : "transparent", transition: cut ? "none" : t(["background-color", "border-color"], "snap"),
+          border: `${u(1.6)} solid ${color}`, background: "transparent", transition: cut ? "none" : t(["background-color", "border-color"], "snap"),
         }}
       />
     </span>
@@ -365,7 +375,7 @@ function Spinner() {
     <span data-motion className="block" style={{ width: u(18), height: u(18), animation: "pc-spin .9s steps(8) infinite" }}>
       <svg aria-hidden viewBox="0 0 24 24" style={{ width: "100%", height: "100%" }}>
         {Array.from({ length: 8 }, (_, k) => (
-          <line key={k} x1="12" y1="3" x2="12" y2="7.5" stroke={signal.on} strokeWidth={2.6} strokeLinecap="round" opacity={0.25 + (k / 7) * 0.75} transform={`rotate(${k * 45} 12 12)`} />
+          <line key={k} x1="12" y1="3" x2="12" y2="7.5" stroke={signal.on} strokeWidth={1.7} strokeLinecap="round" opacity={0.25 + (k / 7) * 0.75} transform={`rotate(${k * 45} 12 12)`} />
         ))}
       </svg>
     </span>
@@ -474,7 +484,7 @@ export function PhotoCropperPreview() {
             }}
           >
             <LiquidGroup unit={u(1)} lift={false} appearance="dark">
-              <Liquid style={{ padding: `${u(5)} ${u(10)}`, color: PAPER, fontSize: u(13), fontWeight: 600, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
+              <Liquid radius={11} style={{ padding: `${u(5)} ${u(10)}`, color: PAPER, fontSize: u(13), fontWeight: 500, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
                 {zoomText}
               </Liquid>
             </LiquidGroup>
@@ -514,15 +524,16 @@ export function PhotoCropperPreview() {
           <LiquidGroup unit={u(1)}>
             <div style={{ position: "relative", padding: u(CHIP_INSET) }}>
               {/* The track. */}
-              <Liquid style={{ position: "absolute", inset: 0 }} />
+              <Liquid radius={22} tint={ground.field} style={{ position: "absolute", inset: 0 }} />
               <div ref={row} className="relative flex">
-                {/* The puck: two red shapes on the selected chip, the second a beat behind the first, so they stretch
+                {/* The puck: two glass lens shapes on the selected chip, the second a beat behind the first, so they stretch
                     into one between picks. Behind the chips, so it passes under their pictures and names. */}
                 {slot ? [0, 1].map((k) => (
                   <Liquid
                     key={k}
-                    tint={signal.fill}
-                    style={{
+                    radius={18}
+                    tint={LENS}
+                    style={{ boxShadow: lensShadow(),
                       position: "absolute", top: 0, bottom: 0, left: `${slot[0].toFixed(3)}%`, right: `${slot[1].toFixed(3)}%`,
                       transition: cut ? "none" : t(["left", "right"], k === 0 ? "snap" : PUCK_TRAIL),
                     }}
@@ -538,13 +549,13 @@ export function PhotoCropperPreview() {
                       className="relative flex flex-col items-center"
                       style={{
                         minWidth: u(58), padding: `${u(7)} ${u(10)}`, boxSizing: "border-box", gap: u(4),
-                        color: selected ? signal.on : ground.muted,
+                        color: selected ? ground.text : ground.muted,
                         transform: s.press === id ? `scale(${CHIP_PRESS})` : "none",
                         transition: `${t("transform", s.press === id ? "press" : "release")}, ${cut ? "color 0s" : t("color", "snap")}`,
                       }}
                     >
                       <AspectGlyph aspect={id} selected={selected} turns={s.framing.turns} cut={cut} />
-                      <span style={{ fontSize: u(12), fontWeight: 600, lineHeight: 1.25 }}>{title}</span>
+                      <span style={{ fontSize: u(12), fontWeight: selected ? 500 : 400, lineHeight: 1.25 }}>{title}</span>
                     </span>
                   );
                 })}
@@ -554,26 +565,26 @@ export function PhotoCropperPreview() {
         </div>
         <LiquidGroup unit={u(1)}>
           <div className="flex items-center" style={{ paddingInline: u(12), height: u(44) }}>
-            <Liquid className="grid place-items-center" style={{ height: u(44), paddingInline: u(14), fontSize: u(17), fontWeight: 600 }}>Cancel</Liquid>
+            <Liquid radius={18.5} className="grid place-items-center" style={{ height: u(44), paddingInline: u(14), fontSize: u(17), fontWeight: 500 }}>Cancel</Liquid>
             <span className="flex-1" style={{ minWidth: u(liquid.merge) }} />
             {/* Rotate and Reset rest joined, one pair of tools for the crop. */}
             <div className="flex items-center" style={{ gap: u(liquid.joined) }}>
-              <Liquid className="grid place-items-center" style={{ width: u(44), height: u(44), color: ground.text, ...sink(s.press === "rotate", ROTATE_PRESS) }}>
+              <Liquid radius={18.5} className="grid place-items-center" style={{ width: u(44), height: u(44), color: ground.text, ...sink(s.press === "rotate", ROTATE_PRESS) }}>
                 <Icon size={20} width={2.2}>
                   <rect x="4.5" y="10" width="10" height="10" rx="2" />
                   <path d="M10 5.5h3.5a5 5 0 0 1 5 5v1.5" />
                   <path d="M12 3l-2.5 2.5L12 8" />
                 </Icon>
               </Liquid>
-              <Liquid className="grid place-items-center" style={{ height: u(44), paddingInline: u(14) }}>
-                <span data-motion style={{ fontSize: u(17), fontWeight: 600, color: changed ? ground.text : ground.muted, opacity: changed ? 1 : 0.55, transition: cut ? "none" : t(["color", "opacity"], "snap") }}>Reset</span>
+              <Liquid radius={18.5} className="grid place-items-center" style={{ height: u(44), paddingInline: u(14) }}>
+                <span data-motion style={{ fontSize: u(17), fontWeight: 500, color: changed ? ground.text : ground.muted, opacity: changed ? 1 : 0.55, transition: cut ? "none" : t(["color", "opacity"], "snap") }}>Reset</span>
               </Liquid>
             </div>
             <span className="flex-1" style={{ minWidth: u(liquid.merge) }} />
-            <Liquid
+            <Liquid radius={18.5}
               tint={signal.fill}
               className="grid place-items-center"
-              style={{ height: u(44), padding: `0 ${u(18)}`, color: signal.on, fontSize: u(17), fontWeight: 600, ...sink(s.press === "choose", CHOOSE_PRESS) }}
+              style={{ height: u(44), padding: `0 ${u(18)}`, color: signal.on, fontSize: u(17), fontWeight: 500, ...sink(s.press === "choose", CHOOSE_PRESS) }}
             >
               {/* The label blurs out as the spinner arrives at once with the render; the check blurs in on success, and a
                   beat later the label blurs back in on dismiss. The capsule holds its width throughout. */}

@@ -43,7 +43,7 @@ export function StudioActions({ studio, apps, preferred, onNotice }: { studio: S
       <div className="mt-1.5 flex gap-1.5">
         {pasting ? (
           <form
-            className="flex h-9 min-w-0 flex-1 items-center gap-0.5 rounded-full bg-surface pr-1 pl-3.5"
+            className="flex h-9 min-w-0 flex-1 items-center gap-0.5 rounded-[15px] bg-surface pr-1 pl-3.5"
             onSubmit={(e) => {
               e.preventDefault();
               const value = String(new FormData(e.currentTarget).get("code") ?? "");
@@ -62,13 +62,13 @@ export function StudioActions({ studio, apps, preferred, onNotice }: { studio: S
           </form>
         ) : (
           // The code as a chip: tap it to copy; its end opens a paste field for someone else's code.
-          <div className={cn("flex h-9 min-w-0 flex-1 items-center rounded-full pr-1", field)}>
+          <div className={cn("flex h-9 min-w-0 flex-1 items-center rounded-[15px] pr-1", field)}>
             <button
               type="button"
               title="Copy the style code: paste it into the Style tab of any Playground"
               aria-label="Copy the style code"
               onClick={async () => onNotice((await copy(code)) ? "Code copied. Paste it into any Playground's Style tab." : "Couldn't copy. Select the code and copy it.")}
-              className="ai-host flex h-full min-w-0 flex-1 items-center gap-2 rounded-full pl-3 text-left focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+              className="ai-host flex h-full min-w-0 flex-1 items-center gap-2 rounded-[15px] pl-3 text-left focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
             >
               <span className="flex-none text-muted"><UI name="copy" size={13} /></span>
               <code className="min-w-0 flex-1 truncate font-mono text-[11.5px] text-foreground tabular-nums">{code}</code>
@@ -99,7 +99,7 @@ function OpenMenu({ apps, code }: { apps: StyleApp[]; code: string }) {
   if (!first) return null;
   return (
     <details className="group/open relative">
-      <summary className="btn-solid ai-host flex h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-full pr-3.5 pl-3 text-[13.5px] font-semibold whitespace-nowrap [&::-webkit-details-marker]:hidden">
+      <summary className="btn-solid ai-host flex h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-[17px] pr-3.5 pl-3 text-[13.5px] font-medium whitespace-nowrap [&::-webkit-details-marker]:hidden">
         <span className="flex min-w-0 items-center gap-2.5">
           {/* The apps it opens, as a little stack of their icons. */}
           <span aria-hidden className="flex flex-none">
@@ -169,17 +169,17 @@ function SwiftDialog({ ref, theme, onNotice }: { ref: React.Ref<HTMLDialogElemen
               ["app", "MyApp.swift"],
             ] as const
           ).map(([v, label]) => (
-            <button key={v} type="button" role="tab" aria-selected={tab === v} onClick={() => setTab(v)} className="h-7 rounded-full px-3 font-mono text-[11.5px] text-muted transition-colors hover:text-foreground aria-selected:bg-surface-3 aria-selected:text-foreground aria-selected:shadow-[0_1px_2px_rgb(0_0_0/.15)]">
+            <button key={v} type="button" role="tab" aria-selected={tab === v} onClick={() => setTab(v)} className="h-7 rounded-[12px] px-3 font-mono text-[11.5px] text-muted transition-colors hover:text-foreground aria-selected:bg-surface-3 aria-selected:text-foreground aria-selected:shadow-[0_1px_2px_rgb(0_0_0/.15)]">
               {label}
             </button>
           ))}
         </div>
         <span className="flex-1" />
-        <button type="button" onClick={async () => onNotice((await copy(text)) ? `${name} copied.` : "Couldn't copy.")} className={cn("ai-host inline-flex h-[34px] items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold", field)}>
+        <button type="button" onClick={async () => onNotice((await copy(text)) ? `${name} copied.` : "Couldn't copy.")} className={cn("ai-host inline-flex h-[34px] items-center gap-1.5 rounded-[14px] px-3.5 text-[13px] font-medium", field)}>
           <UI name="copy" size={13} />
           Copy
         </button>
-        <button type="button" onClick={download} className="btn-solid ai-host inline-flex h-[34px] items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold">
+        <button type="button" onClick={download} className="btn-solid ai-host inline-flex h-[34px] items-center gap-1.5 rounded-[14px] px-3.5 text-[13px] font-medium">
           <UI name="download" size={13} />
           Download
         </button>

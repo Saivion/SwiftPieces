@@ -2,7 +2,7 @@ import { formatCount } from "@/lib/format-count";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/cn";
 
-/** GitHub pill (outlined, Graphite): the mark, "Star" and the live count in muted ink, the open-source signal in the navbar. */
+/** GitHub button (Clear glass secondary, 36px at a 15px squircle): the mark, "Star" and the live count in muted ink, the open-source signal in the navbar. */
 export function GitHubStar({ stars, className }: { stars: number | null; className?: string }) {
   return (
     <a
@@ -10,7 +10,7 @@ export function GitHubStar({ stars, className }: { stars: number | null; classNa
       target="_blank"
       rel="noreferrer"
       aria-label={stars === null ? "Star SwiftPieces on GitHub" : `${stars} stars on GitHub`}
-      className={cn("group inline-flex h-[38px] items-center gap-2 rounded-full border border-[var(--line-strong)] px-3.5 text-[13.5px] font-medium text-foreground transition-colors hover:bg-surface", className)}
+      className={cn("btn-glass group inline-flex h-9 items-center gap-2 rounded-[15px] px-4 text-[13.5px] font-medium text-foreground", className)}
     >
       {/* On hover the GitHub mark swaps for a gold star that pops in with two twinkling sparkles (CSS only, globals.css). */}
       <span aria-hidden className="gh-star relative size-4 shrink-0">

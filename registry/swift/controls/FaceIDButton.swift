@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Face ID Button
-// description: "A sign-in or pay button that shows the check happening. Tap it and the Face ID frame on the button is scanned by a red line while the system asks; when it passes, the face fades, the frame's corners close in and a red check draws itself as the label morphs to say you're in. A failure shakes and offers to try again. Wraps LocalAuthentication with the passcode as fallback."
+// description: "A sign-in or pay button that shows the check happening. Tap it and the Face ID frame on the button is scanned by a thin line while the system asks; when it passes, the face fades, the frame's corners close in and a check draws itself as the label morphs to say you're in. A failure shakes and offers to try again. Wraps LocalAuthentication with the passcode as fallback."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -23,7 +23,7 @@ public struct FaceIDButtonStyle: Sendable {
     public var fill: Color
     /// The label and the face on the fill.
     public var ink: Color
-    /// The scan line and the check: signal, the brand red.
+    /// The scan line and the check: the accent red `#FF0000`, inside the ink button.
     public var accent: Color
 
     /// Pass only what you want to change; `nil` keeps the house value.
@@ -31,8 +31,8 @@ public struct FaceIDButtonStyle: Sendable {
         self.checking = checking
         self.success = success
         self.failure = failure
-        self.fill = fill ?? faceIDButtonColor(light: 0x141414, dark: 0xF4F3EF)
-        self.ink = ink ?? faceIDButtonColor(light: 0xF4F3EF, dark: 0x141414)
+        self.fill = fill ?? faceIDButtonColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+        self.ink = ink ?? faceIDButtonColor(light: 0xFAFAFA, dark: 0x0A0A0A)
         self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
     }
 
@@ -96,18 +96,18 @@ public struct FaceIDButton: View {
             HStack(spacing: 10) {
                 glyph
                     .frame(width: 24, height: 24)
-                PieceMorphText(text: label, font: .system(size: 16, weight: .semibold))
+                PieceMorphText(text: label, font: .system(size: 16, weight: .medium))
                     .foregroundStyle(style.ink)
             }
             .padding(.horizontal, 26)
             .frame(height: 54)
-            .background(style.fill, in: Capsule())
-            .contentShape(Capsule())
+            .background(style.fill, in: PieceSquircle())
+            .contentShape(PieceSquircle())
         }
         .buttonStyle(PiecePressStyle())
         .disabled(phase == .checking || phase == .passed)
         .modifier(FaceIDShake(trigger: shakes, reduceMotion: reduceMotion))
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .animation(motion.morph, value: phase)
         .sensoryFeedback(trigger: phase) { (_: Phase, now: Phase) -> SensoryFeedback? in
             switch now {
@@ -269,7 +269,7 @@ private struct FaceIDButtonExample: View {
             .padding(.top, 40)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(faceIDButtonColor(light: 0xF3F2EE, dark: 0x121212))
+        .background(faceIDButtonColor(light: 0xF5F5F5, dark: 0x121212))
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(4))
@@ -429,7 +429,27 @@ private struct PiecePressStyle: ButtonStyle {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (morphText)
+// swiftpieces-liquid: 1.9.0 (squircle, morphText)
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
+    }
+}
 
 /// A label that changes letter by letter: letters both strings share hold still, the rest blur out and the new ones
 /// blur in a few milliseconds apart. Under Reduce Motion it cross-fades. VoiceOver reads the whole string.
@@ -441,7 +461,7 @@ private struct PiecePressStyle: ButtonStyle {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

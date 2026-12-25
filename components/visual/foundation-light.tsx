@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
  * missing. The same string as FALLBACK in lib/foundation-light.js, which can't be imported on the server.
  */
 const FALLBACK =
-  "radial-gradient(120% 90% at 30% 20%, #ffc1d6 0%, transparent 55%), radial-gradient(90% 80% at 80% 70%, #ff0000 0%, transparent 60%), radial-gradient(70% 60% at 20% 90%, #ff005c 0%, transparent 60%), linear-gradient(135deg, #ff0000, #4a0a08)";
+  "radial-gradient(120% 90% at 30% 20%, #ffc1d6 0%, transparent 55%), radial-gradient(90% 80% at 80% 70%, #ff0000 0%, transparent 60%), radial-gradient(70% 60% at 20% 90%, #ffc1d6 0%, transparent 60%), linear-gradient(135deg, #ff0000, #4a0a08)";
 
 /**
  * Foundation Light, the SwiftPieces accent ground (Chrome iris in the Pro badge colours, Peach moment,
@@ -30,9 +30,9 @@ export function FoundationLight({ seed, mode = "still", still, className }: { se
     let gone = false;
     import("@/lib/foundation-light").then(({ mount }) => {
       if (gone) return;
-      stop = mount(el, { mode, seed });
-      // The live frame is painted as soon as it mounts; the pre-painted still can step aside.
-      if (still && el.querySelector("canvas")) el.querySelector("img")?.style.setProperty("visibility", "hidden");
+      // The live frame is painted at the next idle moment (lib/foundation-light.js); the pre-painted still
+      // steps aside only then, so there is never a frame with neither.
+      stop = mount(el, { mode, seed, onReady: () => { if (still) el.querySelector("img")?.style.setProperty("visibility", "hidden"); } });
     });
     return () => {
       gone = true;

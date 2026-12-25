@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Drag Select Grid
-// description: A multi-select photo and file grid where one drag paints a whole reading-order range the way the system photo library does, a sideways drag or a short hold starts painting while vertical swipes still scroll, dragging back unpaints, starting on a selected item deselects, the grid auto-scrolls faster the deeper the finger sits in the top or bottom edge, and selected cells inset under a liquid glass badge that buds out of the print's corner, floods signal red as the check stamps down and melts back into the corner, with a haptic tick per item.
+// description: A multi-select photo and file grid where one drag paints a whole reading-order range the way the system photo library does, a sideways drag or a short hold starts painting while vertical swipes still scroll, dragging back unpaints, starting on a selected item deselects, the grid auto-scrolls faster the deeper the finger sits in the top or bottom edge, and selected cells inset under a liquid glass badge that buds out of the print's corner, floods red as the check stamps down and melts back into the corner, with a haptic tick per item.
 // category: lists
 // minIOSVersion: "17.0"
 // version: "1.3.0"
@@ -264,7 +264,7 @@ public struct DragSelectGridStyle: Sendable {
     public var cornerRadius: CGFloat
     /// How far a selected cell shrinks inside its slot (1 means no inset).
     public var selectedScale: CGFloat
-    /// The glass tint of the check badge on a selected cell. Unselected badges are clear glass.
+    /// The glass tint of the check badge on a selected cell: the accent red by default. Unselected badges are clear glass.
     public var badge: Color
     /// The check glyph on the badge.
     public var badgeInk: Color
@@ -281,9 +281,9 @@ public struct DragSelectGridStyle: Sendable {
         self.spacing = max(spacing, 0)
         self.cornerRadius = max(cornerRadius, 0)
         self.selectedScale = min(max(selectedScale, 0.6), 1)
-        // The house signal red with dark ink: the one action colour, so a picked print reads at a glance on any thumbnail.
+        // The accent red with a white check inside the white rim: the selection, so a picked print reads at a glance on any thumbnail.
         self.badge = badge ?? Color(red: 1, green: 0, blue: 0)
-        self.badgeInk = badgeInk ?? Color(red: 0x14 / 255, green: 0x14 / 255, blue: 0x14 / 255)
+        self.badgeInk = badgeInk ?? .white
         self.ring = ring ?? .white
         self.edgeZone = max(edgeZone, 24)
         self.autoscrollSpeed = max(autoscrollSpeed, 0)
@@ -326,7 +326,7 @@ private struct DragSelectGridBadge: View {
                     // on the success spring with a visible give, and lifts off quickly when cleared. Under Reduce
                     // Motion it fades in place.
                     Image(systemName: "checkmark")
-                        .font(.system(size: size * 0.46, weight: .semibold))
+                        .font(.system(size: size * 0.46, weight: .medium))
                         .foregroundStyle(style.badgeInk)
                         .scaleEffect(isSelected || reduceMotion ? 1 : 1.4)
                         .opacity(isSelected ? 1 : 0)
@@ -719,9 +719,10 @@ private struct SampleThumbnail: View {
         Color(red: Double((value >> 16) & 0xFF) / 255, green: Double((value >> 8) & 0xFF) / 255, blue: Double(value & 0xFF) / 255)
     }
 
-    private static let red = hex(0xFF0000), sky = hex(0x2E8BFF), butter = hex(0xFFC21A), sage = hex(0x00C4A7)
-    private static let lilac = hex(0xFF005C), sand = hex(0xFF8A1F), ink = hex(0x141414), dusk = hex(0x262626)
-    private static let night = hex(0x1C1C1C), star = hex(0xF4F3EF)
+    // Black and white stand-ins for photos: tints of ink under the old block names (Clear glass look: no poster colours).
+    private static let red = hex(0x5E5E60), sky = hex(0xBCBCBA), butter = hex(0xE4E4E2), sage = hex(0x9A9A98)
+    private static let lilac = hex(0x767674), sand = hex(0xD4D4D2), ink = hex(0x0A0A0A), dusk = hex(0x262626)
+    private static let night = hex(0x1C1C1C), star = hex(0xFAFAFA)
 
     var body: some View {
         Canvas { context, size in
@@ -733,7 +734,7 @@ private struct SampleThumbnail: View {
         .overlay(alignment: .bottomLeading) {
             if let duration = sample.duration {
                 Text(duration)
-                    .font(.caption.weight(.semibold))
+                    .font(.caption.weight(.medium))
                     .monospacedDigit()
                     .foregroundStyle(.white)
                     .padding(8)
@@ -805,8 +806,8 @@ private struct DragSelectGridExample: View {
     @State private var doneWidth: CGFloat = 0
     @State private var countWidth: CGFloat = 0
 
-    private static let ink = Color(red: 0x14 / 255, green: 0x14 / 255, blue: 0x14 / 255)
-    private static let signal = Color(red: 1, green: 0, blue: 0)
+    private static let ink = Color(uiColor: .systemBackground)
+    private static let signal = Color.primary
     private var motion: PieceMotion { PieceMotion(reduceMotion: reduceMotion) }
     private var counts: Bool { isSelecting && !selection.isEmpty }
 
@@ -823,7 +824,7 @@ private struct DragSelectGridExample: View {
             bar
                 .padding(.bottom, 12)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .onAppear { if counts { buds.place(["count"]) } }
         .task(id: counts) {
             if counts {
@@ -835,7 +836,7 @@ private struct DragSelectGridExample: View {
         }
     }
 
-    /// The selection toolbar: Done (Select outside selection mode) in signal glass, and the live count in a glass pill
+    /// The selection toolbar: Done (Select outside selection mode) in ink glass, and the live count in a glass pill
     /// joined to it. The count buds out of Done with the first pick and melts back into it when the selection empties
     /// or selection mode ends. It is round while home, so it hides inside Done, and opens to its full width as it
     /// leaves.
@@ -853,8 +854,8 @@ private struct DragSelectGridExample: View {
                     .foregroundStyle(Self.ink)
                     .padding(.horizontal, 20)
                     .frame(height: 48)
-                    .pieceLiquid(.capsule, tint: Self.signal)
-                    .contentShape(.capsule)
+                    .pieceLiquid(PieceSquircle(), tint: Self.signal)
+                    .contentShape(PieceSquircle())
             }
             .buttonStyle(.plain)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { doneWidth = $0 }
@@ -874,7 +875,7 @@ private struct DragSelectGridExample: View {
     /// The live count. It rolls on the `value` spring: it is read, so it never overshoots.
     private func countPill(out: Bool) -> some View {
         Text("\(selection.count) Selected")
-            .font(.headline)
+            .font(.headline.weight(.medium))
             .monospacedDigit()
             .contentTransition(.numericText(value: Double(selection.count)))
             .animation(motion.value, value: selection.count)
@@ -884,8 +885,8 @@ private struct DragSelectGridExample: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { countWidth = $0 }
             .pieceBudContent(out: out)
             .frame(width: out ? max(countWidth, 48) : 48, height: 48)
-            .clipShape(.capsule)
-            .pieceLiquid(.capsule, interactive: false)
+            .clipShape(PieceSquircle())
+            .pieceLiquid(PieceSquircle(), interactive: false)
     }
 }
 
@@ -1010,7 +1011,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, bud, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, bud, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -1050,8 +1051,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -1068,8 +1078,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -1112,16 +1122,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1148,6 +1159,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -1279,7 +1310,7 @@ private final class PieceBuds {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

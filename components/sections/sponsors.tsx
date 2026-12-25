@@ -1,11 +1,9 @@
 import type { ReactNode } from "react";
 import { Container } from "@/components/ui/container";
-import { Eyebrow } from "@/components/ui/badge";
 import { Button, Arrow } from "@/components/ui/button";
-import { Index } from "@/components/ui/panel";
 import { Reveal, RevealGroup, RevealItem } from "@/components/effects/reveal";
-import { GrainStage } from "@/components/visual/grain-stage";
-import { SectionHead, Glyph, band, cardTitle, heroTitle } from "@/components/sections/feature-row";
+import { FoundationLight } from "@/components/visual/foundation-light";
+import { SectionHead, band, heroTitle } from "@/components/sections/feature-row";
 import { getRegistryIndex } from "@/lib/registry";
 import { getStarCount, formatCount } from "@/lib/github";
 import { getViews } from "@/lib/views";
@@ -13,9 +11,6 @@ import { sponsorLinks, tiers, type Sponsor, type Tier } from "@/lib/sponsors";
 import { cn } from "@/lib/cn";
 
 /* ---------- Hero ---------- */
-
-/** The quiet second action beside a primary pill: words and an arrow that nudges, as on the landing. */
-const quietLink = "group inline-flex h-[38px] items-center gap-2 px-2 text-[13.5px] font-semibold text-foreground";
 
 /** The ask, then the reach behind it: real counts only, so sponsors can judge what a placement is worth. */
 export async function SponsorHero() {
@@ -28,29 +23,28 @@ export async function SponsorHero() {
     "MIT + Commons Clause",
   ].filter(Boolean) as string[];
   return (
-    <section className="relative pt-16 pb-12 md:pt-28 sm:pb-[68px] lg:pt-[120px]">
+    <section className="relative pt-14 pb-12 sm:pt-20">
       <Container className="flex flex-col items-center text-center">
         <Reveal priority>
-          <Eyebrow>
-            Sponsor
-            <span aria-hidden className="h-3 w-px bg-[var(--line-strong)]" />
-            <span className="text-muted">Free SwiftUI library</span>
-          </Eyebrow>
+          <div className="flex items-center justify-center gap-1.5">
+            <span className="chip-outline">Sponsor</span>
+            <span className="chip-outline">Free SwiftUI library</span>
+          </div>
         </Reveal>
-        {/* Same title and subtitle styles as the homepage and /pro heroes. */}
+        {/* Same spacing, title and chip rhythm as the /pro hero. */}
         <Reveal priority delay={0.1}>
-          <h1 className={cn("mt-6 max-w-[640px]", heroTitle)}>
-            Keep the pieces free. <span className="text-muted">Sponsorship pays for new free pieces, updates for every iOS release, and the docs, CLI and MCP server.</span>
+          <h1 className={cn("mt-5 max-w-[640px]", heroTitle)}>
+            Keep the pieces free. <span className="text-subtle">Sponsorship pays for new free pieces, updates for every iOS release, and the docs, CLI and MCP server.</span>
           </h1>
         </Reveal>
-        <Reveal priority delay={0.2} className="mt-6 flex flex-wrap items-center justify-center gap-2">
-          <Button href={sponsorLinks.github} size="sm">Sponsor on GitHub <Arrow /></Button>
+        <Reveal priority delay={0.2} className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
+          <Button href={sponsorLinks.github}>Sponsor on GitHub <Arrow /></Button>
           {/* Companies see the tiers first; the invoice email sits under the tier cards. */}
-          <a href="#tiers" className={quietLink}>Company sponsorship <Arrow /></a>
+          <Button href="#tiers" variant="secondary">Company sponsorship <Arrow /></Button>
         </Reveal>
-        <Reveal priority delay={0.55}>
-          <ul className="mt-12 flex flex-wrap items-center justify-center gap-2">
-            {reach.map((r) => <li key={r} className="inline-flex h-9 items-center rounded-full bg-surface px-[15px] text-[13.5px] whitespace-nowrap text-muted">{r}</li>)}
+        <Reveal priority delay={0.3}>
+          <ul className="mt-9 flex flex-wrap items-center justify-center gap-2">
+            {reach.map((r) => <li key={r} className="chip whitespace-nowrap">{r}</li>)}
           </ul>
         </Reveal>
       </Container>
@@ -73,31 +67,36 @@ function TierCard({ tier, taken }: { tier: Tier; taken: number }) {
   const gold = tier.id === "gold";
   const full = tier.slots !== undefined && taken >= tier.slots;
   return (
-    <div className="panel flex h-full flex-col">
+    <div className="glass flex h-full flex-col overflow-hidden rounded-[22px]">
+      {/* Gold stands on a short band of the house shader (a signature surface), ink type on its veil. */}
       {gold ? (
-        <div className="relative isolate h-20 overflow-hidden">
-          <GrainStage seed="sponsor-gold" className="-z-10" />
+        <div className="grain-ink relative isolate flex h-24 items-end justify-between gap-3 overflow-hidden px-5 pb-5">
+          <FoundationLight seed="sponsor-gold" className="-z-10" />
+          <span className="text-[13px] font-medium text-foreground">Company</span>
+          {tier.slots ? <span className="chip-outline tabular-nums">{full ? "Full" : `${tier.slots - taken} of ${tier.slots} open`}</span> : null}
         </div>
       ) : null}
-      <div className="flex flex-1 flex-col p-6 md:p-7">
-        <div className="flex h-6 items-center justify-between gap-3">
-          <span className="text-[13px] font-medium text-subtle">{tier.audience === "company" ? "Company" : "Individual"}</span>
-          {tier.slots ? <span className="inline-flex h-6 items-center rounded-full border border-[var(--line-strong)] px-2.5 text-[11.5px] font-medium text-muted tabular-nums">{full ? "Full" : `${tier.slots - taken} of ${tier.slots} open`}</span> : null}
-        </div>
-        <h3 className={cn("mt-5", cardTitle)}>{tier.name}</h3>
-        <p className="mt-3 flex items-baseline gap-1.5">
-          <span className="text-[44px] leading-none font-normal tracking-[-0.045em] tabular-nums">${tier.price}</span>
-          <span className="text-[13.5px] text-muted">/ month</span>
+      <div className="flex flex-1 flex-col px-5 pt-6 pb-5">
+        {gold ? null : (
+          <div className="mb-6 flex h-5 items-center justify-between gap-3">
+            <span className="text-[13px] text-subtle">{tier.audience === "company" ? "Company" : "Individual"}</span>
+            {tier.slots ? <span className="chip-outline tabular-nums">{full ? "Full" : `${tier.slots - taken} of ${tier.slots} open`}</span> : null}
+          </div>
+        )}
+        <h3 className="text-[18px] leading-tight font-medium tracking-[-0.015em]">{tier.name}</h3>
+        <p className="mt-4 flex items-baseline gap-1.5">
+          <span className="text-[34px] leading-none font-normal tracking-[-0.03em] tabular-nums">${tier.price}</span>
+          <span className="text-[13px] text-subtle">/ month</span>
         </p>
-        <p className="mt-4 text-[14px] leading-[23px] text-pretty text-muted">{tier.pitch}</p>
-        <ul className="mt-6 flex flex-col gap-3 border-t border-[var(--line)] pt-5">
-          {tier.perks.map((p) => <li key={p} className="flex gap-2.5 text-[13.5px] leading-snug text-foreground"><Check />{p}</li>)}
+        <p className="mt-4 text-[14px] leading-5 text-pretty text-muted">{tier.pitch}</p>
+        <ul className="mt-6 flex flex-col gap-2.5">
+          {tier.perks.map((p) => <li key={p} className="flex gap-2.5 text-[14px] leading-5 text-foreground"><Check />{p}</li>)}
         </ul>
         <div className="mt-auto pt-8">
           {full ? (
-            <a href={sponsorLinks.email} className="group inline-flex items-center gap-2 text-[14.5px] font-semibold text-foreground">Join the waitlist <Arrow /></a>
+            <a href={sponsorLinks.email} className="group inline-flex items-center gap-2 text-[14px] font-medium text-foreground">Join the waitlist <Arrow /></a>
           ) : (
-            <Button href={sponsorLinks.github} variant={gold ? "primary" : "secondary"} className="w-full justify-center">Sponsor as {tier.name} <Arrow /></Button>
+            <Button href={sponsorLinks.github} size="md" variant={gold ? "primary" : "secondary"} className="w-full justify-center">Sponsor as {tier.name} <Arrow /></Button>
           )}
         </div>
       </div>
@@ -109,13 +108,14 @@ export function SponsorTiers({ sponsors }: { sponsors: Sponsor[] }) {
   return (
     <section id="tiers" className={cn("relative scroll-mt-16", band)}>
       <Container>
+        {/* Centred heads throughout, as every section on /pro. */}
         <SectionHead
-          tags={[{ label: "Monthly", icon: <Glyph.tag /> }, { label: "Cancel any time", icon: <Glyph.check /> }]}
-          title="Four tiers, one for giving and three for being seen"
-          body="Individual sponsorship is a thank-you. Company tiers buy placement where iOS developers read: the homepage, every docs page and the README."
+          centered
+          title={<>Four tiers, one for giving <span className="text-subtle">and three for being seen.</span></>}
+          body="Individual sponsorship is a thank-you. Company tiers buy placement where iOS developers read: the homepage, every docs page and the README. Monthly, cancel any time."
         />
-        <Reveal className="tray">
-          <RevealGroup className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4" stagger={0.08}>
+        <Reveal>
+          <RevealGroup className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" stagger={0.08}>
             {tiers.map((t) => (
               <RevealItem key={t.id} className="h-full">
                 <TierCard tier={t} taken={sponsors.filter((s) => s.tier === t.id).length} />
@@ -124,7 +124,7 @@ export function SponsorTiers({ sponsors }: { sponsors: Sponsor[] }) {
           </RevealGroup>
         </Reveal>
         <Reveal>
-          <p className="mt-6 text-[14px] text-muted">Need an invoice, a yearly plan or a custom amount? <a href={sponsorLinks.email} className="u-link font-medium text-foreground">Email saivion@swiftpieces.com</a>.</p>
+          <p className="mt-5 text-center text-[13px] text-subtle">Need an invoice, a yearly plan or a custom amount? <a href={sponsorLinks.email} className="u-link font-medium text-foreground">Email saivion@swiftpieces.com</a>.</p>
         </Reveal>
       </Container>
     </section>
@@ -137,7 +137,7 @@ export function SponsorTiers({ sponsors }: { sponsors: Sponsor[] }) {
 function GoldSeat({ sponsor, price }: { sponsor?: Sponsor; price: number }) {
   if (sponsor) {
     return (
-      <a href={sponsor.url} target="_blank" rel="noreferrer sponsored" className="group flex h-44 flex-col items-center justify-center gap-3 px-6 transition-colors hover:bg-surface-3">
+      <a href={sponsor.url} target="_blank" rel="noreferrer sponsored" className="group flex h-[150px] flex-col items-center justify-center gap-3 rounded-[20px] px-6 shadow-[inset_0_0_0_1px_var(--line-strong)] transition-colors hover:bg-fill">
         {/* eslint-disable-next-line @next/next/no-img-element -- remote sponsor avatars, sized in CSS */}
         <img src={sponsor.logo} alt="" className="size-14 rounded-[14px] object-cover" loading="lazy" />
         <span className="truncate text-[14px] font-medium text-foreground">{sponsor.name}</span>
@@ -145,12 +145,12 @@ function GoldSeat({ sponsor, price }: { sponsor?: Sponsor; price: number }) {
     );
   }
   return (
-    <a href={sponsorLinks.github} className="group flex h-44 flex-col items-center justify-center gap-3 px-6 text-center transition-colors hover:bg-surface-3">
-      <span aria-hidden className="grid size-10 place-items-center rounded-full border border-[var(--line-strong)] text-muted transition-colors group-hover:text-foreground">
+    <a href={sponsorLinks.github} className="group flex h-[150px] flex-col items-center justify-center gap-2.5 rounded-[20px] px-6 text-center shadow-[inset_0_0_0_1px_var(--line-strong)] transition-colors hover:bg-fill">
+      <span aria-hidden className="grid size-8 place-items-center rounded-full bg-fill text-foreground">
         <svg viewBox="0 0 16 16" className="ai ai-spin size-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M8 3.5v9M3.5 8h9" /></svg>
       </span>
       <span className="text-[14px] font-medium text-foreground">Your logo on the homepage</span>
-      <span className="-mt-1.5 inline-flex items-center gap-1.5 text-[13px] text-muted transition-colors group-hover:text-foreground">${price} / month <Arrow className="size-3" /></span>
+      <span className="-mt-1 inline-flex items-center gap-1.5 text-[13px] text-muted transition-colors group-hover:text-foreground">${price} / month <Arrow className="size-3" /></span>
     </a>
   );
 }
@@ -164,7 +164,7 @@ function TierRow({ tier, open, children }: { tier: Tier; open: string; children:
         <p className="mt-1 text-[13px] text-subtle tabular-nums">${tier.price} / month</p>
       </div>
       <div className="min-w-0">{children}</div>
-      <a href={sponsorLinks.github} className="group inline-flex items-center gap-2 text-[14px] font-semibold text-muted transition-colors hover:text-foreground">
+      <a href={sponsorLinks.github} className="group inline-flex items-center gap-2 text-[14px] font-medium text-foreground">
         {open} <Arrow className="size-3.5" />
       </a>
     </div>
@@ -209,29 +209,28 @@ export function SponsorWall({ sponsors }: { sponsors: Sponsor[] }) {
     <section className={band}>
       <Container>
         <SectionHead
-          tags={[{ label: "Sponsors", icon: <Glyph.gift /> }]}
-          title={sponsors.length ? "Thank you to the sponsors keeping it free" : "Be the first to sponsor SwiftPieces"}
+          centered
+          title={sponsors.length ? "Thank you to the sponsors keeping it free." : "Be the first to sponsor SwiftPieces."}
           body={sponsors.length ? "Every name here pays for work that stays free for everyone." : "Every seat below is open. The first sponsors are listed first, and stay at the top of their tier."}
         />
 
         <Reveal>
-          <div className="tray">
-            <div className="panel">
-              <div className="flex flex-wrap items-end justify-between gap-4 px-6 pt-6 md:px-8 md:pt-8">
+          <div>
+            <div className="glass rounded-[22px] p-6">
+              <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <p className="text-[13px] font-medium text-subtle">Gold</p>
-                  <p className={cn("mt-2", cardTitle)}>The headline placement</p>
-                  <p className="mt-2 text-[14.5px] text-muted">On the homepage, at the top of this page and the README, and in the docs.</p>
+                  <p className="text-[13px] text-subtle">Gold</p>
+                  <p className="mt-2 text-[18px] leading-tight font-medium tracking-[-0.015em]">The headline placement</p>
+                  <p className="mt-2 text-[13.5px] text-muted">On the homepage, at the top of this page and the README, and in the docs.</p>
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="text-[13.5px] text-muted tabular-nums">${goldTier.price} / month</span>
-                  <span className="inline-flex h-[30px] items-center gap-2 rounded-full bg-surface px-3 text-[12.5px] font-medium text-foreground tabular-nums">
-                    {open ? <span aria-hidden className="size-[7px] rounded-full bg-accent shadow-[0_0_0_3px_rgb(255_0_0/0.2)]" /> : null}
+                  <span className="chip gap-2 tabular-nums">
                     {open ? `${open} of ${seats} seats open` : "All seats taken"}
                   </span>
                 </div>
               </div>
-              <div className="mt-6 grid border-t border-[var(--line)] sm:grid-cols-3 sm:divide-x sm:divide-[var(--line)] max-sm:divide-y max-sm:divide-[var(--line)]">
+              <div className="mt-5 grid gap-4 sm:grid-cols-3">
                 {gold.map((s) => <GoldSeat key={s.name} sponsor={s} price={goldTier.price} />)}
                 {Array.from({ length: open }).map((_, i) => <GoldSeat key={i} price={goldTier.price} />)}
               </div>
@@ -278,15 +277,15 @@ export function SponsorUse() {
   return (
     <section className={band}>
       <Container>
-        <SectionHead tags={[{ label: "Where it goes", icon: <Glyph.bolt /> }]} title="What sponsorship pays for" />
-        <RevealGroup className="grid gap-3 md:grid-cols-3" stagger={0.08}>
+        <SectionHead centered title={<>What sponsorship pays for. <span className="text-subtle">All of it stays free.</span></>} />
+        <RevealGroup className="grid gap-4 md:grid-cols-3" stagger={0.08}>
           {items.map((it, i) => (
             <RevealItem key={it.title} className="h-full">
-              {/* Numbered tiles, as on pro.swiftpieces.com: the index, then the point well below it. */}
-              <div className="flex h-full min-h-[220px] flex-col rounded-[22px] bg-surface px-6 pt-[26px] pb-7">
-                <Index n={i + 1} />
-                <h3 className="mt-12 text-[19px] font-medium tracking-[-0.02em] sm:mt-14">{it.title}</h3>
-                <p className="mt-2.5 text-[14.5px] leading-[23px] text-pretty text-muted">{it.body}</p>
+              {/* The /pro "What you get" tile: the large number at the top, the name and line at the foot. */}
+              <div className="tray-card flex h-full min-h-[220px] flex-col p-[22px] text-foreground">
+                <span className="text-[56px] leading-none font-normal tracking-[-0.04em] tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="mt-auto pt-10 text-[15px] font-medium tracking-[-0.01em]">{it.title}</h3>
+                <p className="mt-1 text-[13px] leading-[19px] text-pretty text-muted">{it.body}</p>
               </div>
             </RevealItem>
           ))}
@@ -321,7 +320,7 @@ export function SponsorStrip({ sponsors }: { sponsors: Sponsor[] }) {
         <ul className="flex flex-wrap items-center justify-center gap-2">
           {sponsors.map((s) => (
             <li key={s.name}>
-              <a href={s.url} target="_blank" rel="noreferrer sponsored" className="flex h-11 items-center gap-2.5 rounded-full bg-surface pr-4 pl-2 text-[13.5px] font-medium text-muted transition-colors hover:bg-surface-3 hover:text-foreground">
+              <a href={s.url} target="_blank" rel="noreferrer sponsored" className="flex h-11 items-center gap-2.5 rounded-[18px] bg-fill pr-4 pl-2 text-[13.5px] font-medium text-muted transition-colors hover:text-foreground">
                 {/* eslint-disable-next-line @next/next/no-img-element -- remote sponsor avatars */}
                 <img src={s.logo} alt="" className="size-7 rounded-full object-cover" loading="lazy" />
                 {s.name}

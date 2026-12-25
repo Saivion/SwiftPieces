@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties } from "react";
-import { blocks, font, ground, ink, signal } from "./palette";
+import { accent, font, ground, signal, shade } from "./palette";
 import { curve, springValue, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -18,9 +18,23 @@ import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liqu
 
 const u = (px: number) => `${(px / 5.6).toFixed(3)}cqw`;
 
+/* Clear glass, local to this preview (skill §4): one glass body with a hairline ring, a top light and one soft
+   shadow; a brighter glass lens marks the selection. */
+const GLASS = "linear-gradient(180deg, var(--pv-glass-solid, #2a2a2d), color-mix(in srgb, var(--pv-glass-solid, #2a2a2d) 70%, var(--pv-bg, #121212)))";
+const glassShadow = (lift = false) => `inset 0 1px 0 var(--pv-glass-rim, rgba(255,255,255,.12)), 0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(2)} ${shade(0.1)}, 0 ${u(lift ? 18 : 12)} ${u(lift ? 34 : 28)} -${u(16)} ${shade(lift ? 0.8 : 0.6)}`;
+const LENS = "var(--pv-glass-light, #3a3a3a)";
+const lensShadow = () => `0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(3)} ${shade(0.3)}`;
+/** A quiet fill (chips, icon tiles, tracks) and the strong hairline (outline badges), both tints of ink. */
+const FILL = "color-mix(in srgb, var(--pv-ink, #fafafa) 7%, transparent)";
+const STRONG = "color-mix(in srgb, var(--pv-ink, #fafafa) 18%, transparent)";
+
+/** Status colours, as glyph or word only: mixed toward ink, so each lands on its light or dark value (skill §1). */
+const RED = "color-mix(in srgb, #e03a2c 88%, var(--pv-ink, #fafafa))";
+const GREEN = "color-mix(in srgb, #2cb057 82%, var(--pv-ink, #fafafa))";
+
 /** The Swift `Style.standard` values: neutral glass for the band and month buttons, signal for the endpoints, butter
  *  for a refusal. */
-const card = ground.surface, disabled = ground.subtle, warning = blocks.butter;
+const card = GLASS, disabled = ground.subtle, warning = ground.control;
 /** Days a pending start cannot reach: Swift's muted text at 55%. */
 const dim = `color-mix(in srgb, ${ground.muted} 55%, transparent)`;
 
@@ -200,7 +214,7 @@ function Row({ row, month, s, pressed, flare }: { row: number; month: Month; s: 
                 {/* A refused day: it swells into butter as the day shakes, holds a beat, then melts away. */}
                 {flare?.day === d ? <Bubble column={column(d)} scale={lit ? 1 : 0} transition={t("transform", lit ? "error" : home)} tint={lit ? warning : undefined} shake={lit} /> : null}
                 {/* Red only while it is out: it drains as it shrinks away. */}
-                <Bubble column={column(d)} scale={endpoint ? 1 : 0} transition={t("transform", endpoint ? split : home)} tint={endpoint ? signal.fill : undefined} />
+                <Bubble column={column(d)} scale={endpoint ? 1 : 0} transition={t("transform", endpoint ? split : home)} tint={endpoint ? accent.main : undefined} />
               </span>
             );
           })}
@@ -243,14 +257,14 @@ function Grid({ month, s }: { month: Month; s: Scene }) {
             return (
               <span key={c} className="relative flex items-center justify-center" style={{ height: u(CELL_H) }}>
                 <span data-motion className="relative tabular-nums" style={{
-                  fontSize: u(15), fontWeight: 600, lineHeight: 1,
-                  color: endpoint || lit ? ink : blocked || past ? disabled : outOfReach ? dim : ground.text,
+                  fontSize: u(15), fontWeight: endpoint ? 500 : 400, lineHeight: 1,
+                  color: endpoint ? accent.on : lit ? RED : blocked || past ? disabled : outOfReach ? dim : ground.text,
                   textDecoration: blocked ? `line-through ${disabled}` : undefined,
                   // The ink turns with its bubble's red; days out of reach dim softly and come back quicker.
                   transition: t("color", endpoint ? split : lit ? "error" : outOfReach ? "reveal" : home),
                   animation: lit ? "drp-shake 380ms ease-out" : undefined,
                 }}>{d}</span>
-                {onMarch && d === TODAY ? <span className="absolute rounded-full" style={{ bottom: u(CELL_H * 0.14), width: u(4), height: u(4), background: endpoint ? ink : signal.fill }} /> : null}
+                {onMarch && d === TODAY ? <span className="absolute rounded-full" style={{ bottom: u(CELL_H * 0.14), width: u(4), height: u(4), background: endpoint ? accent.on : ground.text }} /> : null}
               </span>
             );
           })}
@@ -266,9 +280,9 @@ function Pager({ page, nav }: { page: 0 | 1; nav?: "back" | "next" }) {
   const toward = PAGER / 2 + liquid.joined + (PAGER * liquid.homeScale) / 2;
   const chevron = (back: boolean, out: boolean) => (
     <span data-motion className="flex" style={{ transform: `scale(${nav === (back ? "back" : "next") ? 0.92 : 1})`, transition: t("transform", nav ? "press" : "release"), zIndex: out ? 1 : 0, position: "relative" }}>
-      <Liquid bud={{ out, home: [back ? toward : -toward, 0] }} className="flex items-center justify-center" style={{ width: u(PAGER), height: u(PAGER) }}>
+      <Liquid radius={PAGER * 0.42} bud={{ out, home: [back ? toward : -toward, 0] }} className="flex items-center justify-center" style={{ width: u(PAGER), height: u(PAGER) }}>
         <BudContent out={out}>
-          <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke={ground.text} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" style={{ width: u(15), height: u(15) }}>
+          <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke={ground.text} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" style={{ width: u(15), height: u(15) }}>
             <path d={back ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
           </svg>
         </BudContent>
@@ -293,18 +307,18 @@ export function DateRangePickerPreview() {
   // One chip that morphs between the hint, the notice and the length; the notice floods it butter.
   const status: "hint" | "notice" | "length" = s.notice ? "notice" : s.hi === 0 ? "hint" : "length";
   const chipText = status === "notice" ? "Includes unavailable dates" : status === "hint" ? "Select end date" : `${nights} nights`;
-  const chip: CSSProperties = { display: "inline-flex", alignItems: "center", gap: u(5), height: u(28), paddingInline: u(12), fontSize: u(12.5), fontWeight: 600, whiteSpace: "nowrap", color: status === "notice" ? ink : status === "hint" ? ground.muted : ground.text };
+  const chip: CSSProperties = { display: "inline-flex", alignItems: "center", gap: u(5), height: u(28), paddingInline: u(12), fontSize: u(12.5), fontWeight: 500, whiteSpace: "nowrap", color: status === "notice" ? RED : status === "hint" ? ground.muted : ground.text };
   return (
     <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text }}>
       <style>{`@keyframes drp-shake{0%{transform:translateX(0)}16%{transform:translateX(${u(-4)})}34%{transform:translateX(${u(3)})}53%{transform:translateX(${u(-2)})}68%{transform:translateX(${u(1)})}100%{transform:translateX(0)}}@media (prefers-reduced-motion: reduce){[style*="drp-shake"]{animation:none!important}}`}</style>
-      <div className="flex flex-col" style={{ width: u(372), padding: u(16), gap: u(11), background: card, borderRadius: u(26) }}>
+      <div className="flex flex-col" style={{ width: u(372), padding: u(16), gap: u(11), background: card, borderRadius: u(22), boxShadow: glassShadow() }}>
         <div className="flex items-center justify-between" style={{ height: u(28), gap: u(8) }}>
           {/* The dates morph letter by letter on `value`, which never overshoots. */}
-          <MorphText text={title} style={{ fontSize: u(19), fontWeight: 600, letterSpacing: "-0.01em" }} />
+          <MorphText text={title} style={{ fontSize: u(19), fontWeight: 500, letterSpacing: "-0.01em" }} />
           <LiquidGroup unit={u(1)}>
-            <Liquid tint={status === "notice" ? warning : undefined} style={{ ...chip, transition: `background-color ${curve("error").ms}ms` }}>
+            <Liquid radius={12} style={{ ...chip, transition: `background-color ${curve("error").ms}ms` }}>
               {status === "notice" ? (
-                <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth={3} strokeLinecap="round" style={{ width: u(11), height: u(11) }}>
+                <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke={RED} strokeWidth={1.7} strokeLinecap="round" style={{ width: u(11), height: u(11) }}>
                   <path d="M12 4v10M12 20v.01" />
                 </svg>
               ) : null}
@@ -314,12 +328,12 @@ export function DateRangePickerPreview() {
         </div>
         <div className="flex items-center" style={{ gap: u(6) }}>
           {/* The month morphs letter by letter as it pages. */}
-          <MorphText text={month.title} className="flex-1" style={{ fontSize: u(16), fontWeight: 600, lineHeight: u(22) }} />
+          <MorphText text={month.title} className="flex-1" style={{ fontSize: u(16), fontWeight: 500, lineHeight: u(22) }} />
           <Pager page={s.page} nav={s.nav} />
         </div>
         <div className="grid" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }}>
           {["S", "M", "T", "W", "T", "F", "S"].map((w, i) => (
-            <span key={i} className="text-center" style={{ fontSize: u(11.5), fontWeight: 600, color: ground.muted }}>{w}</span>
+            <span key={i} className="text-center" style={{ fontSize: u(11.5), fontWeight: 500, color: ground.muted }}>{w}</span>
           ))}
         </div>
         {/* The pager runs out to the card's edges, as Swift's does, so a month slides in from the edge. */}

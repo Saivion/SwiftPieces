@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { blocks, font, ground, ink, signal } from "./palette";
+import { accent, font, ground, ink, shade } from "./palette";
 import { pressScale, roles, settleTime, springValue, t as tr, type Role } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
@@ -17,6 +17,20 @@ import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
  */
 
 const u = (px: number) => `${(px / 5.6).toFixed(3)}cqw`;
+
+/* Clear glass, local to this preview (skill §4): one glass body with a hairline ring, a top light and one soft
+   shadow; a brighter glass lens marks the selection. */
+const GLASS = "linear-gradient(180deg, var(--pv-glass-solid, #2a2a2d), color-mix(in srgb, var(--pv-glass-solid, #2a2a2d) 70%, var(--pv-bg, #121212)))";
+const glassShadow = (lift = false) => `inset 0 1px 0 var(--pv-glass-rim, rgba(255,255,255,.12)), 0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(2)} ${shade(0.1)}, 0 ${u(lift ? 18 : 12)} ${u(lift ? 34 : 28)} -${u(16)} ${shade(lift ? 0.8 : 0.6)}`;
+const LENS = "var(--pv-glass-light, #3a3a3a)";
+const lensShadow = () => `0 0 0 0.5px var(--pv-glass-edge, rgba(255,255,255,.12)), 0 ${u(1)} ${u(3)} ${shade(0.3)}`;
+/** A quiet fill (chips, icon tiles, tracks) and the strong hairline (outline badges), both tints of ink. */
+const FILL = "color-mix(in srgb, var(--pv-ink, #fafafa) 7%, transparent)";
+const STRONG = "color-mix(in srgb, var(--pv-ink, #fafafa) 18%, transparent)";
+
+/** Status colours, as glyph or word only: mixed toward ink, so each lands on its light or dark value (skill §1). */
+const RED = "color-mix(in srgb, #e03a2c 88%, var(--pv-ink, #fafafa))";
+const GREEN = "color-mix(in srgb, #2cb057 82%, var(--pv-ink, #fafafa))";
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -249,14 +263,14 @@ function Keyboard() {
   return (
     <svg aria-hidden viewBox="0 0 26 18" fill="none" stroke="currentColor" strokeWidth={1.8} style={{ width: u(21), height: u(15), flexShrink: 0 }}>
       <rect x="1.5" y="1.5" width="23" height="15" rx="3" />
-      <path d="M6 6h.01M10 6h.01M14 6h.01M18 6h.01M6 9.5h.01M10 9.5h.01M14 9.5h.01M18 9.5h.01M8 13h10" strokeLinecap="round" strokeWidth={2.2} />
+      <path d="M6 6h.01M10 6h.01M14 6h.01M18 6h.01M6 9.5h.01M10 9.5h.01M14 9.5h.01M18 9.5h.01M8 13h10" strokeLinecap="round" strokeWidth={1.7} />
     </svg>
   );
 }
 
 function UndoGlyph() {
   return (
-    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" style={{ width: u(19), height: u(19) }}>
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" style={{ width: u(19), height: u(19) }}>
       <path d="M9 14L4 9l5-5" />
       <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
     </svg>
@@ -278,7 +292,7 @@ function PadBubble({ out, pressed, sink, width, home, children }: { out: boolean
   const press: Role = pressed ? "press" : "release";
   return (
     <span data-motion className="flex" style={{ transform: `scale(${pressed ? sink : 1})`, transition: tr("transform", press) }}>
-      <Liquid bud={{ out, home }} className="flex items-center justify-center" style={{ width: u(width), height: u(BUBBLE), color: ground.text }}>
+      <Liquid radius={BUBBLE * 0.42} bud={{ out, home }} className="flex items-center justify-center" style={{ width: u(width), height: u(BUBBLE), color: ground.text }}>
         <BudContent out={out}>
           <span style={{ display: "inline-flex", alignItems: "center", opacity: pressed ? 0.55 : 1, transition: tr("opacity", press) }}>{children}</span>
         </BudContent>
@@ -342,12 +356,12 @@ export function SignaturePadPreview() {
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, gap: u(12) }}>
       {/* The paper is the whole card, all of it for the ink, with a hairline edge and a soft lift, as in Swift. */}
-      <div style={{ position: "relative", width: u(470), height: u(236), borderRadius: u(26), background: ground.surface, overflow: "hidden", boxShadow: `inset 0 0 0 ${u(1)} color-mix(in srgb, ${ground.muted} 16%, transparent), 0 ${u(6)} ${u(28)} rgba(0,0,0,.07)` }}>
+      <div style={{ position: "relative", width: u(470), height: u(236), borderRadius: u(22), background: GLASS, overflow: "hidden", boxShadow: glassShadow() }}>
         <div style={{ position: "absolute", left: u(22), right: u(22), bottom: 0, height: u(46), borderTop: `${u(1.5)} solid color-mix(in srgb, ${ground.muted} 32%, transparent)`, display: "flex", alignItems: "flex-start" }}>
           <span
             data-motion
             style={{
-              display: "block", paddingTop: u(8), fontSize: u(13), fontWeight: 600, color: ground.muted,
+              display: "block", paddingTop: u(8), fontSize: u(13), fontWeight: 500, color: ground.muted,
               opacity: state.hint ? 1 : 0, transform: state.hint || reduced ? "none" : `translateY(${u(4)})`,
               transition: tr(["opacity", "transform"], state.hint ? "reveal" : "dismiss"),
             }}
@@ -356,7 +370,7 @@ export function SignaturePadPreview() {
           </span>
           <span style={{ flex: 1 }} />
         </div>
-        <svg aria-hidden viewBox="0 0 12 12" style={{ position: "absolute", left: u(22), bottom: u(46 + 9), width: u(11), height: u(11), color: signal.fill }} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round">
+        <svg aria-hidden viewBox="0 0 12 12" style={{ position: "absolute", left: u(22), bottom: u(46 + 9), width: u(13), height: u(13), color: accent.main }} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round">
           <path d="M2 2l8 8M10 2l-8 8" />
         </svg>
         {/* Signed, on sage glass, in the paper's top trailing corner, clear of the ink, as in Swift. */}
@@ -370,8 +384,8 @@ export function SignaturePadPreview() {
             transition: tr(["opacity", "transform"], chip),
           }}
         >
-          <Liquid tint={blocks.sage} style={{ display: "inline-flex", alignItems: "center", gap: u(4), padding: `${u(5)} ${u(10)}`, color: ink, fontSize: u(12), fontWeight: 600 }}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" style={{ width: u(11), height: u(11) }}>
+          <Liquid radius={11} style={{ display: "inline-flex", alignItems: "center", gap: u(4), padding: `${u(5)} ${u(10)}`, color: GREEN, fontSize: u(12), fontWeight: 500 }}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" style={{ width: u(11), height: u(11) }}>
               <path d="M5 12.5l4.5 4.5L19 7.5" />
             </svg>
             Signed
@@ -382,13 +396,13 @@ export function SignaturePadPreview() {
       {/* The toolbar floats under the paper as one liquid shape, on the page where clear glass shows. Both side slots
           are Clear's width, so the pill stays centred whether or not Undo and Clear are out. */}
       <LiquidGroup unit={u(1)}>
-        <span className="flex items-center" style={{ gap: u(liquid.joined), fontSize: u(15), fontWeight: 600 }}>
+        <span className="flex items-center" style={{ gap: u(liquid.joined), fontSize: u(15), fontWeight: 500 }}>
           <span className="flex justify-end" style={{ width: u(CLEAR_W) }}>
             <PadBubble out={state.canUndo} pressed={state.press === "undo"} sink={SINK.undo} width={BUBBLE} home={HOME.undo}><UndoGlyph /></PadBubble>
           </span>
           {/* Above the bubbles, so one waiting at home slips under it. */}
           <span className="relative" style={{ zIndex: 1 }}>
-            <Liquid className="flex items-center" style={{ height: u(BUBBLE), paddingInline: u(16), gap: u(8), color: ground.text }}>
+            <Liquid radius={BUBBLE * 0.42} className="flex items-center" style={{ height: u(BUBBLE), paddingInline: u(16), gap: u(8), color: ground.text }}>
               <Keyboard />Type instead
             </Liquid>
           </span>

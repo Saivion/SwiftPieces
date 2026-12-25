@@ -52,9 +52,11 @@ export const glass = {
  * soft shade that fades into the translucent body; light glass is milky white, dark glass smoky. One lookup in place
  * of separate fills, shades and outlines keeps a page of moving glass at full frame rate.
  */
+// Clear glass D1 (2026-12-16): an opaque white body (dark: #262627) with a hairline ring traced just outside the
+// edge and a bright rim just inside it. Nothing shows through: no backdrop sits behind a piece.
 const MATERIAL = {
-  light: lookup([[0, 0, 0], [0.45, 0.45, 0.22], [0.5, 0.64, 0.6], [0.55, 0.9, 0.58], [0.6, 0.95, 0.56], [0.65, 0.975, 0.55], [0.7, 1, 0.55]]),
-  dark: lookup([[0, 0, 0], [0.45, 0.6, 0.18], [0.5, 0.42, 0.5], [0.55, 0.2, 0.62], [0.6, 0.16, 0.62], [0.65, 0.15, 0.62]]),
+  light: lookup([[0, 0, 0], [0.4, 0.04, 0.05], [0.45, 0.04, 0.11], [0.5, 0.9, 0.96], [0.55, 1, 1], [0.6, 0.995, 1], [0.7, 0.99, 1]]),
+  dark: lookup([[0, 0, 0], [0.4, 0, 0.25], [0.45, 0, 0.5], [0.5, 0.22, 1], [0.55, 0.17, 1], [0.6, 0.155, 1], [0.7, 0.15, 1]]),
 } as const;
 
 /** Steps of [from, grey, cover] as 21-entry feFunc tables. */
@@ -222,7 +224,7 @@ export function LiquidGroup({ unit, merge = liquid.merge, axis = "x", lift = tru
             ["--pv-goo-light" as string]: `url(#${id}-light)`,
             ["--pv-goo-dark" as string]: `url(#${id}-dark)`,
             // The lift: a soft shadow under the group, which reads faintly through the glass as depth.
-            ["--pv-goo-lift" as string]: lift ? `drop-shadow(0 ${len(5, unit)} ${len(12, unit)} ${glass.lift})` : "drop-shadow(0 0 0 transparent)",
+            ["--pv-goo-lift" as string]: lift ? `drop-shadow(0 ${len(6, unit)} ${len(10, unit)} ${glass.lift})` : "drop-shadow(0 0 0 transparent)",
             // A pinned appearance wins over the theme's choice (app/globals.css, .pv-glass-pass).
             ...(appearance ? { filter: `url(#${id}-${appearance}) var(--pv-goo-lift)` } : null),
           }}>
@@ -249,7 +251,9 @@ export type Bud = { out: boolean; rest?: [number, number]; home: [number, number
  * crisp inside the glass; `"transparent"` is no glass at all, for content that must ride with the group's shapes.
  */
 export function Liquid({ radius = "capsule", tint, bud, className, style, children }: {
-  radius?: number | "capsule";
+  /** `"capsule"` is the Clear glass squircle: a corner about 42% of the shape's height (a circle never forms, except
+   *  for `"circle"`, kept for avatars, thumbs and dots). */
+  radius?: number | "capsule" | "circle";
   tint?: string;
   bud?: Bud;
   className?: string;
@@ -258,7 +262,7 @@ export function Liquid({ radius = "capsule", tint, bud, className, style, childr
 }) {
   const pass = useContext(PassContext);
   const unit = useContext(UnitContext);
-  const corner = radius === "capsule" ? "9999px" : len(radius, unit);
+  const [corner, measure] = useSquircle(radius, unit);
   const placed = bud ? budStyle(bud, unit) : undefined;
   // A bud owns the transform; anything else the caller transitions (a tint easing, a width) runs beside it.
   const transition = [style?.transition, placed?.transition].filter(Boolean).join(", ") || undefined;
@@ -266,13 +270,13 @@ export function Liquid({ radius = "capsule", tint, bud, className, style, childr
   // `tint="transparent"` lays out content that rides with the glass in both passes without being glass itself.
   const clear = tint === "transparent";
   // A tint is painted inside the glass, crisp to the shape's edge, with the lens's top light and lower shade over it.
-  const lens = `inset 0 ${len(1, unit)} ${len(1.5, unit)} rgba(255,255,255,.35), inset 0 ${len(-3, unit)} ${len(7, unit)} rgba(0,0,0,.10)`;
+  const lens = `inset 0 ${len(1, unit)} 0 rgba(255,255,255,.14)`;
   const tinted: CSSProperties = tint && !clear
     ? { background: tint, boxShadow: [style?.boxShadow, lens].filter(Boolean).join(", ") }
     : { background: "transparent" };
   if (pass === "glass" && clear) {
     return (
-      <div className={className} style={{ ...base, background: "transparent", boxShadow: "none", color: "transparent", visibility: "hidden" }}>
+      <div ref={measure} className={className} style={{ ...base, background: "transparent", boxShadow: "none", color: "transparent", visibility: "hidden" }}>
         {children}
       </div>
     );
@@ -283,27 +287,45 @@ export function Liquid({ radius = "capsule", tint, bud, className, style, childr
     // the filter reads only alpha, so it changes nothing there, and if a browser ever draws this pass unfiltered it
     // shows as plain glass, never as black pills.
     return (
-      <div className={className} style={{ ...base, background: glass.solid, boxShadow: "none", color: "transparent", visibility: "visible" }}>
+      <div ref={measure} className={className} style={{ ...base, background: glass.solid, boxShadow: "none", color: "transparent", visibility: "visible" }}>
         <span data-pv-skip style={{ visibility: "hidden", display: "contents" }}>{children}</span>
       </div>
     );
   }
-  if (pass === "content") return <div className={className} style={{ ...base, ...tinted }}>{children}</div>;
-  // On its own: the same material in CSS, a translucent body with the lens shade, top light, hairline and lift.
+  if (pass === "content") return <div ref={measure} className={className} style={{ ...base, ...tinted }}>{children}</div>;
+  // On its own: the Clear glass recipe in CSS (app/globals.css, --pv-glass-bg and --pv-glass-ring): a white body
+  // with a bright top edge, a hairline ring and one soft shadow. A tint keeps the ring and shadow.
   return (
-    <div className={className} style={{
+    <div ref={measure} className={className} style={{
       ...base,
-      background: tint ?? glass.fill,
-      boxShadow: [
-        `0 0 0 ${len(0.6, unit)} ${glass.edge}`,
-        `inset 0 ${len(1, unit)} ${len(1.5, unit)} rgba(255,255,255,${tint ? 0.35 : 0.6})`,
-        `inset 0 ${len(-3, unit)} ${len(8, unit)} ${glass.shade}`,
-        `0 ${len(5, unit)} ${len(14, unit)} ${glass.lift}`,
-      ].join(", "),
+      background: tint ?? "var(--pv-glass-bg, #262627)",
+      boxShadow: "var(--pv-glass-ring, 0 0 0 .5px rgba(0,0,0,.5))",
     }}>
       {children}
     </div>
   );
+}
+
+/** A shape's corner: points as given, a circle as 50%, and a "capsule" as the squircle, 42% of the shape's laid-out
+ *  height (or width, if narrower), measured so it follows a shape that grows or morphs. Transforms do not change
+ *  the layout size, so a bud shrinking home keeps its corner in proportion. */
+function useSquircle(radius: number | "capsule" | "circle", unit: string): [string, React.RefObject<HTMLDivElement | null>] {
+  const [corner, setCorner] = useState<string | null>(null);
+  const node = useRef<HTMLDivElement | null>(null);
+  const squircle = radius === "capsule";
+  useEffect(() => {
+    if (!squircle) return;
+    const el = node.current;
+    if (!el) return;
+    const read = () => { const h = Math.min(el.offsetHeight, el.offsetWidth); if (h > 0) setCorner(`${+(h * 0.42).toFixed(2)}px`); };
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [squircle]);
+  if (radius === "circle") return ["9999px", node];
+  if (radius !== "capsule") return [len(radius, unit), node];
+  return [corner ?? "9999px", node];
 }
 
 /** The transform and transition of a bubble in the bud cycle: out on the split spring, home on the bounceless one. */

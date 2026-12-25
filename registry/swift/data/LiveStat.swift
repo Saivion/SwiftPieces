@@ -19,7 +19,7 @@ import SwiftUI
 ///   - label: Metric name shown above the value.
 ///   - value: Current value. Changing it rolls the number from the previous one.
 ///   - format: Number format for the value, for example `.number`, `.percent` or `.currency(code: "USD")`. Defaults to `.number`.
-///   - delta: Optional fractional change (0.12 is +12%) shown as a tinted chip on the panel: sage for up, red for down.
+///   - delta: Optional fractional change (0.12 is +12%) shown as a neutral chip on the panel, its arrow giving the direction.
 ///   - series: History drawn as the sparkline, oldest first. Hold and drag it to scrub.
 ///   - tint: Sparkline color. Defaults to the style's `line`.
 ///   - expanded: Optional binding to the expanded state, for driving it from outside.
@@ -97,7 +97,7 @@ public struct LiveStat<Format: FormatStyle>: View where Format.FormatInput == Do
     public var body: some View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
         return pressing(card)
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
             .animation(expanded ? motion.reveal : motion.dismiss, value: expanded)
             .coordinateSpace(name: "tile")
             .contentShape(.rect(cornerRadius: 20, style: .continuous))
@@ -177,7 +177,7 @@ public struct LiveStat<Format: FormatStyle>: View where Format.FormatInput == Do
             }
 
             RollingNumber(value: rolled, target: scrubbed ?? value, format: format, dim: style.muted)
-                .font(.system(size: style.numeralSize * numeralScale, weight: .semibold))
+                .font(.system(size: style.numeralSize * numeralScale, weight: .regular))
                 .tracking(-style.numeralSize * 0.02)
                 .monospacedDigit()
                 .lineLimit(1)
@@ -205,7 +205,7 @@ public struct LiveStat<Format: FormatStyle>: View where Format.FormatInput == Do
 
     private var title: some View {
         Text(label.uppercased())
-            .font(.system(size: 12, weight: .semibold))
+            .font(.system(size: 12, weight: .medium))
             .tracking(1.2)
             .foregroundStyle(style.muted)
     }
@@ -249,11 +249,11 @@ public struct LiveStat<Format: FormatStyle>: View where Format.FormatInput == Do
         let home = CGSize(width: 0, height: 1 - flagSize.height * (1 - PieceLiquid.homeScale) / 2)
         return HStack(spacing: 3) {
             Image(systemName: change >= 0 ? "arrow.up.right" : "arrow.down.right")
-                .font(.system(size: 10, weight: .semibold))
+                .font(.system(size: 10, weight: .medium))
                 .id(change >= 0)
                 .transition(PieceMotion(reduceMotion: reduceMotion).swap)
             Text(abs(change), format: .percent.precision(.fractionLength(0...1)))
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(size: 12, weight: .medium))
                 .monospacedDigit()
         }
         .foregroundStyle(change == 0 ? style.muted : style.chipInk)
@@ -263,7 +263,7 @@ public struct LiveStat<Format: FormatStyle>: View where Format.FormatInput == Do
         .padding(.horizontal, 10)
         .frame(height: 26)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { flagSize = $0 }
-        .pieceLiquid(Capsule(), tint: tint, interactive: false)
+        .pieceLiquid(PieceSquircle(), tint: tint, interactive: false)
         .pieceBud(out: out, rest: rest, home: home)
         // Along the edge it tracks the finger directly; only the bud animates.
         .animation(nil) { $0.offset(x: x) }
@@ -286,7 +286,7 @@ public struct LiveStat<Format: FormatStyle>: View where Format.FormatInput == Do
             .animation(pressed ? motion.press : motion.release) { tile in
                 tile
                     .brightness(dim)
-                    .shadow(color: .black.opacity(pressed ? 0.02 : 0.06), radius: pressed ? 4 : 16, y: pressed ? 2 : 8)
+                    .shadow(color: .black.opacity(pressed ? 0.04 : 0.08), radius: pressed ? 8 : 14, y: pressed ? 4 : 8)
                     .scaleEffect(press, anchor: pressAnchor)
             }
             .animation(sinkAnimation) { $0.scaleEffect(sink, anchor: pressAnchor) }
@@ -338,7 +338,7 @@ public struct LiveStat<Format: FormatStyle>: View where Format.FormatInput == Do
                 // soft tap's beat, then sits on the finger's point at every frame, never easing after it.
                 bead
                     .scaleEffect(1.15)
-                    .shadow(color: .black.opacity(0.2), radius: 3, y: 1.5)
+                    .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
                     .position(point)
                     .transition(.asymmetric(insertion: beadTransition(at: point, height: height).animation(motion.success), removal: .opacity))
             } else if settled, let point = StatLine.point(at: series.count - 1, in: series, rect: plot) {
@@ -398,7 +398,7 @@ public struct LiveStat<Format: FormatStyle>: View where Format.FormatInput == Do
 
     private var pointCount: some View {
         Text("\(series.count) pts")
-            .font(.system(size: 12, weight: .semibold, design: .monospaced))
+            .font(.system(size: 12, weight: .medium, design: .monospaced))
             .foregroundStyle(style.muted)
             .lineLimit(1)
     }
@@ -412,7 +412,7 @@ public struct LiveStat<Format: FormatStyle>: View where Format.FormatInput == Do
 
     private func extremeTitle(_ title: String) -> some View {
         Text(title.uppercased())
-            .font(.system(size: 11, weight: .semibold))
+            .font(.system(size: 11, weight: .medium))
             .tracking(1)
             .foregroundStyle(style.muted)
             .lineLimit(1)
@@ -420,7 +420,7 @@ public struct LiveStat<Format: FormatStyle>: View where Format.FormatInput == Do
 
     private func extremeFigure(_ value: Double) -> some View {
         Text(value, format: format)
-            .font(.system(size: 13, weight: .semibold, design: .monospaced))
+            .font(.system(size: 13, weight: .medium, design: .monospaced))
             .foregroundStyle(style.text)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
@@ -546,12 +546,12 @@ public struct LiveStat<Format: FormatStyle>: View where Format.FormatInput == Do
         let strong = contrast == .increased
         return HStack(spacing: 4) {
             Image(systemName: up ? "arrow.up.right" : "arrow.down.right")
-                .font(.system(size: 11, weight: .semibold))
+                .font(.system(size: 11, weight: .medium))
                 .id(up)
                 .transition(PieceMotion(reduceMotion: reduceMotion).swap)
             Text(abs(delta), format: .percent.precision(.fractionLength(0...1)))
         }
-        .font(.system(size: 13, weight: .semibold))
+        .font(.system(size: 13, weight: .medium))
         .monospacedDigit()
         .foregroundStyle(style.chipInk)
         // Always one line at its full width; the header moves it under the label when the row is too narrow.
@@ -559,8 +559,8 @@ public struct LiveStat<Format: FormatStyle>: View where Format.FormatInput == Do
         .fixedSize()
         .padding(.horizontal, 10)
         .frame(minHeight: 28)
-        .background(up ? style.up : style.down, in: Capsule())
-        .overlay { Capsule().strokeBorder(style.chipInk.opacity(strong ? 0.9 : 0), lineWidth: 1) }
+        .background(up ? style.up : style.down, in: PieceSquircle())
+        .overlay { PieceSquircle().strokeBorder(style.chipInk.opacity(strong ? 0.9 : 0), lineWidth: 1) }
         .accessibilityLabel(up ? "Up" : "Down")
     }
 
@@ -697,7 +697,7 @@ public struct LiveStatStyle: Sendable {
     public var muted: Color
     /// Sparkline color when no `tint` is passed.
     public var line: Color
-    /// Dot marking the latest or scrubbed value.
+    /// Dot marking the latest or scrubbed value: the accent, `#FF0000`, the live data point.
     public var accent: Color
     /// Chip fill for a rise, and the scrub flag's glass tint when the line has risen since the scrubbed point.
     public var up: Color
@@ -720,21 +720,22 @@ public struct LiveStatStyle: Sendable {
         self.numeralSize = numeralSize
     }
 
-    /// A neutral glass tile with house text, a butter dot, sage and red chips. Copy it and change one property to customize.
+    /// A neutral glass tile with house text, an ink line, the latest value's dot in the accent red, `#FF0000`, and neutral
+    /// chips whose arrow says the direction (no green or red for data). Copy it and change one property to customize.
     public static let standard = LiveStatStyle(
         background: .clear,
-        text: adaptive(0x141414, 0xF4F3EF),
-        muted: adaptive(0x5C5A56, 0xA6A49F),
-        line: adaptive(0x141414, 0xF4F3EF),
-        accent: adaptive(0xFFC21A, 0xFFC21A),
-        up: adaptive(0x00C4A7, 0x00C4A7),
-        down: adaptive(0xFF0000, 0xFF0000),
-        chipInk: adaptive(0x141414, 0x141414)
+        text: adaptive(0x0A0A0A, 0xFAFAFA),
+        muted: adaptive(0x404040, 0xB8B8B8),
+        line: adaptive(0x0A0A0A, 0xFAFAFA),
+        accent: Color(red: 1, green: 0, blue: 0),
+        up: adaptive(0xECECEC, 0x2A2A2A),
+        down: adaptive(0xECECEC, 0x2A2A2A),
+        chipInk: adaptive(0x0A0A0A, 0xFAFAFA)
     )
 
     /// A tile of glass tinted with a color block: everything on it turns dark ink, and the chip becomes an ink pill.
     public static func block(_ color: Color) -> LiveStatStyle {
-        let ink = adaptive(0x141414, 0x141414)
+        let ink = adaptive(0x0A0A0A, 0x0A0A0A)
         return LiveStatStyle(background: color, text: ink, muted: ink.opacity(0.62), line: ink, accent: ink, up: ink, down: ink, chipInk: color)
     }
 
@@ -758,7 +759,7 @@ private struct LiveStatExample: View {
         LiveStat(label: "Revenue", value: 48_250.40, format: .currency(code: "USD"), delta: 0.124, series: [31.2, 34.8, 33.1, 38.4, 41.0, 39.7, 43.5, 46.9, 45.2, 48.25], expanded: $expanded)
             .padding(24)
             .frame(maxHeight: .infinity)
-            .background(LiveStatStyle.adaptive(0xF3F2EE, 0x121212))
+            .background(LiveStatStyle.adaptive(0xF5F5F5, 0x121212))
     }
 }
 
@@ -882,7 +883,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -922,8 +923,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -940,8 +950,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -984,16 +994,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1020,6 +1031,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

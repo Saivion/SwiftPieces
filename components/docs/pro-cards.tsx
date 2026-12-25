@@ -61,7 +61,7 @@ export function ProCardGrid({ type }: { type: ProCardType }) {
                   decoding="async"
                   className={cn("block w-full object-cover", wide ? "aspect-[16/10]" : "aspect-square")}
                 />
-                <span className="absolute top-3 left-3 inline-flex h-5 items-center rounded-full bg-[#000]/55 px-2 text-[10.5px] leading-none font-semibold text-[#fff] backdrop-blur-sm">Pro</span>
+                <ProBadge size="sm" className="absolute top-3 left-3 bg-surface-2" />
               </PanelMedia>
               <PanelBody>
                 <p className="text-[12.5px] font-medium text-subtle">{label} · {card.category}{"kind" in card && card.kind ? ` · ${card.kind}` : ""}</p>
@@ -88,16 +88,16 @@ export function ProCardGrid({ type }: { type: ProCardType }) {
  * brand red at low opacity, the steps beside them in neutral.
  */
 function FlowSize({ screens, steps }: { screens: number; steps: number }) {
-  const chip = "inline-flex h-[22px] items-center gap-1.5 rounded-full px-2.5 text-[11.5px] font-medium tabular-nums";
+  const chip = "inline-flex h-[22px] items-center gap-1.5 rounded-[9px] px-2.5 text-[11.5px] font-medium tabular-nums";
   return (
     <p className="mt-3.5 flex flex-wrap items-center gap-1.5">
-      <span className={cn(chip, "bg-accent/[0.13] text-accent")}>
+      <span className={cn(chip, "bg-fill text-foreground")}>
         <svg aria-hidden viewBox="0 0 24 24" className="size-3" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><rect x="6" y="2" width="12" height="20" rx="3" /><path d="M11 18h2" /></svg>
-        <span><span className="font-semibold">{screens}</span> {screens === 1 ? "Screen" : "Screens"}</span>
+        <span><span className="font-medium">{screens}</span> {screens === 1 ? "Screen" : "Screens"}</span>
       </span>
       <span className={cn(chip, "bg-foreground/[0.04] text-muted")}>
         <svg aria-hidden viewBox="0 0 24 24" className="size-3" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="6" cy="6" r="2.5" /><circle cx="18" cy="18" r="2.5" /><path d="M8.5 6H15a3 3 0 0 1 3 3v6.5" /></svg>
-        <span><span className="font-semibold text-foreground">{steps}</span> Steps</span>
+        <span><span className="font-medium text-foreground">{steps}</span> Steps</span>
       </span>
     </p>
   );

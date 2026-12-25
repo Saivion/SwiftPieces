@@ -1013,7 +1013,7 @@ function spacing(ctx: Ctx, px: number) {
 /** Faces a row of press names cycles through, so a list reads as different mastheads. */
 const PRESS_FACES = ['700 1em ui-serif, Georgia, "Times New Roman", serif', '800 0.9em "Manrope", sans-serif', '700 0.92em ui-monospace, Menlo, Consolas, monospace', 'italic 600 1em ui-serif, Georgia, serif', '800 0.86em -apple-system, "Helvetica Neue", Arial, sans-serif'];
 /** Colours for the faces row: initials on soft, distinct grounds. */
-const FACES = [["#ffc1d6", "#4a0a08"], ["#ff0000", "#ffffff"], ["#ffd9cf", "#f2361c"], ["#ff4a3a", "#ffffff"], ["#4a0a08", "#ffc1d6"]] as const;
+const FACES = [["#ffc1d6", "#4a0a08"], ["#ff0000", "#ffffff"], ["#ffd9cf", "#ff0000"], ["#ff0000", "#ffffff"], ["#4a0a08", "#ffc1d6"]] as const;
 /** The faces row in one colour of its own: pale, full and deep cuts of it, the initials in whichever reads. */
 const facesIn = (c: string) => [shade(c, 0.7), c, shade(c, 0.82), shade(c, -0.25), shade(c, -0.72)].map((bg) => [bg, luminance(bg) < 0.45 ? "#ffffff" : shade(c, -0.6)] as const);
 
@@ -1193,7 +1193,7 @@ function drawOverlay(ctx: Ctx, o: Overlay, w: number, h: number, family: string,
       ctx.fillText(o.sub, 0, r * 1.25, r * 3);
     }
   } else if (o.kind === "award") {
-    const metal = hue ?? (look === "medal" ? "#f2361c" : accent);
+    const metal = hue ?? (look === "medal" ? "#ff0000" : accent);
     const dark = hue ? shade(metal, -0.3) : look === "medal" ? "#4a0a08" : shade(metal, -0.3);
     const words = lines.slice(0, 3);
     if (look === "medal") {
@@ -1371,7 +1371,7 @@ function drawOverlay(ctx: Ctx, o: Overlay, w: number, h: number, family: string,
     const ph = fs * 2.1;
     const pw = r * 2.25 * 5 + sw + fs * 1.6;
     card(ctx, -pw / 2, -ph / 2, pw, ph, ph * 0.42, u * 0.5);
-    ctx.fillStyle = tint ?? "#ff4a3a";
+    ctx.fillStyle = tint ?? "#ff0000";
     const x0 = -pw / 2 + fs * 0.7 + r;
     for (let i = 0; i < 5; i++) star(ctx, x0 + i * r * 2.25, 0, r);
     ctx.fillStyle = "#141414";
@@ -1388,7 +1388,7 @@ function drawOverlay(ctx: Ctx, o: Overlay, w: number, h: number, family: string,
     const mw = Math.max(ctx.measureText(o.text).width, 150 * u);
     spacing(ctx, 0);
     const r = 11 * u;
-    ctx.fillStyle = hue ?? (onDark ? "#ffc1d6" : "#ff4a3a");
+    ctx.fillStyle = hue ?? (onDark ? "#ffc1d6" : "#ff0000");
     for (let i = 0; i < 5; i++) star(ctx, (i - 2) * r * 2.35, fs * 0.36, r);
     let bottom = fs * 0.36 + r;
     if (o.sub) {
@@ -1434,7 +1434,7 @@ function drawOverlay(ctx: Ctx, o: Overlay, w: number, h: number, family: string,
     // A row of stars (or hearts) with the line under it.
     const hearts = look === "hearts";
     const r = 11 * u;
-    ctx.fillStyle = hue ?? (hearts ? "#ff0000" : onDark ? "#ffc1d6" : "#ff4a3a");
+    ctx.fillStyle = hue ?? (hearts ? "#ff0000" : onDark ? "#ffc1d6" : "#ff0000");
     for (let i = 0; i < 5; i++) (hearts ? heart : star)(ctx, (i - 2) * r * 2.35, 0, r);
     box = { x: -r * 5.9, y: -r * 1.2, w: r * 11.8, h: r * (o.text ? 4.6 : 2.4) };
     if (o.text) {
@@ -1527,7 +1527,7 @@ function drawOverlay(ctx: Ctx, o: Overlay, w: number, h: number, family: string,
       const fx = -total / 2 + s * 0.75;
       const g = ctx.createLinearGradient(0, -s, 0, s);
       g.addColorStop(0, hue ?? "#ffc1d6");
-      g.addColorStop(1, hue ? shade(hue, -0.3) : "#f2361c");
+      g.addColorStop(1, hue ? shade(hue, -0.3) : "#ff0000");
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.moveTo(fx, -s);
@@ -1686,7 +1686,7 @@ function drawOverlay(ctx: Ctx, o: Overlay, w: number, h: number, family: string,
     } else if (look === "spark") {
       const g = ctx.createLinearGradient(-pw / 2, 0, pw / 2, 0);
       g.addColorStop(0, hue ?? "#ff0000");
-      g.addColorStop(1, hue ? shade(hue, 0.25) : "#ff4a3a");
+      g.addColorStop(1, hue ? shade(hue, 0.25) : "#ff0000");
       ctx.save();
       ctx.shadowColor = "rgba(0,0,0,0.22)";
       ctx.shadowBlur = ph * 0.5;
@@ -2054,7 +2054,7 @@ function drawOverlay(ctx: Ctx, o: Overlay, w: number, h: number, family: string,
       ctx.translate((i % 2 ? 1 : -1) * 16 * u, top + i * step);
       ctx.rotate(((i % 2 ? 2.5 : -2.5) * Math.PI) / 180);
       card(ctx, -cw / 2, -chh / 2, cw, chh, 20 * u, u * 0.8);
-      ctx.fillStyle = tint ?? "#ff4a3a";
+      ctx.fillStyle = tint ?? "#ff0000";
       for (let k = 0; k < 5; k++) star(ctx, -cw / 2 + pad + 6 * u + k * 14 * u, -chh / 2 + pad + 6 * u, 6 * u);
       drawBlock(ctx, q, family, 600, -cw / 2 + pad, -chh / 2 + pad + 20 * u, "left", "#141414", -0.01);
       ctx.restore();
@@ -2135,7 +2135,7 @@ function drawOverlay(ctx: Ctx, o: Overlay, w: number, h: number, family: string,
     const chh = pad + starsH + 12 * u + quote.lines.length * quote.lineHeight + (o.sub ? 8 * u + subH : 0) + pad * 0.9;
     box = { x: -cw / 2, y: -chh / 2, w: cw, h: chh };
     card(ctx, -cw / 2, -chh / 2, cw, chh, 22 * u, u * 0.82);
-    ctx.fillStyle = tint ?? "#ff4a3a";
+    ctx.fillStyle = tint ?? "#ff0000";
     for (let i = 0; i < 5; i++) star(ctx, -cw / 2 + pad + starsH * 0.5 + i * starsH * 1.2, -chh / 2 + pad + starsH / 2, starsH / 2);
     drawBlock(ctx, quote, family, 600, -cw / 2 + pad, -chh / 2 + pad + starsH + 12 * u, "left", "#141414", -0.012);
     if (o.sub) {

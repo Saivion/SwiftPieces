@@ -13,7 +13,7 @@ import SwiftUI
 public struct FollowScrollStyle: Sendable {
     /// Pill text and the jump arrow.
     public var label: Color
-    /// The dot on the pill when new items are waiting below: the one signal color.
+    /// The dot on the pill when new items are waiting below: the one signal color, the accent red by default.
     public var signal: Color
     /// The arrow on the signal dot.
     public var signalInk: Color
@@ -35,11 +35,11 @@ public struct FollowScrollStyle: Sendable {
 
     /// Pass only what you want to change; `nil` keeps the house palette value.
     public init(label: Color? = nil, signal: Color? = nil, signalInk: Color? = nil, surface: Color? = nil, muted: Color? = nil, spacing: CGFloat = 8, horizontalPadding: CGFloat = 16, verticalPadding: CGFloat = 12, followThreshold: CGFloat = 48, showsJumpButton: Bool = true) {
-        self.label = label ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
+        self.label = label ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
         self.signal = signal ?? Color(red: 1, green: 0, blue: 0)
-        self.signalInk = signalInk ?? adaptive(light: 0x141414, dark: 0x141414)
+        self.signalInk = signalInk ?? .white
         self.surface = surface ?? adaptive(light: 0xFFFFFF, dark: 0x262626)
-        self.muted = muted ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
+        self.muted = muted ?? adaptive(light: 0x404040, dark: 0xA6A49F)
         self.spacing = max(spacing, 0)
         self.horizontalPadding = max(horizontalPadding, 0)
         self.verticalPadding = max(verticalPadding, 0)
@@ -231,7 +231,7 @@ public struct FollowScroll<Item: Identifiable, Row: View, Empty: View>: View {
         // isn't true.
         .animation(motion.morph, value: count > 0)
         .animation(motion.value, value: count)
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
     }
 
     /// One pill that changes form: news grows the signal dot behind the same arrow and opens the count beside it,
@@ -240,7 +240,7 @@ public struct FollowScroll<Item: Identifiable, Row: View, Empty: View>: View {
         let hasNews = count > 0
         return HStack(spacing: 10) {
             Image(systemName: "arrow.down")
-                .font(.system(size: dotSize * 0.54, weight: .semibold))
+                .font(.system(size: dotSize * 0.54, weight: .medium))
                 .foregroundStyle(hasNews ? style.signalInk : style.label)
                 .scaleEffect(hasNews && !reduceMotion ? 0.85 : 1)
                 .frame(width: dotSize, height: dotSize)
@@ -253,7 +253,7 @@ public struct FollowScroll<Item: Identifiable, Row: View, Empty: View>: View {
                 }
             if hasNews {
                 Text(newItemLabel(count))
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .monospacedDigit()
                     .foregroundStyle(style.label)
                     .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(count)))
@@ -270,8 +270,8 @@ public struct FollowScroll<Item: Identifiable, Row: View, Empty: View>: View {
         .padding(.vertical, hasNews ? (pillHeight - dotSize) / 2 : 0)
         .frame(minWidth: pillHeight, minHeight: pillHeight)
         // Neutral glass: the signal dot says there is news. Under Reduce Transparency it is the style's solid surface.
-        .pieceLiquid(.capsule, tint: reduceTransparency ? style.surface : nil)
-        .contentShape(.capsule)
+        .pieceLiquid(PieceSquircle(), tint: reduceTransparency ? style.surface : nil)
+        .contentShape(PieceSquircle())
     }
 
     /// While older items load, a small glass bubble with a spinner buds down out of the top edge, and melts back up into
@@ -751,15 +751,15 @@ private struct FollowScrollExample: View {
         FollowScroll(messages, alwaysFollow: \.isMine) { message in
             Text(message.text)
                 .font(.body)
-                .foregroundStyle(adaptive(light: 0x141414, dark: 0x141414))
+                .foregroundStyle(message.isMine ? Color(uiColor: .systemBackground) : Color.primary)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
-                .background(message.isMine ? adaptive(light: 0xFF0000, dark: 0xFF0000) : adaptive(light: 0xFF8A1F, dark: 0xFF8A1F), in: .rect(cornerRadius: 18, style: .continuous))
+                .background(message.isMine ? Color.primary : adaptive(light: 0xFFFFFF, dark: 0x3A3A3C), in: .rect(cornerRadius: 18, style: .continuous))
                 .frame(maxWidth: .infinity, alignment: message.isMine ? .trailing : .leading)
         }
         // The house type: one weight for every string. The piece sets it on its own pill; rows are yours.
-        .fontWeight(.semibold)
-        .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .fontWeight(.medium)
+        .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(2))
@@ -891,7 +891,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -931,8 +931,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -949,8 +958,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -993,16 +1002,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1029,6 +1039,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

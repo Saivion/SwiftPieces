@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Task Row
-// description: A task card with liquid glass chrome. Its check is a glass bubble, stamped in ink and popping as the check draws while the card flashes into a solid block, then settling to tinted glass as the row compacts; the priority sits on a tinted glass chip; a swipe-right buds a complete bubble out from under the card that completes with a strike-through; a swipe-left buds Snooze and Delete bubbles that part to rest apart; and a long-press lift reports reorder moves.
+// description: A task card with liquid glass chrome. Its check is a glass bubble, stamped in the accent red and popping as a white check draws while the card flashes, then settling to red tinted glass as the row compacts; the priority sits on a tinted glass chip; a swipe-right buds a complete bubble out from under the card that completes with a strike-through; a swipe-left buds Snooze and Delete bubbles that part to rest apart; and a long-press lift reports reorder moves.
 // category: lists
 // minIOSVersion: "17.0"
 // version: "2.2.0"
@@ -20,7 +20,7 @@ import UIKit
 ///   - status: `.open`, `.completed`, or `.snoozed`. Set it from outside and the row animates to match.
 ///   - due: Optional secondary label, such as "Today, 5 PM".
 ///   - priority: Optional priority chip at the trailing edge.
-///   - tint: Color for the check, the completion flash and the complete bubble. `nil` uses `style.complete`.
+///   - tint: Color for the check, the completion flash and the complete bubble. `nil` uses `style.check` for the check, `style.flash` for the flash and `style.complete` for the bubble.
 ///   - style: Card surface, text colors, priority and action tints, and corner radius. Defaults to the house palette.
 ///   - onTap: Called when the row body is tapped, typically to open the task.
 ///   - onSnooze: Adds a Snooze bubble behind a left swipe and is called when it is chosen.
@@ -64,6 +64,10 @@ public struct TaskRow: View {
     private let due: String?
     private let priority: Priority?
     private let tint: Color
+    /// The check bubble's tint once done, and its stamp: `tint` when you pass one, otherwise `style.check`.
+    private let checkTint: Color
+    /// A `tint` was passed: the completion flashes the card into that block with `style.ink` on it, as before.
+    private let customTint: Bool
     private let style: Style
     private let onTap: (() -> Void)?
     private let onSnooze: (() -> Void)?
@@ -84,6 +88,8 @@ public struct TaskRow: View {
         self.due = due
         self.priority = priority
         self.tint = tint ?? style.complete
+        self.checkTint = tint ?? style.check
+        self.customTint = tint != nil
         self.style = style
         self.onTap = onTap
         self.onSnooze = onSnooze
@@ -102,7 +108,7 @@ public struct TaskRow: View {
             .background {
                 cardShape
                     .fill(style.surface)
-                    .animation(motion.follow(rank: 1)) { $0.shadow(color: .black.opacity(lifted ? 0.2 : 0), radius: lifted ? 22 : 8, y: lifted ? 12 : 3) }
+                    .animation(motion.follow(rank: 1)) { $0.shadow(color: .black.opacity(lifted ? 0.1 : 0), radius: lifted ? 14 : 8, y: lifted ? 8 : 3) }
             }
             // Held, the card presses into the table as the long press builds; picked up, it springs off it. Not under
             // Reduce Motion, where the shadow and the haptic carry the lift.
@@ -119,7 +125,7 @@ public struct TaskRow: View {
                     Rail(base: offset, pull: pull) { actionBubbles(at: $0) }
                 }
             }
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
             .opacity(isEnabled ? 1 : 0.5)
             .contentShape(.rect)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowHeight = $0 }
@@ -166,14 +172,14 @@ public struct TaskRow: View {
                 checkControl
                 VStack(alignment: .leading, spacing: 5) {
                     Text(title)
-                        .font(compact ? .subheadline.weight(.semibold) : .body.weight(.semibold))
-                        .foregroundStyle(completing ? style.ink : status == .open ? style.text : style.muted)
+                        .font(compact ? .subheadline.weight(.medium) : .body.weight(.medium))
+                        .foregroundStyle(completing ? (customTint ? style.ink : style.text) : status == .open ? style.text : style.muted)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                         .overlay(alignment: .leading) {
                             // The strike draws from the leading edge over the text's own width.
                             Capsule()
-                                .fill(completing ? style.ink : style.muted)
+                                .fill(completing ? (customTint ? style.ink : style.text) : style.muted)
                                 .frame(height: 2)
                                 .scaleEffect(x: strike, y: 1, anchor: .leading)
                                 .opacity(strike > 0 ? 1 : 0)
@@ -201,7 +207,7 @@ public struct TaskRow: View {
             ZStack {
                 style.surface
                 // The card becomes the solid block while the completion runs, then settles back as it compacts.
-                tint.opacity(completing ? 1 : 0)
+                (customTint ? tint : style.flash).opacity(completing ? 1 : 0)
             }
         }
         .clipShape(cardShape)
@@ -217,16 +223,16 @@ public struct TaskRow: View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
         if status == .snoozed {
             Label("Snoozed", systemImage: "moon.zzz.fill")
-                .font(.caption.weight(.semibold))
+                .font(.caption.weight(.medium))
                 .foregroundStyle(style.ink)
                 .padding(.horizontal, 9)
                 .padding(.vertical, 4)
-                .pieceLiquid(Capsule(), tint: style.snooze, interactive: false)
+                .pieceLiquid(PieceSquircle(), tint: style.snooze, interactive: false)
                 .transition(motion.swap)
         } else if let due {
             Label(due, systemImage: "clock")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(completing ? style.ink.opacity(0.7) : style.muted)
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(completing && customTint ? style.ink.opacity(0.7) : style.muted)
                 .labelStyle(TightLabel())
                 .transition(motion.swap)
         }
@@ -240,12 +246,12 @@ public struct TaskRow: View {
         case .high: ("HIGH", style.high)
         }
         return Text(label)
-            .font(.caption2.weight(.semibold))
+            .font(.caption2.weight(.medium))
             .tracking(0.8)
             .foregroundStyle(style.ink)
             .padding(.horizontal, 9)
             .frame(minHeight: 22)
-            .pieceLiquid(Capsule(), tint: color, interactive: false)
+            .pieceLiquid(PieceSquircle(), tint: color, interactive: false)
             .fixedSize()
             .accessibilityHidden(true)
     }
@@ -258,7 +264,7 @@ public struct TaskRow: View {
         let fill: Color? = switch status {
         case .open: nil
         case .snoozed: style.snooze
-        case .completed: tint
+        case .completed: checkTint
         }
         return Button(action: toggle) {
             ZStack {
@@ -269,18 +275,18 @@ public struct TaskRow: View {
                 // settles. An opacity, not the glass tint, because it has to wait out the completion's delayed fold.
                 // Like the card, it flashes on at once.
                 Circle()
-                    .fill(style.ink)
+                    .fill(customTint ? style.ink : checkTint)
                     .opacity(completing ? 1 : 0)
                     .animation(status == .completed ? nil : motion.morph, value: status)
                 if status == .snoozed {
                     Image(systemName: "moon.zzz.fill")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(style.ink)
                         .transition(motion.swap)
                 } else {
                     Checkmark()
                         .trim(from: 0, to: check)
-                        .stroke(completing ? tint : style.ink, style: StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round))
+                        .stroke(customTint ? (completing ? tint : style.ink) : style.checkInk, style: StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round))
                         // Fades as it clears, so the round cap doesn't linger as a dot on the spring's tail.
                         .opacity(status == .open ? 0 : 1)
                         // Takes the flash's color at once, so it reads on the ink stamp from its first stroke.
@@ -344,7 +350,7 @@ public struct TaskRow: View {
             // The glyph arrives once the bubble is mostly clear of the card, and blurs away the moment the card heads home.
             let out = revealed - center >= bubble * 0.3 && offset + pull > 0
             Image(systemName: tileReopens ? "arrow.uturn.backward" : "checkmark")
-                .font(.system(size: 20, weight: .semibold))
+                .font(.system(size: 20, weight: .medium))
                 .foregroundStyle(style.ink)
                 // Stamps on with give as the swipe arms and lets go firmly if pulled back. Under Reduce Motion it
                 // brightens instead.
@@ -387,9 +393,9 @@ public struct TaskRow: View {
         return Button { settle(0); action() } label: {
             VStack(spacing: 2) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.system(size: 17, weight: .medium))
                 Text(label)
-                    .font(.caption2.weight(.semibold))
+                    .font(.caption2.weight(.medium))
                     .lineLimit(1)
             }
             .foregroundStyle(style.ink)
@@ -663,27 +669,34 @@ public extension TaskRow {
         /// Card fill. Adapts to light and dark.
         public var surface: Color = Style.adaptive(0xFFFFFF, 0x1C1C1C)
         /// Title color for open tasks.
-        public var text: Color = Style.adaptive(0x141414, 0xF4F3EF)
+        public var text: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
         /// Due label, strike-through and finished titles.
-        public var muted: Color = Style.adaptive(0x5C5A56, 0xA6A49F)
-        /// Dark ink used on every tint and on the flashed card.
-        public var ink: Color = Color(red: 0.078, green: 0.078, blue: 0.078)
-        /// Check tint, completion flash and complete bubble, unless `tint` is passed.
-        public var complete: Color = Color(red: 0, green: 0.769, blue: 0.655)
+        public var muted: Color = Style.adaptive(0x404040, 0xA6A49F)
+        /// Ink used on every tint and on the flashed card: the background colour, so it reads on deep tints.
+        public var ink: Color = Color(uiColor: .systemBackground)
+        /// The complete bubble a right swipe buds out, unless `tint` is passed.
+        public var complete: Color = Style.adaptive(0x1F8F45, 0x3CCF6A)
+        /// The done check bubble and its stamp: the accent red `#FF0000`, unless `tint` is passed.
+        public var check: Color = Color(red: 1, green: 0, blue: 0)
+        /// The check drawn on `check`: white.
+        public var checkInk: Color = .white
+        /// The card's quiet flash while a completion runs (ink at about 6% over the card), unless `tint` is passed,
+        /// which flashes the card into that block instead.
+        public var flash: Color = Style.adaptive(0xF0F0F0, 0x262626)
         /// Snooze bubble, snoozed check and Snoozed chip.
-        public var snooze: Color = Color(red: 1, green: 0, blue: 0.361)
+        public var snooze: Color = Style.adaptive(0x767674, 0x9A9A9C)
         /// Delete bubble.
-        public var delete: Color = Color(red: 1, green: 0, blue: 0)
-        /// Priority chip tints.
-        public var high: Color = Color(red: 1, green: 0, blue: 0)
-        public var medium: Color = Color(red: 1, green: 0.761, blue: 0.102)
-        public var low: Color = Color(red: 0.18, green: 0.545, blue: 1)
+        public var delete: Color = Style.adaptive(0xD12F22, 0xE5483A)
+        /// Priority chip tints: ink, then lighter ink tints.
+        public var high: Color = Color.primary
+        public var medium: Color = Style.adaptive(0x4A4A48, 0xC4C4C6)
+        public var low: Color = Style.adaptive(0x767674, 0x9A9A9C)
         /// Corner radius of the card. The swipe bubbles are round.
         public var cornerRadius: CGFloat = 22
 
         public init() {}
 
-        /// The house palette: white or charcoal cards, a sage check, lilac snooze, signal delete, all on glass.
+        /// The house palette: white or charcoal cards, a red check, a green complete bubble, grey snooze, red delete, ink priorities, all on glass.
         public static let standard = Style()
 
         private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -714,7 +727,7 @@ private struct TaskRowExample: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.953, green: 0.949, blue: 0.933, alpha: 1) }))
+        .background(Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1) }))
     }
 }
 
@@ -880,7 +893,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, liquidPop, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, liquidPop, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -920,8 +933,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -938,8 +960,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -982,16 +1004,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1018,6 +1041,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

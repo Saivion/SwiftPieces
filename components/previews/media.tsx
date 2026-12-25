@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties } from "react";
-import { blocks, font, ground, ink } from "./palette";
+import { accent, blocks, font, ground, ink, signal } from "./palette";
 import { curve, follow, ms, reduced, roles, rubberBand, settleTime, springValue, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, budStyle } from "./piece-liquid";
 
@@ -14,7 +14,7 @@ const PAPER = "#f4f3ef";
 /** The dark glass, in either site theme: the Swift viewer draws its chrome in the dark appearance over its scrim. */
 const DARK_GLASS = { "--pv-glass": "rgba(38,38,41,0.62)", "--pv-glass-solid": "#2a2a2d", "--pv-glass-shade": "rgba(0,0,0,0.24)", "--pv-glass-edge": "rgba(255,255,255,0.12)", "--pv-glass-rim": "rgba(255,255,255,0.16)", "--pv-glass-lift": "rgba(0,0,0,0.45)" } as CSSProperties;
 const KEYFRAMES = "@keyframes cm-tap{0%{opacity:0;transform:scale(.6)}30%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}@keyframes cm-fade{from{opacity:0;transform:translateY(2%)}to{opacity:1;transform:none}}@keyframes cm-roll-up{from{opacity:0;transform:translateY(45%);filter:blur(.3cqw)}to{opacity:1;transform:none;filter:none}}";
-const meta: CSSProperties = { fontSize: p(11), fontWeight: 600, letterSpacing: "0.09em", lineHeight: 1 };
+const meta: CSSProperties = { fontSize: p(11), fontWeight: 500, letterSpacing: "0.09em", lineHeight: 1 };
 
 /** One shared clock (seconds), redrawn up to `fps` times a second and held at `rest` under Reduce Motion. */
 function useClock(rest: number, fps = 30) {
@@ -51,9 +51,9 @@ function thrown(s: Spring, v: number): { easing: string; ms: number; near: numbe
 // MARK: Photo Viewer
 
 const PRINTS = [
-  { title: "Noon", ground: blocks.tangerine, shape: blocks.butter },
-  { title: "Tide", ground: blocks.sky, shape: blocks.sage },
-  { title: "Dusk", ground: blocks.lilac, shape: blocks.tangerine },
+  { title: "Noon", ground: blocks.sand, shape: accent.main },
+  { title: "Tide", ground: blocks.butter, shape: blocks.sand },
+  { title: "Dusk", ground: blocks.lilac, shape: blocks.butter },
 ];
 
 /** A flat poster: a solid ground, one disc, a bar, and the title set large. Sized by its container width (`w` in points). */
@@ -63,8 +63,8 @@ function Print({ i, w }: { i: number; w: number }) {
     <div className="relative overflow-hidden" style={{ width: p(w), height: p(w * 4 / 3), background: x.ground, color: ink, borderRadius: p(Math.max(6, w * 0.04)) }}>
       <span className="absolute rounded-full" style={{ width: u(0.62), height: u(0.62), left: u(0.3), top: u(0.16), background: x.shape }} />
       <span className="absolute" style={{ width: u(0.46), height: u(0.1), left: u(0.08), top: u(0.62), background: ink }} />
-      <span className="absolute" style={{ left: u(0.07), top: u(0.07), fontFamily: font.mono, fontWeight: 600, fontSize: u(0.05) }}>No. 0{i + 1}</span>
-      <span className="absolute whitespace-nowrap" style={{ left: u(0.07), bottom: u(0.05), fontWeight: 600, fontSize: u(0.26), letterSpacing: "-0.05em", lineHeight: 1 }}>{x.title}</span>
+      <span className="absolute" style={{ left: u(0.07), top: u(0.07), fontFamily: font.mono, fontWeight: 500, fontSize: u(0.05) }}>No. 0{i + 1}</span>
+      <span className="absolute whitespace-nowrap" style={{ left: u(0.07), bottom: u(0.05), fontWeight: 500, fontSize: u(0.26), letterSpacing: "-0.05em", lineHeight: 1 }}>{x.title}</span>
     </div>
   );
 }
@@ -203,13 +203,13 @@ export function PhotoViewerPreview() {
           <LiquidGroup unit={p(1)} lift={false} appearance="dark">
             <div className="flex items-center justify-between">
               <Liquid className="grid place-items-center" style={{ width: p(44), height: p(44), color: PAPER }}>
-                <svg aria-hidden viewBox="0 0 24 24" style={{ width: p(16), height: p(16) }} fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                <svg aria-hidden viewBox="0 0 24 24" style={{ width: p(16), height: p(16) }} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
               </Liquid>
               {/* The glass reshapes into the readout with a little give, its tint flooding in on the same beat. */}
               <Liquid
                 tint={zoomed ? PAPER : undefined}
                 className="flex items-center"
-                style={{ height: p(44), paddingInline: p(16), color: zoomed ? ink : PAPER, fontFamily: font.rounded, fontWeight: 600, fontSize: p(15), fontVariantNumeric: "tabular-nums", transform: zoomed ? "scale(1.04)" : "none", transition: `${t(["background-color", "transform"], "morph")}, ${t("color", "value")}` }}
+                style={{ height: p(44), paddingInline: p(16), color: zoomed ? "#141414" : PAPER, fontFamily: font.stack, fontWeight: 500, fontSize: p(15), fontVariantNumeric: "tabular-nums", transform: zoomed ? "scale(1.04)" : "none", transition: `${t(["background-color", "transform"], "morph")}, ${t("color", "value")}` }}
               >
                 <span key={label} data-motion className="inline-block" style={{ animation: roll }}>{label}</span>
               </Liquid>
@@ -224,9 +224,9 @@ export function PhotoViewerPreview() {
 // MARK: Story Strip
 
 const SLIDES = [
-  { meta: "SATURDAY MARKET", headline: "Out early for the good peaches", figure: null, fill: blocks.tangerine },
+  { meta: "SATURDAY MARKET", headline: "Out early for the good peaches", figure: null, fill: blocks.sand },
   { meta: "STALLS VISITED", headline: "and one very long queue", figure: "12", fill: blocks.butter },
-  { meta: "SPENT", headline: "on bread, figs and flowers", figure: "€18.40", fill: blocks.sage },
+  { meta: "SPENT", headline: "on bread, figs and flowers", figure: "€18.40", fill: blocks.sand },
   { meta: "NEXT WEEK", headline: "Same time. Bring a bigger bag.", figure: null, fill: blocks.lilac },
 ];
 /** Seconds per segment, as in the Swift demo, and the loop's beats: slide 2 is held for 1.2s (the strip pins 200ms after
@@ -265,8 +265,8 @@ export function StoryStripPreview() {
       <div data-motion className="relative overflow-hidden" style={{ height: "71cqw", aspectRatio: "330 / 560", borderRadius: p(20), background: slide.fill, color: ink, transition: t("background-color", "value") }}>
         {/* Who posted it and when, lined up with the bars, as in the Swift demo. The trailing end stays clear for the
             Paused badge. */}
-        <div className="absolute left-0 top-0 flex items-center" style={{ padding: `${p(12 + BAR + 12)} ${p(12)} 0`, gap: p(8), fontSize: p(15), fontWeight: 600 }}>
-          <span className="grid place-items-center rounded-full" style={{ width: p(28), height: p(28), background: ink, color: slide.fill, fontSize: p(11), transition: t("color", "value") }}>MA</span>
+        <div className="absolute left-0 top-0 flex items-center" style={{ padding: `${p(12 + BAR + 12)} ${p(12)} 0`, gap: p(8), fontSize: p(15), fontWeight: 500 }}>
+          <span className="grid place-items-center rounded-full" style={{ width: p(28), height: p(28), background: ground.field, color: ground.muted, fontSize: p(11) }}>MA</span>
           <span>Mara</span>
           <span style={{ opacity: 0.55 }}>2h</span>
         </div>
@@ -275,8 +275,8 @@ export function StoryStripPreview() {
           {/* Pinned, the bars dim at once; they lift with the finger. Over the badge, so it is born under them. */}
           <div data-motion className="relative flex self-stretch" style={{ zIndex: 1, gap: p(4), opacity: s.held ? 0.55 : 1, transition: t("opacity", s.held ? "press" : "release") }}>
             {s.bars.map((b, i) => (
-              <span key={i} className="relative flex-1 overflow-hidden rounded-full" style={{ height: p(BAR), background: "rgba(20,20,20,.3)" }}>
-                <span data-motion className="absolute inset-0 rounded-full" style={{ background: ink, transform: `translateX(${((b - 1) * 100).toFixed(2)}%)` }} />
+              <span key={i} className="relative flex-1 overflow-hidden rounded-full" style={{ height: p(BAR), background: `color-mix(in srgb, ${ink} 22%, transparent)` }}>
+                <span data-motion className="absolute inset-0 rounded-[inherit]" style={{ background: accent.main, transform: `translateX(${((b - 1) * 100).toFixed(2)}%)` }} />
               </span>
             ))}
           </div>
@@ -287,7 +287,7 @@ export function StoryStripPreview() {
             <LiquidGroup unit={p(1)} lift={false} appearance="dark">
               {/* The bud moves a wrapper, so the glass can drain its tint on the same fade as Swift does. */}
               <div data-motion style={budStyle({ out: s.held, home: BADGE_HOME }, p(1))}>
-                <Liquid tint={s.held ? ink : undefined} className="flex items-center" style={{ height: p(30), paddingInline: p(12), color: slide.fill, fontSize: p(14), fontWeight: 600, transition: s.held ? "background-color 160ms ease-out" : "background-color 360ms ease-in" }}>
+                <Liquid tint={s.held ? signal.fill : undefined} className="flex items-center" style={{ height: p(30), paddingInline: p(12), color: signal.on, fontSize: p(14), fontWeight: 500, transition: s.held ? "background-color 160ms ease-out" : "background-color 360ms ease-in" }}>
                   <BudContent out={s.held}>
                     <span className="flex items-center" style={{ gap: p(6) }}>
                       <svg aria-hidden viewBox="0 0 24 24" style={{ width: p(11), height: p(11) }} fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>Paused
@@ -307,8 +307,8 @@ export function StoryStripPreview() {
             own, following the step with some give and nudging the way the story moved, and drifts on as it fades. */}
         <div data-motion aria-hidden className="absolute" style={{ right: p(24), top: "50%", marginTop: p(-26), opacity: s.hint === "in" ? 1 : 0, transform: s.hint === "in" ? "none" : s.hint === "out" ? `translateX(${p(6)})` : `translateX(${p(-8)}) scale(.7)`, transition: s.hint === "in" ? t(["opacity", "transform"], follow("release", 1)) : s.hint === "out" ? t(["opacity", "transform"], "dismiss") : "none" }}>
           <LiquidGroup unit={p(1)} lift={false} appearance="dark">
-            <Liquid tint={ink} className="grid place-items-center" style={{ width: p(52), height: p(52), color: slide.fill }}>
-              <svg viewBox="0 0 24 24" style={{ width: p(20), height: p(20) }} fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
+            <Liquid tint={signal.fill} className="grid place-items-center" style={{ width: p(52), height: p(52), color: signal.on }}>
+              <svg viewBox="0 0 24 24" style={{ width: p(20), height: p(20) }} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
             </Liquid>
           </LiquidGroup>
         </div>

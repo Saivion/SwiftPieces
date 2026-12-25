@@ -48,14 +48,14 @@ import SwiftUI
 public struct SmartTextStyle: Sendable {
     /// The body text.
     public var text: Color
-    /// Links, dates, phone numbers and addresses, and the underline under mentions and tags.
+    /// Links, dates, phone numbers and addresses, and the underline under mentions and tags: the accent red by default.
     public var accent: Color
     /// The font.
     public var font: Font
 
     public init(
-        text: Color = SmartTextStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        accent: Color = SmartTextStyle.adaptive(light: 0xE00000, dark: 0xFF3B30),
+        text: Color = SmartTextStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        accent: Color = Color(red: 1, green: 0, blue: 0),
         font: Font = .body
     ) {
         self.text = text
@@ -143,7 +143,7 @@ public struct SmartText: View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
         Text(attributed)
             .font(style.font)
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
             .foregroundStyle(style.text)
             .tint(style.accent)
             .environment(\.openURL, OpenURLAction { url in handle(url) })
@@ -169,7 +169,7 @@ public struct SmartText: View {
             out[range].link = URL(string: "smarttext:\(index)")
             switch match.match.kind {
             case .mention, .hashtag:
-                // People and topics stay in the text color, underlined in red.
+                // People and topics stay in the text color, underlined in the accent.
                 out[range].foregroundColor = style.text
                 out[range].underlineStyle = Text.LineStyle(pattern: .solid, color: style.accent)
             default:
@@ -277,13 +277,13 @@ private struct SmartTextExample: View {
             .background(.background, in: .rect(cornerRadius: 24, style: .continuous))
             Text(opened)
                 .font(.footnote)
-                .fontWeight(.semibold)
+                .fontWeight(.medium)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 6)
         }
         .frame(width: 300)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(SmartTextStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(SmartTextStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -385,7 +385,7 @@ Colors and type for `SmartText`. `.standard` is the house palette.
 
 - Give it plain text and it finds links (including bare domains such as `lunchbox.co`), email addresses, @mentions, #tags, dates and times, phone numbers and postal addresses. Narrow it with `kinds`, such as `[.links, .mentions]`.
 - The text draws at once and the matches light up a moment later, once per string. Detection runs again only when the text changes, so it's cheap in a long list.
-- Links, dates, phone numbers and addresses are red with a red underline. Mentions and tags keep the text color with a red underline, so a busy comment doesn't turn red.
+- Links, dates, phone numbers and addresses are in the accent (red by default) with an underline. Mentions and tags keep the text color with an accent underline, so a busy comment stays calm.
 - `onTap` gets every tap as a `SmartTextMatch` with its kind and the text as written. Return `true` when you handled it. Return `false` (or leave `onTap` out) and the piece does the default: links open, phone numbers call, dates open that day in Calendar and addresses open in Maps. Mentions and tags have no default, so route them yourself.
 - Dates are read relative to now in the reader's calendar and language, so "Friday at 7" gives next Friday at 7 PM.
 - An @ inside an email address or a # inside a link stays part of that link and isn't found again as a mention or a tag.

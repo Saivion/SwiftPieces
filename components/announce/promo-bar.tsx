@@ -1,5 +1,4 @@
 "use client";
-import { ProMark } from "@/components/ui/pro-mark";
 import { useEffect, useState } from "react";
 import { promoKey, type Promo } from "@/lib/promo";
 import { FoundationLight } from "@/components/visual/foundation-light";
@@ -35,9 +34,9 @@ function Countdown({ endsAt, onEnd }: { endsAt: string; onEnd: () => void }) {
 }
 
 /**
- * The announcement bar over the navbar: pearl glass, with soft pastel clouds drifting slowly under a
- * clear pane (globals.css .promo-bar). One line: the offer, an optional countdown, and a glass pill to
- * Pro. Closing it is remembered in this browser; promo-boot.tsx hides a closed bar before first
+ * The announcement bar over the navbar, one of the few Foundation Light surfaces (Clear glass, 2026-12-16):
+ * the light under a pale veil, ink type and an ink pill to Pro (globals.css .promo-bar). One line: the offer,
+ * an optional countdown and the pill. Closing it is remembered in this browser; promo-boot.tsx hides a closed bar before first
  * paint so the navbar never jumps.
  */
 export function PromoBar({ promo, hidden = false }: { promo: Promo; hidden?: boolean }) {
@@ -71,7 +70,6 @@ export function PromoBar({ promo, hidden = false }: { promo: Promo; hidden?: boo
             </>
           )}
           <span className="promo-cta">
-            <ProMark className="size-[15px]" />
             {promo.cta.label}
             <svg aria-hidden viewBox="0 0 16 16" className="size-3.5 transition-transform duration-300 ease-out group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="1.9">
               <path d="M3 8h10M9 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />

@@ -51,7 +51,7 @@ import UIKit
 /// melted into one liquid shape. Tap the pile and it spreads into a list while Show less and a clear button bud out of
 /// the top card. Swipe a card sideways (the top one while collapsed, any of them in the list): it follows the finger,
 /// and past 40% of the width, or with a flick, it flies off and leaves `notices`, while the rest close up. The clear
-/// button stretches into a red Clear all capsule; a second tap sends every card off. Insert a notice at the front of
+/// button stretches into an ink Clear all capsule; a second tap sends every card off. Insert a notice at the front of
 /// `notices` and it drops in from above.
 ///
 /// ```swift
@@ -66,7 +66,7 @@ import UIKit
 /// - Parameters:
 ///   - notices: The notices, newest first, each with a unique `id`. Swipes and Clear all remove from it; insert at index 0 to show a new one, which drops in with a soft tick. Remove one yourself and it melts into the pile. Empty draws nothing, so your screen decides what to show instead.
 ///   - expanded: Whether the pile is spread into a list. Tapping the pile, Show less and Escape set it, and it returns to `false` when the last notice goes.
-///   - style: Colors, the cards' corner radius and the gap between cards in the list. Defaults to the SwiftPieces house palette, adapting to light and dark, with red for Clear all.
+///   - style: Colors, the cards' corner radius and the gap between cards in the list. Defaults to the SwiftPieces house palette, adapting to light and dark, with ink for Clear all.
 ///   - messages: The built-in copy, such as "Show less", "Clear all" and the VoiceOver announcements. Defaults are localizable through your String Catalog; replace any line.
 ///   - onSelect: Called with the notice tapped in the list, or the only notice when there is one. While the pile holds several, a tap spreads it instead. `nil`, the default, leaves cards to expand and collapse only.
 public struct NoticeStack: View {
@@ -100,39 +100,42 @@ public struct NoticeStack: View {
 
     // MARK: Tint
 
-    /// A notice's tile: a solid block with ink on it. The house blocks are ready to use, `.red` marks the one notice
-    /// that can't wait, and `.neutral` suits system messages.
+    /// A notice's tile: a solid block with ink on it. The house blocks are quiet ink tints (Clear glass: no candy
+    /// colours) whose names are kept so existing code compiles, `.alert` (a neutral tile with a red symbol) marks the one notice that can't wait, `.red` is the status red, and
+    /// `.neutral` suits system messages. Pass your own `Tint(color)` for a brand tile.
     public struct Tint: Hashable, Sendable {
         /// The tile's color.
         public var fill: Color
         /// The symbol's color on it.
         public var ink: Color
 
-        public init(_ fill: Color, ink: Color = Color(red: 0.078, green: 0.078, blue: 0.078)) {
+        public init(_ fill: Color, ink: Color = Color(red: 0.039, green: 0.039, blue: 0.039)) {
             self.fill = fill
             self.ink = ink
         }
 
-        public static let sky = Tint(Color(red: 0.18, green: 0.545, blue: 1))
-        public static let butter = Tint(Color(red: 1, green: 0.761, blue: 0.102))
-        public static let sage = Tint(Color(red: 0, green: 0.769, blue: 0.655))
-        public static let lilac = Tint(Color(red: 1, green: 0, blue: 0.361))
-        public static let sand = Tint(Color(red: 1, green: 0.541, blue: 0.122))
-        /// The house red, for an urgent notice.
-        public static let red = Tint(Color(red: 1, green: 0, blue: 0))
+        public static let sky = Tint(noticeStackAdaptive(light: 0xD4D4D2, dark: 0x4A4A4C), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
+        public static let butter = Tint(noticeStackAdaptive(light: 0xE4E4E2, dark: 0x3A3A3C), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
+        public static let sage = Tint(noticeStackAdaptive(light: 0xDADAD8, dark: 0x444446), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
+        public static let lilac = Tint(noticeStackAdaptive(light: 0xCACAC8, dark: 0x525254), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
+        public static let sand = Tint(noticeStackAdaptive(light: 0xE0E0DE, dark: 0x3E3E40), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
+        /// The status red, for an urgent notice, with a white symbol.
+        public static let red = Tint(noticeStackAdaptive(light: 0xE5372B, dark: 0xFF6A55), ink: .white)
+        /// The quiet neutral tile with its symbol in the accent red `#FF0000`, for the one notice that can't wait.
+        public static let alert = Tint(noticeStackAdaptive(light: 0xE1E1E1, dark: 0x393939), ink: Color(red: 1, green: 0, blue: 0))
         /// A quiet tile in the ground's own tones, with the text color for its symbol.
-        public static let neutral = Tint(noticeStackAdaptive(light: 0xE4E2DC, dark: 0x3A3A38), ink: noticeStackAdaptive(light: 0x141414, dark: 0xF4F3EF))
+        public static let neutral = Tint(noticeStackAdaptive(light: 0xE1E1E1, dark: 0x393939), ink: noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA))
     }
 
     // MARK: Style
 
     /// Colors, the cards' corner radius and the list's gap. `.standard` is the house palette.
     public struct Style: Sendable {
-        /// Titles, Show less and the clear button's glyph.
+        /// Titles and Show less.
         public var label: Color
         /// Messages and times.
         public var secondaryLabel: Color
-        /// The Clear all capsule. The one place the stack uses red.
+        /// The Clear all capsule: the house ink (`.primary`).
         public var accent: Color
         /// Clear all's text on `accent`.
         public var accentInk: Color
@@ -140,15 +143,18 @@ public struct NoticeStack: View {
         public var cornerRadius: CGFloat
         /// The gap between cards in the list, at least 10 points so separate cards never neck.
         public var spacing: CGFloat
+        /// The xmark in the header's clear bubble: the accent red `#FF0000`.
+        public var close: Color
 
         /// Pass only what you want to change; `nil` keeps the house palette value.
-        public init(label: Color? = nil, secondaryLabel: Color? = nil, accent: Color? = nil, accentInk: Color? = nil, cornerRadius: CGFloat = 22, spacing: CGFloat = 12) {
-            self.label = label ?? noticeStackAdaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.secondaryLabel = secondaryLabel ?? noticeStackAdaptive(light: 0x5C5A56, dark: 0xA6A49F)
-            self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
-            self.accentInk = accentInk ?? Color(red: 0.078, green: 0.078, blue: 0.078)
+        public init(label: Color? = nil, secondaryLabel: Color? = nil, accent: Color? = nil, accentInk: Color? = nil, cornerRadius: CGFloat = 22, spacing: CGFloat = 12, close: Color? = nil) {
+            self.label = label ?? noticeStackAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondaryLabel = secondaryLabel ?? noticeStackAdaptive(light: 0x404040, dark: 0xB8B8B8)
+            self.accent = accent ?? .primary
+            self.accentInk = accentInk ?? Color(uiColor: .systemBackground)
             self.cornerRadius = max(cornerRadius, 0)
             self.spacing = max(spacing, 10)
+            self.close = close ?? Color(red: 1, green: 0, blue: 0)
         }
 
         public static let standard = Style()
@@ -161,7 +167,7 @@ public struct NoticeStack: View {
     public struct Messages: Sendable {
         /// The capsule that gathers the list back into a pile.
         public var showLess: String
-        /// The red capsule the clear button stretches into, and the clear button's VoiceOver label.
+        /// The ink capsule the clear button stretches into, and the clear button's VoiceOver label.
         public var clearAll: String
         /// VoiceOver hint of the clear button before its first tap.
         public var armHint: String
@@ -314,7 +320,7 @@ public struct NoticeStack: View {
             .animation(motion.reveal, value: ids)
             .animation(open ? motion.reveal : motion.dismiss, value: open)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .frame(maxWidth: .infinity)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.8), trigger: arrivals)
@@ -440,13 +446,13 @@ public struct NoticeStack: View {
         let out = buds.isOut(Self.lessID)
         return Button { collapse() } label: {
             Text(messages.showLess)
-                .font(.footnote.weight(.semibold))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(style.label)
                 .lineLimit(1)
                 .pieceBudContent(out: out)
                 .padding(.horizontal, 14)
                 .frame(minWidth: headerGlass, minHeight: headerGlass)
-                .pieceLiquid(Capsule())
+                .pieceLiquid(PieceSquircle())
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -454,7 +460,7 @@ public struct NoticeStack: View {
         .pieceBud(out: out, home: CGSize(width: 0, height: headerHome))
     }
 
-    /// A glass circle with an xmark that stretches toward the leading side into a red Clear all capsule, its words
+    /// A glass circle with an xmark that stretches toward the leading side into an ink Clear all capsule, its words
     /// arriving letter by letter, and folds back the same way.
     private var clearButton: some View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
@@ -466,24 +472,24 @@ public struct NoticeStack: View {
             ZStack {
                 if !armed {
                     Image(systemName: "xmark")
-                        .font(.system(size: headerGlass * 0.4, weight: .semibold))
-                        .foregroundStyle(style.label)
+                        .font(.system(size: headerGlass * 0.4, weight: .medium))
+                        .foregroundStyle(style.close)
                         .transition(motion.swap)
                 }
-                PieceMorphText(text: armed ? messages.clearAll : "", font: .footnote.weight(.semibold))
+                PieceMorphText(text: armed ? messages.clearAll : "", font: .footnote.weight(.medium))
                     .foregroundStyle(style.accentInk)
             }
             .pieceBudContent(out: out)
             .frame(width: armed ? max(clearWidth, headerGlass) : headerGlass, height: headerGlass)
-            // The red drains as it folds back and while it is home, so it never sits colored over a card.
-            .pieceLiquid(Capsule(), tint: lit ? style.accent : nil)
+            // The ink drains as it folds back and while it is home, so it never sits colored over a card.
+            .pieceLiquid(PieceSquircle(), tint: lit ? style.accent : nil)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(PieceLiquidPressStyle())
         .background {
             Text(messages.clearAll)
-                .font(.footnote.weight(.semibold))
+                .font(.footnote.weight(.medium))
                 .lineLimit(1)
                 .padding(.horizontal, 14)
                 .fixedSize()
@@ -713,20 +719,20 @@ private struct NoticeStackFace: View {
                 .frame(width: tile, height: tile)
                 .overlay {
                     Image(systemName: notice.symbol)
-                        .font(.system(size: glyph, weight: .semibold))
+                        .font(.system(size: glyph, weight: .medium))
                         .foregroundStyle(notice.tint.ink)
                 }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(notice.title)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(style.label)
                         .lineLimit(large ? 3 : 1)
                     Spacer(minLength: 0)
                     if let date = notice.date {
                         TimelineView(.everyMinute) { context in
                             Text(noticeStackTime(date, at: context.date, now: now))
-                                .font(.caption.weight(.semibold))
+                                .font(.caption.weight(.medium))
                                 .monospacedDigit()
                                 .foregroundStyle(style.secondaryLabel)
                                 .lineLimit(1)
@@ -736,7 +742,7 @@ private struct NoticeStackFace: View {
                 }
                 if !notice.message.isEmpty {
                     Text(notice.message)
-                        .font(.footnote.weight(.semibold))
+                        .font(.footnote.weight(.medium))
                         .foregroundStyle(style.secondaryLabel)
                         .lineLimit(large ? 8 : 2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -931,7 +937,7 @@ private struct NoticeStackExample: View {
 
     static var pile: [NoticeStack.Notice] {
         [
-            .init(id: "gate", title: "Gate changed", message: "Boarding is now B12, ten minutes earlier.", symbol: "airplane", tint: .sky, date: .now.addingTimeInterval(-120)),
+            .init(id: "gate", title: "Gate changed", message: "Boarding is now B12, ten minutes earlier.", symbol: "airplane", tint: .alert, date: .now.addingTimeInterval(-120)),
             .init(id: "rain", title: "Rain at four", message: "The river walk is still fine if you leave now.", symbol: "cloud.rain.fill", tint: .lilac, date: .now.addingTimeInterval(-1_080)),
             .init(id: "table", title: "Table held", message: "Under the lanterns, for two, at 19:30.", symbol: "fork.knife", tint: .butter, date: .now.addingTimeInterval(-3_600)),
         ]
@@ -942,7 +948,7 @@ private struct NoticeStackExample: View {
             .padding(16)
             .frame(maxWidth: 440)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .background(noticeStackAdaptive(light: 0xF3F2EE, dark: 0x121212))
+            .background(noticeStackAdaptive(light: 0xF5F5F5, dark: 0x121212))
             .task {
                 try? await Task.sleep(for: .seconds(1.2))
                 notices.insert(.init(id: "parcel", title: "At your door", message: "The parcel from Rua Augusta was left with the concierge.", symbol: "shippingbox.fill", tint: .sage, date: .now), at: 0)
@@ -1088,7 +1094,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, bud, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -1128,8 +1134,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -1146,8 +1161,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -1190,16 +1205,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1226,6 +1242,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -1406,7 +1442,7 @@ private final class PieceBuds {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -1492,24 +1528,24 @@ private struct PieceMorphText: View {
 
 <PieceFacts name="NoticeStack" />
 
-A pile of in-app notices (alerts, reminders, delivery updates, system messages), newest first. Collapsed, the newest notice shows in full on a glass card, with up to two narrower peeks of the rest beneath it, melted into one liquid shape. Tap the pile and it spreads into a list while Show less and a clear button bud out of the top card. Swipe a card sideways (the top one while collapsed, any of them in the list): it follows the finger, and past 40% of the width, or with a flick, it flies off and leaves `notices`, while the rest close up. The clear button stretches into a red Clear all capsule; a second tap sends every card off. Insert a notice at the front of `notices` and it drops in from above. ```swift @State private var notices: [NoticeStack.Notice] = [] @State private var expanded = false NoticeStack(notices: $notices, expanded: $expanded) { notice in open(notice) } ```
+A pile of in-app notices (alerts, reminders, delivery updates, system messages), newest first. Collapsed, the newest notice shows in full on a glass card, with up to two narrower peeks of the rest beneath it, melted into one liquid shape. Tap the pile and it spreads into a list while Show less and a clear button bud out of the top card. Swipe a card sideways (the top one while collapsed, any of them in the list): it follows the finger, and past 40% of the width, or with a flick, it flies off and leaves `notices`, while the rest close up. The clear button stretches into an ink Clear all capsule; a second tap sends every card off. Insert a notice at the front of `notices` and it drops in from above. ```swift @State private var notices: [NoticeStack.Notice] = [] @State private var expanded = false NoticeStack(notices: $notices, expanded: $expanded) { notice in open(notice) } ```
 
 ## Notes
 
-- `notices` is the stack, newest first, and the source of truth: a swipe or Clear all removes from it, and you add, update and remove notices the same way. Each `Notice` has a unique `id`, a title, an optional message, an SF Symbol on a solid tile (`tint: .sky`, `.butter`, `.sage`, `.lilac`, `.sand`, `.red` for the one that can't wait, `.neutral` for system messages, or `.init(color, ink:)`), and an optional `date`.
+- `notices` is the stack, newest first, and the source of truth: a swipe or Clear all removes from it, and you add, update and remove notices the same way. Each `Notice` has a unique `id`, a title, an optional message, an SF Symbol on a solid tile (`tint: .sky`, `.butter`, `.sage`, `.lilac`, `.sand`, which are quiet ink tints in the Clear glass look, `.alert` (the neutral tile with its symbol in the accent red `#FF0000`) for the one that can't wait, as on the example's top "Gate changed" notice, `.red` (status red), `.neutral` for system messages, or `.init(color, ink:)`), and an optional `date`.
 - Collapsed, the newest notice shows in full and up to two peeks of the rest sit under it, each 10 points narrower per side and 10 points lower, cut to the front card's height, so the glass of the pile is one liquid shape. More notices still show two peeks. The peeks' words stay hidden so they never print over the front card.
 - Insert a notice at index 0 and it drops in from above as a drop of glass, the pile settling under it, with a soft tick and a VoiceOver announcement. Remove one yourself and it melts into the pile while the rest close up. Empty draws nothing, so your screen decides what to show instead.
 - Tap the pile and it spreads into a list, 12 points apart (`Style.spacing`), while Show less and a clear button bud out of the top card on liquid necks. With a single notice, a tap calls `onSelect` instead. In the list, a tap calls `onSelect` with that notice; leave `onSelect` out and cards only expand and collapse.
 - Swipe a card sideways (the front card while collapsed, any card in the list): it follows the finger, and the next card's words show in the columns it uncovers. Past 40% of the width, or with a flick that would carry it there, it flies off at the finger's speed on a spring with no bounce, leaves `notices` while still on its way out, and the rest close up; collapsed, the next card rises out of its peek. Short of that it springs back from where you let go.
-- The clear button stretches into a red Clear all capsule, its words arriving letter by letter. Tap it again and the cards leave one after another from the bottom while the header melts into the top card, which goes last. Tap anywhere else in the stack, or wait three seconds, and it folds back into the clear button.
+- The clear button stretches into an ink Clear all capsule, its words arriving letter by letter. Tap it again and the cards leave one after another from the bottom while the header melts into the top card, which goes last. Tap anywhere else in the stack, or wait three seconds, and it folds back into the clear button.
 - Times read "now", "4m", "2h", "3d", then a date after a week, through `Duration` and date formatters, and stay current every minute. VoiceOver reads them as "4 minutes ago".
 - Swipes come from a UIKit pan that starts only for a mostly horizontal drag, so the stack sits in a `ScrollView`, a `List` or a sheet without stealing vertical scrolls or the sheet's pull. When the list can grow long, put the stack in a scroll view.
 - VoiceOver: the collapsed pile is one button ("3 notices. Gate changed. Boarding is now B12, ten minutes earlier.", hint "Shows all") with Dismiss and Clear all actions. In the list every card is its own element with `onSelect` as its activation and a Dismiss action, Show less and Clear all are buttons, focus moves to the first card when the list opens, and Escape (the two finger scrub) closes it. Arrivals, dismissals and Clear all are announced.
 - Reduce Motion: cards no longer fly or drop in. A dismissed card slides a short way while its glass closes in place, an arrival opens in place, the list opens and closes on short eases without overshoot, and the header's bubbles fade and close where they are. Letters crossfade.
-- Dynamic Type: cards grow, titles wrap to three lines and messages to eight, and at accessibility sizes the tile moves above the words so they keep the width. The tile, its symbol and the header scale with the text, and the header keeps 44 point targets. All text is one weight, semibold. Right to left mirrors the cards and the header, and swipes follow the finger.
+- Dynamic Type: cards grow, titles wrap to three lines and messages to eight, and at accessibility sizes the tile moves above the words so they keep the width. The tile, its symbol and the header scale with the text, and the header keeps 44 point targets. All text is one weight, medium. Right to left mirrors the cards and the header, and swipes follow the finger.
 - Haptics: a soft tick when a notice arrives, a light tap when the list opens or closes, a firm tick when a swipe commits, a selection tick when the clear button arms, and success when Clear all runs.
-- The cards and header are liquid glass in one group, spaced below the list's gap, so separate cards never neck at rest and only melt while they spread, gather or leave. On iOS 26 this is Liquid Glass; before that a frosted material; under Reduce Transparency solid fills. Red appears only on Clear all, and on a tile whose tint is `.red`.
-- `Style` sets the title and secondary colors, the Clear all red and its ink, the cards' corner radius and the list's gap (at least 10 points). `Messages` replaces any copy, such as `showLess: "Collapse"`, and its `count`, `arrived` and `dismissed` closures shape the VoiceOver strings.
+- The cards and header are liquid glass in one group, spaced below the list's gap, so separate cards never neck at rest and only melt while they spread, gather or leave. On iOS 26 this is Liquid Glass; before that a frosted material; under Reduce Transparency solid fills. The accent red marks the xmark in the header's clear bubble (`Style.close`) and the symbol on an `.alert` tile; Clear all is an ink capsule, and status red appears only on a tile whose tint is `.red`.
+- `Style` sets the title and secondary colors, the Clear all ink and the colour on it, the cards' corner radius and the list's gap (at least 10 points). `Messages` replaces any copy, such as `showLess: "Collapse"`, and its `count`, `arrived` and `dismissed` closures shape the VoiceOver strings.
 
 ## Usage
 
@@ -1523,6 +1559,6 @@ NoticeStackExample()
 | --- | --- |
 | `notices` | The notices, newest first, each with a unique `id`. Swipes and Clear all remove from it; insert at index 0 to show a new one, which drops in with a soft tick. Remove one yourself and it melts into the pile. Empty draws nothing, so your screen decides what to show instead. |
 | `expanded` | Whether the pile is spread into a list. Tapping the pile, Show less and Escape set it, and it returns to `false` when the last notice goes. |
-| `style` | Colors, the cards' corner radius and the gap between cards in the list. Defaults to the SwiftPieces house palette, adapting to light and dark, with red for Clear all. |
+| `style` | Colors, the cards' corner radius and the gap between cards in the list. Defaults to the SwiftPieces house palette, adapting to light and dark, with ink for Clear all. |
 | `messages` | The built-in copy, such as "Show less", "Clear all" and the VoiceOver announcements. Defaults are localizable through your String Catalog; replace any line. |
 | `onSelect` | Called with the notice tapped in the list, or the only notice when there is one. While the pile holds several, a tap spreads it instead. `nil`, the default, leaves cards to expand and collapse only. |

@@ -13,7 +13,7 @@ import { AdventCorner } from "@/components/advent/advent-corner";
  */
 export default function MarketingLayout({ children }: { children: ReactNode }) {
   const desktop = "hidden sm:inline-flex";
-  const mobile = "h-12 justify-center text-[14px]";
+  const mobile = "h-12 justify-center rounded-[20px] text-[14px]";
   return (
     <>
       <Navbar promo={promo} fresh={freshCount()} star={<GitHubStarLive className={desktop} />} starMobile={<GitHubStarLive className={mobile} />} />

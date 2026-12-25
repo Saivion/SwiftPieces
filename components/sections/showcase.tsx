@@ -1,6 +1,6 @@
 "use client";
 import { NewBadge } from "@/components/ui/new-badge";
-import Link from "next/link";
+import { HoverLink } from "@/components/ui/hover-link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { RegistryIndexEntry } from "@/lib/registry-schema";
 import { PreviewFrame } from "@/components/previews/frame";
@@ -38,7 +38,7 @@ type Spot = { left: number; top: number; width: number };
  * A card's chrome around its preview, in px, so masonry can place cards without measuring them: the
  * tray's padding on every side (`p-1.5`) and the caption row under the preview (`h-10`).
  */
-const TRAY_PAD = 6;
+const TRAY_PAD = 8;
 const CAPTION = 40;
 
 /**
@@ -94,7 +94,8 @@ export function ComponentCard({ item, style }: { item: RegistryIndexEntry; style
   const fill = item.category === "backgrounds" || shape === SHAPES[0];
   return (
     <RevealItem style={style}>
-      <Link href={piecePath(item)} className="group relative block rounded-[26px] bg-surface p-1.5 transition-colors duration-200 hover:bg-surface-3">
+      {/* Prefetched on hover, not on view: a grid of 120 cards asked for 120 docs pages as it scrolled past. */}
+      <HoverLink href={piecePath(item)} className="group relative block rounded-[28px] bg-surface p-2 transition-colors duration-200 hover:bg-surface-3">
         <PreviewFrame aspect={shape.aspect} tone={item.category === "backgrounds" ? "black" : "dark"}>
           {fill ? (
             <PiecePreview name={item.name} />
@@ -106,11 +107,11 @@ export function ComponentCard({ item, style }: { item: RegistryIndexEntry; style
           )}
         </PreviewFrame>
         {/* A fixed-height caption (CAPTION above), so masonry knows every card's height without measuring. */}
-        <span className="flex h-10 items-center justify-between gap-3 px-2.5 pt-1">
+        <span className="flex h-10 items-center justify-between gap-3 px-3 pt-1">
           <span className="truncate text-[14px] font-medium text-foreground">{item.title}</span>
           {item.isNew ? <NewBadge /> : <span className="shrink-0 text-[12.5px] text-subtle">{categoryTitle(item.category)}</span>}
         </span>
-      </Link>
+      </HoverLink>
     </RevealItem>
   );
 }
@@ -159,7 +160,7 @@ export function FilterPill({ children, scroll }: { children: ReactNode; scroll?:
     <div
       ref={ref}
       className={cn(
-        "flex items-center gap-0.5 rounded-[17px] border border-[var(--line)] bg-surface p-1",
+        "flex items-center gap-0.5 rounded-[16px] bg-fill p-1",
         scroll ? "min-w-0 overflow-x-auto [scrollbar-width:none]" : "shrink-0",
         more && "[mask-image:linear-gradient(to_right,black_calc(100%-40px),transparent)]",
       )}
@@ -170,20 +171,19 @@ export function FilterPill({ children, scroll }: { children: ReactNode; scroll?:
 }
 
 /**
- * One filter. The active one lifts onto the panel colour in ink, like the navbar's pill items;
- * inactive filters share the muted ink. Graphite keeps red off controls, so All is no longer red;
- * an active New keeps the New badge's pink on its label (`tone="new"`), a small mark of what it is.
+ * One filter. The active one sits on the lens in ink, like the navbar's items (Clear glass); inactive
+ * filters share the muted ink. `tone` is kept for callers and no longer changes the colour.
  */
-export function FilterButton({ label, count, active, tone, onClick }: { label: string; count: number; active: boolean; tone?: "all" | "new"; onClick: () => void }) {
+export function FilterButton({ label, count, active, onClick }: { label: string; count: number; active: boolean; tone?: "all" | "new"; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors",
+        "flex h-[30px] shrink-0 items-center gap-1.5 rounded-[12px] px-3 text-[13px] font-medium whitespace-nowrap transition-colors",
         active
-          ? cn("bg-surface-2 shadow-[0_1px_2px_rgb(0_0_0/0.18)]", tone === "new" ? "text-[var(--new)]" : "text-foreground")
+          ? "lens text-foreground"
           : "text-muted hover:text-foreground",
       )}
     >

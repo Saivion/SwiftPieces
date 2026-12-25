@@ -22,14 +22,14 @@ export function Questions({ items = faqs, title = "Questions", body, spacing = "
         <Reveal as="div" className="border-t border-[var(--line)]">
           {items.map((f) => (
             <details key={f.q} className="qa group border-b border-[var(--line)]">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-[22px] pr-0.5 text-[16px] leading-6 tracking-[-0.01em] text-foreground [&::-webkit-details-marker]:hidden sm:text-[16.5px]">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-[18px] pr-0.5 text-[15.5px] leading-6 tracking-[-0.01em] text-foreground [&::-webkit-details-marker]:hidden">
                 {f.q}
-                <span aria-hidden className="relative grid size-7 shrink-0 place-items-center rounded-full bg-surface text-muted transition-transform duration-300 group-open:rotate-45">
-                  <span className="absolute h-[1.5px] w-3 rounded bg-current" />
-                  <span className="absolute h-3 w-[1.5px] rounded bg-current" />
+                <span aria-hidden className="relative grid size-6 shrink-0 place-items-center text-subtle transition-transform duration-300 group-open:rotate-45">
+                  <span className="absolute h-px w-3 bg-current" />
+                  <span className="absolute h-3 w-px bg-current" />
                 </span>
               </summary>
-              <p className="max-w-[62ch] pr-6 pb-6 text-[15px] leading-[26px] text-pretty text-muted sm:pr-16">{f.a}</p>
+              <p className="max-w-[62ch] pr-6 pb-5 text-[14.5px] leading-[24px] text-pretty text-muted sm:pr-16">{f.a}</p>
             </details>
           ))}
         </Reveal>

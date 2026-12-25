@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Zoom Dial
-// description: "Preset stops in a glass capsule, like the camera's zoom buttons, with a red disc that flows between them. Tap a stop to jump to it. Press and hold and the capsule widens into a dial: slide for any value in between, with a tick at each tenth, then let go and it folds back with the exact value in the disc. For camera zoom, playback speed, map scale and anything with a few favourite values. VoiceOver adjusts it stop by stop."
+// description: "Preset stops in a glass capsule, like the camera's zoom buttons, with an ink disc that flows between them. Tap a stop to jump to it. Press and hold and the capsule widens into a dial: slide for any value in between, with a tick at each tenth, then let go and it folds back with the exact value in the disc. For camera zoom, playback speed, map scale and anything with a few favourite values. VoiceOver adjusts it stop by stop."
 // category: media
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -11,7 +11,7 @@ import SwiftUI
 
 /// Colors for `ZoomDial`. `.standard` is the house palette.
 public struct ZoomDialStyle: Sendable {
-    /// The disc on the chosen stop, and the dial's needle.
+    /// The disc on the chosen stop.
     public var accent: Color
     /// The value on the disc.
     public var onAccent: Color
@@ -21,19 +21,23 @@ public struct ZoomDialStyle: Sendable {
     public var majorTick: Color
     /// The dial's tenth ticks.
     public var minorTick: Color
+    /// The dial's fixed needle: the accent red by default.
+    public var needle: Color
 
     public init(
-        accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = ZoomDialStyle.adaptive(light: 0x141414, dark: 0x141414),
-        label: Color = ZoomDialStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        majorTick: Color = ZoomDialStyle.adaptive(light: 0x5C5A56, dark: 0xA6A49F),
-        minorTick: Color = ZoomDialStyle.adaptive(light: 0xC9C6BF, dark: 0x4A4A48)
+        accent: Color = .primary,
+        onAccent: Color = Color(uiColor: .systemBackground),
+        label: Color = ZoomDialStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        majorTick: Color = ZoomDialStyle.adaptive(light: 0x404040, dark: 0xB8B8B8),
+        minorTick: Color = ZoomDialStyle.adaptive(light: 0xC5C5C5, dark: 0x494949),
+        needle: Color = Color(red: 1, green: 0, blue: 0)
     ) {
         self.accent = accent
         self.onAccent = onAccent
         self.label = label
         self.majorTick = majorTick
         self.minorTick = minorTick
+        self.needle = needle
     }
 
     public static let standard = ZoomDialStyle()
@@ -102,12 +106,12 @@ public struct ZoomDial: View {
                 .opacity(dialing ? 1 : 0)
         }
         .frame(width: dialing ? dialWidth : stopsWidth, height: disc + inset * 2)
-        .clipShape(.capsule)
-        .background { PieceLiquidGroup { Color.clear.pieceLiquid(.capsule, interactive: false) } }
-        .contentShape(.capsule)
+        .clipShape(PieceSquircle())
+        .background { PieceLiquidGroup { Color.clear.pieceLiquid(PieceSquircle(), interactive: false) } }
+        .contentShape(PieceSquircle())
         .gesture(gesture, including: isEnabled ? .all : .none)
         .animation(motion.morph, value: dialing)
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .monospacedDigit()
         .opacity(isEnabled ? 1 : 0.45)
         .sensoryFeedback(.selection, trigger: taps)
@@ -153,7 +157,7 @@ public struct ZoomDial: View {
     private var discShape: some View {
         ZoomDialEdge(value: lower) { lower in
             ZoomDialEdge(value: upper) { upper in
-                Capsule()
+                PieceSquircle()
                     .fill(style.accent)
                     .frame(width: max((upper - lower) * pitch - gap, disc * 0.6), height: disc)
                     .offset(x: lower * pitch)
@@ -181,12 +185,12 @@ public struct ZoomDial: View {
                 context.opacity = Double(0.15 + 0.85 * fade)
                 context.fill(Path(roundedRect: rect, cornerRadius: 1), with: .color(whole ? style.majorTick : style.minorTick))
                 if whole {
-                    context.draw(Text(ZoomDial.format(v) + "×").font(.caption2.weight(.semibold)).foregroundStyle(style.majorTick), at: CGPoint(x: x, y: size.height - 12))
+                    context.draw(Text(ZoomDial.format(v) + "×").font(.caption2.weight(.medium)).foregroundStyle(style.majorTick), at: CGPoint(x: x, y: size.height - 12))
                 }
             }
             context.opacity = 1
             let needle = CGRect(x: center - 2.5, y: 6, width: 5, height: 28)
-            context.fill(Path(roundedRect: needle, cornerRadius: 2.5), with: .color(style.accent))
+            context.fill(Path(roundedRect: needle, cornerRadius: 2.5), with: .color(style.needle))
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -296,7 +300,7 @@ private struct ZoomDialExample: View {
             ZoomDial(value: $zoom)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(ZoomDialStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(ZoomDialStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -390,7 +394,7 @@ private struct PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -430,8 +434,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -448,8 +461,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -492,16 +505,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -528,6 +542,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

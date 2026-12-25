@@ -9,7 +9,7 @@
 
 import SwiftUI
 
-/// Colors and metrics for `DateStrip`. `.standard` is the house palette: the brand red with ink on it.
+/// Colors and metrics for `DateStrip`. `.standard` is the house palette: the accent red with white on it.
 public struct DateStripStyle: Sendable {
     /// The selected day's pill, and today's dot.
     public var accent: Color
@@ -27,11 +27,11 @@ public struct DateStripStyle: Sendable {
     public var spacing: CGFloat
 
     public init(
-        accent: Color = DateStripStyle.adaptive(light: 0xFF0000, dark: 0xFF0000),
-        onAccent: Color = DateStripStyle.adaptive(light: 0x141414, dark: 0x141414),
-        label: Color = DateStripStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        secondary: Color = DateStripStyle.adaptive(light: 0x6F6D69, dark: 0x9C9A95),
-        disabled: Color = DateStripStyle.adaptive(light: 0xB8B6B0, dark: 0x4F4D4A),
+        accent: Color = Color(red: 1, green: 0, blue: 0),
+        onAccent: Color = .white,
+        label: Color = DateStripStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        secondary: Color = DateStripStyle.adaptive(light: 0x737373, dark: 0x9C9C9C),
+        disabled: Color = DateStripStyle.adaptive(light: 0xB8B8B8, dark: 0x4F4F4F),
         dayHeight: CGFloat = 64,
         spacing: CGFloat = 4
     ) {
@@ -55,7 +55,7 @@ public struct DateStripStyle: Sendable {
     }
 }
 
-/// A week of days with a red pill that flows to the day you pick. Swipe to page by week.
+/// A week of days with an ink pill that flows to the day you pick. Swipe to page by week.
 ///
 /// - Parameters:
 ///   - selection: The chosen day. Any time of day works; the strip compares whole days in the environment's calendar.
@@ -103,7 +103,7 @@ public struct DateStrip: View {
             header
             pages
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         .sensoryFeedback(.selection, trigger: picks)
         .sensoryFeedback(.impact(weight: .light), trigger: turns)
@@ -210,7 +210,7 @@ public struct DateStrip: View {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .fill(style.accent)
                     .frame(width: max((upper - lower) * pitch - style.spacing, 0))
-                    // A bud: from a small dot of red to the full pill, with a little overshoot. Fades in under Reduce Motion.
+                    // A bud: from a small dot of ink to the full pill, with a little overshoot. Fades in under Reduce Motion.
                     .keyframeAnimator(initialValue: CGFloat(1), trigger: buds) { content, grown in
                         content
                             .scaleEffect(still ? 1 : 0.6 + 0.4 * grown)
@@ -380,13 +380,13 @@ private struct DateStripExample: View {
         VStack(alignment: .leading, spacing: 20) {
             DateStrip(selection: $day, in: Calendar.current.startOfDay(for: .now)...)
             Text("Showing times for \(day.formatted(.dateTime.weekday(.wide).day().month(.wide)))")
-                .fontWeight(.semibold)
+                .fontWeight(.medium)
                 .foregroundStyle(.secondary)
         }
         .padding(24)
         .frame(maxWidth: 440)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(DateStripStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(DateStripStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
