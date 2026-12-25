@@ -9,84 +9,96 @@ const SHEEN = "#ffc1d6";
 /** The accent red as an rgb triple for the canvas (the same #FF0000 as `accent.main`). */
 const LIFT_RGB = "255,0,0";
 import { reduced, roles, type Spring } from "./piece-motion";
+import { createSilk, type SilkLook, type SilkMessage } from "./silk-shader";
 
 /* Backgrounds. Each preview is the field itself, full bleed, with nothing on top of it: these pieces are surfaces,
    so any card, headline or button in front of them would be previewing something that is not the component. */
 
 const hexRgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 
-/** A low-resolution canvas shader: `shade(u, v, t)` returns linear RGB 0–1, upscaled with smoothing. `t` is Silk's
-    clock: it starts on the rest pose when the stage appears and the drift eases up to speed, so the fabric never pops
-    into motion. Reduce Motion holds the rest pose and draws once. */
-function useShader(shade: (u: number, v: number, t: number, out: number[]) => void, W: number, H: number) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = ref.current!, ctx = canvas.getContext("2d")!;
-    canvas.width = W; canvas.height = H;
-    const img = ctx.createImageData(W, H), px = img.data, out = [0, 0, 0], reduce = reduced();
-    // Silk.metal's fold rates all repeat after 40π of shader time (time x 0.3), so the phase wraps there without a seam.
-    const period = (40 * Math.PI) / 0.3;
-    // At most 60 fps, as in Swift: the folds move about half a pixel a frame, so 120 Hz adds cost, not smoothness.
-    // Draws keep to a 60 Hz deadline grid, not a minimum gap, so 90 and 100 Hz still average 60 rather than halving.
-    const frame = 1000 / 60;
-    let raf = 0, phase = 0, rate = 0, last = -1, next = 0;
-    const draw = (now: number) => {
-      // 2 ms early is on time: refresh stamps jitter around the deadline.
-      if (now < next - 2) { raf = requestAnimationFrame(draw); return; }
-      // A stall or a hidden tab restarts the grid here, rather than bursting to catch up.
-      next = next + frame < now ? now + frame : next + frame;
-      // A tenth of a second at most, so a tab coming back never leaps.
-      const dt = last < 0 ? 0 : Math.min(Math.max((now - last) / 1000, 0), 0.1);
-      last = now;
-      if (!reduce) {
-        // The drift eases toward speed 1 on a 0.4s time constant, from rest at appearance, as SilkClock does.
-        rate += (1 - rate) * (1 - Math.exp(-dt / 0.4));
-        phase = (phase + rate * dt) % period;
-      }
-      for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-        shade(i / W, j / H, phase, out);
-        const o = (j * W + i) * 4;
-        px[o] = Math.min(255, out[0] * 255); px[o + 1] = Math.min(255, out[1] * 255); px[o + 2] = Math.min(255, out[2] * 255); px[o + 3] = 255;
-      }
-      ctx.putImageData(img, 0, 0);
-      if (!reduce) raf = requestAnimationFrame(draw);
-    };
-    raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  return ref;
-}
-
 // MARK: - Silk
 
-/** The Silk height field and Blinn-Phong shading, as in Silk.metal (radial term centred off-screen). */
-function silkShade(tint: number[], sheen: number[], depth: number, shine: number, scale: number, light: { x: number; y: number }) {
-  const e = 0.006, bump = 0.05 * scale;
-  const height = (x: number, y: number, t: number) => {
-    const a = 0.35 * t, p = Math.cos(a) * x - Math.sin(a) * y, q = Math.sin(a) * x + Math.cos(a) * y;
-    return (Math.sin(p * 3 + t) + Math.sin((q + p) * 2 - t * 1.3) * 0.8 + Math.sin(Math.hypot(p - 1.7, q + 1.3) * 4 - t * 0.7) * 0.6 + Math.sin(q * 6 + Math.sin(p * 2 + t * 0.4) * 1.5 - t * 0.5) * 0.3) / 2.7;
-  };
-  return (u: number, v: number, time: number, out: number[]) => {
-    const t = time * 0.3, x = (u - 0.5) * scale, y = (v - 0.5) * scale, h = height(x, y, t);
-    let nx = (-(height(x + e, y, t) - h) / e) * bump, ny = (-(height(x, y + e, t) - h) / e) * bump, nz = 1;
-    const nl = Math.hypot(nx, ny, nz); nx /= nl; ny /= nl; nz /= nl;
-    let lx = (light.x - 0.5) * 2, ly = -(light.y - 0.5) * 2, lz = 0.9; const ll = Math.hypot(lx, ly, lz); lx /= ll; ly /= ll; lz /= ll;
-    let hx = lx, hy = ly, hz = lz + 1; const hl = Math.hypot(hx, hy, hz); hx /= hl; hy /= hl; hz /= hl;
-    const diffuse = Math.max(nx * lx + ny * ly + nz * lz, 0), spec = Math.pow(Math.max(nx * hx + ny * hy + nz * hz, 0), shine) * (0.45 + 0.25 * h);
-    for (let k = 0; k < 3; k++) out[k] = tint[k] * (1 - depth + depth * diffuse) + sheen[k] * spec;
+/** Silk's low-resolution field (silk-shader.ts), upscaled with smoothing. */
+const SILK_W = 128, SILK_H = 96;
+
+/** Silk, in the house red: a red fabric with a blush sheen, filling the stage. The fabric is the piece, so the folds
+    and the sheen are the whole preview. Like the piece, the folds ease up from rest each time the stage appears.
+
+    The field is drawn per pixel, so it draws in a worker (silk.worker.ts) on a canvas handed over with
+    transferControlToOffscreen: on the page's own thread it took about a third of the main thread at 60 fps, and all of
+    it on a slow machine. Browsers that can't hand a canvas to a worker draw on the page as before. The canvas is made
+    here rather than rendered: a canvas can be handed over only once, and React's development double mount would try
+    twice on the same element. */
+export function SilkPreview() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const host = ref.current;
+    if (!host) return;
+    const make = () => {
+      const c = document.createElement("canvas");
+      c.className = "absolute inset-0 h-full w-full";
+      c.setAttribute("data-motion", "");
+      c.setAttribute("aria-hidden", "true");
+      host.appendChild(c);
+      return c;
+    };
+    const look: SilkLook = { tint: hexRgb(SILK), sheen: hexRgb(SHEEN), depth: 0.3, shine: 22, scale: 2.6, light: { x: 0.25, y: 0.15 } };
+    const reduce = reduced();
+    let canvas = make(), stop: (() => void) | null = null;
+    // A worker that fails to load after its canvas went over leaves that canvas blank: draw on a fresh one here.
+    const fallBack = () => {
+      stop?.();
+      canvas.remove();
+      canvas = make();
+      stop = silkOnPage(canvas, look, reduce);
+    };
+    stop = silkInWorker(canvas, look, reduce, fallBack) ?? silkOnPage(canvas, look, reduce);
+    return () => {
+      stop?.();
+      canvas.remove();
+    };
+  }, []);
+  return <div ref={ref} className="absolute inset-0 overflow-hidden" style={{ background: SILK }} />;
+}
+
+/** Silk in a worker, paused with a hidden tab as requestAnimationFrame would be. Null where a canvas can't be handed
+    to a worker, so the page draws it instead. */
+function silkInWorker(canvas: HTMLCanvasElement, look: SilkLook, reduce: boolean, onError: () => void): (() => void) | null {
+  if (!("transferControlToOffscreen" in canvas) || typeof Worker === "undefined") return null;
+  let worker: Worker;
+  try {
+    worker = new Worker(new URL("./silk.worker.ts", import.meta.url), { type: "module" });
+  } catch {
+    return null;
+  }
+  let offscreen: OffscreenCanvas;
+  try {
+    offscreen = canvas.transferControlToOffscreen();
+  } catch {
+    worker.terminate();
+    return null;
+  }
+  worker.addEventListener("error", onError);
+  worker.postMessage({ type: "init", canvas: offscreen, w: SILK_W, h: SILK_H, look, reduce } satisfies SilkMessage, [offscreen]);
+  const onVisibility = () => worker.postMessage({ type: "visible", visible: !document.hidden } satisfies SilkMessage);
+  document.addEventListener("visibilitychange", onVisibility);
+  return () => {
+    document.removeEventListener("visibilitychange", onVisibility);
+    worker.terminate();
   };
 }
 
-/** Silk, in the house red: a red fabric with a blush sheen, filling the stage. The fabric is the piece, so the folds
-    and the sheen are the whole preview. Like the piece, the folds ease up from rest each time the stage appears. */
-export function SilkPreview() {
-  const ref = useShader(silkShade(hexRgb(SILK), hexRgb(SHEEN), 0.3, 22, 2.6, { x: 0.25, y: 0.15 }), 128, 96);
-  return (
-    <div className="absolute inset-0 overflow-hidden" style={{ background: SILK }}>
-      <canvas ref={ref} data-motion aria-hidden className="absolute inset-0 h-full w-full" />
-    </div>
-  );
+/** Silk on the page's own thread, for browsers that can't hand a canvas to a worker. */
+function silkOnPage(canvas: HTMLCanvasElement, look: SilkLook, reduce: boolean): (() => void) | null {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  const silk = createSilk(canvas, ctx, SILK_W, SILK_H, look, reduce);
+  let raf = 0;
+  const draw = (now: number) => {
+    raf = silk.frame(now) ? requestAnimationFrame(draw) : 0;
+  };
+  raf = requestAnimationFrame(draw);
+  return () => cancelAnimationFrame(raf);
 }
 
 // MARK: - Touch Grid
