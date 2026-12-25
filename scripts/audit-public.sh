@@ -41,7 +41,17 @@ for f in .env .env.local .env.production .dev.vars; do grep -qxF "$f" .gitignore
 if git grep -lE "(sk|pk)_(live|test)_[A-Za-z0-9]{12,}|am_sk_[A-Za-z0-9]{8,}|re_[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}|phx_[A-Za-z0-9]{20,}|sp_live_[A-Za-z0-9]{16,}" -- . ':!*.example*' 2>/dev/null | grep -q .; then note FAIL "secret-looking values in tracked files"; fail=1; else note ok "no secret-looking values in tracked files"; fi
 
 # 4. No premium Swift in public/ or built assets (every free piece is MIT + Commons Clause, so we only check nothing outside registry/ ships Swift).
-if grep -rl "import SwiftUI" public .open-next/assets 2>/dev/null | grep -q .; then note FAIL "Swift source under public/ or built assets"; fail=1; else note ok "no Swift source in public assets"; fi
+#    _registry-items/ is the free registry's own items, one per file (lib/registry-items.ts): private, checked below.
+if grep -rl --exclude-dir=_registry-items "import SwiftUI" public .open-next/assets 2>/dev/null | grep -q .; then note FAIL "Swift source under public/ or built assets"; fail=1; else note ok "no Swift source in public assets"; fi
+#    Those files are static assets, public unless the Worker runs first for them and middleware refuses them:
+#    an advent piece must stay unreadable until its door opens.
+if grep -qF '"/_registry-items/*"' wrangler.jsonc && grep -qF '_registry-items' middleware.ts; then note ok "registry item assets are private (run_worker_first + middleware)"; else note FAIL "public/_registry-items is not private: wrangler.jsonc run_worker_first and middleware.ts must both cover it"; fail=1; fi
+#    Every item must reach the assets, or installs fail for it (the Worker no longer bundles items.json).
+if [ -d .open-next/assets ]; then
+  want=$(node -e 'console.log(Object.keys(require("./registry/__registry__/items.json")).length)')
+  have=$(find .open-next/assets/_registry-items -name '*.json' 2>/dev/null | wc -l | tr -d ' ')
+  if [ "$want" = "$have" ]; then note ok "all $have registry items in built assets"; else note FAIL "built assets hold $have of $want registry items (npm run registry:build before the OpenNext build)"; fail=1; fi
+fi
 
 # 5. No references into a sibling pro/ checkout.
 if grep -rn "\.\./\.\./pro\|\.\./pro/" --include='*.ts' --include='*.tsx' --include='*.json' app components lib scripts packages 2>/dev/null | grep -q .; then note FAIL "imports reach into ../pro"; fail=1; else note ok "no imports into ../pro"; fi
