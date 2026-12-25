@@ -12,7 +12,10 @@
 // ready long before a scroll brings them in; further ones are painted as they come within that margin.
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 
-/** How far past the scroller's edges (as a share of its size) a canvas counts as near. */
+/**
+ * How far past the scroller's edges a canvas counts as near, in window heights (and widths): a
+ * small scroller (the phone's bottom sheet) still gets a screen and a half of lead.
+ */
 const NEAR = 1.5;
 /** How far past them a canvas is painted at once, in the frame that shows it, rather than just after. */
 const NOW = 0.25;
@@ -30,7 +33,9 @@ type Handle = {
 const queue = new Set<Handle>();
 let scheduled = false;
 const roots = new WeakMap<Element, Element | null>();
-const observers = new Map<Element | null, IntersectionObserver>();
+// One observer per scroller (weakly held, so a gallery that unmounts takes its observer with it).
+const observers = new WeakMap<Element, IntersectionObserver>();
+let windowObserver: IntersectionObserver | null = null;
 const handles = new WeakMap<Element, Handle>();
 
 const scrolls = (v: string) => v === "auto" || v === "scroll" || v === "overlay";
@@ -74,10 +79,10 @@ function slice() {
 }
 
 type Box = { top: number; bottom: number; left: number; right: number };
-/** Whether `r` lies within `share` of the box's own size past its edges. */
+/** Whether `r` lies within `share` of the window's size past the box's edges. */
 function within(r: Box, box: Box, share: number) {
-  const my = (box.bottom - box.top) * share;
-  const mx = (box.right - box.left) * share;
+  const my = window.innerHeight * share;
+  const mx = window.innerWidth * share;
   return r.bottom >= box.top - my && r.top <= box.bottom + my && r.right >= box.left - mx && r.left <= box.right + mx;
 }
 
@@ -109,7 +114,10 @@ function flush() {
 }
 
 function observerFor(root: Element | null): IntersectionObserver {
-  let io = observers.get(root);
+  const my = Math.round(window.innerHeight * NEAR);
+  const mx = Math.round(window.innerWidth * NEAR);
+  // The margin is in pixels of the window as it was when the scroller's observer was made.
+  let io = root ? observers.get(root) : windowObserver;
   if (!io) {
     io = new IntersectionObserver(
       (entries) => {
@@ -118,17 +126,17 @@ function observerFor(root: Element | null): IntersectionObserver {
           if (!h) continue;
           h.near = e.isIntersecting;
           if (!h.near || !h.pending) continue;
-          // rootBounds is the scroller grown by NEAR on every side: shrink it back to the scroller.
+          // rootBounds is the scroller grown by the margin on every side: shrink it back to the scroller.
           const b = e.rootBounds;
-          const k = 1 + 2 * NEAR;
-          const view = b ? { top: b.top + (b.height - b.height / k) / 2, bottom: b.bottom - (b.height - b.height / k) / 2, left: b.left + (b.width - b.width / k) / 2, right: b.right - (b.width - b.width / k) / 2 } : null;
+          const view = b ? { top: b.top + my, bottom: b.bottom - my, left: b.left + mx, right: b.right - mx } : null;
           if (!view || within(e.boundingClientRect, view, NOW)) run(h);
           else soon(h);
         }
       },
-      { root, rootMargin: `${NEAR * 100}%` },
+      { root, rootMargin: `${my}px ${mx}px` },
     );
-    observers.set(root, io);
+    if (root) observers.set(root, io);
+    else windowObserver = io;
   }
   return io;
 }
