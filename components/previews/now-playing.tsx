@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { accent, blocks, font, ground, ink, paper, signal } from "./palette";
 import { pressScale, rubberBand, t } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout, setInterval, clearInterval } from "@/lib/page-timers";
 
 /*
  * Now Playing: the mini player resting at the bottom, playing, its red hairline creeping. A finger pulls the bar up and
@@ -166,8 +167,8 @@ function useClock(s: Step, reduced: boolean) {
     setElapsed(0);
     if (!s.playing || s.scrub !== undefined || reduced) return;
     const start = performance.now();
-    const id = window.setInterval(() => setElapsed((performance.now() - start) / 1000), 200);
-    return () => window.clearInterval(id);
+    const id = setInterval(() => setElapsed((performance.now() - start) / 1000), 200);
+    return () => clearInterval(id);
   }, [s, reduced]);
   const duration = TRACKS[s.track].duration;
   return s.scrub !== undefined ? s.scrub * duration : Math.min(s.time + elapsed, duration);
@@ -242,8 +243,8 @@ export function NowPlayingPreview() {
     if (lastTrack.current === s.track) return;
     setLeaving(lastTrack.current);
     lastTrack.current = s.track;
-    const timer = window.setTimeout(() => setLeaving(null), 460);
-    return () => window.clearTimeout(timer);
+    const timer = setTimeout(() => setLeaving(null), 460);
+    return () => clearTimeout(timer);
   }, [s.track]);
 
   // Ticks of the app's clock creep linearly; a jump (a new track, a seek, the loop) lands on `value`, never overshooting.

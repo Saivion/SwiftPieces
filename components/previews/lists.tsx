@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { accent, font, ground, ink, status, surface } from "./palette";
 import { curve, follow, ms, pop, reduced, roles, rubberBand, t, type Role, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, glass, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout, setInterval, clearInterval } from "@/lib/page-timers";
 
 // Lists previews. Each one shows the component and nothing else (FREE-V2.1): no invented headers,
 // counters or screen chrome, only the content the piece itself renders.

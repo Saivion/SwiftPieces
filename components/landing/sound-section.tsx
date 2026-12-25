@@ -6,6 +6,7 @@ import { PiecePreview } from "@/components/previews";
 import { Switch } from "@/components/previews/pickers";
 import { playCue, SoundScope } from "@/components/previews/piece-sound";
 import { cn } from "@/lib/cn";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /** A piece in the section, with its whole stills (public/previews/) standing in until the live preview mounts. */
 export type SoundPiece = { name: string; title: string; href: string; still: { light: string; dark: string } };
@@ -25,8 +26,8 @@ export function SoundSection({ pieces }: { pieces: SoundPiece[] }) {
 
   useEffect(() => {
     if (!on) return;
-    const id = window.setTimeout(() => setTurn((t) => ({ index: (t.index + 1) % pieces.length, held: false })), turn.held ? HELD : TURN);
-    return () => window.clearTimeout(id);
+    const id = setTimeout(() => setTurn((t) => ({ index: (t.index + 1) % pieces.length, held: false })), turn.held ? HELD : TURN);
+    return () => clearTimeout(id);
   }, [on, turn, pieces.length]);
 
   const flip = () => {

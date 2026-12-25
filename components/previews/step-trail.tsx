@@ -4,6 +4,7 @@ import { flushSync } from "react-dom";
 import { accent, font, ground } from "./palette";
 import { curve, follow, pressScale, rubberBand, shake, t } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Step Trail: a checkout's progress, and a six-step verification compressed to numbers, the component only.

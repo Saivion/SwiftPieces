@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { accent, blocks, font, ground, ink, signal } from "./palette";
 import { pressScale, roles, springValue, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Location Picker: a drawn map under a fixed red pin, with the liquid glass chrome over it: the address card, the

@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { accent, blocks, font, ground, ink, signal } from "./palette";
 import { cascade, curve, ms, pressScale, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, budStyle, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Drag Select Grid: a grid in selection mode. A resting finger sinks the print as a hold builds, then

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { accent, blocks, font, ground, ink, shade, signal } from "./palette";
 import { follow, pressScale, t, tiers } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Wallet Stack: four passes stacked so each header strip shows, the last whole. A finger taps the Rail pass: it rises

@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { useInView } from "@/lib/use-in-view";
 import { accent, font, ground, paper } from "./palette";
 import { follow, ms, springValue, t as tr, tiers, type Spring } from "./piece-motion";
+import { setTimeout, clearTimeout, setInterval, clearInterval } from "@/lib/page-timers";
 
 /*
  * Picture Headline: the component alone on the dark house ground, in the house semibold (600). Words rise from behind their own
@@ -77,7 +78,7 @@ function useReplays(every: number) {
     const id = setInterval(() => {
       setRuns((r) => ({ current: r.current + 1, leaving: r.current }));
       clearTimeout(gone);
-      gone = window.setTimeout(() => setRuns((r) => ({ ...r, leaving: null })), ms("dismiss") + 100);
+      gone = setTimeout(() => setRuns((r) => ({ ...r, leaving: null })), ms("dismiss") + 100);
     }, every);
     return () => { clearInterval(id); clearTimeout(gone); };
   }, [every]);
@@ -231,11 +232,11 @@ function Picture({ scene, width, on, delay, t, reduced, tilt, lifted }: { scene:
   useEffect(() => {
     if (!on) return;
     const timers: number[] = [];
-    timers.push(window.setTimeout(() => {
+    timers.push(setTimeout(() => {
       setLandedAt(clock.current);
       if (reduced) return;
       setMarks(true);
-      timers.push(window.setTimeout(() => setMarks(false), MARKS_HOLD));
+      timers.push(setTimeout(() => setMarks(false), MARKS_HOLD));
     }, (delay + LANDING) * 1000));
     return () => timers.forEach(clearTimeout);
   }, [on, delay, reduced]);

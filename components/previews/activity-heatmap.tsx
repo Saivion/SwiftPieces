@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObjec
 import { accent, font, ground } from "./palette";
 import { curve, follow, ms, reduced as prefersReduced, roles, springValue, t, tiers } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Activity Heatmap: twenty weeks of practice as rounded day cells in solid steps from a pale red mix up to

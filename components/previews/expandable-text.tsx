@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { accent, font, ground } from "./palette";
 import { roles, t, type Role, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Expandable Text: a paragraph clamped to three lines, set in semibold (600). The end of the last line

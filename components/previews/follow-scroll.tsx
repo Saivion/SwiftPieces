@@ -3,6 +3,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { accent, font, ground, signal } from "./palette";
 import { curve, ms, pressScale, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Follow Scroll: a thread pinned to its newest message. A reply arrives and scrolls in; the reader scrolls up;
