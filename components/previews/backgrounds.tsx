@@ -49,7 +49,8 @@ export function SilkPreview() {
       still?.remove();
       still = null;
     };
-    // A worker that fails to load after its canvas went over leaves that canvas blank: draw on a fresh one here.
+    // A worker that fails to load, or can't draw, after its canvas went over leaves that canvas blank: draw on a fresh
+    // one here.
     const fallBack = () => {
       stop?.();
       dropStill();
@@ -95,6 +96,7 @@ function silkInWorker(canvas: HTMLCanvasElement, look: SilkLook, reduce: boolean
   worker.addEventListener("error", onError);
   worker.addEventListener("message", (e: MessageEvent<SilkReply>) => {
     if (e.data?.type === "drawn") onDrawn();
+    else if (e.data?.type === "failed") onError();
   });
   worker.postMessage({ type: "init", canvas: offscreen, w: SILK_W, h: SILK_H, look, reduce } satisfies SilkMessage, [offscreen]);
   const onVisibility = () => worker.postMessage({ type: "visible", visible: !document.hidden } satisfies SilkMessage);

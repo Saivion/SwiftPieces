@@ -18,8 +18,8 @@ export type SilkMessage =
   | { type: "init"; canvas: OffscreenCanvas; w: number; h: number; look: SilkLook; reduce: boolean }
   | { type: "visible"; visible: boolean };
 
-/** From the worker: its first frame is on screen. */
-export type SilkReply = { type: "drawn" };
+/** From the worker: its first frame is on screen, or it has no 2D context to draw with (the page draws instead). */
+export type SilkReply = { type: "drawn" } | { type: "failed" };
 
 /** The Silk height field and Blinn-Phong shading, as in Silk.metal (radial term centred off-screen). `shade(u, v, t)`
     writes linear RGB 0–1 into `out`. */

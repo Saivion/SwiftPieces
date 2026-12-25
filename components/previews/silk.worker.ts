@@ -37,7 +37,10 @@ scope.onmessage = (e: MessageEvent<SilkMessage>) => {
   const m = e.data;
   if (m.type === "init") {
     const ctx = m.canvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx) {
+      scope.postMessage({ type: "failed" });
+      return;
+    }
     silk = createSilk(m.canvas, ctx, m.w, m.h, m.look, m.reduce);
     start();
   } else if (m.type === "visible") {
