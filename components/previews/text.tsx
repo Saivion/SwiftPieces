@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { accent, blocks, font, ground, ink, surface } from "./palette";
 import { roles, springValue, t as tr, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
+import { setTimeout, clearTimeout, setInterval, clearInterval } from "@/lib/page-timers";
 
 /* Text: TextReveal, GlassText. Each preview shows the component and nothing else, on the
    dark house ground, sized in container units so it scales from the grid card to the docs header.
@@ -31,7 +32,7 @@ function useReplay(ms: number) {
   const [state, setState] = useState({ epoch: 0, on: false });
   useEffect(() => {
     let up = 0;
-    const rise = () => { up = window.setTimeout(() => setState((s) => ({ ...s, on: true })), MOUNT_LAG * 1000); };
+    const rise = () => { up = setTimeout(() => setState((s) => ({ ...s, on: true })), MOUNT_LAG * 1000); };
     rise();
     const loop = setInterval(() => { setState((s) => ({ epoch: s.epoch + 1, on: false })); rise(); }, ms);
     return () => { clearInterval(loop); clearTimeout(up); };

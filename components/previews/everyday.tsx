@@ -4,6 +4,7 @@ import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { accent, blocks, font, ground, ink, signal, surface } from "./palette";
 import { shake, t, tiers, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * The 2026-11-08 everyday pieces: Select Menu, Zoom Dial, Reorder List, Size Picker, Unit Toggle, View Toggle, QR

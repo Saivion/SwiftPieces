@@ -5,6 +5,7 @@ import { accent, blocks, font, ground, ink, groundHex, signal, status, surface }
 import { curve, pop, pressScale, reduced, roles, settleTime, springValue, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, glass, liquid } from "./piece-liquid";
 import { SIRI, SiriWaveOrb, type OrbPalette } from "./siri-wave-orb";
+import { setTimeout, clearTimeout, setInterval, clearInterval } from "@/lib/page-timers";
 
 /** iOS points to container units. `s` is cqw per point for the vignette. */
 const pt = (n: number, s: number) => `${+(n * s).toFixed(3)}cqw`;
@@ -61,7 +62,7 @@ function useReduced() {
 function useScript(steps: [number, () => void][], loop: number) {
   useEffect(() => {
     let ts: number[] = [];
-    const run = () => { ts.forEach(clearTimeout); ts = steps.map(([ms, fn]) => window.setTimeout(fn, ms)); };
+    const run = () => { ts.forEach(clearTimeout); ts = steps.map(([ms, fn]) => setTimeout(fn, ms)); };
     run();
     const iv = setInterval(run, loop);
     return () => { clearInterval(iv); ts.forEach(clearTimeout); };

@@ -4,6 +4,7 @@ import { flushSync } from "react-dom";
 import { accent, font, ground, signal } from "./palette";
 import { curve, follow, ms, reduced, rubberBand, t } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Range Slider: a price filter with a header readout and an age range with chips above the thumbs.

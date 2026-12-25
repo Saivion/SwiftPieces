@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { accent, blocks, font, ground, ink } from "./palette";
 import { curve, reduced, rubberBand, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 const meta: CSSProperties = { fontFamily: font.stack, fontSize: "1.7cqw", fontWeight: 500, letterSpacing: "0.08em", textTransform: "uppercase" };
 const body = (size: number): CSSProperties => ({ fontFamily: font.stack, fontSize: `${size}cqw`, fontWeight: 400, lineHeight: 1.25 });
@@ -132,12 +133,12 @@ export function DragToDismissPreview() {
       if (on) { setHint((h) => ({ ...h, shown: true })); return; }
       // The pill melts home first, so the bubble never lifts away with it still out.
       setHint((h) => ({ ...h, out: false }));
-      hideTimer = window.setTimeout(() => setHint((h) => (hinted ? h : { ...h, shown: false })), armed ? 520 : 0);
+      hideTimer = setTimeout(() => setHint((h) => (hinted ? h : { ...h, shown: false })), armed ? 520 : 0);
     };
     /** How far past its end the finger's last frame landed (ms); a release starts that far into its spring. */
     let late = 0;
     let held: Pt = { x: 0, y: 0 };
-    const wait = (n: number) => new Promise<void>((done) => { timer = window.setTimeout(done, n); });
+    const wait = (n: number) => new Promise<void>((done) => { timer = setTimeout(done, n); });
 
     // Progress, then a little more past the threshold against rubber-band resistance, as the modifier's `lift`.
     const lift = (d: number) => Math.min(1, d / THRESHOLD) + rubberBand(Math.max(d - THRESHOLD, 0), THRESHOLD * 0.3) / THRESHOLD;

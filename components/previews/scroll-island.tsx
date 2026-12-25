@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { accent, font, ground, shade } from "./palette";
 import { follow, pressScale, t } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText, glass, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Scroll Island, as the Swift piece: a floating liquid glass island over a long page. It names the section in view,

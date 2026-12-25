@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { accent, font, ground, signal } from "./palette";
 import { curve, follow, pressScale, reduced, roles, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Spotlight Tour: plain placeholders (a search capsule, three rows, a round add button), then the tour

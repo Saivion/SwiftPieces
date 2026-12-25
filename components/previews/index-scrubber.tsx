@@ -3,6 +3,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { accent, font, ground, ink, signal } from "./palette";
 import { curve, follow, rubberBand, t, tiers } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, budStyle, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Index Scrubber: the A to Z rail beside a contacts list. At rest the rail is a clear glass capsule of quiet

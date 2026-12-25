@@ -10,6 +10,7 @@
 // same children with the same props, so they move in step: keep a group's state above it, never inside it.
 import { createContext, useContext, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { t as tr, type Spring } from "./piece-motion";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /** The language's values, mirroring PieceLiquid in Swift. Lengths are in iOS points. */
 export const liquid = {
@@ -381,8 +382,8 @@ export function MorphText({ text, className, style }: { text: string; className?
     if (text === shown) return;
     setLeaving(shown);
     setShown(text);
-    const t = window.setTimeout(() => setLeaving(null), 280);
-    return () => window.clearTimeout(t);
+    const t = setTimeout(() => setLeaving(null), 280);
+    return () => clearTimeout(t);
   }, [text, shown]);
   if (UNSPLITTABLE.test(shown) || (leaving !== null && UNSPLITTABLE.test(leaving))) {
     // One word, keyed by its text so a new string blurs in while the old one blurs out where it stood, at the start edge.
