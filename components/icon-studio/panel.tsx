@@ -121,7 +121,7 @@ function MarkTab({ studio }: { studio: IconStudioState }) {
 
       <Group label="Or a letter">
         <div className="flex gap-1.5">
-          <input aria-label="Letters" value={mono.text} maxLength={3} placeholder={(doc.name.trim()[0] ?? "A").toUpperCase()} onFocus={(e) => e.target.select()} onChange={(e) => studio.setMark({ ...mono, text: e.target.value.slice(0, 3) }, "monogram")} className={cn("h-9 w-[72px] flex-none rounded-[15px] px-3.5 text-center text-[14px] font-semibold text-foreground outline-none placeholder:text-subtle focus:outline-2 focus:outline-offset-1 focus:outline-accent", field)} />
+          <input aria-label="Letters" value={mono.text} maxLength={3} placeholder={(doc.name.trim()[0] ?? "A").toUpperCase()} onFocus={(e) => e.target.select()} onChange={(e) => studio.setMark({ ...mono, text: e.target.value.slice(0, 3) }, "monogram")} className={cn("h-9 w-[72px] flex-none rounded-[15px] px-3.5 text-center text-[14px] font-medium text-foreground outline-none placeholder:text-subtle focus:outline-2 focus:outline-offset-1 focus:outline-accent", field)} />
           <SelectRow className="min-w-0 flex-1" label="Font" value={mono.font} options={faces} onChange={(v) => studio.setMark({ ...mono, text: mono.text || (doc.name.trim()[0] ?? "A").toUpperCase(), font: v }, "monogram")} />
         </div>
       </Group>

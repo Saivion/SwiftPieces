@@ -91,7 +91,7 @@ export default function IconStudio({ onReady }: { onReady?: () => void }) {
               <ThemeButton className="size-9 rounded-[15px] hover:bg-surface @max-[900px]:hidden" />
               <span aria-hidden className="mx-1 h-5 w-px bg-[var(--line)]" />
               <SaveButton studio={studio} session={session} />
-              <button type="button" onClick={() => setExporting(true)} className={cn("ml-1 inline-flex h-9 items-center gap-1.5 rounded-[15px] bg-foreground pr-4 pl-3.5 text-[13.5px] font-semibold text-background transition-opacity hover:opacity-90", focus)}>
+              <button type="button" onClick={() => setExporting(true)} className={cn("ml-1 inline-flex h-9 items-center gap-1.5 rounded-[15px] bg-foreground pr-4 pl-3.5 text-[13.5px] font-medium text-background transition-opacity hover:opacity-90", focus)}>
                 {Icon.download}Export
               </button>
             </div>
@@ -109,7 +109,7 @@ export default function IconStudio({ onReady }: { onReady?: () => void }) {
         <>
           <div className="flex h-[58px] flex-none items-center gap-2.5 pr-3 pl-5">
             <Link href="/" aria-label="SwiftPieces home" className="flex-none [&_img]:size-[22px]"><LogoMark /></Link>
-            <span className="min-w-0 flex-1 truncate text-[15.5px] font-semibold tracking-[-0.03em]">App Icon Studio</span>
+            <span className="min-w-0 flex-1 truncate text-[15.5px] font-medium tracking-[-0.03em]">App Icon Studio</span>
             {!plan.known ? null : paid ? <ProBadge size="sm" tone={ownsPro ? "pro" : "addon"} label={ownsPro ? "Pro" : "Add-On"} /> : <span className="inline-flex h-5 items-center rounded-[8.5px] bg-surface px-2 text-[11px] font-medium text-muted">Free</span>}
           </div>
           <div className="min-h-0 flex-1 max-lg:flex-none">
@@ -119,7 +119,7 @@ export default function IconStudio({ onReady }: { onReady?: () => void }) {
                 paid ? null : (
                   <div className="flex flex-none items-center gap-3 border-t border-[var(--line)] py-3 pr-3 pl-5">
                     <p className="min-w-0 flex-1 text-[12.5px] leading-[18px] text-muted">Free to try. Xcode files with Pro or the ${proPlans.tool} add-on.</p>
-                    <a href={proSite.create} className={cn("inline-flex h-8 flex-none items-center rounded-[13.5px] bg-surface px-3 text-[12.5px] font-semibold text-foreground hover:bg-[color-mix(in_srgb,var(--foreground)_9%,var(--surface))]", focus)}>Unlock</a>
+                    <a href={proSite.create} className={cn("inline-flex h-8 flex-none items-center rounded-[13.5px] bg-surface px-3 text-[12.5px] font-medium text-foreground hover:bg-[color-mix(in_srgb,var(--foreground)_9%,var(--surface))]", focus)}>Unlock</a>
                   </div>
                 )
               }

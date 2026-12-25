@@ -95,17 +95,17 @@ export function ExportSheet({ studio, session, onClose }: { studio: IconStudioSt
         </div>
         <div className="flex flex-none items-center gap-3 border-t border-[var(--line)] px-6 py-4">
           <p className="min-w-0 flex-1 text-[12.5px] leading-[18px] text-muted" aria-live="polite">
-            {error ? <span className="text-accent">{error}</span> : busy ? `Drawing ${busy.done} of ${busy.total}…` : done ? done : paid ? (nothing ? "Choose a file to export." : "One zip, ready for Xcode.") : "Ready once export is unlocked."}
+            {error ? <span className="text-danger">{error}</span> : busy ? `Drawing ${busy.done} of ${busy.total}…` : done ? done : paid ? (nothing ? "Choose a file to export." : "One zip, ready for Xcode.") : "Ready once export is unlocked."}
           </p>
           {paid || session === "checking" ? (
-            <button type="button" disabled={!!busy || !paid || nothing} onClick={() => void run()} className={cn("relative inline-flex h-10 flex-none items-center gap-2 overflow-hidden rounded-[17px] bg-foreground px-4 text-[13.5px] font-semibold text-background transition-opacity disabled:opacity-40", focus)}>
+            <button type="button" disabled={!!busy || !paid || nothing} onClick={() => void run()} className={cn("relative inline-flex h-10 flex-none items-center gap-2 overflow-hidden rounded-[17px] bg-foreground px-4 text-[13.5px] font-medium text-background transition-opacity disabled:opacity-40", focus)}>
               {busy ? <span aria-hidden className="absolute inset-y-0 left-0 bg-background/20 transition-[width]" style={{ width: `${(busy.done / Math.max(1, busy.total)) * 100}%` }} /> : null}
               <span className="relative flex items-center gap-2">{Icon.download}{busy ? "Exporting" : "Export"}</span>
             </button>
           ) : (
             <>
-              <button type="button" onClick={() => void free()} className={cn("inline-flex h-10 flex-none items-center rounded-[17px] px-3.5 text-[13.5px] font-semibold text-foreground ring-1 ring-[var(--line-strong)] transition-colors hover:bg-surface", focus)}>Free PNG</button>
-              <a href={proSite.create} className={cn("inline-flex h-10 flex-none items-center gap-2 rounded-[17px] bg-foreground px-4 text-[13.5px] font-semibold text-background transition-opacity hover:opacity-90", focus)}>{Icon.download}Unlock Export</a>
+              <button type="button" onClick={() => void free()} className={cn("inline-flex h-10 flex-none items-center rounded-[17px] px-3.5 text-[13.5px] font-medium text-foreground ring-1 ring-[var(--line-strong)] transition-colors hover:bg-surface", focus)}>Free PNG</button>
+              <a href={proSite.create} className={cn("inline-flex h-10 flex-none items-center gap-2 rounded-[17px] bg-foreground px-4 text-[13.5px] font-medium text-background transition-opacity hover:opacity-90", focus)}>{Icon.download}Unlock Export</a>
             </>
           )}
         </div>
