@@ -2,10 +2,18 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "swiftpieces",
   // edge/worker.ts answers prerendered pages from the data centre's cache and loads OpenNext's
-  // .open-next/worker.js only on a miss (lib/edge-cache.ts).
+  // worker (edge/gen/open-next.mjs, built from .open-next/worker.js) only on a miss (lib/edge-cache.ts).
   "main": "edge/worker.ts",
+  // OpenNext and the Next server are uploaded as modules of their own (edge/gen/, written by
+  // scripts/split-server-bundle.mjs in cf:build), not inlined into main, so a new isolate compiles
+  // only what its request uses. Without this, every cold start compiled all ~43 MB first.
+  "find_additional_modules": true,
+  "rules": [{ "type": "ESModule", "globs": ["gen/*.mjs"], "fallthrough": false }],
   "compatibility_date": "2026-09-13",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // new_module_registry compiles a module when it is first imported instead of at startup (the
+  // default for compatibility dates from 2026-11-17). Remove it to go back to compiling everything at
+  // startup; nothing else needs to change.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public", "new_module_registry"],
   // Static files skip the Worker, except these two: AI tools fetch them most, and middleware.ts reports
   // AI agents' reads to Databuddy. OpenNext still serves them from ASSETS, after the middleware.
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS", "html_handling": "none", "not_found_handling": "none", "run_worker_first": ["/llms.txt", "/llms-full.txt"] },
