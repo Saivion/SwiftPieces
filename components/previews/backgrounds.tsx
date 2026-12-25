@@ -9,7 +9,7 @@ const SHEEN = "#ffc1d6";
 /** The accent red as an rgb triple for the canvas (the same #FF0000 as `accent.main`). */
 const LIFT_RGB = "255,0,0";
 import { reduced, roles, type Spring } from "./piece-motion";
-import { createSilk, type SilkLook, type SilkMessage } from "./silk-shader";
+import { createSilk, type SilkLook, type SilkMessage, type SilkReply } from "./silk-shader";
 
 /* Backgrounds. Each preview is the field itself, full bleed, with nothing on top of it: these pieces are surfaces,
    so any card, headline or button in front of them would be previewing something that is not the component. */
@@ -44,17 +44,31 @@ export function SilkPreview() {
     };
     const look: SilkLook = { tint: hexRgb(SILK), sheen: hexRgb(SHEEN), depth: 0.3, shine: 22, scale: 2.6, light: { x: 0.25, y: 0.15 } };
     const reduce = reduced();
-    let canvas = make(), stop: (() => void) | null = null;
+    let canvas = make(), still: HTMLCanvasElement | null = null, stop: (() => void) | null = null;
+    const dropStill = () => {
+      still?.remove();
+      still = null;
+    };
     // A worker that fails to load after its canvas went over leaves that canvas blank: draw on a fresh one here.
     const fallBack = () => {
       stop?.();
+      dropStill();
       canvas.remove();
       canvas = make();
       stop = silkOnPage(canvas, look, reduce);
     };
-    stop = silkInWorker(canvas, look, reduce, fallBack) ?? silkOnPage(canvas, look, reduce);
+    stop = silkInWorker(canvas, look, reduce, fallBack, dropStill);
+    if (stop) {
+      // The worker's script loads before its first frame, so until that frame is up the same rest pose shows beneath
+      // it, drawn once here, as quickly as the page drew it before.
+      still = make();
+      host.insertBefore(still, canvas);
+      const ctx = still.getContext("2d");
+      if (ctx) createSilk(still, ctx, SILK_W, SILK_H, look, true).frame(0);
+    } else stop = silkOnPage(canvas, look, reduce);
     return () => {
       stop?.();
+      dropStill();
       canvas.remove();
     };
   }, []);
@@ -62,8 +76,8 @@ export function SilkPreview() {
 }
 
 /** Silk in a worker, paused with a hidden tab as requestAnimationFrame would be. Null where a canvas can't be handed
-    to a worker, so the page draws it instead. */
-function silkInWorker(canvas: HTMLCanvasElement, look: SilkLook, reduce: boolean, onError: () => void): (() => void) | null {
+    to a worker, so the page draws it instead. `onDrawn` runs once the worker's first frame is on screen. */
+function silkInWorker(canvas: HTMLCanvasElement, look: SilkLook, reduce: boolean, onError: () => void, onDrawn: () => void): (() => void) | null {
   if (!("transferControlToOffscreen" in canvas) || typeof Worker === "undefined") return null;
   let worker: Worker;
   try {
@@ -79,6 +93,9 @@ function silkInWorker(canvas: HTMLCanvasElement, look: SilkLook, reduce: boolean
     return null;
   }
   worker.addEventListener("error", onError);
+  worker.addEventListener("message", (e: MessageEvent<SilkReply>) => {
+    if (e.data?.type === "drawn") onDrawn();
+  });
   worker.postMessage({ type: "init", canvas: offscreen, w: SILK_W, h: SILK_H, look, reduce } satisfies SilkMessage, [offscreen]);
   const onVisibility = () => worker.postMessage({ type: "visible", visible: !document.hidden } satisfies SilkMessage);
   document.addEventListener("visibilitychange", onVisibility);
