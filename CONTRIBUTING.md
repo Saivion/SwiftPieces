@@ -23,6 +23,8 @@ npm run registry:build
 npm run dev
 ```
 
+Scripts and coding agents that start the server should wait on it rather than sleep a guessed time: `node scripts/agent/wait-url.mjs http://localhost:3000/` returns as soon as the page answers (a cold `next dev` compile of the home page takes about 13 s). After pushing, `node scripts/agent/wait-checks.mjs <sha|branch|PR number>` returns when the GitHub checks finish.
+
 ## What your commands can reach
 
 Everything in this repo runs against your own copy. No script in `package.json` deploys, publishes or uploads anything, so all of these are safe to run as often as you like:
