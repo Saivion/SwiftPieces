@@ -1,5 +1,5 @@
 "use client";
-// What a Pro app's Playground shows a visitor without Pro: every screen of its remix, blurred, and
+// What a Pro app's Playground shows a visitor without Pro, the Creative Suite or the Playground add-on: every screen of its remix, blurred, and
 // the way in. The stills come from scripts/app-remixes/capture.ts --locked, blurred past reading, so
 // nothing sharp of a Pro remix is ever published. Shown only once the visitor's plan is known not to
 // include Pro (until then the stage shows the loading phone), so a Pro owner never sees it flash
@@ -54,7 +54,7 @@ export function LockedApp({ app: a, stepTitles, session, signIn, onView, onPrici
       <div className="spl-card">
         <h2>Unlock {a.pattern.title}</h2>
         <p>
-          All {stepTitles.length} screens, to use, take apart, remix and open in Xcode. Pro opens the {proApps - 1} other Pro apps and every future app too, with every Pro screen, template and the Build Kit.
+          All {stepTitles.length} screens, to use, take apart, remix and open in Xcode. Pro opens the {proApps - 1} other Pro apps and every future app too, with every Pro screen, template and the Build Kit. Just the Playground? Its add-on, or the Creative Suite, opens every app here.
         </p>
         <div className="spl-actions">
           <a className="spp-btn spp-btn-primary spp-btn-lg" href={pro.pricing} onClick={onPricing}>
@@ -65,7 +65,7 @@ export function LockedApp({ app: a, stepTitles, session, signIn, onView, onPrici
             <TextLink href={signIn}>Sign in</TextLink>
           ) : null}
         </div>
-        {session === "signed-out" ? <p className="spl-note">Already have Pro? Sign in and it opens right here.</p> : null}
+        {session === "signed-out" ? <p className="spl-note">Already have Pro, the Creative Suite or the Playground add-on? Sign in and it opens right here.</p> : null}
       </div>
     </div>
   );
