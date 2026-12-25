@@ -12,6 +12,7 @@ import { cn } from "@/lib/cn";
 import { Group, Icon, Range, Seg, SelectRow, TextArea, field, focus } from "./controls";
 import type { Studio } from "./use-studio";
 import { PieceAlign } from "./align";
+import { useDeferredPaint } from "./deferred-paint";
 
 /** Whether the site is in its dark theme (the `dark` class on <html>), kept current. */
 function useDark() {
@@ -27,29 +28,66 @@ function useDark() {
   return dark;
 }
 
-/** A canvas that fills its box at the screen's pixel density and is drawn by `draw` whenever `deps` change. */
+/**
+ * One ResizeObserver for every Painted canvas, so a tab's worth of first sizes arrive in one callback
+ * and their paints are measured and drawn together (one layout), not one canvas per callback.
+ */
+const sized = new Map<Element, (w: number, h: number) => void>();
+let sizer: ResizeObserver | null = null;
+function watchSize(el: Element, on: (w: number, h: number) => void): () => void {
+  sizer ??= new ResizeObserver((entries) => {
+    for (const e of entries) {
+      const box = e.borderBoxSize?.[0];
+      sized.get(e.target)?.(box ? box.inlineSize : e.contentRect.width, box ? box.blockSize : e.contentRect.height);
+    }
+  });
+  sized.set(el, on);
+  sizer.observe(el);
+  return () => {
+    sizer?.unobserve(el);
+    sized.delete(el);
+  };
+}
+
+/**
+ * A canvas that fills its box at the screen's pixel density and is drawn by `draw` whenever `deps`
+ * change. Its size comes from a ResizeObserver (read after layout, so it never forces one), and it
+ * is drawn only once on or near screen (deferred-paint.ts): a tab holds a hundred or more of these.
+ */
 function Painted({ draw, deps, className }: { draw: (c: HTMLCanvasElement) => void; deps: unknown[]; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const drawRef = useRef(draw);
   drawRef.current = draw;
+  const size = useRef<{ w: number; h: number } | null>(null);
+  const request = useDeferredPaint(ref);
+  const paint = () => {
+    const c = ref.current;
+    const box = size.current;
+    if (!c || !box) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = Math.max(1, Math.round(box.w * dpr));
+    const H = Math.max(1, Math.round(box.h * dpr));
+    if (c.width !== W || c.height !== H) {
+      c.width = W;
+      c.height = H;
+    }
+    drawRef.current(c);
+  };
+  const paintRef = useRef(paint);
+  paintRef.current = paint;
   useLayoutEffect(() => {
     const c = ref.current;
     if (!c) return;
-    const paint = () => {
-      const r = c.getBoundingClientRect();
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const W = Math.max(1, Math.round(r.width * dpr));
-      const H = Math.max(1, Math.round(r.height * dpr));
-      if (c.width !== W || c.height !== H) {
-        c.width = W;
-        c.height = H;
-      }
-      drawRef.current(c);
-    };
-    paint();
-    const ro = new ResizeObserver(paint);
-    ro.observe(c);
-    return () => ro.disconnect();
+    // The first size arrives before the first paint of the frame, like a layout effect's would.
+    return watchSize(c, (w, h) => {
+      if (size.current && size.current.w === w && size.current.h === h) return;
+      size.current = { w, h };
+      request(() => paintRef.current());
+    });
+  }, [request]);
+  useLayoutEffect(() => {
+    // Redrawn on the caller's own deps once a size is known (the observer draws the first time).
+    if (size.current) request(() => paintRef.current());
     // eslint-disable-next-line react-hooks/exhaustive-deps -- redrawn on the caller's own deps
   }, deps);
   return <canvas ref={ref} aria-hidden className={cn("block size-full", className)} />;

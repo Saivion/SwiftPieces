@@ -76,7 +76,7 @@ function Card({ t, studio, pro, inUse, onUse, store, samples }: { t: Template; s
         <span className="flex gap-2 p-3">
           {shown.map((s, i) => (
             <span key={s.id} className="overflow-hidden rounded-[10px] ring-1 ring-black/[0.06]">
-              <ShotCanvas project={preview} index={i} device={device} locale={locale} width={shotW} imageFor={imageFor} />
+              <ShotCanvas project={preview} index={i} device={device} locale={locale} width={shotW} imageFor={imageFor} lazy ready={stripW > 0} />
             </span>
           ))}
         </span>
@@ -102,16 +102,36 @@ export function Templates({ studio, pro, onUsed, refs }: { studio: Studio; pro: 
   useEffect(() => {
     let live = true;
     // The apps' own screens, cut from their live App Store sets: the first few of each card.
+    // Screens arrive one by one; they join the map once a frame, so a burst of arrivals re-renders
+    // the gallery once rather than once per screen.
+    let batch = new Map<string, Drawable>();
+    let frame = 0;
+    const add = (id: string, d: Drawable) => {
+      if (!live) return;
+      batch.set(id, d);
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const arrived = batch;
+        batch = new Map();
+        setSamples((m) => {
+          const next = new Map(m);
+          for (const [k, v] of arrived) next.set(k, v);
+          return next;
+        });
+      });
+    };
     const real = new Set(INSPIRED.flatMap((t) => (t.app && refs[t.app] ? standIns(t, refs[t.app])?.slice(0, SHOWN) ?? [] : [])).filter(isStoreScreen));
-    for (const id of real) void loadStoreScreen(id).then((c) => c && live && setSamples((m) => new Map(m).set(id, c)));
+    for (const id of real) void loadStoreScreen(id).then((c) => c && add(id, c));
     for (const src of SAMPLE_SCREENS) {
       const img = new Image();
       img.decoding = "async";
-      img.onload = () => live && setSamples((m) => new Map(m).set(src, img));
+      img.onload = () => add(src, img);
       img.src = src;
     }
     return () => {
       live = false;
+      cancelAnimationFrame(frame);
     };
   }, [refs]);
   const keep = (t: Template) => filter === "all" || !!TAGS.get(t.id)?.has(filter);
