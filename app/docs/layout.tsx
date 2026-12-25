@@ -18,6 +18,7 @@ import { categoryTitle } from "@/lib/categories";
 import { proCards, type ProCardType } from "@/components/docs/pro-cards";
 import { changelogPath } from "@/lib/changelog";
 import { proGames } from "@/lib/pro-catalog";
+import { RootFlag } from "@/components/layout/root-flag";
 
 /** Explore Pro rows: the section's icon and a quiet count of what Pro holds. */
 const exploreRows: Record<string, { kind: "screens" | "flows" | "templates" | "games"; type: ProCardType | "game" }> = {
@@ -200,6 +201,8 @@ export default async function Layout({ children }: { children: ReactNode }) {
       {/* The site's own navbar sits on top; the sidebar and table of contents stick below it. */}
       <Navbar docked fresh={freshCount()} star={<GitHubStarLive className="hidden sm:inline-flex" />} starMobile={<GitHubStarLive className="h-12 justify-center text-[14px]" />} />
       {/* Studio look: the page as a rounded canvas beside the sidebar panel (app/globals.css, Docs studio). */}
+      {/* `data-docs` on <html>, which the docs rules in app/globals.css are keyed off. */}
+      <RootFlag flag="docs" />
       <div aria-hidden className="docs-frame" />
       <div className="docs-studio" style={{ "--fd-banner-height": "var(--nav-h)", "--fd-layout-width": "100vw" } as CSSProperties}>
     <DocsLayout
