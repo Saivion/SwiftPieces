@@ -9,10 +9,16 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same PR cancels its run before it. Pushes to main each finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   secrets:
     name: Secret scan (gitleaks)
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     # gitleaks reads PR commits and comments on the PR when it finds a leaked secret.
     permissions:
       contents: read
@@ -28,6 +34,7 @@ jobs:
   web:
     name: Web (build, OpenNext, bundle gate, public-safety audit)
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

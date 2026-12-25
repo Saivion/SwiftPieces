@@ -12,10 +12,16 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same PR cancels its run before it. Pushes to main each finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   swift:
     name: Swift (type-check every piece against the iOS 26 SDK)
     runs-on: macos-26
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       # Runner images name Xcode with its full version (Xcode_26.0.app, Xcode_26.1.app, ...), so pick
