@@ -59,23 +59,27 @@ public struct SourceStack: View {
         public var surface: Color
         /// Titles and the count.
         public var text: Color
-        /// Site lines, numbers and the chevron.
+        /// Site lines.
         public var secondary: Color
         /// The initial on each badge.
         public var ink: Color
-        /// Badge discs, cycled across sources.
+        /// Badge discs, cycled across sources. One neutral fill by default.
         public var blocks: [Color]
         /// Card corner radius.
         public var cornerRadius: CGFloat
+        /// The accent red `#FF0000`: the pill's chevron, and the citation numbers' discs on the cards (with white
+        /// numbers).
+        public var count: Color
 
         /// Pass only what you want to change; `nil` keeps the house value.
-        public init(surface: Color? = nil, text: Color? = nil, secondary: Color? = nil, ink: Color? = nil, blocks: [Color]? = nil, cornerRadius: CGFloat = 18) {
+        public init(surface: Color? = nil, text: Color? = nil, secondary: Color? = nil, ink: Color? = nil, blocks: [Color]? = nil, cornerRadius: CGFloat = 18, count: Color? = nil) {
             self.surface = surface ?? adaptiveColor(light: 0xFFFFFF, dark: 0x1C1C1C)
-            self.text = text ?? adaptiveColor(light: 0x141414, dark: 0xF4F3EF)
-            self.secondary = secondary ?? adaptiveColor(light: 0x5C5A56, dark: 0xA6A49F)
-            self.ink = ink ?? houseColor(0x141414)
+            self.text = text ?? adaptiveColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondary = secondary ?? adaptiveColor(light: 0x404040, dark: 0xB8B8B8)
+            self.ink = ink ?? adaptiveColor(light: 0x404040, dark: 0xB8B8B8)
             self.blocks = blocks ?? houseBlocks()
             self.cornerRadius = max(cornerRadius, 0)
+            self.count = count ?? Color(red: 1, green: 0, blue: 0)
         }
 
         public static let standard = Style()
@@ -127,7 +131,7 @@ public struct SourceStack: View {
             // Fills the width offered with the pill at `alignment`, so it stays put as the list opens under it.
             .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .center))
             // One weight, semibold, for every string and symbol (LIQUID_GLASS.md, rule 13).
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
             // One clock for the flight, whether the pill was tapped or the host flipped `isExpanded`: the badges travel
             // on the morph spring with a little give, and come home on the quicker dismiss spring.
             .animation(expanded ? motion.morph : motion.dismiss, value: expanded)
@@ -151,20 +155,20 @@ public struct SourceStack: View {
                     }
                 }
                 Text("^[\(sources.count) source](inflect: true)")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(style.text)
                     .lineLimit(1)
                 Image(systemName: "chevron.down")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(style.secondary)
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(style.count)
                     .rotationEffect(.degrees(expanded ? 180 : 0))
                     .accessibilityHidden(true)
             }
             .padding(.leading, expanded ? 16 : 7)
             .padding(.trailing, 14)
             .frame(minHeight: 40)
-            .background(style.surface, in: .capsule)
-            .contentShape(.capsule)
+            .background(style.surface, in: PieceSquircle())
+            .contentShape(PieceSquircle())
             .frame(minHeight: 44)
         }
         .buttonStyle(PiecePressStyle())
@@ -189,23 +193,23 @@ public struct SourceStack: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(source.title)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(style.text)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                     Text(line)
-                        .font(.caption.weight(.semibold))
+                        .font(.caption.weight(.medium))
                         .foregroundStyle(style.secondary)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 8)
                 // The citation number, matching the [n] markers in the answer.
                 Text("\(index + 1)")
-                    .font(.caption.weight(.semibold))
+                    .font(.caption.weight(.medium))
                     .monospacedDigit()
-                    .foregroundStyle(style.secondary)
+                    .foregroundStyle(.white)
                     .frame(minWidth: 24, minHeight: 24)
-                    .background(style.secondary.opacity(0.12), in: .circle)
+                    .background(style.count, in: .circle)
                     .accessibilityHidden(true)
             }
             .padding(12)
@@ -220,11 +224,11 @@ public struct SourceStack: View {
         .accessibilityHint(Text("Opens the source."))
     }
 
-    /// A colour disc with the site's initial, ringed in the surface so overlapping badges stay apart.
+    /// A neutral disc with the site's initial, ringed in the surface so overlapping badges stay apart.
     private func badge(_ source: Source, index: Int, size: CGFloat) -> some View {
         let tint = style.blocks.isEmpty ? Color.accentColor : style.blocks[index % style.blocks.count]
         return Text(String(source.site.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased())
-            .font(.system(size: size * 0.42, weight: .semibold, design: .rounded))
+            .font(.system(size: size * 0.42, weight: .medium, design: .rounded))
             .foregroundStyle(style.ink)
             .frame(width: size, height: size)
             .background(tint, in: .circle)
@@ -252,9 +256,10 @@ private func houseColor(_ hex: UInt32) -> Color {
     Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
 }
 
-/// Badge discs, in house order. Split out of `Style.init` so that initializer type-checks.
+/// Badge discs. Clear glass: one neutral fill with the initial in Text 2, like an avatar. Split out of `Style.init` so
+/// that initializer type-checks.
 private func houseBlocks() -> [Color] {
-    [0x2E8BFF, 0xFFC21A, 0x00C4A7, 0xFF005C, 0xFF8A1F, 0xFF0000].map { hex in houseColor(hex) }
+    [adaptiveColor(light: 0xECECEC, dark: 0x2A2A2A)]
 }
 
 /// A house-palette colour that follows the interface style.
@@ -282,7 +287,7 @@ private struct SourceStackExample: View {
         SourceStack(sources, isExpanded: $expanded, alignment: .center) { _ in }
             .padding(.horizontal, 20)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-            .background(adaptiveColor(light: 0xF3F2EE, dark: 0x121212))
+            .background(adaptiveColor(light: 0xF5F5F5, dark: 0x121212))
             .task {
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .seconds(expanded ? 2.6 : 1.2))
@@ -450,3 +455,33 @@ private struct PiecePressStyle: ButtonStyle {
 }
 
 // swiftpieces-motion: end
+
+// MARK: - Piece liquid
+//
+// The SwiftPieces liquid glass language: glass shapes that merge through a neck, bubbles that bud out of
+// and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
+// the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
+// SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
+// swiftpieces-liquid: 1.9.0 (squircle)
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
+    }
+}
+
+// swiftpieces-liquid: end

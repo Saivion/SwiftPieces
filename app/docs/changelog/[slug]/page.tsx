@@ -49,8 +49,8 @@ export default async function ChangelogEntryPage({ params }: Props) {
           {newer ? null : <NewBadge>Latest</NewBadge>}
           {entry.date} · {entry.points.length} changes
         </p>
-        <div className="changelog-tint mt-6 grid aspect-[21/9] place-items-center overflow-hidden rounded-[var(--radius)] border border-[var(--card-border)]" style={tintStyle(entry.tint)}>
-          <Sketch kind={entry.visual} seed={seed} className="h-[48%] w-auto text-[#141414]" />
+        <div className="changelog-tint mt-6 grid aspect-[21/9] place-items-center overflow-hidden rounded-[20px] shadow-[0_0_0_8px_var(--surface)]" style={tintStyle(entry.tint)}>
+          <Sketch kind={entry.visual} seed={seed} className="h-[48%] w-auto text-foreground" />
         </div>
       </div>
       <DocsBody className="mt-6">

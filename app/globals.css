@@ -7,28 +7,34 @@
    trays, panels, radii and pills. Free only adds what is its own below. */
 :root {
   /* Pro's palette, same names and values as pro.swiftpieces.com, for Pro marks shown on Free. */
-  --pro-c1: #ff0000;
-  --pro-c2: #ff7a3c;
-  --pro-c3: #4d8dff;
+  /* Clear glass (2026-12-16): chrome carries no hue, so the old Pro palette is ink and greys. */
+  --pro-c1: var(--foreground);
+  --pro-c2: var(--text-muted);
+  --pro-c3: var(--text-subtle);
   /* Theme-aware colours that used to be hex literals in components (light values in the Light mode block). */
-  --raised: #262626;        /* floating cards and inputs that sit above a panel */
-  --gold-panel: #1e1e1e;    /* the Gold sponsor panel */
+  --raised: #262627;        /* floating cards and inputs that sit above a panel */
+  --gold-panel: #1f1f20;    /* the Gold sponsor panel */
   --tag-ink: #c4c4c4;       /* feature-row tag glyphs */
   --button-2-hover: #e8e8e6;/* the light secondary button's hover */
   /* Floating layers (menus, popovers, the condensed navbar) cast a soft shadow. */
-  --shadow-float: 0 30px 60px -30px rgb(0 0 0 / 0.75), 0 10px 24px -14px rgb(0 0 0 / 0.5);
+  --shadow-float: var(--glass-shadow);
   /* Preview stage (components/previews/palette.ts `ground`): dark here, paper in light mode. */
   --pv-bg: #121212; --pv-surface: #1c1c1c; --pv-raised: #262626; --pv-line: rgba(255,255,255,0.08);
-  --pv-text: #f4f3ef; --pv-muted: #a6a49f; --pv-subtle: #6f6d69;
-  --pv-field: #262626; --pv-control: #3a3a3a; --pv-trough: #2a2a2a; --pv-band: #4d3e14;
+  --pv-text: #fafafa; --pv-muted: #b8b8b8; --pv-subtle: #8c8c8c;
+  --pv-field: #262626; --pv-control: #3a3a3a; --pv-trough: #2a2a2a; --pv-band: #3a3a3c; --pv-ink: #fafafa; --pv-ink-on: #0a0a0a; --pv-tint-1: #3a3a3c; --pv-tint-2: #4a4a4c; --pv-tint-3: #5e5e60; --pv-tint-4: #7a7a7c; --pv-tint-5: #9a9a9c; --pv-tint-6: #c4c4c6; --pv-accent: #ff0000; --pv-accent-soft: rgba(255,0,0,0.18); --pv-accent-1: rgba(255,0,0,0.16); --pv-accent-2: rgba(255,0,0,0.34); --pv-accent-3: rgba(255,0,0,0.56); --pv-accent-4: rgba(255,0,0,0.78); --pv-c-blush: #4a2326; --pv-c-mist: #26303d; --pv-c-cream: #3d3625; --pv-c-teal: #213a35; --pv-c-lilac: #362a3e; --pv-c-peach: #3f2d24;
   --pv-shadow: 1;
   /* Liquid glass in the previews (components/previews/piece-liquid.tsx): a translucent body, so the stage shows through. */
-  --pv-glass: rgba(38,38,41,0.62); --pv-glass-solid: #2a2a2d; --pv-glass-shade: rgba(0,0,0,0.24); --pv-glass-light: #3a3a3a; --pv-glass-rim: rgba(255,255,255,0.16); --pv-glass-lift: rgba(0,0,0,0.45); --pv-glass-edge: rgba(255,255,255,0.12);
-  --footer-word: #181818;   /* the giant SWIFTPIECES word in the footer: the tray colour */
-  --footer-slot: #181818;    /* the footer wordmark's SWIFT: the same faint fill */
+  --pv-glass: #262627; --pv-glass-solid: #262627; --pv-glass-shade: rgba(0,0,0,0.18); --pv-glass-light: #3a3a3c; --pv-glass-rim: rgba(255,255,255,0.12); --pv-glass-lift: rgba(0,0,0,0.55); --pv-glass-edge: rgba(255,255,255,0.08);
+  /* Clear glass D1 (2026-12-16): the glass recipe, the selection lens, quiet fill, strong line and status glyph colours. */
+  --pv-glass-bg: linear-gradient(180deg,#2a2a2b,#232324); --pv-glass-ring: inset 0 0 0 .5px rgba(255,255,255,.07), inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 .5px rgba(0,0,0,.5), 0 1px 2px rgba(0,0,0,.2), 0 12px 28px -16px rgba(0,0,0,.8);
+  --pv-lens-bg: linear-gradient(180deg,#3c3c3e,#333335); --pv-lens-ring: inset 0 1px 0 rgba(255,255,255,.14), 0 0 0 .5px rgba(0,0,0,.45), 0 4px 10px -6px rgba(0,0,0,.7);
+  --pv-fill: rgba(255,255,255,0.07); --pv-strong: rgba(255,255,255,0.2); --pv-lens-solid: #3a3a3c; --pv-track: #232324; --pv-pick: #3a3a3c; --pv-ok: #3ccf6a; --pv-bad: #e5483a; --pv-bad-fill: #e5483a;
+  --scrub-accent: #fafafa; --scrub-chip: #3ccf6a; --scrub-down: #ff0000; /* Scrub Chart (data.tsx): ink accent, status words */
+  --footer-word: #1a1a1a;   /* the giant SWIFTPIECES word in the footer: SWIFT in the stage colour */
+  --footer-slot: #1a1a1a;    /* the footer wordmark's SWIFT: the same faint fill */
   --footer-dash: transparent; /* ...with no outline */
-  --beta: #2eb4ff;           /* Beta badge: bright cyan-blue, text in full, fill at low opacity */
-  --new: #ff005c;            /* New badge: hot pink, its label on the same colour at 15% */
+  --beta: var(--foreground); /* Beta badge: the outline chip, ink (Clear glass: no badge colours) */
+  --new: var(--foreground);  /* New badge: the outline chip, ink */
 }
 
 
@@ -39,119 +45,46 @@
 /* A clear stage drops the ground each preview paints for itself (palette.ts `ground.bg`, set inline
    as #121212 by every preview's Stage wrapper), so the piece sits straight on the dashed frame. */
 .stage-clear [style*="background: var(--pv-bg"] { background: transparent !important; }
-/* The Pro mark (2026-11-24): a ring with a rounded bar standing inside it. The ring shows the badge's
-   colours as a conic sweep (pink, orange, red, a wine shadow) under a soft white sheen, turning once
-   every 7 seconds; the bar falls pink to wine. components/ui/pro-mark.tsx here, components/layout/pro-mark.tsx on
-   Pro, kept identical. .pro-sticker sets it on a white die-cut disc. */
-@property --pm-turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-@keyframes pm-turn { to { --pm-turn: 360deg; } }
-.pro-mark {
-  --pm-a: #ffc1d6; --pm-b: #ff005c; --pm-c: #f2361c; --pm-d: #4a0a08;
-  position: relative; display: inline-block; flex: none; width: 1em; height: 1em;
-}
-/* The ring: the conic sweep through the ring mask. The bar: its own top-to-bottom fall, pink to red to
-   wine, so the sweep's pivot never shows as a seam down the bar at small sizes. */
+/* The Pro mark, Clear glass (2026-12-16): the ring with a rounded bar standing inside it, drawn in
+   currentColor (ink in chrome). The foil sweep, the turning colours and the Games and Add-On colourways
+   are retired with the candy look; Games and Add-On keep their own glyphs (Add-On: a ring with a plus).
+   components/ui/pro-mark.tsx. .pro-sticker sets it on a plain glass disc. */
+.pro-mark { position: relative; display: inline-block; flex: none; width: 1em; height: 1em; }
 .pro-mark::before, .pro-mark::after { content: ""; position: absolute; }
 .pro-mark::before {
-  inset: 0;
-  background:
-    radial-gradient(55% 55% at 30% 24%, rgb(255 255 255 / 0.45), transparent 70%),
-    conic-gradient(from var(--pm-turn) at 50% 50%, var(--pm-a), var(--pm-b) 22%, var(--pm-c) 46%, var(--pm-d) 64%, var(--pm-c) 80%, var(--pm-a));
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9.4' fill='none' stroke='%23000' stroke-width='3.2'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9.4' fill='none' stroke='%23000' stroke-width='3.2'/%3E%3C/svg%3E") center / contain no-repeat;
-  animation: pm-turn 7s linear infinite;
+  inset: 0; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9.4' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9.4' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.pro-mark::after {
-  left: 41.875%; width: 16.25%; top: 23.75%; height: 52.5%; border-radius: 999px;
-  background: linear-gradient(180deg, var(--pm-a), var(--pm-b) 30%, var(--pm-c) 65%, var(--pm-d));
-}
-/* 2026-12-01 (Saivion): the Pro mark wears the badge's five stops too, light pink, hot pink, red-orange, red, wine,
-   on the ring and the bar. Games and Add-On marks keep their own four-stop sweep above. */
-.pro-mark:not(.games-mark, .addon-mark):not(:is(.games-mark, .addon-mark, .pro-badge) *)::before {
-  background:
-    radial-gradient(55% 55% at 30% 24%, rgb(255 255 255 / 0.45), transparent 70%),
-    conic-gradient(from var(--pm-turn) at 50% 50%, #ffc1d6, #ff005c 14%, #ff4a3a 28%, #f2361c 42%, #4a0a08 62%, #f2361c 78%, #ff4a3a 88%, #ffc1d6);
-}
-.pro-mark:not(.games-mark, .addon-mark):not(:is(.games-mark, .addon-mark, .pro-badge) *)::after {
-  background: linear-gradient(180deg, #ffc1d6, #ff005c 22%, #ff4a3a 44%, #f2361c 66%, #4a0a08);
-}
-.games-mark .pro-mark, .pro-mark.games-mark, .games-badge .pro-mark { --pm-a: #e0d4ff; --pm-b: #9d7bff; --pm-c: #ff005c; --pm-d: #2a0d52; }
-.pro-sticker {
-  display: inline-grid; place-items: center; flex: none; aspect-ratio: 1; border-radius: 50%; background: #ffffff;
-  box-shadow: 0 0 0 1px rgb(74 10 8 / 0.06), 0 1px 2px rgb(74 10 8 / 0.14), 0 8px 22px -8px rgb(74 10 8 / 0.3);
-}
-.pro-sticker > .pro-mark { width: 76%; height: 76%; }
-@media (prefers-reduced-motion: reduce) { .pro-mark::before { animation: none; } }
-
-/* 2026-12-01 (Saivion picked C "light pink leads"): five stops, light pink #ffc1d6, hot pink #ff005c, red-orange
-   #ff4a3a, red, wine, so the badge runs hotter and stays apart from the soft New tint; the Pro mark's second stop is #ff005c
-   to match. Badge and mark only: the Signature grain keeps its own ramp.
-   The Pro badge (2026-11-24, the die-cut sticker chip, Saivion picked A "Foil sweep"): the Pro mark in
-   white and the word in white on a foil of the badge's colours, the Signature ramp (pink, orange, red, a
-   wine shadow) swept round the chip's centre and turning once every 7 seconds, under a diagonal white sheen.
-   2026-11-25 (Saivion picked B "softer core"): the pivot moved from 38% to the centre and the wine core is
-   mixed 70/30 with red over a wider band, so the dark no longer floods one end and snaps through the pivot. A white
-   die-cut edge and a soft lift, kept straight (2026-12-01, Saivion: no tilt). Same in both themes. Pro's
-   components/layout/pro-badge.tsx and Free's components/ui/pro-badge.tsx share this rule. */
-@property --pb-turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-@keyframes pb-turn { to { --pb-turn: 360deg; } }
-.pro-badge {
-  --pb-pink: #ffc1d6; --pb-hot: #ff005c; --pb-orange: #ff4a3a; --pb-red: #f2361c; --pb-wine: #4a0a08;
-  position: relative; isolation: isolate;
-  border: 1px solid rgb(74 10 8 / 0.25);
-  color: #ffffff;
-  text-shadow: 0 1px 1px rgb(74 10 8 / 0.25);
-  background: conic-gradient(from calc(210deg + var(--pb-turn)) at 50% 50%, var(--pb-pink), var(--pb-hot) 12%, var(--pb-orange) 24%, var(--pb-red) 36%, color-mix(in srgb, var(--pb-wine) 70%, var(--pb-red)) 50%, var(--pb-red) 64%, var(--pb-orange) 76%, var(--pb-hot) 88%, var(--pb-pink));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1.5px #ffffff, 0 1px 2px 1.5px rgb(74 10 8 / 0.14), 0 3px 8px rgb(74 10 8 / 0.12);
-  animation: pb-turn 7s linear infinite;
-}
-.pro-badge::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.38) 45%, transparent 58%); }
-.pro-badge .pro-mark::before, .pro-badge .pro-mark::after { background: #ffffff; animation: none; }
-.pro-badge.h-4 { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1px #ffffff, 0 1px 2px 1px rgb(74 10 8 / 0.14); }
-@media (prefers-reduced-motion: reduce) { .pro-badge { animation: none; } }
-/* As a link (the owner's way to their account), the sticker lifts a touch on hover. */
-a.pro-badge { transition: box-shadow .3s ease; }
-a.pro-badge:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1.5px #ffffff, 0 2px 4px 1.5px rgb(74 10 8 / 0.16), 0 6px 14px rgb(74 10 8 / 0.16); }
-
-/* Get Pro (2026-11-25): the navbar's buy button, black with white type (Saivion), wearing the Pro badge's
-   mark in its own turning colours and the badge's white die-cut edge, kept straight (Saivion). Button variant="pro" (components/ui/button.tsx). Same in both themes. */
-.btn-pro {
-  background: #0b0b0b;
-  color: #ffffff;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(0 0 0 / 0.12), 0 4px 12px rgb(0 0 0 / 0.16);
-  transition: box-shadow .3s ease, transform .3s ease;
-}
-.btn-pro:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 2px 4px rgb(0 0 0 / 0.14), 0 8px 18px rgb(0 0 0 / 0.2); }
-
-/* In dark mode Get Pro flips to white with black type (Saivion), with no edge ring. */
-.dark .btn-pro, .dark .promo-cta { background: #ffffff; color: #0b0b0b; }
-.dark .btn-pro { box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.08), 0 4px 12px rgb(0 0 0 / 0.3); }
-.dark .btn-pro:hover { box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.08), 0 8px 18px rgb(0 0 0 / 0.4); }
-.dark .promo-cta { box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.08), 0 1px 3px 1px rgb(74 10 8 / 0.22); }
-
-/* The Games badge (2026-11-08 Iris colours, 2026-11-24 foil): the Pro badge's foil sweep in Games' own
-   colours, lilac, violet, a #ff005c tip and a deep violet shadow. Shape, edge, sheen and tilt are the Pro
-   badge's; only the colours change. ProBadge tone="games" on both sites. */
-.pro-badge.games-badge {
-  border-color: rgb(42 13 82 / 0.25);
-  text-shadow: 0 1px 1px rgb(42 13 82 / 0.3);
-  background: conic-gradient(from calc(210deg + var(--pb-turn)) at 50% 50%, #e0d4ff, #9d7bff 15%, #ff005c 32%, color-mix(in srgb, #2a0d52 70%, #ff005c) 50%, #ff005c 68%, #9d7bff 85%, #e0d4ff);
-}
-
-/* The Add-On badge (2026-12-01, Saivion picked B "Marigold", label "Add-On"): the Create suite's tool
-   add-ons, in the Pro badge family. Butter, sunflower, amber and a brown shadow on the same foil, edge,
-   sheen and tilt; the mark is a ring with a plus (an add-on) instead of Pro's bar. ProBadge tone="addon"
-   and ProMark tone="addon" on both sites. */
-.addon-mark .pro-mark, .pro-mark.addon-mark, .addon-badge .pro-mark { --pm-a: #fff3b8; --pm-b: #ffd23f; --pm-c: #ff9f1a; --pm-d: #5a2a00; }
-.addon-mark .pro-mark::before, .pro-mark.addon-mark::before, .addon-badge .pro-mark::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9.4' fill='none' stroke='%23000' stroke-width='3.2'/%3E%3Cpath d='M12 7.2v9.6M7.2 12h9.6' stroke='%23000' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9.4' fill='none' stroke='%23000' stroke-width='3.2'/%3E%3Cpath d='M12 7.2v9.6M7.2 12h9.6' stroke='%23000' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.pro-mark::after { left: 42.5%; width: 15%; top: 25%; height: 50%; border-radius: 999px; background: currentColor; }
+.pro-sticker { display: inline-grid; place-items: center; flex: none; aspect-ratio: 1; border-radius: 50%; background: var(--glass); box-shadow: var(--glass-shadow-sm); color: var(--foreground); }
+.pro-sticker > .pro-mark { width: 62%; height: 62%; }
+.addon-mark .pro-mark::before, .pro-mark.addon-mark::before, .addon-badge .pro-mark::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9.4' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3Cpath d='M12 7.6v8.8M7.6 12h8.8' stroke='%23000' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9.4' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3Cpath d='M12 7.6v8.8M7.6 12h8.8' stroke='%23000' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
 .addon-mark .pro-mark::after, .pro-mark.addon-mark::after, .addon-badge .pro-mark::after { display: none; }
-.pro-badge.addon-badge {
-  border-color: rgb(90 42 0 / 0.28);
-  text-shadow: 0 1px 1px rgb(90 42 0 / 0.42);
-  background: conic-gradient(from calc(210deg + var(--pb-turn)) at 50% 50%, #fff3b8, #ffd23f 15%, #ff9f1a 32%, color-mix(in srgb, #5a2a00 70%, #ff9f1a) 50%, #ff9f1a 68%, #ffd23f 85%, #fff3b8);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1.5px #ffffff, 0 1px 2px 1.5px rgb(90 42 0 / 0.14), 0 3px 8px rgb(90 42 0 / 0.12);
-}
 
+/* Pro badge, Frosted (Saivion picked "E Frosted", 2026-12-16): a Clear glass chip with the Foundation Light shader
+   glowing through from behind. ::before is a still of the shader (public/brand/pro-badge-glow.webp, painted with
+   lib/foundation-light.js in the one red #ff0000 and its blush), ::after is the frosted glass 1.5px inside it with
+   the pieces' top highlight, so the shader shows as a soft lit edge. Ink label (white in dark). Games and Add-On share it. */
+.pro-badge { position: relative; isolation: isolate; color: var(--foreground); background: transparent; border: 0; box-shadow: none; text-shadow: none; font-weight: 500; }
+.pro-badge::before {
+  content: ""; position: absolute; inset: 0; z-index: -2; border-radius: inherit; pointer-events: none;
+  background: #ff0000 url("/brand/pro-badge-glow.webp") center / cover;
+}
+.pro-badge::after {
+  content: ""; position: absolute; inset: 1.5px; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .86), rgba(255, 255, 255, .66));
+  box-shadow: inset 0 1px 0 #fff; transition: opacity .2s ease;
+}
+.dark .pro-badge::after { background: linear-gradient(180deg, rgba(40, 30, 32, .72), rgba(22, 16, 18, .82)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14); }
+.pro-badge .pro-mark { display: none; }
+a.pro-badge:hover::after { opacity: .78; }
+
+/* Get Pro: the ink primary (brand .btn-solid) at navbar size; white with ink type in dark. Button
+   variant="pro" (components/ui/button.tsx). The promo bar's pill (.promo-cta) is always ink on the
+   light shader. */
+.btn-pro { background: var(--foreground); color: var(--background); transition: opacity .25s ease, transform .25s ease; }
+@media (hover: hover) { .btn-pro:hover { opacity: .86; } }
 
 /* A text link's underline (.u-link, brand theme.css) draws when anywhere on its link is hovered,
    so the arrow and any badge beside the words count too. */
@@ -180,7 +113,7 @@ a.pro-badge:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1.5
   --color-fd-secondary-foreground: var(--foreground);
   --color-fd-accent: var(--surface-3);
   --color-fd-accent-foreground: var(--foreground);
-  --color-fd-ring: var(--accent);
+  --color-fd-ring: var(--line-strong);
 }
 
 @media (min-width: 48rem) { #nd-docs-layout { --fd-sidebar-width: 272px; } }
@@ -213,9 +146,7 @@ a.pro-badge:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1.5
 #nd-docs-layout aside button[aria-haspopup="dialog"].rounded-lg { border-radius: 16px; }
 [data-radix-popper-content-wrapper] .rounded-xl { border-radius: 22px; }
 [data-radix-popper-content-wrapper] a.rounded-lg { border-radius: 16px; }
-/* Docs page head (Graphite): a regular-weight title with tight tracking, the description in muted body size. */
-#nd-page > h1 { font-weight: 400; letter-spacing: -0.035em; line-height: 1.08; font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem); }
-#nd-page > h1 + p { font-size: 17px; line-height: 28px; }
+/* Docs page head: see "Docs, Clear glass" below. */
 .prose :where(h2, h3, h4):not(:where(.not-prose *)) { font-weight: 500; letter-spacing: -0.02em; }
 /* Links in the docs' running text: ink with a quiet underline that darkens on hover. */
 .prose a:not([class]) { text-decoration-color: var(--line-strong); text-underline-offset: 4px; transition: text-decoration-color .2s; }
@@ -234,8 +165,8 @@ a.pro-badge:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1.5
 
 /* GitHub pill: hovering swaps the mark for a gold star that pops in, with two sparkles twinkling around it. */
 .gh-star-mark, .gh-star-fill, .gh-star-spark { transition: opacity .18s ease, transform .45s cubic-bezier(.34, 1.56, .64, 1); }
-.gh-star-fill { color: #ffc93c; opacity: 0; transform: scale(.3) rotate(-72deg); }
-.gh-star-spark { color: #ffe08a; opacity: 0; transform: scale(0); }
+.gh-star-fill { color: var(--foreground); opacity: 0; transform: scale(.3) rotate(-72deg); }
+.gh-star-spark { color: var(--text-subtle); opacity: 0; transform: scale(0); }
 .gh-star-spark-a { top: -5px; right: -6px; }
 .gh-star-spark-b { bottom: -3px; left: -5px; }
 .group:is(:hover, :focus-visible) .gh-star-mark { opacity: 0; transform: scale(.4) rotate(40deg); }
@@ -247,18 +178,8 @@ a.pro-badge:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1.5
   .gh-star-mark, .gh-star-fill, .gh-star-spark { transition: opacity .15s ease; transform: none !important; animation: none !important; }
 }
 
-/* Ticker: Pro counts drift slowly through red, orange, purple and blue. */
-.pro-shimmer {
-  /* The whole Pro palette across the text at once (red, orange, pink, blue), mirrored so the tile repeats
-     seamlessly, drifting sideways in one direction. The tile is two text-widths wide, so half of it, one full
-     red-to-blue sweep, is always in view. */
-  background: linear-gradient(90deg, #ff0000, #ff7a3c, #ff8fb8, #4d8dff, #ff8fb8, #ff7a3c, #ff0000) 0 0 / 200% 100% repeat-x;
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: pro-shimmer 6s linear infinite;
-}
-/* 200% of a 200%-wide tile moves it exactly one tile, so the loop has no seam. */
-@keyframes pro-shimmer { to { background-position: -200% 0; } }
-@media (prefers-reduced-motion: reduce) { .pro-shimmer { animation: none; } }
+/* Ticker: Pro counts (Clear glass: plain ink, no gradient text or drift). */
+.pro-shimmer { color: var(--foreground); }
 
 /* Loading skeletons (the Create tools' server-drawn shells): one soft band of light sweeps across the
    whole window, so every placeholder catches it in step. Fixed attachment ties the band to the
@@ -379,110 +300,85 @@ a.pro-badge:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1.5
 @keyframes chat-in { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .chat-in { animation: none; } }
 
-/* Navbar (components/layout/navbar.tsx): at the top it is the plain bar; scrolled, the whole bar
-   condenses into one floating liquid-glass pill. Border and shadow are always present (transparent
-   at rest) so the change animates instead of snapping in. */
+/* Navbar (components/layout/navbar.tsx), Clear glass (2026-12-16): a plain 64px bar on the page;
+   scrolled, it condenses into one floating bar of clear glass (the page's own colour, nearly solid,
+   under a soft blur), with the glass edge and its one soft shadow. No hue, no white ring. */
 .nav-glass {
-  border: 1px solid transparent;
   background-color: transparent;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0), 0 0 0 0 rgb(0 0 0 / 0);
+  box-shadow: 0 0 0 0 transparent;
 }
 .nav-glass[data-condensed="true"] {
-  /* Scrolled, the bar condenses into a capsule of clear liquid glass: a thin tint over a strong,
-     saturated blur, so what scrolls beneath shows through bright; a gloss across its top half; a
-     lit upper rim and a softer lower one, like light caught in the edge of a lens; a soft float shadow. No colour of its own. */
-  --glass-tint: color-mix(in srgb, var(--surface) 18%, transparent);
-  --glass-gloss: rgb(255 255 255 / 0.07);
-  --glass-rim: rgb(255 255 255 / 0.24);
-  --glass-rim-low: rgb(255 255 255 / 0.08);
-  background-color: transparent;
-  background-image: linear-gradient(180deg, var(--glass-gloss), transparent 58%), linear-gradient(var(--glass-tint), var(--glass-tint));
-  border-color: rgb(255 255 255 / 0.08);
-  /* Edges like a thick lens: a bright upper lip, a softer lower one, and light pooled inside both rims. */
-  box-shadow: inset 0 1px 0 var(--glass-rim), inset 0 -1px 0 var(--glass-rim-low), inset 0 10px 18px -14px var(--glass-rim), inset 0 -12px 22px -16px var(--glass-rim), 0 18px 40px -24px rgb(0 0 0 / 0.45);
-  -webkit-backdrop-filter: blur(12px) saturate(150%) brightness(1.04);
-  backdrop-filter: blur(12px) saturate(150%) brightness(1.04);
-}
-.light .nav-glass[data-condensed="true"] {
-  --glass-tint: color-mix(in srgb, #ffffff 22%, transparent);
-  --glass-gloss: rgb(255 255 255 / 0.5);
-  --glass-rim: rgb(255 255 255 / 0.95);
-  --glass-rim-low: rgb(255 255 255 / 0.5);
-  border-color: rgb(0 0 0 / 0.06);
+  background-color: color-mix(in srgb, var(--background) 84%, transparent);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
 }
 @media (prefers-reduced-motion: reduce) { .nav-glass { transition: none !important; } }
 
 /* Announcement bar (components/announce/promo-bar.tsx), over the navbar on the marketing pages.
-   Ember strip (2026-11-01, Saivion's pick): a thin band of the rising-core Signature grain, pink at the
-   ends through orange and red to a wine core under the message, with white type. The pill is the Pro
-   badge's pearl. --promo-h is the bar's height while it shows,
-   0 once closed, so the navbar spacer can add it. */
+   Clear glass (2026-12-16): one of the few Foundation Light surfaces, under a pale veil so the light
+   reads pastel, with ink type and an ink pill. --promo-h is the bar's height while it shows, 0 once
+   closed, so the navbar spacer can add it. */
 :root { --promo-h: 0px; }
-:root:has(.promo-slot) { --promo-h: 40px; }
+:root:has(.promo-slot):not(.promo-off) { --promo-h: 40px; }
 html.promo-off { --promo-h: 0px; }
 html.promo-off .promo-slot { display: none; }
 
-/* The slot owns the height, so tucking it away frees the space: the condensed pill then sits at the
+/* The slot owns the height, so tucking it away frees the space: the condensed bar then sits at the
    top of the window, not 40px down where the bar was. */
 .promo-slot {
   height: 40px; overflow: hidden;
   transition: height .5s var(--ease-out), opacity .35s var(--ease-out);
 }
-/* Scrolled (the navbar condenses into its pill) or with the phone menu open, the bar tucks away. */
+/* Scrolled (the navbar condenses) or with the phone menu open, the bar tucks away. */
 .promo-slot[data-hidden] { height: 0; opacity: 0; }
 
 .promo-bar {
-  /* White type on the ember, in both themes; the close button and the separator follow. */
-  --foreground: #ffffff; --text-muted: rgb(255 255 255 / 0.88);
+  /* Ink type on the light, in both themes; the close button and the separator follow. */
+  --foreground: #0a0a0a; --text-muted: rgb(10 10 10 / 0.78);
   position: relative; isolation: isolate; overflow: hidden;
   height: 40px; color: var(--foreground);
   display: flex; align-items: center; justify-content: center;
-  text-shadow: 0 1px 6px rgb(74 10 8 / 0.35);
 }
-/* The grain (GrainStage, kind brand), its core held low and wide so the band reads as one ember. */
 .promo-ember { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 
 .promo-line {
-  display: flex; align-items: center; gap: 14px; min-width: 0; max-width: 100%;
+  display: flex; align-items: center; gap: 12px; min-width: 0; max-width: 100%;
   padding: 0 44px 0 16px; height: 100%;
-  font-size: 13.5px; letter-spacing: -0.01em; color: var(--foreground);
+  font-size: 13px; letter-spacing: -0.01em; color: var(--foreground);
 }
 .promo-message { display: flex; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-muted); }
-.promo-message b { font-weight: 600; color: var(--foreground); }
+.promo-message b { font-weight: 500; color: var(--foreground); }
 .promo-short { display: none; }
 .promo-sep { opacity: .45; }
-.promo-clock { font-variant-numeric: tabular-nums; font-weight: 600; }
+.promo-clock { font-variant-numeric: tabular-nums; font-weight: 500; }
 
-/* The pill, after the reference: white (or graphite) glass with a faint pastel glow inside, a hairline rim. */
+/* The pill: ink, white type, 26px tall at the tiny-CTA corner (11px). */
 .promo-cta {
   flex: none; display: inline-flex; align-items: center; gap: 5px;
-  height: 34px; padding: 0 14px 0 10px; border-radius: calc(34px * var(--pill-k));
-  /* Black with white type and the coloured Pro mark, the navbar's Get Pro (.btn-pro) at bar size. */
-  color: #ffffff; font-size: 13px; font-weight: 500; text-shadow: none;
-  background: #0b0b0b;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 3px 1px rgb(74 10 8 / 0.22);
-  transition: box-shadow .3s var(--ease-out);
+  height: 26px; padding: 0 11px; border-radius: 11px;
+  color: #ffffff; font-size: 12px; font-weight: 500; text-shadow: none;
+  background: #0a0a0a;
+  transition: opacity .25s var(--ease-out);
 }
-.promo-line:hover .promo-cta { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 2px 8px 1px rgb(74 10 8 / 0.3); }
+.promo-line:hover .promo-cta { opacity: .86; }
 .promo-line:focus-visible { outline: none; }
-.promo-line:focus-visible .promo-cta { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--foreground); }
+.promo-line:focus-visible .promo-cta { box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #0a0a0a; }
 .promo-close {
   position: absolute; right: 10px; top: 50%; translate: 0 -50%;
-  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 99px;
-  color: color-mix(in srgb, var(--foreground) 50%, transparent);
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 10px;
+  color: rgb(10 10 10 / 0.5);
   transition: color .2s, background-color .2s;
 }
-.promo-close:hover { color: var(--foreground); background: rgb(255 255 255 / 0.14); }
+.promo-close:hover { color: #0a0a0a; background: rgb(255 255 255 / 0.4); }
 
 @media (max-width: 639px) {
-  .promo-line { gap: 10px; padding-left: 12px; padding-right: 38px; font-size: 13px; }
+  .promo-line { gap: 10px; padding-left: 12px; padding-right: 38px; font-size: 12.5px; }
   .promo-long, .promo-sep { display: none; }
   .promo-short { display: inline; }
   .promo-emphasis { display: none; }
 }
 @media (min-width: 640px) and (max-width: 899px) { .promo-emphasis { display: none; } }
-
-/* The clouds wait for the motion gate like the other first-screen loops; Reduce Motion stills them. */
 @media (prefers-reduced-motion: reduce) {
   .promo-slot { transition: none; }
 }
@@ -501,11 +397,16 @@ html.promo-off .promo-slot { display: none; }
 .stage-dark, html.light .stage-dark {
   --color-white: #fff; --color-black: #000;
   --pv-bg: #121212; --pv-surface: #1c1c1c; --pv-raised: #262626; --pv-line: rgba(255,255,255,0.08);
-  --pv-text: #f4f3ef; --pv-muted: #a6a49f; --pv-subtle: #6f6d69;
-  --pv-field: #262626; --pv-control: #3a3a3a; --pv-trough: #2a2a2a; --pv-band: #4d3e14;
+  --pv-text: #fafafa; --pv-muted: #b8b8b8; --pv-subtle: #8c8c8c;
+  --pv-field: #262626; --pv-control: #3a3a3a; --pv-trough: #2a2a2a; --pv-band: #3a3a3c; --pv-ink: #fafafa; --pv-ink-on: #0a0a0a; --pv-tint-1: #3a3a3c; --pv-tint-2: #4a4a4c; --pv-tint-3: #5e5e60; --pv-tint-4: #7a7a7c; --pv-tint-5: #9a9a9c; --pv-tint-6: #c4c4c6; --pv-accent: #ff0000; --pv-accent-soft: rgba(255,0,0,0.18); --pv-accent-1: rgba(255,0,0,0.16); --pv-accent-2: rgba(255,0,0,0.34); --pv-accent-3: rgba(255,0,0,0.56); --pv-accent-4: rgba(255,0,0,0.78); --pv-c-blush: #4a2326; --pv-c-mist: #26303d; --pv-c-cream: #3d3625; --pv-c-teal: #213a35; --pv-c-lilac: #362a3e; --pv-c-peach: #3f2d24;
   --pv-shadow: 1;
   /* Liquid glass in the previews (components/previews/piece-liquid.tsx): a translucent body, so the stage shows through. */
-  --pv-glass: rgba(38,38,41,0.62); --pv-glass-solid: #2a2a2d; --pv-glass-shade: rgba(0,0,0,0.24); --pv-glass-light: #3a3a3a; --pv-glass-rim: rgba(255,255,255,0.16); --pv-glass-lift: rgba(0,0,0,0.45); --pv-glass-edge: rgba(255,255,255,0.12);
+  --pv-glass: #262627; --pv-glass-solid: #262627; --pv-glass-shade: rgba(0,0,0,0.18); --pv-glass-light: #3a3a3c; --pv-glass-rim: rgba(255,255,255,0.12); --pv-glass-lift: rgba(0,0,0,0.55); --pv-glass-edge: rgba(255,255,255,0.08);
+  /* Clear glass D1 (2026-12-16): the glass recipe, the selection lens, quiet fill, strong line and status glyph colours. */
+  --pv-glass-bg: linear-gradient(180deg,#2a2a2b,#232324); --pv-glass-ring: inset 0 0 0 .5px rgba(255,255,255,.07), inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 .5px rgba(0,0,0,.5), 0 1px 2px rgba(0,0,0,.2), 0 12px 28px -16px rgba(0,0,0,.8);
+  --pv-lens-bg: linear-gradient(180deg,#3c3c3e,#333335); --pv-lens-ring: inset 0 1px 0 rgba(255,255,255,.14), 0 0 0 .5px rgba(0,0,0,.45), 0 4px 10px -6px rgba(0,0,0,.7);
+  --pv-fill: rgba(255,255,255,0.07); --pv-strong: rgba(255,255,255,0.2); --pv-lens-solid: #3a3a3c; --pv-track: #232324; --pv-pick: #3a3a3c; --pv-ok: #3ccf6a; --pv-bad: #e5483a; --pv-bad-fill: #e5483a;
+  --scrub-accent: #fafafa; --scrub-chip: #3ccf6a; --scrub-down: #ff0000; /* Scrub Chart (data.tsx): ink accent, status words */
   --scrub-line: #f4f3ef; --scrub-surface: #1c1c1c; --scrub-raised: #262626;
 }
 /* The terminal on the CLI stage: lines land one by one after the command is typed. */
@@ -594,44 +495,60 @@ html:not([data-motion]) .pro-shimmer { animation-play-state: paused; }
    Component previews (the iOS mock screens) keep their dark #121212 stage in both themes. */
 html.light {
   color-scheme: light;
-  --background: #f5f5f3;
-  --foreground: #141414;
-  --surface: #efefec;
+  /* Clear glass light (2026-12-16): white page, #f5f5f5 stage, #eeeeeb tray, white well, ink #0a0a0a. */
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --stage: #f5f5f5;
+  --surface: #eeeeeb;
   --surface-2: #ffffff;
   --surface-3: #ffffff;
-  --surface-muted: #e9e9e5;
-  --text-muted: #5f5f5b;
-  --text-subtle: #8a8a86;
-  --accent-soft: rgba(255, 0, 0, 0.1);
-  --grid-color: rgba(0, 0, 0, 0.1);
-  --line: rgba(0, 0, 0, 0.075);
-  --line-strong: rgba(0, 0, 0, 0.14);
-  --card-border: rgba(0, 0, 0, 0.075);
-  --card-border-hover: rgba(0, 0, 0, 0.16);
-  --color-white: #141414;
+  --surface-muted: #e9e9e6;
+  --text-muted: #404040;
+  --text-subtle: #737373;
+  --accent: #ff0000;
+  --accent-foreground: #ffffff;
+  --accent-soft: rgba(255, 0, 0, 0.08);
+  --fill: rgba(10, 10, 10, 0.05);
+  --success: #1f8f45;
+  --danger: #d12f22;
+  --danger-badge: #ff0000;
+  --grid-color: rgba(10, 10, 10, 0.08);
+  --line: rgba(10, 10, 10, 0.08);
+  --line-strong: rgba(10, 10, 10, 0.18);
+  --card-border: rgba(10, 10, 10, 0.08);
+  --card-border-hover: rgba(10, 10, 10, 0.16);
+  --glass: linear-gradient(180deg, #ffffff, #fbfbfb);
+  --glass-lens: #ffffff;
+  --glass-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.9), inset 0 1px 0 #ffffff, 0 0 0 0.5px rgba(10, 10, 10, 0.1), 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 28px -16px rgba(0, 0, 0, 0.22);
+  --glass-shadow-sm: inset 0 1px 0 #ffffff, 0 0 0 0.5px rgba(10, 10, 10, 0.1), 0 1px 2px rgba(0, 0, 0, 0.05);
+  --color-white: #0a0a0a;
   --color-black: #ffffff;
-  --footer-word: #efefec;
-  --footer-slot: #efefec;
+  --footer-word: #f5f5f5;
+  --footer-slot: #f5f5f5;
   --footer-dash: transparent;
-  --beta: #0084d1;
-  --new: #ff005c;            /* same pink in light mode */
+  --beta: var(--foreground);
+  --new: var(--foreground);
   --raised: #ffffff;
   --gold-panel: #ffffff;
   --tag-ink: #3d3d3d;
   --button-2-hover: #2a2a2a;
-  --shadow-float: 0 30px 60px -34px rgb(0 0 0 / 0.28), 0 8px 18px -12px rgb(0 0 0 / 0.14);
+  --shadow-float: var(--glass-shadow);
   /* Preview stage: the Free "paper" palette (palette.ts `paper`), an off-white ground with dark ink. */
-  --pv-bg: #f3f2ee; --pv-surface: #ffffff; --pv-raised: #ffffff; --pv-line: rgba(0,0,0,0.08);
-  --pv-text: #141414; --pv-muted: #5c5a56; --pv-subtle: #8b8984;
-  --pv-field: #ebe9e3; --pv-control: #dcd9d1; --pv-trough: #e3e1db; --pv-band: #ffedba;
+  --pv-bg: #f5f5f5; --pv-surface: #ffffff; --pv-raised: #ffffff; --pv-line: rgba(10,10,10,0.08);
+  --pv-text: #0a0a0a; --pv-muted: #404040; --pv-subtle: #737373;
+  --pv-field: #ececec; --pv-control: #e0e0e0; --pv-trough: #e6e6e6; --pv-band: #e4e4e2; --pv-ink: #0a0a0a; --pv-ink-on: #ffffff; --pv-tint-1: #e4e4e2; --pv-tint-2: #d4d4d2; --pv-tint-3: #bcbcba; --pv-tint-4: #9a9a98; --pv-tint-5: #767674; --pv-tint-6: #4a4a48; --pv-accent: #ff0000; --pv-accent-soft: rgba(255,0,0,0.09); --pv-accent-1: rgba(255,0,0,0.10); --pv-accent-2: rgba(255,0,0,0.26); --pv-accent-3: rgba(255,0,0,0.48); --pv-accent-4: rgba(255,0,0,0.72); --pv-c-blush: #ffd9dc; --pv-c-mist: #d8e4f3; --pv-c-cream: #f4ead2; --pv-c-teal: #d3efe8; --pv-c-lilac: #ead8f4; --pv-c-peach: #f9dfcf;
   /* Card shadows on paper run at about a third of their dark strength, as the Swift pieces do (dark uses 3x). */
   --pv-shadow: 0.36;
-  --pv-glass: rgba(255,255,255,0.55); --pv-glass-solid: #fdfdfb; --pv-glass-shade: rgba(0,0,0,0.10); --pv-glass-light: #ffffff; --pv-glass-rim: rgba(255,255,255,0.9); --pv-glass-lift: rgba(0,0,0,0.10); --pv-glass-edge: rgba(0,0,0,0.10);
+  --pv-glass: #ffffff; --pv-glass-solid: #fdfdfd; --pv-glass-shade: rgba(0,0,0,0.04); --pv-glass-light: #ffffff; --pv-glass-rim: rgba(255,255,255,0.9); --pv-glass-lift: rgba(0,0,0,0.13); --pv-glass-edge: rgba(10,10,10,0.10);
+  --pv-glass-bg: linear-gradient(180deg,#fff,#fbfbfb); --pv-glass-ring: inset 0 0 0 .5px rgba(255,255,255,.9), inset 0 1px 0 #fff, 0 0 0 .5px rgba(10,10,10,.1), 0 1px 2px rgba(0,0,0,.04), 0 12px 28px -16px rgba(0,0,0,.22);
+  --pv-lens-bg: #ffffff; --pv-lens-ring: 0 0 0 .5px rgba(10,10,10,.08), 0 1px 2px rgba(0,0,0,.06), 0 4px 10px -6px rgba(0,0,0,.18);
+  --pv-fill: rgba(10,10,10,0.05); --pv-strong: rgba(10,10,10,0.18); --pv-lens-solid: #ffffff; --pv-track: #e9e9e9; --pv-pick: #ececec; --pv-ok: #1f8f45; --pv-bad: #d12f22; --pv-bad-fill: #e5372b;
+  --scrub-accent: #0a0a0a; --scrub-chip: #1f8f45; --scrub-down: #ff0000;
   /* Scrub Chart's colours are registered properties (initial values are dark), so set them here. */
   --scrub-line: #141414; --scrub-surface: #ffffff; --scrub-raised: #f1efea;
 }
 /* The footer asks for a black ground in dark; in light it sits on the page ground. */
-html.light [data-tone="black"] { --background: #f5f5f3; --surface: #efefec; --surface-2: #ffffff; }
+html.light [data-tone="black"] { --background: #ffffff; --surface: #eeeeeb; --surface-2: #ffffff; }
 
 /* Footer wordmark: solid, in --footer-word (dark / light values). The Pro halftone swell rises
    behind its base from both bottom corners (components/layout/footer.tsx). */
@@ -643,10 +560,10 @@ html.light [data-tone="black"] { --background: #f5f5f3; --surface: #efefec; --su
    empty and the cursor offstage. Done: every letter placed, cursor at rest. */
 .footer-mark-slot { fill: var(--footer-slot); stroke: var(--footer-dash); stroke-width: 1.5px; stroke-dasharray: 7 6; }
 /* A solid stroke as wide as the slot's dashes, so no dash peeks out around a placed letter. */
-.footer-mark-piece { fill: color-mix(in srgb, var(--foreground) 16%, var(--background)); stroke: color-mix(in srgb, var(--foreground) 16%, var(--background)); stroke-width: 2px; }
+.footer-mark-piece { fill: var(--foreground); stroke: var(--foreground); stroke-width: 2px; }
 .footer-mark-letter { transform-box: fill-box; transform-origin: 50% 100%; }
-.footer-mark-ripple { fill: none; stroke: var(--accent); stroke-width: 2.5px; opacity: 0; transform-box: fill-box; transform-origin: center; }
-.footer-mark-pointer { fill: var(--accent); stroke: var(--accent); stroke-width: 2.6px; stroke-linejoin: round; }
+.footer-mark-ripple { fill: none; stroke: var(--foreground); stroke-width: 2.5px; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.footer-mark-pointer { fill: var(--foreground); stroke: var(--foreground); stroke-width: 2.6px; stroke-linejoin: round; }
 .footer-mark-rim { fill: var(--background); stroke: var(--background); stroke-width: 7.5px; stroke-linejoin: round; filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.28)); }
 .footer-mark[data-phase="waiting"] .footer-mark-letter, .footer-mark[data-phase="waiting"] .footer-mark-cursor { opacity: 0; }
 
@@ -719,7 +636,7 @@ html.light [data-tone="black"] { --background: #f5f5f3; --surface: #efefec; --su
    neighbours' panel colour in dark, under an ember cover that runs from the card's top edge past the
    name and fades out over the price. */
 .plan-ink { background: var(--surface-2); overflow: hidden; }
-html.light .plan-ink { background: #ffffff; box-shadow: 0 30px 70px -34px rgb(60 20 80 / 0.28); }
+html.light .plan-ink { background: #ffffff; }
 .plan-cover {
   position: absolute; z-index: -1; pointer-events: none; overflow: hidden;
   inset: -2rem -1.75rem -6rem; mask-image: linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%);
@@ -771,11 +688,9 @@ div:has(+ #nd-sidebar-mobile) { z-index: 50 !important; background: var(--color-
    looked like they scrolled with the page. The docs are an app surface, like the Playground. */
 html:has(#nd-docs-layout), html:has(#nd-docs-layout) body { overscroll-behavior-y: none; }
 
-/* Changelog cards (components/changelog): pastel washes of the tint in both themes, with dark ink.
-   Dark mode mixes into a warm off-white rather than pure white, so the pastels sit softly on the
-   dark page instead of glaring. */
-.changelog-tint { background: linear-gradient(135deg, color-mix(in srgb, var(--tint) 30%, #efece6), color-mix(in srgb, var(--tint) 15%, #efece6)); }
-html.light .changelog-tint { background: linear-gradient(135deg, color-mix(in srgb, var(--tint) 24%, var(--surface)), color-mix(in srgb, var(--tint) 11%, var(--surface))); }
+/* Changelog cards (components/changelog), Clear glass (2026-12-16): the drawing sits in ink on the white
+   well of a tray card in both themes. The entries keep their tint in lib/changelog.ts; chrome carries no hue. */
+.changelog-tint { background: var(--surface-2); }
 
 /* ---------- Animated icons ----------
    Icons move when the control they sit in is pointed at or focused: they play once on the way in,
@@ -860,11 +775,11 @@ html.light .changelog-tint { background: linear-gradient(135deg, color-mix(in sr
 .spa ul { display: flex; flex-direction: column; gap: 1px; }
 .spa-app { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 7px 8px; border-radius: 14px; color: inherit; text-decoration: none; transition: background-color .15s; }
 .spa-app:hover { background: var(--spp-fill, rgb(127 127 127 / .08)); }
-.spa-app.is-here { background: var(--surface-3, var(--spp-fill-2)); }
-.spa-app:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.spa-app.is-here { background: var(--glass-lens); box-shadow: var(--glass-shadow-sm); }
+.spa-app:focus-visible { outline: 2px solid var(--foreground); outline-offset: -2px; }
 .spa-icon { flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--spp-fill, rgb(127 127 127 / .1)); }
 .spa-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.spa-name { font-size: 13px; font-weight: 600; line-height: 1.25; color: var(--foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spa-name { font-size: 13px; font-weight: 500; line-height: 1.25; color: var(--foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .spa-sub { font-size: 11.5px; line-height: 1.3; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .spa-count { flex: none; min-width: 18px; font-size: 11px; color: var(--spp-subtle, var(--text-muted)); text-align: right; font-variant-numeric: tabular-nums; }
 .spa-lock { flex: none; display: grid; place-items: center; width: 18px; color: var(--spp-subtle, var(--text-muted)); }
@@ -873,7 +788,7 @@ html.light .changelog-tint { background: linear-gradient(135deg, color-mix(in sr
 .spa-badge { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; height: 34px; padding: 0 12px 0 6px; border-radius: calc(34px * var(--pill-k));
   background: color-mix(in srgb, var(--background) 82%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1px var(--spp-line); }
 .spa-badge-icon { flex: none; width: 22px; height: 22px; border-radius: 9999px; }
-.spa-badge-name { flex: none; font-size: 12.5px; font-weight: 600; color: var(--foreground); white-space: nowrap; }
+.spa-badge-name { flex: none; font-size: 12.5px; font-weight: 500; color: var(--foreground); white-space: nowrap; }
 .spa-badge-sub { min-width: 0; font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .spa-badge .spa-pro { flex: none; margin: 0; }
 /* With the Pro tag at its end, the badge closes on the same 6px it opens with. */
@@ -1011,16 +926,17 @@ html.light .pv-glass-pass { filter: var(--pv-goo-light) var(--pv-goo-lift); }
   mask-image: radial-gradient(ellipse 46% 64% at 50% 50%, transparent 30%, #000 52%, transparent 100%);
 }
 
-/* White type on Foundation Light (the Pro offer's main card, components/sections/pro-landing.tsx), as on
-   Pro's closing card: the tokens are rebound, so text-muted, the hairlines and the ink button turn over
-   to the colour field. Keep in step with Pro's globals.css. */
+/* Type on Foundation Light (the promo bar, the featured plan cover, the closing band, the agent band).
+   Clear glass (2026-12-16): ink type on every shader surface, in both themes. The tokens are rebound so
+   text-muted, the hairlines and the buttons turn over to the light field. Keep in step with Pro. */
 .grain-ink {
-  --foreground: #ffffff; --background: #141414;
-  --text-muted: rgb(255 255 255 / 0.8); --text-subtle: rgb(255 255 255 / 0.62);
-  --line: rgb(255 255 255 / 0.22); --line-strong: rgb(255 255 255 / 0.32);
+  --foreground: #0a0a0a; --background: #ffffff;
+  --text-muted: rgb(10 10 10 / 0.72); --text-subtle: rgb(10 10 10 / 0.6);
+  --line: rgb(10 10 10 / 0.12); --line-strong: rgb(10 10 10 / 0.2);
+  --glass: rgb(255 255 255 / 0.72);
+  --glass-shadow-sm: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 0 0 0.5px rgb(10 10 10 / 0.08);
+  --glass-shadow: var(--glass-shadow-sm);
   color: var(--foreground); background: transparent; overflow: hidden;
-  /* Foundation Light (2026-12-15) is lighter than the old grain in places: a soft shadow keeps white type legible. */
-  text-shadow: 0 1px 18px rgb(30 0 20 / 0.3);
 }
 
 /* The brand aura (the landing's closing card, components/sections/get-started.tsx, and the Pro offer's
@@ -1029,7 +945,9 @@ html.light .pv-glass-pass { filter: var(--pv-goo-light) var(--pv-goo-lift); }
    not blur filters, and only transforms animate, so it stays on the compositor. It sits under its
    card's content (z-index -1), so the card isolates a stacking context; the mask keeps the top clean.
    Keep in step with Pro's globals.css. */
-.aura {
+/* Clear glass (2026-12-16): decorative glows are retired; the aura no longer paints. */
+.aura { display: none !important; }
+.aura-retired {
   position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
   --aura-o: 0.42;
   mask-image: linear-gradient(to top, #000 0%, #000 22%, transparent 78%);
@@ -1043,8 +961,8 @@ html.light .aura { --aura-o: 0.34; }
   animation: aura-drift var(--aura-d, 22s) ease-in-out infinite alternate;
 }
 .aura > i:nth-child(1) { left: -2%; background: radial-gradient(closest-side, #ffc1d6, transparent); --aura-d: 19s; }
-.aura > i:nth-child(2) { left: 22%; translate: 0 50%; background: radial-gradient(closest-side, #ff8a5c, transparent); --aura-d: 23s; animation-delay: -7s; }
-.aura > i:nth-child(3) { left: 44%; background: radial-gradient(closest-side, #f2361c, transparent); --aura-d: 21s; animation-delay: -13s; }
+.aura > i:nth-child(2) { left: 22%; translate: 0 50%; background: radial-gradient(closest-side, #ff0000, transparent); --aura-d: 23s; animation-delay: -7s; }
+.aura > i:nth-child(3) { left: 44%; background: radial-gradient(closest-side, #ff0000, transparent); --aura-d: 21s; animation-delay: -13s; }
 .aura > i:nth-child(4) { left: 66%; translate: 0 46%; background: radial-gradient(closest-side, #ffc1d6, transparent); --aura-d: 26s; animation-delay: -4s; }
 @keyframes aura-drift {
   0% { transform: translate3d(-8%, 6%, 0) scale(1); }
@@ -1169,23 +1087,73 @@ html.light .aura { --aura-o: 0.34; }
     -webkit-backdrop-filter: none; backdrop-filter: none;
   }
 }
-/* On the white panel the current page sits on the tray colour, like the studios' selected rows. */
-:root:has(.docs-studio) :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active="true"] { background: var(--surface); }
+/* On the white panel the current page is the glass lens (Clear glass selection), weight 500. */
+:root:has(.docs-studio) :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active="true"] { background: var(--glass-lens); box-shadow: var(--glass-shadow-sm); }
 
-/* Create tool pills (2026-12-01, Saivion picked D "Soft tint", light treatment L2): each open tool on /create
-   wears its own clear tint, mint Screenshot Studio, aqua Playground, sage Styles, kept apart from the badge
-   colours (Pro reds, Games violet, Beta blue, New pink, Add-On marigold). components/create/tools.tsx on both sites. */
-.tool-pill { --tp: 18 184 119; --tp-ink: #087249; --tpd: 47 210 138; --tpd-ink: #7fe6b4;
-  background: linear-gradient(rgb(var(--tp) / 0.11), rgb(var(--tp) / 0.11)), var(--surface-2); color: var(--tp-ink); border: 1px solid rgb(var(--tp) / 0.32); }
-.tool-pill > span { background: rgb(var(--tp) / 0.16); }
-.tool-pill[data-tool="playground"] { --tp: 20 179 194; --tp-ink: #076670; --tpd: 34 195 208; --tpd-ink: #7fe0e8; }
-.tool-pill[data-tool="styles"] { --tp: 132 170 30; --tp-ink: #4a6210; --tpd: 168 193 62; --tpd-ink: #cbe06e; }
-.tool-pill[data-tool="iconstudio"] { --tp: 242 153 28; --tp-ink: #8a4a05; --tpd: 255 178 64; --tpd-ink: #ffd08a; }
+/* ---------------------------------------------------------------- Docs, Clear glass (2026-12-16)
+   Type on the house scale (title 32/400, body 15/24 in Text 2, h2 22/400, h3 17/500), code as clear
+   glass cards, tables and callouts as flat hairline panels on the well, tabs with a lens, prev/next as
+   glass, and the search dialog as one glass panel whose current row is the lens. No hue anywhere. */
+.dark, .light {
+  --color-fd-info: var(--text-subtle);
+  --color-fd-idea: var(--text-subtle);
+  --color-fd-warning: var(--foreground);
+  --color-fd-success: var(--success);
+  --color-fd-error: var(--danger);
+}
+#nd-page > h1 { font-size: 32px; font-weight: 400; letter-spacing: -0.025em; line-height: 1.2; }
+#nd-page > h1 + p { font-size: 15px; line-height: 24px; color: var(--text-muted); }
+#nd-page .prose { --tw-prose-body: var(--text-muted); --tw-prose-bullets: var(--text-subtle); --tw-prose-counters: var(--text-subtle); line-height: 1.6; }
+#nd-page .prose :where(h2):not(:where(.not-prose *)) { font-size: 22px; font-weight: 400; letter-spacing: -0.02em; line-height: 1.25; }
+#nd-page .prose :where(h3):not(:where(.not-prose *)) { font-size: 17px; font-weight: 500; letter-spacing: -0.01em; }
+#nd-page .prose :where(h4):not(:where(.not-prose *)) { font-size: 15px; font-weight: 500; }
+#nd-page .prose :where(strong):not(:where(.not-prose *)) { font-weight: 500; }
+/* Inline code: a quiet fill chip, no outline. */
+.prose :where(code):not(:where(pre *, .not-prose *)) { border: 0; background: var(--fill); border-radius: 6px; padding: 2px 5px; font-weight: 400; }
+/* Code blocks: a clear glass card. */
+#nd-page figure.shiki { background: var(--glass); border: 0; border-radius: 18px; box-shadow: var(--glass-shadow-sm); }
+#nd-page figure.shiki > div:first-child { border-radius: 12px; backdrop-filter: none; }
+.showcase-code figure.shiki { box-shadow: none !important; background: transparent !important; }
+/* Tables: the well with hairline rows; a quiet Text 3 header, no zebra or column rules. */
+#nd-page .prose table { background: var(--surface-2); border: 0; border-radius: 18px; box-shadow: inset 0 0 0 1px var(--line); }
+#nd-page .prose th { background: transparent; border-inline-start: 0; color: var(--text-subtle); font-size: 12.5px; font-weight: 500; }
+#nd-page .prose td { border-inline-start: 0; }
+#nd-page .prose :is(th, td):not(tr:last-child *) { border-bottom-color: var(--line); }
+/* Callouts (components/mdx.tsx wraps them as .docs-callout): a flat tray panel, the rule in the type's tone. */
+.docs-callout { background: var(--surface) !important; border: 0 !important; border-radius: 18px !important; box-shadow: none !important; padding: 14px 16px 14px 6px !important; color: var(--text-muted) !important; }
+.docs-callout > div[role="none"] { background: var(--callout-color) !important; opacity: 0.5; }
+/* Fumadocs tabs: tray frame, the panel a well, the current tab ink with an ink rule. */
+#nd-page .prose div:has(> [role="tablist"]):not(.not-prose *) { background: var(--surface); border: 0; border-radius: 22px; padding: 0 4px 4px; }
+#nd-page .prose div:has(> [role="tablist"]):not(.not-prose *) > [role="tabpanel"] { background: var(--surface-2); border-radius: 18px; }
+#nd-page .prose [role="tablist"] button[role="tab"][data-state="active"] { color: var(--foreground); border-color: var(--foreground); }
+/* Steps: ink counters on a fill disc. */
+#nd-page .fd-step::before { background: var(--fill); color: var(--foreground); font-weight: 500; }
+/* Prev / next: glass cards. */
+#nd-page > div:last-child > a.rounded-lg { border: 0; border-radius: 22px; background: var(--glass); box-shadow: var(--glass-shadow-sm); padding: 16px 18px; transition: box-shadow .25s; }
+#nd-page > div:last-child > a.rounded-lg:hover { background: var(--glass); box-shadow: var(--glass-shadow); }
+#nd-page > div:last-child > a.rounded-lg > div { font-weight: 500; color: var(--foreground); }
+/* On this page: Text 3 rows, the current one ink at 500. */
+#nd-toc a[data-active] { color: var(--text-subtle); font-size: 13px; }
+#nd-toc a[data-active="true"] { color: var(--foreground); font-weight: 500; }
+#nd-toc #toc-title { font-size: 12px; color: var(--text-subtle); }
+/* Search dialog (Fumadocs, every page): one glass panel, the current row the lens, a soft scrim. */
+[role="dialog"].bg-fd-popover { background: var(--glass); border: 0; border-radius: 22px; box-shadow: var(--glass-shadow); }
+html.dark [role="dialog"].bg-fd-popover { background: linear-gradient(180deg, #232324, #1e1e1f); }
+[role="dialog"].bg-fd-popover input { font-size: 16px; }
+[role="dialog"].bg-fd-popover button.rounded-lg { border-radius: 14px; }
+[role="dialog"].bg-fd-popover button.rounded-lg.bg-fd-accent { background: var(--glass-lens); box-shadow: var(--glass-shadow-sm); }
+[role="dialog"].bg-fd-popover .border-b { border-color: var(--line); }
+[role="dialog"].bg-fd-popover :is(.rounded-md.border, kbd) { border-radius: 8px; border-color: var(--line-strong); background: transparent; }
+.bg-fd-overlay { background: rgb(10 10 10 / 0.18); }
+html.dark .bg-fd-overlay { background: rgb(0 0 0 / 0.5); }
+
+/* Create tool pills (Clear glass, 2026-12-16): each open tool is a fill chip in ink, its icon tile a
+   step stronger. Since 2026-12-17 the icon itself is the accent red (#ff0000), as on the Create menu
+   rows. components/create/tools.tsx on both sites. */
+.tool-pill { background: var(--fill); color: var(--foreground); border: 1px solid transparent; }
+.tool-pill > span { background: var(--fill); color: #ff0000; }
 /* App Icon Studio: the chip on an effect that goes past Apple's format (baked into a layer, or flat images only). */
-.studio-chip { background: rgb(242 153 28 / 0.14); color: #8a4a05; }
-.dark .studio-chip { background: rgb(255 178 64 / 0.16); color: #ffd08a; }
-.dark .tool-pill { background: linear-gradient(rgb(var(--tpd) / 0.16), rgb(var(--tpd) / 0.16)), var(--surface-2); color: var(--tpd-ink); border-color: rgb(var(--tpd) / 0.4); }
-.dark .tool-pill > span { background: rgb(255 255 255 / 0.08); }
+.studio-chip { background: var(--fill); color: var(--text-muted); }
 
 /* Two-tone icons (components/icons/duo.tsx; 2026-12-01, Saivion picked A2 "Contrast"): a near-ink
    shape over a solid mid grey fill, both a step darker on the current row. A tinted context (the
@@ -1224,84 +1192,48 @@ html.light .aura { --aura-o: 0.34; }
 @keyframes piece-in-lite { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
 @keyframes piece-out-lite { to { opacity: 0; transform: scale(0.985); } }
 
-/* Foundation Light (the foundation-light.tsx component) carries white type, and its pale pearl folds can
-   wash that type out. A thin wine veil, in the Pro badge's own wine, sits over the canvas and the still
-   (::after paints after the canvas the module appends). Keep in step across both sites. */
+/* Foundation Light (the foundation-light.tsx component) carries ink type (Clear glass, 2026-12-16). A
+   pale veil sits over the canvas and the still (::after paints after the canvas the module appends), so
+   ink stays legible on its reds. Light since 2026-12-17 (Chrome red, ~20%) so the accent leads. Keep in step across both sites. */
 .foundation-light::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(180deg, rgb(58 6 16 / 0.36), rgb(58 6 16 / 0.2));
+  background: linear-gradient(180deg, rgb(255 247 249 / 0.22), rgb(255 247 249 / 0.18));
 }
 
-/* ---------- The landing frame (components/landing/frame.tsx, Saivion's Grid pick, 2026-12-15, same as Pro) ----------
-   Hairlines at the content edges run the whole page; a mirrored mosaic of blocks fills the gutters only;
-   shooting stars run along the gutter lines (components/landing/grid-stars.tsx). Inside the content edges the page stays clear. lg and up only. */
+/* ---------- The landing frame (components/landing/frame.tsx), Clear glass (2026-12-16) ----------
+   Plain gutter hairlines and nothing else: a hatched band between a line 24px outside each content edge
+   and a second one 48px further out, running the whole page, the footer included. The old mosaic, textures, travelling glows and
+   shooting stars are retired (their files stay). lg and up only. */
 .landing-frame {
   --lf-half: min(50% - 48px, calc(var(--container) / 2 - 48px));
   --lf-l: calc(50% - var(--lf-half));
   --lf-r: calc(50% + var(--lf-half));
-  /* Where the page's content starts: the promo bar and the navbar sit above it. */
   --lf-top: calc(var(--nav-h) + var(--promo-h));
 }
 .landing-rails, .landing-gutters { display: none; }
 @media (min-width: 1024px) {
-  /* The frame's lines run the whole page, top to bottom, the footer included: the frame hands its
-     lines' containing block up to <body> (the frame and <main> step out of positioning), so the gutters
-     span the document, not only the landing's own sections. */
   body:has(.landing-frame) { position: relative; }
   main:has(.landing-frame), .landing-frame { position: static; }
+  /* The two rails hold a hatched band between them (Saivion's pick E, 2026-12-17): two hairlines with
+     fine 45 degree lines filling the 47px strip, so the gutter reads as one quiet band, not two lines. */
   .landing-frame::before {
     content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
     background:
-      linear-gradient(var(--line-strong), var(--line-strong)) var(--lf-l) 0 / 1px 100% no-repeat,
-      linear-gradient(var(--line-strong), var(--line-strong)) var(--lf-r) 0 / 1px 100% no-repeat;
+      linear-gradient(var(--line), var(--line)) calc(var(--lf-l) - 72px) 0 / 1px 100% no-repeat,
+      linear-gradient(var(--line), var(--line)) calc(var(--lf-l) - 24px) 0 / 1px 100% no-repeat,
+      linear-gradient(var(--line), var(--line)) calc(var(--lf-r) + 24px) 0 / 1px 100% no-repeat,
+      linear-gradient(var(--line), var(--line)) calc(var(--lf-r) + 72px) 0 / 1px 100% no-repeat;
   }
-  /* The gutter grid: one fixed random mosaic of blocks on a 50px lattice (4x4, 2x2, 2x1 and 1x2
-     units, every block edge on the 100px columns or halves of them), measured outward from each content
-     edge and mirrored, so the left gutter is the right one in a mirror at any width. It runs up beside
-     the navbar too: the navbar's band shows only the 100px columns, and the mosaic's first row starts
-     at the navbar's bottom edge. Source: the tile generator in the landing rebuild notes. */
-  .landing-gutters { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-  .landing-gutter { position: absolute; top: 0; bottom: 0; }
-  .landing-gutter[data-side="l"] { left: 0; width: var(--lf-l); }
-  .landing-gutter[data-side="r"] { left: calc(var(--lf-r) + 1px); right: 0; transform: scaleX(-1); }
-  .landing-gutter::before {
-    content: ""; position: absolute; inset: 0 0 auto; height: var(--lf-top);
-    background: repeating-linear-gradient(to left, transparent 0 99px, var(--line) 99px 100px);
+  /* The hatch lives on its own box: a percentage background-position resolves against the box minus the
+     layer's width, so a 47px layer placed like the 1px lines would land 23px off. */
+  .landing-frame::after {
+    --lf-hatch: repeating-linear-gradient(-45deg, var(--line) 0 1px, transparent 1px 7px);
+    content: ""; position: absolute; top: 0; bottom: 0; z-index: -1; pointer-events: none;
+    left: calc(var(--lf-l) - 71px); right: calc(100% - var(--lf-r) - 72px);
+    background: var(--lf-hatch) left top / 47px 100% no-repeat, var(--lf-hatch) right top / 47px 100% no-repeat;
   }
-  .landing-gutter::after {
-    content: ""; position: absolute; inset: var(--lf-top) 0 0; background: var(--line);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1600'%3E%3Cpath d='M0 0.5H100M100 0.5H150M150 0.5H200M200 0.5H300M300 0.5H350M350 0.5H400M0 100.5H200M200 100.5H300M300 100.5H350M350 100.5H400M200 150.5H300M200 200.5H400M0 300.5H100M100 300.5H200M0 400.5H200M200 400.5H400M0 600.5H200M200 600.5H300M300 600.5H400M200 650.5H300M0 700.5H100M100 700.5H200M200 700.5H300M300 700.5H400M0 800.5H100M300 800.5H350M350 800.5H400M0 900.5H200M200 900.5H400M0 1100.5H100M100 1100.5H200M200 1100.5H400M0 1200.5H200M200 1200.5H300M300 1200.5H400M200 1250.5H300M300 1250.5H400M200 1300.5H400M0 1400.5H50M50 1400.5H100M100 1400.5H300M300 1400.5H400M0 1500.5H100M100 1500.5H200M200 1500.5H300M300 1500.5H400M100 1550.5H200M300 1550.5H400M0.5 0V100M0.5 100V300M0.5 300V400M0.5 400V600M0.5 600V700M0.5 700V800M0.5 800V900M0.5 900V1100M0.5 1100V1200M0.5 1200V1400M0.5 1400V1500M0.5 1500V1600M50.5 1400V1500M100.5 0V100M100.5 300V400M100.5 700V900M100.5 1100V1200M100.5 1400V1500M100.5 1500V1550M100.5 1550V1600M150.5 0V100M200.5 0V100M200.5 100V150M200.5 150V200M200.5 200V400M200.5 400V600M200.5 600V650M200.5 650V700M200.5 700V900M200.5 900V1100M200.5 1100V1200M200.5 1200V1250M200.5 1250V1300M200.5 1300V1400M200.5 1500V1600M300.5 0V100M300.5 100V200M300.5 600V700M300.5 700V800M300.5 800V900M300.5 1200V1250M300.5 1250V1300M300.5 1400V1500M300.5 1500V1550M300.5 1550V1600M350.5 0V100M350.5 100V200M350.5 800V900' stroke='black' stroke-width='1' fill='none' shape-rendering='crispEdges'/%3E%3C/svg%3E") right top / 400px 1600px repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1600'%3E%3Cpath d='M0 0.5H100M100 0.5H150M150 0.5H200M200 0.5H300M300 0.5H350M350 0.5H400M0 100.5H200M200 100.5H300M300 100.5H350M350 100.5H400M200 150.5H300M200 200.5H400M0 300.5H100M100 300.5H200M0 400.5H200M200 400.5H400M0 600.5H200M200 600.5H300M300 600.5H400M200 650.5H300M0 700.5H100M100 700.5H200M200 700.5H300M300 700.5H400M0 800.5H100M300 800.5H350M350 800.5H400M0 900.5H200M200 900.5H400M0 1100.5H100M100 1100.5H200M200 1100.5H400M0 1200.5H200M200 1200.5H300M300 1200.5H400M200 1250.5H300M300 1250.5H400M200 1300.5H400M0 1400.5H50M50 1400.5H100M100 1400.5H300M300 1400.5H400M0 1500.5H100M100 1500.5H200M200 1500.5H300M300 1500.5H400M100 1550.5H200M300 1550.5H400M0.5 0V100M0.5 100V300M0.5 300V400M0.5 400V600M0.5 600V700M0.5 700V800M0.5 800V900M0.5 900V1100M0.5 1100V1200M0.5 1200V1400M0.5 1400V1500M0.5 1500V1600M50.5 1400V1500M100.5 0V100M100.5 300V400M100.5 700V900M100.5 1100V1200M100.5 1400V1500M100.5 1500V1550M100.5 1550V1600M150.5 0V100M200.5 0V100M200.5 100V150M200.5 150V200M200.5 200V400M200.5 400V600M200.5 600V650M200.5 650V700M200.5 700V900M200.5 900V1100M200.5 1100V1200M200.5 1200V1250M200.5 1250V1300M200.5 1300V1400M200.5 1500V1600M300.5 0V100M300.5 100V200M300.5 600V700M300.5 700V800M300.5 800V900M300.5 1200V1250M300.5 1250V1300M300.5 1400V1500M300.5 1500V1550M300.5 1550V1600M350.5 0V100M350.5 100V200M350.5 800V900' stroke='black' stroke-width='1' fill='none' shape-rendering='crispEdges'/%3E%3C/svg%3E") right top / 400px 1600px repeat;
-  }
-  /* Some blocks hold a texture (Saivion, 2026-12-15): dots, a 45 degree hatch or a fine 12.5px grid,
-     inset 4px from the block's lines. Same tile size and anchor as the mosaic, from the fill generator
-     in the landing rebuild notes. */
-  .landing-fill {
-    position: absolute; inset: var(--lf-top) 0 0; background: var(--line-strong);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1600'%3E%3Cdefs%3E%3Cpattern id='d' width='14' height='14' patternUnits='userSpaceOnUse'%3E%3Crect x='6.5' y='6.5' width='1.25' height='1.25' fill='black'/%3E%3C/pattern%3E%3Cpattern id='h' width='8' height='8' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'%3E%3Crect width='1' height='8' fill='black'/%3E%3C/pattern%3E%3Cpattern id='f' width='12.5' height='12.5' patternUnits='userSpaceOnUse'%3E%3Cpath d='M0 .5H12.5M.5 0V12.5' stroke='black' stroke-width='1'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='4' y='404' width='193' height='193' fill='url(%23d)'/%3E%3Crect x='104' y='704' width='93' height='193' fill='url(%23h)'/%3E%3Crect x='304' y='704' width='93' height='93' fill='url(%23f)'/%3E%3Crect x='204' y='904' width='193' height='193' fill='url(%23d)'/%3E%3Crect x='4' y='1104' width='93' height='93' fill='url(%23h)'/%3E%3Crect x='104' y='1104' width='93' height='93' fill='url(%23f)'/%3E%3Crect x='204' y='1304' width='193' height='93' fill='url(%23d)'/%3E%3Crect x='304' y='1404' width='93' height='93' fill='url(%23h)'/%3E%3Crect x='204' y='1504' width='93' height='93' fill='url(%23f)'/%3E%3C/svg%3E") right top / 400px 1600px repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1600'%3E%3Cdefs%3E%3Cpattern id='d' width='14' height='14' patternUnits='userSpaceOnUse'%3E%3Crect x='6.5' y='6.5' width='1.25' height='1.25' fill='black'/%3E%3C/pattern%3E%3Cpattern id='h' width='8' height='8' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'%3E%3Crect width='1' height='8' fill='black'/%3E%3C/pattern%3E%3Cpattern id='f' width='12.5' height='12.5' patternUnits='userSpaceOnUse'%3E%3Cpath d='M0 .5H12.5M.5 0V12.5' stroke='black' stroke-width='1'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='4' y='404' width='193' height='193' fill='url(%23d)'/%3E%3Crect x='104' y='704' width='93' height='193' fill='url(%23h)'/%3E%3Crect x='304' y='704' width='93' height='93' fill='url(%23f)'/%3E%3Crect x='204' y='904' width='193' height='193' fill='url(%23d)'/%3E%3Crect x='4' y='1104' width='93' height='93' fill='url(%23h)'/%3E%3Crect x='104' y='1104' width='93' height='93' fill='url(%23f)'/%3E%3Crect x='204' y='1304' width='193' height='93' fill='url(%23d)'/%3E%3Crect x='304' y='1404' width='93' height='93' fill='url(%23h)'/%3E%3Crect x='204' y='1504' width='93' height='93' fill='url(%23f)'/%3E%3C/svg%3E") right top / 400px 1600px repeat;
-  }
-  /* Colour travelling along the grid: small glows in the hero ribbon's warm-to-iris colours, scattered by
-     components/landing/frame.tsx (Glow), drift up or down each gutter, seen only through the mosaic's
-     lines, so blocks light up here and there as one passes. */
-  .landing-glow {
-    position: absolute; inset: var(--lf-top) 0 0; overflow: hidden; opacity: 0.4;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1600'%3E%3Cpath d='M0 0.5H100M100 0.5H150M150 0.5H200M200 0.5H300M300 0.5H350M350 0.5H400M0 100.5H200M200 100.5H300M300 100.5H350M350 100.5H400M200 150.5H300M200 200.5H400M0 300.5H100M100 300.5H200M0 400.5H200M200 400.5H400M0 600.5H200M200 600.5H300M300 600.5H400M200 650.5H300M0 700.5H100M100 700.5H200M200 700.5H300M300 700.5H400M0 800.5H100M300 800.5H350M350 800.5H400M0 900.5H200M200 900.5H400M0 1100.5H100M100 1100.5H200M200 1100.5H400M0 1200.5H200M200 1200.5H300M300 1200.5H400M200 1250.5H300M300 1250.5H400M200 1300.5H400M0 1400.5H50M50 1400.5H100M100 1400.5H300M300 1400.5H400M0 1500.5H100M100 1500.5H200M200 1500.5H300M300 1500.5H400M100 1550.5H200M300 1550.5H400M0.5 0V100M0.5 100V300M0.5 300V400M0.5 400V600M0.5 600V700M0.5 700V800M0.5 800V900M0.5 900V1100M0.5 1100V1200M0.5 1200V1400M0.5 1400V1500M0.5 1500V1600M50.5 1400V1500M100.5 0V100M100.5 300V400M100.5 700V900M100.5 1100V1200M100.5 1400V1500M100.5 1500V1550M100.5 1550V1600M150.5 0V100M200.5 0V100M200.5 100V150M200.5 150V200M200.5 200V400M200.5 400V600M200.5 600V650M200.5 650V700M200.5 700V900M200.5 900V1100M200.5 1100V1200M200.5 1200V1250M200.5 1250V1300M200.5 1300V1400M200.5 1500V1600M300.5 0V100M300.5 100V200M300.5 600V700M300.5 700V800M300.5 800V900M300.5 1200V1250M300.5 1250V1300M300.5 1400V1500M300.5 1500V1550M300.5 1550V1600M350.5 0V100M350.5 100V200M350.5 800V900' stroke='black' stroke-width='1' fill='none' shape-rendering='crispEdges'/%3E%3C/svg%3E") right top / 400px 1600px repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1600'%3E%3Cpath d='M0 0.5H100M100 0.5H150M150 0.5H200M200 0.5H300M300 0.5H350M350 0.5H400M0 100.5H200M200 100.5H300M300 100.5H350M350 100.5H400M200 150.5H300M200 200.5H400M0 300.5H100M100 300.5H200M0 400.5H200M200 400.5H400M0 600.5H200M200 600.5H300M300 600.5H400M200 650.5H300M0 700.5H100M100 700.5H200M200 700.5H300M300 700.5H400M0 800.5H100M300 800.5H350M350 800.5H400M0 900.5H200M200 900.5H400M0 1100.5H100M100 1100.5H200M200 1100.5H400M0 1200.5H200M200 1200.5H300M300 1200.5H400M200 1250.5H300M300 1250.5H400M200 1300.5H400M0 1400.5H50M50 1400.5H100M100 1400.5H300M300 1400.5H400M0 1500.5H100M100 1500.5H200M200 1500.5H300M300 1500.5H400M100 1550.5H200M300 1550.5H400M0.5 0V100M0.5 100V300M0.5 300V400M0.5 400V600M0.5 600V700M0.5 700V800M0.5 800V900M0.5 900V1100M0.5 1100V1200M0.5 1200V1400M0.5 1400V1500M0.5 1500V1600M50.5 1400V1500M100.5 0V100M100.5 300V400M100.5 700V900M100.5 1100V1200M100.5 1400V1500M100.5 1500V1550M100.5 1550V1600M150.5 0V100M200.5 0V100M200.5 100V150M200.5 150V200M200.5 200V400M200.5 400V600M200.5 600V650M200.5 650V700M200.5 700V900M200.5 900V1100M200.5 1100V1200M200.5 1200V1250M200.5 1250V1300M200.5 1300V1400M200.5 1500V1600M300.5 0V100M300.5 100V200M300.5 600V700M300.5 700V800M300.5 800V900M300.5 1200V1250M300.5 1250V1300M300.5 1400V1500M300.5 1500V1550M300.5 1550V1600M350.5 0V100M350.5 100V200M350.5 800V900' stroke='black' stroke-width='1' fill='none' shape-rendering='crispEdges'/%3E%3C/svg%3E") right top / 400px 1600px repeat;
-  }
-  .landing-glow b {
-    position: absolute; top: 0; will-change: transform;
-    background: radial-gradient(closest-side, var(--glow) 40%, transparent);
-    animation: landing-glow 20s linear infinite;
-  }
-  .landing-glow b[data-up] { animation-name: landing-glow-up; }
-  .landing-rails { display: block; position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-  .landing-probe { position: absolute; left: var(--lf-l); right: calc(100% - var(--lf-r)); top: var(--lf-top); height: 0; }
-  .landing-stars { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
 }
-@media (prefers-reduced-motion: reduce) { .landing-glow { animation: none; opacity: 0; } }
-/* A tile's hairline ring, in both themes. */
-.landing-tile { box-shadow: 0 0 0 1px var(--line); }
+/* A landing tile: the tray, no ring and no shadow (Clear glass). */
+.landing-tile { box-shadow: none; }
 /* The added line in the landing's agent window diff (components/landing/agent-window.tsx). */
-.agent-add { background: #12301a; color: #9be3a8; }
-html.light .agent-add { background: #eef7ee; color: #1f5f2a; }
+.agent-add { background: var(--fill); color: var(--success); }

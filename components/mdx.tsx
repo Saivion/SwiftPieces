@@ -1,12 +1,18 @@
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
-import { Callout } from "fumadocs-ui/components/callout";
+import { Callout as FdCallout } from "fumadocs-ui/components/callout";
+import type { ComponentProps } from "react";
 import { Step, Steps } from "fumadocs-ui/components/steps";
 import { Showcase } from "@/components/docs/showcase";
 import { PieceFacts } from "@/components/docs/piece-facts";
 import { BlockFacts, ProBlockFacts } from "@/components/blocks/block-facts";
 import { CompactCode } from "@/components/docs/compact-code";
+
+/** Fumadocs' callout as a flat Clear glass panel (app/globals.css, .docs-callout). */
+function Callout({ className, ...props }: ComponentProps<typeof FdCallout>) {
+  return <FdCallout {...props} className={className ? `docs-callout ${className}` : "docs-callout"} />;
+}
 
 export function getMDXComponents(components?: MDXComponents) {
   return {

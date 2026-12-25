@@ -63,10 +63,10 @@ public struct SwipeDeck<Item: Identifiable, Card: View>: View {
         public var symbol: String?
         /// The badge's glass tint, while it is out. It drains to clear glass as the badge melts back into the card.
         public var fill: Color
-        /// Badge text and glyph color. Keep 4.5:1 contrast against `fill`; the house ink reads on every house tint.
+        /// Badge text and glyph color. Keep 4.5:1 contrast against `fill`.
         public var ink: Color
 
-        public init(title: String, symbol: String? = nil, fill: Color, ink: Color = Color(red: 0.078, green: 0.078, blue: 0.078)) {
+        public init(title: String, symbol: String? = nil, fill: Color, ink: Color = Color(red: 0.039, green: 0.039, blue: 0.039)) {
             self.title = title
             self.symbol = symbol
             self.fill = fill
@@ -90,11 +90,11 @@ public struct SwipeDeck<Item: Identifiable, Card: View>: View {
         public var emptyMessage: String?
 
         public init(
-            leading: Badge? = Badge(title: "Skip", symbol: "xmark", fill: Color(red: 1, green: 0, blue: 0)),
-            trailing: Badge? = Badge(title: "Keep", symbol: "heart.fill", fill: Color(red: 0, green: 0.769, blue: 0.655)),
-            top: Badge? = Badge(title: "Save", symbol: "bookmark.fill", fill: Color(red: 1, green: 0.761, blue: 0.102)),
+            leading: Badge? = Badge(title: "Skip", symbol: "xmark", fill: .clear, ink: .primary),
+            trailing: Badge? = Badge(title: "Keep", symbol: "heart.fill", fill: .primary, ink: Color(uiColor: .systemBackground)),
+            top: Badge? = Badge(title: "Save", symbol: "bookmark.fill", fill: .clear, ink: .primary),
             cornerRadius: CGFloat = 34,
-            shadowOpacity: Double = 0.12,
+            shadowOpacity: Double = 0.1,
             emptyMessage: String? = "All caught up"
         ) {
             self.leading = leading
@@ -105,7 +105,7 @@ public struct SwipeDeck<Item: Identifiable, Card: View>: View {
             self.emptyMessage = emptyMessage
         }
 
-        /// House defaults: Skip on signal red, Keep on sage, Save on butter glass, and an "All caught up" slot.
+        /// House defaults (Clear glass): Skip and Save on clear glass with ink, Keep on ink glass, and an "All caught up" slot.
         public static var standard: Style { Style() }
         /// No badges and no empty slot: only the stack.
         public static var plain: Style { Style(leading: nil, trailing: nil, top: nil, emptyMessage: nil) }
@@ -172,7 +172,7 @@ public struct SwipeDeck<Item: Identifiable, Card: View>: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .contentShape(.rect)
         .gesture(drag, isEnabled: !isThrowing && !items.isEmpty)
@@ -202,8 +202,8 @@ public struct SwipeDeck<Item: Identifiable, Card: View>: View {
         let isTop = index == 0
         let isSpare = index == visibleCount
         let keyOpacity = shadow * (isTop ? 1 + lift * 0.6 : 0.7)
-        let keyRadius: CGFloat = isTop ? 18 + lift * 10 : 12
-        let keyY: CGFloat = isTop ? 12 + lift * 6 : 8
+        let keyRadius: CGFloat = isTop ? 14 + lift * 10 : 10
+        let keyY: CGFloat = isTop ? 8 + lift * 6 : 6
         // Swings around the edge opposite the finger: a card held low pivots from its top.
         let swing = isTop && !reduceMotion ? Double(translation.width / size.width) * 14 * (grabbedLow ? -1 : 1) : 0
         // While a card flies off, the ones beneath rise on their own follow-through springs, each a beat after the
@@ -215,7 +215,7 @@ public struct SwipeDeck<Item: Identifiable, Card: View>: View {
                 card
                     // Cards further down sit in shade, and brighten as they rise.
                     .brightness(-0.05 * min(depth, 2))
-                    .shadow(color: .black.opacity(shadow * 0.5), radius: 1, y: 1)
+                    // One soft shadow (Clear glass), deepening as the top card lifts.
                     .shadow(color: .black.opacity(keyOpacity), radius: keyRadius, y: keyY)
                     .scaleEffect(1 - 0.05 * depth)
                     .offset(y: 16 * depth)
@@ -251,9 +251,9 @@ public struct SwipeDeck<Item: Identifiable, Card: View>: View {
             .overlay {
                 VStack(spacing: 8) {
                     Image(systemName: "checkmark")
-                        .font(.title2.weight(.semibold))
+                        .font(.title2.weight(.medium))
                     Text(message)
-                        .font(.system(.title3, weight: .semibold))
+                        .font(.system(.title3, weight: .medium))
                         .tracking(-0.4)
                         .multilineTextAlignment(.center)
                 }
@@ -420,10 +420,10 @@ public struct SwipeDeck<Item: Identifiable, Card: View>: View {
                 HStack(spacing: 6) {
                     if let symbol = badge.symbol {
                         Image(systemName: symbol)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.subheadline.weight(.medium))
                     }
                     Text(badge.title)
-                        .font(.system(.title3, weight: .semibold))
+                        .font(.system(.title3, weight: .medium))
                         .tracking(-0.4)
                         .lineLimit(1)
                 }
@@ -433,7 +433,7 @@ public struct SwipeDeck<Item: Identifiable, Card: View>: View {
                 .frame(minHeight: height)
                 .fixedSize()
                 // Its tint drains as it melts, so it leaves as clear glass rather than a coloured blot.
-                .pieceLiquid(Capsule(), tint: out ? badge.fill : nil, interactive: false)
+                .pieceLiquid(PieceSquircle(), tint: out ? badge.fill : nil, interactive: false)
                 // Through the glass, so the words swell with their capsule (a scaleEffect on glass leaves them behind).
                 .pieceLiquidScale(scale)
                 .animation(locked ? motion.success : motion.snap, value: locked)
@@ -495,7 +495,7 @@ public struct SwipeDeck<Item: Identifiable, Card: View>: View {
 
 // MARK: - Example
 
-/// Tonight's dinner: recipe cards as solid blocks, each with a plate of colour cropped by its corner, the cooking
+/// Tonight's dinner: recipe cards as solid blocks, each with a red plate cropped by its corner, the cooking
 /// time set large, and the dish under a hairline.
 private struct SwipeDeckExample: View {
     struct Recipe: Identifiable {
@@ -510,18 +510,17 @@ private struct SwipeDeckExample: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var command: Edge?
     @State private var recipes: [Recipe] = [
-        Recipe(id: 0, title: "Miso aubergine", detail: "Vegetarian  ·  Serves 2", minutes: 25, fill: Self.sky, bowl: Self.tangerine),
-        Recipe(id: 1, title: "Lemon orzo", detail: "One pot  ·  Serves 4", minutes: 20, fill: Self.butter, bowl: Self.sage),
-        Recipe(id: 2, title: "Green curry", detail: "Spicy  ·  Serves 3", minutes: 35, fill: Self.sage, bowl: Self.butter),
-        Recipe(id: 3, title: "Harissa chickpeas", detail: "Vegan  ·  Serves 2", minutes: 30, fill: Self.lilac, bowl: Self.tangerine)
+        Recipe(id: 0, title: "Miso aubergine", detail: "Vegetarian  ·  Serves 2", minutes: 25, fill: Self.card, bowl: Self.plate),
+        Recipe(id: 1, title: "Lemon orzo", detail: "One pot  ·  Serves 4", minutes: 20, fill: Self.card, bowl: Self.plate),
+        Recipe(id: 2, title: "Green curry", detail: "Spicy  ·  Serves 3", minutes: 35, fill: Self.card, bowl: Self.plate),
+        Recipe(id: 3, title: "Harissa chickpeas", detail: "Vegan  ·  Serves 2", minutes: 30, fill: Self.card, bowl: Self.plate)
     ]
 
-    private static let ink = Color(red: 0.078, green: 0.078, blue: 0.078)
-    private static let tangerine = Color(red: 1, green: 0, blue: 0)
-    private static let sky = Color(red: 0.18, green: 0.545, blue: 1)
-    private static let butter = Color(red: 1, green: 0.761, blue: 0.102)
-    private static let sage = Color(red: 0, green: 0.769, blue: 0.655)
-    private static let lilac = Color(red: 1, green: 0, blue: 0.361)
+    // Neutral cards (Clear glass): white or graphite, ink that follows the appearance, and one red element, the plate
+    // in the accent red #FF0000.
+    private static let ink = swipeDeckAdaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+    private static let card = swipeDeckAdaptive(light: 0xFFFFFF, dark: 0x1C1C1C)
+    private static let plate = Color(red: 1, green: 0, blue: 0)
 
     var body: some View {
         SwipeDeck(items: $recipes, swipe: $command) { _, _ in } card: { recipe in
@@ -529,7 +528,7 @@ private struct SwipeDeckExample: View {
         }
         .frame(width: 300, height: 390)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(colorScheme == .dark ? Color(red: 0.071, green: 0.071, blue: 0.071) : Color(red: 0.953, green: 0.949, blue: 0.933))
+        .background(colorScheme == .dark ? Color(red: 0.071, green: 0.071, blue: 0.071) : Color(red: 0.961, green: 0.961, blue: 0.961))
     }
 
     private struct RecipeCard: View {
@@ -551,16 +550,16 @@ private struct SwipeDeckExample: View {
                 .overlay {
                     VStack(alignment: .leading, spacing: 0) {
                         Text("TONIGHT")
-                            .font(.caption2.weight(.semibold))
+                            .font(.caption2.weight(.medium))
                             .tracking(1.2)
                         Spacer(minLength: 8)
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Text("\(recipe.minutes)")
-                                .font(.system(size: 132, weight: .semibold))
+                                .font(.system(size: 132, weight: .regular))
                                 .tracking(-7)
                                 .monospacedDigit()
                             Text("min")
-                                .font(.headline.weight(.semibold))
+                                .font(.headline.weight(.medium))
                         }
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
@@ -571,13 +570,13 @@ private struct SwipeDeckExample: View {
                             .padding(.top, 4)
                             .accessibilityHidden(true)
                         Text(recipe.title)
-                            .font(.system(size: 29, weight: .semibold))
+                            .font(.system(size: 29, weight: .regular))
                             .tracking(-1)
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                             .padding(.top, 16)
                         Text(recipe.detail)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.subheadline.weight(.medium))
                             .opacity(0.62)
                             .padding(.top, 2)
                     }
@@ -588,6 +587,14 @@ private struct SwipeDeckExample: View {
                 .clipShape(shape)
         }
     }
+}
+
+/// A house colour that follows the interface style, from two 0xRRGGBB values.
+private func swipeDeckAdaptive(light: UInt32, dark: UInt32) -> Color {
+    Color(uiColor: UIColor { @Sendable traits in
+        let hex = traits.userInterfaceStyle == .dark ? dark : light
+        return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+    })
 }
 
 #Preview("Light") {
@@ -738,7 +745,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -778,8 +785,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -796,8 +812,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -840,16 +856,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -876,6 +893,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -1018,9 +1055,9 @@ Swipeable card stack over Identifiable data. The deck removes the top item from 
 - The cards beneath rise with the drag, the second card first and each deeper one a little later along it, from 0.95 scale and 16pt lower per step. When a card is thrown, the cards beneath finish rising on follow-through springs, each a beat after the one above, so the next card settles into place with a little give. One more card than `visibleCount` waits invisibly at the back and fades up as the top card leaves, so nothing pops in.
 - Rotation is 14° per card width, pivoting on the edge opposite your finger: grab the top half and it swings from its base, grab the bottom half and it swings from its top. Catch the card on its way home and it keeps its pivot until the swing has landed, so it never jumps sideways. Reduce Motion drops the rotation, returns home without overshoot and fades the card out in place instead of throwing it, then steps the stack up on a short spring without overshoot. Badges fade in and out where they rest instead of budding, and keep their size instead of swelling and stamping.
 - `swipe:` is a command binding: set it to a direction to throw programmatically (from buttons, a keyboard shortcut, or a preview loop); the deck resets it to nil. VoiceOver gets "Swipe right", "Swipe left", and "Swipe up" actions on the top card.
-- Give the deck an explicit frame; cards are sized to fill it.
+- Give the deck an explicit frame; cards are sized to fill it. The example's recipe cards are white (graphite in dark) with ink type and one red element, a plate in the accent red `#FF0000` cropped by the top corner.
 - Outcome badges are tinted liquid glass. Once the top card is a fifth of the way to a threshold, the badge for that direction (Skip, Keep, Save by default) buds in through the card's edge on the liquid split spring: the card's edge hides it until it emerges, and its glyph and title blur in just after it leaves. Badges rest where they stay in view however far the card travels, even in a full-width deck: Skip and Keep at the top centre, budding in through the top edge from the side the card is heading for, and Save at the bottom centre, rising through the bottom edge the way the card is going, since the top goes off screen first. A badge swells a little toward the threshold under the finger, and stamps on with the success spring's give as the drag crosses it. Turn the card another way and it melts back out the way it came, with no bounce, its tint draining to clear glass, while the new direction's badge buds in past it; let the card come home and it melts away once the card is nearly there. A thrown card takes its badge with it, and the card that rises starts with none. The threshold tick never doubles up with a throw's impact. Cards further down sit in shade and brighten as they rise, and the top card's shadow deepens with the drag.
-- `style:` (`SwipeDeck.Style`) sets the three `SwipeDeck.Badge` values (title, symbol, `fill` as the glass tint, `ink`; nil hides one), `cornerRadius` (which also clips the badges to your card's outline), `shadowOpacity`, and `emptyMessage`, a dashed slot drawn when the deck runs out. `.plain` turns badges and the slot off. VoiceOver actions use the badge titles. All text is semibold.
+- `style:` (`SwipeDeck.Style`) sets the three `SwipeDeck.Badge` values (title, symbol, `fill` as the glass tint, `ink`; nil hides one), `cornerRadius` (which also clips the badges to your card's outline), `shadowOpacity`, and `emptyMessage`, a dashed slot drawn when the deck runs out. `.plain` turns badges and the slot off. VoiceOver actions use the badge titles. All text is medium. Badges default to clear glass with ink for Skip and Save, and full ink with a light label for Keep.
 - **v2.2:** the solid badges that faded in over the card became tinted liquid glass that buds in through the card's edge and melts back out. Skip and Keep moved from the top corners to the top centre.
 
 ## Usage

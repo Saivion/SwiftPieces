@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Stretch Header
-// description: "A hero header for your own ScrollView and NavigationStack: a semibold display title and uppercase eyebrow over a solid block hero that stretches on overscroll, a title that shrinks toward the real navigation bar, a row of liquid glass stat pills that pins under the bar, and a solid bar that fades in."
+// description: "A hero header for your own ScrollView and NavigationStack: a light display title and uppercase eyebrow over a plain hero that stretches on overscroll, a title that shrinks toward the real navigation bar, a row of liquid glass stat pills that pins under the bar, and a solid bar that fades in."
 // category: navigation
 // version: "2.2.0"
 // pro: settings-screen
@@ -16,8 +16,8 @@ import SwiftUI
 ///   - height: Resting hero height in points.
 ///   - progress: Written by the header: 0 while expanded, 1 once collapsed behind the bar. Pass the same state to `.stretchHeaderBar`.
 ///   - eyebrow: Optional small uppercase label above the title, such as a place or a category. Defaults to none.
-///   - style: Title ink, scrim, and surface colors. `.standard` suits solid block heroes; use `.overImage` for photos. Defaults to `.standard`.
-///   - hero: Hero content, typically a solid color block or a resizable image. It is sized to fill the header.
+///   - style: Title ink, scrim, and surface colors. `.standard` suits plain neutral heroes; use `.overImage` for photos. Defaults to `.standard`.
+///   - hero: Hero content, typically a neutral fill or a resizable image. It is sized to fill the header.
 ///   - subtitle: Optional row under the hero (stats, avatar, tabs) that pins beneath the bar once the hero has scrolled away. `StretchHeaderStats` draws stats as liquid glass pills.
 public struct StretchHeader<Hero: View, Subtitle: View>: View {
     /// Colors and type for the header and its bar. See `StretchHeaderStyle`.
@@ -65,7 +65,7 @@ public struct StretchHeader<Hero: View, Subtitle: View>: View {
                 .offset(y: max(0, barBottom - height - minY))
                 .zIndex(1)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         // iOS 17 path: measure the header inside the scroll view. On iOS 18 the bar modifier supplies scrollY instead.
         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .scrollView).minY } action: { measuredMinY = $0 }
         .onChange(of: collapse, initial: true) { _, value in progress = value }
@@ -98,14 +98,14 @@ public struct StretchHeader<Hero: View, Subtitle: View>: View {
             VStack(alignment: .leading, spacing: 6) {
                 if let eyebrow {
                     Text(eyebrow.uppercased())
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 12, weight: .medium))
                         .tracking(1.4)
                         // Fades while the title below it sinks, so it is all but gone once it stands alone. Under Reduce Motion nothing
                         // sinks, and this fade is what leaves the title to hand over to the bar.
                         .opacity(0.72 * Double(1 - ramp(collapse, from: 0.2, to: 0.5)))
                 }
                 Text(title)
-                    .font(.system(size: style.titleSize * titleScale, weight: .semibold))
+                    .font(.system(size: style.titleSize * titleScale, weight: .regular))
                     .tracking(-style.titleSize * 0.03)
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
@@ -144,16 +144,16 @@ public struct StretchHeaderStyle: Sendable {
         self.titleSize = titleSize
     }
 
-    /// House default: ink title with no scrim, for solid block heroes.
-    public static let standard = StretchHeaderStyle(titleColor: StretchHeaderStyle.adaptive(0x141414, 0x141414))
+    /// House default: ink title that follows the appearance, with no scrim, for plain neutral heroes.
+    public static let standard = StretchHeaderStyle(titleColor: StretchHeaderStyle.adaptive(0x0A0A0A, 0xFAFAFA))
     /// White title over a soft scrim, for photos and busy heroes.
     public static let overImage = StretchHeaderStyle(titleColor: .white, scrim: 0.5)
 
     /// House ground: paper in light, charcoal in dark.
-    public static let ground = StretchHeaderStyle.adaptive(0xF3F2EE, 0x121212)
+    public static let ground = StretchHeaderStyle.adaptive(0xF5F5F5, 0x121212)
 
     /// Text on clear glass follows the appearance: dark ink in light mode, near white in dark.
-    fileprivate static let ink = StretchHeaderStyle.adaptive(0x141414, 0xF4F3EF)
+    fileprivate static let ink = StretchHeaderStyle.adaptive(0x0A0A0A, 0xFAFAFA)
 
     fileprivate static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { @Sendable traits in
@@ -184,7 +184,7 @@ public struct StretchHeaderStats: View {
             HStack(spacing: PieceLiquid.apart) {
                 ForEach(Array(stats.enumerated()), id: \.offset) { _, stat in
                     Text(stat)
-                        .font(.footnote.weight(.semibold))
+                        .font(.footnote.weight(.medium))
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -192,11 +192,11 @@ public struct StretchHeaderStats: View {
                         .padding(.horizontal, 14)
                         .frame(minHeight: 34)
                         // Stats are read, not pressed, so the glass never swells under a touch.
-                        .pieceLiquid(.capsule, interactive: false)
+                        .pieceLiquid(PieceSquircle(), interactive: false)
                 }
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 24)
         .padding(.vertical, 12)
@@ -236,7 +236,7 @@ private struct StretchHeaderBar: ViewModifier {
                     Rectangle()
                         .fill(surface)
                         .frame(height: barBottom)
-                        .shadow(color: .black.opacity(0.12 * inline), radius: 12, y: 4)
+                        .shadow(color: .black.opacity(0.08 * inline), radius: 12, y: 4)
                         // Eased, so the bar turns solid gently as the pinned row arrives instead of on a corner.
                         .opacity(Double(ramp(progress, from: 0, to: 1)))
                         .ignoresSafeArea(edges: .top)
@@ -249,7 +249,7 @@ private struct StretchHeaderBar: ViewModifier {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text(title)
-                    .font(.headline.weight(.semibold))
+                    .font(.headline.weight(.medium))
                     .opacity(inline)
                     .offset(y: reduceMotion ? 0 : (1 - inline) * 6)
                     .accessibilityHidden(inline < 0.5)
@@ -315,8 +315,9 @@ private extension EnvironmentValues {
 
 private struct StretchHeaderExample: View {
     @State private var progress: CGFloat = 0
-    private let sage = StretchHeaderStyle.adaptive(0x00C4A7, 0x00C4A7)
-    private let butter = StretchHeaderStyle.adaptive(0xFFC21A, 0xFFC21A)
+    // A neutral hero: ink tints and a symbol, with one red element, the sun, in the accent red #FF0000.
+    private let heroFill = StretchHeaderStyle.adaptive(0xE4E4E2, 0x262626)
+    private let heroDisc = Color(red: 1, green: 0, blue: 0)
     private let placeholder = StretchHeaderStyle.adaptive(0xFFFFFF, 0x1C1C1C)
 
     var body: some View {
@@ -324,8 +325,12 @@ private struct StretchHeaderExample: View {
             ScrollView {
                 StretchHeader(title: "Mist Trail", height: 300, progress: $progress, eyebrow: "Yosemite · Hike 04") {
                     ZStack(alignment: .topTrailing) {
-                        sage
-                        Circle().fill(butter).frame(width: 190).offset(x: 50, y: -40)
+                        heroFill
+                        Circle().fill(heroDisc).frame(width: 190).offset(x: 50, y: -40)
+                        Image(systemName: "mountain.2")
+                            .font(.system(size: 56, weight: .regular))
+                            .foregroundStyle(StretchHeaderStyle.adaptive(0x9A9A98, 0x7A7A7C))
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 } subtitle: {
                     // The pinning row: the hike's stats on glass pills that stay under the bar.
@@ -362,7 +367,7 @@ private struct StretchHeaderExample: View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -402,8 +407,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -420,8 +434,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -464,16 +478,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -500,6 +515,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

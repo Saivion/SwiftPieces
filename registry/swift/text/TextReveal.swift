@@ -12,7 +12,7 @@ import SwiftUI
 /// Staggered text reveal that wraps correctly at any width and Dynamic Type size.
 /// The stagger is derived from the unit count, so a 3-word title and a 60-character sentence both finish in about `duration`.
 /// Phrases listed in `highlights` get a stroke of tinted liquid glass that grows in behind them once they land, with the text
-/// flipping to the house ink under its edge.
+/// flipping to the accent red under its edge.
 ///
 /// - Parameters:
 ///   - text: The string to display. With `.lines`, split lines with `\n`.
@@ -33,7 +33,7 @@ public struct TextReveal: View {
     public struct Style: Sendable {
         /// Glass tint of the highlight.
         public var highlight: Color
-        /// Text color on the highlight. The house ink reads on butter, sage and signal alike.
+        /// Text color on the highlight: the accent red `#FF0000`, the one red phrase, on the default ink highlight.
         public var highlightInk: Color
         /// When true, `.rise` units slide up from behind their own baseline instead of floating up 10pt.
         public var masksRise: Bool
@@ -43,8 +43,8 @@ public struct TextReveal: View {
         public var highlightDuration: Double
 
         public init(
-            highlight: Color = Color(red: 1, green: 0.761, blue: 0.102),
-            highlightInk: Color = Color(red: 0.078, green: 0.078, blue: 0.078),
+            highlight: Color = .primary,
+            highlightInk: Color = Color(red: 1, green: 0, blue: 0),
             masksRise: Bool = true,
             blurRadius: CGFloat = 8,
             highlightDuration: Double = 0.5
@@ -115,7 +115,7 @@ public struct TextReveal: View {
                 // A replay fades the old text out where it stood, then the new one rises in its place.
                 .transition(.asymmetric(insertion: .identity, removal: .opacity))
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text)
         .onChange(of: Replay(copy: Copy(text: text, highlights: highlights), trigger: trigger)) { old, new in
@@ -466,8 +466,8 @@ private struct WordFlow: Layout {
 
 // MARK: - Example
 
-/// The component alone: one headline rising word by word with its key phrase landing on butter-tinted
-/// glass, and the same reveal as `.blur` underneath. Nothing around it.
+/// The component alone: one headline rising word by word with its key phrase landing on ink-tinted
+/// glass in red, and the same reveal as `.blur` underneath. Nothing around it.
 private struct TextRevealExample: View {
     @State private var replay = 0
 
@@ -475,11 +475,11 @@ private struct TextRevealExample: View {
         let palette = TextRevealPalette.self
         VStack(alignment: .leading, spacing: 16) {
             TextReveal("Plan the week in one calm glance.", trigger: replay, highlights: ["one calm glance"])
-                .font(.system(size: 40, weight: .semibold))
+                .font(.system(size: 40, weight: .medium))
                 .tracking(-1.3)
                 .foregroundStyle(palette.text)
             TextReveal("Three priorities, two open loops and a clear Monday.", preset: .blur, delay: 0.45, trigger: replay)
-                .font(.system(size: 19, weight: .semibold))
+                .font(.system(size: 19, weight: .medium))
                 .foregroundStyle(palette.muted)
         }
         .frame(maxWidth: 360, alignment: .leading)
@@ -496,9 +496,9 @@ private struct TextRevealExample: View {
 
 /// House palette values for the example, adapting to light and dark.
 private enum TextRevealPalette {
-    static let ground = adaptive(light: 0xF3F2EE, dark: 0x121212)
-    static let text = adaptive(light: 0x141414, dark: 0xF4F3EF)
-    static let muted = adaptive(light: 0x5C5A56, dark: 0xA6A49F)
+    static let ground = adaptive(light: 0xF5F5F5, dark: 0x121212)
+    static let text = adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+    static let muted = adaptive(light: 0x404040, dark: 0xB8B8B8)
 
     private static func adaptive(light: UInt32, dark: UInt32) -> Color {
         Color(UIColor { @Sendable traits in
@@ -599,7 +599,7 @@ private struct PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -639,8 +639,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -657,8 +666,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -701,16 +710,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 

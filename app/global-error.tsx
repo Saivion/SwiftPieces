@@ -42,7 +42,7 @@ export default function GlobalError({
           <div className="mt-[38px] flex flex-wrap items-center gap-2.5">
             <Button onClick={reset}>Try again</Button>
             {/* A full page load, not a client navigation: the app that failed is the one that would route it. */}
-            <a href="/" className="group inline-flex h-[46px] items-center gap-2 px-2 text-[15px] font-semibold text-foreground">Home <Arrow /></a>
+            <a href="/" className="btn-glass group inline-flex h-11 items-center gap-2 rounded-[18px] px-5 text-[14.5px] font-medium">Home <Arrow /></a>
           </div>
         </main>
       </body>

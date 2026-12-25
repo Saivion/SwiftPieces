@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { blocks, font, ground, ink } from "./palette";
+import { accent, font, ground } from "./palette";
 import { curve, ms, t } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
@@ -14,6 +14,10 @@ import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
  */
 
 const u = (px: number) => `${(px / 5.6).toFixed(3)}cqw`;
+
+/** Status colours, as glyph or word only: mixed toward ink, so each lands on its light or dark value (skill §1). */
+const RED = "color-mix(in srgb, #e03a2c 88%, var(--pv-ink, #fafafa))";
+const GREEN = "color-mix(in srgb, #2cb057 82%, var(--pv-ink, #fafafa))";
 /** Field height at rest, and the clear bubble's diameter. */
 const H = 56;
 /** The counter's and the warning bubble's height. */
@@ -53,7 +57,7 @@ const glyphs = {
   xmark: "M7 7l10 10M17 7L7 17",
 } as const;
 
-function Glyph({ name, size, stroke = 2.2, style }: { name: keyof typeof glyphs; size: number; stroke?: number; style?: CSSProperties }) {
+function Glyph({ name, size, stroke = 1.7, style }: { name: keyof typeof glyphs; size: number; stroke?: number; style?: CSSProperties }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" style={{ width: u(size), height: u(size), flexShrink: 0, ...style }}>
       <path d={glyphs[name]} />
@@ -122,8 +126,8 @@ function Field({ label, value, prompt, icon, focused, multiline, invalid, valid,
         {/* A refused submit shakes the field and its clear bubble once; the bubbles under it hold still. */}
         <div data-motion className="relative" style={{ zIndex: 1, animation: refused ? "ff-shake 380ms ease-out" : undefined }}>
           <span className="absolute right-0" style={{ top: multiline ? 0 : `calc(50% - ${u(H / 2)})`, width: u(H), height: u(H) }}>
-            <Liquid bud={{ out: clear, home: [(H * (1 - liquid.homeScale)) / 2, 0] }} className="flex items-center justify-center" style={{ width: u(H), height: u(H), color: ground.text }}>
-              <BudContent out={clear}><Glyph name="xmark" size={16} stroke={2.6} /></BudContent>
+            <Liquid radius={H * 0.42} bud={{ out: clear, home: [(H * (1 - liquid.homeScale)) / 2, 0] }} className="flex items-center justify-center" style={{ width: u(H), height: u(H), color: ground.text }}>
+              <BudContent out={clear}><Glyph name="xmark" size={16} stroke={1.7} /></BudContent>
             </Liquid>
           </span>
           <Liquid radius={18} className="relative flex" style={{
@@ -133,15 +137,15 @@ function Field({ label, value, prompt, icon, focused, multiline, invalid, valid,
             {/* Focus answers on one snap: ring, icon and label together. An error ring lands firm, in butter. It sits a
                 few points in from the edge, as in Swift, so the necks to the clear bubble and the counter never cut it. */}
             <span data-motion aria-hidden className="pointer-events-none absolute" style={{
-              inset: u(3), borderRadius: u(15), boxShadow: `inset 0 0 0 ${u(2)} ${invalid ? blocks.butter : focused ? ground.text : "transparent"}`,
+              inset: u(3), borderRadius: u(15), boxShadow: `inset 0 0 0 ${u(2)} ${invalid ? RED : focused ? ground.text : "transparent"}`,
               transition: t("box-shadow", invalid ? "error" : "snap"),
             }} />
-            {icon ? <span style={{ color: focused ? ground.text : ground.muted, transition: t("color", "snap"), display: "flex", width: u(22), justifyContent: "center" }}><Glyph name={icon} size={20} stroke={2.2} /></span> : null}
+            {icon ? <span style={{ color: focused ? ground.text : ground.muted, transition: t("color", "snap"), display: "flex", width: u(22), justifyContent: "center" }}><Glyph name={icon} size={20} stroke={1.7} /></span> : null}
             <div className="relative flex flex-1 flex-col" style={{ paddingBlock: u(9), minWidth: 0 }}>
               <span style={{ height: u(16) }} />
               <span style={{ minHeight: u(22), fontSize: u(17), lineHeight: u(22), color: ground.text, marginTop: u(1) }}>
                 {value || (focused && prompt ? <span style={{ color: ground.subtle }}>{prompt}</span> : null)}
-                {focused ? <span data-motion style={{ display: "inline-block", verticalAlign: "top", width: u(2), height: u(22), marginLeft: u(1), background: ground.text, animation: "ff-caret 1s steps(1) infinite" }} /> : null}
+                {focused ? <span data-motion style={{ display: "inline-block", verticalAlign: "top", width: u(2), height: u(22), marginLeft: u(1), background: accent.main, animation: "ff-caret 1s steps(1) infinite" }} /> : null}
               </span>
               {/* At rest the label sits 8.5 below the caption slot, the centre of the empty field; it rises and scales on transform only. */}
               <span data-motion className="absolute" style={{
@@ -155,10 +159,10 @@ function Field({ label, value, prompt, icon, focused, multiline, invalid, valid,
               width: checks ? u(24) : 0, marginLeft: checks ? 0 : u(-10), height: u(24), transition: `width ${slotStep}, margin-left ${slotStep}`,
             }}>
               <span className="flex shrink-0 items-center justify-center rounded-full" style={{
-                width: u(24), height: u(24), background: blocks.sage, color: ink,
+                width: u(24), height: u(24), color: GREEN,
                 opacity: valid ? 1 : 0, filter: `blur(${valid ? 0 : 4}px)`, transform: `scale(${valid ? 1 : 0.8})`,
                 transition: t(["transform", "opacity", "filter"], valid ? "snap" : "dismiss"),
-              }}><Glyph name="check" size={13} stroke={3} /></span>
+              }}><Glyph name="check" size={13} stroke={1.7} /></span>
             </span>
           </Liquid>
         </div>
@@ -169,8 +173,8 @@ function Field({ label, value, prompt, icon, focused, multiline, invalid, valid,
               <div className="flex items-center" style={{ gap: u(8), minHeight: u(PIP) }}>
                 <span className="relative shrink-0" style={{ width: u(PIP), height: u(PIP) }}>
                   {/* Its tint drains as it melts, so it dissolves into the field rather than sitting on it. */}
-                  <Liquid tint={warned ? blocks.butter : undefined} bud={{ out: warned, home: [0, -FOOTER_HOME] }} className="flex items-center justify-center" style={{ width: u(PIP), height: u(PIP), color: ink }}>
-                    <BudContent out={warned}><Glyph name="bang" size={13} stroke={3.2} /></BudContent>
+                  <Liquid radius={PIP * 0.42} bud={{ out: warned, home: [0, -FOOTER_HOME] }} className="flex items-center justify-center" style={{ width: u(PIP), height: u(PIP), color: RED }}>
+                    <BudContent out={warned}><Glyph name="bang" size={13} stroke={1.7} /></BudContent>
                   </Liquid>
                 </span>
                 <BudContent out={warned}><span style={{ color: ground.text }}>{error}</span></BudContent>
@@ -179,8 +183,8 @@ function Field({ label, value, prompt, icon, focused, multiline, invalid, valid,
             {help ? <span data-motion className="absolute left-0" style={{ top: u(3), color: ground.muted, ...helpStyle(warned) }}>{help}</span> : null}
           </div>
           {limit !== undefined ? (
-            <Liquid tint={atLimit && counted ? blocks.butter : undefined} bud={{ out: counted, home: [0, -FOOTER_HOME] }} className="flex shrink-0 items-center tabular-nums" style={{
-              height: u(PIP), paddingInline: u(9), fontSize: u(13), lineHeight: u(18), whiteSpace: "nowrap", color: atLimit ? ink : ground.muted,
+            <Liquid radius={PIP * 0.42} bud={{ out: counted, home: [0, -FOOTER_HOME] }} className="flex shrink-0 items-center tabular-nums" style={{
+              height: u(PIP), paddingInline: u(9), fontSize: u(13), lineHeight: u(18), whiteSpace: "nowrap", color: atLimit ? RED : ground.muted,
             }}>
               <BudContent out={counted}><Count value={Math.min(value.length, limit)} />/{limit}</BudContent>
             </Liquid>
@@ -223,7 +227,7 @@ export function FormFieldPreview() {
   const valid = s.armed && isEmail(s.email);
   const bio = BIO.slice(0, s.bio);
   return (
-    <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 600 }}>
+    <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 400 }}>
       <style>{`${shakeKeyframes}@keyframes ff-caret{0%,49%{opacity:1}50%,100%{opacity:0}}@keyframes ff-roll-up{from{transform:translateY(40%) scale(.8);opacity:.35;filter:blur(${u(1)})}to{transform:none;opacity:1;filter:none}}@keyframes ff-roll-down{from{transform:translateY(-40%) scale(.8);opacity:.35;filter:blur(${u(1)})}to{transform:none;opacity:1;filter:none}}`}</style>
       <div className="flex flex-col" style={{ width: u(440), gap: u(16) }}>
         <Field label="Email" value={s.email} prompt="you@example.com" icon="envelope" focused={s.focus === "email"} invalid={invalid} valid={valid}

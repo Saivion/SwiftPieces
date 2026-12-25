@@ -23,13 +23,13 @@ function hrefFor(door: Door, site: "free" | "pro") {
 
 /** An open door's tile, coloured like the app's grid: the ramp's four colours in turn, door 25 on the ember. */
 export const TILE = [
-  "bg-[#ffc1d6] text-[#4a0a08]",
-  "bg-[#ff8a5c] text-[#2a0605]",
-  "bg-[#f2361c] text-[#fff]",
-  "bg-[#4a0a08] text-[#ffc1d6]",
+  "bg-[#f9c3d6] text-[#0a0a0a]",
+  "bg-[#ffd3bf] text-[#0a0a0a]",
+  "bg-[#ff6f8f] text-[#0a0a0a]",
+  "bg-[#dccbf2] text-[#0a0a0a]",
 ];
-const RING = ["#ffc1d6", "#ff8a5c", "#f2361c", "#4a0a08"];
-export const EMBER = "radial-gradient(circle at 50% 55%, #4a0a08 0 18%, #f2361c 46%, #ff8a5c 74%, #ffc1d6 100%)";
+const RING = ["var(--foreground)", "var(--foreground)", "var(--foreground)", "var(--foreground)"];
+export const EMBER = "url(/brand/plan-cover.webp) center / cover";
 
 /** A door's hand-drawn logo (lib/advent-icons.ts), as on the Duo. */
 export function DoorIcon({ day }: { day: number }) {
@@ -48,12 +48,13 @@ const two = (n: number) => String(n).padStart(2, "0");
 /** The cover gift with a door's number on its tag (advent/duo/advent-gift.css in Pro). */
 export function Gift({ day, className = "w-[200px] sm:w-[240px] lg:w-[260px]" }: { day: number; className?: string }) {
   return (
-    <div className={cn("relative", className)}>
+    <div className={cn("relative [filter:hue-rotate(-14deg)_saturate(0.82)_brightness(1.06)]", className)}>
+      {/* The ribbon turned from pure red toward Foundation Light's rose (Clear glass: no #ff0000), tag number included. */}
       <img src="/advent/gift.webp" alt="" width={305} height={300} className="block w-full" />
       <span
         aria-hidden
         className={cn(
-          "absolute grid place-items-center font-bold text-[#fff]",
+          "absolute grid place-items-center font-medium text-[#fff]",
           day >= 10 ? "text-[17px] tracking-[-0.05em] sm:text-[21px]" : "text-[20px] tracking-[-0.03em] sm:text-[25px]",
         )}
         style={{ left: "64.3%", top: "84.3%", width: "22.3%", height: "20%", transform: "translate(-50%, -50%) rotate(-2deg)" }}
@@ -105,7 +106,7 @@ export function AdventToday({ site }: { site: "free" | "pro" }) {
               <h2 className="mt-1.5 text-[24px] leading-tight font-medium tracking-[-0.02em]">{door.title}</h2>
               <p className="mt-2 text-[14.5px] text-muted">{door.line}</p>
               {href ? (
-                <Link href={href} className="btn-solid mt-6 inline-flex h-11 items-center rounded-[18px] px-5 text-[14.5px] font-semibold">
+                <Link href={href} className="btn-solid mt-6 inline-flex h-11 items-center rounded-[18px] px-5 text-[14.5px] font-medium">
                   Open {door.title}
                 </Link>
               ) : null}
@@ -120,7 +121,7 @@ export function AdventToday({ site }: { site: "free" | "pro" }) {
           {next ? (
             <p className="mt-6 text-[13px] text-muted tabular-nums">
               Door {next} opens in{" "}
-              <span className="font-semibold text-foreground">
+              <span className="font-medium text-foreground">
                 {two(h)}:{two(m)}:{two(s)}
               </span>
             </p>
@@ -131,7 +132,7 @@ export function AdventToday({ site }: { site: "free" | "pro" }) {
       {/* December. */}
       <div className="panel p-5 sm:p-6">
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="text-[15px] font-semibold">December</h2>
+          <h2 className="text-[15px] font-medium">December</h2>
           <span className="text-[13px] text-muted">{day ? `${day} open` : "25 doors"}</span>
         </div>
         <ol className="grid grid-cols-5 gap-x-2.5 gap-y-3.5">
@@ -144,22 +145,22 @@ export function AdventToday({ site }: { site: "free" | "pro" }) {
               <span
                 className={cn(
                   "relative block aspect-square rounded-[23%] transition-transform duration-300 group-hover:-translate-y-0.5",
-                  d.day === 25 ? "text-[#fff]" : TILE[(d.day - 1) % 4],
+                  d.day === 25 ? "text-[#0a0a0a]" : TILE[(d.day - 1) % 4],
                 )}
                 style={{
                   ...(d.day === 25 ? { background: EMBER } : null),
-                  ...(today ? { boxShadow: `0 0 0 2.5px var(--surface-2), 0 0 0 4.5px ${d.day === 25 ? "#f2361c" : RING[(d.day - 1) % 4]}` } : null),
+                  ...(today ? { boxShadow: `0 0 0 2.5px var(--surface-2), 0 0 0 4.5px ${RING[(d.day - 1) % 4]}` } : null),
                 }}
               >
                 <DoorIcon day={d.day} />
               </span>
             ) : (
-              <span className="grid aspect-square place-items-center rounded-[23%] text-[13.5px] font-semibold text-muted/60 tabular-nums ring-1 ring-[var(--line)] ring-inset [background:repeating-linear-gradient(135deg,transparent_0_6px,var(--line)_6px_7px)]">
+              <span className="grid aspect-square place-items-center rounded-[23%] text-[13.5px] font-medium text-muted/60 tabular-nums ring-1 ring-[var(--line)] ring-inset [background:repeating-linear-gradient(135deg,transparent_0_6px,var(--line)_6px_7px)]">
                 {d.day}
               </span>
             );
             const caption = (
-              <span className={cn("mt-1 block truncate text-center text-[11.5px] leading-tight", today ? "font-semibold text-[#ff0000]" : open ? "text-muted" : "invisible")}>
+              <span className={cn("mt-1 block truncate text-center text-[11.5px] leading-tight", today ? "font-medium text-foreground" : open ? "text-muted" : "invisible")}>
                 {today ? "Today" : open ? SHORT[d.day - 1] : "\u00a0"}
               </span>
             );

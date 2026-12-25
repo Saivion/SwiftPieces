@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { FoundationLight } from "@/components/visual/foundation-light";
+import { Parallax, Tilt } from "@/components/sections/stage";
 import { cn } from "@/lib/cn";
 
 /*
@@ -37,22 +38,22 @@ const DONE2 = "Done. The label reads Hold to pay, with a haptic tick at each thi
 
 /** The person's ask, in a bubble on the right. */
 function Ask({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cn("ml-auto max-w-[80%] rounded-[16px_16px_4px_16px] bg-background px-3.5 py-2.5 text-[14px] leading-[21px]", className)}>{children}</p>;
+  return <p className={cn("ml-auto max-w-[80%] rounded-[16px] bg-fill px-3.5 py-2.5 text-[13.5px] leading-[20px]", className)}>{children}</p>;
 }
 /** The agent's answer, as plain text by a mark. */
 function Reply({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div className={cn("flex max-w-[92%] gap-3", className)}>
       <i className="mt-0.5 size-6 shrink-0 rounded-[8px] bg-foreground" />
-      <div className="min-w-0 text-[14px] leading-[22px] text-foreground/85">{children}</div>
+      <div className="min-w-0 text-[13.5px] leading-[20px] text-muted">{children}</div>
     </div>
   );
 }
 function Composer({ className }: { className?: string }) {
   return (
-    <div className={cn("flex h-[46px] shrink-0 items-center justify-between rounded-[14px] border border-[var(--line)] pr-2 pl-4 text-[13.5px] text-subtle", className)}>
-      Ask for anything…
-      <span className="size-[30px] rounded-[12px] bg-foreground" />
+    <div className={cn("flex h-11 shrink-0 items-center justify-between rounded-[18px] bg-fill pr-1.5 pl-4 text-[13.5px] text-subtle", className)}>
+      Ask for anything
+      <span className="size-8 rounded-[13px] bg-foreground" />
     </div>
   );
 }
@@ -96,7 +97,7 @@ function ScreenBooking() {
     <>
       <p className="mb-3 text-center text-[13px] font-semibold">Checkout</p>
       <div className="overflow-hidden rounded-[14px] bg-background">
-        <div className="h-[86px] bg-[linear-gradient(135deg,#4a0a08,#f2361c_45%,#d4a0e6_80%,#c4f6ee)]" />
+        <div className="h-[86px] bg-[linear-gradient(135deg,#4a0a08,#ff0000_45%,#d4a0e6_80%,#c4f6ee)]" />
         <div className="p-2.5">
           <p className="text-[12.5px] font-semibold">Hotel Alma</p>
           <p className="text-[11px] text-muted">Deluxe King · Dec 18 to 20 · 2 guests</p>
@@ -117,7 +118,7 @@ function ScreenSheet() {
   return (
     <>
       <div className="space-y-2 opacity-40">
-        <div className="h-[70px] rounded-[12px] bg-[linear-gradient(135deg,#4a0a08,#f2361c_50%,#d4a0e6)]" />
+        <div className="h-[70px] rounded-[12px] bg-[linear-gradient(135deg,#4a0a08,#ff0000_50%,#d4a0e6)]" />
         <Bar w="60%" /><Bar w="40%" />
       </div>
       <div className="-mx-3.5 mt-auto flex flex-col rounded-t-[22px] bg-background px-3.5 pt-2 shadow-[0_-8px_24px_#0002]">
@@ -167,16 +168,23 @@ function Phone({ screen, className }: { screen: AgentScreen; className?: string 
 
 /* Round 2 (Saivion, 3:57 PM: "change the component"): other pieces in the same layout C. Each has its
    own conversation and a small app screen built round the piece's real still. */
-type PieceDemo = { slug: string; app: string; title: string; ask: string; done: string; ask2: string; done2: string; top: ReactNode; bottom?: ReactNode };
+type PieceDemo = { slug: string; app: string; title: string; ask: string; done: string; ask2: string; done2: string; top: ReactNode; bottom?: ReactNode; /** Drawn in place of the piece's still (Clear glass: no old red stills). */ body?: ReactNode };
 const PIECES: Record<string, PieceDemo> = {
   amount: {
     slug: "amount-field", app: "cash-app", title: "Send",
     ask: "Add an amount field to the send screen, with quick amounts.",
     done: "Added Amount Field to the send screen. It grows as you type, caps at your balance and offers $20, $50 and $100.",
-    ask2: "Show the limit in a yellow pill.",
+    ask2: "Show the limit in a quiet pill.",
     done2: "Done. The limit reads Up to $2,500 under the amount.",
-    top: <div className="mb-2 flex items-center gap-2.5 rounded-[12px] bg-background p-2.5"><i className="size-8 rounded-full bg-[linear-gradient(135deg,#f2361c,#d4a0e6)]" /><div><p className="text-[12px] font-semibold">To Maya Chen</p><p className="text-[10.5px] text-muted">@maya · Friends</p></div></div>,
-    bottom: <div className="mt-2 rounded-[14px] bg-foreground py-2.5 text-center text-[12.5px] font-semibold text-background">Send</div>,
+    top: <div className="glass mb-2 flex items-center gap-2.5 rounded-[14px] p-2.5"><span className="grid size-8 place-items-center rounded-full bg-fill text-[10px] text-muted">MC</span><div><p className="text-[12px] font-medium">To Maya Chen</p><p className="text-[10.5px] text-subtle">Always · Friends</p></div></div>,
+    body: (
+      <div className="flex flex-col items-center pt-6 pb-2">
+        <p className="text-[46px] leading-none font-normal tracking-[-0.04em] tabular-nums">$500</p>
+        <span className="mt-4 rounded-[10px] bg-fill px-2.5 py-1 text-[11px] text-muted">Up to $2,500</span>
+        <div className="mt-3 flex gap-1.5">{["$20", "$50", "$100"].map((a) => <span key={a} className="rounded-[10px] bg-fill px-2.5 py-1 text-[11px] text-muted tabular-nums">{a}</span>)}</div>
+      </div>
+    ),
+    bottom: <div className="mt-6 rounded-[18px] bg-foreground py-3 text-center text-[13px] font-medium text-background">Send</div>,
   },
   dates: {
     slug: "date-strip", app: "stays-app", title: "Pick a date",
@@ -187,7 +195,7 @@ const PIECES: Record<string, PieceDemo> = {
     bottom: (
       <div className="mt-2 space-y-2">
         {["Deluxe King · $79", "Garden Twin · $64"].map((r) => (
-          <div key={r} className="flex items-center gap-2.5 rounded-[12px] bg-background p-2.5"><i className="size-9 rounded-[9px] bg-[linear-gradient(135deg,#4a0a08,#f2361c_55%,#d4a0e6)]" /><p className="text-[11.5px] font-medium">{r}</p></div>
+          <div key={r} className="flex items-center gap-2.5 rounded-[12px] bg-background p-2.5"><i className="size-9 rounded-[9px] bg-[linear-gradient(135deg,#4a0a08,#ff0000_55%,#d4a0e6)]" /><p className="text-[11.5px] font-medium">{r}</p></div>
         ))}
       </div>
     ),
@@ -231,10 +239,10 @@ function PieceStill({ slug, className }: { slug: string; className?: string }) {
 
 function PiecePhone({ d, className }: { d: PieceDemo; className?: string }) {
   return (
-    <div className={cn("flex flex-col overflow-hidden rounded-[44px] border-[8px] border-[#141414] bg-surface-2 px-3.5 pt-11 [&>*]:shrink-0", className)}>
-      <p className="mb-3 text-center text-[13px] font-semibold">{d.title}</p>
+    <div className={cn("flex flex-col overflow-hidden rounded-[44px] border-[5px] border-foreground bg-background px-3.5 pt-11 [&>*]:shrink-0", className)}>
+      <p className="mb-3 text-center text-[13px] font-medium">{d.title}</p>
       {d.top}
-      <PieceStill slug={d.slug} className="rounded-[14px]" />
+      {d.body ?? <PieceStill slug={d.slug} className="rounded-[14px]" />}
       {d.bottom}
     </div>
   );
@@ -243,38 +251,41 @@ function PiecePhone({ d, className }: { d: PieceDemo; className?: string }) {
 function PieceScene({ piece }: { piece: AgentPiece }) {
   const d = PIECES[piece];
   return (
-    <Stage className="px-4 pt-10 sm:px-10 lg:px-14">
-      <div className="flex h-[560px] flex-col overflow-hidden rounded-t-[18px] bg-surface shadow-[0_0_0_1px_var(--line)]">
-        <TitleBar title={d.app} />
-        <div className="flex min-h-0 flex-1">
-          <div className="flex w-full flex-col md:w-[46%] md:border-r md:border-[var(--line)]">
-            <div className="flex flex-1 flex-col gap-5 px-5 py-6 sm:px-7">
+    <Stage tilt className="px-4 pt-12 sm:px-12 lg:px-20">
+      {/* Clear glass (2026-12-16, the C10-Home boards): one window, the chat on a white well and the running
+          app on the stage beside it, on Foundation Light. Ink type throughout.
+          The pointer moves it as on Pro's flows panel: the window drifts with it, the phone inside drifts
+          against it. The window runs 16px past the stage's bottom edge, so drifting up never shows its foot. */}
+      <Parallax depth={10} className="-mb-4">
+        <div className="flex h-[516px] overflow-hidden rounded-t-[22px] bg-surface-2 sm:h-[556px]">
+          <div className="flex w-full flex-col pb-4 md:w-[52%]">
+            <div className="flex gap-1.5 px-6 pt-5">{[0, 1, 2].map((i) => <i key={i} className="size-2.5 rounded-full bg-foreground/[0.12]" />)}</div>
+            <div className="flex flex-1 flex-col gap-5 px-5 py-6 sm:px-6">
               <Ask>{d.ask}</Ask>
               <Reply>{d.done}</Reply>
               <Ask>{d.ask2}</Ask>
               <Reply>{d.done2}</Reply>
             </div>
-            <Composer className="mx-5 mb-5" />
+            <Composer className="mx-5 mb-5 sm:mx-6" />
           </div>
-          <div className="relative hidden flex-1 flex-col bg-background md:flex">
-            <div className="flex h-10 items-center gap-2 border-b border-[var(--line)] px-4 text-[12px] text-subtle">
-              <i className="size-1.5 rounded-full bg-[#2fbf71]" /> Running on iPhone 17 · iOS 26
-            </div>
-            <div className="flex flex-1 items-end justify-center overflow-hidden">
-              <PiecePhone d={d} className="h-[470px] w-[244px] translate-y-6" />
-            </div>
+          <div className="relative hidden flex-1 items-end justify-center overflow-hidden bg-stage md:flex">
+            <Parallax depth={-14}>
+              <PiecePhone d={d} className="h-[460px] w-[260px] translate-y-6" />
+            </Parallax>
           </div>
         </div>
-      </div>
+      </Parallax>
     </Stage>
   );
 }
 
-function Stage({ children, className }: { children: ReactNode; className?: string }) {
+/** Foundation Light under the scene. `tilt` makes it track the pointer for the `Parallax` layers inside. */
+function Stage({ children, className, tilt }: { children: ReactNode; className?: string; tilt?: boolean }) {
+  const body = <div className={cn("relative", className)}>{children}</div>;
   return (
-    <div aria-hidden className="landing-tile relative overflow-hidden rounded-[22px]">
+    <div aria-hidden className="relative overflow-hidden rounded-[28px]">
       <FoundationLight seed="landing-agent" mode="move" />
-      <div className={cn("relative", className)}>{children}</div>
+      {tilt ? <Tilt>{body}</Tilt> : body}
     </div>
   );
 }

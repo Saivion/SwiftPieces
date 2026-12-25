@@ -62,7 +62,7 @@ export function AppDetail({ app: a }: { app: LibraryEntry }) {
                         {locked ? <ProSwap pro={<span className="size-1.5 rounded-full bg-accent" />}><LockGlyph className="size-2.5" /></ProSwap> : <span className="size-1.5 rounded-full bg-accent" />} {locked ? "Remix · Pro" : "Remix"}
                       </span>
                       <span className="pointer-events-none absolute inset-0 grid place-items-center opacity-0 transition-opacity group-hover:opacity-100">
-                        <span className="inline-flex items-center gap-2 rounded-[14px] bg-white px-3.5 py-2 text-[12px] font-semibold text-black">
+                        <span className="inline-flex items-center gap-2 rounded-[14px] bg-white px-3.5 py-2 text-[12px] font-medium text-black">
                           {locked ? <ProSwap pro={<><RemixGlyph /> Remix in SwiftUI</>}><LockGlyph /> Remix with Pro</ProSwap> : <><PlayGlyph /> Remix in SwiftUI</>}
                         </span>
                       </span>

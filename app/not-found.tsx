@@ -32,7 +32,7 @@ export default function NotFound() {
           {/* The landing hero's pair: the ink pill, then the quiet way back as words and an arrow. */}
           <div className="mt-[38px] flex flex-wrap items-center gap-2.5">
             <Button href="/components">Browse the library <Arrow /></Button>
-            <Link href="/" className="group inline-flex h-[46px] items-center gap-2 px-2 text-[15px] font-semibold text-foreground">Home <Arrow /></Link>
+            <Link href="/" className="btn-glass group inline-flex h-11 items-center gap-2 rounded-[18px] px-5 text-[14.5px] font-medium">Home <Arrow /></Link>
           </div>
         </Container>
       </section>

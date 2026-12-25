@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { blocks, font, ground, ink, paper, signal } from "./palette";
+import { accent, blocks, font, ground, ink, paper, signal } from "./palette";
 import { pressScale, rubberBand, t } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
 
@@ -283,7 +283,7 @@ export function NowPlayingPreview() {
 
   return (
     // A little more room under the player than over it, for the card dragged down.
-    <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 600, paddingBottom: u(16) }}>
+    <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 400, paddingBottom: u(16) }}>
       <style>{KEYFRAMES}</style>
       <div style={{ position: "relative", width: u(W), height: u(ROOM), flexShrink: 0, transform: `scale(${K})` }}>
         {/* Dragged down, the whole player follows the finger; let go, it springs home as the card folds. */}
@@ -302,14 +302,14 @@ export function NowPlayingPreview() {
                   <div data-motion style={line(false)}><MorphText text={track.artist} /></div>
                   {/* The bar's progress: a red hairline along its bottom inner edge, under the lines. */}
                   <div data-motion style={{ ...place(HAIRLINE), borderRadius: 999, overflow: "hidden", background: `color-mix(in srgb, ${ground.text} 14%, transparent)`, opacity: !s.open && s.lines ? 1 : 0, transition: t("opacity", !s.open && s.lines ? "reveal" : "dismiss") }}>
-                    <div data-motion style={{ height: "100%", width: `${progress * 100}%`, background: signal.fill, borderRadius: 999, transition: progressT(["width"]) }} />
+                    <div data-motion style={{ height: "100%", width: `${progress * 100}%`, background: accent.main, borderRadius: 999, transition: progressT(["width"]) }} />
                   </div>
                   {/* The card's own controls, in after the glass has grown. */}
                   <div data-motion style={{ position: "absolute", inset: 0, ...shown(s.controls) }}>
                     <span style={{ position: "absolute", left: u(W / 2 - 18), top: u(CARD.y + 10.5), width: u(36), height: u(5), borderRadius: 999, background: ground.subtle }} />
                     <div style={place(SCRUB)}>
                       <span style={{ ...track6, right: 0, background: `color-mix(in srgb, ${ground.text} 14%, transparent)` }} />
-                      <span data-motion style={{ ...track6, width: `${progress * 100}%`, background: signal.fill, transition: progressT(["width"]) }} />
+                      <span data-motion style={{ ...track6, width: `${progress * 100}%`, background: accent.main, transition: progressT(["width"]) }} />
                       <span data-motion style={{ position: "absolute", top: "50%", left: `${progress * 100}%`, width: u(28), height: u(28), margin: `${u(-14)} 0 0 ${u(-14)}`, transition: progressT(["left"]) }}>
                         <span data-motion style={{ display: "block", width: "100%", height: "100%", borderRadius: "50%", background: paper.surface, boxShadow: `0 ${u(1)} ${u(3)} rgba(0,0,0,.22)`, transform: `scale(${scrubbing ? 1 : 16 / 28})`, transition: t("transform", scrubbing ? "press" : "release") }} />
                       </span>
@@ -332,7 +332,7 @@ export function NowPlayingPreview() {
               return (
                 <div key={id} data-motion style={{ position: "absolute", left: u(play.x + dx - side / 2), top: u(play.y - side / 2), width: u(side), height: u(side), transition: geo(["left", "top"]) }}>
                   <div data-motion style={{ width: "100%", height: "100%", ...sink(pressed, side, side) }}>
-                    <Liquid bud={{ out, home: [-dx, 0] }} className="flex items-center justify-center" style={{ width: "100%", height: "100%", color: ground.text }}>
+                    <Liquid radius={side * 0.42} bud={{ out, home: [-dx, 0] }} className="flex items-center justify-center" style={{ width: "100%", height: "100%", color: ground.text }}>
                       <BudContent out={out}><Glyph name="forward" size={u(id === "fwd" ? 19 : 23)} flip={id === "prev"} /></BudContent>
                     </Liquid>
                   </div>
@@ -342,7 +342,7 @@ export function NowPlayingPreview() {
             {/* The red play bubble: it flies from the bar's end to the middle of the transport and swells. */}
             <div data-motion style={{ position: "absolute", left: u(play.x - play.side / 2), top: u(play.y - play.side / 2), width: u(play.side), height: u(play.side), transition: geo(["left", "top", "width", "height"]) }}>
               <div data-motion style={{ width: "100%", height: "100%", ...sink(s.press === "play", play.side, play.side) }}>
-                <Liquid tint={signal.fill} className="flex items-center justify-center" style={{ width: "100%", height: "100%", color: signal.on }}>
+                <Liquid radius={play.side * 0.42} tint={signal.fill} className="flex items-center justify-center" style={{ width: "100%", height: "100%", color: signal.on }}>
                   <span key={s.playing ? "pause" : "play"} data-motion style={{ display: "flex", width: "42%", height: "42%", animation: prev.playing !== s.playing ? "np-swap 320ms ease-out both" : undefined }}>
                     <Glyph name={s.playing ? "pause" : "play"} size="100%" style={{ transform: s.playing ? undefined : "translateX(4%)" }} />
                   </span>

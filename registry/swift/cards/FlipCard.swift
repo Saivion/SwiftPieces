@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Flip Card
-// description: A two-sided card you flip by tap or by dragging sideways. The drag scrubs the rotation, release commits or snaps back by velocity and carries the flick into the landing, the card lifts toward you mid-turn with a layered shadow that slides off the raised edge, and each face shades as it turns edge-on. An optional liquid glass flip hint rides the card's axis, its signal dot smearing from the front slot to the back slot as the card turns, and the faces take semibold type.
+// description: A two-sided card you flip by tap or by dragging sideways. The drag scrubs the rotation, release commits or snaps back by velocity and carries the flick into the landing, the card lifts toward you mid-turn with one soft shadow that slides off the raised edge, and each face shades as it turns edge-on. An optional liquid glass flip hint rides the card's axis, its red dot smearing from the front slot to the back slot as the card turns, and the faces take regular and medium type.
 // category: cards
 // minIOSVersion: "17.0"
 // version: "2.2.0"
@@ -41,10 +41,10 @@ public struct FlipCard<Front: View, Back: View>: View {
         /// the faces turn, so the glass never has to follow them into 3D. Off by default; keep the top centre of your
         /// faces clear for it.
         public var hint: Bool
-        /// The flip hint's dot, which marks the face showing. Signal red by default.
+        /// The flip hint's dot, which marks the face showing: the accent, `#FF0000`, by default.
         public var hintTint: Color
 
-        public init(cornerRadius: CGFloat = 26, shadow: Color = .black, shadowOpacity: Double = 0.14, lift: CGFloat = 0.06, pressScale: CGFloat = 0.97, pressTilt: Double = 6, shading: Double = 0.16, hint: Bool = false, hintTint: Color = Color(red: 1, green: 0, blue: 0)) {
+        public init(cornerRadius: CGFloat = 26, shadow: Color = .black, shadowOpacity: Double = 0.1, lift: CGFloat = 0.06, pressScale: CGFloat = 0.97, pressTilt: Double = 6, shading: Double = 0.16, hint: Bool = false, hintTint: Color = Color(red: 1, green: 0, blue: 0)) {
             self.cornerRadius = cornerRadius
             self.shadow = shadow
             self.shadowOpacity = shadowOpacity
@@ -114,7 +114,7 @@ public struct FlipCard<Front: View, Back: View>: View {
             front.modifier(Face(angle: angle, twist: twist, isBack: false, crossfade: reduceMotion, shading: style.shading, radius: style.cornerRadius))
             back.modifier(Face(angle: angle, twist: twist, isBack: true, crossfade: reduceMotion, shading: style.shading, radius: style.cornerRadius))
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         // Reduce Motion: a press shades the faces (lighter in dark mode) instead of sinking and tilting, so a touch still shows.
         .animation(pressMotion) { faces in
             faces.brightness(isPressed && reduceMotion ? (colorScheme == .dark ? 0.1 : -0.08) : 0)
@@ -279,14 +279,14 @@ public struct FlipCard<Front: View, Back: View>: View {
         func body(content: Content) -> some View {
             let strength = min(style.shadowOpacity * (colorScheme == .dark ? 3 : 1), 1)
             let up = max(abs(edge), hold * 0.35)
+            // One soft shadow (Clear glass), still sliding off the raised edge and widening as the card lifts.
             content
-                .shadow(color: style.shadow.opacity(strength * (1 - up * 0.6)), radius: 2, y: 1)
-                .shadow(color: style.shadow.opacity(strength), radius: 16 + up * 18, x: -edge * 18, y: 12 + up * 10)
+                .shadow(color: style.shadow.opacity(strength), radius: 14 + up * 16, x: -edge * 14, y: 8 + up * 10)
         }
     }
 
-    /// The flip hint: a glass pill with a slot for each face, and a signal dot over the slot of the face showing. The dot
-    /// follows the drawn angle, so it slides under a scrub and lands on the turn's own spring, and mid-turn it smears
+    /// The flip hint: a glass pill with a slot for each face, and a red accent dot over the slot of the face showing.
+    /// The dot follows the drawn angle, so it slides under a scrub and lands on the turn's own spring, and mid-turn it smears
     /// along the pill like a drop of liquid on the move. Under Reduce Motion it slides without smearing.
     private struct Hint: View, Animatable {
         var angle: Double
@@ -317,13 +317,13 @@ public struct FlipCard<Front: View, Back: View>: View {
                     }
                     .foregroundStyle(.primary)
                     .opacity(0.22)
-                    Capsule()
+                    PieceSquircle()
                         .fill(tint)
                         .frame(width: 10 + 10 * smear, height: 10 - 1.5 * smear)
                         .offset(x: reach * (2 * side - 1))
                 }
                 .frame(width: 52, height: 28)
-                .pieceLiquid(Capsule(), interactive: false)
+                .pieceLiquid(PieceSquircle(), interactive: false)
             }
             .padding(.top, 12)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -383,15 +383,16 @@ fileprivate extension Color {
 
 // MARK: - Example
 
-/// A vocabulary flashcard: a butter front with a large word, a sky back with the meaning, and the glass flip hint
+/// A vocabulary flashcard: a white (graphite in dark) front with a large word, a quiet tray-coloured back with the
+/// meaning (Clear glass: no colour blocks), and the glass flip hint
 /// riding the top of the card. The badges are light chips drawn as part of each face, so they turn with it.
 private struct FlipCardExample: View {
     @State private var flipped = false
 
-    private let ink = Color(red: 0.078, green: 0.078, blue: 0.078)
-    private let butter = Color(red: 1, green: 0.761, blue: 0.102)
-    private let sky = Color(red: 0.18, green: 0.545, blue: 1)
-    private let ground = Color(flipLight: Color(red: 0.953, green: 0.949, blue: 0.933), dark: Color(red: 0.071, green: 0.071, blue: 0.071))
+    private let ink = Color(flipLight: Color(red: 0.039, green: 0.039, blue: 0.039), dark: Color(red: 0.98, green: 0.98, blue: 0.98))
+    private let frontFill = Color(flipLight: .white, dark: Color(red: 0.11, green: 0.11, blue: 0.11))
+    private let backFill = Color(flipLight: Color(red: 0.933, green: 0.933, blue: 0.922), dark: Color(red: 0.122, green: 0.122, blue: 0.125))
+    private let ground = Color(flipLight: Color(red: 0.961, green: 0.961, blue: 0.961), dark: Color(red: 0.071, green: 0.071, blue: 0.071))
 
     var body: some View {
         FlipCard(isFlipped: $flipped, style: .init(hint: true)) {
@@ -406,23 +407,24 @@ private struct FlipCardExample: View {
 
     private var front: some View {
         RoundedRectangle(cornerRadius: 26, style: .continuous)
-            .fill(butter)
+            .fill(frontFill)
+            .overlay { RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(ink.opacity(0.08), lineWidth: 0.5) }
             .overlay(alignment: .topLeading) {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
-                        chip(Text("PORTUGUESE").font(.caption2.weight(.semibold)).tracking(1))
+                        chip(Text("PORTUGUESE").font(.caption2.weight(.medium)).tracking(1))
                         Spacer()
-                        chip(Text("3 / 12").font(.system(.caption, design: .monospaced).weight(.semibold)))
+                        chip(Text("3 / 12").font(.system(.caption, design: .monospaced).weight(.medium)))
                     }
                     .padding([.horizontal, .top], -10)
                     Spacer()
                     Text("Saudade")
-                        .font(.system(size: 46, weight: .semibold))
+                        .font(.system(size: 46, weight: .regular))
                         .tracking(-1.8)
                         .minimumScaleFactor(0.6)
                         .lineLimit(1)
                     Text("noun  ·  sow-DAH-jee")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                         .opacity(0.62)
                 }
                 .foregroundStyle(ink)
@@ -432,18 +434,19 @@ private struct FlipCardExample: View {
 
     private var back: some View {
         RoundedRectangle(cornerRadius: 26, style: .continuous)
-            .fill(sky)
+            .fill(backFill)
+            .overlay { RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(ink.opacity(0.08), lineWidth: 0.5) }
             .overlay(alignment: .topLeading) {
                 VStack(alignment: .leading, spacing: 10) {
-                    chip(Text("MEANING").font(.caption2.weight(.semibold)).tracking(1))
+                    chip(Text("MEANING").font(.caption2.weight(.medium)).tracking(1))
                         .padding([.leading, .top], -10)
                     Text("A deep longing for someone or something far away.")
-                        .font(.system(size: 22, weight: .semibold))
+                        .font(.system(size: 22, weight: .medium))
                         .tracking(-0.6)
                         .minimumScaleFactor(0.7)
                     Spacer(minLength: 0)
                     Text("Often heard in fado songs")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                         .opacity(0.62)
                 }
                 .foregroundStyle(ink)
@@ -451,15 +454,14 @@ private struct FlipCardExample: View {
             }
     }
 
-    /// A face badge: a light chip drawn as part of the face, so it turns with it. 12pt in from the edges and 28pt tall,
+    /// A face badge: an outline chip (Clear glass) drawn as part of the face, so it turns with it. 12pt in from the edges and 28pt tall,
     /// so its ends are concentric with the card's 26pt corners and its text lines up with the face's text, and level
     /// with the glass flip hint between them.
     private func chip(_ label: some View) -> some View {
         label
             .padding(.horizontal, 10)
             .frame(height: 28)
-            .background(.white.opacity(0.42), in: Capsule())
-            .overlay { Capsule().strokeBorder(.white.opacity(0.6), lineWidth: 0.5) }
+            .overlay { PieceSquircle().strokeBorder(ink.opacity(0.18), lineWidth: 1) }
     }
 }
 
@@ -596,7 +598,7 @@ extension PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -636,8 +638,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -654,8 +665,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -698,16 +709,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -734,6 +746,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

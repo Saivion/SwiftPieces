@@ -1,61 +1,92 @@
-/* @swiftpieces/brand — design tokens. Graphite (2026-10-19): charcoal ground, soft trays and panels,
-   pill controls, a single red accent. Shared by swiftpieces.com and pro.swiftpieces.com. */
+/* @swiftpieces/brand — design tokens. Clear glass (2026-12-16, Saivion): a black, white and grey
+   foundation, clear liquid glass controls with ink actions, squircle corners (about 42% of a control's
+   height, never a full capsule) and tray-and-well cards. Chrome carries no hue except the one accent: --accent is the SwiftPieces red #ff0000 (Saivion, 2026-12-16), the same red as the shader and the Pro badge.
+   Shared by swiftpieces.com and pro.swiftpieces.com. Dark is the default; light lives in
+   [data-tone="light"] here and html.light on the Free site (app/globals.css). */
 :root {
-  /* Ground, then the two steps above it: a tray (--surface) holding a panel (--surface-2), and the
-     raised layer for menus, inputs and floating cards (--surface-3). */
-  --background: #111111;
-  --foreground: #f3f3f1;
-  --surface: #181818;
-  --surface-2: #1e1e1e;
-  --surface-3: #262626;
-  --surface-muted: #2e2e2e;
-  --text-muted: #9d9d9a;
-  --text-subtle: #6f6f6c;
+  /* Ground, then the steps above it: the tray (--surface, a card's frame) holding the well
+     (--surface-2, the white panel inside it), and the raised layer for menus, inputs and floating
+     cards (--surface-3). --stage is the quiet fill a visual sits on. */
+  --background: #121212;
+  --foreground: #fafafa;
+  --stage: #1a1a1a;
+  --surface: #1f1f20;
+  --surface-2: #141414;
+  --surface-3: #262627;
+  --surface-muted: #2a2a2b;
+  /* Text 2 (body) and Text 3 (muted, the second sentence of a title, meta). */
+  --text-muted: #b8b8b8;
+  --text-subtle: #8c8c8c;
+  /* Ink, not red: selection, links and on-states are ink. Red is a status colour only (--danger). */
   --accent: #ff0000;
-  --accent-foreground: #000000;
+  --accent-foreground: #ffffff;
   --accent-soft: rgba(255, 0, 0, 0.14);
+  --fill: rgba(255, 255, 255, 0.07);
+  --success: #3ccf6a;
+  --danger: #e5483a;
+  --danger-badge: #ff0000;
   --grid-color: rgba(255, 255, 255, 0.08);
-  --line: rgba(255, 255, 255, 0.07);
-  --line-strong: rgba(255, 255, 255, 0.13);
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.2);
   --black: #000000;
   --white: #ffffff;
 
-  /* Soft corners: 12 for small controls, 20 for cards and panels, 28 for trays. Controls are pills. */
-  --radius-sm: 12px;
-  --radius: 20px;
+  /* Clear glass, the one material for controls and floating things (buttons' secondary style,
+     the selection lens, menus, toasts, plan and code cards). One soft shadow, never offset. */
+  --glass: linear-gradient(180deg, #2a2a2b, #232324);
+  --glass-lens: #3a3a3c;
+  --glass-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 28px -16px rgba(0, 0, 0, 0.8);
+  --glass-shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.2);
+
+  /* Corners. Controls are squircles at about 42% of their height (44 → 18, 36 → 15, 32 → 13,
+     30 → 12, 26 → 11, 20 → 8). Panels: tray 28 holding a 20 well, glass panels 22, sheets 30. */
+  --radius-sm: 13px;
+  --radius: 22px;
   --radius-lg: 28px;
-  --radius-pill: 14px;
-  --card-border: rgba(255, 255, 255, 0.07);
+  --radius-pill: 13px;
+  --radius-tray: 28px;
+  --radius-well: 20px;
+  --card-border: rgba(255, 255, 255, 0.08);
   --card-border-hover: rgba(255, 255, 255, 0.14);
   --container: 1320px;
-  --nav-h: 72px;
+  --nav-h: 64px;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
 }
 
 [data-tone="light"] {
-  --background: #f5f5f3;
-  --foreground: #141414;
-  --surface: #efefec;
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --stage: #f5f5f5;
+  --surface: #eeeeeb;
   --surface-2: #ffffff;
   --surface-3: #ffffff;
-  --surface-muted: #e9e9e5;
-  --text-muted: #5f5f5b;
-  --text-subtle: #8a8a86;
-  --accent-foreground: #000000;
-  --accent-soft: rgba(255, 0, 0, 0.1);
-  --grid-color: rgba(0, 0, 0, 0.1);
-  --line: rgba(0, 0, 0, 0.075);
-  --line-strong: rgba(0, 0, 0, 0.14);
-  --card-border: rgba(0, 0, 0, 0.075);
-  --card-border-hover: rgba(0, 0, 0, 0.16);
+  --surface-muted: #e9e9e6;
+  --text-muted: #404040;
+  --text-subtle: #737373;
+  --accent: #ff0000;
+  --accent-foreground: #ffffff;
+  --accent-soft: rgba(255, 0, 0, 0.08);
+  --fill: rgba(10, 10, 10, 0.05);
+  --success: #1f8f45;
+  --danger: #d12f22;
+  --danger-badge: #ff0000;
+  --grid-color: rgba(10, 10, 10, 0.08);
+  --line: rgba(10, 10, 10, 0.08);
+  --line-strong: rgba(10, 10, 10, 0.18);
+  --card-border: rgba(10, 10, 10, 0.08);
+  --card-border-hover: rgba(10, 10, 10, 0.16);
+  --glass: linear-gradient(180deg, #ffffff, #fbfbfb);
+  --glass-lens: #ffffff;
+  --glass-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.9), inset 0 1px 0 #ffffff, 0 0 0 0.5px rgba(10, 10, 10, 0.1), 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 28px -16px rgba(0, 0, 0, 0.22);
+  --glass-shadow-sm: inset 0 1px 0 #ffffff, 0 0 0 0.5px rgba(10, 10, 10, 0.1), 0 1px 2px rgba(0, 0, 0, 0.05);
   color: var(--foreground);
   background: var(--background);
 }
 [data-tone="black"] {
-  --background: #0c0c0c;
-  --surface: #151515;
-  --surface-2: #1b1b1b;
+  --background: #0e0e0e;
+  --surface: #1a1a1b;
+  --surface-2: #121212;
   background: var(--background);
 }

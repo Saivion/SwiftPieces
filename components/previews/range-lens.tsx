@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { font, ground, ink, signal } from "./palette";
+import { accent, font, ground, ink, signal } from "./palette";
 import { curve, ms, reduced, t } from "./piece-motion";
 import { Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
@@ -285,7 +285,7 @@ export function RangeLensPreview() {
   const ticks = Array.from({ length: Math.floor(top / step) }, (_, i) => (i + 1) * step);
   const avgY = (avg / top) * PLOT_H;
   const chipH = 19;
-  const label: CSSProperties = { fontSize: u(11), fontWeight: 600, color: ground.subtle, lineHeight: 1, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" };
+  const label: CSSProperties = { fontSize: u(11), fontWeight: 500, color: ground.subtle, lineHeight: 1, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" };
   const dim = `color-mix(in srgb, ${ground.muted} 40%, ${ground.bg})`;
   const track = `color-mix(in srgb, ${ground.field} 50%, ${ground.bg})`;
 
@@ -295,12 +295,12 @@ export function RangeLensPreview() {
 
       {/* Readout: the summary over its dates. */}
       <div className="absolute" style={{ left: u(LEFT), top: u(TOP), display: "flex", flexDirection: "column", gap: u(3) }}>
-        <span style={{ fontSize: u(13), fontWeight: 600, color: ground.muted, lineHeight: u(16) }}>Average</span>
+        <span style={{ fontSize: u(13), fontWeight: 500, color: ground.muted, lineHeight: u(16) }}>Average</span>
         <span className="flex items-baseline tabular-nums" style={{ gap: u(6), lineHeight: u(36) }}>
-          <span style={{ fontSize: u(32), fontWeight: 600, letterSpacing: u(-0.4) }}><Roll text={grouped(avg)} roll={s.move !== "track"} /></span>
-          <span style={{ fontSize: u(15), fontWeight: 600, color: ground.muted }}>steps a day</span>
+          <span style={{ fontSize: u(32), fontWeight: 500, letterSpacing: u(-0.4) }}><Roll text={grouped(avg)} roll={s.move !== "track"} /></span>
+          <span style={{ fontSize: u(15), fontWeight: 500, color: ground.muted }}>steps a day</span>
         </span>
-        <span className="tabular-nums" style={{ fontSize: u(13), fontWeight: 600, color: ground.muted, lineHeight: u(16) }}><Swap text={dateRange(w)} animate={s.move !== "track"} /></span>
+        <span className="tabular-nums" style={{ fontSize: u(13), fontWeight: 500, color: ground.muted, lineHeight: u(16) }}><Swap text={dateRange(w)} animate={s.move !== "track"} /></span>
       </div>
 
       {/* Detail: gridlines on round values that slide as the ceiling follows the window, and their values. */}
@@ -329,12 +329,12 @@ export function RangeLensPreview() {
       {/* The average: a red dashed rule across the plot and its chip on the axis. */}
       <span data-motion className="absolute" style={{
         left: u(LEFT), top: u(PLOT_TOP + PLOT_H), width: u(PLOT_W), height: u(1.5),
-        backgroundImage: `linear-gradient(90deg, ${signal.fill} 0 ${u(3)}, transparent ${u(3)} ${u(7)})`, backgroundSize: `${u(7)} 100%`,
+        backgroundImage: `linear-gradient(90deg, ${accent.main} 0 ${u(3)}, transparent ${u(3)} ${u(7)})`, backgroundSize: `${u(7)} 100%`,
         transform: `translateY(${u(-avgY)})`, transition: t("transform", s.move === "track" ? "value" : s.move === "morph" ? "morph" : "settle"),
       }} />
       <span data-motion className="absolute flex items-center justify-center" style={{
-        left: u(LEFT + PLOT_W + 4), top: u(PLOT_TOP + PLOT_H - chipH / 2), height: u(chipH), paddingInline: u(6), borderRadius: 999,
-        background: signal.fill, color: signal.on, fontSize: u(11), fontWeight: 600, lineHeight: 1,
+        left: u(LEFT + PLOT_W + 4), top: u(PLOT_TOP + PLOT_H - chipH / 2), height: u(chipH), paddingInline: u(6), borderRadius: u(chipH * 0.42),
+        background: accent.main, color: accent.on, fontSize: u(11), fontWeight: 500, lineHeight: 1,
         transform: `translateY(${u(-avgY)})`, transition: t("transform", s.move === "track" ? "value" : s.move === "morph" ? "morph" : "settle"),
       }}>avg</span>
 
@@ -355,7 +355,7 @@ export function RangeLensPreview() {
               <Liquid tint={on ? signal.fill : undefined} className="flex h-full w-full items-center justify-center" style={{
                 transform: `scale(${on ? 1.12 : 1})`, transition: [t("transform", on ? "press" : "release"), t("background-color", on ? "press" : "release")].join(", "),
               }}>
-                <span data-motion style={{ width: u(3), height: u(16), borderRadius: 999, background: on ? ink : ground.muted, transition: t("background-color", on ? "press" : "release") }} />
+                <span data-motion style={{ width: u(3), height: u(16), borderRadius: 999, background: on ? signal.on : ground.muted, transition: t("background-color", on ? "press" : "release") }} />
               </Liquid>
             </span>
           );

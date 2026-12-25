@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 
 // Light and dark both ship; next-themes (through Fumadocs' RootProvider) sets the class on <html>.
 export const viewport: Viewport = {
-  themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#111111" }, { media: "(prefers-color-scheme: light)", color: "#f5f5f3" }],
+  themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#121212" }, { media: "(prefers-color-scheme: light)", color: "#ffffff" }],
   colorScheme: "dark light",
 };
 
@@ -53,7 +53,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {/* Here, not in the site's layout: the root layout is only ever drawn by the server, so this
             blocking script never gets created on the client (where React warns and it wouldn't run),
             as it did when a visitor came to the site's pages from the docs. */}
-        {promo && <PromoBoot id={promo.id} endsAt={promo.endsAt} />}
+        {promo && <PromoBoot id={promo.id} startsAt={promo.startsAt} endsAt={promo.endsAt} />}
         {/* Advent doors: pieces that open later stay hidden until their day (lib/advent.ts). */}
         <AdventBoot />
         {/* The first screen's endless loops hold still until the visitor first interacts (components/motion-gate.tsx). */}

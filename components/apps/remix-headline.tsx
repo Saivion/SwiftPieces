@@ -6,11 +6,11 @@ type Token = { word: string; accent?: boolean } | { phone: number };
 
 /**
  * "Apps [ ] you love, [ ] remixed / screen by [ ] screen in SwiftUI.": a sentence rather than a count, so it
- * never goes stale as apps are added, the last word in the accent, as the landing ends on "feature.".
+ * never goes stale as apps are added, all in ink with the phones in black and white (Saivion, 2026-12-17).
  */
 const lines: Token[][] = [
   [{ word: "Apps" }, { phone: 0 }, { word: "you" }, { word: "love," }, { phone: 1 }, { word: "remixed" }],
-  [{ word: "screen" }, { word: "by" }, { phone: 2 }, { word: "screen" }, { word: "in" }, { word: "SwiftUI.", accent: true }],
+  [{ word: "screen" }, { word: "by" }, { phone: 2 }, { word: "screen" }, { word: "in" }, { word: "SwiftUI." }],
 ];
 
 /**
@@ -69,7 +69,8 @@ const TILTS = [-3, 3, -2.5];
 /**
  * An iPhone in the line, sized in em so it scales with the type: the landing's iPhone
  * (components/visual/iphone.tsx) drawn in em, the same titanium band and black bezel around the remix's
- * still, which carries its own status bar and Dynamic Island. Kept dark in both themes by .stage-dark.
+ * still, which carries its own status bar and Dynamic Island, shown in black and white (Saivion, 2026-12-17).
+ * Kept dark in both themes by .stage-dark.
  * The tilt sits on the outer box and the rise on the inner one, so the two transforms never fight.
  */
 function Phone({ pick, index }: { pick?: ShowcasePair; index: number }) {
@@ -79,7 +80,7 @@ function Phone({ pick, index }: { pick?: ShowcasePair; index: number }) {
       <span className="sp-enter block" style={{ "--sp-y": "0.4em", "--sp-delay": `${0.2 + index * 0.1}s`, "--sp-dur": "0.8s" } as CSSProperties}>
         <span className="stage-dark block rounded-[0.12em] bg-[#1b1b1d] p-[max(1px,0.01em)] shadow-[0_0.18em_0.34em_-0.16em_rgb(0_0_0/0.55),0_0.05em_0.12em_-0.05em_rgb(0_0_0/0.4),inset_0_0_0_max(1px,0.005em)_rgb(255_255_255/0.16)]">
           <span className="block rounded-[0.11em] bg-black p-[0.026em]">
-            <img src={pick.still} alt="" width={480} height={1040} className="block aspect-[480/1040] w-full rounded-[0.085em]" />
+            <img src={pick.still} alt="" width={480} height={1040} className="block aspect-[480/1040] w-full rounded-[0.085em] grayscale" />
           </span>
         </span>
       </span>

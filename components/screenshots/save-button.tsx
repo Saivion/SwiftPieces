@@ -139,7 +139,7 @@ export function SaveButton({ studio, session }: { studio: Studio; session: ProSe
         onClick={() => void save()}
         disabled={!!busy}
         title={clean ? "Saved to your account" : "Save to your account (⌘S)"}
-        className={cn("inline-flex h-9 items-center gap-1.5 rounded-[15px] px-3.5 text-[13.5px] font-semibold text-foreground ring-1 ring-[var(--line-strong)] transition-colors hover:bg-surface disabled:cursor-default disabled:opacity-70", focus)}
+        className={cn("inline-flex h-9 items-center gap-1.5 rounded-[15px] px-3.5 text-[13.5px] font-medium text-foreground ring-1 ring-[var(--line-strong)] transition-colors hover:bg-surface disabled:cursor-default disabled:opacity-70", focus)}
       >
         <BookmarkIcon done={clean} />
         <span className="max-sm:hidden @max-[1180px]:hidden">{label}</span>
@@ -156,20 +156,20 @@ export function SaveButton({ studio, session }: { studio: Studio; session: ProSe
                 {pop.kind === "saved" ? (
                   <button type="button" onClick={() => void save(true)} className="cursor-pointer text-muted hover:text-foreground">Save a copy</button>
                 ) : <span className="text-subtle">Just now</span>}
-                <a href={savedUrl} className="font-semibold text-foreground hover:underline">View in Saved ↗</a>
+                <a href={savedUrl} className="font-medium text-foreground hover:underline">View in Saved ↗</a>
               </span>
             </>
           ) : pop.kind === "signin" ? (
             <>
               <span className="block text-[13.5px] font-medium text-foreground">{pop.text ? "Sign in to open this set" : "Sign in to save"}</span>
               <span className="mt-0.5 block text-[12.5px] leading-[18px] text-muted">Your SwiftPieces account keeps your sets, so they open again on any device. Free accounts keep 5; Pro keeps 100.</span>
-              <a href={proSignInUrl(pop.text ? `${back.split("#")[0]}#saved=${pop.text}` : back)} className="mt-3 inline-flex h-8 items-center rounded-[13.5px] bg-foreground px-3 text-[12.5px] font-semibold text-background">Sign in</a>
+              <a href={proSignInUrl(pop.text ? `${back.split("#")[0]}#saved=${pop.text}` : back)} className="mt-3 inline-flex h-8 items-center rounded-[13.5px] bg-foreground px-3 text-[12.5px] font-medium text-background">Sign in</a>
             </>
           ) : (
             <>
               <span className="block text-[13.5px] font-medium text-foreground">Not saved</span>
               <span className="mt-0.5 block text-[12.5px] leading-[18px] text-muted">{pop.text}</span>
-              {pop.text?.includes("Delete one") ? <a href={savedUrl} className="mt-2.5 inline-block text-[12.5px] font-semibold text-foreground hover:underline">Open Saved ↗</a> : null}
+              {pop.text?.includes("Delete one") ? <a href={savedUrl} className="mt-2.5 inline-block text-[12.5px] font-medium text-foreground hover:underline">Open Saved ↗</a> : null}
             </>
           )}
         </span>

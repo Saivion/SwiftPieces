@@ -23,7 +23,7 @@ const reel: ({ kind: "pro"; card: Card } | { kind: "game"; game: Game })[] = scr
   ...(games[i] ? [{ kind: "game" as const, game: games[i] }] : []),
 ]);
 
-const quietLink = "group inline-flex h-[46px] items-center gap-2 px-2 text-[15px] font-semibold text-foreground";
+const quietLink = "btn-glass group inline-flex h-11 items-center gap-2 rounded-[18px] px-5 text-[14.5px] font-medium";
 
 /**
  * The step past the free pieces, as one section (Saivion picked C, "Shared reel", 2026-11-08): SwiftPieces

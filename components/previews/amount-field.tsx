@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { blocks, font, ground, ink, signal } from "./palette";
+import { accent, font, ground } from "./palette";
 import { cascade, curve, pressScale, shake, t } from "./piece-motion";
 import { Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
 /*
  * Amount Field, as the liquid glass piece: a hero USD amount typed digit by digit in one semibold weight with grouping
- * appearing ("$1" to "$1,250.00") and the signal caret after the digits, a quick-amount chip from the example's joined
+ * appearing ("$1" to "$1,250.00") and the accent caret after the digits, a quick-amount chip from the example's joined
  * glass strip that sets the value, and a keystroke past the $2,500 limit refused with one knock, the butter limit pill
  * rising in a beat behind it; the key pressed again at once knocks softer. The figure is content and stays on the
  * ground. Only the component (and the example's quick chips, which drive its binding) is shown.
@@ -14,6 +14,10 @@ import { Liquid, LiquidGroup, liquid } from "./piece-liquid";
  */
 
 const u = (px: number) => `${(px / 5.6).toFixed(3)}cqw`;
+
+/** Status colours, as glyph or word only: mixed toward ink, so each lands on its light or dark value (skill §1). */
+const RED = "color-mix(in srgb, #e03a2c 88%, var(--pv-ink, #fafafa))";
+const GREEN = "color-mix(in srgb, #2cb057 82%, var(--pv-ink, #fafafa))";
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -93,11 +97,11 @@ export function AmountFieldPreview() {
   }, [s.knock, reduced]);
 
   return (
-    <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 600 }}>
+    <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 400 }}>
       {/* The caret holds solid for 530ms after each change, then blinks with a 100ms fade like the system caret. */}
       <style>{`@keyframes amf-rise{from{transform:translateY(var(--amf-from));filter:blur(2px)}to{transform:none;filter:none}}@keyframes amf-fade{from{opacity:0}to{opacity:1}}@keyframes amf-caret{0%,59.43%,100%{opacity:1}9.43%,50%{opacity:0}}`}</style>
       <div className="flex flex-col items-center" style={{ width: u(440), gap: u(8) }}>
-        <span style={{ fontSize: u(11), fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", lineHeight: 1, color: s.focused ? ground.text : ground.muted, transition: t("color", "snap") }}>Send</span>
+        <span style={{ fontSize: u(11), fontWeight: 500, letterSpacing: "0.1em", textTransform: "uppercase", lineHeight: 1, color: s.focused ? ground.text : ground.muted, transition: t("color", "snap") }}>Send</span>
         <div ref={ref} className="flex items-center justify-center" style={{ height: u(112), width: "100%" }}>
           <span data-motion className="flex items-center whitespace-nowrap tabular-nums" style={{
             fontSize: u(HERO), fontWeight: font.numeralWeight, letterSpacing: "-0.02em", lineHeight: 1,
@@ -114,7 +118,7 @@ export function AmountFieldPreview() {
               width: s.focused ? u(9) : 0, height: "0.78em", opacity: s.focused ? 1 : 0, transition: t(["width", "opacity"], "snap"),
             }}>
               <span key={s.typed} style={{
-                flex: "none", width: u(3), height: "100%", borderRadius: u(2), background: signal.fill,
+                flex: "none", width: u(3), height: "100%", borderRadius: u(2), background: accent.main,
                 animation: s.focused ? "amf-caret 1060ms ease-in-out 530ms infinite both" : undefined,
               }} />
             </span>
@@ -129,7 +133,7 @@ export function AmountFieldPreview() {
               transition: shown ? t(["opacity", "transform"], "reveal", cascade(2)) : t(["opacity", "transform"], "dismiss"),
             }}>
               <LiquidGroup unit={u(1)}>
-                <Liquid tint={blocks.butter} className="flex items-center" style={{ height: u(PILL), paddingInline: u(12), fontSize: u(13), color: ink }}>Up to $2,500</Liquid>
+                <Liquid radius={PILL * 0.42} className="flex items-center" style={{ height: u(PILL), paddingInline: u(12), fontSize: u(13), color: RED }}>Up to $2,500</Liquid>
               </LiquidGroup>
             </div>
           </div>
@@ -142,7 +146,7 @@ export function AmountFieldPreview() {
                 const down = s.chip === v;
                 return (
                   <span key={v} data-motion className="flex" style={{ transform: `scale(${down ? pressScale(v < 100 ? 63 : 72, 44) : 1})`, transition: t("transform", down ? "press" : "release") }}>
-                    <Liquid className="flex items-center justify-center tabular-nums" style={{ height: u(44), paddingInline: u(18), color: ground.text, fontSize: u(15) }}>${v}</Liquid>
+                    <Liquid radius={18.5} className="flex items-center justify-center tabular-nums" style={{ height: u(44), paddingInline: u(18), color: ground.text, fontSize: u(15) }}>${v}</Liquid>
                   </span>
                 );
               })}

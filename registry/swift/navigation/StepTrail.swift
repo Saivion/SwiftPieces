@@ -15,9 +15,9 @@ import UIKit.UIGestureRecognizerSubclass
 /// without letting them jump ahead of what they have filled in.
 ///
 /// The stops are liquid glass resting joined, so the whole trail reads as one shape with short necks. Done steps
-/// carry a check, the current step is a red capsule with its number and title, steps people have already reached
+/// carry a check, the current step is an ink capsule with its number and title, steps people have already reached
 /// beyond the current one show their number in full text, and steps not reached yet show it muted. Moving to another
-/// step stretches the red from one stop to the other, its leading edge first, and gathers it there, while the titles
+/// step stretches the ink from one stop to the other, its leading edge first, and gathers it there, while the titles
 /// and checks blur over.
 ///
 /// Tap a done or reached step to go there. A tap on a step that hasn't been reached shakes that stop and nothing
@@ -34,11 +34,11 @@ import UIKit.UIGestureRecognizerSubclass
 ///   - reached: The furthest step people have filled in, so they can return forward to it after going back. Steps up to it stay tappable and show their number in full text. `nil` (the default) is the selection, so only earlier steps can be revisited. Keep it in your own state, for example `furthest = max(furthest, step)`.
 ///   - showsCaption: Shows a quiet caption under the trail, such as "Step 2 of 4". When the titles don't fit in the trail, the caption names the current step too.
 ///   - messages: The built-in copy: the VoiceOver label ("Progress"), the caption, the spoken value, the finished state and the VoiceOver actions. Defaults are localizable through your String Catalog.
-///   - style: Colors and size. Defaults to the SwiftPieces house palette (a red current step on neutral glass), adapting to light and dark.
+///   - style: Colors and size. Defaults to the SwiftPieces house palette (an ink current step on neutral glass), adapting to light and dark.
 public struct StepTrail: View {
     /// Colors and size. `.standard` is the house palette.
     public struct Style: Sendable {
-        /// The current step's capsule, painted inside its glass. Red in the house palette, and the only red.
+        /// The current step's capsule, painted inside its glass. The accent red, the trail's one filled shape.
         public var accent: Color
         /// The number and title on the accent.
         public var accentInk: Color
@@ -54,9 +54,9 @@ public struct StepTrail: View {
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(accent: Color? = nil, accentInk: Color? = nil, label: Color? = nil, secondaryLabel: Color? = nil, height: CGFloat = 34, maximumTitleWidth: CGFloat = 160) {
             self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
-            self.accentInk = accentInk ?? stepTrailColor(light: 0x141414, dark: 0x141414)
-            self.label = label ?? stepTrailColor(light: 0x141414, dark: 0xF4F3EF)
-            self.secondaryLabel = secondaryLabel ?? stepTrailColor(light: 0x5C5A56, dark: 0xA6A49F)
+            self.accentInk = accentInk ?? .white
+            self.label = label ?? stepTrailColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.secondaryLabel = secondaryLabel ?? stepTrailColor(light: 0x404040, dark: 0xB8B8B8)
             self.height = max(height, 28)
             self.maximumTitleWidth = max(maximumTitleWidth, 40)
         }
@@ -120,7 +120,7 @@ public struct StepTrail: View {
     @State private var shown: Int
     /// How open each stop is, 0 a circle and 1 the capsule with its title. Animated on its own spring.
     @State private var open: StepTrailOpenness
-    /// The red puck's two edges as step positions, each sprung on its own so the puck stretches between stops.
+    /// The ink puck's two edges as step positions, each sprung on its own so the puck stretches between stops.
     @State private var lowerEdge: Double
     @State private var upperEdge: Double
     /// How far, in points, a dragging finger pulls the puck's facing edge. Set directly under the finger.
@@ -167,7 +167,7 @@ public struct StepTrail: View {
             block(metrics(titled: true, rtl: rtl))
             block(metrics(titled: false, rtl: rtl))
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .background { titleProbe }
         .saturation(isEnabled ? 1 : 0)
         .opacity(isEnabled ? 1 : 0.45)
@@ -272,7 +272,7 @@ public struct StepTrail: View {
         return ZStack {
             ForEach(Array(steps.enumerated()), id: \.offset) { index, title in
                 Text(title)
-                    .font(.system(size: size, weight: .semibold))
+                    .font(.system(size: size, weight: .medium))
                     .fixedSize()
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
                         var quiet = Transaction()
@@ -289,7 +289,7 @@ public struct StepTrail: View {
 
     @ViewBuilder private func caption(titled: Bool) -> some View {
         let count = steps.count
-        let font = Font.system(size: captionSize, weight: .semibold)
+        let font = Font.system(size: captionSize, weight: .medium)
         if shown >= count {
             Text(messages.complete)
                 .font(font)
@@ -350,7 +350,7 @@ public struct StepTrail: View {
 
     /// Draws `target` as current. The capsule closes on one stop and opens on the other on the morph spring, while
     /// the puck's edge facing the target leads on the snap spring and the far edge follows a beat later on a looser
-    /// one, so the red stretches toward the target and gathers in on it. Under Reduce Motion the puck stays out of it:
+    /// one, so the ink stretches toward the target and gathers in on it. Under Reduce Motion the puck stays out of it:
     /// the stops carry the tint themselves and it crossfades.
     private func move(to target: Int) {
         let count = steps.count
@@ -369,7 +369,7 @@ public struct StepTrail: View {
             }
         } else {
             let forward = edge >= (lowerEdge + upperEdge) / 2
-            // The far edge waits a beat and follows on a looser spring, so the red reaches across the neck before it
+            // The far edge waits a beat and follows on a looser spring, so the ink reaches across the neck before it
             // lets go of the stop it leaves.
             let lead = motion.snap, trail = motion.follow(PieceMotion.responsive, rank: 4).delay(0.05)
             withAnimation(forward ? lead : trail) { upperEdge = edge }
@@ -632,7 +632,7 @@ private struct StepTrailGeometry {
 
 private enum StepTrailStatus { case done, current, ahead, unreached }
 
-/// The trail itself: glass stops joined by necks, and the red puck over them carrying every face in its ink, cut
+/// The trail itself: glass stops joined by necks, and the ink puck over them carrying every face in its ink, cut
 /// to its outline, while each stop's own face is cut away under it, so a face turns exactly under the puck's edge.
 /// Everything is laid out from three animated values (the openness and the puck's two edges), so the puck stays
 /// glued to the stops while they change width.
@@ -675,7 +675,7 @@ private struct StepTrailTrack: View {
         }
     }
 
-    /// Under Reduce Motion the stops carry the red themselves and it crossfades; the puck stays home.
+    /// Under Reduce Motion the stops carry the ink themselves and it crossfades; the puck stays home.
     private var usesPuck: Bool { !reduceMotion }
     private var complete: Bool { shown >= steps.count }
 
@@ -722,14 +722,14 @@ private struct StepTrailTrack: View {
                     Rectangle()
                 }
             }
-            .clipShape(.capsule)
-            .pieceLiquid(.capsule, tint: carriesRed ? style.accent : nil, interactive: false)
+            .clipShape(PieceSquircle())
+            .pieceLiquid(PieceSquircle(), tint: carriesRed ? style.accent : nil, interactive: false)
             .pieceLiquidPress(pressed == index && status != .current, depth: 2)
             .pieceShake(trigger: shakes[index] ?? 0, distance: 6)
             .offset(x: left)
     }
 
-    /// The red puck: every face in the accent's ink, laid out exactly as the stops lay theirs out, cut to its outline.
+    /// The ink puck: every face in the accent's ink, laid out exactly as the stops lay theirs out, cut to its outline.
     /// Once every step is done it is neutral glass over the last stop, drawing the same check the stop does.
     private func puckView(geometry: StepTrailGeometry, puck: ClosedRange<CGFloat>) -> some View {
         let motion = PieceMotion(reduceMotion: reduceMotion)
@@ -742,8 +742,8 @@ private struct StepTrailTrack: View {
         }
         .foregroundStyle(ink)
         .frame(width: puck.upperBound - puck.lowerBound, height: metrics.d, alignment: .leading)
-        .clipShape(.capsule)
-        .pieceLiquid(.capsule, tint: complete ? nil : style.accent, interactive: false)
+        .clipShape(PieceSquircle())
+        .pieceLiquid(PieceSquircle(), tint: complete ? nil : style.accent, interactive: false)
         .pieceLiquidPress(pressed == shown && !complete, depth: 2)
         // Grabbed, it lifts a little; let go, it lands with a little give.
         .pieceLiquidScale(grabbed && !reduceMotion ? 1.06 : 1)
@@ -821,11 +821,11 @@ private struct StepTrailFace: View {
             ZStack {
                 if done {
                     Image(systemName: "checkmark")
-                        .font(.system(size: metrics.label * 0.9, weight: .semibold))
+                        .font(.system(size: metrics.label * 0.9, weight: .medium))
                         .transition(motion.swap)
                 } else {
                     Text(number, format: .number)
-                        .font(.system(size: metrics.label, weight: .semibold).monospacedDigit())
+                        .font(.system(size: metrics.label, weight: .medium).monospacedDigit())
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                         .transition(motion.swap)
@@ -834,7 +834,7 @@ private struct StepTrailFace: View {
             .frame(width: metrics.d, height: metrics.d)
             if metrics.titled {
                 Text(title)
-                    .font(.system(size: metrics.label, weight: .semibold))
+                    .font(.system(size: metrics.label, weight: .medium))
                     .lineLimit(1)
                     .frame(width: titleWidth, alignment: edge)
                     .blur(radius: reduceMotion ? 0 : (1 - shows) * 5)
@@ -1078,12 +1078,12 @@ private struct StepTrailExample: View {
             StepTrail(steps: ["Email", "Phone", "Address", "ID photo", "Selfie", "Review"], selection: $verification)
                 .frame(maxWidth: 240, alignment: .leading)
             Button("Continue") { checkout = min(checkout + 1, 4) }
-                .fontWeight(.semibold)
-                .tint(Color(red: 1, green: 0, blue: 0))
+                .fontWeight(.medium)
+                .tint(.primary)
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(stepTrailColor(light: 0xF3F2EE, dark: 0x121212))
+        .background(stepTrailColor(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -1280,7 +1280,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, liquidPop, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, liquidPop, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -1320,8 +1320,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -1338,8 +1347,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -1382,16 +1391,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1418,6 +1428,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -1517,7 +1547,7 @@ private extension View {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

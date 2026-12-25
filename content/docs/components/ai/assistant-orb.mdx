@@ -48,14 +48,14 @@ import SwiftUI
 ///
 /// - Parameters:
 ///   - size: Diameter of the ball in points. 160 by default; the view is always a square of this side.
-///   - palette: The eight colours of the wave, ground, crest and rim. `.siri` by default; build your own with `Palette(bands:ground:crest:rimCool:rimWarm:)` from hex or `Color`. A change crossfades on a calm spring.
+///   - palette: The eight colours of the wave, ground, crest and rim. `.red` by default (a blush and red core on the dark ball, the house accent), `.graphite` for neutral chrome, `.siri` for the full colour wave; build your own with `Palette(bands:ground:crest:rimCool:rimWarm:)` from hex or `Color`. A change crossfades on a calm spring.
 public struct AssistantOrb: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let size: CGFloat
     private let palette: Palette
 
-    public init(size: CGFloat = 160, palette: Palette = .siri) {
+    public init(size: CGFloat = 160, palette: Palette = .red) {
         self.size = size
         self.palette = palette
     }
@@ -91,6 +91,11 @@ public struct AssistantOrb: View {
             rgb = (four + [ground, crest, rimCool, rimWarm]).map(Self.components)
         }
 
+        /// The house red (Foundation Light family): accent red `#FF0000`, blush `#FFC1D6`, wine `#4A0A08` and `#FF005C`
+        /// bands over a near-black ground, a blush and `#FF005C` rim. The default.
+        public static let red = Palette(bands: [0xff0000, 0xffc1d6, 0x4a0a08, 0xff005c], ground: 0x140808, rimCool: 0xffc1d6, rimWarm: 0xff005c)
+        /// Graphite (Clear glass): pearl, silver and graphite bands over near black, a chrome rim.
+        public static let graphite = Palette(bands: [0xfafafa, 0xc4c4c6, 0x8c8c8c, 0x5e5e60], ground: 0x121212, rimCool: 0xfafafa, rimWarm: 0x9a9a9c)
         /// The Siri Wave colours: electric blue, hot pink, orange and red over deep violet.
         public static let siri = Palette(bands: [0x2b5cff, 0xff4fa3, 0xff6a2b, 0xe3170a], ground: 0x12082e, rimCool: 0x4d8aff, rimWarm: 0xff4a1a)
 
@@ -164,16 +169,18 @@ public struct AssistantOrb: View {
 
 #Preview {
     VStack(spacing: 20) {
-        AssistantOrb(size: 180, palette: .siri)
+        AssistantOrb(size: 180)
         Text("Thinking")
             .font(.subheadline)
             .foregroundStyle(.secondary)
     }
     // One weight for every string, as in the rest of the library.
-    .fontWeight(.semibold)
+    .fontWeight(.medium)
     .padding(32)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background(.black)
+    .background(Color(uiColor: UIColor { @Sendable traits in
+        traits.userInterfaceStyle == .dark ? UIColor(white: 0.071, alpha: 1) : UIColor(white: 0.961, alpha: 1)
+    }))
 }
 
 // MARK: - Piece motion
@@ -454,7 +461,7 @@ The assistant's mark while it thinks. Copy `AssistantOrb.metal` alongside this f
 ## Notes
 
 - Requires `AssistantOrb.metal` in the same target. The `[[ stitchable ]] assistantOrbSiriWave` function is looked up through `ShaderLibrary` at runtime. Its helpers live in the `assistantOrbSiri` namespace, so it can share a target with other orb kernels.
-- The orb has one look: thinking. Four thin sine membranes in blue, pink, orange and red travel left to right through the equator over a violet ground, seen through a refracting glass shell with a cool and warm rim. There is no idle or speaking phase, no audio level and no touch interaction. Colour is the only input: `palette` defaults to `.siri`, and `AssistantOrb.Palette(bands:ground:crest:rimCool:rimWarm:)` takes hex values or `Color`s for your brand. A palette change crossfades all eight colours on a calm spring, so a second change mid-fade turns from the colours on screen; under Reduce Motion it is a short colour fade. The motion never changes.
+- The orb has one look: thinking. Four thin sine membranes travel left to right through the equator over a dark ground (accent red `#FF0000`, blush `#FFC1D6`, wine `#4A0A08` and `#FF005C` over a near-black `#140808` ground by default, the Foundation Light red family; `.graphite` gives pearl, silver and graphite; `.siri` gives blue, pink, orange and red over violet), seen through a refracting glass shell with a cool and warm rim. There is no idle or speaking phase, no audio level and no touch interaction. Colour is the only input: `palette` defaults to `.red`, the house accent as a red and blush core with a blush and `#FF005C` rim (not neon), and `AssistantOrb.Palette(bands:ground:crest:rimCool:rimWarm:)` takes hex values or `Color`s for your brand. A palette change crossfades all eight colours on a calm spring, so a second change mid-fade turns from the colours on screen; under Reduce Motion it is a short colour fade. The motion never changes.
 - The sphere never scales, floats or pulses; only the wave inside it moves. It has no entrance of its own, so it arrives with whatever presents it. Put the orb on a dark surface and pair it with your own status copy if the step changes.
 - `size` sets a square frame. The ball fills 90% of it, so leave the frame square.
 - The clock restarts each time the orb appears, so the wave always enters on the same first pose and `Float` precision holds over long sessions.
@@ -465,16 +472,18 @@ The assistant's mark while it thinks. Copy `AssistantOrb.metal` alongside this f
 
 ```swift
 VStack(spacing: 20) {
-    AssistantOrb(size: 180, palette: .siri)
+    AssistantOrb(size: 180)
     Text("Thinking")
         .font(.subheadline)
         .foregroundStyle(.secondary)
 }
 // One weight for every string, as in the rest of the library.
-.fontWeight(.semibold)
+.fontWeight(.medium)
 .padding(32)
 .frame(maxWidth: .infinity, maxHeight: .infinity)
-.background(.black)
+.background(Color(uiColor: UIColor { @Sendable traits in
+    traits.userInterfaceStyle == .dark ? UIColor(white: 0.071, alpha: 1) : UIColor(white: 0.961, alpha: 1)
+}))
 ```
 
 ## Parameters
@@ -482,4 +491,4 @@ VStack(spacing: 20) {
 | Parameter | Description |
 | --- | --- |
 | `size` | Diameter of the ball in points. 160 by default; the view is always a square of this side. |
-| `palette` | The eight colours of the wave, ground, crest and rim. `.siri` by default; build your own with `Palette(bands:ground:crest:rimCool:rimWarm:)` from hex or `Color`. A change crossfades on a calm spring. |
+| `palette` | The eight colours of the wave, ground, crest and rim. `.red` by default (a blush and red core on the dark ball, the house accent), `.graphite` for neutral chrome, `.siri` for the full colour wave; build your own with `Palette(bands:ground:crest:rimCool:rimWarm:)` from hex or `Color`. A change crossfades on a calm spring. |

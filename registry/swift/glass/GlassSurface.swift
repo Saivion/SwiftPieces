@@ -15,11 +15,11 @@ import SwiftUI
 /// `.glassSurface` draws the same glass every SwiftPieces piece is made of, and `GlassSurface.Group` is the same liquid
 /// group: surfaces inside one that come within its `spacing` of each other melt into one shape through a neck. Rest
 /// the parts of one control 6pt apart, so the neck holds, and separate actions 26pt apart, so each is its own bubble.
-/// Text and symbols on a surface take the house weight, semibold.
+/// Text and symbols on a surface take the house weight, medium.
 ///
 /// - Parameters:
-///   - shape: `.capsule`, `.rect(cornerRadius:)`, `.circle` or `.concentric(minimum:)` (iOS 26 concentric corners, continuous corners earlier).
-///   - tint: Optional glass tint. Glass tints natively; the fallback lays it over its frosted fill at `style.tintAmount`, so it reads as a color block. Tint only to say something: signal for the primary action, sage for success, butter for a warning.
+///   - shape: `.capsule` (the Clear glass control shape: continuous corners about 42% of the height, round when square), `.rect(cornerRadius:)`, `.circle` or `.concentric(minimum:)` (iOS 26 concentric corners, continuous corners earlier).
+///   - tint: Optional glass tint. Glass tints natively; the fallback lays it over its frosted fill at `style.tintAmount`, so it reads as a color block. Tint only to say something: `.primary` (ink) for the main action, with the background colour as its label.
 ///   - interactive: Press response: interactive glass on iOS 26, which swells under the finger; on the fallback the surface sinks to `style.pressedScale` into a closer shadow, light pools under the finger, and a light impact plays as a tap lifts on the surface.
 ///   - style: Fallback tint strength, specular edge, lift shadow, press scale, disabled opacity and the Reduce Transparency fill.
 public extension View {
@@ -122,7 +122,7 @@ public struct GlassSurface: ViewModifier {
         let motion = PieceMotion(reduceMotion: reduceMotion)
         SwiftUI.Group {
             switch shape {
-            case .capsule: surface(content, in: Capsule())
+            case .capsule: surface(content, in: PieceSquircle())
             case .circle: surface(content, in: Circle())
             case .rect(let radius): surface(content, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
             case .concentric(let minimum):
@@ -156,11 +156,11 @@ public struct GlassSurface: ViewModifier {
         return false
     }
 
-    /// The tint handed to the liquid foundation. Its fallback lays a tint at 0.88 over the frosted fill, so the tint is
+    /// The tint handed to the liquid foundation. Its fallback lays the tint whole over its glass fill, so the tint is
     /// thinned here to land at `tintAmount`. Glass and the Reduce Transparency fill take it whole.
     private var liquidTint: Color? {
         guard let tint else { return nil }
-        return usesGlass || reduceTransparency ? tint : tint.opacity(min(max(style.tintAmount, 0) / 0.88, 1))
+        return usesGlass || reduceTransparency ? tint : tint.opacity(min(max(style.tintAmount, 0), 1))
     }
 
     /// The glass itself comes from the liquid foundation (`.pieceLiquid`), the same glass every piece is made of. Around
@@ -169,11 +169,11 @@ public struct GlassSurface: ViewModifier {
         let motion = PieceMotion(reduceMotion: reduceMotion)
         let fallback = !usesGlass && !reduceTransparency
         let lifted = isPressed && interactive && isEnabled && !usesGlass
-        // On glass, a wide, faint lift in light mode only, as a liquid group floats; a group lifts its surfaces itself.
-        // On the fallback, the far shadow that draws in close under a press.
-        let lift: Double = reduceTransparency ? 0 : usesGlass ? (grouped || colorScheme == .dark ? 0 : style.shadow * 0.6) : style.shadow * (lifted ? 0.5 : 1)
+        // One soft shadow (Clear glass). On glass, a faint lift in light mode only, as a liquid group floats; a group
+        // lifts its surfaces itself. The fallback's glass already carries its one shadow, so none is added here.
+        let lift: Double = usesGlass && !grouped && colorScheme == .light ? style.shadow * 0.6 : 0
         return content
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
             .background {
                 if reduceTransparency {
                     // Over the foundation's own solid fill: the surface's `solidFill`, then the tint, both opaque.
@@ -207,7 +207,7 @@ public struct GlassSurface: ViewModifier {
                 }
             }
             .pieceLiquid(shape, tint: liquidTint, interactive: interactive)
-            .shadow(color: .black.opacity(lift), radius: usesGlass ? 18 : lifted ? 8 : 18, y: usesGlass ? 8 : lifted ? 4 : 10)
+            .shadow(color: .black.opacity(lift), radius: 14, y: 8)
             // The fallback sinks level, from the center: a rigid pane, so it never tips toward the finger. Through the
             // liquid scale, like every press on glass, so the content sinks with the surface.
             .pieceLiquidScale(lifted && !reduceMotion ? style.pressedScale : 1)
@@ -268,14 +268,15 @@ fileprivate extension EnvironmentValues {
 
 // MARK: - Example
 
-/// The component alone: three surfaces in one group, floating on full-bleed color blocks so the glass has something
-/// to refract. Previous and next rest joined to the play capsule, so liquid necks hold the three together as one
-/// control; the capsule is signal-tinted glass with the house ink. Each is interactive.
+/// The component alone: three surfaces in one group on a plain stage (Clear glass: nothing behind the glass). Previous
+/// and next rest joined to the play control, so liquid necks hold the three together as one control; play is the main
+/// action, ink with the play glyph inside it in the accent red. Each is interactive.
 private struct GlassSurfaceExample: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let ink = Color(red: 0.078, green: 0.078, blue: 0.078)
+        // The one red spot: the play glyph inside the ink capsule. The capsule itself stays ink.
+        let accent = Color(red: 1, green: 0, blue: 0)
         // Under Reduce Motion the cover rests in its centered pose instead of freezing mid-drift.
         let drifting = PieceMotion(reduceMotion: reduceMotion).allowsAmbient
         TimelineView(.animation(paused: !drifting)) { context in
@@ -283,7 +284,7 @@ private struct GlassSurfaceExample: View {
                 HStack(spacing: PieceLiquid.joined) {
                     Button {} label: {
                         Image(systemName: "chevron.left")
-                            .font(.title3.weight(.semibold))
+                            .font(.title3.weight(.medium))
                             .foregroundStyle(.primary)
                             .frame(width: 76, height: 76)
                     }
@@ -291,15 +292,15 @@ private struct GlassSurfaceExample: View {
                     .accessibilityLabel("Previous")
                     Button {} label: {
                         Image(systemName: "play.fill")
-                            .font(.title.weight(.semibold))
-                            .foregroundStyle(ink)
+                            .font(.title.weight(.medium))
+                            .foregroundStyle(accent)
                             .frame(width: 190, height: 76)
                     }
-                    .glassSurface(.capsule, tint: Color(red: 1, green: 0, blue: 0), interactive: true)
+                    .glassSurface(.capsule, tint: .primary, interactive: true)
                     .accessibilityLabel("Play")
                     Button {} label: {
                         Image(systemName: "chevron.right")
-                            .font(.title3.weight(.semibold))
+                            .font(.title3.weight(.medium))
                             .foregroundStyle(.primary)
                             .frame(width: 76, height: 76)
                     }
@@ -314,28 +315,16 @@ private struct GlassSurfaceExample: View {
     }
 }
 
-/// Plain shapes that drift under the glass: a lilac field, a butter disc, a sage slab and a sky bar.
+/// The plain stage under the example. It still takes the drift clock so the example's timeline keeps its shape, but
+/// draws no colour: in the Clear glass look nothing sits behind glass.
 private struct GlassSurfaceCover: View {
     let t: TimeInterval
 
     var body: some View {
-        let drift = CGFloat(sin(t * 0.45))
-        ZStack {
-            Color(red: 1, green: 0, blue: 0.361).ignoresSafeArea()
-            Circle()
-                .fill(Color(red: 1, green: 0.761, blue: 0.102))
-                .frame(width: 230)
-                .offset(x: 96 + drift * 34, y: -74 + CGFloat(cos(t * 0.3)) * 16)
-            RoundedRectangle(cornerRadius: 34, style: .continuous)
-                .fill(Color(red: 0, green: 0.769, blue: 0.655))
-                .frame(width: 250, height: 170)
-                .rotationEffect(.degrees(-8))
-                .offset(x: -94 - drift * 26, y: 104)
-            Capsule()
-                .fill(Color(red: 0.18, green: 0.545, blue: 1))
-                .frame(width: 300, height: 50)
-                .offset(x: 46 - drift * 44, y: 78)
-        }
+        Color(uiColor: UIColor { @Sendable traits in
+            traits.userInterfaceStyle == .dark ? UIColor(white: 0.071, alpha: 1) : UIColor(white: 0.961, alpha: 1)
+        })
+        .ignoresSafeArea()
     }
 }
 
@@ -430,7 +419,7 @@ private struct PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -470,8 +459,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -488,8 +486,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -532,16 +530,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -568,6 +567,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

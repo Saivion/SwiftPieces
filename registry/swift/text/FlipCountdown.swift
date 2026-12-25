@@ -23,6 +23,9 @@ public struct FlipCountdownStyle: Sendable {
     public var label: Color
     /// How long one flip takes, in seconds.
     public var flipDuration: Double
+    /// The digits of the last, fastest group (usually the seconds): the accent red `#FF0000`, the live count. Set it
+    /// to `ink` for one colour throughout.
+    public var live: Color
 
     public init(
         digitSize: CGFloat = 40,
@@ -30,7 +33,8 @@ public struct FlipCountdownStyle: Sendable {
         ink: Color = Color(UIColor.label),
         edge: Color = Color(UIColor.separator),
         label: Color = Color(UIColor.tertiaryLabel),
-        flipDuration: Double = 0.62
+        flipDuration: Double = 0.62,
+        live: Color = Color(red: 1, green: 0, blue: 0)
     ) {
         self.digitSize = digitSize
         self.card = card
@@ -38,9 +42,17 @@ public struct FlipCountdownStyle: Sendable {
         self.edge = edge
         self.label = label
         self.flipDuration = flipDuration
+        self.live = live
     }
 
     public static let standard = FlipCountdownStyle()
+
+    /// This style with other digits.
+    fileprivate func withInk(_ ink: Color) -> FlipCountdownStyle {
+        var copy = self
+        copy.ink = ink
+        return copy
+    }
 }
 
 /// A split-flap countdown to `date`. It ticks every second on its own and stops at zero.
@@ -109,19 +121,21 @@ public struct FlipCountdown: View {
                 ForEach(units.indices, id: \.self) { position in
                     let unit = units[position]
                     let value = values[position]
+                    // The last group ticks every second, so its digits carry the accent red.
+                    let digitStyle = position == units.count - 1 ? style.withInk(style.live) : style
                     VStack(spacing: style.digitSize * 0.2) {
                         HStack(spacing: style.digitSize * 0.1) {
                             let digits = Array(String(format: "%02d", value))
                             ForEach(digits.indices, id: \.self) { index in
                                 // Keyed from the right, so a third day digit appears on the left without
                                 // the others flipping.
-                                FlipDigit(digit: digits[index], style: style)
+                                FlipDigit(digit: digits[index], style: digitStyle)
                                     .id(digits.count - index)
                             }
                         }
                         if style.label != .clear {
                             Text(unit.name.uppercased())
-                                .font(.system(size: max(9, style.digitSize * 0.26), weight: .semibold))
+                                .font(.system(size: max(9, style.digitSize * 0.26), weight: .medium))
                                 .tracking(1)
                                 .foregroundStyle(style.label)
                         }
@@ -133,7 +147,7 @@ public struct FlipCountdown: View {
             .accessibilityLabel(Self.spoken(values: values, units: units))
             .accessibilityAddTraits(.updatesFrequently)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
     }
 
     /// The remaining time split into the chosen units, the largest taking whatever is above it.
@@ -250,7 +264,7 @@ private struct FlipCountdownCard: View, Animatable {
             style: .continuous
         )
         return Text(String(digit))
-            .font(.system(size: style.digitSize, weight: .semibold).monospacedDigit())
+            .font(.system(size: style.digitSize, weight: .regular).monospacedDigit())
             .foregroundStyle(style.ink)
             .frame(width: width, height: height)
             .frame(width: width, height: height / 2, alignment: top ? .top : .bottom)
@@ -285,15 +299,15 @@ private struct FlipCountdownExample: View {
                 Text("Launches in")
                     .foregroundStyle(.secondary)
                 Text(launch, format: .dateTime.month(.abbreviated).day())
-                    .foregroundStyle(Color(red: 1, green: 0, blue: 0))
+                    .foregroundStyle(.primary)
             }
             .font(.subheadline)
             FlipCountdown(to: launch)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(UIColor { @Sendable traits in
-            traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.953, green: 0.949, blue: 0.933, alpha: 1)
+            traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1)
         }))
     }
 }

@@ -18,7 +18,7 @@ public struct UndoPillStyle: Sendable {
     public var duration: Double
     /// The title on the glass.
     public var label: Color
-    /// The draining ring.
+    /// The draining ring: the accent red by default.
     public var accent: Color
     /// How far above the bottom edge the pill rests, in points.
     public var bottomPadding: CGFloat
@@ -27,7 +27,7 @@ public struct UndoPillStyle: Sendable {
     public init(title: String = "Undo", duration: Double = 5, label: Color? = nil, accent: Color? = nil, bottomPadding: CGFloat = 16) {
         self.title = title
         self.duration = duration
-        self.label = label ?? undoPillColor(light: 0x141414, dark: 0xF4F3EF)
+        self.label = label ?? undoPillColor(light: 0x0A0A0A, dark: 0xFAFAFA)
         self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
         self.bottomPadding = bottomPadding
     }
@@ -149,14 +149,14 @@ private struct UndoPillModifier<Item: Identifiable>: ViewModifier {
                 ring
                     .frame(width: 18, height: 18)
                 Text(style.title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(style.label)
             }
             .padding(.leading, 14)
             .padding(.trailing, 18)
             .frame(minHeight: 46)
-            .contentShape(.capsule)
-            .pieceLiquid(.capsule)
+            .contentShape(PieceSquircle())
+            .pieceLiquid(PieceSquircle())
         }
         .buttonStyle(.plain)
         .matchedGeometryEffect(id: AnyHashable(deleted.id), in: namespace, properties: .frame)
@@ -214,10 +214,10 @@ private struct UndoPillExampleFile: Identifiable, Equatable {
 /// Four files. Swipe one away and Undo brings it back where it was.
 private struct UndoPillExample: View {
     @State private var files = [
-        UndoPillExampleFile(name: "Flight to Lisbon", detail: "Itinerary · PDF", color: Color(red: 1, green: 0.761, blue: 0.102)),
-        UndoPillExampleFile(name: "Meeting notes", detail: "Edited 2h ago", color: Color(red: 0, green: 0.769, blue: 0.655)),
-        UndoPillExampleFile(name: "Rent receipt", detail: "March · PDF", color: Color(red: 1, green: 0, blue: 0.361)),
-        UndoPillExampleFile(name: "Tax return", detail: "Draft", color: Color(red: 1, green: 0.541, blue: 0.122)),
+        UndoPillExampleFile(name: "Flight to Lisbon", detail: "Itinerary · PDF", color: Color(uiColor: .systemGray5)),
+        UndoPillExampleFile(name: "Meeting notes", detail: "Edited 2h ago", color: Color(uiColor: .systemGray4)),
+        UndoPillExampleFile(name: "Rent receipt", detail: "March · PDF", color: Color(uiColor: .systemGray2)),
+        UndoPillExampleFile(name: "Tax return", detail: "Draft", color: Color(uiColor: .systemGray4)),
     ]
     @State private var deleted: UndoPillExampleFile?
     @State private var deletedIndex = 0
@@ -232,7 +232,7 @@ private struct UndoPillExample: View {
                             .frame(width: 38, height: 38)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(file.name)
-                            Text(file.detail).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                            Text(file.detail).font(.caption.weight(.medium)).foregroundStyle(.secondary)
                         }
                         Spacer()
                         Button("Delete", systemImage: "trash") { delete(file) }
@@ -246,11 +246,11 @@ private struct UndoPillExample: View {
             }
             .padding(20)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .undoPill(item: $deleted) { file in
             files.insert(file, at: min(deletedIndex, files.count))
         }
-        .background(undoPillColor(light: 0xF3F2EE, dark: 0x121212))
+        .background(undoPillColor(light: 0xF5F5F5, dark: 0x121212))
     }
 
     private func delete(_ file: UndoPillExampleFile) {
@@ -353,7 +353,7 @@ private struct PieceMotion {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -393,8 +393,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -411,8 +420,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -455,16 +464,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -491,6 +501,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 

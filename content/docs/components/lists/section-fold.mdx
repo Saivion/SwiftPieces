@@ -47,11 +47,11 @@ import UIKit
 
 /// Colors and spacing of a `SectionFold`. `.standard` is the house palette.
 public struct SectionFoldStyle: Sendable {
-    /// The count badge on a folded section.
+    /// The count badge on a folded section and the title's chevron: the accent red `#FF0000`.
     public var accent: Color
-    /// The text on the count badge.
+    /// The text on the count badge: white.
     public var ink: Color
-    /// The section title and its chevron.
+    /// The section title.
     public var label: Color
     /// The gap between rows when the section is open.
     public var spacing: CGFloat
@@ -63,7 +63,7 @@ public struct SectionFoldStyle: Sendable {
     /// Pass only what you want to change; `nil` keeps the house value.
     public init(accent: Color? = nil, ink: Color? = nil, label: Color? = nil, spacing: CGFloat = 8, peek: CGFloat = 6, stagger: Double = 0.035) {
         self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
-        self.ink = ink ?? Color(red: 0.078, green: 0.078, blue: 0.078)
+        self.ink = ink ?? .white
         self.label = label ?? Color.secondary
         self.spacing = spacing
         self.peek = peek
@@ -145,21 +145,22 @@ public struct SectionFold<Data: RandomAccessCollection, Row: View>: View where D
         Button(action: toggle) {
             HStack(spacing: 6) {
                 Image(systemName: "chevron.down")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 12, weight: .medium))
                     .rotationEffect(.degrees(folded ? -90 : 0))
+                    .foregroundStyle(style.accent)
                 Text(title)
                 Spacer(minLength: 0)
                 if folded {
                     Text("\(count)")
-                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .font(.caption.weight(.medium).monospacedDigit())
                         .foregroundStyle(style.ink)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 2)
-                        .background(style.accent, in: .capsule)
+                        .background(style.accent, in: PieceSquircle())
                         .transition(.scale(scale: 0.5).combined(with: .opacity))
                 }
             }
-            .font(.footnote.weight(.semibold))
+            .font(.footnote.weight(.medium))
             .foregroundStyle(style.label)
             .padding(.horizontal, 4)
             .contentShape(.rect)
@@ -232,14 +233,14 @@ private struct SectionFoldExampleEvent: Identifiable {
 /// A day planner in two sections. Tap a title to fold it.
 private struct SectionFoldExample: View {
     private let today = [
-        SectionFoldExampleEvent(title: "Standup notes", time: "9:30", color: Color(red: 0.18, green: 0.545, blue: 1)),
-        SectionFoldExampleEvent(title: "Lunch with Ana", time: "12:30", color: Color(red: 1, green: 0.761, blue: 0.102)),
-        SectionFoldExampleEvent(title: "Gym", time: "18:00", color: Color(red: 0, green: 0.769, blue: 0.655)),
+        SectionFoldExampleEvent(title: "Standup notes", time: "9:30", color: Color(uiColor: .systemGray3)),
+        SectionFoldExampleEvent(title: "Lunch with Ana", time: "12:30", color: Color(uiColor: .systemGray5)),
+        SectionFoldExampleEvent(title: "Gym", time: "18:00", color: Color(uiColor: .systemGray4)),
     ]
     private let earlier = [
-        SectionFoldExampleEvent(title: "Dentist", time: "Mon", color: Color(red: 1, green: 0, blue: 0.361)),
-        SectionFoldExampleEvent(title: "Car service", time: "Sat", color: Color(red: 1, green: 0.541, blue: 0.122)),
-        SectionFoldExampleEvent(title: "Haircut", time: "Fri", color: Color(red: 0.18, green: 0.545, blue: 1)),
+        SectionFoldExampleEvent(title: "Dentist", time: "Mon", color: Color(uiColor: .systemGray2)),
+        SectionFoldExampleEvent(title: "Car service", time: "Sat", color: Color(uiColor: .systemGray4)),
+        SectionFoldExampleEvent(title: "Haircut", time: "Fri", color: Color(uiColor: .systemGray3)),
     ]
 
     var body: some View {
@@ -250,8 +251,8 @@ private struct SectionFoldExample: View {
             }
             .padding(20)
         }
-        .fontWeight(.semibold)
-        .background(sectionFoldColor(light: 0xF3F2EE, dark: 0x121212))
+        .fontWeight(.medium)
+        .background(sectionFoldColor(light: 0xF5F5F5, dark: 0x121212))
     }
 
     private func row(_ event: SectionFoldExampleEvent) -> some View {
@@ -259,7 +260,7 @@ private struct SectionFoldExample: View {
             RoundedRectangle(cornerRadius: 8, style: .continuous).fill(event.color).frame(width: 28, height: 28)
             Text(event.title)
             Spacer(minLength: 0)
-            Text(event.time).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Text(event.time).font(.caption.weight(.medium)).foregroundStyle(.secondary)
         }
         .padding(12)
         .background(.background, in: .rect(cornerRadius: 16, style: .continuous))
@@ -274,6 +275,36 @@ private struct SectionFoldExample: View {
     SectionFoldExample()
         .preferredColorScheme(.dark)
 }
+
+// MARK: - Piece liquid
+//
+// The SwiftPieces liquid glass language: glass shapes that merge through a neck, bubbles that bud out of
+// and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
+// the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
+// SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
+// swiftpieces-liquid: 1.9.0 (squircle)
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
+    }
+}
+
+// swiftpieces-liquid: end
 ```
 
 </Tab>
@@ -288,7 +319,7 @@ Colors and spacing of a `SectionFold`. `.standard` is the house palette.
 ## Notes
 
 - `SectionFold("Today", items) { item in ... }` goes where a `Section` and its `ForEach` were, one per group, inside a `VStack` or `LazyVStack`. Give your rows an opaque background, so the folded cards stack cleanly.
-- Tap a section's title and its rows fold up into a stack of cards, the bottom ones tucking in first, with a red count beside the title. The sections below slide up to meet it. Tap the title or the stack and the cards deal back out from the top.
+- Tap a section's title and its rows fold up into a stack of cards, the bottom ones tucking in first, with a count badge beside the title, white on the accent red `#FF0000`; the title's chevron is the same red. The sections below slide up to meet it. Tap the title or the stack and the cards deal back out from the top.
 - Leave out `isFolded` and each section keeps its own state, open at first. Pass a binding to fold sections from your own code, or to remember them between launches with `@AppStorage`.
 - Set `peek` in the style for how much of each card behind shows, and `spacing` for the gap between open rows.
 - The title is a header button that VoiceOver reads with its item count and whether it is folded; the rows of a folded section are hidden from VoiceOver. Under Reduce Motion the stack folds and opens together, without the stagger.

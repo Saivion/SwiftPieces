@@ -15,6 +15,10 @@
   --color-accent-soft: var(--accent-soft);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-stage: var(--stage);
+  --color-fill: var(--fill);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
   --radius-sm: var(--radius-sm);
@@ -35,7 +39,7 @@ html {
   text-rendering: optimizeLegibility;
 }
 body { background: var(--background); color: var(--foreground); }
-::selection { background: var(--accent); color: var(--accent-foreground); }
+::selection { background: color-mix(in srgb, var(--foreground) 16%, transparent); color: var(--foreground); }
 
 /* Type scale (Graphite): regular-weight display type, tight tracking, muted body. */
 .t-display { font-weight: 400; letter-spacing: -0.047em; line-height: 1; font-size: clamp(2.6rem, 1.4rem + 4.6vw, 4.625rem); }
@@ -66,31 +70,47 @@ main section, footer { isolation: isolate; }
 .hair-b { box-shadow: inset 0 -1px 0 var(--line); }
 .hair-x { background-image: linear-gradient(var(--line), var(--line)); background-size: 1px 100%; background-repeat: no-repeat; }
 
-/* Cards: a tray one step off the ground, soft 20px corners, a hairline that only shows on light grounds. */
-.card { background: var(--surface); border: 1px solid var(--card-border); border-radius: var(--radius); transition: border-color 0.4s var(--ease-out), background-color 0.4s var(--ease-out), transform 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out); }
-.card-lg { border-radius: var(--radius-lg); }
-@media (hover: hover) { .card-hover:hover { border-color: var(--card-border-hover); background-color: var(--surface-3); } }
-.pill { border: 1px solid var(--line-strong); border-radius: var(--radius-pill); }
-/* A tray holding a panel: the landing's showcase surface. Put content in a .panel inside it. */
-.tray { background: var(--surface); border-radius: 30px; padding: 8px; }
-.panel { position: relative; overflow: hidden; background: var(--surface-2); border-radius: 23px; }
+/* Cards (Clear glass, 2026-12-16): a tinted tray holding a white well. .card is the plain tray
+   (no ring, no shadow); .tray + .panel (alias .well) is the tray-and-well card: an 8px tray frame,
+   radius 28, around a well of radius 20. Captions sit on the tray under the well. */
+.card { background: var(--surface); border-radius: var(--radius-tray); transition: background-color 0.4s var(--ease-out), transform 0.4s var(--ease-out); }
+.card-lg { border-radius: var(--radius-tray); }
+@media (hover: hover) { .card-hover:hover { background-color: color-mix(in srgb, var(--surface) 88%, var(--foreground)); } }
+.pill { box-shadow: inset 0 0 0 1px var(--line-strong); border-radius: var(--radius-pill); }
+.tray { background: var(--surface); border-radius: var(--radius-tray); padding: 8px; }
+.panel, .well { position: relative; overflow: hidden; background: var(--surface-2); border-radius: var(--radius-well); }
+/* A card drawn as a well framed by the tray colour, for cards whose content sits inside the well. */
+.tray-card { background: var(--surface-2); border: 8px solid var(--surface); border-radius: var(--radius-tray); }
 
-/* Primary button: an ink pill (light on dark, dark on light). Red is never a button colour. */
+/* Clear glass: the one material for secondary buttons, menus, popovers, toasts and plan cards. */
+.glass { background: var(--glass); box-shadow: var(--glass-shadow); }
+/* The selection lens (segmented controls, tabs, the navbar group): a brighter glass, weight 500. */
+.lens { background: var(--glass-lens); box-shadow: var(--glass-shadow-sm); color: var(--foreground); font-weight: 500; }
+/* The quiet fill track a segmented group or a chip row sits on. */
+.fill-track { background: var(--fill); }
+
+/* Chips. .chip is a fill chip (stat chips, facts); .chip-outline is the one badge (New, Pro,
+   Games, Add-on, Beta): an inset strong line, 11px/500, radius 8 at 20px tall. */
+.chip { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 12px; background: var(--fill); color: var(--text-muted); font-size: 13px; white-space: nowrap; }
+.chip-outline { display: inline-flex; align-items: center; flex: none; height: 20px; padding: 0 7px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--foreground); font-size: 11px; font-weight: 500; line-height: 1; white-space: nowrap; }
+
+/* Primary button: ink fill, white label (white fill, ink label in dark). Red is never a button colour. */
 .btn-solid {
   color: var(--background); background: var(--foreground);
-  border: 1px solid transparent;
+  border: 0;
   transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out);
 }
-@media (hover: hover) { .btn-solid:hover { opacity: 0.88; } }
+@media (hover: hover) { .btn-solid:hover { opacity: 0.86; } }
 .btn-solid:active { transform: scale(0.985); }
 /* Backwards-compatible alias */
-.btn-gloss { color: var(--background); background: var(--foreground); border: 1px solid transparent; transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out); }
-@media (hover: hover) { .btn-gloss:hover { opacity: 0.88; } }
+.btn-gloss { color: var(--background); background: var(--foreground); border: 0; transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out); }
+@media (hover: hover) { .btn-gloss:hover { opacity: 0.86; } }
 .btn-gloss:active { transform: scale(0.985); }
 
-/* Soft button: a panel pill with a hairline. */
-.btn-gloss-dark, .btn-dark { color: var(--foreground); background: var(--surface-2); border: 1px solid var(--line-strong); transition: background-color 0.25s, transform 0.25s var(--ease-out); }
-@media (hover: hover) { .btn-gloss-dark:hover, .btn-dark:hover { background: var(--surface-3); } }
+/* Secondary button: clear glass. */
+.btn-glass, .btn-gloss-dark, .btn-dark { color: var(--foreground); background: var(--glass); border: 0; box-shadow: var(--glass-shadow-sm); transition: box-shadow 0.25s, transform 0.25s var(--ease-out), filter 0.25s; }
+@media (hover: hover) { .btn-glass:hover, .btn-gloss-dark:hover, .btn-dark:hover { box-shadow: var(--glass-shadow); } }
+.btn-glass:active { transform: scale(0.985); }
 
 /* Interaction */
 .interactive { transition: transform 0.35s var(--ease-out), background-color 0.3s, color 0.3s, box-shadow 0.3s; will-change: transform; }
@@ -101,15 +121,11 @@ main section, footer { isolation: isolate; }
 .u-link:hover::after { transform: scaleX(1); transform-origin: left; }
 
 /* Pricing palette on type: red → orange → pink → blue. Same stops as Pro `.text-pop`. */
-.text-pop {
-  background-image: linear-gradient(90deg, #ff0000 0%, #ff7a3c 34%, #ff8fb8 68%, #4d8dff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+/* Retired with the candy look (no gradient text): kept as plain ink so old markup still reads. */
+.text-pop { color: var(--foreground); }
 .wordmark-tag {
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: -0.025em;
   line-height: 1;
 }

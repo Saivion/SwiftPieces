@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Prompt Chips
-// description: Liquid glass prompt chips above a composer, in a snapping horizontal row or a grid of columns, each keyed by a tinted glyph disc. They cascade in one after another as they appear. A tap presses the chip and swells it with a pop of its disc, and the other chips flow into it, nearest first, melting into its glass; then the gathered chip condenses into a drop that falls into the composer as the chips close, handing it the text.
+// description: Liquid glass prompt chips above a composer, in a snapping horizontal row or a grid of columns, each keyed by a glyph disc. They cascade in one after another as they appear. A tap presses the chip and swells it with a pop of its disc, and the other chips flow into it, nearest first, melting into its glass; then the gathered chip condenses into a drop that falls into the composer as the chips close, handing it the text.
 // category: ai
 // minIOSVersion: "17.0"
 // version: "3.1.0"
@@ -116,7 +116,7 @@ public struct PromptChips: View {
                 .scrollDisabled(chosen != nil)
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         // Closing: the chips shut from their natural height once the chosen one hands off, so the composer below
         // rises into their place. Nothing is clipped: by then the glass has gathered into one drop that closes as it
         // falls.
@@ -180,14 +180,14 @@ public struct PromptChips: View {
                 // The chip's key: a disc of its colour inside the glass, concentric with the chip's end. It pops as the
                 // chip is chosen.
                 Image(systemName: symbol)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(style.ink)
                     .frame(width: 32, height: 32)
                     .background(block(index), in: Circle())
                     .piecePop(trigger: chosen == index ? popTick : 0, amount: 0.18)
             }
             Text(suggestions[index])
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(style.text)
                 // A grid column can be narrow, so a long title wraps to a second line rather than truncating.
                 .lineLimit(columns == nil ? 1 : 2)
@@ -280,25 +280,20 @@ public extension PromptChips {
     /// Look of a `PromptChips` row. Start from `.standard` and change what you need.
     struct Style: Sendable {
         /// Glyph discs, cycled across chips, unless `tint` is passed.
-        public var blocks: [Color] = [
-            Color(red: 1, green: 0, blue: 0),
-            Color(red: 0.18, green: 0.545, blue: 1),
-            Color(red: 1, green: 0.761, blue: 0.102),
-            Color(red: 0, green: 0.769, blue: 0.655),
-            Color(red: 1, green: 0, blue: 0.361),
-        ]
+        /// The house default is one quiet neutral disc (Clear glass: chrome carries no hue).
+        public var blocks: [Color] = [Style.adaptive(0xECECEC, 0x2A2A2A)]
         /// Unused since the liquid glass refactor: chips are neutral glass. Kept so existing code still compiles.
         public var surface: Color = Style.adaptive(0xFFFFFF, 0x1C1C1C)
         /// Chip titles.
-        public var text: Color = Style.adaptive(0x141414, 0xF4F3EF)
-        /// Dark ink on the discs.
-        public var ink: Color = Color(red: 0.078, green: 0.078, blue: 0.078)
-        /// Corner radius of the chips. 26, the default, makes a capsule at the chip's 52pt height.
-        public var cornerRadius: CGFloat = 26
+        public var text: Color = Style.adaptive(0x0A0A0A, 0xFAFAFA)
+        /// The glyph on the discs: the accent red `#FF0000`, the one red spot on each chip.
+        public var ink: Color = Color(red: 1, green: 0, blue: 0)
+        /// Corner radius of the chips. 22, the default, is the Clear glass squircle at the chip's 52pt height (about 42%).
+        public var cornerRadius: CGFloat = 22
 
         public init() {}
 
-        /// The house palette: neutral glass chips keyed by signal, sky, butter, sage and lilac discs.
+        /// The house palette: neutral glass chips keyed by quiet neutral discs with a red glyph.
         public static let standard = Style()
 
         private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -345,7 +340,7 @@ private struct PromptChipsExample: View {
         }
         .id(cycle)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.953, green: 0.949, blue: 0.933, alpha: 1) }))
+        .background(Color(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1) : UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1) }))
     }
 }
 
@@ -497,7 +492,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, liquidPress, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -537,8 +532,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -555,8 +559,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -599,16 +603,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 

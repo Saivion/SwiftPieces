@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: View Toggle
-// description: "A list and grid toggle in glass. The red pill flows to the layout you tap, and the change happens inside an animation, so items you mark with matchedGeometryEffect in a shared namespace morph between rows and tiles instead of cutting. For photo libraries, shops, files and any collection with two views. VoiceOver reads it as a picker with the current layout."
+// description: "A list and grid toggle in glass. A brighter glass lens flows to the layout you tap, and the change happens inside an animation, so items you mark with matchedGeometryEffect in a shared namespace morph between rows and tiles instead of cutting. For photo libraries, shops, files and any collection with two views. VoiceOver reads it as a picker with the current layout."
 // category: controls
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -33,17 +33,17 @@ public enum ViewToggleLayout: String, CaseIterable, Hashable, Sendable {
 
 /// Colors for `ViewToggle`. `.standard` is the house palette.
 public struct ViewToggleStyle: Sendable {
-    /// The pill on the chosen layout.
+    /// The pill on the chosen layout: a brighter glass lens by default.
     public var accent: Color
-    /// The chosen layout's symbol.
+    /// The chosen layout's symbol: the accent, `#FF0000`.
     public var onAccent: Color
     /// The other symbol.
     public var label: Color
 
     public init(
-        accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = ViewToggleStyle.adaptive(light: 0x141414, dark: 0x141414),
-        label: Color = ViewToggleStyle.adaptive(light: 0x141414, dark: 0xF4F3EF)
+        accent: Color = ViewToggleStyle.adaptive(light: 0xFFFFFF, dark: 0x3A3A3C),
+        onAccent: Color = Color(red: 1, green: 0, blue: 0),
+        label: Color = ViewToggleStyle.adaptive(light: 0x737373, dark: 0x8C8C8C)
     ) {
         self.accent = accent
         self.onAccent = onAccent
@@ -104,7 +104,7 @@ public struct ViewToggle: View {
                 let chosen = option == layout
                 Button { pick(option) } label: {
                     Image(systemName: option.systemImage)
-                        .font(.body.weight(.semibold))
+                        .font(.body.weight(.medium))
                         .foregroundStyle(chosen ? style.onAccent : style.label)
                         .animation(.easeOut(duration: 0.2), value: chosen)
                         .frame(width: width, height: cell)
@@ -134,6 +134,11 @@ public struct ViewToggle: View {
             ViewToggleEdge(value: upper) { upper in
                 RoundedRectangle(cornerRadius: cell * 0.42, style: .continuous)
                     .fill(style.accent)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: cell * 0.42, style: .continuous)
+                            .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+                    }
+                    .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
                     .frame(width: max((upper - lower) * pitch - gap, width * 0.6), height: cell)
                     .offset(x: lower * pitch)
             }
@@ -191,10 +196,10 @@ private struct ViewToggleExample: View {
     @Namespace private var namespace
 
     private let photos = [
-        ViewToggleExamplePhoto(id: 0, name: "Harbour", color: Color(red: 0.18, green: 0.545, blue: 1)),
-        ViewToggleExamplePhoto(id: 1, name: "Lemons", color: Color(red: 1, green: 0.761, blue: 0.102)),
-        ViewToggleExamplePhoto(id: 2, name: "Fern", color: Color(red: 0, green: 0.769, blue: 0.655)),
-        ViewToggleExamplePhoto(id: 3, name: "Dusk", color: Color(red: 1, green: 0, blue: 0.361)),
+        ViewToggleExamplePhoto(id: 0, name: "Harbour", color: ViewToggleStyle.adaptive(light: 0xD4D4D2, dark: 0x4A4A4C)),
+        ViewToggleExamplePhoto(id: 1, name: "Lemons", color: ViewToggleStyle.adaptive(light: 0xE4E4E2, dark: 0x3A3A3C)),
+        ViewToggleExamplePhoto(id: 2, name: "Fern", color: ViewToggleStyle.adaptive(light: 0xBCBCBA, dark: 0x5E5E60)),
+        ViewToggleExamplePhoto(id: 3, name: "Dusk", color: ViewToggleStyle.adaptive(light: 0x9A9A98, dark: 0x7A7A7C)),
     ]
 
     var body: some View {
@@ -227,9 +232,9 @@ private struct ViewToggleExample: View {
             }
             .frame(width: 250, height: 220, alignment: .top)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(ViewToggleStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(ViewToggleStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -383,7 +388,7 @@ private struct PiecePressStyle: ButtonStyle {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid)
+// swiftpieces-liquid: 1.9.0 (liquid)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -423,8 +428,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -441,8 +455,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -485,16 +499,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 

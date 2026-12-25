@@ -1,5 +1,4 @@
 "use client";
-import { ProMark } from "@/components/ui/pro-mark";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -42,12 +41,12 @@ const library: MenuItem[] = [
   { label: "Games", href: pro.games, desc: "Complete iOS games, ready to reskin and ship", icon: "games", badge: "New" },
 ];
 const create: MenuItem[] = [
-  { label: "Screenshot Studio", href: "/create/screenshots", desc: "App Store screenshots in every size", icon: "screens", badge: "New" },
-  { label: "App Icon Studio", href: "/create/app-icons", desc: "A Liquid Glass app icon, ready for Xcode", icon: "iconstudio", badge: "New" },
-  { label: "Apps", href: "/apps", desc: "Remix real app screens in the Playground", icon: "playground", badge: "Beta" },
-  { label: "Styles", href: "/styles", desc: "Make one theme for every screen and app", icon: "style" },
+  { label: "Screenshot Studio", href: "/create/screenshots", desc: "App Store screenshots in every size", icon: "screens", badge: "New", tone: "text-[#ff0000]" },
+  { label: "App Icon Studio", href: "/create/app-icons", desc: "A Liquid Glass app icon, ready for Xcode", icon: "iconstudio", badge: "New", tone: "text-[#ff0000]" },
+  { label: "Apps", href: "/apps", desc: "Remix real app screens in the Playground", icon: "playground", badge: "Beta", tone: "text-[#ff0000]" },
+  { label: "Styles", href: "/styles", desc: "Make one theme for every screen and app", icon: "style", tone: "text-[#ff0000]" },
   // Saivion's own store: a one-off logo for the app you build here. Opens tinypersonas.com.
-  { label: "App icons", href: "https://tinypersonas.com", desc: "A one-off logo for your app, by TinyPersonas", icon: "appicon" },
+  { label: "App icons", href: "https://tinypersonas.com", desc: "A one-off logo for your app, by TinyPersonas", icon: "appicon", tone: "text-[#ff0000]" },
 ];
 
 const menus: Menu[] = [
@@ -62,7 +61,7 @@ const menus: Menu[] = [
       { label: "Guides", href: "/docs/guides", desc: "SwiftUI techniques, step by step", icon: "guides" },
       { label: "MCP and Agents", href: "/docs/mcp", desc: "Let your coding agent add pieces", icon: "mcp" },
       { label: "Changelog", href: "/docs/changelog", desc: "Every new piece and fix", icon: "changelog" },
-      { label: "Sponsors", href: "/sponsors", desc: "The people who keep it free", icon: "sponsors", tone: "text-accent" },
+      { label: "Sponsors", href: "/sponsors", desc: "The people who keep it free", icon: "sponsors", tone: "text-[#ff0000]" },
     ],
   },
 ];
@@ -79,8 +78,8 @@ function Badge({ label }: { label?: string }) {
 /** One row of a menu panel: its icon tile, label with any badge, and line. */
 function MenuRow({ item: l, active, onPick }: { item: MenuItem; active: boolean; onPick: () => void }) {
   return (
-    <Link href={l.href} onClick={onPick} className={cn("group/item flex items-center gap-3 rounded-[16px] p-2.5 transition-colors hover:bg-surface", active && "bg-surface")}>
-      <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[10px] bg-surface text-muted transition-colors group-hover/item:bg-surface-2 group-hover/item:text-foreground"><SectionIcon kind={l.icon} tone={l.tone} on={active} /></span>
+    <Link href={l.href} onClick={onPick} className={cn("group/item flex items-center gap-3 rounded-[16px] p-2.5 transition-colors hover:bg-fill", active && "bg-fill")}>
+      <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[13px] bg-fill text-muted transition-colors group-hover/item:text-foreground"><SectionIcon kind={l.icon} tone={l.tone} on={active} /></span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center justify-between gap-3 text-[14px] font-medium text-foreground">
           <span className="flex items-center gap-2">{l.label}<Badge label={l.badge} /></span>
@@ -139,7 +138,7 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
   /** One plain link in the desktop pill group. */
   const navLink = (l: (typeof links)[number]) => (
     <li key={l.href}>
-      <Link href={l.href} className={cn("relative flex h-[34px] items-center gap-2 rounded-full px-3.5 text-[14px] transition-colors duration-200", isActive(l.href) ? "bg-surface-2 text-foreground" : "text-muted hover:bg-surface-2 hover:text-foreground")}>
+      <Link href={l.href} className={cn("relative flex h-[30px] items-center gap-1.5 rounded-[12px] px-3.5 text-[13px] transition-colors duration-200", isActive(l.href) ? "lens" : "text-muted hover:text-foreground")}>
         {l.label}
         <Badge label={l.badge} />
       </Link>
@@ -168,13 +167,13 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
           data-condensed={condensed}
           className={cn(
             "nav-glass group/nav relative mx-auto flex items-center justify-between transition-[max-width,height,margin,padding,border-radius,background-color,border-color,box-shadow] duration-500 ease-[var(--ease-out)]",
-            condensed ? "mt-3 h-14 max-w-full rounded-full pr-2 pl-5" : docked ? DOCKED : "h-[var(--nav-h)] max-w-full rounded-none px-0",
+            condensed ? "mt-3 h-14 max-w-full rounded-[22px] pr-2.5 pl-5" : docked ? DOCKED : "h-[var(--nav-h)] max-w-full rounded-none px-0",
           )}
           aria-label="Primary"
         >
           <Logo ripple className="flex shrink-0 items-center" />
             {/* The links sit in one pill group on the tray colour; scrolled, the capsule around the bar takes over and the group's own fill goes. */}
-            <ul className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 rounded-[18px] border border-line bg-surface p-1 transition-colors duration-500 group-data-[condensed=true]/nav:border-transparent group-data-[condensed=true]/nav:bg-transparent lg:flex">
+            <ul className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 rounded-[16px] bg-fill p-1 lg:flex">
               {sections.map((m, mi) => {
                 const active = menuActive(m);
                 const isHeld = held === m.label;
@@ -182,14 +181,14 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
                   // Create sits between the first menu (Explore) and Resources.
                   mi === 1 ? links.filter((l) => l.label === "Create").map(navLink) : null,
                   <li key={m.label} className="group relative" onMouseEnter={() => setHeld(null)} onFocus={() => setHeld(null)}>
-                    <Link href={m.href} aria-haspopup="true" className={cn("relative flex h-[34px] items-center gap-1 rounded-full px-3.5 text-[14px] transition-colors duration-200", active ? "bg-surface-2 text-foreground" : "text-muted hover:bg-surface-2 hover:text-foreground group-focus-within:bg-surface-2 group-focus-within:text-foreground")}>
+                    <Link href={m.href} aria-haspopup="true" className={cn("relative flex h-[30px] items-center gap-1 rounded-[12px] px-3.5 text-[13px] transition-colors duration-200", active ? "lens" : "text-muted hover:text-foreground group-focus-within:text-foreground")}>
                       {m.label}
                       <svg aria-hidden viewBox="0 0 16 16" className={cn("size-3.5 transition-transform duration-300", !isHeld && "group-hover:rotate-180 group-focus-within:rotate-180")} fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4.5 6.5l3.5 3.5 3.5-3.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     </Link>
                     <div className={cn("absolute top-full pt-2 transition-all duration-300 ease-[var(--ease-out)]", m.groups ? "left-0" : "left-1/2 -translate-x-1/2", isHeld ? "pointer-events-none invisible translate-y-1 opacity-0" : "invisible translate-y-1 opacity-0 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100")}>
                       {/* A grouped menu sets its groups side by side, each under its name, as Pro's does. */}
                       {m.groups ? (
-                        <div className="flex w-max gap-1.5 rounded-[22px] border border-[var(--line-strong)] bg-surface-3 p-1.5 shadow-[var(--shadow-float)]">
+                        <div className="glass flex w-max gap-1.5 rounded-[22px] p-1.5">
                           {m.groups.map((g, gi) => (
                             <div key={g.label} className={cn("relative flex w-[340px] flex-col", gi > 0 && "pl-1.5 before:absolute before:top-12 before:bottom-12 before:left-0 before:w-px before:bg-line")}>
                               <p className="px-2.5 pt-2 pb-1 text-[12px] font-medium text-subtle">{g.label}</p>
@@ -198,7 +197,7 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
                           ))}
                         </div>
                       ) : (
-                        <div className="w-[372px] rounded-[22px] border border-[var(--line-strong)] bg-surface-3 p-1.5 shadow-[var(--shadow-float)]">
+                        <div className="glass w-[372px] rounded-[22px] p-1.5">
                           {m.items.map((l) => <MenuRow key={l.href} item={l} active={isActive(l.href)} onPick={() => pick(m.label)} />)}
                         </div>
                       )}
@@ -224,8 +223,8 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
             <ThemeButton className={cn(NAV_ICON, "hidden md:flex")} />
             {/* Between lg and xl the bar is too narrow for the star beside the centred links. */}
             <span className="hidden xl:contents">{star}</span>
-            <Button href={pro.buy} size="sm" variant="pro" className="hidden h-[34px] gap-1.5 pl-3 sm:inline-flex"><ProMark className="size-4" />Get Pro</Button>
-            <button type="button" onClick={() => setOpen((v) => !v)} className="flex size-[38px] items-center justify-center rounded-full border border-line text-muted transition-colors hover:text-foreground lg:hidden" aria-expanded={open} aria-label="Menu">
+            <Button href={pro.buy} size="sm" variant="pro" className="hidden sm:inline-flex">Get Pro</Button>
+            <button type="button" onClick={() => setOpen((v) => !v)} className="flex size-9 items-center justify-center rounded-[15px] bg-fill text-foreground transition-colors lg:hidden" aria-expanded={open} aria-label="Menu">
               {/* Three bars that fold into a cross and back (.ai-menu in app/globals.css), drawn from the button's centre. */}
               <svg aria-hidden viewBox="0 0 16 16" className="ai ai-menu size-4 overflow-visible" data-open={open || undefined} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
                 <path d="M2 4h12" /><path d="M2 8h12" /><path d="M2 12h12" />
@@ -252,7 +251,7 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
                     <li key={l.href} className="hair-b">
                       <Link href={l.href} className={cn("flex items-center justify-between py-3 text-[15px] transition-transform duration-500", open ? "translate-y-0" : "translate-y-3")} style={{ transitionDelay: `${(gi * 3 + i) * 30}ms` }}>
                         <span className="flex items-center gap-2">{l.label}<Badge label={l.badge} /></span>
-                        {isActive(l.href) ? <span className="size-2 rounded-full bg-accent" /> : null}
+                        {isActive(l.href) ? <span className="size-1.5 rounded-full bg-foreground" /> : null}
                       </Link>
                     </li>
                   ))}
@@ -264,7 +263,7 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
                 <li key={l.href} className="hair-b">
                   <Link href={l.href} className="flex items-center justify-between py-3 text-[15px]">
                     <span className="flex items-center gap-2">{l.label}<Badge label={l.badge} /></span>
-                    {isActive(l.href) ? <span className="size-2 rounded-full bg-accent" /> : null}
+                    {isActive(l.href) ? <span className="size-1.5 rounded-full bg-foreground" /> : null}
                   </Link>
                 </li>
               ))}
@@ -273,7 +272,7 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
           <div className="mt-auto flex flex-col gap-3">
             <div className="flex items-center justify-between pb-2 text-[13px] font-medium text-muted">Theme<ThemeToggle /></div>
             {starMobile}
-            <Button href={pro.buy} size="lg" variant="pro"><ProMark className="size-[18px]" />Get Pro</Button>
+            <Button href={pro.buy} size="lg" variant="pro">Get Pro</Button>
             <Button href="/components" variant="secondary" size="lg">Browse free pieces</Button>
           </div>
         </Container>
@@ -289,7 +288,7 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
  * sit 12px + 1px + 12px in, exactly where the sidebar's filter and rows start, so nothing moves.
  */
 /** The bar's square icon buttons (search, theme), matched to the GitHub star beside them. */
-const NAV_ICON = "size-[38px] items-center justify-center rounded-full border border-line text-muted transition-colors hover:bg-surface hover:text-foreground";
+const NAV_ICON = "size-9 items-center justify-center rounded-[15px] text-foreground transition-colors hover:bg-fill";
 
 const DOCKED = "mt-3 h-[calc(var(--nav-h)-12px)] max-w-full rounded-[22px] docs-glass px-2 md:px-3";
 

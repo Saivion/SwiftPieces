@@ -62,6 +62,11 @@ export const looks: Look[] = [
   { id: "prism", name: "Prism", description: "Cool white and vivid, glowing color.", signature: "light", font: "default", corners: "soft",
     light: { accent: "#e5153e", bg: "#f3f3f6", surface: "#ffffff", text: "#0d0c12", tiles: ["#ff3d9a", "#ff7a1a", "#d7f53b", "#00b3c7", "#2a5cff", "#7a3cff", "#d4148c"] },
     dark: { accent: "#ff4d6d", bg: "#0a0910", surface: "#16151c", text: "#f7f6fb", tiles: ["#ff5aae", "#ff8a3d", "#ddf85a", "#22c7da", "#5c8bff", "#9a6bff", "#f0389f"] } },
+  // Clear glass (2026-12-16): the site's own neutral look and the Styles studio's default. Black, white and
+  // grey, an ink accent, and data in tints of ink. New, so last (style codes store a look by its place).
+  { id: "clear", name: "Clear glass", description: "White, grey and ink, nothing tinted.", signature: "light", font: "default", corners: "standard",
+    light: { accent: "#0A0A0A", bg: "#F5F5F5", surface: "#FFFFFF", text: "#0A0A0A", tiles: ["#0A0A0A", "#404040", "#737373", "#A3A3A3", "#D4D4D4"] },
+    dark: { accent: "#FAFAFA", bg: "#121212", surface: "#1F1F20", text: "#FAFAFA", tiles: ["#FAFAFA", "#B8B8B8", "#8C8C8C", "#5C5C5C", "#3A3A3A"] } },
 ];
 
 const byId = new Map(looks.map((l) => [l.id, l]));

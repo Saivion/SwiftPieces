@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { blocks, font, ground, ink } from "./palette";
+import { accent, blocks, font, ground, ink } from "./palette";
 import { curve, reduced, rubberBand, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
-const meta: CSSProperties = { fontFamily: font.stack, fontSize: "1.7cqw", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" };
-const body = (size: number): CSSProperties => ({ fontFamily: font.stack, fontSize: `${size}cqw`, fontWeight: 600, lineHeight: 1.25 });
+const meta: CSSProperties = { fontFamily: font.stack, fontSize: "1.7cqw", fontWeight: 500, letterSpacing: "0.08em", textTransform: "uppercase" };
+const body = (size: number): CSSProperties => ({ fontFamily: font.stack, fontSize: `${size}cqw`, fontWeight: 400, lineHeight: 1.25 });
 
 /** The modifier's numbers in stage units: cqw on the 4:3 stage, where the 330pt card is 42cqw, so 1pt is about 0.127cqw. */
 const PT = "0.1273cqw";
@@ -76,7 +76,7 @@ function Hint({ shown, out, still }: { shown: boolean; out: boolean; still: bool
     if (sizer.current) ro.observe(sizer.current);
     return () => ro.disconnect();
   }, []);
-  const font15: CSSProperties = { fontFamily: font.stack, fontSize: P(15), fontWeight: 600 };
+  const font15: CSSProperties = { fontFamily: font.stack, fontSize: P(15), fontWeight: 500 };
   const wide = out || still;
   return (
     <div className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ top: P(12) }} aria-hidden>
@@ -94,7 +94,7 @@ function Hint({ shown, out, still }: { shown: boolean; out: boolean; still: bool
               </Liquid>
             </span>
             <Liquid className="relative grid place-items-center" style={{ width: P(HINT_H), height: P(HINT_H), color: ground.text }}>
-              <svg viewBox="0 0 24 24" style={{ width: P(15), height: P(15) }} fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" aria-hidden><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
+              <svg viewBox="0 0 24 24" style={{ width: P(15), height: P(15) }} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
             </Liquid>
           </div>
         </LiquidGroup>
@@ -272,28 +272,28 @@ export function DragToDismissPreview() {
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, fontFamily: font.stack }}>
       {/* The scrim the modifier itself draws, thinning as the card travels. */}
-      <div ref={scrimRef} data-motion className="pointer-events-none absolute inset-0" style={{ background: ink, opacity: 0.5 }} />
+      <div ref={scrimRef} data-motion className="pointer-events-none absolute inset-0" style={{ background: "#000", opacity: 0.5 }} />
       <div ref={moverRef} data-motion className="absolute inset-0" style={{ transform: REST, opacity: 1 }}>
         {/* The arming give, on its own layer so it springs while the finger's part stays unanimated. */}
         <div ref={giveRef} data-motion className="absolute inset-0 flex items-center justify-center" style={{ transition: t("transform", "snap") }}>
-          <div className="flex flex-col" style={{ width: "42cqw", padding: "3.4cqw", borderRadius: "5.6cqw", background: blocks.butter, color: ink, boxShadow: "0 3cqw 7cqw rgba(0,0,0,.4)" }}>
+          <div className="flex flex-col" style={{ width: "42cqw", padding: "3.4cqw", borderRadius: "5.6cqw", background: ground.surface, color: ground.text, boxShadow: "inset 0 0 0 .5px var(--pv-glass-edge), 0 1px 2px rgba(0,0,0,.06), 0 3cqw 6cqw -2cqw rgba(0,0,0,.3)" }}>
             <div className="flex items-center justify-between">
               <span style={meta}>Boarding pass</span>
-              <span className="rounded-full" style={{ ...body(1.8), background: blocks.sky, padding: "0.6cqw 1.8cqw" }}>Group 2</span>
+              <span style={{ ...body(1.8), borderRadius: "1.6cqw", boxShadow: "inset 0 0 0 1px var(--pv-strong)", padding: "0.6cqw 1.8cqw" }}>Group 2</span>
             </div>
-            <p style={{ fontSize: "7.6cqw", fontWeight: 600, letterSpacing: "-0.045em", lineHeight: 0.95, marginTop: "3.2cqw" }}>SFO<br /><span style={{ opacity: 0.55 }}>to LIS</span></p>
+            <p style={{ fontSize: "7.6cqw", fontWeight: 500, letterSpacing: "-0.045em", lineHeight: 0.95, marginTop: "3.2cqw" }}>SFO<br /><span style={{ opacity: 0.55 }}>to LIS</span></p>
             <div className="flex" style={{ gap: "3.8cqw", marginTop: "3.2cqw" }}>
               {[["Departs", "07:45"], ["Gate", "B12"], ["Seat", "14A"]].map(([k, v]) => (
                 <span key={k} className="flex flex-col" style={{ gap: "0.4cqw" }}>
                   <span style={{ ...meta, fontSize: "1.4cqw", opacity: 0.6 }}>{k}</span>
-                  <span style={{ fontSize: "4.4cqw", fontWeight: font.numeralWeight, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>{v}</span>
+                  <span style={{ fontSize: "4.4cqw", fontWeight: font.numeralWeight, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums", lineHeight: 1, color: k === "Gate" ? accent.main : undefined }}>{v}</span>
                 </span>
               ))}
             </div>
-            <span className="block" style={{ height: 1.5, background: "rgba(20,20,20,.14)", marginBlock: "2.8cqw" }} />
+            <span className="block" style={{ height: 1.5, background: "var(--pv-strong)", marginBlock: "2.8cqw" }} />
             <div className="flex items-center justify-between">
               <span><span className="block" style={body(2.3)}>Maya Lindqvist</span><span className="block" style={{ ...body(1.9), opacity: 0.62 }}>Flight SP 208 · Boards 07:10</span></span>
-              <svg viewBox="0 0 24 24" style={{ width: "5.4cqw" }} fill="none" stroke={ink} strokeWidth={2.2} aria-hidden><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2" /></svg>
+              <svg viewBox="0 0 24 24" style={{ width: "5.4cqw" }} fill="none" stroke="currentColor" strokeWidth={2} aria-hidden><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2" /></svg>
             </div>
           </div>
         </div>

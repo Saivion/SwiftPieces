@@ -90,7 +90,7 @@ function Motif({ id }: { id: string }) {
 
 /** A tool's name as a pill, corners about 42% of its height. Each open tool wears its own soft tint
     (2026-12-01, Saivion picked D "Soft tint" with the L2 light treatment): mint Screenshot Studio, aqua
-    Playground, sage Styles, amber App Icon Studio, kept clear of the badge colours. Colours live in globals.css (.tool-pill). */
+    Playground, sage Styles, kept clear of the badge colours. Colours live in globals.css (.tool-pill). */
 function Pill({ t, big }: { t: Tool; big?: boolean }) {
   const h = big ? "h-[56px] text-[18px]" : "h-[48px] text-[16px]";
   const tile = big ? "size-10 rounded-[17px]" : "size-9 rounded-[15px]";
@@ -174,15 +174,10 @@ export function CreateTools() {
       <Container>
         <div className="grid gap-8 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
           <div className="flex flex-col items-start lg:sticky lg:top-[calc(var(--nav-h)+48px)] lg:self-start">
-            <span className="inline-flex h-[34px] items-center gap-2.5 rounded-[14.3px] border border-[var(--line)] bg-surface pr-3.5 pl-3 text-[13px] font-medium text-foreground">
-              <span className="relative flex size-[7px]">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-50" data-motion />
-                <span className="relative inline-flex size-[7px] rounded-full bg-accent shadow-[0_0_0_3px_rgb(255_0_0/0.2)]" />
-              </span>
-              Create
-              <span aria-hidden className="h-3 w-px bg-[var(--line-strong)]" />
-              <span className="text-muted">Tools for SwiftUI apps</span>
-            </span>
+            <div className="flex items-center gap-1.5">
+              <span className="chip-outline">Create</span>
+              <span className="chip-outline">Tools for SwiftUI apps</span>
+            </div>
             <h1 className={cn(display, "mt-5")}>
               Make your app look its best. <span className="text-muted">Creative tools for SwiftUI apps, from remixing screens to shipping App Store shots.</span>
             </h1>

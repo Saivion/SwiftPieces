@@ -31,6 +31,7 @@ const TURNS = [
  */
 const RED_SCHEME = {
   "--scrub-accent": "#ff2d55",
+  "--scrub-dot": "#ff2d55",
   "--scrub-line": "#ffc2cf",
   "--scrub-surface": "#1f0a11",
   "--scrub-raised": "#3a1120",

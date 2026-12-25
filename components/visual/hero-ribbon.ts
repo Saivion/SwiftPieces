@@ -9,14 +9,14 @@ type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
 /**
  * The palette across the ribbon, edge to edge (Saivion picked "A Ember", 2026-12-15: no teal, the
- * shader's and bentos' reds and pinks): wine core, accent red, coral, hot pink, blush at the pale edge.
+ * shader's and bentos' reds and pinks): wine core, then the one accent red #ff0000 (coral and hot pink folded into it, 2026-12-16), blush at the pale edge.
  * Surges lift toward a warm pearl (PEARL).
  */
 const STOPS: RGB[] = [
   [74, 10, 8], // wine #4a0a08
   [255, 0, 0], // accent red #ff0000
-  [255, 74, 58], // coral #ff4a3a
-  [255, 0, 92], // hot pink #ff005c
+  [255, 0, 0], // accent red #ff0000 (was coral)
+  [255, 0, 0], // accent red #ff0000 (was hot pink, one red 2026-12-16)
   [255, 193, 214], // blush #ffc1d6
 ];
 

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { font, ground } from "./palette";
+import { accent, font, ground } from "./palette";
 import { roles, t, type Role, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText } from "./piece-liquid";
 
@@ -22,8 +22,8 @@ const unfurl: Spring = { duration: roles.reveal.duration, bounce: 0 };
 const tuckIn: Role = "dismiss";
 /** The fade waits until the fold has passed most of the lines below it (about 2/3 into dismiss). */
 const RETURN_DELAY = 100;
-/** The Swift default link color in dark mode. */
-const link = "#ff3b30";
+/** The link reads in the accent red on its glass pill (accent pass 3: the "more" link is the piece's red spot). */
+const link = accent.main;
 /** The pill, in px: one line of 17px at 1.2 plus 1.5 above and below, 10 either side, at least 44 wide; 4 under the open text. */
 const PILL_H = 17 * 1.2 + 3, PILL_GAP = 4;
 const LINES = 3;
@@ -94,14 +94,14 @@ function useTextMetrics() {
 }
 
 /** The pill's label box: shared by the pill and the solid block it sits on in the fade, so the two always match. */
-const pillBox: CSSProperties = { display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: u(44), padding: `${u(1.5)} ${u(10)}`, fontSize: u(17), lineHeight: 1.2, fontWeight: 600, whiteSpace: "nowrap" };
+const pillBox: CSSProperties = { display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: u(44), padding: `${u(1.5)} ${u(10)}`, fontSize: u(17), lineHeight: 1.2, fontWeight: 500, whiteSpace: "nowrap" };
 
 /** The link as a small neutral glass pill. Pressed, the glass swells about 1.5pt an edge and the label dims. */
 function Pill({ label, pressed }: { label: string; pressed: boolean }) {
   return (
     <span data-motion className="flex" style={{ transform: `scale(${pressed ? 1.06 : 1})`, transition: t("transform", pressed ? "press" : "release") }}>
       <LiquidGroup unit={u(1)}>
-        <Liquid style={{ ...pillBox, color: link }}>
+        <Liquid radius={PILL_H * 0.42} style={{ ...pillBox, color: link }}>
           <span data-motion style={{ display: "inline-flex", opacity: pressed ? 0.45 : 1, transition: t("opacity", pressed ? "press" : "release") }}>
             <MorphText text={label} />
           </span>
@@ -141,7 +141,7 @@ export function ExpandableTextPreview() {
           <p
             ref={ref}
             data-motion
-            style={{ margin: 0, fontSize: u(17), fontWeight: 600, lineHeight: 1.42, letterSpacing: "-0.01em", ...(measured ? {} : { display: "-webkit-box", WebkitLineClamp: LINES, WebkitBoxOrient: "vertical", overflow: "hidden" }) }}
+            style={{ margin: 0, fontSize: u(17), fontWeight: 400, lineHeight: 1.42, letterSpacing: "-0.01em", ...(measured ? {} : { display: "-webkit-box", WebkitLineClamp: LINES, WebkitBoxOrient: "vertical", overflow: "hidden" }) }}
           >
             {REVIEW}
           </p>

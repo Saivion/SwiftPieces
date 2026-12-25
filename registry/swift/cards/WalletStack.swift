@@ -55,7 +55,7 @@ public struct WalletStack: View {
             }
         }
 
-        /// A pass's colour and the ink drawn on it. The house blocks all read with the house's dark ink.
+        /// A pass's colour and the ink drawn on it. The presets are neutral (Clear glass): white and ink tints, plus `.red`, the one accent pass.
         public struct Tint: Sendable, Equatable {
             /// The pass itself.
             public var fill: Color
@@ -68,20 +68,22 @@ public struct WalletStack: View {
                 self.ink = ink
             }
 
-            /// `#141414`, the ink every house block carries.
-            public static let houseInk = Color(red: 0.078, green: 0.078, blue: 0.078)
-            /// `#2E8BFF`.
-            public static let sky = Tint(Color(red: 0.18, green: 0.545, blue: 1))
-            /// `#FFC21A`.
-            public static let butter = Tint(Color(red: 1, green: 0.761, blue: 0.102))
-            /// `#00C4A7`.
-            public static let sage = Tint(Color(red: 0, green: 0.769, blue: 0.655))
-            /// `#FF005C`.
-            public static let lilac = Tint(Color(red: 1, green: 0, blue: 0.361))
-            /// `#FF8A1F`.
-            public static let sand = Tint(Color(red: 1, green: 0.541, blue: 0.122))
-            /// `#FF0000`, the house signal. Keep it for the one pass that matters most right now, such as tonight's ticket.
-            public static let red = Tint(Color(red: 1, green: 0, blue: 0))
+            /// `#0A0A0A`, the fixed dark ink, used for the code on its white panel.
+            public static let houseInk = Color(red: 0.039, green: 0.039, blue: 0.039)
+            /// Ink for the neutral passes: `#0A0A0A` in light, `#FAFAFA` in dark.
+            static let neutralInk = walletStackColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+            /// The plain pass, white in light and graphite `#1C1C1C` in dark. The default.
+            public static let sky = Tint(walletStackColor(light: 0xFFFFFF, dark: 0x1C1C1C), ink: neutralInk)
+            /// A light ink tint: `#E4E4E2` / `#3A3A3C`.
+            public static let butter = Tint(walletStackColor(light: 0xE4E4E2, dark: 0x3A3A3C), ink: neutralInk)
+            /// A mid ink tint: `#D4D4D2` / `#4A4A4C`.
+            public static let sage = Tint(walletStackColor(light: 0xD4D4D2, dark: 0x4A4A4C), ink: neutralInk)
+            /// A deeper ink tint: `#BCBCBA` / `#5E5E60`.
+            public static let lilac = Tint(walletStackColor(light: 0xBCBCBA, dark: 0x5E5E60), ink: neutralInk)
+            /// The field grey: `#ECECEC` / `#262626`.
+            public static let sand = Tint(walletStackColor(light: 0xECECEC, dark: 0x262626), ink: neutralInk)
+            /// The accent red `#FF0000` with white ink, in both modes. Keep it for the one pass that matters most right now, such as tonight's ticket.
+            public static let red = Tint(Color(red: 1, green: 0, blue: 0), ink: .white)
         }
 
         /// How `code` is drawn. Every kind is generated on the device by Core Image.
@@ -192,7 +194,7 @@ public struct WalletStack: View {
             self.cornerRadius = max(cornerRadius, 0)
             self.codeBackground = codeBackground ?? .white
             self.codeInk = codeInk ?? Pass.Tint.houseInk
-            self.label = label ?? walletStackColor(light: 0x141414, dark: 0xF4F3EF)
+            self.label = label ?? walletStackColor(light: 0x0A0A0A, dark: 0xFAFAFA)
             self.sliver = max(sliver, 4)
             self.pileDepth = min(max(pileDepth, 1), 8)
         }
@@ -258,7 +260,7 @@ public struct WalletStack: View {
         .scrollBounceBehavior(.basedOnSize)
         .scrollIndicators(frame.presented == nil ? .automatic : .hidden)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewportHeight = $0 }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .sensoryFeedback(.impact(weight: .light), trigger: moveTick)
         .sensoryFeedback(.selection, trigger: thresholdTick)
         .onChange(of: presentedID) { old, new in changed(from: old, to: new) }
@@ -431,7 +433,7 @@ public struct WalletStack: View {
                 putBack()
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: side * 0.4, weight: .semibold))
+                    .font(.system(size: side * 0.4, weight: .medium))
                     .foregroundStyle(style.label)
                     .pieceBudContent(out: out)
                     .frame(width: side, height: side)
@@ -588,9 +590,11 @@ private struct WalletStackFace: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(pass.tint.ink)
         .background {
-            // A soft shadow that falls on the pass behind, so overlapping strips read as a stack in both appearances.
+            // One soft shadow that falls on the pass behind, so overlapping strips read as a stack in both
+            // appearances, and a 0.5pt hairline so a white pass holds its edge on a light ground.
             shape.fill(pass.tint.fill)
-                .shadow(color: .black.opacity(colorScheme == .dark ? 0.45 : 0.12), radius: 10, y: 2)
+                .overlay { shape.strokeBorder(colorScheme == .dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+                .shadow(color: .black.opacity(colorScheme == .dark ? 0.4 : 0.08), radius: 14, y: 8)
         }
         .contentShape(shape)
         .task(id: WalletStackCodeKey(text: pass.code, symbology: pass.symbology)) {
@@ -646,7 +650,7 @@ private struct WalletStackFace: View {
         if let symbol = pass.symbol {
             let side = min(tileSide, 56)
             Image(systemName: symbol)
-                .font(.system(size: side * 0.45, weight: .semibold))
+                .font(.system(size: side * 0.45, weight: .medium))
                 .foregroundStyle(pass.tint.fill)
                 .frame(width: side, height: side)
                 .background(pass.tint.ink, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -937,10 +941,10 @@ private func walletStackColor(light: UInt32, dark: UInt32) -> Color {
 // MARK: - Example
 
 private enum WalletStackSample {
-    static let ground = walletStackColor(light: 0xF3F2EE, dark: 0x121212)
+    static let ground = walletStackColor(light: 0xF5F5F5, dark: 0x121212)
 
     static let passes: [WalletStack.Pass] = [
-        .init(id: "gallery", title: "Gallery day pass", subtitle: "Casa da Luz, Lisbon", symbol: "building.columns.fill", tint: .butter,
+        .init(id: "gallery", title: "Gallery day pass", subtitle: "Casa da Luz, Lisbon", symbol: "building.columns.fill", tint: .sand,
               headerField: .init(label: "Entry", value: "11:00"),
               fields: [.init(label: "Date", value: "Sat 25 Oct"), .init(label: "Guests", value: "2 adults"), .init(label: "Floors", value: "All")],
               code: "GD-1180-0093"),
@@ -1174,7 +1178,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud)
+// swiftpieces-liquid: 1.9.0 (liquid, liquidPress, bud)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -1214,8 +1218,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -1232,8 +1245,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -1276,16 +1289,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 

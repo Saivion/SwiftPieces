@@ -22,11 +22,11 @@ export function PieceInstall({ item }: { item: Pick<RegistryIndexEntry, "name" |
 
       <div className="mt-5 grid gap-5">
         <div className="grid gap-2">
-          <p className="text-[12px] font-semibold text-foreground">Terminal</p>
+          <p className="text-[12px] font-medium text-foreground">Terminal</p>
           <Command text={cliCommand(item)} />
         </div>
         <div className="grid gap-2">
-          <p className="text-[12px] font-semibold text-foreground">
+          <p className="text-[12px] font-medium text-foreground">
             Or ask your coding agent <span className="font-normal text-muted">· Claude Code, Cursor or Xcode, once the <a href="/docs/mcp" className="u-link text-foreground">MCP server</a> is connected</span>
           </p>
           <Command text={mcpPrompt(item)} prompt=">" />
@@ -36,9 +36,9 @@ export function PieceInstall({ item }: { item: Pick<RegistryIndexEntry, "name" |
       <p className="mt-5 text-[12.5px] text-muted">{block ? "Or copy the source above into your app, with the source of each piece it is built from." : "Or copy the source above into your app."}</p>
       <WebBridgeNote className="mt-6" />
       <p className="mt-6 flex items-center gap-2 rounded-[18px] bg-surface px-4 py-3 text-[13px] text-muted">
-        <span className="size-1.5 shrink-0 rounded-full bg-accent" />
+        <span className="size-1.5 shrink-0 rounded-full bg-foreground" />
         Building a whole app?{" "}
-        <a href={pro.library} className="u-link font-semibold text-foreground">See SwiftPieces Pro →</a>
+        <a href={pro.library} className="u-link font-medium text-foreground">See SwiftPieces Pro →</a>
       </p>
     </section>
   );

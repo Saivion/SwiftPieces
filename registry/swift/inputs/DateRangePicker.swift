@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Date Range Picker
-// description: A start-to-end date range picker on a paged month grid built from the environment calendar and locale, with the selection in liquid glass over the grid. A touch presses a small glass bubble into the day and the tap swells it into a red glass start bubble; the second tap lands the end the same way and the band pours out of the start along each week and into the end like liquid, joined to both bubbles by necks. Sold-out days are struck through, a refused end day swells into a butter bubble that shakes and melts away, a maximum length dims unreachable days, months page by swipe or a joined pair of glass chevrons that melt into each other at the ends, the month and summary morph letter by letter, and a glass chip reads out the dates and nights.
+// description: A start-to-end date range picker on a paged month grid built from the environment calendar and locale, with the selection in liquid glass over the grid. A touch presses a small glass bubble into the day and the tap swells it into a red glass start bubble; the second tap lands the end the same way and the band pours out of the start along each week and into the end like liquid, joined to both bubbles by necks. Sold-out days are struck through, a refused end day swells into a red bubble that shakes and melts away, a maximum length dims unreachable days, months page by swipe or a joined pair of glass chevrons that melt into each other at the ends, the month and summary morph letter by letter, and a glass chip reads out the dates and nights.
 // category: inputs
 // pro: slot-picker
 // minIOSVersion: "17.0"
@@ -16,7 +16,7 @@ import SwiftUI
 /// (`upperBound` is the start of the last day, e.g. the check-out day for a stay). The first tap sets a start,
 /// the second closes the range (a day before the start becomes the new start), and a third tap starts over.
 /// A range can never contain a disabled or out-of-bounds day: an end tap that would span one, or that exceeds
-/// `maximumLength`, is refused with an error haptic, a butter bubble that flares and shakes on the tapped day and a
+/// `maximumLength`, is refused with an error haptic, a red bubble that flares and shakes on the tapped day and a
 /// short notice, and the start stays in place.
 ///
 /// The grid stays as it is and the selection is liquid glass over it: the start and end are tinted bubbles, and the
@@ -29,7 +29,7 @@ import SwiftUI
 ///   - maximumLength: Longest allowed range, counted in `counting` units. While a start is pending, days that cannot close the range are dimmed.
 ///   - counting: `.days` counts both ends (Mar 4 to Mar 9 is 6 days, and a single day is allowed). `.nights` counts nights (5 nights, and the end must be after the start).
 ///   - showsSummary: Show the header line with the formatted range and its length chip.
-///   - style: Colors. Defaults to the SwiftPieces house palette (red glass start and end bubbles with dark ink, joined by a neutral glass band), adapting to light and dark.
+///   - style: Colors. Defaults to the SwiftPieces house palette (ink glass start and end bubbles with the background color as their text, joined by a neutral glass band), adapting to light and dark.
 public struct DateRangePicker: View {
     /// How range length is counted, for `maximumLength` and the summary chip.
     public enum Counting: Sendable {
@@ -67,15 +67,15 @@ public struct DateRangePicker: View {
         /// Pass only what you want to change; `nil` keeps the house palette value.
         public init(ground: Color? = nil, dayText: Color? = nil, mutedText: Color? = nil, band: Color? = nil, endpoint: Color? = nil, ink: Color? = nil, today: Color? = nil, disabled: Color? = nil, control: Color? = nil, error: Color? = nil, cornerRadius: CGFloat = 12) {
             self.ground = ground ?? adaptive(light: 0xFFFFFF, dark: 0x1C1C1C)
-            self.dayText = dayText ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
-            self.mutedText = mutedText ?? adaptive(light: 0x5C5A56, dark: 0xA6A49F)
+            self.dayText = dayText ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.mutedText = mutedText ?? adaptive(light: 0x404040, dark: 0xA6A49F)
             self.band = band ?? .clear
-            self.endpoint = endpoint ?? adaptive(light: 0xFF0000, dark: 0xFF0000)
-            self.ink = ink ?? adaptive(light: 0x141414, dark: 0x141414)
-            self.today = today ?? adaptive(light: 0xFF0000, dark: 0xFF0000)
-            self.disabled = disabled ?? adaptive(light: 0xB3B0AA, dark: 0x5E5C58)
+            self.endpoint = endpoint ?? Color(red: 1, green: 0, blue: 0)
+            self.ink = ink ?? .white
+            self.today = today ?? adaptive(light: 0x0A0A0A, dark: 0xFAFAFA)
+            self.disabled = disabled ?? adaptive(light: 0xB3B3B3, dark: 0x5E5E5E)
             self.control = control ?? .clear
-            self.error = error ?? adaptive(light: 0xFFC21A, dark: 0xFFC21A)
+            self.error = error ?? adaptive(light: 0xD12F22, dark: 0xE5483A)
             self.cornerRadius = max(cornerRadius, 0)
         }
 
@@ -116,7 +116,7 @@ public struct DateRangePicker: View {
     @State private var bandSerial = 0
     /// The day under the finger, which presses a small glass bubble into it.
     @State private var pressedDay: Date?
-    /// The butter bubble on a refused day.
+    /// The red bubble on a refused day.
     @State private var flare: Flare?
     /// The grid's width, which the glass over it is laid out from.
     @State private var gridWidth: CGFloat = 0
@@ -143,7 +143,7 @@ public struct DateRangePicker: View {
         var shown: Double
     }
 
-    /// A refused day's bubble: it swells from the finger's press into butter glass as the day shakes, holds a beat,
+    /// A refused day's bubble: it swells from the finger's press into red glass as the day shakes, holds a beat,
     /// then drains and shrinks away.
     private struct Flare: Equatable {
         enum Phase { case born, lit, gone }
@@ -198,7 +198,7 @@ public struct DateRangePicker: View {
         }
         .padding(inset)
         .background(style.ground, in: .rect(cornerRadius: 26, style: .continuous))
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         .sensoryFeedback(.selection, trigger: tapTick)
         .sensoryFeedback(.success, trigger: successTick)
@@ -259,7 +259,7 @@ public struct DateRangePicker: View {
             hasValue = false
         }
         let status = status(context)
-        let titleText = label(title, font: .title3.weight(.semibold))
+        let titleText = label(title, font: .title3.weight(.medium))
             .foregroundStyle(hasValue ? style.dayText : style.mutedText)
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 10) {
@@ -297,7 +297,7 @@ public struct DateRangePicker: View {
     }
 
     /// One glass chip that morphs between the hint, a refusal and the length: its label changes letter by letter and
-    /// its glass widens or narrows around it, and a refusal floods it butter. Nothing above the grid is glass for it to
+    /// its glass widens or narrows around it, and a refusal floods it red. Nothing above the grid is glass for it to
     /// bud from, so it rises in on its own and steps out when there is nothing left to say.
     @ViewBuilder
     private func summaryChip(_ status: Status?) -> some View {
@@ -312,18 +312,18 @@ public struct DateRangePicker: View {
                 HStack(spacing: 6) {
                     if warning {
                         Image(systemName: "exclamationmark")
-                            .font(.caption.weight(.semibold))
+                            .font(.caption.weight(.medium))
                             .transition(motion.swap)
                             .accessibilityHidden(true)
                     }
-                    label(text, font: .subheadline.weight(.semibold).monospacedDigit())
+                    label(text, font: .subheadline.weight(.medium).monospacedDigit())
                         .lineLimit(2)
                 }
                 .foregroundStyle(warning ? style.ink : status == .hint ? style.mutedText : style.dayText)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 // The tint means something only while the chip carries a refusal.
-                .pieceLiquid(.capsule, tint: warning ? style.error : nil, interactive: false)
+                .pieceLiquid(PieceSquircle(), tint: warning ? style.error : nil, interactive: false)
             }
             .transition(LiquidRise(scale: 0.85, reduceMotion: reduceMotion))
         }
@@ -347,7 +347,7 @@ public struct DateRangePicker: View {
 
     private func header(title: String, months: [Date], current: Date) -> some View {
         HStack(spacing: 2) {
-            label(title, font: .headline.weight(.semibold))
+            label(title, font: .headline.weight(.medium))
                 .foregroundStyle(style.dayText)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
@@ -373,7 +373,7 @@ public struct DateRangePicker: View {
                 if pagerBuds.contains(id) {
                     Button(action: action) {
                         Image(systemName: symbol)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.subheadline.weight(.medium))
                             .foregroundStyle(style.dayText)
                             .pieceBudContent(out: out)
                             .frame(width: pagerSize, height: pagerSize)
@@ -399,7 +399,7 @@ public struct DateRangePicker: View {
         HStack(spacing: 0) {
             ForEach(Array(math.weekdaySymbols().enumerated()), id: \.offset) { _, symbol in
                 Text(symbol)
-                    .font(.caption.weight(.semibold))
+                    .font(.caption.weight(.medium))
                     .foregroundStyle(style.mutedText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
@@ -489,13 +489,13 @@ public struct DateRangePicker: View {
         let outOfReach = available && context.pending.map { day > $0 } == true && context.reach.map { day > $0 } == true
         let isToday = day == context.today
 
-        // Dark ink on tinted glass, which reads on red and butter alike.
+        // The background color on tinted glass, which reads on ink and on the status red alike.
         let textColor: Color = isEndpoint || flared ? style.ink : !available ? style.disabled : outOfReach ? style.mutedText.opacity(0.55) : style.dayText
 
         return Button { tap(day, context) } label: {
             ZStack {
                 Text(math.dayNumber(day))
-                    .font(.body.weight(.semibold))
+                    .font(.body.weight(.medium))
                     .monospacedDigit()
                     .strikethrough(blocked, color: style.disabled)
                     .foregroundStyle(textColor)
@@ -740,7 +740,7 @@ public struct DateRangePicker: View {
         }
     }
 
-    /// A refused end day: the bubble under the finger swells into butter glass as the day shakes, holds for a beat,
+    /// A refused end day: the bubble under the finger swells into red glass as the day shakes, holds for a beat,
     /// then drains and shrinks away. Under Reduce Motion it fades in and out where it is, and the day stays still.
     private func flare(_ day: Date) {
         let id = (flare?.id ?? 0) + 1
@@ -812,7 +812,7 @@ public struct DateRangePicker: View {
             return
         }
         if let refusal = refusal(from: start, to: day, math, context.limits) {
-            // One beat: the error haptic, the butter flare and shake on the tapped day, and the notice.
+            // One beat: the error haptic, the red flare and shake on the tapped day, and the notice.
             errorTick += 1
             flare(day)
             withAnimation(motion.error) { notice = Notice(id: (notice?.id ?? 0) + 1, refusal: refusal) }
@@ -1138,7 +1138,7 @@ private struct DateRangePickerExample: View {
         DateRangePicker(selection: $stay, in: window, isDateDisabled: { soldOut.contains(calendar.startOfDay(for: $0)) }, maximumLength: 14, counting: .nights)
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(adaptive(light: 0xF3F2EE, dark: 0x121212))
+            .background(adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -1278,7 +1278,7 @@ private extension View {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, bud, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, bud, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -1318,8 +1318,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -1336,8 +1345,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -1380,16 +1389,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -1416,6 +1426,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -1547,7 +1577,7 @@ private final class PieceBuds {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

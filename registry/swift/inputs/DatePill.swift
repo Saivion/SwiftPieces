@@ -28,10 +28,10 @@ public struct DatePillStyle: Sendable {
 
     public init(
         accent: Color = Color(red: 1, green: 0, blue: 0),
-        onAccent: Color = DatePillStyle.adaptive(light: 0x141414, dark: 0x141414),
-        label: Color = DatePillStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        secondaryLabel: Color = DatePillStyle.adaptive(light: 0x5C5A56, dark: 0xA6A49F),
-        disabledLabel: Color = DatePillStyle.adaptive(light: 0xC4C2BC, dark: 0x4A4946),
+        onAccent: Color = .white,
+        label: Color = DatePillStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        secondaryLabel: Color = DatePillStyle.adaptive(light: 0x404040, dark: 0xA6A49F),
+        disabledLabel: Color = DatePillStyle.adaptive(light: 0xC4C4C4, dark: 0x4A4A4A),
         sounds: Bool = true
     ) {
         self.accent = accent
@@ -102,7 +102,7 @@ public struct DatePill: View {
             HStack(spacing: 8) {
                 Image(systemName: "calendar")
                     .foregroundStyle(style.secondaryLabel)
-                PieceMorphText(text: shown.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)), font: .body.weight(.semibold))
+                PieceMorphText(text: shown.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)), font: .body.weight(.medium))
                     .foregroundStyle(style.label)
             }
             .accessibilityElement(children: .ignore)
@@ -113,7 +113,7 @@ public struct DatePill: View {
         } panel: {
             panel
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         .sensoryFeedback(.selection, trigger: picks)
         .sensoryFeedback(.selection, trigger: pages)
@@ -169,7 +169,7 @@ public struct DatePill: View {
             HStack(spacing: 0) {
                 ForEach(Array(weekdays.enumerated()), id: \.offset) { _, symbol in
                     Text(symbol)
-                        .font(.caption.weight(.semibold))
+                        .font(.caption.weight(.medium))
                         .foregroundStyle(style.secondaryLabel)
                         .frame(width: cellWidth)
                 }
@@ -179,7 +179,7 @@ public struct DatePill: View {
             .accessibilityHidden(true)
 
             ZStack(alignment: .topLeading) {
-                // One red disc that flows from day to day.
+                // One ink disc that flows from day to day.
                 if let picked {
                     let cell = lead + picked
                     Circle()
@@ -196,7 +196,7 @@ public struct DatePill: View {
             .frame(width: Self.width - 24, height: CGFloat(rows) * Self.rowHeight, alignment: .topLeading)
             .padding(.horizontal, 12)
         }
-        .font(.body.weight(.semibold))
+        .font(.body.weight(.medium))
     }
 
     private func chevron(_ symbol: String, by step: Int, label: String) -> some View {
@@ -207,7 +207,7 @@ public struct DatePill: View {
             withAnimation(PieceMotion(reduceMotion: reduceMotion).morph) { month = target }
         } label: {
             Image(systemName: symbol)
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(allowed ? style.secondaryLabel : style.disabledLabel)
                 .frame(width: 40, height: 40)
                 .contentShape(.rect)
@@ -224,6 +224,8 @@ public struct DatePill: View {
         let color = chosen ? style.onAccent : !allowed ? style.disabledLabel : today ? style.accent : style.label
         return Button { pick(day) } label: {
             Text(day.formatted(.dateTime.day()))
+                // Today is underlined, since it shares the ink with the other days.
+                .underline(today && !chosen)
                 .monospacedDigit()
                 .foregroundStyle(color)
                 .animation(PieceMotion(reduceMotion: reduceMotion).snap, value: chosen)
@@ -261,7 +263,7 @@ public struct DatePill: View {
         }
     }
 
-    /// The red flows to the day at once; the month drains back a beat later, then the pill reads the new date.
+    /// The disc flows to the day at once; the month drains back a beat later, then the pill reads the new date.
     private func pick(_ day: Date) {
         let motion = PieceMotion(reduceMotion: reduceMotion)
         // Keep the time of day the selection already had.
@@ -305,8 +307,8 @@ private struct DatePillShell<Label: View, Panel: View>: View {
                 label
                     .padding(.horizontal, 16)
                     .frame(height: height)
-                    .pieceLiquid(Capsule())
-                    .contentShape(Capsule())
+                    .pieceLiquid(PieceSquircle())
+                    .contentShape(PieceSquircle())
             }
             .buttonStyle(PieceLiquidPressStyle())
             .onGeometryChange(for: CGSize.self) { $0.size } action: { pillSize = $0 }
@@ -322,8 +324,8 @@ private struct DatePillShell<Label: View, Panel: View>: View {
                 .frame(width: panelSize.width, height: panelSize.height, alignment: .top)
                 .pieceBudContent(out: out)
                 .frame(width: size.width, height: size.height, alignment: .top)
-                .clipShape(RoundedRectangle(cornerRadius: out ? 28 : size.height / 2, style: .continuous))
-                .pieceLiquid(RoundedRectangle(cornerRadius: out ? 28 : size.height / 2, style: .continuous), interactive: false)
+                .clipShape(RoundedRectangle(cornerRadius: out ? 22 : size.height * 0.42, style: .continuous))
+                .pieceLiquid(RoundedRectangle(cornerRadius: out ? 22 : size.height * 0.42, style: .continuous), interactive: false)
                 .offset(y: out ? pillSize.height + PieceLiquid.joined : 0)
                 .animation(PieceMotion(reduceMotion: reduceMotion).morph, value: panelSize)
         }
@@ -365,7 +367,7 @@ private struct DatePillExample: View {
     var body: some View {
         VStack(spacing: 14) {
             Text("Check-in")
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(DatePillStyle.standard.secondaryLabel)
             DatePill("Check-in", selection: $checkIn, in: Date.now...(Calendar.current.date(byAdding: .year, value: 1, to: .now) ?? .now))
                 .zIndex(1)
@@ -373,7 +375,7 @@ private struct DatePillExample: View {
         }
         .padding(.top, 120)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(DatePillStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+        .background(DatePillStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -527,7 +529,7 @@ private struct PiecePressStyle: ButtonStyle {
 // and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
 // the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
 // SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
-// swiftpieces-liquid: 1.8.0 (liquid, liquidPress, bud, morphText)
+// swiftpieces-liquid: 1.9.0 (liquid, squircle, liquidPress, bud, morphText)
 
 /// The liquid glass language: one merge distance, two rest gaps, and the springs a bubble leaves and comes home on.
 ///
@@ -567,8 +569,17 @@ private struct PieceLiquidGroup<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // The one soft shadow (Clear glass). Only on iOS 26 glass: before that each shape draws its own, so the
+        // group adds none and shadows never stack.
         container
-            .shadow(color: .black.opacity(lift && colorScheme == .light ? 0.07 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(lift && glassed && colorScheme == .light ? 0.08 : 0), radius: 14, y: 8)
+    }
+
+    private var glassed: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), !reduceTransparency { return true }
+        #endif
+        return false
     }
 
     @ViewBuilder private var container: some View {
@@ -585,8 +596,8 @@ private struct PieceLiquidGroup<Content: View>: View {
 }
 
 /// One liquid glass shape: Liquid Glass on iOS 26, carrying `tint` as a solid colour and swelling under a press when
-/// `interactive`; a frosted Material with a light rim and a soft shadow before that; a solid fill under Reduce
-/// Transparency.
+/// `interactive`; before that a clear glass fill (white in light, graphite in dark) over a Material, a 0.5 pt
+/// hairline and one soft shadow; a solid fill under Reduce Transparency.
 ///
 /// The tint is painted inside clear glass rather than tinting the glass. Tinted glass in a group bleeds its colour
 /// through every neck as a smear, so a red button would glow into the white pill it is joined to; painted inside,
@@ -629,16 +640,17 @@ private struct PieceLiquidSurface<S: Shape>: ViewModifier {
         return content
             .background {
                 if reduceTransparency {
-                    shape.fill(tint ?? (dark ? Color(white: 0.17) : Color(white: 0.97)))
+                    shape.fill(tint ?? (dark ? Color(white: 0.16) : Color.white))
                 } else {
                     ZStack {
                         shape.fill(.regularMaterial)
-                        if let tint { shape.fill(tint.opacity(0.88)) }
+                        shape.fill(dark ? Color(white: 0.16).opacity(0.9) : Color.white.opacity(0.9))
+                        if let tint { shape.fill(tint) }
                     }
                 }
             }
-            .overlay { shape.stroke(Color.white.opacity(dark ? 0.14 : 0.7), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(dark ? 0.32 : 0.08), radius: 10, y: 5)
+            .overlay { shape.stroke(dark ? Color.white.opacity(0.1) : Color.black.opacity(0.1), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(dark ? 0.4 : 0.08), radius: 14, y: 8)
     }
 }
 
@@ -665,6 +677,26 @@ private extension View {
     /// the glass but leaves its content full size and off centre. Animates like any other value.
     func pieceLiquidScale(_ scale: CGFloat) -> some View {
         transformEnvironment(\.pieceLiquidScale) { $0 *= scale }
+    }
+}
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
     }
 }
 
@@ -845,7 +877,7 @@ private final class PieceBuds {
 /// breaking it, so it changes as one: the old string blurs out where it stood while the new one blurs in.
 private struct PieceMorphText: View {
     var text: String
-    var font: Font = .body.weight(.semibold)
+    var font: Font = .body.weight(.medium)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

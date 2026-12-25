@@ -22,7 +22,7 @@ export function GetStarted() {
               <p className={cn("mx-auto mt-4 max-w-[520px]", sectionBody)}>Spend your week on the idea, not on rebuilding another picker.</p>
               <div className="mt-[38px] flex flex-wrap items-center justify-center gap-2.5">
                 <Button href="/components">Browse the library <Arrow /></Button>
-                <a href={pro.home} className="group inline-flex h-[46px] items-center gap-2 px-2 text-[15px] font-semibold text-foreground">
+                <a href={pro.home} className="btn-glass group inline-flex h-11 items-center gap-2 rounded-[18px] px-5 text-[14.5px] font-medium">
                   Explore Pro
                   <Arrow />
                 </a>

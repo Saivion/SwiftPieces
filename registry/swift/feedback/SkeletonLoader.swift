@@ -40,9 +40,9 @@ public struct SkeletonLoader: View {
         public var failedOpacity: Double
 
         public init(
-            fill: Color = Style.adaptive(0xE6E3DB, 0x2F2F2F),
-            highlight: Color = Style.adaptive(0xF7F5F1, 0x3D3D3D),
-            opaqueFill: Color = Style.adaptive(0xDEDCD5, 0x333333),
+            fill: Color = Style.adaptive(0xE1E1E1, 0x2F2F2F),
+            highlight: Color = Style.adaptive(0xF4F4F4, 0x3D3D3D),
+            opaqueFill: Color = Style.adaptive(0xDADADA, 0x333333),
             period: Double = 1.6,
             failedOpacity: Double = 0.5
         ) {
@@ -82,7 +82,7 @@ public struct SkeletonLoader: View {
             if case .text(let lines) = shape {
                 VStack(alignment: .leading, spacing: lineHeight * 0.75) {
                     ForEach(0..<max(lines, 1), id: \.self) { index in
-                        Bone(shape: AnyShape(Capsule()), isFailed: isFailed, style: style)
+                        Bone(shape: AnyShape(PieceSquircle()), isFailed: isFailed, style: style)
                             .frame(height: lineHeight)
                             .frame(maxWidth: .infinity)
                             .scaleEffect(x: index == lines - 1 && lines > 1 ? 0.62 : 1, anchor: .leading)
@@ -100,8 +100,8 @@ public struct SkeletonLoader: View {
         switch shape {
         case .rounded(let radius): AnyShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         case .circle: AnyShape(Circle())
-        case .capsule: AnyShape(Capsule())
-        case .text: AnyShape(Capsule())
+        case .capsule: AnyShape(PieceSquircle())
+        case .text: AnyShape(PieceSquircle())
         }
     }
 
@@ -283,9 +283,10 @@ private struct SkeletonLoaderExample: View {
     @State private var loading = true
 
     private let items: [(String, String, String, Color)] = [
-        ("9:30", "Design review", "Studio B · 45 min", Color(red: 1, green: 0.761, blue: 0.102)),
-        ("11:00", "Lunch with Priya", "Ferro Kitchen · 1 h", Color(red: 0, green: 0.769, blue: 0.655)),
-        ("16:15", "Ship build 4.2", "Release room · 30 min", Color(red: 0.18, green: 0.545, blue: 1)),
+        // Neutral time tiles (Clear glass: no colour blocks as content).
+        ("9:30", "Design review", "Studio B · 45 min", SkeletonLoader.Style.adaptive(0xECECEC, 0x2A2A2A)),
+        ("11:00", "Lunch with Priya", "Ferro Kitchen · 1 h", SkeletonLoader.Style.adaptive(0xECECEC, 0x2A2A2A)),
+        ("16:15", "Ship build 4.2", "Release room · 30 min", SkeletonLoader.Style.adaptive(0xECECEC, 0x2A2A2A)),
     ]
 
     var body: some View {
@@ -293,24 +294,26 @@ private struct SkeletonLoaderExample: View {
             ForEach(items.indices, id: \.self) { index in
                 let item = items[index]
                 HStack(spacing: 18) {
+                    // The next-up time carries the accent red; the others stay ink.
                     Text(item.0)
-                        .font(.system(size: 21, weight: .semibold, design: .rounded))
-                        .foregroundStyle(Color(red: 0.078, green: 0.078, blue: 0.078))
+                        .font(.system(size: 21, weight: index == 0 ? .medium : .regular, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundStyle(index == 0 ? Color(red: 1, green: 0, blue: 0) : SkeletonLoader.Style.adaptive(0x0A0A0A, 0xFAFAFA))
                         .frame(width: 92, height: 76)
                         .background(item.3, in: .rect(cornerRadius: 24, style: .continuous))
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(item.1).font(.system(size: 22, weight: .semibold))
-                        Text(item.2).font(.system(size: 19, weight: .semibold)).foregroundStyle(.secondary)
+                        Text(item.1).font(.system(size: 22, weight: .medium))
+                        Text(item.2).font(.system(size: 19, weight: .medium)).foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 0)
                 }
                 .skeleton(isLoading: loading, staggerIndex: index)
             }
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.horizontal, 28)
-        .background(SkeletonLoader.Style.adaptive(0xF3F2EE, 0x121212))
+        .background(SkeletonLoader.Style.adaptive(0xF5F5F5, 0x121212))
         .onTapGesture { loading.toggle() }
     }
 }
@@ -405,3 +408,33 @@ private struct PieceMotion {
 }
 
 // swiftpieces-motion: end
+
+// MARK: - Piece liquid
+//
+// The SwiftPieces liquid glass language: glass shapes that merge through a neck, bubbles that bud out of
+// and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
+// the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
+// SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
+// swiftpieces-liquid: 1.9.0 (squircle)
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
+    }
+}
+
+// swiftpieces-liquid: end

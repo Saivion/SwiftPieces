@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties } from "react";
-import { font, ground, signal } from "./palette";
+import { accent, font, ground, signal } from "./palette";
 import { curve, ms, pressScale, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
 
@@ -99,7 +99,7 @@ const steps: readonly Step[] = [
 
 function Arrow({ size, color }: { size: number; color: string }) {
   return (
-    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" style={{ width: u(size), height: u(size), flexShrink: 0 }}>
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" style={{ width: u(size), height: u(size), flexShrink: 0 }}>
       <path d="M12 5v14M6 13l6 6 6-6" />
     </svg>
   );
@@ -116,7 +116,7 @@ function Bubble({ text, mine }: { text: string; mine: boolean }) {
     background: mine ? signal.fill : ground.field,
     color: mine ? signal.on : ground.text,
     fontSize: u(15),
-    fontWeight: 600,
+    fontWeight: 400,
     whiteSpace: "nowrap",
     flexShrink: 0,
   };
@@ -132,7 +132,7 @@ export function FollowScrollPreview() {
   const roll = `${ms("value")}ms ${curve("value").easing} both`;
   const scroll = s.instant ? null : s.flick ? `transform ${FLICK}` : t("transform", SCROLL);
   return (
-    <div className="absolute inset-0 flex justify-center overflow-hidden" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 600 }}>
+    <div className="absolute inset-0 flex justify-center overflow-hidden" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 400 }}>
       <style>{`@keyframes fs-roll-in{from{transform:translateY(60%) scale(.7);opacity:0;filter:blur(${u(1.5)})}to{transform:none;opacity:1;filter:none}}@keyframes fs-roll-out{from{transform:none;opacity:1;filter:none}50%{opacity:0}to{transform:translateY(-60%) scale(.7);opacity:0;filter:blur(${u(1.5)})}}`}</style>
       <div className="relative h-full" style={{ width: u(400) }}>
         {/* The scroll content: bottom-aligned rows, offset upward by `scroll` rows. */}
@@ -157,16 +157,16 @@ export function FollowScrollPreview() {
         <LiquidGroup unit={u(1)} axis="y" className="absolute inset-x-0" style={{ top: u(ROOM), height: u(PILL_H) }}>
           <div className="relative flex justify-center" style={{ height: u(PILL_H) }}>
             {/* The lip, LIP_GAP past the edge: at home the pill is one shape with it. */}
-            <Liquid className="absolute" style={{ top: u(PILL_H + INSET + LIP_GAP), left: "50%", marginLeft: u(-(PILL_W + liquid.merge * 2) / 2), width: u(PILL_W + liquid.merge * 2), height: u(LIP_H) }} />
+            <Liquid radius={LIP_H * 0.42} className="absolute" style={{ top: u(PILL_H + INSET + LIP_GAP), left: "50%", marginLeft: u(-(PILL_W + liquid.merge * 2) / 2), width: u(PILL_W + liquid.merge * 2), height: u(LIP_H) }} />
             {/* The press sinks the pill a touch, as it does where it is drawn without Liquid Glass. */}
             <div data-motion className="flex" style={{ transform: `scale(${s.pressed ? PRESS : 1})`, transition: t("transform", s.pressed ? "press" : "release") }}>
-              <Liquid bud={{ out, home: [0, HOME] }} className="flex items-center" style={{ height: u(PILL_H), gap: u(10), paddingLeft: u(8), paddingRight: u(16) }}>
+              <Liquid radius={PILL_H * 0.42} bud={{ out, home: [0, HOME] }} className="flex items-center" style={{ height: u(PILL_H), gap: u(10), paddingLeft: u(8), paddingRight: u(16) }}>
                 <BudContent out={out}>
-                  <span className="grid place-items-center rounded-full" style={{ width: u(28), height: u(28), background: signal.fill }}>
-                    <Arrow size={14} color={signal.on} />
+                  <span className="grid place-items-center rounded-full" style={{ width: u(28), height: u(28), background: accent.main }}>
+                    <Arrow size={14} color={accent.on} />
                   </span>
                   {/* Only the digit rolls, the old one up and out as the new one rises in; the word and the pill's width stay put. */}
-                  <span data-motion style={{ fontSize: u(15), fontWeight: 600, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", marginLeft: u(10) }}>
+                  <span data-motion style={{ fontSize: u(15), fontWeight: 500, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", marginLeft: u(10) }}>
                     <span style={{ display: "inline-grid" }}>
                       {/* The outgoing digit stays mounted after it fades, so it is hidden from screen readers to keep the label "3 new". */}
                       {news > 1 && <span aria-hidden key={`out${news}`} style={{ gridArea: "1 / 1", animation: `fs-roll-out ${roll}` }}>{news - 1}</span>}

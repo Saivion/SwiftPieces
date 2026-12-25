@@ -1,6 +1,6 @@
 // swiftpieces:
 // title: Split Stepper
-// description: "A bill splitter: the amount each person pays, big, over a row of coloured dots for the people and a stepper to change how many. Each tap pulses the house aura at the side you pressed and rolls the share to its new figure, a dot pops in or out, and a tap past the limit shakes the stepper. For restaurant bills, shared rides, group gifts and any total split evenly."
+// description: "A bill splitter: the amount each person pays, big, over a row of red dots for the people and a stepper to change how many. Each tap pulses a soft silver light at the side you pressed and rolls the share to its new figure, a dot pops in or out, and a tap past the limit shakes the stepper. For restaurant bills, shared rides, group gifts and any total split evenly."
 // category: inputs
 // minIOSVersion: "17.0"
 // version: "1.0.0"
@@ -21,16 +21,16 @@ public struct SplitStepperStyle: Sendable {
     public var edge: Color
     /// The count and the buttons' symbols on the track.
     public var onTrack: Color
-    /// The people's dots, in order. They repeat past the last.
+    /// The people's dots, in order: the accent red by default, one per person. They repeat past the last.
     public var people: [Color]
 
     public init(
-        label: Color = SplitStepperStyle.adaptive(light: 0x141414, dark: 0xF4F3EF),
-        secondaryLabel: Color = SplitStepperStyle.adaptive(light: 0x5C5A56, dark: 0xA6A49F),
-        track: Color = SplitStepperStyle.adaptive(light: 0x141414, dark: 0x1C1C1F),
+        label: Color = SplitStepperStyle.adaptive(light: 0x0A0A0A, dark: 0xFAFAFA),
+        secondaryLabel: Color = SplitStepperStyle.adaptive(light: 0x404040, dark: 0xA6A49F),
+        track: Color = SplitStepperStyle.adaptive(light: 0x0A0A0A, dark: 0x1C1C1C),
         edge: Color = Color.white.opacity(0.08),
-        onTrack: Color = SplitStepperStyle.adaptive(light: 0xF4F3EF, dark: 0xF4F3EF),
-        people: [Color] = [0xFF8A1F, 0x2E8BFF, 0xFF005C, 0x00C4A7, 0xFFC21A, 0xA970FF, 0x16B2FF, 0xFF3D8B].map { SplitStepperStyle.adaptive(light: $0, dark: $0) }
+        onTrack: Color = SplitStepperStyle.adaptive(light: 0xFAFAFA, dark: 0xFAFAFA),
+        people: [Color] = [Color(red: 1, green: 0, blue: 0)]
     ) {
         self.label = label
         self.secondaryLabel = secondaryLabel
@@ -122,6 +122,7 @@ public struct SplitStepper: View {
                 .foregroundStyle(style.secondaryLabel)
             Text(share.formatted(.currency(code: currencyCode)))
                 .font(.system(size: 48, design: .rounded))
+                .fontWeight(.regular)
                 .monospacedDigit()
                 .foregroundStyle(style.label)
                 .contentTransition(.numericText(countsDown: direction < 0))
@@ -136,7 +137,7 @@ public struct SplitStepper: View {
             stepper
                 .padding(.top, 22)
         }
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .opacity(isEnabled ? 1 : 0.45)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title.isEmpty ? "Split" : "Split \(title)")
@@ -180,8 +181,8 @@ public struct SplitStepper: View {
         }
         .padding(.horizontal, (Self.height - Self.button) / 2)
         .frame(width: Self.width, height: Self.height)
-        .background(style.track, in: .capsule)
-        .overlay { Capsule().strokeBorder(style.edge, lineWidth: 1) }
+        .background(style.track, in: PieceSquircle())
+        .overlay { PieceSquircle().strokeBorder(style.edge, lineWidth: 1) }
         .overlay {
             SplitStepperAura(
                 focus: CGPoint(x: side < 0 ? Self.height / 2 : Self.width - Self.height / 2, y: Self.height / 2),
@@ -197,7 +198,7 @@ public struct SplitStepper: View {
         let enabled = range.contains(count + delta)
         return Button { step(delta) } label: {
             Image(systemName: delta > 0 ? "plus" : "minus")
-                .font(.body.weight(.semibold))
+                .font(.body.weight(.medium))
                 .foregroundStyle(style.onTrack)
                 .opacity(enabled ? 1 : 0.35)
                 .frame(width: Self.button, height: Self.button)
@@ -237,9 +238,9 @@ public struct SplitStepper: View {
     }
 }
 
-/// The house aura: five soft lights, red, coral, hot pink, blush and a deep red, drifting slowly round the stepper's
-/// edge as one blended gradient. A wide dim bloom and a faint coloured edge, gathered toward `focus`. Still under
-/// Reduce Motion, and a plain red edge under Reduce Transparency.
+/// The light: five soft silver and white lights drifting slowly round the stepper's edge as one blended gradient (Clear
+/// glass look: no hue in pieces). A wide dim bloom and a faint bright edge, gathered toward `focus`. Still under
+/// Reduce Motion, and a plain light edge under Reduce Transparency.
 private struct SplitStepperAura: View, Animatable {
     var focus: CGPoint
     var gather: Double
@@ -264,18 +265,18 @@ private struct SplitStepperAura: View, Animatable {
 
     var body: some View {
         if reduceTransparency {
-            Capsule()
-                .strokeBorder(Color(red: 1, green: 0, blue: 0).opacity(0.2 + 0.6 * energy), lineWidth: 1.5)
+            PieceSquircle()
+                .strokeBorder(Color.white.opacity(0.2 + 0.6 * energy), lineWidth: 1.5)
         } else {
             let flowing = PieceMotion(reduceMotion: reduceMotion).allowsAmbient
             TimelineView(.animation(paused: !flowing)) { context in
                 let glow = Self.glow(at: flowing ? context.date.timeIntervalSince(start) : 0)
                 ZStack {
-                    Capsule()
+                    PieceSquircle()
                         .stroke(glow, lineWidth: 14)
                         .blur(radius: 14)
                         .opacity(0.8 * energy)
-                    Capsule()
+                    PieceSquircle()
                         .stroke(glow, lineWidth: 2)
                         .blur(radius: 1)
                         .opacity(0.15 + 0.75 * energy)
@@ -303,11 +304,11 @@ private struct SplitStepperAura: View, Animatable {
     /// The five lights at time `t`, their stops drifting a little and the whole ring turning slowly.
     static func glow(at t: TimeInterval) -> AngularGradient {
         let colors: [Color] = [
-            Color(red: 1, green: 0, blue: 0),
-            Color(red: 1, green: 0.54, blue: 0.36),
-            Color(red: 1, green: 0, blue: 0.36),
-            Color(red: 1, green: 0.76, blue: 0.84),
-            Color(red: 0.72, green: 0.04, blue: 0.02),
+            Color(white: 1),
+            Color(white: 0.78),
+            Color(white: 0.94),
+            Color(white: 0.66),
+            Color(white: 0.88),
         ]
         var stops = colors.enumerated().map { index, color in
             Gradient.Stop(color: color, location: Double(index) * 0.2 + 0.05 * sin(t * 0.45 + Double(index) * 1.7))
@@ -328,7 +329,7 @@ private struct SplitStepperExample: View {
     var body: some View {
         SplitStepper("Dinner at Lupo", total: Decimal(string: "186.40") ?? 0, people: $people, range: 1...8)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(SplitStepperStyle.adaptive(light: 0xF3F2EE, dark: 0x121212))
+            .background(SplitStepperStyle.adaptive(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
@@ -505,3 +506,33 @@ private extension View {
 }
 
 // swiftpieces-motion: end
+
+// MARK: - Piece liquid
+//
+// The SwiftPieces liquid glass language: glass shapes that merge through a neck, bubbles that bud out of
+// and melt back into each other, and the frosted fallback before iOS 26. Each piece carries a copy of only
+// the parts it uses, so this file stands alone. Generated from registry/foundation/PieceLiquid.swift in the
+// SwiftPieces repo; edit it there, not here. The rules are in LIQUID_GLASS.md.
+// swiftpieces-liquid: 1.9.0 (squircle)
+
+/// The control shape of the Clear glass look: a continuous rounded rectangle whose corners are about 42% of its
+/// short side, in place of a capsule. A square one is a circle (a dot, a thumb), and the corner eases from round to
+/// 42% as the shape stretches to one and a half times as long as it is high, so a dot that grows into a pill never
+/// jumps. Insettable, so `strokeBorder` works as it does on `Capsule`.
+private struct PieceSquircle: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(r.width, r.height)
+        guard short > 0 else { return Path(r) }
+        let stretch = min(max((max(r.width, r.height) / short - 1) / 0.5, 0), 1)
+        return RoundedRectangle(cornerRadius: short * (0.5 - 0.08 * stretch), style: .continuous).path(in: r)
+    }
+
+    func inset(by amount: CGFloat) -> PieceSquircle {
+        PieceSquircle(insetAmount: insetAmount + amount)
+    }
+}
+
+// swiftpieces-liquid: end

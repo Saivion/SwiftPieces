@@ -55,14 +55,15 @@ function ogHtml(e: RegistryIndexEntry, still: string): string {
   return `<!doctype html><html><head><style>
   @font-face { font-family: Manrope; src: url(data:font/woff2;base64,${FONT}) format("woff2"); font-weight: 200 800; }
   * { margin: 0; box-sizing: border-box; }
-  body { width: 1200px; height: 630px; background: #f3f2ee; font-family: Manrope, system-ui, sans-serif; color: #141414; display: flex; align-items: center; gap: 40px; padding: 0 44px 0 60px; }
+  body { width: 1200px; height: 630px; background: #f5f5f5; font-family: Manrope, system-ui, sans-serif; color: #141414; display: flex; align-items: center; gap: 40px; padding: 0 44px 0 60px; }
   .text { flex: 1; display: flex; flex-direction: column; height: 520px; justify-content: space-between; }
-  .brand { display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 650; }
-  .brand img { width: 40px; height: 40px; border-radius: 12px; }
-  h1 { font-size: 64px; line-height: 1.02; font-weight: 700; letter-spacing: -0.02em; }
-  p { margin-top: 18px; font-size: 28px; line-height: 1.25; color: #5d5b56; font-weight: 550; }
-  .foot { font-size: 22px; color: #5d5b56; font-weight: 550; }
-  .still { width: 640px; height: 480px; border-radius: 34px; overflow: hidden; background: #e9e7e1; flex: none; }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 500; color: #0a0a0a; }
+  .brand img { width: 40px; height: 40px; border-radius: 12px; filter: grayscale(1) contrast(40); }
+  h1 { font-size: 60px; line-height: 1.05; font-weight: 400; letter-spacing: -0.03em; color: #0a0a0a; }
+  p { margin-top: 18px; font-size: 28px; line-height: 1.25; color: #737373; font-weight: 400; }
+  .foot { font-size: 22px; color: #737373; font-weight: 400; }
+  .still { width: 640px; height: 480px; border-radius: 34px; overflow: hidden; background: #eeeeeb; border: 8px solid #eeeeeb; flex: none; }
+  .still img { border-radius: 26px; }
   .still img { width: 100%; height: 100%; object-fit: cover; display: block; }
   </style></head><body>
   <div class="text">
@@ -86,6 +87,7 @@ async function capture(browser: Browser, e: RegistryIndexEntry) {
     await ctx.addInitScript((t: string) => {
       try {
         localStorage.setItem("theme", t);
+        localStorage.setItem("sp-announce-advent-2026-12", "1");
       } catch {}
     }, theme);
     const page = await ctx.newPage();

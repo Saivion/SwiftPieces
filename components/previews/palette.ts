@@ -45,44 +45,87 @@ export const shade = (alpha: number) => `rgba(0,0,0,calc(${alpha} * var(--pv-sha
 
 /** The light appearance, for pieces shown on paper. */
 export const paper = {
-  bg: "#f3f2ee",
+  bg: "#f5f5f5",
   surface: "#ffffff",
   raised: "#ffffff",
   line: "rgba(0,0,0,0.08)",
-  text: "#141414",
-  muted: "#5c5a56",
-  subtle: "#8b8984",
+  text: "#0a0a0a",
+  muted: "#404040",
+  subtle: "#737373",
 } as const;
 
-/** Ink that sits on every block. Blocks are chosen so this always reads (4.5:1 or better). */
-export const ink = "#141414";
+/** Ink: main text, the main action fill, on-states and checks (Clear glass look, 2026-12-16). Follows the theme.
+ *  A label sitting on an ink fill uses `signal.on` (the page colour), never `ink`. */
+export const ink = "var(--pv-ink, #fafafa)";
 
-/** Signal: the one action color. Used for the primary action, never for decoration. */
-export const signal = { fill: "#ff0000", on: "#141414" } as const;
+/** Signal: the main action. Clear glass: ink fill with the page colour as its label, never red. */
+export const signal = { fill: "var(--pv-ink, #fafafa)", on: "var(--pv-ink-on, #0a0a0a)" } as const;
 
-/** Solid blocks for categories, data and highlights. Always with `ink` on top.
- *  `tangerine` is the site accent, the same value as `signal` and the Get Pro button
- *  (owner, 2026-09-17): no second, dimmer orange anywhere. */
+/** Accent: the one SwiftPieces red, #FF0000, the same red as the Foundation Light shader and the Pro badge rim
+ *  (Saivion, 2026-12-16). Used SUBTLY on top of the Clear glass look: the selected value or state (a check, a dot, a
+ *  selected label, a selected day), the key number or live data point (a chart line end, the current bar, a ring),
+ *  a like or a count badge, a slider or progress fill, a focus caret. Never on the main action (that stays ink), never
+ *  as a big panel fill. `soft` is a quiet tinted ground behind an accent label; `on` is a label on a filled accent;
+ *  `ramp` is light-to-full tints for heatmaps and data ramps. */
+export const accent = {
+  main: "var(--pv-accent, #ff0000)",
+  soft: "var(--pv-accent-soft, rgba(255,0,0,0.16))",
+  on: "#ffffff",
+  ramp: ["var(--pv-accent-1, rgba(255,0,0,0.14))", "var(--pv-accent-2, rgba(255,0,0,0.32))", "var(--pv-accent-3, rgba(255,0,0,0.55))", "var(--pv-accent-4, rgba(255,0,0,0.78))", "var(--pv-accent, #ff0000)"],
+} as const;
+
+/** Blocks: neutral tints of ink for categories and data (Clear glass look: chrome and pieces carry no
+ *  hue; the selected or current value uses `ink`). Names kept so existing pieces compile. */
 export const blocks = {
-  tangerine: "#ff0000",
-  sky: "#2e8bff",
-  butter: "#ffc21a",
-  sage: "#00c4a7",
-  lilac: "#ff005c",
-  sand: "#ff8a1f",
+  tangerine: "var(--pv-tint-6, #c4c4c6)",
+  sky: "var(--pv-tint-4, #7a7a7c)",
+  butter: "var(--pv-tint-2, #4a4a4c)",
+  sage: "var(--pv-tint-5, #9a9a9c)",
+  lilac: "var(--pv-tint-3, #5e5e60)",
+  sand: "var(--pv-tint-1, #3a3a3c)",
 } as const;
 export type BlockName = keyof typeof blocks;
 export const blockList: string[] = Object.values(blocks);
 
-/** Corner radii (px at the 560 px docs stage; scale with cqw in previews). */
-export const radius = { sm: 12, md: 18, lg: 26, xl: 34 } as const;
+/** Status colour, for a glyph or a word only (Clear glass): green for done, red for an error or a destructive word.
+ *  `badFill` is the one filled red, kept for the button inside a delete confirm and a count badge. */
+export const status = {
+  ok: "var(--pv-ok, #3ccf6a)",
+  bad: "var(--pv-bad, #e5483a)",
+  badFill: "var(--pv-bad-fill, #e5483a)",
+} as const;
 
-/** Type: SF Pro stack. One weight, semibold (600), for every string (LIQUID_GLASS.md, rule 13); size sets the hierarchy. */
+/** The three Clear glass surfaces as CSS, following the theme (app/globals.css, --pv-glass-bg and friends):
+ *  `glass` for secondary controls and floating panels (one soft shadow), `lens` for the selected item on a fill
+ *  track, `fill` for a quiet chip, input or track, and `badge` for the one outline chip (New, Pro, counts in words). */
+export const surface = {
+  glass: { background: "var(--pv-glass-bg, linear-gradient(180deg,#2a2a2b,#232324))", boxShadow: "var(--pv-glass-ring, inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 .5px rgba(0,0,0,.5), 0 12px 28px -16px rgba(0,0,0,.8))" },
+  lens: { background: "var(--pv-lens-bg, #3a3a3c)", boxShadow: "var(--pv-lens-ring, inset 0 1px 0 rgba(255,255,255,.14), 0 0 0 .5px rgba(0,0,0,.4))" },
+  fill: { background: "var(--pv-fill, rgba(255,255,255,.07))" },
+  /** Opaque versions, for tints inside a liquid glass group: the track a lens melts into, and the lens itself. */
+  trackSolid: "var(--pv-track, #232324)",
+  lensSolid: "var(--pv-lens-solid, #3a3a3c)",
+  /** The picked one of several separate glass bubbles (a dock item): a quiet grey on white glass, a lighter grey in dark. */
+  pickSolid: "var(--pv-pick, #3a3a3c)",
+  badge: { boxShadow: "inset 0 0 0 1px var(--pv-strong, rgba(255,255,255,.2))", background: "transparent" },
+} as const;
+
+/** The one shadow a glass piece casts (no stacks, no offsets). */
+export const glassShadow = "var(--pv-glass-ring, 0 12px 28px -16px rgba(0,0,0,.8))";
+
+/** A squircle corner for a control `h` tall: about 42% of its height, never a full capsule. Pass the preview's own
+ *  stage-unit function (`u`) when `h` is in its units. */
+export const squircle = (h: number, unit?: (n: number) => string) => (unit ? unit(h * 0.42) : `${+(h * 0.42).toFixed(2)}px`);
+
+/** Corner radii (px at the 560 px docs stage; scale with cqw in previews). */
+export const radius = { sm: 12, md: 18, lg: 22, xl: 30 } as const;
+
+/** Type: SF Pro stack. Two weights: regular (400) and medium (500); size sets the hierarchy (Clear glass look). */
 export const font = {
   stack: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif',
   rounded: 'ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif',
   mono: 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace',
-  displayWeight: 600,
-  displayTracking: "-0.04em",
-  numeralWeight: 600,
+  displayWeight: 500,
+  displayTracking: "-0.03em",
+  numeralWeight: 400,
 } as const;

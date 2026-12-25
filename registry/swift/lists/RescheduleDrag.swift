@@ -38,22 +38,25 @@ public struct RescheduleDragStyle: Sendable {
     public var grid: Color
     /// The fill of events at rest.
     public var event: Color
-    /// The fill of the event being moved: signal, the brand red.
+    /// The fill of the event being moved: ink by default.
     public var accent: Color
     /// Text on events at rest.
     public var label: Color
     /// Their times.
     public var secondary: Color
+    /// The leading edge on each event you can move, at rest and while lifted: the accent red `#FF0000`.
+    public var edge: Color
 
     /// Pass only what you want to change; `nil` keeps the house value.
-    public init(hourHeight: CGFloat = 64, snapMinutes: Int = 15, grid: Color? = nil, event: Color? = nil, accent: Color? = nil, label: Color? = nil, secondary: Color? = nil) {
+    public init(hourHeight: CGFloat = 64, snapMinutes: Int = 15, grid: Color? = nil, event: Color? = nil, accent: Color? = nil, label: Color? = nil, secondary: Color? = nil, edge: Color? = nil) {
         self.hourHeight = hourHeight
         self.snapMinutes = max(1, snapMinutes)
-        self.grid = grid ?? rescheduleDragColor(light: 0x8B8984, dark: 0x77756F)
+        self.grid = grid ?? rescheduleDragColor(light: 0x737373, dark: 0x777777)
         self.event = event ?? rescheduleDragColor(light: 0xFFFFFF, dark: 0x1C1C1C)
-        self.accent = accent ?? Color(red: 1, green: 0, blue: 0)
-        self.label = label ?? rescheduleDragColor(light: 0x141414, dark: 0xF4F3EF)
-        self.secondary = secondary ?? rescheduleDragColor(light: 0x5C5A56, dark: 0xA6A49F)
+        self.accent = accent ?? Color.primary
+        self.label = label ?? rescheduleDragColor(light: 0x0A0A0A, dark: 0xFAFAFA)
+        self.secondary = secondary ?? rescheduleDragColor(light: 0x404040, dark: 0xA6A49F)
+        self.edge = edge ?? Color(red: 1, green: 0, blue: 0)
     }
 
     public static let standard = RescheduleDragStyle()
@@ -125,7 +128,7 @@ public struct RescheduleDrag: View {
             }
         }
         .frame(height: CGFloat(gridMinutes) / 60 * style.hourHeight, alignment: .top)
-        .fontWeight(.semibold)
+        .fontWeight(.medium)
         .sensoryFeedback(.selection, trigger: landing) { _, _ in lifted != nil }
         .sensoryFeedback(.impact(weight: .medium), trigger: lifted) { _, now in now != nil }
         .sensoryFeedback(.success, trigger: drops)
@@ -136,7 +139,7 @@ public struct RescheduleDrag: View {
             ForEach(Array(hours), id: \.self) { hour in
                 HStack(alignment: .top, spacing: 8) {
                     Text(dayStart.addingTimeInterval(TimeInterval(hour * 3600)), format: .dateTime.hour())
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(style.grid)
                         .frame(width: gutter - 8, alignment: .leading)
                         .offset(y: -7)
@@ -157,12 +160,12 @@ public struct RescheduleDrag: View {
         let start = gridStart.addingTimeInterval(TimeInterval(top * 60))
         return VStack(alignment: .leading, spacing: 2) {
             Text(event.title)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(isLifted ? Color(red: 0x14 / 255, green: 0x14 / 255, blue: 0x14 / 255) : style.label)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(isLifted ? Color(uiColor: .systemBackground) : style.label)
             Text(timeRange(start, start.addingTimeInterval(TimeInterval(length * 60))))
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(size: 12, weight: .medium))
                 .monospacedDigit()
-                .foregroundStyle(isLifted ? Color(red: 0x14 / 255, green: 0x14 / 255, blue: 0x14 / 255).opacity(0.75) : style.secondary)
+                .foregroundStyle(isLifted ? Color(uiColor: .systemBackground).opacity(0.75) : style.secondary)
                 .contentTransition(.numericText())
         }
         .lineLimit(1)
@@ -175,8 +178,17 @@ public struct RescheduleDrag: View {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(style.grid.opacity(isLifted ? 0 : 0.25), lineWidth: 0.5)
         }
+        // A movable event's leading edge carries the accent red, at rest and lifted; the lifted block itself stays ink.
+        .overlay(alignment: .leading) {
+            Capsule()
+                .fill(style.edge)
+                .frame(width: 3.5)
+                .padding(.vertical, 8)
+                .padding(.leading, 4)
+                .opacity(event.movable ? 1 : 0)
+        }
         .scaleEffect(isLifted && !reduceMotion ? 1.03 : 1)
-        .shadow(color: .black.opacity(isLifted ? 0.16 : 0), radius: 14, y: 8)
+        .shadow(color: .black.opacity(isLifted ? 0.08 : 0), radius: 14, y: 8)
         .padding(.leading, gutter)
         .offset(y: y(top))
         .zIndex(isLifted ? 1 : 0)
@@ -275,7 +287,7 @@ private struct RescheduleDragExample: View {
             RescheduleDrag(events: $events, hours: 9...14)
                 .padding(16)
         }
-        .background(rescheduleDragColor(light: 0xF3F2EE, dark: 0x121212))
+        .background(rescheduleDragColor(light: 0xF5F5F5, dark: 0x121212))
     }
 }
 
