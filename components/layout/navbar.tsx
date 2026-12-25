@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { HoverLink } from "@/components/ui/hover-link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { useSearchContext } from "fumadocs-ui/contexts/search";
@@ -78,7 +79,7 @@ function Badge({ label }: { label?: string }) {
 /** One row of a menu panel: its icon tile, label with any badge, and line. */
 function MenuRow({ item: l, active, onPick }: { item: MenuItem; active: boolean; onPick: () => void }) {
   return (
-    <Link href={l.href} onClick={onPick} className={cn("group/item flex items-center gap-3 rounded-[16px] p-2.5 transition-colors hover:bg-fill", active && "bg-fill")}>
+    <HoverLink href={l.href} onClick={onPick} className={cn("group/item flex items-center gap-3 rounded-[16px] p-2.5 transition-colors hover:bg-fill", active && "bg-fill")}>
       <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[13px] bg-fill text-muted transition-colors group-hover/item:text-foreground"><SectionIcon kind={l.icon} tone={l.tone} on={active} /></span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center justify-between gap-3 text-[14px] font-medium text-foreground">
@@ -87,7 +88,7 @@ function MenuRow({ item: l, active, onPick }: { item: MenuItem; active: boolean;
         </span>
         <span className="mt-0.5 text-[12.5px] text-muted">{l.desc}</span>
       </span>
-    </Link>
+    </HoverLink>
   );
 }
 
@@ -249,10 +250,10 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
                 <ul className="flex flex-col">
                   {m.items.map((l, i) => (
                     <li key={l.href} className="hair-b">
-                      <Link href={l.href} className={cn("flex items-center justify-between py-3 text-[15px] transition-transform duration-500", open ? "translate-y-0" : "translate-y-3")} style={{ transitionDelay: `${(gi * 3 + i) * 30}ms` }}>
+                      <HoverLink href={l.href} className={cn("flex items-center justify-between py-3 text-[15px] transition-transform duration-500", open ? "translate-y-0" : "translate-y-3")} style={{ transitionDelay: `${(gi * 3 + i) * 30}ms` }}>
                         <span className="flex items-center gap-2">{l.label}<Badge label={l.badge} /></span>
                         {isActive(l.href) ? <span className="size-1.5 rounded-full bg-foreground" /> : null}
-                      </Link>
+                      </HoverLink>
                     </li>
                   ))}
                 </ul>
@@ -261,10 +262,10 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
             <ul className="flex flex-col">
               {links.map((l) => (
                 <li key={l.href} className="hair-b">
-                  <Link href={l.href} className="flex items-center justify-between py-3 text-[15px]">
+                  <HoverLink href={l.href} className="flex items-center justify-between py-3 text-[15px]">
                     <span className="flex items-center gap-2">{l.label}<Badge label={l.badge} /></span>
                     {isActive(l.href) ? <span className="size-1.5 rounded-full bg-foreground" /> : null}
-                  </Link>
+                  </HoverLink>
                 </li>
               ))}
             </ul>

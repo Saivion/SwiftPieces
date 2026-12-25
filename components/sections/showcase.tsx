@@ -1,6 +1,6 @@
 "use client";
 import { NewBadge } from "@/components/ui/new-badge";
-import Link from "next/link";
+import { HoverLink } from "@/components/ui/hover-link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { RegistryIndexEntry } from "@/lib/registry-schema";
 import { PreviewFrame } from "@/components/previews/frame";
@@ -94,7 +94,8 @@ export function ComponentCard({ item, style }: { item: RegistryIndexEntry; style
   const fill = item.category === "backgrounds" || shape === SHAPES[0];
   return (
     <RevealItem style={style}>
-      <Link href={piecePath(item)} className="group relative block rounded-[28px] bg-surface p-2 transition-colors duration-200 hover:bg-surface-3">
+      {/* Prefetched on hover, not on view: a grid of 120 cards asked for 120 docs pages as it scrolled past. */}
+      <HoverLink href={piecePath(item)} className="group relative block rounded-[28px] bg-surface p-2 transition-colors duration-200 hover:bg-surface-3">
         <PreviewFrame aspect={shape.aspect} tone={item.category === "backgrounds" ? "black" : "dark"}>
           {fill ? (
             <PiecePreview name={item.name} />
@@ -110,7 +111,7 @@ export function ComponentCard({ item, style }: { item: RegistryIndexEntry; style
           <span className="truncate text-[14px] font-medium text-foreground">{item.title}</span>
           {item.isNew ? <NewBadge /> : <span className="shrink-0 text-[12.5px] text-subtle">{categoryTitle(item.category)}</span>}
         </span>
-      </Link>
+      </HoverLink>
     </RevealItem>
   );
 }

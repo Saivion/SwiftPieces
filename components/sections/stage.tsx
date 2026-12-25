@@ -1,5 +1,6 @@
 "use client";
-import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useRef, type CSSProperties, type Ref, type PointerEvent, type ReactNode } from "react";
+import { HoverLink } from "@/components/ui/hover-link";
 import { cn } from "@/lib/cn";
 
 /**
@@ -22,12 +23,13 @@ export function Stage({ children, overlay, className }: { children?: ReactNode; 
 /**
  * Tracks the pointer over its area and writes --px and --py (-1 to 1) for the `Parallax` layers inside
  * it. A stage is one; a visual with a card outside its stage (the agent row's chat) wraps both in one.
+ * With `href` it is the link itself, so a whole landing card (tray, well and words) can track the pointer.
  */
-export function Tilt({ children, className }: { children: ReactNode; className?: string }) {
-  const root = useRef<HTMLDivElement>(null);
+export function Tilt({ children, className, href }: { children: ReactNode; className?: string; href?: string }) {
+  const root = useRef<HTMLElement>(null);
   const frame = useRef(0);
 
-  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+  const onMove = (e: PointerEvent<HTMLElement>) => {
     if (e.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const el = root.current;
     if (!el) return;
@@ -46,11 +48,10 @@ export function Tilt({ children, className }: { children: ReactNode; className?:
     root.current?.style.setProperty("--py", "0");
   };
 
-  return (
-    <div ref={root} onPointerMove={onMove} onPointerLeave={onLeave} className={className}>
-      {children}
-    </div>
-  );
+  const props = { onPointerMove: onMove, onPointerLeave: onLeave, className };
+  if (href?.startsWith("http")) return <a ref={root as Ref<HTMLAnchorElement>} href={href} {...props}>{children}</a>;
+  if (href) return <HoverLink ref={root as Ref<HTMLAnchorElement>} href={href} {...props}>{children}</HoverLink>;
+  return <div ref={root as Ref<HTMLDivElement>} {...props}>{children}</div>;
 }
 
 /** A layer that moves with the pointer: `depth` in px at the stage's edge (negative moves against it). */

@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/effects/reveal";
 import { Button, Arrow } from "@/components/ui/button";
@@ -8,6 +7,7 @@ import { EmberStage } from "@/components/visual/ember-stage";
 import { FoundationLight } from "@/components/visual/foundation-light";
 import { PreviewFrame } from "@/components/previews/frame";
 import { PiecePreview } from "@/components/previews";
+import { Parallax, Tilt } from "@/components/sections/stage";
 import { AgentScene, type AgentPiece, type AgentScreen, type AgentVariant } from "@/components/landing/agent-scene";
 import { Band, Caption, LandingHead, Tile, Well } from "@/components/landing/frame";
 import { body as bodyType, heading } from "@/components/landing/type";
@@ -81,7 +81,7 @@ function Steps() {
           tray-and-well card (no old stills). */}
       <Reveal className="grid gap-4 md:grid-cols-3">
         {STEPS.map((s) => (
-          <Link key={s.n} href={s.href} className="group flex flex-col gap-3 text-foreground">
+          <Tilt key={s.n} href={s.href} className="group flex flex-col gap-3 text-foreground">
             <div className="flex items-center gap-3 px-1">
               <span className="grid size-6 shrink-0 place-items-center rounded-full bg-fill text-[11px] text-muted tabular-nums">{s.n}</span>
               <div className="min-w-0">
@@ -91,10 +91,13 @@ function Steps() {
             </div>
             <div className="tray-card aspect-[4/3] overflow-hidden">
               <PreviewFrame aspect="" tone="clear" className="size-full rounded-none">
-                <PiecePreview name={s.piece} />
+                {/* The piece drifts with the pointer inside its well, as the agent scene's window does. */}
+                <Parallax depth={12} className="absolute inset-0">
+                  <PiecePreview name={s.piece} />
+                </Parallax>
               </PreviewFrame>
             </div>
-          </Link>
+          </Tilt>
         ))}
       </Reveal>
     </Band>
@@ -136,7 +139,10 @@ function MorePair() {
         {pair.map((p) => (
           <Tile key={p.key}>
             <Well className="aspect-[600/420] flex-none">
-              <Still light={`/landing/more/${p.id}-well-light.webp`} dark={`/landing/more/${p.id}-well-dark.webp`} alt={p.alt} className="size-full object-cover" />
+              {/* Slightly larger than the well so drifting never shows its edge. */}
+              <Parallax depth={-12} className="size-full scale-[1.06]">
+                <Still light={`/landing/more/${p.id}-well-light.webp`} dark={`/landing/more/${p.id}-well-dark.webp`} alt={p.alt} className="size-full object-cover" />
+              </Parallax>
             </Well>
             <div className="flex flex-1 flex-wrap items-end justify-between gap-4 px-6 pt-5 pb-6">
               <div className="min-w-0">
