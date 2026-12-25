@@ -21,7 +21,7 @@
     "previews:record": "tsx scripts/record-previews.ts",
     "bundle:check": "bash scripts/check-bundle-size.sh",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "cf:build": "npm run brand:build && npm run builder:build && npm run seo:lastmod && opennextjs-cloudflare build && npm run audit:public",
+    "cf:build": "npm run brand:build && opennextjs-cloudflare build && npm run audit:public",
     "brand:build": "npm run build --workspace packages/brand",
     "builder:build": "npm run build --workspace packages/builder",
     "builder:test": "npm test --workspace packages/builder",
