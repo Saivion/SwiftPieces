@@ -12,9 +12,13 @@ import { cn } from "@/lib/cn";
 
 /* ---------- Hero ---------- */
 
-/** The ask, then the reach behind it: real counts only, so sponsors can judge what a placement is worth. */
+/**
+ * The ask, then the reach behind it: real counts only, so sponsors can judge what a placement is worth.
+ * Stars are read on the page's own hour (app/(marketing)/sponsors/page.tsx); the 300 s default would
+ * pull the whole page down to a 5 minute cycle.
+ */
 export async function SponsorHero() {
-  const [views, stars] = await Promise.all([getViews(), getStarCount()]);
+  const [views, stars] = await Promise.all([getViews(), getStarCount(3600)]);
   const pieces = getRegistryIndex().length;
   const reach = [
     views ? `${formatCount(views)} page views` : null,

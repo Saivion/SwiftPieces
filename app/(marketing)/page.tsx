@@ -56,16 +56,13 @@ const structuredData = {
 };
 
 /**
- * The hero shows the visit count, which only a render inside the Worker can produce: pages are
- * prerendered during the Cloudflare build, where Worker secrets do not exist.
- *
- * This was 60 seconds so that count appeared quickly. The cost was hidden and large: Next emits
- * the remaining window as `s-maxage`, so the homepage was advertising a cache lifetime counting
- * down from 60 and production was measured serving `s-maxage=2`. Nothing could hold it. Five
- * minutes gives the edge something worth caching while still picking the count up promptly, and
- * the count itself is streamed in a Suspense boundary so a slow call never holds the document.
+ * The only live data on this page is the gold sponsor strip, read from GitHub Sponsors and cached
+ * for an hour (lib/sponsors.ts), so the page regenerates on the same hour. It was 300 seconds while
+ * the hero showed the visit count; that count is off (components/sections/hero.tsx), and a shorter
+ * cycle only regenerated an unchanged page up to 12 times an hour. Advent doors are hidden in the
+ * browser (components/advent/advent-boot.tsx), so a longer cache never shows a shut door.
  */
-export const revalidate = 300;
+export const revalidate = 3600;
 
 /**
  * The landing page in the frame shared with pro.swiftpieces.com (Saivion's Grid pick, 2026-12-15):
