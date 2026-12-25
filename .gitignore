@@ -6,6 +6,7 @@ node_modules
 # ─── Build output (Next.js, OpenNext, Wrangler, packages) ───
 .next
 .open-next
+edge/gen/
 .source
 .wrangler
 out
@@ -84,6 +85,7 @@ LIQUID_GLASS.md
 !lib/content-date.test.ts
 !lib/advent.test.ts
 !lib/cache-timeout.test.ts
+!lib/edge-cache.test.ts
 !lib/search-limit.test.ts
 !lib/screenshots/sizes.test.ts
 !lib/screenshots/direct.test.ts
