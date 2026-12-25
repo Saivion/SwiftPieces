@@ -58,7 +58,13 @@ export function SilkPreview() {
       canvas = make();
       stop = silkOnPage(canvas, look, reduce);
     };
-    stop = silkInWorker(canvas, look, reduce, fallBack, dropStill);
+    try {
+      stop = silkInWorker(canvas, look, reduce, fallBack, dropStill);
+    } catch {
+      // The canvas went over but never reached the worker: the page draws on a fresh one.
+      canvas.remove();
+      canvas = make();
+    }
     if (stop) {
       // The worker's script loads before its first frame, so until that frame is up the same rest pose shows beneath
       // it, drawn once here, as quickly as the page drew it before.
@@ -77,7 +83,8 @@ export function SilkPreview() {
 }
 
 /** Silk in a worker, paused with a hidden tab as requestAnimationFrame would be. Null where a canvas can't be handed
-    to a worker, so the page draws it instead. `onDrawn` runs once the worker's first frame is on screen. */
+    to a worker, so the page draws it instead; throws if the canvas went over but couldn't be sent. `onDrawn` runs once
+    the worker's first frame is on screen. */
 function silkInWorker(canvas: HTMLCanvasElement, look: SilkLook, reduce: boolean, onError: () => void, onDrawn: () => void): (() => void) | null {
   if (!("transferControlToOffscreen" in canvas) || typeof Worker === "undefined") return null;
   let worker: Worker;
@@ -98,7 +105,12 @@ function silkInWorker(canvas: HTMLCanvasElement, look: SilkLook, reduce: boolean
     if (e.data?.type === "drawn") onDrawn();
     else if (e.data?.type === "failed") onError();
   });
-  worker.postMessage({ type: "init", canvas: offscreen, w: SILK_W, h: SILK_H, look, reduce } satisfies SilkMessage, [offscreen]);
+  try {
+    worker.postMessage({ type: "init", canvas: offscreen, w: SILK_W, h: SILK_H, look, reduce } satisfies SilkMessage, [offscreen]);
+  } catch (e) {
+    worker.terminate();
+    throw e;
+  }
   const onVisibility = () => worker.postMessage({ type: "visible", visible: !document.hidden } satisfies SilkMessage);
   document.addEventListener("visibilitychange", onVisibility);
   return () => {
