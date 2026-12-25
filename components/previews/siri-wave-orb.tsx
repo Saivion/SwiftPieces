@@ -186,13 +186,21 @@ export function SiriWaveOrb({ size, palette = SIRI, className, style }: { size: 
     // Current colours ease toward the target each frame, so a palette change glides.
     const current = [...target.current];
 
+    // The canvas's backing size is measured only when it can change: on mount, when the canvas
+    // resizes (ResizeObserver below) and when devicePixelRatio changes (browser zoom, or the window
+    // moving to a screen of another density), which each frame checks with a plain property read.
+    // It was read with getBoundingClientRect() inside every frame, which forces a style and layout
+    // pass per orb per frame.
+    let density = 0;
     const fit = () => {
-      const d = Math.min(devicePixelRatio || 1, 2);
+      density = devicePixelRatio || 1;
+      const d = Math.min(density, 2);
       const w = Math.max(1, Math.round(canvas.getBoundingClientRect().width * d));
       if (canvas.width !== w) { canvas.width = w; canvas.height = w; }
     };
+    fit();
     const draw = (seconds: number) => {
-      fit();
+      if ((devicePixelRatio || 1) !== density) fit();
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uTime, seconds);
@@ -216,7 +224,8 @@ export function SiriWaveOrb({ size, palette = SIRI, className, style }: { size: 
     // Reduced motion snaps to a new palette and redraws the still frame.
     redraw.current = () => { if (reduce) { ease(1); draw(1.2); } };
     if (!reduce) raf = requestAnimationFrame(tick);
-    const ro = new ResizeObserver(() => draw(reduce ? 1.2 : (performance.now() - start) / 1000));
+    const refit = () => { fit(); draw(reduce ? 1.2 : (performance.now() - start) / 1000); };
+    const ro = new ResizeObserver(refit);
     ro.observe(canvas);
     // No loseContext here: StrictMode re-runs this effect on the same canvas, and a lost
     // context would never draw again. The program and buffer are released instead.

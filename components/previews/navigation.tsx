@@ -115,7 +115,13 @@ export function StretchHeaderPreview() {
   useEffect(() => {
     const still = reduced(), start = performance.now();
     let raf = 0;
-    const tick = (now: number) => { setY(Math.round(headerOffset((now - start) % SH_LOOP, still) * 100) / 100); raf = requestAnimationFrame(tick); };
+    // Renders only when the offset moves: the rests between gestures cost no React work.
+    let last = 0;
+    const tick = (now: number) => {
+      const next = Math.round(headerOffset((now - start) % SH_LOOP, still) * 100) / 100;
+      if (next !== last) { last = next; setY(next); }
+      raf = requestAnimationFrame(tick);
+    };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, []);

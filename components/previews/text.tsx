@@ -175,15 +175,40 @@ const swayPhase = (t: number) => {
   return t < 2 ? ramp * ramp * ramp * (2 - ramp) : t - 1;
 };
 
-/** The blocks the glass bends, in stage points (400 x 300). `lens` draws the refracted copy seen through the glyphs. At `t` zero they sit in their rest pose. */
-function AlarmBlocks({ t, lens = false }: { t: number; lens?: boolean }) {
+/** Where the blocks sit at `t` seconds, as the SVG attributes that move. At `t` zero they sit in their rest pose. */
+function alarmPose(t: number) {
   const drift = Math.sin(swayPhase(t) * 0.5);
+  return {
+    cx: 200 - 70 + drift * 46, cy: 158 + Math.cos(t * 0.35) * 14,
+    barX: 200 + 110 - drift * 60 - 120, barTurn: `rotate(-12 ${200 + 110 - drift * 60} 120)`,
+    slabX: 200 + 90 + drift * 30 - 100,
+  };
+}
+
+type AlarmNodes = { circle: SVGCircleElement | null; bar: SVGRectElement | null; slab: SVGRectElement | null };
+
+/** Moves one set of blocks to the pose at `t`, writing the same attribute values a render would. */
+function paintAlarm(nodes: AlarmNodes, t: number) {
+  const p = alarmPose(t);
+  nodes.circle?.setAttribute("cx", String(p.cx));
+  nodes.circle?.setAttribute("cy", String(p.cy));
+  nodes.bar?.setAttribute("x", String(p.barX));
+  nodes.bar?.setAttribute("transform", p.barTurn);
+  nodes.slab?.setAttribute("x", String(p.slabX));
+}
+
+/**
+ * The blocks the glass bends, in stage points (400 x 300), rendered in their rest pose. `lens` draws the refracted
+ * copy seen through the glyphs. The drift is written straight to `nodes` each frame (`paintAlarm`), not rendered.
+ */
+function AlarmBlocks({ nodes, lens = false }: { nodes: AlarmNodes; lens?: boolean }) {
+  const p = alarmPose(0);
   return (
     <g filter={lens ? "url(#sp-gt-lens)" : undefined}>
       <rect width="400" height="300" fill={ground.field} />
-      <circle cx={200 - 70 + drift * 46} cy={158 + Math.cos(t * 0.35) * 14} r="95" fill={accent.main} />
-      <rect x={200 + 110 - drift * 60 - 120} y={88} width="240" height="64" rx="32" fill={blocks.lilac} transform={`rotate(-12 ${200 + 110 - drift * 60} 120)`} />
-      <rect x={200 + 90 + drift * 30 - 100} y={225} width="200" height="110" rx="26" fill={blocks.butter} />
+      <circle ref={(n) => { nodes.circle = n; }} cx={p.cx} cy={p.cy} r="95" fill={accent.main} />
+      <rect ref={(n) => { nodes.bar = n; }} x={p.barX} y={88} width="240" height="64" rx="32" fill={blocks.lilac} transform={p.barTurn} />
+      <rect ref={(n) => { nodes.slab = n; }} x={p.slabX} y={225} width="200" height="110" rx="26" fill={blocks.butter} />
     </g>
   );
 }
@@ -193,23 +218,26 @@ function AlarmBlocks({ t, lens = false }: { t: number; lens?: boolean }) {
  * The letters never move; only the backdrop runs on the clock, easing in from rest on appear.
  */
 export function GlassTextPreview() {
-  const [t, setT] = useState(0);
+  // Both copies of the blocks (the backdrop and the lens) move on the frame clock without a React render per frame.
+  const [back] = useState<AlarmNodes>(() => ({ circle: null, bar: null, slab: null }));
+  const [lens] = useState<AlarmNodes>(() => ({ circle: null, bar: null, slab: null }));
   useEffect(() => {
     // Under reduced motion the blocks hold their rest pose; turning it off starts the drift again from rest.
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     let raf = 0;
+    const paint = (t: number) => { paintAlarm(back, t); paintAlarm(lens, t); };
     const run = () => {
       cancelAnimationFrame(raf);
-      setT(0);
+      paint(0);
       if (media.matches) return;
       const start = performance.now();
-      const tick = (now: number) => { setT(Math.max(0, now - start) / 1000); raf = requestAnimationFrame(tick); };
+      const tick = (now: number) => { paint(Math.max(0, now - start) / 1000); raf = requestAnimationFrame(tick); };
       raf = requestAnimationFrame(tick);
     };
     run();
     media.addEventListener("change", run);
     return () => { cancelAnimationFrame(raf); media.removeEventListener("change", run); };
-  }, []);
+  }, [back, lens]);
   const type = { fontSize: 120, fontWeight: 500, letterSpacing: -2, fontFamily: font.stack } as const;
   return (
     <Stage>
@@ -221,10 +249,10 @@ export function GlassTextPreview() {
           <linearGradient id="sp-gt-light" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stopColor="#fff" stopOpacity=".5" /><stop offset=".6" stopColor="#fff" stopOpacity=".06" /><stop offset=".85" stopColor="#fff" stopOpacity=".2" /></linearGradient>
           <linearGradient id="sp-gt-rim" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stopColor="#fff" stopOpacity=".95" /><stop offset=".8" stopColor="#fff" stopOpacity=".2" /></linearGradient>
         </defs>
-        <AlarmBlocks t={t} />
+        <AlarmBlocks nodes={back} />
         <g filter="url(#sp-gt-lift)">
           <g clipPath="url(#sp-gt-glyphs)">
-            <g transform="translate(200 150) scale(1.12) translate(-200 -150)"><AlarmBlocks t={t} lens /></g>
+            <g transform="translate(200 150) scale(1.12) translate(-200 -150)"><AlarmBlocks nodes={lens} lens /></g>
             <rect width="400" height="300" fill="url(#sp-gt-light)" />
           </g>
         </g>
