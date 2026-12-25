@@ -94,12 +94,16 @@ if [ -f "$handler" ]; then
   if [ "$mib" -ge 56 ]; then note FAIL "server bundle is ${mib} MiB uncompressed (Cloudflare's limit is 64 MiB for the whole Worker)"; fail=1; else note ok "server bundle ${mib} MiB uncompressed (Cloudflare's limit: 64)"; fi
 fi
 
-# Cache interception answers segment prefetches with the whole page, so the client re-prefetches
-# in a loop. Keep it off.
-if grep -qE "enableCacheInterception:\s*true" open-next.config.ts; then
-  note FAIL "enableCacheInterception is true in open-next.config.ts (breaks segment prefetching)"; fail=1
-else
+# Cache interception (open-next.config.ts) must answer a segment prefetch with that segment. An
+# @opennextjs/aws without the `segmentData` branch answers it with the whole page, and the client
+# re-prefetches in a loop.
+interceptor=node_modules/@opennextjs/aws/dist/core/routing/cacheInterceptor.js
+if ! grep -qE "enableCacheInterception:\s*true" open-next.config.ts; then
   note ok "cache interception is off"
+elif grep -q "segmentData" "$interceptor" 2>/dev/null; then
+  note ok "cache interception answers segment prefetches with their segment"
+else
+  note FAIL "cache interception is on, but $interceptor has no segmentData branch (segment prefetches would loop)"; fail=1
 fi
 
 [ $fail -eq 0 ] && echo "Audit passed." || { echo "Audit failed."; exit 1; }
