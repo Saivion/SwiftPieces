@@ -6,6 +6,7 @@ import { body as bodyType, heading } from "@/components/landing/type";
 import { cn } from "@/lib/cn";
 import { GridStars } from "@/components/landing/grid-stars";
 import { Tilt } from "@/components/sections/stage";
+import { RootFlag } from "@/components/layout/root-flag";
 
 /**
  * The landing frame, the same system as pro.swiftpieces.com (Saivion's Grid pick, 2026-12-15): two
@@ -63,7 +64,13 @@ function Glow({ side }: { side: "l" | "r" }) {
 export function LandingFrame({ children, className }: { children: ReactNode; className?: string }) {
   // Clear glass (2026-12-16): the frame is plain gutter hairlines only (.landing-frame::before). The mosaic,
   // its glows and the shooting stars (Glow, GridStars) are no longer drawn; their code stays.
-  return <div className={cn("landing-frame relative isolate", className)}>{children}</div>;
+  // `data-landing` on <html>: the frame's rules for body and main read it (app/globals.css).
+  return (
+    <>
+      <RootFlag flag="landing" />
+      <div className={cn("landing-frame relative isolate", className)}>{children}</div>
+    </>
+  );
 }
 
 /** Kept for the retired gutter mosaic (see LandingFrame). */

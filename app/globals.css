@@ -320,7 +320,10 @@ a.pro-badge:hover::after { opacity: .78; }
    reads pastel, with ink type and an ink pill. --promo-h is the bar's height while it shows, 0 once
    closed, so the navbar spacer can add it. */
 :root { --promo-h: 0px; }
-:root:has(.promo-slot):not(.promo-off) { --promo-h: 40px; }
+/* `[data-promo]` is on <html> while the bar is on the page (components/layout/root-flag.tsx). It was
+   `:root:has(.promo-slot)`, and a `:has()` on the root made every element added or removed anywhere
+   restyle the whole page. Keep `:has()` off html, body and main. */
+:root[data-promo]:not(.promo-off) { --promo-h: 40px; }
 html.promo-off { --promo-h: 0px; }
 html.promo-off .promo-slot { display: none; }
 
@@ -674,7 +677,9 @@ html.light #nd-sidebar-mobile { box-shadow: 0 24px 64px -20px rgb(0 0 0 / 0.25);
 #nd-sidebar-mobile a[data-active] { min-height: 40px; font-size: 14px; }
 #nd-sidebar-mobile a[data-active="true"]::after { top: 11px; bottom: 11px; }
 #nd-sidebar-mobile nav[aria-label="Site"] { row-gap: 6px; font-size: 12.5px; }
-div:has(+ #nd-sidebar-mobile) { z-index: 50 !important; background: var(--color-fd-overlay); }
+/* The drawer's overlay, the div just before #nd-sidebar-mobile (Fumadocs' SidebarDrawerOverlay). Picked by
+   its place and classes, not `div:has(+ #nd-sidebar-mobile)`, which made every div on the page a :has() subject. */
+#nd-docs-layout > div.fixed.inset-0[data-state] { z-index: 50 !important; background: var(--color-fd-overlay); }
 
 /* Fumadocs renders its search dialog inline at the top of <body>, before the fixed navbar, so at the
    same z-50 the bar painted over it: on a phone, where the dialog opens at the top of the screen, over
@@ -686,7 +691,7 @@ div:has(+ #nd-sidebar-mobile) { z-index: 50 !important; background: var(--color-
 /* Docs pages don't rubber-band. On macOS, overscrolling past the top or bottom bounces the page;
    the fixed navbar holds still while the sticky sidebar and right column ride the bounce, so they
    looked like they scrolled with the page. The docs are an app surface, like the Playground. */
-html:has(#nd-docs-layout), html:has(#nd-docs-layout) body { overscroll-behavior-y: none; }
+html[data-docs], html[data-docs] body { overscroll-behavior-y: none; }
 
 /* Changelog cards (components/changelog), Clear glass (2026-12-16): the drawing sits in ink on the white
    well of a tray card in both themes. The entries keep their tint in lib/changelog.ts; chrome carries no hue. */
@@ -1063,32 +1068,34 @@ html.light .aura { --aura-o: 0.34; }
 /* ---------------------------------------------------------------- Docs studio (2026-12-01)
    The docs in the studios' look (Styles, Screenshot Studio, the Playground) under the site's own bar:
    the window on the tray colour, the full-width navbar and the sidebar as white panels, and the page a
-   rounded canvas beside the sidebar. The canvas is a fixed frame (.docs-frame) whose wide shadow paints
+   rounded canvas beside the sidebar (`data-docs` on <html>: components/layout/root-flag.tsx; `:root[data-docs]`
+   keeps the specificity `:root:has(.docs-studio)` had). The canvas is a fixed frame (.docs-frame) whose wide shadow paints
    the tray around it, so the page scrolls inside its rounded edge. Phones keep the drawer and bar. */
 .docs-frame { display: none; }
 @media (min-width: 48rem) {
-  :root:has(.docs-studio) { --docs-canvas-l: 284px; }
+  :root[data-docs] { --docs-canvas-l: 284px; }
   .docs-frame {
     display: block; position: fixed; z-index: 30; pointer-events: none;
     inset: calc(var(--nav-h) + 12px) 12px 12px var(--docs-canvas-l); border-radius: 22px;
     box-shadow: 0 0 0 100vmax var(--surface), inset 0 0 0 1px var(--line);
   }
   /* The sidebar: a white panel above the frame's tray. */
-  :root:has(.docs-studio) div:has(> #nd-sidebar) { z-index: 40; }
-  :root:has(.docs-studio) #nd-sidebar {
+  /* The sidebar's sticky column, Fumadocs' [data-sidebar-placeholder] (was `div:has(> #nd-sidebar)`). */
+  :root[data-docs] #nd-docs-layout > [data-sidebar-placeholder] { z-index: 40; }
+  :root[data-docs] #nd-sidebar {
     background-color: var(--surface-2) !important;
     box-shadow: 0 0 0 1px var(--line) !important;
     -webkit-backdrop-filter: none; backdrop-filter: none;
   }
   /* The navbar stays as it is everywhere else, as a white panel on the tray like the sidebar. */
-  :root:has(.docs-studio) header nav.docs-glass {
+  :root[data-docs] header nav.docs-glass {
     background-color: var(--surface-2) !important;
     box-shadow: 0 0 0 1px var(--line) !important;
     -webkit-backdrop-filter: none; backdrop-filter: none;
   }
 }
 /* On the white panel the current page is the glass lens (Clear glass selection), weight 500. */
-:root:has(.docs-studio) :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active="true"] { background: var(--glass-lens); box-shadow: var(--glass-shadow-sm); }
+:root[data-docs] :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active="true"] { background: var(--glass-lens); box-shadow: var(--glass-shadow-sm); }
 
 /* ---------------------------------------------------------------- Docs, Clear glass (2026-12-16)
    Type on the house scale (title 32/400, body 15/24 in Text 2, h2 22/400, h3 17/500), code as clear
@@ -1212,8 +1219,9 @@ html.dark .bg-fd-overlay { background: rgb(0 0 0 / 0.5); }
 }
 .landing-rails, .landing-gutters { display: none; }
 @media (min-width: 1024px) {
-  body:has(.landing-frame) { position: relative; }
-  main:has(.landing-frame), .landing-frame { position: static; }
+  /* `data-landing` on <html>: components/layout/root-flag.tsx. */
+  html[data-landing] body { position: relative; }
+  html[data-landing] main, .landing-frame { position: static; }
   /* The two rails hold a hatched band between them (Saivion's pick E, 2026-12-17): two hairlines with
      fine 45 degree lines filling the 47px strip, so the gutter reads as one quiet band, not two lines. */
   .landing-frame::before {

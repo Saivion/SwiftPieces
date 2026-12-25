@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { promoKey, type Promo } from "@/lib/promo";
 import { FoundationLight } from "@/components/visual/foundation-light";
+import { RootFlag } from "@/components/layout/root-flag";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -52,6 +53,8 @@ export function PromoBar({ promo, hidden = false }: { promo: Promo; hidden?: boo
 
   return (
     <div className="promo-slot" data-hidden={hidden || undefined} inert={hidden}>
+      {/* `data-promo` on <html> while the bar is here: --promo-h reads it (app/globals.css). */}
+      <RootFlag flag="promo" />
       <div className="promo-bar" role="region" aria-label="Announcement">
         <div aria-hidden className="promo-ember">
           <FoundationLight seed="promo-bar" />
