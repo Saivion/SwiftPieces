@@ -1,13 +1,18 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "swiftpieces",
-  "main": ".open-next/worker.js",
+  // edge/worker.ts answers prerendered pages from the data centre's cache and loads OpenNext's
+  // .open-next/worker.js only on a miss (lib/edge-cache.ts).
+  "main": "edge/worker.ts",
   "compatibility_date": "2026-09-13",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   // Static files skip the Worker, except these two: AI tools fetch them most, and middleware.ts reports
   // AI agents' reads to Databuddy. OpenNext still serves them from ASSETS, after the middleware.
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS", "html_handling": "none", "not_found_handling": "none", "run_worker_first": ["/llms.txt", "/llms-full.txt"] },
   "observability": { "enabled": true },
+  // The deployed version's id keys the page cache (lib/edge-cache.ts), so a deploy never serves a page
+  // that points at the previous build's chunks.
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "swiftpieces" }],
   // Per-IP budgets per minute for the API.
   "ratelimits": [
