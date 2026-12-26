@@ -2,7 +2,7 @@ import type { StructuredData } from "fumadocs-core/mdx-plugins";
 import { createSearchAPI } from "fumadocs-core/search/server";
 import docs from "@/registry/__registry__/docs.json";
 import { searchFeatures } from "@/lib/search-features";
-import { withResultLimit } from "@/lib/search-limit";
+import { withResultLimit, withSharedCache } from "@/lib/search-limit";
 
 // The docs search, from the index scripts/build-registry.ts prebuilds (the same titles, text and
 // breadcrumbs fumadocs' createFromSource builds). Never import lib/source.ts here: it is the compiled
@@ -16,4 +16,7 @@ const api = createSearchAPI("advanced", {
 
 // The search dialog never sends `limit`, and fumadocs then passes `limit: undefined` over its own
 // default of 60, so every match was highlighted and returned (1,127 results / 483 KB for "b").
-export const GET = withResultLimit(api.GET);
+// The answer is the same for everyone (public docs and features only), so it is marked for the edge
+// cache (lib/edge-cache.ts), which keeps it per query for a few minutes: a new isolate otherwise
+// loads this route and builds the whole index before the first keystroke gets an answer.
+export const GET = withSharedCache(withResultLimit(api.GET));

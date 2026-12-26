@@ -17,3 +17,15 @@ export function limitSearchRequest(request: Request): Request {
 export function withResultLimit(get: (request: Request) => Promise<Response>) {
   return (request: Request) => get(limitSearchRequest(request));
 }
+
+/** Search answers read nobody's data and are the same for every visitor; edge/worker.ts may keep them this long. */
+export const SEARCH_CACHE_CONTROL = "public, max-age=0, s-maxage=300";
+
+/** Marks successful search answers as shareable (lib/edge-cache.ts apiFreshSeconds); errors stay unmarked. */
+export function withSharedCache(get: (request: Request) => Promise<Response>) {
+  return async (request: Request) => {
+    const response = await get(request);
+    if (response.status === 200 && !response.headers.has("cache-control")) response.headers.set("cache-control", SEARCH_CACHE_CONTROL);
+    return response;
+  };
+}

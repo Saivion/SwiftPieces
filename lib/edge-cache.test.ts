@@ -1,13 +1,17 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  API_FRESH_MAX_SECONDS,
   CACHE_PAUSE_MS,
   CACHE_TIMEOUT_MS,
   FRESH_MAX_SECONDS,
   STALE_SECONDS,
+  apiFreshSeconds,
   cacheKey,
+  canonicalApiRequest,
   freshSeconds,
   hasClerkCookie,
+  isCacheableApiRequest,
   isCacheableRequest,
   resetEdgeCachePause,
   serveWithEdgeCache,
@@ -299,5 +303,137 @@ describe("serveWithEdgeCache", () => {
     await Promise.all([1, 2, 3, 4, 5].map(async () => (await serveWithEdgeCache(req("/"), origin, h.deps)).text()));
     await h.flush();
     assert.equal(calls, 2);
+  });
+});
+
+function json(body: unknown = [], headers: Record<string, string> = {}, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json", "cache-control": "public, max-age=0, s-maxage=300", ...headers },
+  });
+}
+
+describe("isCacheableApiRequest", () => {
+  it("takes search queries", () => {
+    assert.equal(isCacheableApiRequest(req("/api/search?query=but")), true);
+    assert.equal(isCacheableApiRequest(req("/api/search?query=tab%20bar&locale=en&limit=20")), true);
+    assert.equal(isCacheableApiRequest(req("/api/search?query=x", { cookie: "theme=dark; __client_uat=0" })), true);
+  });
+
+  it("never takes a request that carries a token, a license key, a session cookie or another site's origin", () => {
+    assert.equal(isCacheableApiRequest(req("/api/search?query=x", { authorization: "Bearer x" })), false);
+    assert.equal(isCacheableApiRequest(req("/api/search?query=x", { "x-license-key": "sp_live_x" })), false);
+    assert.equal(isCacheableApiRequest(req("/api/search?query=x", { cookie: "__session=eyJ" })), false);
+    assert.equal(isCacheableApiRequest(req("/api/search?query=x", { origin: "https://pro.swiftpieces.com" })), false);
+    assert.equal(isCacheableApiRequest(req("/api/search?query=x", { range: "bytes=0-10" })), false);
+    assert.equal(isCacheableApiRequest(req("/api/search?query=x", { "user-agent": "Claude-User (claude-code/2.1.0; +https://support.anthropic.com/)" })), false);
+  });
+
+  it("leaves every other API path, method and query to Next", () => {
+    assert.equal(isCacheableApiRequest(req("/r/index.json")), false);
+    assert.equal(isCacheableApiRequest(req("/r/AssistantOrb.json")), false);
+    assert.equal(isCacheableApiRequest(req("/api/search?query=x", {}, "HEAD")), false);
+    assert.equal(isCacheableApiRequest(req("/api/search?query=x", {}, "POST")), false);
+    assert.equal(isCacheableApiRequest(req("/api/views/abc")), false);
+    assert.equal(isCacheableApiRequest(req("/api/stars")), false);
+    assert.equal(isCacheableApiRequest(req("/api/search")), false);
+    assert.equal(isCacheableApiRequest(req("/api/search?query=%20")), false);
+    assert.equal(isCacheableApiRequest(req("/api/search?query=a&utm_source=x")), false);
+    assert.equal(isCacheableApiRequest(req("/api/search?query=a&query=b")), false);
+    assert.equal(isCacheableApiRequest(req("/docs")), false);
+    assert.equal(isCacheableRequest(req("/r/index.json")), false);
+  });
+});
+
+describe("canonicalApiRequest", () => {
+  it("gives every spelling of a search one request, with the limit Next applies anyway", () => {
+    const urls = ["/api/search?query=Tab%20%20Bar", "/api/search?query=%20tab%20bar%20", "/api/search?limit=60&query=TAB+BAR", "/api/search?query=tab%20bar&limit=abc"];
+    const out = new Set(urls.map((u) => canonicalApiRequest(req(u)).url));
+    assert.deepEqual([...out], [`${SITE}/api/search?limit=60&query=tab+bar`]);
+    assert.equal(canonicalApiRequest(req("/api/search?query=a&limit=500")).url, `${SITE}/api/search?limit=100&query=a`);
+    assert.notEqual(canonicalApiRequest(req("/api/search?query=a&locale=fr")).url, canonicalApiRequest(req("/api/search?query=a")).url);
+  });
+
+  it("keeps the request's headers", () => {
+    const r = req("/api/search?limit=60&query=a");
+    assert.equal(canonicalApiRequest(r), r);
+    assert.equal(canonicalApiRequest(req("/api/search?query=A", { "user-agent": "ua" })).headers.get("user-agent"), "ua");
+  });
+});
+
+describe("apiFreshSeconds", () => {
+  it("keeps 200 JSON the route marked public, for at most API_FRESH_MAX_SECONDS", () => {
+    assert.equal(apiFreshSeconds(json()), 300);
+    assert.equal(apiFreshSeconds(json([], { "cache-control": "public, max-age=300, s-maxage=3600" })), API_FRESH_MAX_SECONDS);
+    assert.equal(apiFreshSeconds(json([], { "cache-control": "public, s-maxage=60" })), 60);
+    assert.equal(apiFreshSeconds(json([], { vary: "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch" })), 300);
+  });
+
+  it("refuses anything the route didn't mark, or that may not be shared", () => {
+    assert.equal(apiFreshSeconds(json([], { "cache-control": "no-store" })), null);
+    assert.equal(apiFreshSeconds(new Response("[]", { headers: { "content-type": "application/json" } })), null);
+    assert.equal(apiFreshSeconds(json([], { "cache-control": "s-maxage=300" })), null);
+    assert.equal(apiFreshSeconds(json([], { "cache-control": "public, s-maxage=300, private" })), null);
+    assert.equal(apiFreshSeconds(json([], { "cache-control": "public, max-age=300" })), null);
+    assert.equal(apiFreshSeconds(json([], { "set-cookie": "a=1" })), null);
+    assert.equal(apiFreshSeconds(json([], { vary: "origin" })), null);
+    assert.equal(apiFreshSeconds(json([], { vary: "cookie" })), null);
+    assert.equal(apiFreshSeconds(json([], { "content-type": "text/html" })), null);
+    assert.equal(apiFreshSeconds(json({ error: "rate_limited" }, {}, 429)), null);
+    assert.equal(apiFreshSeconds(json("Not found", {}, 404)), null);
+  });
+});
+
+describe("serveWithEdgeCache, public API answers", () => {
+  it("answers a repeated search query, however it is typed, from the cache", async () => {
+    const h = harness();
+    let calls = 0;
+    const origin = async (r: Request) => (calls++, json({ url: r.url }));
+    const miss = await serveWithEdgeCache(req("/api/search?query=Orb"), origin, h.deps);
+    assert.equal(miss.headers.get("x-edge-cache"), "MISS");
+    assert.deepEqual(await miss.json(), { url: `${SITE}/api/search?limit=60&query=orb` });
+    await h.flush();
+    const search = await serveWithEdgeCache(req("/api/search?query=%20orb"), origin, h.deps);
+    assert.equal(search.headers.get("x-edge-cache"), "HIT");
+    assert.equal(search.headers.get("cache-control"), "public, max-age=0, s-maxage=300");
+    assert.deepEqual(await search.json(), { url: `${SITE}/api/search?limit=60&query=orb` });
+    assert.equal(calls, 1);
+  });
+
+  it("never serves a request with a token or another site's origin from the cache, nor keeps its answer", async () => {
+    const h = harness();
+    await (await serveWithEdgeCache(req("/api/search?query=orb"), async () => json({ who: "anyone" }), h.deps)).text();
+    await h.flush();
+    assert.equal(h.cache.entries.size, 1);
+    let calls = 0;
+    for (const headers of [{ authorization: "Bearer x" }, { origin: "https://elsewhere.test" }] as Record<string, string>[]) {
+      const res = await serveWithEdgeCache(req("/api/search?query=orb", headers), async () => (calls++, json({ who: "them" })), h.deps);
+      assert.equal(res.headers.get("x-edge-cache"), null);
+      assert.deepEqual(await res.json(), { who: "them" });
+    }
+    assert.equal(calls, 2);
+    await h.flush();
+    assert.equal(h.cache.entries.size, 1);
+  });
+
+  it("doesn't keep answers the route left unmarked", async () => {
+    const h = harness();
+    await (await serveWithEdgeCache(req("/api/search?query=y"), async () => json([], { "cache-control": "no-store" }), h.deps)).text();
+    await (await serveWithEdgeCache(req("/api/search?query=x"), async () => json({ error: "rate_limited" }, { "cache-control": "no-store" }, 429), h.deps)).text();
+    await h.flush();
+    assert.equal(h.cache.entries.size, 0);
+  });
+
+  it("can be switched off without touching the page cache", async () => {
+    const h = harness({ api: false });
+    await (await serveWithEdgeCache(req("/api/search?query=x"), async () => json(), h.deps)).text();
+    await (await serveWithEdgeCache(req("/docs"), async () => page(), h.deps)).text();
+    await h.flush();
+    assert.equal(h.cache.entries.size, 1);
+  });
+
+  it("keeps one entry per query and per deployed version", async () => {
+    assert.notEqual(await cacheKey(req("/api/search?query=a"), "v1"), await cacheKey(req("/api/search?query=b"), "v1"));
+    assert.notEqual(await cacheKey(req("/api/search?query=a"), "v1"), await cacheKey(req("/api/search?query=a"), "v2"));
   });
 });
