@@ -1,6 +1,5 @@
 "use client";
-import Link from "next/link";
-import { HoverLink } from "@/components/ui/hover-link";
+import { HoverLink, SaveDataLink } from "@/components/ui/hover-link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { useSearchContext } from "fumadocs-ui/contexts/search";
@@ -139,10 +138,10 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
   /** One plain link in the desktop pill group. */
   const navLink = (l: (typeof links)[number]) => (
     <li key={l.href}>
-      <Link href={l.href} className={cn("relative flex h-[30px] items-center gap-1.5 rounded-[12px] px-3.5 text-[13px] transition-colors duration-200", isActive(l.href) ? "lens" : "text-muted hover:text-foreground")}>
+      <SaveDataLink href={l.href} className={cn("relative flex h-[30px] items-center gap-1.5 rounded-[12px] px-3.5 text-[13px] transition-colors duration-200", isActive(l.href) ? "lens" : "text-muted hover:text-foreground")}>
         {l.label}
         <Badge label={l.badge} />
-      </Link>
+      </SaveDataLink>
     </li>
   );
   const menuActive = (m: Menu) => m.items.some((l) => isActive(l.href)) || (m.also ?? []).some((p) => pathname.startsWith(p));
@@ -182,10 +181,10 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
                   // Create sits between the first menu (Explore) and Resources.
                   mi === 1 ? links.filter((l) => l.label === "Create").map(navLink) : null,
                   <li key={m.label} className="group relative" onMouseEnter={() => setHeld(null)} onFocus={() => setHeld(null)}>
-                    <Link href={m.href} aria-haspopup="true" className={cn("relative flex h-[30px] items-center gap-1 rounded-[12px] px-3.5 text-[13px] transition-colors duration-200", active ? "lens" : "text-muted hover:text-foreground group-focus-within:text-foreground")}>
+                    <SaveDataLink href={m.href} aria-haspopup="true" className={cn("relative flex h-[30px] items-center gap-1 rounded-[12px] px-3.5 text-[13px] transition-colors duration-200", active ? "lens" : "text-muted hover:text-foreground group-focus-within:text-foreground")}>
                       {m.label}
                       <svg aria-hidden viewBox="0 0 16 16" className={cn("size-3.5 transition-transform duration-300", !isHeld && "group-hover:rotate-180 group-focus-within:rotate-180")} fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4.5 6.5l3.5 3.5 3.5-3.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    </Link>
+                    </SaveDataLink>
                     <div className={cn("absolute top-full pt-2 transition-all duration-300 ease-[var(--ease-out)]", m.groups ? "left-0" : "left-1/2 -translate-x-1/2", isHeld ? "pointer-events-none invisible translate-y-1 opacity-0" : "invisible translate-y-1 opacity-0 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100")}>
                       {/* A grouped menu sets its groups side by side, each under its name, as Pro's does. */}
                       {m.groups ? (

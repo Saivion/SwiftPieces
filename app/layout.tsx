@@ -5,6 +5,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { preload } from "react-dom";
 import { RootProvider } from "fumadocs-ui/provider/next";
+import { DocsLink } from "@/components/ui/hover-link";
 import { site } from "@/lib/site";
 import { fontPreloads } from "@/lib/fonts.generated";
 import { PromoBoot } from "@/components/announce/promo-boot";
@@ -61,6 +62,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <RootProvider
           // Follows the system until the visitor picks light or dark in the footer; the choice is remembered.
           theme={{ enabled: true, defaultTheme: "system", enableSystem: true, disableTransitionOnChange: true }}
+          // Fumadocs' links (a guide's text links, its footer) skip prefetch-on-view for a visitor who asked to save data (components/ui/hover-link.tsx).
+          components={{ Link: DocsLink }}
           // Shown before anyone types: the places people search for most.
           search={{ links: [["Introduction", "/docs/introduction"], ["Choosing a Library", "/docs/choosing"], ["Installation", "/docs/installation"], ["All Components", "/docs/components"], ["Playground", "/apps"], ["Styles", "/styles"], ["Liquid Glass guide", "/docs/liquid-glass"], ["MCP Server", "/docs/mcp"], ["SwiftPieces Pro", "/pro"]] }}
         >
