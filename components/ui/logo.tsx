@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SaveDataLink as Link } from "@/components/ui/hover-link";
 import { LogoMark, Wordmark } from "@swiftpieces/brand";
 import { RippleMark, RippleName } from "@/components/ui/ripple-mark";
 import { cn } from "@/lib/cn";
