@@ -8,8 +8,9 @@ import { cn } from "@/lib/cn";
 
 /**
  * The Free home hero's visual, Clear glass (2026-12-16, the C10-Home boards): a calm wall of whole pieces
- * laid back on the stage, each in its own well, held still (no drifting columns). Nine columns six rows deep,
- * drawn smaller, so the wall fills the stage to its corners (Saivion, 2026-12-22: more than three rows).
+ * laid back on the stage, each in its own well, held still (no drifting columns). Ten columns eight rows deep,
+ * drawn smaller, so the wall fills the stage to its corners (Saivion, 2026-12-22: more than three rows;
+ * 2026-12-26: the 9 by 6 grid left the top-left corner bare). Corner wells outside the stage never mount.
  * The pieces are their live web previews, so the wall follows whatever the previews look like; the wells are blank until the
  * stage nears the viewport, never an old still. The whole wall mounts and unmounts at once from the flat
  * stage: each tilted well watching itself (PreviewFrame) left the top corner wells blank although on screen.
@@ -17,16 +18,18 @@ import { cn } from "@/lib/cn";
  * Read across rows, neighbours differ in kind: lists beside controls beside data.
  */
 const WALL = [
-  "SwipeActionRow", "LiquidSwitch", "FloatingDock", "ReactionToggle", "SelectMenu", "GuestsPill", "TimeSlotPicker", "NowPlaying", "UndoPill",
-  "TaskRow", "QRCode", "SplitStepper", "ScrubChart", "UnitToggle", "Toast", "SlideToPay", "SwatchPicker", "RingBreakdown",
-  "DateStrip", "CommitButton", "StatusTimeline", "GlassSegments", "AmountField", "LiveStat", "ReminderPill", "WaveformScrub", "TokenField",
-  "ViewToggle", "ActivityHeatmap", "StatusMorph", "DatePill", "NoticeStack", "SizePicker", "Odometer", "PromptChips", "TrackingTabs",
-  "InterestChips", "TimerDial", "ConfirmSheet", "ScrubStepper", "WalletStack", "RangeSlider", "GlassQuickAdd", "RelativeTime", "StepTrail",
-  "ReorderList", "HoldToConfirm", "DateRangePicker", "ZoomDial", "ChoiceGroup", "PermissionSheet", "TranslateToggle", "SplitButton", "SecureEntry",
+  "GlassModeBar", "FlipCard", "StreamingReply", "ElasticButton", "PagedList", "FilterRail", "StoryStrip", "PinToTop", "RatingScrub", "LinkPreview",
+  "SwipeActionRow", "LiquidSwitch", "FloatingDock", "ReactionToggle", "SelectMenu", "GuestsPill", "TimeSlotPicker", "NowPlaying", "UndoPill", "FanStack",
+  "TaskRow", "QRCode", "SplitStepper", "ScrubChart", "UnitToggle", "Toast", "SlideToPay", "SwatchPicker", "RingBreakdown", "SkeletonLoader",
+  "DateStrip", "CommitButton", "StatusTimeline", "GlassSegments", "AmountField", "LiveStat", "ReminderPill", "WaveformScrub", "TokenField", "FormField",
+  "ViewToggle", "ActivityHeatmap", "StatusMorph", "DatePill", "NoticeStack", "SizePicker", "Odometer", "PromptChips", "TrackingTabs", "ExpandingTrack",
+  "InterestChips", "TimerDial", "ConfirmSheet", "ScrubStepper", "WalletStack", "RangeSlider", "GlassQuickAdd", "RelativeTime", "StepTrail", "StepTray",
+  "ReorderList", "HoldToConfirm", "DateRangePicker", "ZoomDial", "ChoiceGroup", "PermissionSheet", "TranslateToggle", "SplitButton", "SecureEntry", "GlassActionMenu",
+  "MotionCard", "InlineAdd", "FlipCountdown", "AttachmentTray", "SortReflow", "StretchHeader", "DoneSinks", "PhotoViewer", "AssistantOrb", "MapExpand",
 ];
 
-/** The wall's columns; WALL is read across them, six rows deep. */
-const COLS = 9;
+/** The wall's columns; WALL is read across them, eight rows deep. */
+const COLS = 10;
 
 /** The wall's tilt: laid back, then turned, as in the boards. */
 const TILT = "perspective(3200px) rotateX(48deg) rotateZ(-30deg)";
