@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { Activity, useEffect, useRef, useState } from "react";
 import { PiecePreview } from "@/components/previews";
 import { usePreviewMount } from "@/components/previews/frame";
+import { useInView } from "@/lib/use-in-view";
 import { Parallax, Tilt } from "@/components/sections/stage";
 import { cn } from "@/lib/cn";
 
@@ -33,10 +34,23 @@ const TILT = "perspective(3200px) rotateX(48deg) rotateZ(-30deg)";
 /** How far the wall drifts against the pointer at the stage's edge, in px. */
 const DRIFT = 18;
 
+/**
+ * How near the window the wall has to be for its pieces to play, as a share of the window's height (2026-12-26).
+ * Past it the mounted wall is parked (React's Activity, hidden): each preview keeps its DOM and its state, but its
+ * timers and frame loops stop and it is taken out of rendering (display: none), so it costs nothing while away.
+ * Brought back, each piece carries on from the step it was on (a scripted loop starts its script again from there;
+ * CSS loops start again), all before it is back on screen. The margin is a little wider than the one at which the
+ * browser starts painting the wall again (CLOSE in previews/frame.tsx), so it is always playing by then.
+ */
+const PLAY = "25% 0px 25% 0px";
+
 export function GlassWall({ className }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   // The wall mounts, keeps its place and unmounts on the same terms as every other preview.
   const { inView, close } = usePreviewMount(ref);
+  // One observer for the whole wall, not one per well: mounted but well out of sight, the previews sit parked instead of
+  // running their loops for no one. Anything on screen, or about to be, always plays.
+  const playing = useInView(ref, { margin: PLAY });
   // The grid is wider and taller than the stage, so its corner wells fall outside it; only the wells that
   // reach into the stage, drift included, mount a preview, so nothing animates where no one can see it.
   const [shown, setShown] = useState<boolean[] | null>(null);
@@ -66,7 +80,7 @@ export function GlassWall({ className }: { className?: string }) {
                 <div key={name} className="h-[262px] overflow-hidden rounded-[24px] bg-background shadow-[0_0_0_1px_var(--line)]">
                   {/* The same stage PreviewFrame draws with tone "clear". */}
                   <div data-well className="stage-clear relative isolate size-full overflow-hidden font-normal select-none [container-type:size]">
-                    {inView && shown?.[i] ? <PiecePreview name={name} /> : null}
+                    {inView && shown?.[i] ? <Activity mode={playing ? "visible" : "hidden"}><PiecePreview name={name} /></Activity> : null}
                   </div>
                 </div>
               ))}
