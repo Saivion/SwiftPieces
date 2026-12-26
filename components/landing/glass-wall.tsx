@@ -47,6 +47,13 @@ const DRIFT = 18;
  */
 const PLAY = "25% 0px 25% 0px";
 
+/**
+ * How many parked wells wake per frame when the wall comes back (2026-12-26). Waking all of them in one go was one
+ * long frame on a slow phone; a few at a time, the wells that reach lowest on the stage (the edge that comes back into
+ * view first) leading, keeps each frame short. The first mount still starts every well at once.
+ */
+const WAKE = 6;
+
 export function GlassWall({ className }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   // The wall mounts, keeps its place and unmounts on the same terms as every other preview.
@@ -54,6 +61,42 @@ export function GlassWall({ className }: { className?: string }) {
   // One observer for the whole wall, not one per well: mounted but well out of sight, the previews sit parked instead of
   // running their loops for no one. Anything on screen, or about to be, always plays.
   const playing = useInView(ref, { margin: PLAY });
+  // How many wells are awake, in `rank` order. A fresh mount starts every well at once, as before; only waking a parked
+  // wall goes a few wells a frame (WAKE).
+  const [awake, setAwake] = useState(Infinity);
+  const parked = useRef(false);
+  const [rank, setRank] = useState<number[]>([]);
+  const ranked = useRef(0);
+  useEffect(() => {
+    if (!inView) {
+      parked.current = false;
+      setAwake(Infinity);
+      return;
+    }
+    if (!playing) {
+      parked.current = true;
+      setAwake(0);
+      return;
+    }
+    if (!parked.current) {
+      setAwake(Infinity);
+      return;
+    }
+    let n = 0;
+    let frame = 0;
+    const wake = () => {
+      n += WAKE;
+      if (n < ranked.current) {
+        setAwake(n);
+        frame = requestAnimationFrame(wake);
+      } else {
+        parked.current = false;
+        setAwake(Infinity);
+      }
+    };
+    wake();
+    return () => cancelAnimationFrame(frame);
+  }, [playing, inView]);
   // The grid is wider and taller than the stage, so its corner wells fall outside it; only the wells that
   // reach into the stage, drift included, mount a preview, so nothing animates where no one can see it.
   const [shown, setShown] = useState<boolean[] | null>(null);
@@ -62,10 +105,15 @@ export function GlassWall({ className }: { className?: string }) {
     if (!stage) return;
     const measure = () => {
       const s = stage.getBoundingClientRect();
-      setShown([...stage.querySelectorAll("[data-well]")].map((el) => {
-        const r = el.getBoundingClientRect();
-        return r.right > s.left - DRIFT && r.left < s.right + DRIFT && r.bottom > s.top - DRIFT && r.top < s.bottom + DRIFT;
-      }));
+      const rects = [...stage.querySelectorAll("[data-well]")].map((el) => el.getBoundingClientRect());
+      const shownNow = rects.map((r) => r.right > s.left - DRIFT && r.left < s.right + DRIFT && r.bottom > s.top - DRIFT && r.top < s.bottom + DRIFT);
+      setShown(shownNow);
+      // Wake order among the mounted wells: the ones that reach lowest on the stage first.
+      const order = rects.map((r, i) => [r.bottom, i] as const).filter(([, i]) => shownNow[i]).sort((a, b) => b[0] - a[0]);
+      const next: number[] = [];
+      order.forEach(([, i], k) => { next[i] = k; });
+      ranked.current = order.length;
+      setRank(next);
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -83,7 +131,7 @@ export function GlassWall({ className }: { className?: string }) {
                 <div key={name} className="h-[262px] overflow-hidden rounded-[24px] bg-background shadow-[0_0_0_1px_var(--line)]">
                   {/* The same stage PreviewFrame draws with tone "clear". */}
                   <div data-well className="stage-clear relative isolate size-full overflow-hidden font-normal select-none [container-type:size]">
-                    {inView && shown?.[i] ? <Activity mode={playing ? "visible" : "hidden"}><PiecePreview name={name} /></Activity> : null}
+                    {inView && shown?.[i] ? <Activity mode={playing && (rank[i] ?? 0) < awake ? "visible" : "hidden"}><PiecePreview name={name} /></Activity> : null}
                   </div>
                 </div>
               ))}
