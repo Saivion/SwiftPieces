@@ -1,6 +1,6 @@
 "use client";
-import { Activity, useEffect, useRef, useState } from "react";
-import { PiecePreview } from "@/components/previews";
+import { Activity, createContext, useContext, useEffect, useRef, useState } from "react";
+import { PiecePreview as SharedPiecePreview } from "@/components/previews";
 import { usePreviewMount } from "@/components/previews/frame";
 import { useInView } from "@/lib/use-in-view";
 import { Parallax, Tilt } from "@/components/sections/stage";
@@ -53,6 +53,23 @@ const PLAY = "25% 0px 25% 0px";
  * view first) leading, keeps each frame short. The first mount still starts every well at once.
  */
 const WAKE = 6;
+
+/** Whether a well's piece plays now, by the piece's name; GlassWall gives it. Outside a wall every piece plays. */
+const WallPlaying = createContext<(name: string) => boolean>(() => true);
+const WALL_INDEX = new Map(WALL.map((name, i) => [name, i]));
+
+/**
+ * A well's piece: the shared PiecePreview, parked (React's Activity, hidden) while the wall says so (WallPlaying).
+ * It keeps the shared component's name, so the wells' markup below stays the plain preview it was.
+ */
+function PiecePreview({ name }: { name: string }) {
+  const playing = useContext(WallPlaying)(name);
+  return (
+    <Activity mode={playing ? "visible" : "hidden"}>
+      <SharedPiecePreview name={name} />
+    </Activity>
+  );
+}
 
 export function GlassWall({ className }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -120,8 +137,11 @@ export function GlassWall({ className }: { className?: string }) {
     ro.observe(stage);
     return () => ro.disconnect();
   }, []);
+  // A well plays while the wall plays and its turn to wake has come (rank, awake).
+  const wellPlaying = (name: string) => playing && (rank[WALL_INDEX.get(name) ?? 0] ?? 0) < awake;
   return (
     <Tilt className={cn("relative overflow-hidden rounded-[20px] bg-stage", className)}>
+      <WallPlaying value={wellPlaying}>
       <div ref={ref} aria-hidden className="absolute inset-0" style={inView && !close ? { contentVisibility: "hidden" } : undefined}>
         {/* The wall drifts against the pointer, as the agent scene's phone does. */}
         <Parallax depth={-DRIFT} className="absolute inset-0">
@@ -131,7 +151,7 @@ export function GlassWall({ className }: { className?: string }) {
                 <div key={name} className="h-[262px] overflow-hidden rounded-[24px] bg-background shadow-[0_0_0_1px_var(--line)]">
                   {/* The same stage PreviewFrame draws with tone "clear". */}
                   <div data-well className="stage-clear relative isolate size-full overflow-hidden font-normal select-none [container-type:size]">
-                    {inView && shown?.[i] ? <Activity mode={playing && (rank[i] ?? 0) < awake ? "visible" : "hidden"}><PiecePreview name={name} /></Activity> : null}
+                    {inView && shown?.[i] ? <PiecePreview name={name} /> : null}
                   </div>
                 </div>
               ))}
@@ -139,6 +159,7 @@ export function GlassWall({ className }: { className?: string }) {
           </div>
         </Parallax>
       </div>
+      </WallPlaying>
     </Tilt>
   );
 }
