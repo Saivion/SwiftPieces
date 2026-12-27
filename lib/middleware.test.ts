@@ -120,6 +120,19 @@ describe("middleware unknown pages", () => {
   });
 });
 
+// The full registry items are static assets (lib/registry-items.ts). wrangler.jsonc sends their folder
+// to the Worker first; if the middleware let a request through, the file would be served, advent
+// pieces included, before their door opens.
+describe("middleware private registry items", () => {
+  it("refuses every direct read of the item assets", async () => {
+    for (const path of ["/_registry-items/GlassSurface.json", "/_registry-items/", "/_registry-items", "/_Registry-Items/GlassSurface.json"]) {
+      const res = await middleware(request(path));
+      assert.equal(res.status, 404, `${path} was not refused`);
+      assert.equal(res.headers.get("x-middleware-next"), null, `${path} passed through`);
+    }
+  });
+});
+
 describe("middleware AI agent reports", () => {
   const GPTBOT = "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.2; +https://openai.com/gptbot";
   const SAFARI = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";

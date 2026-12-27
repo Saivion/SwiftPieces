@@ -1,40 +1,44 @@
 "use client";
-import { lazy, useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
-import { flushSync } from "react-dom";
+import { useEffect, useSyncExternalStore, type ComponentType } from "react";
 import type { DefaultSearchDialogProps } from "fumadocs-ui/components/dialog/search-default";
 
 /**
- * The search dialog: an HTML parser (parse5), a markdown renderer (micromark) and the dialog, about
- * 100 KB compressed and 310 KB of script. For most visitors it loads exactly as Fumadocs' own
- * SearchProvider loads it (React.lazy, started while the page hydrates), so opening search is never
- * slower than before. Four things differ:
+ * Fumadocs' own search dialog, loaded so that opening it never waits on React's scheduler.
  *
- * - Visitors who asked to save data (Save-Data, or a 2G connection) don't download it with every page.
- *   It loads when they point at or tab to a search button, press ⌘ or Ctrl, or open search.
- * - Opened offline before the code is here, it says so instead of showing nothing, and the dialog
- *   appears by itself when the connection comes back. It never fetches while offline: Turbopack keeps a
- *   failed chunk failed for the life of the page, which would leave search broken until a reload.
- * - A failed download shows nothing instead of throwing the page into its error boundary.
- * - Opened before the code has arrived, it shows the moment the code lands, instead of waiting behind
- *   every other update on the page (see `asked` below).
+ * Fumadocs loads the dialog with React.lazy inside a Suspense boundary. On the home page, while the hero wall
+ * plays, that boundary could still be waiting to hydrate when the visitor pressed ⌘K: the dialog's code was only
+ * then requested, the dialog suspended, and React retried it at its lowest priority, behind every preview update.
+ * At 4x CPU slowdown search took 36–50 s to open (measured 2026-12-27), although its code arrived in half a second.
  *
- * (Loading it only on first open for everyone was measured and dropped: the first ⌘K got slower,
- * up to 2–3 s on 3G or a slow phone.)
+ * Here the code starts downloading as soon as this module runs (the same bytes, the same moment as before, but no
+ * longer tied to a render), the component never suspends, and the dialog appears through a store update, which React
+ * renders at once. Until the code is here an open dialog renders nothing, exactly like Fumadocs' empty fallback.
+ *
+ * On top of that:
+ * - Visitors who asked to save data (Save-Data, or a 2G connection) don't download it (about 100 KB compressed) with
+ *   every page. It loads when they point at or tab to a search button, press ⌘ or Ctrl, or open search.
+ * - Opened offline before the code is here, it says so instead of showing nothing, and the dialog appears by itself
+ *   when the connection comes back. It never fetches while offline.
+ * - A failed download is forgotten, so the next open asks again, and never throws the page into its error boundary.
  */
 let Loaded: ComponentType<DefaultSearchDialogProps> | null = null;
 let loading: Promise<void> | null = null;
+const listeners = new Set<() => void>();
 
-export function warmSearch(): Promise<void> {
+const isOffline = () => typeof navigator !== "undefined" && navigator.onLine === false;
+
+function load(): Promise<void> {
   if (Loaded) return Promise.resolve();
-  if (typeof navigator !== "undefined" && navigator.onLine === false) return Promise.reject(new Error("offline"));
+  // Offline: don't ask (it would only fail); coming back online asks again.
+  if (isOffline()) return Promise.resolve();
   loading ??= import("fumadocs-ui/components/dialog/search-default").then(
     (m) => {
       Loaded = m.default;
+      for (const l of listeners) l();
     },
-    (error) => {
-      // A failed download: forget it, so the next try asks again.
+    () => {
+      // A failed download (offline, a deploy in between): forget it, so the next open asks again.
       loading = null;
-      throw error;
     },
   );
   return loading;
@@ -42,7 +46,7 @@ export function warmSearch(): Promise<void> {
 
 /** For pointer, focus and key handlers: start loading, quietly. */
 export const prefetchSearch = () => {
-  warmSearch().catch(() => {});
+  void load();
 };
 
 type Connection = { saveData?: boolean; effectiveType?: string };
@@ -54,25 +58,41 @@ const thrifty = (() => {
   return connection?.saveData === true || /(^|-)2g$/.test(connection?.effectiveType ?? "");
 })();
 
-// ⌘K and Ctrl+K: the modifier goes down a beat before the K, so start loading then (it matters only
-// to visitors saving data; for everyone else the code is already on its way).
-if (typeof window !== "undefined" && thrifty) {
-  window.addEventListener("keydown", (e) => {
-    if (e.key === "Meta" || e.key === "Control") prefetchSearch();
-  });
+if (typeof window !== "undefined") {
+  if (thrifty) {
+    // ⌘K and Ctrl+K: the modifier goes down a beat before the K, so start loading then.
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Meta" || e.key === "Control") prefetchSearch();
+    });
+  } else {
+    void load();
+    // The page loaded offline: fetch once the connection is back, as it would have at load.
+    window.addEventListener("online", prefetchSearch);
+  }
 }
 
-/** Fumadocs' own loading: React.lazy of the same module. Never rejects (see above). */
-const LazyDialog = lazy(() =>
-  warmSearch().then(
-    () => ({ default: Loaded as ComponentType<DefaultSearchDialogProps> }),
-    () => ({ default: () => null }),
-  ),
-);
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+const getLoaded = () => Loaded;
+// The server and the hydrating client both draw nothing, so the markup always matches.
+const getServer = () => null;
+
+const subscribeOnline = (l: () => void) => {
+  window.addEventListener("online", l);
+  window.addEventListener("offline", l);
+  return () => {
+    window.removeEventListener("online", l);
+    window.removeEventListener("offline", l);
+  };
+};
+const getOnline = () => !isOffline();
+const getServerOnline = () => true;
 
 /**
- * Shown when search is opened offline before its code arrived: says so, and gives way to the real
- * dialog by itself once the connection is back. Escape or a click outside closes it.
+ * Shown when search is opened offline before its code arrived: says so, and gives way to the real dialog by itself
+ * once the connection is back. Escape or a click outside closes it.
  */
 function OfflineNotice({ onClose }: { onClose: () => void }) {
   useEffect(() => {
@@ -92,51 +112,15 @@ function OfflineNotice({ onClose }: { onClose: () => void }) {
   );
 }
 
-const noSubscribe = () => () => {};
-
 export function SearchDialog(props: DefaultSearchDialogProps) {
-  // False on the server and while hydrating, true right after.
-  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
-  const [, setReady] = useState(Loaded !== null);
-  const offline = typeof navigator !== "undefined" && navigator.onLine === false;
-  // Once on React.lazy, stay on it (resolved, it no longer suspends), so the dialog is never swapped
-  // for the direct component mid-use, which would remount it.
-  const viaLazy = useRef(false);
-  // Opened while the code is still on its way: when it lands, re-render as an ordinary update. Left to
-  // React.lazy alone, the retry of a suspended dialog runs at React's lowest priority, behind every
-  // preview update on the home page: at 4x CPU slowdown a ⌘K pressed at load could wait close to a minute.
-  const asked = useRef(false);
-  if (props.open && !Loaded && !offline && !asked.current) {
-    asked.current = true;
-    warmSearch().then(
-      () => setReady(true),
-      () => {
-        asked.current = false;
-      },
-    );
-  }
+  const Dialog = useSyncExternalStore(subscribe, getLoaded, getServer);
+  const online = useSyncExternalStore(subscribeOnline, getOnline, getServerOnline);
+  // Opened before the code arrived (saving data, offline, or after a failed download): ask for it; the store renders
+  // it when it lands. Coming back online while open asks again.
   useEffect(() => {
-    if (Loaded || !props.open || !offline) return;
-    const back = () => {
-      warmSearch().then(
-        () => flushSync(() => setReady(true)),
-        () => {},
-      );
-    };
-    window.addEventListener("online", back, { once: true });
-    return () => window.removeEventListener("online", back);
-  }, [props.open, offline]);
-  if (viaLazy.current) return <LazyDialog {...props} />;
-  // The server renders the closed dialog for everyone (it can't know who saves data): its only element is
-  // this empty footer. Visitors saving data hydrate against the same element without loading the dialog,
-  // then drop it. (If a Fumadocs update changes that markup, React re-renders this spot on the client and
-  // logs a recoverable hydration warning, for these visitors only.)
-  if (thrifty && !hydrated && !props.open) return <div className="bg-fd-secondary/50 p-3 empty:hidden" />;
-  // Already loaded by a hover or key (visitors saving data): render it directly.
-  if (Loaded) return <Loaded {...props} />;
-  // Visitors saving data: nothing until search is opened.
-  if (thrifty && !props.open) return null;
-  if (offline) return props.open ? <OfflineNotice onClose={() => props.onOpenChange(false)} /> : null;
-  viaLazy.current = true;
-  return <LazyDialog {...props} />;
+    if (props.open && !Loaded && online) void load();
+  }, [props.open, online]);
+  if (Dialog) return <Dialog {...props} />;
+  if (props.open && !online) return <OfflineNotice onClose={() => props.onOpenChange(false)} />;
+  return null;
 }

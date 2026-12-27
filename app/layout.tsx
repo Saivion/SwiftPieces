@@ -62,9 +62,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <RootProvider
           // Follows the system until the visitor picks light or dark in the footer; the choice is remembered.
           theme={{ enabled: true, defaultTheme: "system", enableSystem: true, disableTransitionOnChange: true }}
-          // Shown before anyone types: the places people search for most. The dialog loads as Fumadocs
-          // always loaded it, except for visitors saving data, who fetch it only when they reach for search
-          // (components/search/search-dialog.tsx).
+          // Shown before anyone types: the places people search for most. The dialog is Fumadocs' own, loaded so
+          // that opening it never waits behind the page's other updates (components/search/search-dialog.tsx).
           search={{ SearchDialog, links: [["Introduction", "/docs/introduction"], ["Choosing a Library", "/docs/choosing"], ["Installation", "/docs/installation"], ["All Components", "/docs/components"], ["Playground", "/apps"], ["Styles", "/styles"], ["Liquid Glass guide", "/docs/liquid-glass"], ["MCP Server", "/docs/mcp"], ["SwiftPieces Pro", "/pro"]] }}
         >
           {children}
