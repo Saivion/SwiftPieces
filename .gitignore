@@ -83,6 +83,7 @@ LIQUID_GLASS.md
 !lib/cache-retention.test.ts
 !lib/middleware.test.ts
 !lib/known-pages.test.ts
+!lib/next-themes-vendor.test.ts
 !lib/content-date.test.ts
 !lib/advent.test.ts
 !lib/cache-timeout.test.ts
