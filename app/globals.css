@@ -140,6 +140,21 @@ a.pro-badge:hover::after { opacity: .78; }
   .u { --shiki-light: #f6f8fa; --shiki-dark: #2f363d; }
 }
 
+/* A long block's lines in runs of 64 (lib/code-chunks.ts). A run lays its lines out exactly as <code> did
+   (a flex column), and a run marked data-skip is skipped while it's scrolled well out of the block: opening
+   a piece's Code tab styles and lays out about 200 lines instead of up to 2,500. A skipped run reports no
+   width (the widest line's run never skips, so the block keeps its width) and its lines' height; a line box
+   is the line height floored to the 1/64 px layout grid, hence round() where the browser has it. */
+.shiki code > .code-chunk { display: flex; flex-direction: column; }
+.shiki code > .code-chunk[data-skip] {
+  content-visibility: auto;
+  contain-intrinsic-width: auto 0px;
+  contain-intrinsic-height: auto calc(var(--lines) * 1lh);
+}
+@supports (width: round(down, 1.5px, 1px)) {
+  .shiki code > .code-chunk[data-skip] { contain-intrinsic-height: auto calc(var(--lines) * round(down, 1lh, 1px / 64)); }
+}
+
 /* Docs sidebar: the site radius (4px) on rows, hover and selection; the switcher card and its popover keep 10px like the filter box.
    Fumadocs top-aligns the icon in switcher options (md:mb-auto); center it instead. */
 #nd-docs-layout aside :is(a, button).rounded-lg { border-radius: calc(34px * var(--pill-k)); }
