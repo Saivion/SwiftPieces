@@ -6,7 +6,9 @@
  * This script emits, mirroring React Bits' unified build (spec §4):
  *   registry/__registry__/index.json   public index (no file contents)
  *   registry/__registry__/blocks.json  the blocks' public index (no file contents)
- *   registry/__registry__/items.json   full items, pieces and blocks, imported only by Route Handlers
+ *   registry/__registry__/items.json   full items, pieces and blocks (committed; read only by `next dev`)
+ *   public/_registry-items/<name>.json one full item per file, read by the Worker through ASSETS
+ *                                      (lib/registry-items.ts); gitignored, private (wrangler.jsonc)
  *   content/docs/<category>/<slug>.mdx generated docs pages
  *   content/docs/patterns/...          generated pattern pages: free blocks with source, Pro patterns as locked pages
  *   registry/__registry__/docs.json    every docs page's URL, title and search text (search, sitemap)
@@ -290,6 +292,7 @@ function build() {
   }));
   writeFileSync(join(OUT_DIR, "blocks.json"), JSON.stringify(blockIndex, null, 2));
   writeFileSync(join(OUT_DIR, "items.json"), JSON.stringify(Object.fromEntries([...items, ...blocks].map((i) => [i.name, i])), null, 2));
+  writeItemAssets([...items, ...blocks]);
 
   writeDocs(items);
   writeBlockDocs(blocks);
@@ -554,6 +557,20 @@ function writeBlockDocs(blocks: BlockItem[]) {
       writeFileSync(join(dir, `${patternSlug(p)}.mdx`), `---\n${fm}\n---\n\n{/* GENERATED FILE. Edit lib/blocks.ts (proBlocks) instead. */}\n\n<Showcase name="${p.name}" kind="block" still="/pro-blocks/${p.id}.webp" loop="/pro-blocks/${p.id}" proHref="${proBlockUrl(p.id)}" />\n\n<ProBlockFacts id="${p.id}" />\n\n${p.description}\n\nIts SwiftUI source comes with SwiftPieces Pro: [${p.title} in the Pro library](${proBlockUrl(p.id)}).\n`);
     }
   }
+}
+
+/**
+ * One file per full item, so the Worker reads only the item a request asks for (env.ASSETS) instead
+ * of bundling items.json: about 1.5 MB of the 8 MB compressed Worker, parsed whole (5.8 MB) by every
+ * isolate that served an install. They become static assets, so wrangler.jsonc routes the folder to
+ * the Worker first and middleware.ts answers it with a 404: an advent piece must stay unreadable until
+ * its door opens, and only the Route Handlers check that.
+ */
+const ITEM_ASSETS_DIR = join(ROOT, "public/_registry-items");
+function writeItemAssets(all: { name: string }[]) {
+  rmSync(ITEM_ASSETS_DIR, { recursive: true, force: true });
+  mkdirSync(ITEM_ASSETS_DIR, { recursive: true });
+  for (const item of all) writeFileSync(join(ITEM_ASSETS_DIR, `${item.name}.json`), JSON.stringify(item));
 }
 
 /**

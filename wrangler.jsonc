@@ -14,9 +14,11 @@
   // default for compatibility dates from 2026-11-17). Remove it to go back to compiling everything at
   // startup; nothing else needs to change.
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public", "new_module_registry"],
-  // Static files skip the Worker, except these two: AI tools fetch them most, and middleware.ts reports
-  // AI agents' reads to Databuddy. OpenNext still serves them from ASSETS, after the middleware.
-  "assets": { "directory": ".open-next/assets", "binding": "ASSETS", "html_handling": "none", "not_found_handling": "none", "run_worker_first": ["/llms.txt", "/llms-full.txt"] },
+  // Static files skip the Worker, except these: llms.txt and llms-full.txt, which AI tools fetch most
+  // (middleware.ts reports AI agents' reads to Databuddy; OpenNext still serves them from ASSETS, after
+  // the middleware), and /_registry-items/, the full registry items, which middleware.ts answers with a
+  // 404 so only the Worker reads them through ASSETS, after the advent check (lib/registry-items.ts).
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS", "html_handling": "none", "not_found_handling": "none", "run_worker_first": ["/llms.txt", "/llms-full.txt", "/_registry-items/*"] },
   "observability": { "enabled": true },
   // The deployed version's id keys the page cache (lib/edge-cache.ts), so a deploy never serves a page
   // that points at the previous build's chunks.
