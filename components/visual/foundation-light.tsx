@@ -16,8 +16,8 @@ const FALLBACK =
  * Fills its positioned parent. `mode="still"` paints one frame (most surfaces); `mode="move"` drifts
  * slowly and is kept for the big closing moments. `seed` shifts the folds so no two surfaces match;
  * the colours never change. `still` shows a pre-painted copy in the server HTML (the pricing cover,
- * lib/plan-cover.ts) until the live frame is ready. Every surface on a page shares one WebGL2 context
- * (lib/foundation-light.js); reduced motion shows stills; without WebGL2 the CSS stand-in stays.
+ * lib/plan-cover.ts) until the live frame is ready. Every surface on a page shares one WebGL2 context,
+ * in a worker where the browser allows (lib/foundation-light.js); reduced motion shows stills; without WebGL2 the CSS stand-in stays.
  * Kept in step with SwiftPiecesPro components/brand/foundation-light.tsx.
  */
 export function FoundationLight({ seed, mode = "still", still, className }: { seed: string; mode?: "still" | "move"; still?: GrainStill; className?: string }) {
@@ -30,9 +30,10 @@ export function FoundationLight({ seed, mode = "still", still, className }: { se
     let gone = false;
     import("@/lib/foundation-light").then(({ mount }) => {
       if (gone) return;
-      // The live frame is painted at the next idle moment (lib/foundation-light.js); the pre-painted still
-      // steps aside only then, so there is never a frame with neither.
-      stop = mount(el, { mode, seed, onReady: () => { if (still) el.querySelector("img")?.style.setProperty("visibility", "hidden"); } });
+      // The live frame is drawn in a worker (lib/foundation-light.js), or at the next idle moment where a browser
+      // can't; the pre-painted still steps aside only once it is on screen, so there is never a frame with neither.
+      // NEXT_PUBLIC_FOUNDATION_LIGHT_WORKER=off draws on the page's own thread, as before.
+      stop = mount(el, { mode, seed, worker: process.env.NEXT_PUBLIC_FOUNDATION_LIGHT_WORKER !== "off", onReady: () => { if (still) el.querySelector("img")?.style.setProperty("visibility", "hidden"); } });
     });
     return () => {
       gone = true;
