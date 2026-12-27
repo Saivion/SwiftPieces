@@ -143,6 +143,8 @@ export const PictureSticker = dynamic(() => import("./picture-headline").then((m
 /** Previews already loaded in this page, so a remount (scrolling back to a stage) renders at once. */
 const loaded = new Map<string, ComponentType>();
 const loading = new Map<string, Promise<ComponentType>>();
+/** Chunks asked for that haven't arrived (or failed) yet. */
+let inflight = 0;
 
 function load(name: string): Promise<ComponentType> {
   let pending = loading.get(name);
@@ -154,8 +156,14 @@ function load(name: string): Promise<ComponentType> {
     // A failed chunk (offline) is asked for again on the next mount.
     pending.catch(() => loading.delete(name));
     loading.set(name, pending);
+    inflight++;
+    pending.then(settle, settle);
   }
   return pending;
+}
+
+function settle() {
+  inflight--;
 }
 
 /**
@@ -165,13 +173,16 @@ function load(name: string): Promise<ComponentType> {
  * of a mount: 10 ms at first (one preview at a time on a slow phone, several on a fast one), doubling
  * every half second the oldest preview has waited, so none waits more than about 3 s (by then a turn
  * takes them all, as develop did). When the browser is idle, a turn takes the idle time it is given.
- * Previews on screen go first.
+ * Previews on screen go first. Once no chunk is still on its way, a turn gets at least 80 ms, so the
+ * last few previews don't trail one by one behind the wall (on a fast phone, several in one turn).
  */
 type Job = { mount: () => void; el: Element | null; visible: boolean; since: number };
 const waiting: Job[] = [];
 /** Budget of a turn when the browser isn't idle: BASE_BUDGET_MS, doubled every DOUBLE_MS the oldest preview has waited. */
 const BASE_BUDGET_MS = 10;
 const DOUBLE_MS = 500;
+/** Least budget of a turn once no chunk is still on its way, so the last previews don't trail behind one by one. */
+const TAIL_BUDGET_MS = 80;
 /** Measured cost of mounting one preview, in ms (a running average of the turns so far). */
 let cost = 16;
 /** The turn whose mounts haven't committed yet. */
@@ -203,6 +214,7 @@ function unwatch(job: Job) {
 function take(budget: number) {
   if (turn || !waiting.length) return;
   waiting.sort((a, b) => Number(b.visible) - Number(a.visible) || a.since - b.since);
+  if (!inflight) budget = Math.max(budget, TAIL_BUDGET_MS);
   const jobs = waiting.splice(0, Math.max(1, Math.floor(budget / cost)));
   turn = { at: performance.now(), count: jobs.length, fallback: setTimeout(endTurn, 100) };
   for (const job of jobs) {
