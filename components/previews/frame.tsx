@@ -1,7 +1,6 @@
 "use client";
 import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { useInView } from "@/lib/use-in-view";
-import { PreviewPlaceholder } from "@/components/previews/placeholder";
 import { isLite, useSettled } from "@/lib/scroll-idle";
 import { cn } from "@/lib/cn";
 
@@ -59,7 +58,7 @@ export function PreviewFrame({
       style={inView && !close ? { contentVisibility: "hidden" } : undefined}
       className={cn("relative isolate overflow-hidden rounded-[var(--radius)] font-normal select-none [container-type:size]", aspect, (tone === "dark" || tone === "black") && "stage-ground", tone === "light" && "bg-[#f0f0f0] text-black", tone === "clear" && "stage-clear", className)}
     >
-      {inView ? <PreviewPlaceholder value={placeholder ?? null}>{children}</PreviewPlaceholder> : (placeholder ?? null)}
+      {inView ? children : (placeholder ?? null)}
     </div>
   );
 }

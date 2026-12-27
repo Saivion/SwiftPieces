@@ -1,218 +1,142 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useContext, useEffect, useState, type ComponentType } from "react";
-import { PreviewPlaceholder } from "./placeholder";
+import type { ComponentType } from "react";
 
-/**
- * Web-equivalent animated previews of pieces, keyed by Swift type name, each loaded on demand (one chunk per file below). Not next/dynamic: previews only
- * ever mount in the browser (PreviewFrame and the home wall render nothing for them on the server),
- * and a next/dynamic component with SSR has no Suspense boundary of its own, so one whose chunk
- * hadn't arrived suspended the page above it. On the home page React then held every other update
- * and started over each time one of the ~35 wall chunks landed, one after another: at 4x CPU about
- * 6 s of back-to-back render work before anything committed (10WH round 12). A Suspense boundary per
- * preview fixed that on a fast phone but not on a busy one: React never expires Suspense retries, so
- * with the main thread full of running previews the remaining wells stayed blank. So a preview loads
- * its chunk in an effect and renders once it's in, as an ordinary update; nothing suspends.
- */
-const loaders: Record<string, () => Promise<ComponentType>> = {
-  TextReveal: () => import("./text").then((m) => m.TextRevealPreview),
-  PictureHeadline: () => import("./picture-headline").then((m) => m.PictureHeadlinePreview),
-  GlassText: () => import("./text").then((m) => m.GlassTextPreview),
-  Silk: () => import("./backgrounds").then((m) => m.SilkPreview),
-  TouchGrid: () => import("./backgrounds").then((m) => m.TouchGridPreview),
-  GlassSurface: () => import("./glass").then((m) => m.GlassSurfacePreview),
-  GlassActionMenu: () => import("./glass").then((m) => m.GlassActionMenuPreview),
-  GlassSegments: () => import("./glass").then((m) => m.GlassSegmentsPreview),
-  GlassModeBar: () => import("./glass").then((m) => m.GlassModeBarPreview),
-  GlassQuickAdd: () => import("./glass").then((m) => m.GlassQuickAddPreview),
-  ElasticButton: () => import("./controls").then((m) => m.ElasticButtonPreview),
-  CommitButton: () => import("./controls").then((m) => m.CommitButtonPreview),
-  HoldToConfirm: () => import("./controls").then((m) => m.HoldToConfirmPreview),
-  FanStack: () => import("./controls").then((m) => m.FanStackPreview),
-  TimerDial: () => import("./controls").then((m) => m.TimerDialPreview),
-  ExpandingTrack: () => import("./inputs").then((m) => m.ExpandingTrackPreview),
-  ScrubStepper: () => import("./inputs").then((m) => m.ScrubStepperPreview),
-  FilterRail: () => import("./inputs").then((m) => m.FilterRailPreview),
-  SecureEntry: () => import("./inputs").then((m) => m.SecureEntryPreview),
-  FlipCard: () => import("./cards").then((m) => m.FlipCardPreview),
-  ParallaxCard: () => import("./cards").then((m) => m.ParallaxCardPreview),
-  MotionCard: () => import("./cards").then((m) => m.MotionCardPreview),
-  SwipeDeck: () => import("./cards").then((m) => m.SwipeDeckPreview),
-  SwipeActionRow: () => import("./lists").then((m) => m.SwipeActionRowPreview),
-  DepthCarousel: () => import("./lists").then((m) => m.DepthCarouselPreview),
-  TaskRow: () => import("./lists").then((m) => m.TaskRowPreview),
-  StatusTimeline: () => import("./lists").then((m) => m.StatusTimelinePreview),
-  StretchHeader: () => import("./navigation").then((m) => m.StretchHeaderPreview),
-  TrackingTabs: () => import("./navigation").then((m) => m.TrackingTabsPreview),
-  FloatingDock: () => import("./navigation").then((m) => m.FloatingDockPreview),
-  Toast: () => import("./sheets").then((m) => m.ToastPreview),
-  ConfirmSheet: () => import("./sheets").then((m) => m.ConfirmSheetPreview),
-  PermissionSheet: () => import("./sheets").then((m) => m.PermissionSheetPreview),
-  ReactionToggle: () => import("./feedback").then((m) => m.ReactionTogglePreview),
-  RatingScrub: () => import("./feedback").then((m) => m.RatingScrubPreview),
-  StatusMorph: () => import("./feedback").then((m) => m.StatusMorphPreview),
-  SkeletonLoader: () => import("./feedback").then((m) => m.SkeletonLoaderPreview),
-  OutcomeScreen: () => import("./feedback").then((m) => m.OutcomeScreenPreview),
-  DragToDismiss: () => import("./motion").then((m) => m.DragToDismissPreview),
-  ScrubChart: () => import("./data").then((m) => m.ScrubChartPreview),
-  RingBreakdown: () => import("./data").then((m) => m.RingBreakdownPreview),
-  LiveStat: () => import("./data").then((m) => m.LiveStatPreview),
-  Odometer: () => import("./data").then((m) => m.OdometerPreview),
-  StreamingReply: () => import("./ai").then((m) => m.StreamingReplyPreview),
-  ThinkingState: () => import("./ai").then((m) => m.ThinkingStatePreview),
-  PromptChips: () => import("./ai").then((m) => m.PromptChipsPreview),
-  SourceStack: () => import("./ai").then((m) => m.SourceStackPreview),
-  PhotoViewer: () => import("./media").then((m) => m.PhotoViewerPreview),
-  StoryStrip: () => import("./media").then((m) => m.StoryStripPreview),
-  AssistantOrb: () => import("./ai").then((m) => m.AssistantOrbPreview),
-  ThoughtOrb: () => import("./ai").then((m) => m.ThoughtOrbPreview),
-  RangeSlider: () => import("./range-slider").then((m) => m.RangeSliderPreview),
-  DateRangePicker: () => import("./date-range-picker").then((m) => m.DateRangePickerPreview),
-  TokenField: () => import("./token-field").then((m) => m.TokenFieldPreview),
-  AmountField: () => import("./amount-field").then((m) => m.AmountFieldPreview),
-  FormField: () => import("./form-field").then((m) => m.FormFieldPreview),
-  ExpandableText: () => import("./expandable-text").then((m) => m.ExpandableTextPreview),
-  PagedList: () => import("./paged-list").then((m) => m.PagedListPreview),
-  IndexScrubber: () => import("./index-scrubber").then((m) => m.IndexScrubberPreview),
-  DragSelectGrid: () => import("./drag-select-grid").then((m) => m.DragSelectGridPreview),
-  AttachmentTray: () => import("./attachment-tray").then((m) => m.AttachmentTrayPreview),
-  FollowScroll: () => import("./follow-scroll").then((m) => m.FollowScrollPreview),
-  AddressField: () => import("./address-field").then((m) => m.AddressFieldPreview),
-  SignaturePad: () => import("./signature-pad").then((m) => m.SignaturePadPreview),
-  LinkPreview: () => import("./link-preview").then((m) => m.LinkPreviewPreview),
-  PhotoCropper: () => import("./photo-cropper").then((m) => m.PhotoCropperPreview),
-  LocationPicker: () => import("./location-picker").then((m) => m.LocationPickerPreview),
-  SpotlightTour: () => import("./spotlight-tour").then((m) => m.SpotlightTourPreview),
-  ActivityHeatmap: () => import("./activity-heatmap").then((m) => m.ActivityHeatmapPreview),
-  ScrollIsland: () => import("./scroll-island").then((m) => m.ScrollIslandPreview),
-  StepTrail: () => import("./step-trail").then((m) => m.StepTrailPreview),
-  WaveformScrub: () => import("./waveform-scrub").then((m) => m.WaveformScrubPreview),
-  VoiceRecorder: () => import("./voice-recorder").then((m) => m.VoiceRecorderPreview),
-  NowPlaying: () => import("./now-playing").then((m) => m.NowPlayingPreview),
-  WalletStack: () => import("./wallet-stack").then((m) => m.WalletStackPreview),
-  NoticeStack: () => import("./notice-stack").then((m) => m.NoticeStackPreview),
-  RangeLens: () => import("./range-lens").then((m) => m.RangeLensPreview),
-  LiquidSwitch: () => import("./pickers").then((m) => m.LiquidSwitchPreview),
-  PageDots: () => import("./pickers").then((m) => m.PageDotsPreview),
-  ChoiceGroup: () => import("./pickers").then((m) => m.ChoiceGroupPreview),
-  SwatchPicker: () => import("./pickers").then((m) => m.SwatchPickerPreview),
-  TimeSlotPicker: () => import("./pickers").then((m) => m.TimeSlotPickerPreview),
-  LevelPicker: () => import("./pickers").then((m) => m.LevelPickerPreview),
-  DateStrip: () => import("./pickers").then((m) => m.DateStripPreview),
-  InterestChips: () => import("./pickers").then((m) => m.InterestChipsPreview),
-  SelectMenu: () => import("./everyday").then((m) => m.SelectMenuPreview),
-  ZoomDial: () => import("./everyday").then((m) => m.ZoomDialPreview),
-  ReorderList: () => import("./everyday").then((m) => m.ReorderListPreview),
-  SizePicker: () => import("./everyday").then((m) => m.SizePickerPreview),
-  UnitToggle: () => import("./everyday").then((m) => m.UnitTogglePreview),
-  ViewToggle: () => import("./everyday").then((m) => m.ViewTogglePreview),
-  QRCode: () => import("./everyday").then((m) => m.QRCodePreview),
-  ReadAlongText: () => import("./everyday").then((m) => m.ReadAlongTextPreview),
-  RelativeTime: () => import("./everyday").then((m) => m.RelativeTimePreview),
-  SmartText: () => import("./everyday").then((m) => m.SmartTextPreview),
-  MatchHighlight: () => import("./everyday").then((m) => m.MatchHighlightPreview),
-  TextDiff: () => import("./everyday").then((m) => m.TextDiffPreview),
-  TranslateToggle: () => import("./everyday").then((m) => m.TranslateTogglePreview),
-  Snapshot: () => import("./moving").then((m) => m.SnapshotPreview),
-  MapExpand: () => import("./moving").then((m) => m.MapExpandPreview),
-  DatePill: () => import("./pills").then((m) => m.DatePillPreview),
-  GuestsPill: () => import("./pills").then((m) => m.GuestsPillPreview),
-  ReminderPill: () => import("./pills").then((m) => m.ReminderPillPreview),
-  SlideToPay: () => import("./aura").then((m) => m.SlideToPayPreview),
-  SplitStepper: () => import("./aura").then((m) => m.SplitStepperPreview),
-  FlipCountdown: () => import("./advent").then((m) => m.FlipCountdownPreview),
-  StepTray: () => import("./advent-a2").then((m) => m.StepTrayPreview),
-  SplitButton: () => import("./advent-a2").then((m) => m.SplitButtonPreview),
-  PullToSearch: () => import("./advent-a2").then((m) => m.PullToSearchPreview),
-  SortReflow: () => import("./sort-reflow").then((m) => m.SortReflowPreview),
-  UndoPill: () => import("./advent-b").then((m) => m.UndoPillPreview),
-  FilterReflow: () => import("./filter-reflow").then((m) => m.FilterReflowPreview),
-  PinToTop: () => import("./pin-to-top").then((m) => m.PinToTopPreview),
-  DoneSinks: () => import("./done-sinks").then((m) => m.DoneSinksPreview),
-  InlineAdd: () => import("./inline-add").then((m) => m.InlineAddPreview),
-  SectionFold: () => import("./section-fold").then((m) => m.SectionFoldPreview),
-  Regroup: () => import("./regroup").then((m) => m.RegroupPreview),
-  MentionField: () => import("./advent-a3").then((m) => m.MentionFieldPreview),
-  RescheduleDrag: () => import("./advent-a3").then((m) => m.RescheduleDragPreview),
-  FaceIDButton: () => import("./advent-a3").then((m) => m.FaceIDButtonPreview),
+/** Web-equivalent animated previews of pieces, keyed by Swift type name. Loaded lazily per chunk. */
+const map: Record<string, ComponentType> = {
+  TextReveal: dynamic(() => import("./text").then((m) => m.TextRevealPreview)),
+  PictureHeadline: dynamic(() => import("./picture-headline").then((m) => m.PictureHeadlinePreview)),
+  GlassText: dynamic(() => import("./text").then((m) => m.GlassTextPreview)),
+  Silk: dynamic(() => import("./backgrounds").then((m) => m.SilkPreview)),
+  TouchGrid: dynamic(() => import("./backgrounds").then((m) => m.TouchGridPreview)),
+  GlassSurface: dynamic(() => import("./glass").then((m) => m.GlassSurfacePreview)),
+  GlassActionMenu: dynamic(() => import("./glass").then((m) => m.GlassActionMenuPreview)),
+  GlassSegments: dynamic(() => import("./glass").then((m) => m.GlassSegmentsPreview)),
+  GlassModeBar: dynamic(() => import("./glass").then((m) => m.GlassModeBarPreview)),
+  GlassQuickAdd: dynamic(() => import("./glass").then((m) => m.GlassQuickAddPreview)),
+  ElasticButton: dynamic(() => import("./controls").then((m) => m.ElasticButtonPreview)),
+  CommitButton: dynamic(() => import("./controls").then((m) => m.CommitButtonPreview)),
+  HoldToConfirm: dynamic(() => import("./controls").then((m) => m.HoldToConfirmPreview)),
+  FanStack: dynamic(() => import("./controls").then((m) => m.FanStackPreview)),
+  TimerDial: dynamic(() => import("./controls").then((m) => m.TimerDialPreview)),
+  ExpandingTrack: dynamic(() => import("./inputs").then((m) => m.ExpandingTrackPreview)),
+  ScrubStepper: dynamic(() => import("./inputs").then((m) => m.ScrubStepperPreview)),
+  FilterRail: dynamic(() => import("./inputs").then((m) => m.FilterRailPreview)),
+  SecureEntry: dynamic(() => import("./inputs").then((m) => m.SecureEntryPreview)),
+  FlipCard: dynamic(() => import("./cards").then((m) => m.FlipCardPreview)),
+  ParallaxCard: dynamic(() => import("./cards").then((m) => m.ParallaxCardPreview)),
+  MotionCard: dynamic(() => import("./cards").then((m) => m.MotionCardPreview)),
+  SwipeDeck: dynamic(() => import("./cards").then((m) => m.SwipeDeckPreview)),
+  SwipeActionRow: dynamic(() => import("./lists").then((m) => m.SwipeActionRowPreview)),
+  DepthCarousel: dynamic(() => import("./lists").then((m) => m.DepthCarouselPreview)),
+  TaskRow: dynamic(() => import("./lists").then((m) => m.TaskRowPreview)),
+  StatusTimeline: dynamic(() => import("./lists").then((m) => m.StatusTimelinePreview)),
+  StretchHeader: dynamic(() => import("./navigation").then((m) => m.StretchHeaderPreview)),
+  TrackingTabs: dynamic(() => import("./navigation").then((m) => m.TrackingTabsPreview)),
+  FloatingDock: dynamic(() => import("./navigation").then((m) => m.FloatingDockPreview)),
+  Toast: dynamic(() => import("./sheets").then((m) => m.ToastPreview)),
+  ConfirmSheet: dynamic(() => import("./sheets").then((m) => m.ConfirmSheetPreview)),
+  PermissionSheet: dynamic(() => import("./sheets").then((m) => m.PermissionSheetPreview)),
+  ReactionToggle: dynamic(() => import("./feedback").then((m) => m.ReactionTogglePreview)),
+  RatingScrub: dynamic(() => import("./feedback").then((m) => m.RatingScrubPreview)),
+  StatusMorph: dynamic(() => import("./feedback").then((m) => m.StatusMorphPreview)),
+  SkeletonLoader: dynamic(() => import("./feedback").then((m) => m.SkeletonLoaderPreview)),
+  OutcomeScreen: dynamic(() => import("./feedback").then((m) => m.OutcomeScreenPreview)),
+  DragToDismiss: dynamic(() => import("./motion").then((m) => m.DragToDismissPreview)),
+  ScrubChart: dynamic(() => import("./data").then((m) => m.ScrubChartPreview)),
+  RingBreakdown: dynamic(() => import("./data").then((m) => m.RingBreakdownPreview)),
+  LiveStat: dynamic(() => import("./data").then((m) => m.LiveStatPreview)),
+  Odometer: dynamic(() => import("./data").then((m) => m.OdometerPreview)),
+  StreamingReply: dynamic(() => import("./ai").then((m) => m.StreamingReplyPreview)),
+  ThinkingState: dynamic(() => import("./ai").then((m) => m.ThinkingStatePreview)),
+  PromptChips: dynamic(() => import("./ai").then((m) => m.PromptChipsPreview)),
+  SourceStack: dynamic(() => import("./ai").then((m) => m.SourceStackPreview)),
+  PhotoViewer: dynamic(() => import("./media").then((m) => m.PhotoViewerPreview)),
+  StoryStrip: dynamic(() => import("./media").then((m) => m.StoryStripPreview)),
+  AssistantOrb: dynamic(() => import("./ai").then((m) => m.AssistantOrbPreview)),
+  ThoughtOrb: dynamic(() => import("./ai").then((m) => m.ThoughtOrbPreview)),
+  RangeSlider: dynamic(() => import("./range-slider").then((m) => m.RangeSliderPreview)),
+  DateRangePicker: dynamic(() => import("./date-range-picker").then((m) => m.DateRangePickerPreview)),
+  TokenField: dynamic(() => import("./token-field").then((m) => m.TokenFieldPreview)),
+  AmountField: dynamic(() => import("./amount-field").then((m) => m.AmountFieldPreview)),
+  FormField: dynamic(() => import("./form-field").then((m) => m.FormFieldPreview)),
+  ExpandableText: dynamic(() => import("./expandable-text").then((m) => m.ExpandableTextPreview)),
+  PagedList: dynamic(() => import("./paged-list").then((m) => m.PagedListPreview)),
+  IndexScrubber: dynamic(() => import("./index-scrubber").then((m) => m.IndexScrubberPreview)),
+  DragSelectGrid: dynamic(() => import("./drag-select-grid").then((m) => m.DragSelectGridPreview)),
+  AttachmentTray: dynamic(() => import("./attachment-tray").then((m) => m.AttachmentTrayPreview)),
+  FollowScroll: dynamic(() => import("./follow-scroll").then((m) => m.FollowScrollPreview)),
+  AddressField: dynamic(() => import("./address-field").then((m) => m.AddressFieldPreview)),
+  SignaturePad: dynamic(() => import("./signature-pad").then((m) => m.SignaturePadPreview)),
+  LinkPreview: dynamic(() => import("./link-preview").then((m) => m.LinkPreviewPreview)),
+  PhotoCropper: dynamic(() => import("./photo-cropper").then((m) => m.PhotoCropperPreview)),
+  LocationPicker: dynamic(() => import("./location-picker").then((m) => m.LocationPickerPreview)),
+  SpotlightTour: dynamic(() => import("./spotlight-tour").then((m) => m.SpotlightTourPreview)),
+  ActivityHeatmap: dynamic(() => import("./activity-heatmap").then((m) => m.ActivityHeatmapPreview)),
+  ScrollIsland: dynamic(() => import("./scroll-island").then((m) => m.ScrollIslandPreview)),
+  StepTrail: dynamic(() => import("./step-trail").then((m) => m.StepTrailPreview)),
+  WaveformScrub: dynamic(() => import("./waveform-scrub").then((m) => m.WaveformScrubPreview)),
+  VoiceRecorder: dynamic(() => import("./voice-recorder").then((m) => m.VoiceRecorderPreview)),
+  NowPlaying: dynamic(() => import("./now-playing").then((m) => m.NowPlayingPreview)),
+  WalletStack: dynamic(() => import("./wallet-stack").then((m) => m.WalletStackPreview)),
+  NoticeStack: dynamic(() => import("./notice-stack").then((m) => m.NoticeStackPreview)),
+  RangeLens: dynamic(() => import("./range-lens").then((m) => m.RangeLensPreview)),
+  LiquidSwitch: dynamic(() => import("./pickers").then((m) => m.LiquidSwitchPreview)),
+  PageDots: dynamic(() => import("./pickers").then((m) => m.PageDotsPreview)),
+  ChoiceGroup: dynamic(() => import("./pickers").then((m) => m.ChoiceGroupPreview)),
+  SwatchPicker: dynamic(() => import("./pickers").then((m) => m.SwatchPickerPreview)),
+  TimeSlotPicker: dynamic(() => import("./pickers").then((m) => m.TimeSlotPickerPreview)),
+  LevelPicker: dynamic(() => import("./pickers").then((m) => m.LevelPickerPreview)),
+  DateStrip: dynamic(() => import("./pickers").then((m) => m.DateStripPreview)),
+  InterestChips: dynamic(() => import("./pickers").then((m) => m.InterestChipsPreview)),
+  SelectMenu: dynamic(() => import("./everyday").then((m) => m.SelectMenuPreview)),
+  ZoomDial: dynamic(() => import("./everyday").then((m) => m.ZoomDialPreview)),
+  ReorderList: dynamic(() => import("./everyday").then((m) => m.ReorderListPreview)),
+  SizePicker: dynamic(() => import("./everyday").then((m) => m.SizePickerPreview)),
+  UnitToggle: dynamic(() => import("./everyday").then((m) => m.UnitTogglePreview)),
+  ViewToggle: dynamic(() => import("./everyday").then((m) => m.ViewTogglePreview)),
+  QRCode: dynamic(() => import("./everyday").then((m) => m.QRCodePreview)),
+  ReadAlongText: dynamic(() => import("./everyday").then((m) => m.ReadAlongTextPreview)),
+  RelativeTime: dynamic(() => import("./everyday").then((m) => m.RelativeTimePreview)),
+  SmartText: dynamic(() => import("./everyday").then((m) => m.SmartTextPreview)),
+  MatchHighlight: dynamic(() => import("./everyday").then((m) => m.MatchHighlightPreview)),
+  TextDiff: dynamic(() => import("./everyday").then((m) => m.TextDiffPreview)),
+  TranslateToggle: dynamic(() => import("./everyday").then((m) => m.TranslateTogglePreview)),
+  Snapshot: dynamic(() => import("./moving").then((m) => m.SnapshotPreview)),
+  MapExpand: dynamic(() => import("./moving").then((m) => m.MapExpandPreview)),
+  DatePill: dynamic(() => import("./pills").then((m) => m.DatePillPreview)),
+  GuestsPill: dynamic(() => import("./pills").then((m) => m.GuestsPillPreview)),
+  ReminderPill: dynamic(() => import("./pills").then((m) => m.ReminderPillPreview)),
+  SlideToPay: dynamic(() => import("./aura").then((m) => m.SlideToPayPreview)),
+  SplitStepper: dynamic(() => import("./aura").then((m) => m.SplitStepperPreview)),
+  FlipCountdown: dynamic(() => import("./advent").then((m) => m.FlipCountdownPreview)),
+  StepTray: dynamic(() => import("./advent-a2").then((m) => m.StepTrayPreview)),
+  SplitButton: dynamic(() => import("./advent-a2").then((m) => m.SplitButtonPreview)),
+  PullToSearch: dynamic(() => import("./advent-a2").then((m) => m.PullToSearchPreview)),
+  SortReflow: dynamic(() => import("./sort-reflow").then((m) => m.SortReflowPreview)),
+  UndoPill: dynamic(() => import("./advent-b").then((m) => m.UndoPillPreview)),
+  FilterReflow: dynamic(() => import("./filter-reflow").then((m) => m.FilterReflowPreview)),
+  PinToTop: dynamic(() => import("./pin-to-top").then((m) => m.PinToTopPreview)),
+  DoneSinks: dynamic(() => import("./done-sinks").then((m) => m.DoneSinksPreview)),
+  InlineAdd: dynamic(() => import("./inline-add").then((m) => m.InlineAddPreview)),
+  SectionFold: dynamic(() => import("./section-fold").then((m) => m.SectionFoldPreview)),
+  Regroup: dynamic(() => import("./regroup").then((m) => m.RegroupPreview)),
+  MentionField: dynamic(() => import("./advent-a3").then((m) => m.MentionFieldPreview)),
+  RescheduleDrag: dynamic(() => import("./advent-a3").then((m) => m.RescheduleDragPreview)),
+  FaceIDButton: dynamic(() => import("./advent-a3").then((m) => m.FaceIDButtonPreview)),
 };
 
 /** One Picture Headline sticker on its own (the landing's floating mascot), from the preview's own chunk. */
 export const PictureSticker = dynamic(() => import("./picture-headline").then((m) => m.PictureSticker));
 
-/** Previews already loaded in this page, so a remount (scrolling back to a stage) renders at once. */
-const loaded = new Map<string, ComponentType>();
-const loading = new Map<string, Promise<ComponentType>>();
-
-function load(name: string): Promise<ComponentType> {
-  let pending = loading.get(name);
-  if (!pending) {
-    pending = loaders[name]().then((C) => {
-      loaded.set(name, C);
-      return C;
-    });
-    // A failed chunk (offline) is asked for again on the next mount.
-    pending.catch(() => loading.delete(name));
-    loading.set(name, pending);
-  }
-  return pending;
-}
-
-/**
- * Previews whose chunk just arrived mount one at a time, each in a task of its own. The home wall's
- * ~35 chunks arrive together; mounting them in one render was a single 1.3 s task at 4x CPU (about
- * 40 ms a preview), long enough to block a tap.
- */
-const waiting: (() => void)[] = [];
-let draining = false;
-
-function drain() {
-  const next = waiting.shift();
-  if (!next) {
-    draining = false;
-    return;
-  }
-  next();
-  setTimeout(drain, 0);
-}
-
-function enqueue(mount: () => void) {
-  waiting.push(mount);
-  if (draining) return;
-  draining = true;
-  setTimeout(drain, 0);
-}
-
 export function PiecePreview({ name }: { name: string }) {
-  const known = Object.hasOwn(loaders, name);
-  const Ready = loaded.get(name);
-  const [shownName, setShownName] = useState(() => (Ready ? name : null));
-  const shown = shownName === name;
-  const placeholder = useContext(PreviewPlaceholder);
-  useEffect(() => {
-    if (!known || shown) return;
-    let live = true;
-    const mount = () => live && setShownName(name);
-    const queue = () => enqueue(mount);
-    // Offline: try again once the connection is back (the frame keeps its still or stays empty meanwhile).
-    const retry = () => void load(name).then(queue, () => window.addEventListener("online", retry, { once: true }));
-    if (loaded.has(name)) queue();
-    else retry();
-    return () => {
-      live = false;
-      window.removeEventListener("online", retry);
-      const at = waiting.indexOf(mount);
-      if (at !== -1) waiting.splice(at, 1);
-    };
-  }, [name, known, shown]);
-  if (!known) {
+  const C = map[name];
+  if (!C) {
     return (
       <div className="absolute inset-0 flex items-center justify-center">
         <span className="font-mono text-sm text-muted">{name}</span>
       </div>
     );
   }
-  // Until its chunk is in, the frame keeps showing what it showed before the preview mounted: its
-  // still (PreviewFrame's placeholder), or nothing.
-  return shown && Ready ? <Ready /> : <>{placeholder}</>;
+  return <C />;
 }
