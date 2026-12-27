@@ -17,6 +17,8 @@ coverage
 
 # Generated but COMMITTED on purpose (CI diffs them):
 #   registry/__registry__/  content/docs/  public/llms.txt  public/schema/
+# Generated and NOT committed: one full registry item per file, served privately (lib/registry-items.ts).
+public/_registry-items/
 
 # ─── Environment and secrets ─────────────────────────────────
 # scripts/audit-public.sh requires `.env`, `.env.local`, `.env.production` and `.dev.vars` as exact lines.

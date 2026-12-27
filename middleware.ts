@@ -104,7 +104,15 @@ function reportAgent(req: NextRequest, event: NextFetchEvent | undefined) {
   event.waitUntil(trackAgents(req, { websiteId }));
 }
 
+/**
+ * The full registry items, one static asset each (lib/registry-items.ts). Only the Worker reads them,
+ * through ASSETS, and only after the Route Handlers' advent check; wrangler.jsonc sends this folder to
+ * the Worker first so a direct request lands here instead of on the file.
+ */
+const PRIVATE_ASSETS = /^\/_registry-items(\/|$)/i;
+
 export default async function middleware(req: NextRequest, event?: NextFetchEvent) {
+  if (PRIVATE_ASSETS.test(req.nextUrl.pathname)) return new NextResponse("Not found", { status: 404, headers: noStore });
   reportAgent(req, event);
   const unknown = unknownPage(req);
   if (unknown === "page") return NextResponse.rewrite(new URL(NOT_FOUND_PATH, req.url), { headers: noStore });
