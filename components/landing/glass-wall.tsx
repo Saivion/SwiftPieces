@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { PiecePreview } from "@/components/previews";
-import { PreviewSlot } from "@/components/previews/placeholder";
 import { usePreviewMount } from "@/components/previews/frame";
 import { Parallax, Tilt } from "@/components/sections/stage";
 import { cn } from "@/lib/cn";
+import { PreviewSlot } from "@/components/previews/placeholder";
 
 /**
  * The Free home hero's visual, Clear glass (2026-12-16, the C10-Home boards): a calm wall of whole pieces
