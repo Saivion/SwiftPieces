@@ -67,8 +67,10 @@ export function GlassWall({ className }: { className?: string }) {
             <div className="grid gap-4" style={{ width: COLS * 262 + (COLS - 1) * 16, gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))`, transform: `translate(-50%, -50%) ${TILT}` }}>
               {WALL.map((name, i) => (
                 <div key={name} className="h-[262px] overflow-hidden rounded-[24px] bg-background shadow-[0_0_0_1px_var(--line)]">
-                  {/* The same stage PreviewFrame draws with tone "clear". */}
-                  <div data-well className="stage-clear relative isolate size-full overflow-hidden font-normal select-none [container-type:size]">
+                  {/* The same stage PreviewFrame draws with tone "clear". Each well is its own layer (will-change), so the
+                      browser lays out the wall's few hundred moving parts per well instead of across the whole tilted
+                      wall: building layers took about 3.5x less time each frame (2026-12-27). */}
+                  <div data-well className="stage-clear relative isolate size-full overflow-hidden font-normal select-none [container-type:size] will-change-transform">
                     {inView && shown?.[i] ? <PiecePreview name={name} /> : null}
                   </div>
                 </div>
