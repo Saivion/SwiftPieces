@@ -1,9 +1,9 @@
 "use client";
-import { createContext, type ReactNode } from "react";
+import { createContext, type ReactNode, type RefObject } from "react";
 
 /**
- * What a PreviewFrame shows before its live preview mounts (its `placeholder`, a still), so a
- * PiecePreview inside it can keep showing that until the preview's chunk has loaded
- * (components/previews/index.tsx).
+ * Where a PiecePreview sits (components/previews/index.tsx): what its frame showed before the
+ * preview mounted (a PreviewFrame's `placeholder`, a still), which it keeps showing until its chunk
+ * has loaded and its turn to mount comes, and the frame's element, so previews on screen mount first.
  */
-export const PreviewPlaceholder = createContext<ReactNode>(null);
+export const PreviewSlot = createContext<{ placeholder: ReactNode; ref: RefObject<HTMLElement | null> | null }>({ placeholder: null, ref: null });

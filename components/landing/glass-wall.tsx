@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { PiecePreview } from "@/components/previews";
+import { PreviewSlot } from "@/components/previews/placeholder";
 import { usePreviewMount } from "@/components/previews/frame";
 import { Parallax, Tilt } from "@/components/sections/stage";
 import { cn } from "@/lib/cn";
@@ -68,9 +69,7 @@ export function GlassWall({ className }: { className?: string }) {
               {WALL.map((name, i) => (
                 <div key={name} className="h-[262px] overflow-hidden rounded-[24px] bg-background shadow-[0_0_0_1px_var(--line)]">
                   {/* The same stage PreviewFrame draws with tone "clear". */}
-                  <div data-well className="stage-clear relative isolate size-full overflow-hidden font-normal select-none [container-type:size]">
-                    {inView && shown?.[i] ? <PiecePreview name={name} /> : null}
-                  </div>
+                  <Well name={name} show={inView && Boolean(shown?.[i])} />
                 </div>
               ))}
             </div>
@@ -78,5 +77,19 @@ export function GlassWall({ className }: { className?: string }) {
         </Parallax>
       </div>
     </Tilt>
+  );
+}
+
+/** One well. It tells its preview where it is, so wells on screen mount first (components/previews/index.tsx). */
+function Well({ name, show }: { name: string; show: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  return (
+    <div ref={ref} data-well className="stage-clear relative isolate size-full overflow-hidden font-normal select-none [container-type:size]">
+      {show ? (
+        <PreviewSlot value={{ placeholder: null, ref }}>
+          <PiecePreview name={name} />
+        </PreviewSlot>
+      ) : null}
+    </div>
   );
 }

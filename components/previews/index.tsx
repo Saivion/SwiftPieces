@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useContext, useEffect, useState, type ComponentType } from "react";
-import { PreviewPlaceholder } from "./placeholder";
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from "react";
+import { PreviewSlot } from "./placeholder";
 
 /**
  * Web-equivalent animated previews of pieces, keyed by Swift type name, each loaded on demand (one chunk per file below). Not next/dynamic: previews only
@@ -159,28 +159,102 @@ function load(name: string): Promise<ComponentType> {
 }
 
 /**
- * Previews whose chunk just arrived mount one at a time, each in a task of its own. The home wall's
- * ~35 chunks arrive together; mounting them in one render was a single 1.3 s task at 4x CPU (about
- * 40 ms a preview), long enough to block a tap.
+ * Previews whose chunk is in wait here for their turn to mount. The home wall's ~35 chunks arrive
+ * together, and mounting them in one render was a single 1.3 s task at 4x CPU (about 40 ms a preview),
+ * long enough to block a tap. So each turn mounts as many as fit in its budget, by the measured cost
+ * of a mount: 10 ms at first (one preview at a time on a slow phone, several on a fast one), doubling
+ * every half second the oldest preview has waited, so none waits more than about 3 s (by then a turn
+ * takes them all, as develop did). When the browser is idle, a turn takes the idle time it is given.
+ * Previews on screen go first.
  */
-const waiting: (() => void)[] = [];
-let draining = false;
+type Job = { mount: () => void; el: Element | null; visible: boolean; since: number };
+const waiting: Job[] = [];
+/** Budget of a turn when the browser isn't idle: BASE_BUDGET_MS, doubled every DOUBLE_MS the oldest preview has waited. */
+const BASE_BUDGET_MS = 10;
+const DOUBLE_MS = 500;
+/** Measured cost of mounting one preview, in ms (a running average of the turns so far). */
+let cost = 16;
+/** The turn whose mounts haven't committed yet. */
+let turn: { at: number; count: number; fallback: ReturnType<typeof setTimeout> } | null = null;
+let ticking = false;
+let idling = false;
+let observer: IntersectionObserver | null = null;
+const jobOf = new Map<Element, Job>();
 
-function drain() {
-  const next = waiting.shift();
-  if (!next) {
-    draining = false;
-    return;
-  }
-  next();
-  setTimeout(drain, 0);
+function watch(job: Job) {
+  if (!job.el || typeof IntersectionObserver === "undefined") return;
+  observer ??= new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      const job = jobOf.get(entry.target);
+      if (job) job.visible = entry.isIntersecting;
+    }
+  });
+  jobOf.set(job.el, job);
+  observer.observe(job.el);
 }
 
-function enqueue(mount: () => void) {
-  waiting.push(mount);
-  if (draining) return;
-  draining = true;
-  setTimeout(drain, 0);
+function unwatch(job: Job) {
+  if (!job.el || jobOf.get(job.el) !== job) return;
+  jobOf.delete(job.el);
+  observer?.unobserve(job.el);
+}
+
+/** Mounts the next previews that fit in `budget` ms (at least one): on-screen ones first, then the oldest. */
+function take(budget: number) {
+  if (turn || !waiting.length) return;
+  waiting.sort((a, b) => Number(b.visible) - Number(a.visible) || a.since - b.since);
+  const jobs = waiting.splice(0, Math.max(1, Math.floor(budget / cost)));
+  turn = { at: performance.now(), count: jobs.length, fallback: setTimeout(endTurn, 100) };
+  for (const job of jobs) {
+    unwatch(job);
+    job.mount();
+  }
+}
+
+/** A turn's previews committed (or a turn never did): learn its cost and go on. */
+function endTurn(committedAt?: number) {
+  if (!turn) return;
+  clearTimeout(turn.fallback);
+  if (committedAt !== undefined) cost = Math.min(200, Math.max(2, (cost + (committedAt - turn.at) / turn.count) / 2));
+  turn = null;
+  schedule();
+}
+
+function tick() {
+  ticking = false;
+  const oldest = waiting.reduce((at, job) => Math.min(at, job.since), Infinity);
+  take(BASE_BUDGET_MS * 2 ** (Math.max(0, performance.now() - oldest) / DOUBLE_MS));
+  schedule();
+}
+
+function idle(deadline: IdleDeadline) {
+  idling = false;
+  take(deadline.timeRemaining());
+  schedule();
+}
+
+function schedule() {
+  if (turn || !waiting.length) return;
+  if (!ticking) {
+    ticking = true;
+    setTimeout(tick, 0);
+  }
+  if (!idling && typeof requestIdleCallback === "function") {
+    idling = true;
+    requestIdleCallback(idle);
+  }
+}
+
+function enqueue(job: Job) {
+  waiting.push(job);
+  watch(job);
+  schedule();
+}
+
+function dequeue(job: Job) {
+  const at = waiting.indexOf(job);
+  if (at !== -1) waiting.splice(at, 1);
+  unwatch(job);
 }
 
 export function PiecePreview({ name }: { name: string }) {
@@ -188,12 +262,27 @@ export function PiecePreview({ name }: { name: string }) {
   const Ready = loaded.get(name);
   const [shownName, setShownName] = useState(() => (Ready ? name : null));
   const shown = shownName === name;
-  const placeholder = useContext(PreviewPlaceholder);
+  const { placeholder, ref } = useContext(PreviewSlot);
+  // Set when this preview's turn came, until its mount commits.
+  const queued = useRef(false);
   useEffect(() => {
     if (!known || shown) return;
     let live = true;
-    const mount = () => live && setShownName(name);
-    const queue = () => enqueue(mount);
+    const job: Job = {
+      mount: () => {
+        if (!live) return;
+        queued.current = true;
+        setShownName(name);
+      },
+      el: ref?.current ?? null,
+      visible: false,
+      since: 0,
+    };
+    const queue = () => {
+      if (!live) return;
+      job.since = performance.now();
+      enqueue(job);
+    };
     // Offline: try again once the connection is back (the frame keeps its still or stays empty meanwhile).
     const retry = () => void load(name).then(queue, () => window.addEventListener("online", retry, { once: true }));
     if (loaded.has(name)) queue();
@@ -201,10 +290,15 @@ export function PiecePreview({ name }: { name: string }) {
     return () => {
       live = false;
       window.removeEventListener("online", retry);
-      const at = waiting.indexOf(mount);
-      if (at !== -1) waiting.splice(at, 1);
+      dequeue(job);
     };
-  }, [name, known, shown]);
+  }, [name, known, shown, ref]);
+  useLayoutEffect(() => {
+    if (shown && queued.current) {
+      queued.current = false;
+      endTurn(performance.now());
+    }
+  }, [shown]);
   if (!known) {
     return (
       <div className="absolute inset-0 flex items-center justify-center">
