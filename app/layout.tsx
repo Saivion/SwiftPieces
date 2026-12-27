@@ -10,6 +10,7 @@ import { fontPreloads } from "@/lib/fonts.generated";
 import { PromoBoot } from "@/components/announce/promo-boot";
 import { AdventBoot } from "@/components/advent/advent-boot";
 import { promo } from "@/lib/promo";
+import { ThemeBootScript } from "@/components/layout/theme-script";
 
 // Manrope (google/fonts, OFL) is self-hosted from public/fonts, cut down by
 // scripts/fonts/subset_fonts.py (rerun it when content needs a new character, weight or OpenType feature).
@@ -37,7 +38,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-// Light and dark both ship; next-themes (through Fumadocs' RootProvider) sets the class on <html>.
+// Light and dark both ship; next-themes (through Fumadocs' RootProvider) sets the class on <html>,
+// first from <head> (ThemeBootScript) so the first frame is never the other theme.
 export const viewport: Viewport = {
   themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#121212" }, { media: "(prefers-color-scheme: light)", color: "#ffffff" }],
   colorScheme: "dark light",
@@ -49,6 +51,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   for (const href of fontPreloads) preload(href, { as: "font", type: "font/woff2", crossOrigin: "" });
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* The theme class goes on <html> before the first paint (lib/theme-boot.ts). */}
+        <ThemeBootScript />
+      </head>
       <body className="flex min-h-screen flex-col antialiased">
         {/* Here, not in the site's layout: the root layout is only ever drawn by the server, so this
             blocking script never gets created on the client (where React warns and it wouldn't run),
