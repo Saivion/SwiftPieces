@@ -1,6 +1,16 @@
 @import "tailwindcss";
 @import "fumadocs-ui/css/black.css";
-@import "fumadocs-ui/css/preset.css";
+/* fumadocs-ui/css/preset.css, spelled out so its typography plugin can be swapped for
+   lib/fumadocs-typography.mjs (same plugin, one selector rewritten; see that file). Keep in step with
+   node_modules/fumadocs-ui/css/preset.css when Fumadocs is upgraded. */
+@import "fumadocs-ui/css/lib/base.css";
+@import "fumadocs-ui/css/lib/shiki.css";
+@plugin "../lib/fumadocs-typography.mjs";
+@import "fumadocs-ui/css/generated/docs.css";
+@import "fumadocs-ui/css/generated/home.css";
+@import "fumadocs-ui/css/generated/notebook.css";
+@import "fumadocs-ui/css/generated/flux.css";
+@import "fumadocs-ui/css/generated/shared.css";
 @import "@swiftpieces/brand/theme.css";
 
 /* Graphite (2026-10-19): the shared brand tokens (@swiftpieces/brand tokens.css) carry the ground,
@@ -595,7 +605,9 @@ html.light [data-tone="black"] { --background: #ffffff; --surface: #eeeeeb; --su
    The brand lives in the navbar and the sidebar does not collapse, so the title row goes; in the
    drawer that row held only its close button, which the panel head carries instead. */
 :is(#nd-sidebar, #nd-sidebar-mobile) > div:first-child { padding: 0 0 4px; gap: 0; }
-:is(#nd-sidebar, #nd-sidebar-mobile) > div:first-child > div:first-child { display: none; }
+/* .pb-2 picks the sidebar header (Fumadocs gives only the header pb-2), not `> div:first-child`: a structural
+   pseudo-class before a bare `div` makes every :first-child flip on any page restyle all divs below it. */
+:is(#nd-sidebar, #nd-sidebar-mobile) > div.pb-2 > div:first-child { display: none; }
 :is(#nd-sidebar, #nd-sidebar-mobile) > div:last-child { padding: 8px 12px 12px; border-top: 0; }
 /* The sidebar's All / Free / Pro pills (components/docs/sidebar.tsx, TierPills) set data-tier-mode on the aside; rows,
    folders and group headings carry their tier (app/docs/layout.tsx), and the docs pages none, so they always show. */
@@ -1129,7 +1141,8 @@ html.light .aura { --aura-o: 0.34; }
 #nd-page .prose table { background: var(--surface-2); border: 0; border-radius: 18px; box-shadow: inset 0 0 0 1px var(--line); }
 #nd-page .prose th { background: transparent; border-inline-start: 0; color: var(--text-subtle); font-size: 12.5px; font-weight: 500; }
 #nd-page .prose td { border-inline-start: 0; }
-#nd-page .prose :is(th, td):not(tr:last-child *) { border-bottom-color: var(--line); }
+/* Not `:not(tr:last-child *)`: see lib/fumadocs-typography.mjs (same cells, same specificity). */
+#nd-page .prose :is(th, td):not(tr:last-child > :where(th, td)) { border-bottom-color: var(--line); }
 /* Callouts (components/mdx.tsx wraps them as .docs-callout): a flat tray panel, the rule in the type's tone. */
 .docs-callout { background: var(--surface) !important; border: 0 !important; border-radius: 18px !important; box-shadow: none !important; padding: 14px 16px 14px 6px !important; color: var(--text-muted) !important; }
 .docs-callout > div[role="none"] { background: var(--callout-color) !important; opacity: 0.5; }
@@ -1140,9 +1153,11 @@ html.light .aura { --aura-o: 0.34; }
 /* Steps: ink counters on a fill disc. */
 #nd-page .fd-step::before { background: var(--fill); color: var(--foreground); font-weight: 500; }
 /* Prev / next: glass cards. */
-#nd-page > div:last-child > a.rounded-lg { border: 0; border-radius: 22px; background: var(--glass); box-shadow: var(--glass-shadow-sm); padding: 16px 18px; transition: box-shadow .25s; }
-#nd-page > div:last-child > a.rounded-lg:hover { background: var(--glass); box-shadow: var(--glass-shadow); }
-#nd-page > div:last-child > a.rounded-lg > div { font-weight: 500; color: var(--foreground); }
+/* The prev/next footer is the page's only @container child; `> div:last-child` here would restyle every div
+   under any element that gains or loses its last-child state, site-wide. */
+#nd-page > div.\@container > a.rounded-lg { border: 0; border-radius: 22px; background: var(--glass); box-shadow: var(--glass-shadow-sm); padding: 16px 18px; transition: box-shadow .25s; }
+#nd-page > div.\@container > a.rounded-lg:hover { background: var(--glass); box-shadow: var(--glass-shadow); }
+#nd-page > div.\@container > a.rounded-lg > div { font-weight: 500; color: var(--foreground); }
 /* On this page: Text 3 rows, the current one ink at 500. */
 #nd-toc a[data-active] { color: var(--text-subtle); font-size: 13px; }
 #nd-toc a[data-active="true"] { color: var(--foreground); font-weight: 500; }
