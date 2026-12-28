@@ -83,12 +83,12 @@ LIQUID_GLASS.md
 !lib/cache-retention.test.ts
 !lib/middleware.test.ts
 !lib/known-pages.test.ts
-!lib/preview-keyframes.test.ts
 !lib/content-date.test.ts
 !lib/advent.test.ts
 !lib/cache-timeout.test.ts
 !lib/search-limit.test.ts
 !lib/screenshots/sizes.test.ts
+!lib/preview-keyframes.test.ts
 !lib/screenshots/direct.test.ts
 !lib/icon-studio/export.test.ts
 !scripts/aeo/track.test.ts
