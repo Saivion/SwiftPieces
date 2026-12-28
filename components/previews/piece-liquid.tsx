@@ -108,17 +108,41 @@ const elementsOf = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLE
  * the same values on the same frame with one restyle.
  */
 type Write = [HTMLElement, string, string];
-/** `read` returns the live writes while the group moves, or null once it has settled; `done` then gives the last writes. */
-type GlassSync = { read: () => Write[] | null; done: () => Write[] };
+/**
+ * `root` is the group's content pass. `read` returns the live writes while the group moves (`moving`), or null once it
+ * has settled; `done` then gives the last writes.
+ */
+type GlassSync = { root: HTMLElement; read: (moving: boolean) => Write[] | null; done: () => Write[] };
 const glassSyncs = new Set<GlassSync>();
 let glassFrame = 0;
+
+/**
+ * The groups whose content pass has an animation or transition, as `root.getAnimations({ subtree: true })` answers for
+ * each, from one look at the page's animations a frame (2026-12-28). Each subtree query walks every animation on the
+ * page, so asking all the groups on the home wall (about 40, over 300 animations) took about half the sync's time on
+ * an iPhone. Null where the browser can't list the page's animations; each group then asks for itself, as before.
+ */
+function movingRoots(syncs: GlassSync[]): Set<Element> | null {
+  if (typeof document.getAnimations !== "function") return null;
+  const roots = new Set<Element>(syncs.map((sync) => sync.root)), moving = new Set<Element>();
+  for (const animation of document.getAnimations()) {
+    const effect = animation.effect;
+    // An animation on an element or one of its pseudo-elements counts for every group that holds the element.
+    for (let el = effect instanceof KeyframeEffect ? effect.target : null; el; el = el.parentElement) if (roots.has(el)) moving.add(el);
+  }
+  return moving;
+}
+
 function glassTick() {
   glassFrame = 0;
   const writes: Write[][] = [];
-  for (const sync of [...glassSyncs]) {
+  const syncs = [...glassSyncs];
+  let moving: Set<Element> | null = null;
+  try { moving = movingRoots(syncs); } catch { moving = null; }
+  for (const sync of syncs) {
     // One group failing stops only that group, as its own loop did.
     try {
-      const list = sync.read();
+      const list = sync.read(moving ? moving.has(sync.root) : sync.root.getAnimations({ subtree: true }).length > 0);
       if (list) writes.push(list);
       else { glassSyncs.delete(sync); writes.push(sync.done()); }
     } catch { glassSyncs.delete(sync); }
@@ -165,7 +189,8 @@ function useGlassSync(glassRef: React.RefObject<HTMLDivElement | null>, contentR
       return out;
     };
     const sync: GlassSync = {
-      read: () => (contentRoot.getAnimations({ subtree: true }).length ? diff(true) : null),
+      root: contentRoot,
+      read: (moving) => (moving ? diff(true) : null),
       done: () => diff(false),
     };
     const start = () => startGlassSync(sync);
