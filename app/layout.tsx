@@ -5,9 +5,9 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { preload } from "react-dom";
 import { RootProvider } from "fumadocs-ui/provider/next";
-import { DocsLink } from "@/components/ui/hover-link";
 import { site } from "@/lib/site";
 import { fontPreloads } from "@/lib/fonts.generated";
+import { DocsLink } from "@/components/ui/hover-link";
 import { PromoBoot } from "@/components/announce/promo-boot";
 import { AdventBoot } from "@/components/advent/advent-boot";
 import { promo } from "@/lib/promo";
@@ -60,10 +60,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {/* The first screen's endless loops hold still until the visitor first interacts (components/motion-gate.tsx). */}
         <MotionGate />
         <RootProvider
-          // Follows the system until the visitor picks light or dark in the footer; the choice is remembered.
-          theme={{ enabled: true, defaultTheme: "system", enableSystem: true, disableTransitionOnChange: true }}
           // Fumadocs' links (a guide's text links, its footer) skip prefetch-on-view for a visitor who asked to save data (components/ui/hover-link.tsx).
           components={{ Link: DocsLink }}
+          // Follows the system until the visitor picks light or dark in the footer; the choice is remembered.
+          theme={{ enabled: true, defaultTheme: "system", enableSystem: true, disableTransitionOnChange: true }}
           // Shown before anyone types: the places people search for most.
           search={{ links: [["Introduction", "/docs/introduction"], ["Choosing a Library", "/docs/choosing"], ["Installation", "/docs/installation"], ["All Components", "/docs/components"], ["Playground", "/apps"], ["Styles", "/styles"], ["Liquid Glass guide", "/docs/liquid-glass"], ["MCP Server", "/docs/mcp"], ["SwiftPieces Pro", "/pro"]] }}
         >
