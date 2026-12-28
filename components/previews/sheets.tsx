@@ -1,4 +1,5 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, font, ground, ink, signal, status, surface } from "./palette";
 import { cascade, curve, ms, pop, pressScale, reduced, rubberBand, settleTime, t, type Role, type Spring } from "./piece-motion";
@@ -203,7 +204,7 @@ export function ToastPreview() {
 
   return (
     <Ground>
-      <style>{keyframes}</style>
+      <PreviewStyle>{keyframes}</PreviewStyle>
       <div data-motion className="absolute inset-x-0 flex justify-center" style={{ top: "50%", paddingInline: u(28), transformOrigin: "top", ...card }}>
         {/* Held, the whole toast sinks toward the finger and is pulled against the band; the drag itself is never sprung. */}
         <div data-motion className="w-full" style={{ maxWidth: u(500), transform: `scale(${touched ? toastPress : 1})`, transformOrigin: lean(0.42, 0.5), translate: `0 ${u(phase === "tug" ? toastTug : 0)}`, transition: `${t("transform", touched ? "press" : "release")}, ${phase === "tug" ? `translate 400ms ${fingerPath}` : t("translate", "settle")}` }}>
@@ -310,7 +311,7 @@ export function ConfirmSheetPreview() {
 
   return (
     <Ground>
-      <style>{keyframes}</style>
+      <PreviewStyle>{keyframes}</PreviewStyle>
       <div data-motion className="absolute inset-0" style={{ background: "rgba(0,0,0,.45)", opacity: scrim, transition: move(["opacity"], flickTray) }} />
 
       <div data-motion className="absolute inset-x-0 flex justify-center" style={{ bottom: u(28), paddingInline: u(10), transform: `translateY(${u(offset)})`, transition: move(["transform"], flickCard) }}>
@@ -408,7 +409,7 @@ export function PermissionSheetPreview() {
   const buttonLabel = granted ? "Allowed" : denied ? "Open Settings" : busy ? "Requesting" : "Allow notifications";
   return (
     <Ground>
-      <style>{keyframes}</style>
+      <PreviewStyle>{keyframes}</PreviewStyle>
       <div data-motion className="absolute inset-0" style={{ background: "rgba(0,0,0,.4)", opacity: up ? 1 : 0, transition: t("opacity", up ? "reveal" : "dismiss") }} />
 
       <div data-motion className="absolute inset-x-0 flex justify-center" style={{ bottom: u(20), paddingInline: u(10), transform: up ? "translateY(0)" : `translateY(${u(440)})`, transition: t("transform", up ? "reveal" : "dismiss") }}>

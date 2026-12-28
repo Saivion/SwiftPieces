@@ -1,4 +1,5 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useState, type ReactNode } from "react";
 import { accent, font, ground, shade } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
@@ -101,7 +102,7 @@ export function InlineAddPreview() {
         background: ground.text, opacity: touch ? 0.16 : 0, transform: `scale(${touch ? 1 : 0.6})`,
         transition: `opacity 160ms, ${tr(["transform"], "press")}`,
       }} />
-      <style>{`@keyframes inline-add-in { from { opacity: 0; transform: translateY(${u(10)}) scale(.96); } to { opacity: 1; transform: none; } }`}</style>
+      <PreviewStyle>{`@keyframes inline-add-in { from { opacity: 0; transform: translateY(${u(10)}) scale(.96); } to { opacity: 1; transform: none; } }`}</PreviewStyle>
     </Stage>
   );
 }

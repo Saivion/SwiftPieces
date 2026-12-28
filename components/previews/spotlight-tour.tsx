@@ -1,4 +1,5 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { accent, font, ground, signal } from "./palette";
 import { curve, follow, pressScale, reduced, roles, t, type Spring } from "./piece-motion";
@@ -355,7 +356,7 @@ export function SpotlightTourPreview() {
   const ring = curve("reveal");
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, fontFamily: font.stack }}>
-      <style>{"@keyframes st-draw{from{stroke-dashoffset:1.5}to{stroke-dashoffset:.5}}@keyframes st-fade{from{opacity:1}to{opacity:0}}@media (prefers-reduced-motion: reduce){[data-motion]{animation:none!important;transition:none!important}}"}</style>
+      <PreviewStyle>{"@keyframes st-draw{from{stroke-dashoffset:1.5}to{stroke-dashoffset:.5}}@keyframes st-fade{from{opacity:1}to{opacity:0}}@media (prefers-reduced-motion: reduce){[data-motion]{animation:none!important;transition:none!important}}"}</PreviewStyle>
       <Placeholders />
       {/* The scrim: a spread shadow around the cutout, so the cutout morphs with plain CSS transitions. */}
       <div

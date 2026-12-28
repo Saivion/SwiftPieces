@@ -129,9 +129,6 @@ const fade = (shown: boolean): CSSProperties => ({
   transition: shown ? "opacity 240ms ease-out 200ms, filter 240ms ease-out 200ms" : "opacity 120ms ease-out, filter 120ms ease-out",
 });
 
-/** The puck's two edges, registered so each can spring on its own transition, and inherited so its ink rows follow. */
-const puckProperties = "@property --si-top{syntax:'<length>';inherits:true;initial-value:0px}@property --si-bot{syntax:'<length>';inherits:true;initial-value:0px}";
-
 const position = (i: number) => `${i + 1} of ${SECTIONS.length}`;
 const percent = (f: number) => `${Math.round(f * 100)}% read`;
 
@@ -223,7 +220,6 @@ export function ScrollIslandPreview() {
 
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, fontFamily: font.stack, fontWeight: 400, color: ground.text }}>
-      <style>{puckProperties}</style>
       {/* Plain placeholder content, only so the island has something to float over. */}
       <div aria-hidden data-motion className="absolute left-1/2 top-0" style={{ width: u(PAGE.width), height: u(PAGE_H), marginLeft: u(-PAGE.width / 2), transform: `translateY(${u(-step.scroll)})`, transition: scrollT }}>
         {SECTIONS.map((s, i) => (

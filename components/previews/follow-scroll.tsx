@@ -1,4 +1,5 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useState, type CSSProperties } from "react";
 import { accent, font, ground, signal } from "./palette";
 import { curve, ms, pressScale, t, type Spring } from "./piece-motion";
@@ -133,7 +134,7 @@ export function FollowScrollPreview() {
   const scroll = s.instant ? null : s.flick ? `transform ${FLICK}` : t("transform", SCROLL);
   return (
     <div className="absolute inset-0 flex justify-center overflow-hidden" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 400 }}>
-      <style>{`@keyframes fs-roll-in{from{transform:translateY(60%) scale(.7);opacity:0;filter:blur(${u(1.5)})}to{transform:none;opacity:1;filter:none}}@keyframes fs-roll-out{from{transform:none;opacity:1;filter:none}50%{opacity:0}to{transform:translateY(-60%) scale(.7);opacity:0;filter:blur(${u(1.5)})}}`}</style>
+      <PreviewStyle>{`@keyframes fs-roll-in{from{transform:translateY(60%) scale(.7);opacity:0;filter:blur(${u(1.5)})}to{transform:none;opacity:1;filter:none}}@keyframes fs-roll-out{from{transform:none;opacity:1;filter:none}50%{opacity:0}to{transform:translateY(-60%) scale(.7);opacity:0;filter:blur(${u(1.5)})}}`}</PreviewStyle>
       <div className="relative h-full" style={{ width: u(400) }}>
         {/* The scroll content: bottom-aligned rows, offset upward by `scroll` rows. */}
         <div

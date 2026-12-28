@@ -1,4 +1,5 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, font, ground, signal, shade } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
@@ -112,7 +113,7 @@ export function MentionFieldPreview() {
           </>
         )}
       </div>
-      <style>{"@keyframes pv-mention-in{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:none}}"}</style>
+      <PreviewStyle>{"@keyframes pv-mention-in{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:none}}"}</PreviewStyle>
     </Stage>
   );
 }

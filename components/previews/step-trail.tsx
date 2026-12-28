@@ -1,4 +1,5 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { accent, font, ground } from "./palette";
@@ -158,10 +159,6 @@ const checkPath = "M5 12.5l4.5 4.5L19 7";
 /** The digit roll `.numericText` plays: new digits rise in when the number grows and drop in when it shrinks. */
 const keyframes = [
   "@keyframes st-roll{from{transform:translateY(var(--roll,40%));opacity:0;filter:blur(2px)}to{transform:none;opacity:1;filter:none}}",
-  "@property --st-lo{syntax:'<length>';inherits:true;initial-value:0px}",
-  "@property --st-hi{syntax:'<length>';inherits:true;initial-value:0px}",
-  "@property --st-pl{syntax:'<length>';inherits:true;initial-value:0px}",
-  "@property --st-ph{syntax:'<length>';inherits:true;initial-value:0px}",
 ].join("");
 
 /** A count that rolls to its new value on `value`, never past it. */
@@ -304,7 +301,7 @@ export function StepTrailPreview() {
   const shakeKey = beat.shake !== undefined ? index + 1 : 0;
   return (
     <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 400 }}>
-      <style>{`${keyframes}${[0, 1].map((k) => `@keyframes st-shake-${k}{${shake(u, 6)[0].map((f, i, all) => `${(i / (all.length - 1)) * 100}%{transform:${f.transform}}`).join("")}}`).join("")}`}</style>
+      <PreviewStyle>{`${keyframes}${[0, 1].map((k) => `@keyframes st-shake-${k}{${shake(u, 6)[0].map((f, i, all) => `${(i / (all.length - 1)) * 100}%{transform:${f.transform}}`).join("")}}`).join("")}`}</PreviewStyle>
       <div className="flex flex-col" style={{ transform: "scale(1.55)", gap: u(30) }}>
         <div>
           <Trail titles={CHECKOUT} at={finger.at} reached={beat.reached} titled from={fromAt.current} press={beat.press} shakeAt={beat.shake} shakeKey={shakeKey} grab={beat.grab} pull={finger.pull} tracking={finger.tracking} />

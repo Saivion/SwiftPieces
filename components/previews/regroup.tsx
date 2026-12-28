@@ -1,4 +1,5 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useState, type ReactNode } from "react";
 import { accent, font, ground, shade } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
@@ -117,7 +118,7 @@ export function RegroupPreview() {
         background: ground.text, opacity: touch !== null ? 0.16 : 0, transform: `scale(${touch !== null ? 1 : 0.6})`,
         transition: `opacity 160ms, ${tr(["transform"], "press")}`,
       }} />
-      <style>{`@keyframes regroup-swap { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: none; } }`}</style>
+      <PreviewStyle>{`@keyframes regroup-swap { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: none; } }`}</PreviewStyle>
     </Stage>
   );
 }

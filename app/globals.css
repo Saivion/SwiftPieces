@@ -294,6 +294,33 @@ a.pro-badge:hover::after { opacity: .78; }
 @property --scrub-raised { syntax: "<color>"; inherits: true; initial-value: #262626; }
 @property --scrub-chip { syntax: "<color>"; inherits: true; initial-value: #00c4a7; }
 @property --scrub-down { syntax: "<color>"; inherits: true; initial-value: #ff0000; }
+/* Preview custom properties (components/previews), registered here once at load. A preview used to register its own
+   in an inline <style>, and a style sheet with @property rules that comes or goes restyles the whole document, so every
+   mount and unmount of these previews cost a full restyle (2026-12-28). Each is registered so it can animate on its own
+   transition; the other preview CSS (keyframes) lives in each preview's <PreviewStyle>, added once and kept. */
+/* Fan stack (controls.tsx): the cut between faces rides a registered length, so it travels on the fan's own spring. */
+@property --fs-cut { syntax: "<length>"; inherits: false; initial-value: 0px; }
+/* Aura (aura.tsx): the light's angle, position and gather. */
+@property --aura-a { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --aura-x { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --aura-y { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --aura-g { syntax: "<number>"; inherits: true; initial-value: 0; }
+/* Range lens (range-lens.tsx): the fill. */
+@property --rl-fill { syntax: "<number>"; inherits: true; initial-value: 0.62; }
+/* Filter rail (inputs.tsx) and scroll island (scroll-island.tsx): the puck's two edges, inherited so its ink rows follow. */
+@property --fr-lo { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --fr-hi { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --si-top { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --si-bot { syntax: "<length>"; inherits: true; initial-value: 0px; }
+/* Range slider (range-slider.tsx): the span's two edges and the readouts' merge, inherited so the chips read them. */
+@property --rs-lo { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --rs-hi { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --rs-merge { syntax: "<number>"; inherits: true; initial-value: 0; }
+/* Step trail (step-trail.tsx): the trail's edges. */
+@property --st-lo { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --st-hi { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --st-pl { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --st-ph { syntax: "<length>"; inherits: true; initial-value: 0px; }
 .scrub-tint { transition: --scrub-accent 0.7s ease, --scrub-line 0.7s ease, --scrub-surface 0.7s ease, --scrub-raised 0.7s ease, --scrub-chip 0.7s ease, --scrub-down 0.7s ease; }
 @media (prefers-reduced-motion: reduce) { .scrub-tint { transition: none; } }
 .chat-in { animation: chat-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }

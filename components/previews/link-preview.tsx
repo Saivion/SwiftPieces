@@ -1,4 +1,5 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, blocks, font, ground, ink, shade } from "./palette";
 import { curve, follow, ms, pressScale, t, tiers } from "./piece-motion";
@@ -189,7 +190,7 @@ export function LinkPreviewPreview() {
   const cardMotion = step.press ? "press" : lifted ? "release" : "settle";
   return (
     <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text }}>
-      <style>{`@keyframes lp-sweep{from{background-position:120% 0}to{background-position:-120% 0}}@keyframes lp-settle{from{transform:scale(1.06);opacity:0}to{transform:none;opacity:1}}`}</style>
+      <PreviewStyle>{`@keyframes lp-sweep{from{background-position:120% 0}to{background-position:-120% 0}}@keyframes lp-settle{from{transform:scale(1.06);opacity:0}to{transform:none;opacity:1}}`}</PreviewStyle>
       {/* The menu needs room below the lifted card, so the pair rises while it is open, as on iOS. */}
       <div data-motion style={{ position: "relative", width: u(344), display: "flex", flexDirection: "column", gap: u(12), transform: lifted ? `translateY(${u(-18)})` : "none", transition: t("transform", lifted ? "reveal" : "settle") }}>
         {/* Large card: sinks about 2.5 px an edge from its center and stays opaque. */}
