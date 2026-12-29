@@ -12,7 +12,6 @@ const LIVE = [
   ...(ICON_STUDIO_PUBLIC ? [{ id: "iconstudio", name: "App Icon Studio", href: "/create/app-icons" }] : []),
 ];
 const COMING = [
-  ...(ICON_STUDIO_PUBLIC ? [] : [{ id: "iconstudio", name: "App Icon Studio" }]),
   { id: "shaders", name: "Shader Lab" },
   { id: "motion", name: "Motion Lab" },
 ];
