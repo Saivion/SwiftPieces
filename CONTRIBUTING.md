@@ -27,7 +27,7 @@ Scripts and coding agents that start the server should wait on it rather than sl
 
 ## What your commands can reach
 
-Everything in this repo runs against your own copy. No script in `package.json` deploys, publishes or uploads anything, so all of these are safe to run as often as you like:
+Everything in this repo runs against your own copy. None of these deploys, publishes or uploads anything, so all of them are safe to run as often as you like:
 
 | Command | What it checks |
 | --- | --- |
@@ -38,10 +38,11 @@ Everything in this repo runs against your own copy. No script in `package.json` 
 | `npm run dev` | the site on localhost |
 | `npm run preview` | builds the Worker and runs it locally |
 | `npm run bundle:check` | the built Worker stays under 8 MB compressed (run `preview` first) |
+| `npm run smoke:worker` | the built Worker starts and serves every page (run `preview` first) |
 
 They read and write files in your clone, and nothing else. None of them can change swiftpieces.com, the registry the CLI and MCP server read from, the npm packages or the Cloudflare setup.
 
-The same goes for the tools underneath. Wrangler and OpenNext only act on a Cloudflare account you're signed in to, and only the maintainer can sign in to the one behind swiftpieces.com. Only the maintainer's npm account can publish `swiftpieces` or `@swiftpieces/brand`. A change reaches swiftpieces.com one way only: a pull request the maintainer reviews and merges into `main`, which Cloudflare then builds and deploys.
+The same goes for the tools underneath, and for the maintainer's own scripts (`release`, `rollback` and `staging:deploy`), which stop without a Cloudflare login. Wrangler and OpenNext only act on a Cloudflare account you're signed in to, and only the maintainer can sign in to the one behind swiftpieces.com. Only the maintainer's npm account can publish `swiftpieces` or `@swiftpieces/brand`. A change reaches swiftpieces.com one way only: a pull request the maintainer reviews and merges into `main`, which Cloudflare then builds and deploys.
 
 ## Adding a piece
 

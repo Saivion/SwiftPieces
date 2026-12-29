@@ -52,7 +52,11 @@ jobs:
       - run: npm run typecheck
       - run: npm run cli:build
       - run: npx opennextjs-cloudflare build
+      - name: Split the server bundle
+        run: npm run split:server
       - name: Worker bundle under 8 MB compressed
         run: npm run bundle:check
+      - name: The built Worker serves every page
+        run: npm run smoke:worker
       - name: Public-safety audit
         run: npm run audit:public

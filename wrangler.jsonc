@@ -1,5 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
+  // How this reaches production, and staging: docs/releasing.md.
   "name": "swiftpieces",
   // edge/worker.ts answers prerendered pages from the data centre's cache and loads OpenNext's
   // worker (edge/gen/open-next.mjs, built from .open-next/worker.js) only on a miss (lib/edge-cache.ts).
@@ -20,8 +21,8 @@
   // 404 so only the Worker reads them through ASSETS, after the advent check (lib/registry-items.ts).
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS", "html_handling": "none", "not_found_handling": "none", "run_worker_first": ["/llms.txt", "/llms-full.txt", "/_registry-items/*"] },
   "observability": { "enabled": true },
-  // The deployed version's id keys the page cache (lib/edge-cache.ts), so a deploy never serves a page
-  // that points at the previous build's chunks.
+  // The deployed version's id: it keys the page cache (lib/edge-cache.ts), so a deploy never serves a page
+  // that points at the previous build's chunks, and /api/health names it, so a release knows it is testing the new one.
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "swiftpieces" }],
   // Per-IP budgets per minute for the API.
@@ -39,5 +40,26 @@
   // every two minutes, and KV holds the total in between.
   "kv_namespaces": [
     { "binding": "VIEWS", "id": "582df8ae584143c8bf2d899eeac92fda" }
-  ]
+  ],
+  // Staging: the same code as a Worker of its own, with storage of its own. Bindings aren't inherited, so
+  // every one above is named here again; scripts/release/staging.mjs refuses to run when one is missing or shared.
+  "env": {
+    "staging": {
+      "name": "swiftpieces-staging",
+      "workers_dev": true,
+      "version_metadata": { "binding": "CF_VERSION_METADATA" },
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "swiftpieces-staging" }],
+      "ratelimits": [
+        { "name": "API_LIMITER", "namespace_id": "4392", "simple": { "limit": 60, "period": 60 } },
+        { "name": "SEARCH_LIMITER", "namespace_id": "4393", "simple": { "limit": 120, "period": 60 } }
+      ],
+      "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "swiftpieces-staging-cache" }],
+      "kv_namespaces": [{ "binding": "VIEWS", "id": "dfff570a0cfd4a3b989f4f005a25a07b" }],
+      // Also written into the staging build (npm run staging:build).
+      "vars": {
+        "NEXT_PUBLIC_SITE_URL": "https://swiftpieces-staging.j8vpkjs9pw.workers.dev",
+        "NEXT_PUBLIC_PRO_URL": "https://swiftpiecespro-staging.j8vpkjs9pw.workers.dev"
+      }
+    }
+  }
 }

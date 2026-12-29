@@ -107,15 +107,16 @@ npm run audit:public     # nothing Pro-shaped, nothing secret
 
 <br />
 
-swiftpieces.com deploys from GitHub with **Cloudflare Workers Builds**. Nothing is deployed from a laptop: `package.json` has no deploy, upload or publish script, and the deploy commands below live only in the Workers Builds settings.
+swiftpieces.com deploys from GitHub with **Cloudflare Workers Builds**. A release tests the new version at the real address before any visitor gets it, moves traffic over in steps, and puts the old version back by itself when a check fails. [docs/releasing.md](docs/releasing.md) has the whole path, the one-time setup and what to do when something is wrong.
 
 | Branch | What happens |
 | --- | --- |
-| `main` | Builds and deploys to production (swiftpieces.com). |
-| any other branch in this repo | Builds a preview version with its own URL. Production traffic is untouched. |
+| `main` | Builds, tests and releases to production (swiftpieces.com). |
+| `develop` | Builds and deploys staging, a Worker of its own with its own storage. |
+| any other branch in this repo | Builds a preview version of staging with its own URL. |
 | a fork's branch, opened as a PR | Not built. Cloudflare only sees branches in this repo. |
 
-A preview version runs with the production Worker's bindings and secrets, so only maintainers push branches here. Contributors work from forks.
+Only maintainers push branches here. Contributors work from forks.
 
 GitHub Actions is here for **safety and releases**. The safety checks exist because this repo is public and takes contributions: `ci.yml` checks every push and PR for leaked secrets, Pro-only code, a stale registry, type errors and bundle size. `swift.yml` type-checks every piece against the iOS SDK, and runs only when Swift, Metal or the preview app changes. `protected-files.yml` fails a PR from a fork that changes dependency, CI, build, deploy or Xcode project files (the list is in [CONTRIBUTING.md](CONTRIBUTING.md#files-only-the-maintainer-changes)). `release.yml` publishes a GitHub release for every merge to `main`. It's the only workflow that writes to the repo, and all it writes is a tag and a release. Actions never deploys and holds no Cloudflare credentials; Cloudflare does the deploying.
 
@@ -136,10 +137,9 @@ A worktree holds only tracked files, so `.env.local` and `.dev.vars` aren't ther
 | --- | --- |
 | Git repository | this repo, production branch `main` |
 | Build command | `npm run cf:build` |
-| Deploy command | `npx opennextjs-cloudflare deploy` |
-| Non-production branch deploy command | `npx opennextjs-cloudflare upload` |
-| Builds for non-production branches | on |
-| Build variables | `NODE_VERSION` = `22.23.4`, `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` and `NEXT_PUBLIC_DATABUDDY_CLIENT_ID` (optional) |
+| Deploy command | `npm run release` |
+| Enable Preview Builds | off (the staging Worker builds the branches) |
+| Build variables | `NODE_VERSION` = `22.23.4`, `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` and `NEXT_PUBLIC_DATABUDDY_CLIENT_ID` (optional), `NEXT_PUBLIC_SENTRY_DSN` (optional) |
 
 Build variables are read while building, not by the running Worker. PostHog and Databuddy only start on swiftpieces.com itself, so preview URLs and local builds never count toward the numbers.
 
