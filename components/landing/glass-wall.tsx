@@ -1,9 +1,11 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { PiecePreview } from "@/components/previews";
+import { Activity, createContext, useContext, useEffect, useRef, useState } from "react";
+import { PiecePreview as SharedPiecePreview } from "@/components/previews";
 import { usePreviewMount } from "@/components/previews/frame";
+import { useInView } from "@/lib/use-in-view";
 import { Parallax, Tilt } from "@/components/sections/stage";
 import { cn } from "@/lib/cn";
+import { PreviewSlot } from "@/components/previews/placeholder";
 
 /**
  * The Free home hero's visual, Clear glass (2026-12-16, the C10-Home boards): a calm wall of whole pieces
@@ -36,10 +38,83 @@ const TILT = "perspective(3200px) rotateX(48deg) rotateZ(-30deg)";
 /** How far the wall drifts against the pointer at the stage's edge, in px. */
 const DRIFT = 18;
 
+/**
+ * How near the window the wall has to be for its pieces to play, as a share of the window's height (2026-12-26).
+ * Past it the mounted wall is parked (React's Activity, hidden): each preview keeps its DOM and its state, but its
+ * timers and frame loops stop and it is taken out of rendering (display: none), so it costs nothing while away.
+ * Brought back, each piece carries on from the step it was on (a scripted loop starts its script again from there;
+ * CSS loops start again), all before it is back on screen. The margin is a little wider than the one at which the
+ * browser starts painting the wall again (CLOSE in previews/frame.tsx), so it is always playing by then.
+ */
+const PLAY = "25% 0px 25% 0px";
+
+/**
+ * How many parked wells wake per frame when the wall comes back (2026-12-26). Waking all of them in one go was one
+ * long frame on a slow phone; a few at a time, the wells that reach lowest on the stage (the edge that comes back into
+ * view first) leading, keeps each frame short. The first mount still starts every well at once.
+ */
+const WAKE = 6;
+
+/** Whether a well's piece plays now, by the piece's name; GlassWall gives it. Outside a wall every piece plays. */
+const WallPlaying = createContext<(name: string) => boolean>(() => true);
+const WALL_INDEX = new Map(WALL.map((name, i) => [name, i]));
+
+/**
+ * A well's piece: the shared PiecePreview, parked (React's Activity, hidden) while the wall says so (WallPlaying).
+ * It keeps the shared component's name, so the wells' markup below stays the plain preview it was.
+ */
+function PiecePreview({ name }: { name: string }) {
+  const playing = useContext(WallPlaying)(name);
+  return (
+    <Activity mode={playing ? "visible" : "hidden"}>
+      <SharedPiecePreview name={name} />
+    </Activity>
+  );
+}
+
 export function GlassWall({ className }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   // The wall mounts, keeps its place and unmounts on the same terms as every other preview.
   const { inView, close } = usePreviewMount(ref);
+  // One observer for the whole wall, not one per well: mounted but well out of sight, the previews sit parked instead of
+  // running their loops for no one. Anything on screen, or about to be, always plays.
+  const playing = useInView(ref, { margin: PLAY });
+  // How many wells are awake, in `rank` order. A fresh mount starts every well at once, as before; only waking a parked
+  // wall goes a few wells a frame (WAKE).
+  const [awake, setAwake] = useState(Infinity);
+  const parked = useRef(false);
+  const [rank, setRank] = useState<number[]>([]);
+  const ranked = useRef(0);
+  useEffect(() => {
+    if (!inView) {
+      parked.current = false;
+      setAwake(Infinity);
+      return;
+    }
+    if (!playing) {
+      parked.current = true;
+      setAwake(0);
+      return;
+    }
+    if (!parked.current) {
+      setAwake(Infinity);
+      return;
+    }
+    let n = 0;
+    let frame = 0;
+    const wake = () => {
+      n += WAKE;
+      if (n < ranked.current) {
+        setAwake(n);
+        frame = requestAnimationFrame(wake);
+      } else {
+        parked.current = false;
+        setAwake(Infinity);
+      }
+    };
+    wake();
+    return () => cancelAnimationFrame(frame);
+  }, [playing, inView]);
   // The grid is wider and taller than the stage, so its corner wells fall outside it; only the wells that
   // reach into the stage, drift included, mount a preview, so nothing animates where no one can see it.
   const [shown, setShown] = useState<boolean[] | null>(null);
@@ -48,18 +123,26 @@ export function GlassWall({ className }: { className?: string }) {
     if (!stage) return;
     const measure = () => {
       const s = stage.getBoundingClientRect();
-      setShown([...stage.querySelectorAll("[data-well]")].map((el) => {
-        const r = el.getBoundingClientRect();
-        return r.right > s.left - DRIFT && r.left < s.right + DRIFT && r.bottom > s.top - DRIFT && r.top < s.bottom + DRIFT;
-      }));
+      const rects = [...stage.querySelectorAll("[data-well]")].map((el) => el.getBoundingClientRect());
+      const shownNow = rects.map((r) => r.right > s.left - DRIFT && r.left < s.right + DRIFT && r.bottom > s.top - DRIFT && r.top < s.bottom + DRIFT);
+      setShown(shownNow);
+      // Wake order among the mounted wells: the ones that reach lowest on the stage first.
+      const order = rects.map((r, i) => [r.bottom, i] as const).filter(([, i]) => shownNow[i]).sort((a, b) => b[0] - a[0]);
+      const next: number[] = [];
+      order.forEach(([, i], k) => { next[i] = k; });
+      ranked.current = order.length;
+      setRank(next);
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(stage);
     return () => ro.disconnect();
   }, []);
+  // A well plays while the wall plays and its turn to wake has come (rank, awake).
+  const wellPlaying = (name: string) => playing && (rank[WALL_INDEX.get(name) ?? 0] ?? 0) < awake;
   return (
     <Tilt className={cn("relative overflow-hidden rounded-[20px] bg-stage", className)}>
+      <WallPlaying value={wellPlaying}>
       <div ref={ref} aria-hidden className="absolute inset-0" style={inView && !close ? { contentVisibility: "hidden" } : undefined}>
         {/* The wall drifts against the pointer, as the agent scene's phone does. */}
         <Parallax depth={-DRIFT} className="absolute inset-0">
@@ -67,16 +150,31 @@ export function GlassWall({ className }: { className?: string }) {
             <div className="grid gap-4" style={{ width: COLS * 262 + (COLS - 1) * 16, gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))`, transform: `translate(-50%, -50%) ${TILT}` }}>
               {WALL.map((name, i) => (
                 <div key={name} className="h-[262px] overflow-hidden rounded-[24px] bg-background shadow-[0_0_0_1px_var(--line)]">
-                  {/* The same stage PreviewFrame draws with tone "clear". */}
-                  <div data-well className="stage-clear relative isolate size-full overflow-hidden font-normal select-none [container-type:size]">
-                    {inView && shown?.[i] ? <PiecePreview name={name} /> : null}
-                  </div>
+                  {/* The same stage PreviewFrame draws with tone "clear". Each well is its own layer (will-change), so the
+                      browser lays out the wall's few hundred moving parts per well instead of across the whole tilted
+                      wall: building layers took about 3.5x less time each frame (2026-12-27). */}
+                  <Well name={name} show={inView && Boolean(shown?.[i])} />
                 </div>
               ))}
             </div>
           </div>
         </Parallax>
       </div>
+      </WallPlaying>
     </Tilt>
+  );
+}
+
+/** One well. It tells its preview where it is, so wells on screen mount first (components/previews/index.tsx). */
+function Well({ name, show }: { name: string; show: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  return (
+    <div ref={ref} data-well className="stage-clear relative isolate size-full overflow-hidden font-normal select-none [container-type:size] will-change-transform">
+      {show ? (
+        <PreviewSlot value={{ placeholder: null, ref }}>
+          <PiecePreview name={name} />
+        </PreviewSlot>
+      ) : null}
+    </div>
   );
 }

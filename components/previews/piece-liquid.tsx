@@ -101,6 +101,65 @@ const SYNCED = ["transform", "translate", "scale", "rotate", "opacity", "width",
 const elementsOf = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLElement>("*:not([data-pv-skip])")).filter((el) => el instanceof HTMLElement);
 
 /**
+ * Every group's sync shares one frame loop that reads first and writes after (2026-12-26). Each group used to run its
+ * own loop that read its content pass's live styles and wrote them onto its goo pass at once, so with many groups on a
+ * page (the home wall has dozens) each group's read made the browser restyle everything the previous group had just
+ * written: a phone spent seconds a frame doing that when the wall came back into view. Read all, then write all, gives
+ * the same values on the same frame with one restyle.
+ */
+type Write = [HTMLElement, string, string];
+/**
+ * `root` is the group's content pass. `read` returns the live writes while the group moves (`moving`), or null once it
+ * has settled; `done` then gives the last writes.
+ */
+type GlassSync = { root: HTMLElement; read: (moving: boolean) => Write[] | null; done: () => Write[] };
+const glassSyncs = new Set<GlassSync>();
+let glassFrame = 0;
+
+/**
+ * The groups whose content pass has an animation or transition, as `root.getAnimations({ subtree: true })` answers for
+ * each, from one look at the page's animations a frame (2026-12-28). Each subtree query walks every animation on the
+ * page, so asking all the groups on the home wall (about 40, over 300 animations) took about half the sync's time on
+ * an iPhone. Null where the browser can't list the page's animations; each group then asks for itself, as before.
+ */
+function movingRoots(syncs: GlassSync[]): Set<Element> | null {
+  if (typeof document.getAnimations !== "function") return null;
+  const roots = new Set<Element>(syncs.map((sync) => sync.root)), moving = new Set<Element>();
+  for (const animation of document.getAnimations()) {
+    const effect = animation.effect;
+    // An animation on an element or one of its pseudo-elements counts for every group that holds the element.
+    for (let el = effect instanceof KeyframeEffect ? effect.target : null; el; el = el.parentElement) if (roots.has(el)) moving.add(el);
+  }
+  return moving;
+}
+
+function glassTick() {
+  glassFrame = 0;
+  const writes: Write[][] = [];
+  const syncs = [...glassSyncs];
+  let moving: Set<Element> | null = null;
+  try { moving = movingRoots(syncs); } catch { moving = null; }
+  for (const sync of syncs) {
+    // One group failing stops only that group, as its own loop did.
+    try {
+      const list = sync.read(moving ? moving.has(sync.root) : sync.root.getAnimations({ subtree: true }).length > 0);
+      if (list) writes.push(list);
+      else { glassSyncs.delete(sync); writes.push(sync.done()); }
+    } catch { glassSyncs.delete(sync); }
+  }
+  for (const list of writes) for (const [el, p, v] of list) el.style.setProperty(p, v);
+  if (glassSyncs.size && !glassFrame) glassFrame = requestAnimationFrame(glassTick);
+}
+function startGlassSync(sync: GlassSync) {
+  glassSyncs.add(sync);
+  if (!glassFrame) glassFrame = requestAnimationFrame(glassTick);
+}
+function stopGlassSync(sync: GlassSync) {
+  glassSyncs.delete(sync);
+  if (!glassSyncs.size && glassFrame) { cancelAnimationFrame(glassFrame); glassFrame = 0; }
+}
+
+/**
  * WebKit only (see isWebKit): while anything in the content pass transitions or animates, mirror its live geometry onto
  * the goo pass each frame; when it all settles, hand each property back to the value React set, read off the content
  * twin, which has the same props.
@@ -111,37 +170,35 @@ function useGlassSync(glassRef: React.RefObject<HTMLDivElement | null>, contentR
   useEffect(() => {
     const glassRoot = glassRef.current, contentRoot = contentRef.current;
     if (!on || !glassRoot || !contentRoot || typeof contentRoot.getAnimations !== "function") return;
-    let raf = 0;
     const pairs = () => {
       const g = elementsOf(glassRoot), c = elementsOf(contentRoot);
       return g.length === c.length ? g.map((el, i) => [el, c[i]] as const) : null;
     };
-    const copy = (live: boolean) => {
+    // What has to change on the goo pass: the live values while moving, React's own once settled. Reads only.
+    const diff = (live: boolean) => {
+      const out: Write[] = [];
       const list = pairs();
-      if (!list) return;
+      if (!list) return out;
       for (const [g, c] of list) {
         const from = live ? getComputedStyle(c) : c.style;
         for (const p of SYNCED) {
           const v = from.getPropertyValue(p);
-          if (g.style.getPropertyValue(p) !== v) g.style.setProperty(p, v);
+          if (g.style.getPropertyValue(p) !== v) out.push([g, p, v]);
         }
       }
+      return out;
     };
-    const frame = () => {
-      if (contentRoot.getAnimations({ subtree: true }).length) {
-        copy(true);
-        raf = requestAnimationFrame(frame);
-      } else {
-        raf = 0;
-        copy(false);
-      }
+    const sync: GlassSync = {
+      root: contentRoot,
+      read: (moving) => (moving ? diff(true) : null),
+      done: () => diff(false),
     };
-    const start = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    const start = () => startGlassSync(sync);
     const events = ["transitionrun", "animationstart"] as const;
     for (const e of events) contentRoot.addEventListener(e, start);
     start();
     return () => {
-      cancelAnimationFrame(raf);
+      stopGlassSync(sync);
       for (const e of events) contentRoot.removeEventListener(e, start);
     };
   }, [on, glassRef, contentRef]);
