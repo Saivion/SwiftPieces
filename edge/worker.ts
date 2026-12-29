@@ -5,10 +5,11 @@
  *
  * Off switch: set the Worker variable EDGE_PAGE_CACHE to "off" (dashboard › Settings › Variables,
  * which deploys a new version without a build) and every request goes straight to OpenNext again.
+ * EDGE_API_CACHE "off" does the same for docs search answers only and leaves the page cache on.
  */
 import { serveWithEdgeCache } from "../lib/edge-cache";
 
-type Env = { CF_VERSION_METADATA?: { id: string }; EDGE_PAGE_CACHE?: string } & Record<string, unknown>;
+type Env = { CF_VERSION_METADATA?: { id: string }; EDGE_PAGE_CACHE?: string; EDGE_API_CACHE?: string } & Record<string, unknown>;
 type OpenNextWorker = { fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> };
 
 let openNext: Promise<OpenNextWorker> | undefined;
@@ -43,6 +44,7 @@ export default {
       cache,
       version: env.CF_VERSION_METADATA?.id ?? "local",
       waitUntil: (promise) => ctx.waitUntil(promise),
+      api: env.EDGE_API_CACHE !== "off",
     });
   },
 };

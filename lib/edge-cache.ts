@@ -31,8 +31,16 @@
  * stuck request, and after one read runs out of time the isolate skips the cache for CACHE_PAUSE_MS,
  * so visitors don't each wait out the limit. The response says what happened in `x-edge-cache`
  * (HIT, STALE, MISS).
+ *
+ * Docs search answers (isCacheableApiRequest, apiFreshSeconds) use the same store and freshness:
+ * they are the same for every visitor, and a new isolate otherwise loads the Next server and builds
+ * the Orama index before the first keystroke gets an answer (1.2 to 1.7 s on 4 of 6 fresh
+ * connections on prod, 2026-12-26, against 0.1 to 0.25 s warm). Both sides must agree before
+ * anything is kept: the request carries no Authorization, Origin or license key, and the route
+ * marked its answer `public` with an s-maxage (app/api/search). Off switch: EDGE_API_CACHE=off.
  */
 import { AI_AGENT_USER_AGENT } from "@databuddy/sdk/agents";
+import { limitSearchRequest } from "./search-limit";
 
 /** Longest a copy is served without asking Next. Kept short: ISR pages (`revalidate = 3600`) change hourly. */
 export const FRESH_MAX_SECONDS = 300;
@@ -65,6 +73,11 @@ const STATUS = "x-edge-cache";
 const CLERK_COOKIE = /^(__session|__refresh|__clerk|__client_uat|__prerender_bypass|__next_preview_data)/;
 /** Paths that are never a page: Next's files, the API, the CLI registry, Clerk's proxy, Cloudflare's own. */
 const NOT_A_PAGE = /^\/(_next|api|r|__clerk|cdn-cgi)(\/|$)/;
+const SEARCH_PATH = "/api/search";
+/** The only query parameters fumadocs' search endpoint reads; any other parameter goes to Next uncached. */
+const SEARCH_PARAMS = new Set(["query", "limit", "locale", "tag", "mode"]);
+/** Request headers that name someone or another site: such a request never reads or fills the search cache. */
+const PERSONAL_HEADERS = ["authorization", "x-license-key", "origin", "range"] as const;
 
 export type EdgeCacheDeps = {
   cache: Pick<Cache, "match" | "put" | "delete">;
@@ -72,6 +85,8 @@ export type EdgeCacheDeps = {
   version: string;
   waitUntil(promise: Promise<unknown>): void;
   now?: () => number;
+  /** False keeps search answers out of the cache (EDGE_API_CACHE=off); pages are unaffected. */
+  api?: boolean;
 };
 
 /** Whether this request may be answered from, and fill, the page cache. */
@@ -85,6 +100,44 @@ export function isCacheableRequest(request: Request): boolean {
   if (/markdown/i.test(h.get("accept") ?? "")) return false;
   if (h.has("signature-agent") || AI_AGENT_USER_AGENT.test(h.get("user-agent") ?? "")) return false;
   return !hasClerkCookie(h.get("cookie"));
+}
+
+/**
+ * Whether this request is a docs search the cache may answer (see the top of the file).
+ * The answer still has to be marked shareable by the route (apiFreshSeconds) before it is kept.
+ */
+export function isCacheableApiRequest(request: Request): boolean {
+  if (request.method !== "GET") return false;
+  const url = new URL(request.url);
+  const h = request.headers;
+  for (const name of PERSONAL_HEADERS) if (h.has(name)) return false;
+  if (h.has("next-action") || h.has("x-prerender-revalidate")) return false;
+  if (h.has("signature-agent") || AI_AGENT_USER_AGENT.test(h.get("user-agent") ?? "")) return false;
+  if (hasClerkCookie(h.get("cookie"))) return false;
+  if (url.pathname !== SEARCH_PATH) return false;
+  const seen = new Set<string>();
+  for (const name of url.searchParams.keys()) {
+    if (!SEARCH_PARAMS.has(name) || seen.has(name)) return false;
+    seen.add(name);
+  }
+  return Boolean(url.searchParams.get("query")?.trim());
+}
+
+/**
+ * The request Next is asked for an API read, which is also what its cache key is made from, so a
+ * kept answer is always the answer to its key. Search: parameters in one order, the result limit
+ * Next would apply anyway (lib/search-limit.ts), and the query trimmed, lower-cased and with single
+ * spaces; the search ignores case and spacing (the same bytes for "Tab  Bar" and "tab bar"), so
+ * every way of typing a query shares one entry.
+ */
+export function canonicalApiRequest(request: Request): Request {
+  const url = new URL(request.url);
+  if (url.pathname !== SEARCH_PATH) return request;
+  const limited = new URL(limitSearchRequest(request).url);
+  const query = (limited.searchParams.get("query") ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+  limited.searchParams.set("query", query);
+  limited.searchParams.sort();
+  return limited.href === request.url ? request : new Request(limited, request);
 }
 
 /** True when Clerk's middleware could treat the request as signed in or start a handshake. */
@@ -102,10 +155,15 @@ export function hasClerkCookie(cookie: string | null): boolean {
   return false;
 }
 
-/** The cache key: version, host, path, and a digest of `_rsc` and every header Next varies on. */
+/**
+ * The cache key: version, host, path, and a digest of the query and every header Next varies on.
+ * Pages take only `_rsc` from the query (any other parameter is never cached); API reads take the
+ * whole (canonical) query.
+ */
 export async function cacheKey(request: Request, version: string): Promise<string> {
   const url = new URL(request.url);
-  const parts = [url.searchParams.get("_rsc") ?? "", ...VARY_HEADERS.map((name) => request.headers.get(name) ?? "")];
+  const api = NOT_A_PAGE.test(url.pathname);
+  const parts = [api ? `api${url.search}` : (url.searchParams.get("_rsc") ?? ""), ...VARY_HEADERS.map((name) => request.headers.get(name) ?? "")];
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(parts))));
   const hex = Array.from(digest.slice(0, 16), (b) => b.toString(16).padStart(2, "0")).join("");
   return `http://edge-pages.local/${encodeURIComponent(version)}/${url.host}${url.pathname}?v=${hex}`;
@@ -125,6 +183,26 @@ export function freshSeconds(response: Response): number | null {
   const vary = (response.headers.get("vary") ?? "").toLowerCase().split(",").map((v) => v.trim()).filter(Boolean);
   if (vary.some((name) => name !== "accept-encoding" && !(VARY_HEADERS as readonly string[]).includes(name))) return null;
   return Math.min(sMaxAge, FRESH_MAX_SECONDS);
+}
+
+/** Longest a search answer is served without asking Next. */
+export const API_FRESH_MAX_SECONDS = 300;
+
+/**
+ * Seconds a copy of a search answer may be served without asking Next, or null when it must not
+ * be kept: only a 200 JSON answer the route marked `public` with an s-maxage, with no Set-Cookie and
+ * no Vary beyond the headers already in the key.
+ */
+export function apiFreshSeconds(response: Response): number | null {
+  if (response.status !== 200 || response.headers.has("set-cookie")) return null;
+  if (!(response.headers.get("content-type") ?? "").startsWith("application/json")) return null;
+  const cc = (response.headers.get("cache-control") ?? "").toLowerCase();
+  if (!/(^|,)\s*public\s*(,|$)/.test(cc) || /(^|,)\s*(private|no-store|no-cache)/.test(cc)) return null;
+  const sMaxAge = Number(/s-maxage=(\d+)/.exec(cc)?.[1] ?? 0);
+  if (!(sMaxAge > 0)) return null;
+  const vary = (response.headers.get("vary") ?? "").toLowerCase().split(",").map((v) => v.trim()).filter(Boolean);
+  if (vary.some((name) => name !== "accept-encoding" && !(VARY_HEADERS as readonly string[]).includes(name))) return null;
+  return Math.min(sMaxAge, API_FRESH_MAX_SECONDS);
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | undefined> {
@@ -165,8 +243,12 @@ const refreshing = new Set<string>();
  * Answers `request` from the page cache when it can, and otherwise from `origin` (the OpenNext
  * Worker), keeping a copy of answers that may be shared.
  */
-export async function serveWithEdgeCache(request: Request, origin: (request: Request) => Promise<Response>, deps: EdgeCacheDeps): Promise<Response> {
-  if (!isCacheableRequest(request) || Date.now() < pausedUntil) return origin(request);
+export async function serveWithEdgeCache(incoming: Request, origin: (request: Request) => Promise<Response>, deps: EdgeCacheDeps): Promise<Response> {
+  const kind = isCacheableRequest(incoming) ? "page" : deps.api !== false && isCacheableApiRequest(incoming) ? "api" : null;
+  if (!kind) return origin(incoming);
+  const request = kind === "api" ? canonicalApiRequest(incoming) : incoming;
+  if (Date.now() < pausedUntil) return origin(request);
+  const freshness = kind === "api" ? apiFreshSeconds : freshSeconds;
   const now = deps.now ?? Date.now;
   const key = await cacheKey(request, deps.version);
 
@@ -187,7 +269,7 @@ export async function serveWithEdgeCache(request: Request, origin: (request: Req
 
   /** Next's answer for a request this cache handles: kept when it may be shared, dropped from the cache when the page no longer is. */
   const settle = (response: Response, hadCopy: boolean): Response => {
-    const fresh = freshSeconds(response);
+    const fresh = freshness(response);
     if (fresh !== null) return store(response, fresh);
     if (hadCopy && response.status < 500) deps.waitUntil(withTimeout(deps.cache.delete(key), CACHE_TIMEOUT_MS));
     return response;
