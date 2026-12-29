@@ -1,0 +1,33 @@
+#!/usr/bin/env node
+/**
+ * Writes down what a build is for (.open-next/release.json, the last step of cf:build), and lets the release and
+ * staging scripts refuse any other build. So a staging build can't be released, and a production build can't be
+ * put on staging, whatever is typed into a dashboard field.
+ */
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const root = resolve(import.meta.dirname, "../..");
+const file = join(root, ".open-next/release.json");
+
+export const deployEnv = () => (process.env.DEPLOY_ENV === "staging" ? "staging" : "production");
+
+export function commit() {
+  const known = process.env.WORKERS_CI_COMMIT_SHA || process.env.GITHUB_SHA;
+  if (known) return known;
+  const git = spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" });
+  return git.status === 0 ? git.stdout.trim() : "";
+}
+
+export function readBuild(expected) {
+  if (!existsSync(file)) throw new Error("There is no finished build here. Run the build command first.");
+  const build = JSON.parse(readFileSync(file, "utf8"));
+  if (build.env !== expected) throw new Error(`This is a ${build.env} build, and this step only takes a ${expected} build.`);
+  return build;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  writeFileSync(file, JSON.stringify({ env: deployEnv(), commit: commit(), built: new Date().toISOString() }) + "\n");
+}

@@ -7,6 +7,7 @@ import { LIBRARY } from "./lib/apps/library";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SEO_PATTERNS_ON_PRO } from "./lib/seo-flags";
+import { commit, deployEnv } from "./scripts/release/marker.mjs";
 
 // Lets `next dev` see Cloudflare bindings (D1, R2, KV) from wrangler.jsonc.
 initOpenNextCloudflareForDev();
@@ -96,9 +97,15 @@ const config: NextConfig = {
   // next-themes with one fix: it no longer restyles the whole page on every load to apply the theme
   // <html> already has (lib/next-themes/index.mjs, from scripts/vendor-next-themes.mjs).
   turbopack: { resolveAlias: { "next-themes": "./lib/next-themes/index.mjs" } },
+  // Name the build in /api/health and in error reports (scripts/release/marker.mjs).
+  env: { RELEASE_COMMIT: commit(), DEPLOY_ENV: deployEnv() },
   async headers() {
     // Baseline hardening for every response, including the Content Security Policy above.
-    return [{ source: "/(.*)", headers: SECURITY_HEADERS }];
+    return [
+      { source: "/(.*)", headers: SECURITY_HEADERS },
+      // Staging is a copy of every page. It must never be in a search index.
+      ...(deployEnv() === "staging" ? [{ source: "/(.*)", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }] : []),
+    ];
   },
   // Never ship browser source maps: DevTools shows only minified bundles, not our original
   // TypeScript. scripts/audit-public.sh fails the deploy if a .map file or sourceMappingURL slips in.
