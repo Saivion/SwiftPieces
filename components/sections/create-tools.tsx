@@ -3,14 +3,16 @@ import { ProBadge } from "@/components/ui/pro-badge";
 import { proPlans } from "@/lib/pro-catalog";
 import { pro } from "@/lib/site";
 import { cn } from "@/lib/cn";
+import { ICON_STUDIO_PUBLIC } from "@/lib/icon-studio/release";
 
 /** The creative tools as Pro lists them (SwiftPiecesPro lib/product.ts `tools` and `comingTools`). */
 const LIVE = [
   { id: "studio", name: "Screenshot Studio", href: "/create/screenshots" },
   { id: "playground", name: "Playground", href: "/playground" },
-  { id: "iconstudio", name: "App Icon Studio", href: "/create/app-icons" },
+  ...(ICON_STUDIO_PUBLIC ? [{ id: "iconstudio", name: "App Icon Studio", href: "/create/app-icons" }] : []),
 ];
 const COMING = [
+  ...(ICON_STUDIO_PUBLIC ? [] : [{ id: "iconstudio", name: "App Icon Studio" }]),
   { id: "shaders", name: "Shader Lab" },
   { id: "motion", name: "Motion Lab" },
 ];
@@ -69,7 +71,7 @@ export function CreateTools({ className }: { className?: string }) {
       <div className="min-w-0">
         <p className="flex items-center gap-2 text-[18px] leading-tight font-medium tracking-[-0.015em]">Creative Suite<ProBadge tone="addon" size="sm" label="Add-on" /></p>
         <p className="mt-2 max-w-[560px] text-[14px] leading-5 text-muted">
-          Every creative tool, now and later. Pro, Pro and Games, and Team include them all. On its own, a tool is ${proPlans.tool}, once, for life. Every tool is free to try here. Exporting from Screenshot Studio and the Xcode files from App Icon Studio come with their add-on, the suite or Pro.
+          Every creative tool, now and later. Pro, Pro and Games, and Team include them all. On its own, a tool is ${proPlans.tool}, once, for life. Every tool is free to try here. Exporting from Screenshot Studio comes with its add-on, the suite or Pro.
         </p>
         <ul aria-label="Creative tools: live and on the way" className="mt-4 flex flex-wrap gap-2">
           {LIVE.map((t) => <li key={t.id}><a href={t.href} className="chip transition-colors hover:text-foreground">{t.name} · ${proPlans.tool}</a></li>)}
