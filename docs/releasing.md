@@ -37,6 +37,10 @@ Then revert the change on `main` too. The next build of `main` releases whatever
 
 A rollback changes code only. Storage stays as it is, so a new version must be able to live with what the old one wrote, and the other way round.
 
+## Changes a release doesn't carry
+
+A release moves traffic between versions, and a version holds the code, bindings and variables. Domains, routes, cron times and `observability` in `wrangler.jsonc` belong to the Worker itself. After changing one of those, run `npx wrangler triggers deploy` for routes and crons, or set it in the dashboard.
+
 ## Trying it
 
 | Command | What it does |
