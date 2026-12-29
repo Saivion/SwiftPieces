@@ -20,17 +20,17 @@ export type Promo = {
 export const promoKey = (id: string) => `sp-promo-${id}`;
 
 /**
- * Pro's Christmas sale (Pro lib/product.ts `advent.d24`): every plan 50% off, Pro $99, from midnight
- * Pacific on Christmas Eve through Dec 26. Its bar shows only inside that window (promo-boot.js) and
- * counts down to the end. After it ends, set `promo` back to `regularPromo`.
+ * Pro's New Year sale (Pro lib/product.ts `newYear`): every plan 50% off again, Pro $99, from Dec 29
+ * through Jan 1, Pacific. Its bar shows only inside that window (promo-boot.js) and counts down to the
+ * end. After it ends, set `promo` back to `regularPromo`.
  */
-const christmas: Promo = {
-  id: "christmas-2026",
-  message: "Christmas: 50% off Pro, Games and Team.",
+const newYear: Promo = {
+  id: "new-year-2027",
+  message: "New Year: 50% off Pro, Games and Team.",
   emphasis: "Pro is $99.",
-  short: "Christmas: 50% off.",
-  startsAt: "2026-12-24T08:00:00Z",
-  endsAt: "2026-12-27T08:00:00Z",
+  short: "New Year: 50% off.",
+  startsAt: "2026-12-29T08:00:00Z",
+  endsAt: "2027-01-02T08:00:00Z",
   cta: { label: "See prices", href: `${pro.pricing}#pricing` },
 };
 
@@ -47,4 +47,4 @@ export const regularPromo: Promo = {
  * The announcement bar over the marketing pages (components/announce/promo-bar.tsx), the same words
  * as Pro's bar, its price from lib/pro-catalog.ts. Set to null to take the bar down.
  */
-export const promo: Promo | null = christmas;
+export const promo: Promo | null = newYear;
