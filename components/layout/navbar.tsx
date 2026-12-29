@@ -15,6 +15,7 @@ import { pro } from "@/lib/site";
 import { PromoBar } from "@/components/announce/promo-bar";
 import { prefetchSearch } from "@/components/search/search-dialog";
 import type { Promo } from "@/lib/promo";
+import { ICON_STUDIO_PUBLIC } from "@/lib/icon-studio/release";
 
 type NavLink = { label: string; href: string; badge?: string };
 type MenuItem = NavLink & { desc: string; icon: Parameters<typeof SectionIcon>[0]["kind"]; /** The icon's colour, when it isn't the text's. */ tone?: string; /** How many it holds, on the right of the row. */ count?: number };
@@ -43,7 +44,8 @@ const library: MenuItem[] = [
 ];
 const create: MenuItem[] = [
   { label: "Screenshot Studio", href: "/create/screenshots", desc: "App Store screenshots in every size", icon: "screens", badge: "New", tone: "text-[#ff0000]" },
-  { label: "App Icon Studio", href: "/create/app-icons", desc: "A Liquid Glass app icon, ready for Xcode", icon: "iconstudio", badge: "New", tone: "text-[#ff0000]" },
+  // App Icon Studio returns here once it is finalized (lib/icon-studio/release.ts).
+  ...(ICON_STUDIO_PUBLIC ? [{ label: "App Icon Studio", href: "/create/app-icons", desc: "A Liquid Glass app icon, ready for Xcode", icon: "iconstudio", badge: "New", tone: "text-[#ff0000]" } as MenuItem] : []),
   { label: "Apps", href: "/apps", desc: "Remix real app screens in the Playground", icon: "playground", badge: "Beta", tone: "text-[#ff0000]" },
   { label: "Styles", href: "/styles", desc: "Make one theme for every screen and app", icon: "style", tone: "text-[#ff0000]" },
   // Saivion's own store: a one-off logo for the app you build here. Opens tinypersonas.com.

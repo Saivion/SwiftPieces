@@ -7,6 +7,7 @@ import { DuoIcon, type DuoName } from "@/components/icons/duo";
 import { display } from "@/components/landing/type";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/cn";
+import { ICON_STUDIO_PUBLIC } from "@/lib/icon-studio/release";
 
 /*
  * Create: the tools you use in the browser, on one screen. The title holds the left column; every
@@ -30,7 +31,8 @@ export const tools: Tool[] = [
   { id: "styles", name: "Styles", status: "live", href: "/styles", line: "Pick fonts, colours and corners once and every screen follows.", icon: <SectionIcon kind="style" tone="text-current" /> },
   { id: "icons", name: "App Icons", status: "soon", line: "A one-off app icon made by hand, by TinyPersonas.", icon: <SectionIcon kind="appicon" tone="text-current" /> },
   { id: "shaders", name: "Shader Lab", status: "soon", line: "Tune SwiftUI Metal shaders on a live phone and copy the function.", icon: <Ico name="circle-half" /> },
-  { id: "iconstudio", name: "App Icon Studio", status: "new", href: ICON_STUDIO_PATH, line: "Turn your logo into a Liquid Glass app icon, ready for Xcode.", icon: <Ico name="pen-nib" /> },
+  // Coming soon until finalized (lib/icon-studio/release.ts): no link, the tile blurs like the other tools on the way.
+  { id: "iconstudio", name: "App Icon Studio", status: ICON_STUDIO_PUBLIC ? "new" : "soon", href: ICON_STUDIO_PUBLIC ? ICON_STUDIO_PATH : undefined, line: "Turn your logo into a Liquid Glass app icon, ready for Xcode.", icon: <Ico name="pen-nib" /> },
   { id: "springs", name: "Motion Lab", status: "soon", line: "Shape springs and transitions by feel, then copy one line of Swift.", icon: <Ico name="wave-sine" /> },
 ];
 const by = (id: string) => tools.find((t) => t.id === id)!;
