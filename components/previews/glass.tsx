@@ -4,6 +4,7 @@ import { accent, blocks, font, ground, ink, signal, surface } from "./palette";
 import { pressScale, reduced, roles, rubberBand, t as tr, tiers, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, budStyle, liquid } from "./piece-liquid";
 import { usePieceSound, type Cue } from "./piece-sound";
+import { setTimeout, clearTimeout, setInterval, clearInterval } from "@/lib/page-timers";
 
 /* Glass: GlassSurface, GlassActionMenu, GlassSegments. Each preview shows the component and nothing
    else, sized in container units so it scales from the grid card to the docs header. The stage is
@@ -63,7 +64,7 @@ export function GlassSurfacePreview() {
   useEffect(() => {
     let n = 0;
     const timers = new Set<number>();
-    const later = (ms: number, fn: () => void) => { const id = window.setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); };
+    const later = (ms: number, fn: () => void) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); };
     const loop = setInterval(() => {
       const touch = TOUCHES[n++ % TOUCHES.length];
       const place = (at: [number, number]) => setPools((all) => all.map((pt, k) => (k === touch.i ? at : pt)));
@@ -178,7 +179,7 @@ export function GlassActionMenuPreview() {
       [4530, () => { setCheck(false); setFired(-1); setHover(-1); }],
     ];
     let timers: number[] = [];
-    const run = () => { timers = steps.map(([t, fn]) => window.setTimeout(fn, t)); };
+    const run = () => { timers = steps.map(([t, fn]) => setTimeout(fn, t)); };
     run(); const loop = setInterval(run, 5600);
     return () => { clearInterval(loop); timers.forEach(clearTimeout); };
   }, []);

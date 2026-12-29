@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { accent, font, ground, ink, signal } from "./palette";
 import { curve, pressScale, t } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Waveform Scrub: a 42 second voice note, as the Swift piece draws it. A red play button joined to a glass capsule

@@ -3,6 +3,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { accent, blocks, font, ground, ink, signal } from "./palette";
 import { curve, follow, ms, reduced, roles, rubberBand, settleTime, springValue, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, budStyle } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /* Media: PhotoViewer and StoryStrip. Each preview shows the component and nothing else (FREE-V2.1):
    no gallery entry point, no story-app header. The stage is 4:3 (100cqw by 75cqw); 1 iOS point is
@@ -148,7 +149,7 @@ export function PhotoViewerPreview() {
   const [i, setI] = useState(0);
   useEffect(() => {
     if (reduced()) return;
-    const id = window.setTimeout(() => setI((i + 1) % VIEW.length), VIEW[i].ms);
+    const id = setTimeout(() => setI((i + 1) % VIEW.length), VIEW[i].ms);
     return () => clearTimeout(id);
   }, [i]);
   const st = VIEW[i], m = st.move, zoomed = st.s > 1;

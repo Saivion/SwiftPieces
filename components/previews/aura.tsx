@@ -3,6 +3,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, font, ground, signal, surface } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 import { MorphText } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /* Aura: Slide to Pay and Split Stepper. The house aura is five soft lights (red, coral, hot pink, blush and a deep
    red) drifting round a control's edge as one blended gradient: a wide dim bloom and a faint coloured edge, gathered
@@ -81,7 +82,7 @@ function useLoop(script: (wait: (ms: number) => Promise<void>) => Promise<void>)
     let alive = true;
     const timers = new Set<number>();
     const wait = (ms: number) => new Promise<void>((resolve) => {
-      const id = window.setTimeout(() => { timers.delete(id); if (alive) resolve(); }, ms);
+      const id = setTimeout(() => { timers.delete(id); if (alive) resolve(); }, ms);
       timers.add(id);
     });
     (async () => { while (alive) await script(wait); })();

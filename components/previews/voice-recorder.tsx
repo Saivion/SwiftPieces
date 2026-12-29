@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { accent, font, ground, ink, signal } from "./palette";
 import { curve, pressScale, rubberBand, t } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Voice Recorder: the hold-to-record button beside a "Message" field, as the Swift piece draws it. The field is a

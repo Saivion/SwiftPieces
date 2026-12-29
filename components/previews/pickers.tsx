@@ -5,6 +5,7 @@ import { accent, font, ground, ink, surface } from "./palette";
 import { curve, shake, t, tiers, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 import { usePieceSound } from "./piece-sound";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * The 2026-10-27 pickers and controls: Liquid Switch, Page Dots, Choice Group, Swatch Picker, Time Slot Picker,

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { accent, blocks, font, ground, groundHex, ink, signal, shade } from "./palette";
 import { follow, ms, pressScale, roles, rubberBand, settleTime, springValue, t, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Photo Cropper: the photo in its dark well under a square frame, then the interaction. Two fingers land on the

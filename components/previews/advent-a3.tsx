@@ -3,6 +3,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, font, ground, signal, shade } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /* Mention Field, Reschedule Drag and Face ID Button. Each loops through what the Swift piece does: an @ growing a
    glass list of people and landing as a mention, an event lifted and dragged to a new time, and the button scanning
@@ -37,7 +38,7 @@ function useLoop(script: (wait: (ms: number) => Promise<void>) => Promise<void>)
     let alive = true;
     const timers = new Set<number>();
     const wait = (ms: number) => new Promise<void>((resolve) => {
-      const id = window.setTimeout(() => { timers.delete(id); if (alive) resolve(); }, ms);
+      const id = setTimeout(() => { timers.delete(id); if (alive) resolve(); }, ms);
       timers.add(id);
     });
     (async () => { while (alive) await script(wait); })();

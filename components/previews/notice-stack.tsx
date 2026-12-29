@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { accent, blocks, font, ground, ink, signal } from "./palette";
 import { pressScale, t, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Notice Stack: in-app notices piled the way notification stacks are. Rest is a pile of three: the newest notice on

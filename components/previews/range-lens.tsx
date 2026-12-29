@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { accent, font, ground, ink, signal } from "./palette";
 import { curve, ms, reduced, t } from "./piece-motion";
 import { Liquid, LiquidGroup, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Range Lens: a year of daily steps. The readout names the window's average and its dates, the detail chart draws the

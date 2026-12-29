@@ -3,6 +3,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, blocks, font, ground, ink, shade } from "./palette";
 import { curve, follow, ms, pressScale, t, tiers } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Link Preview: a large card and a compact card for two links. The cards are content; the host sits on a small

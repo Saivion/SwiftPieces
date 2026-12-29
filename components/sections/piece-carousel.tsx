@@ -6,6 +6,7 @@ import { Parallax, Stage } from "@/components/sections/stage";
 import { IPhone } from "@/components/visual/iphone";
 import { SkeletonBookingBar, SkeletonField, SkeletonHeader, SkeletonLog, SkeletonNav, SkeletonSection, SkeletonStat, SkeletonStay, SkeletonTask, SkeletonWeek, Slot } from "@/components/visual/skeleton";
 import { cn } from "@/lib/cn";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /**
  * The CLI row's visual: one piece at a time on a showcase stage, and a rail naming every piece.

@@ -2,6 +2,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { accent, font, ground, shade } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /* Section Fold. The loop does what the Swift piece does: a tap on a section title folds its rows into a stack of
    cards with an outline count while the next section slides up, and a second tap deals them back out. The stage is 4:3;
@@ -34,7 +35,7 @@ function useLoop(script: (wait: (ms: number) => Promise<void>) => Promise<void>)
     let alive = true;
     const timers = new Set<number>();
     const wait = (ms: number) => new Promise<void>((resolve) => {
-      const id = window.setTimeout(() => { timers.delete(id); if (alive) resolve(); }, ms);
+      const id = setTimeout(() => { timers.delete(id); if (alive) resolve(); }, ms);
       timers.add(id);
     });
     (async () => { while (alive) await script(wait); })();

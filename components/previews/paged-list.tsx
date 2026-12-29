@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { accent, font, ground, signal } from "./palette";
 import { pressScale, rubberBand, t, type Role } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, budStyle, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Paged List: the list scrolls up, the footer's glass bubble spins while the next page loads and its rows land in

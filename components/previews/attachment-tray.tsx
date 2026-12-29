@@ -3,6 +3,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { accent, blocks, font, ground, signal } from "./palette";
 import { curve, pressScale, t, tiers, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, budStyle } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Attachment Tray: a liquid glass add tile with the count, then photo tiles. Two picks drop onto the end of the strip
