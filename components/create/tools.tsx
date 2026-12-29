@@ -190,7 +190,7 @@ export function CreateTools() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <Tile t={by("screenshots")} big panel={row} className="sm:col-span-2" />
-            {["playground", "iconstudio", "styles", "icons", "shaders", "springs"].map((id) => <Tile key={id} t={by(id)} panel={row} />)}
+            {["playground", "styles", "iconstudio", "icons", "shaders", "springs"].map((id) => <Tile key={id} t={by(id)} panel={row} />)}
             <Suggest panel={row} />
           </div>
         </div>
