@@ -88,6 +88,23 @@ function useCardMotion(def: CardDef, wave: number, leaving: boolean, easing: str
   return ref;
 }
 
+/** The cards a phone shows, kept in step with `.bento-grid` in app/globals.css. */
+const PHONE_CARDS = new Set<CardId>(["chart", "rings", "toggle", "react", "timer", "seg", "pay"]);
+const WIDE_QUERY = "(min-width: 768px)";
+
+/** Whether the grid shows all nineteen cards (768px and up). True until the first effect. */
+function useWide(): boolean {
+  const [wide, setWide] = useState(true);
+  useEffect(() => {
+    const mq = window.matchMedia(WIDE_QUERY);
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return wide;
+}
+
 type Props = {
   theme: Theme;
   scheme: Scheme;
@@ -177,6 +194,10 @@ export function BentoCanvas({ theme, scheme, surfaces, wave, leaving, flash, spo
     if (still) stillClock();
   }, [still]);
   useClockHold(offscreen || still);
+  // A phone shows seven of the nineteen cards (app/globals.css .bento-grid); the other twelve are
+  // display: none there but still redrew on every frame of the clock. Below 768px only the seven
+  // that show are drawn. The first render draws all nineteen, as the server does.
+  const wide = useWide();
 
   const body = (id: CardId): ReactNode => {
     switch (id) {
@@ -208,7 +229,7 @@ export function BentoCanvas({ theme, scheme, surfaces, wave, leaving, flash, spo
         <div className="bento-grid size-full">
           {CARDS.map((def) => (
             <BentoTile key={def.id} def={def} ground={ground(def.tone)} style={def.tone === "inverse" ? inverseVars : undefined} ink={def.tone === "inverse" ? (inverseVars as Record<string, string>)["--bc-ink"] : text} scheme={def.tone === "inverse" ? (scheme === "light" ? "dark" : "light") : scheme} wave={wave} leaving={leaving} flash={flash} spot={spot} easing={easing}>
-              {body(def.id)}
+              {wide || PHONE_CARDS.has(def.id) ? body(def.id) : null}
             </BentoTile>
           ))}
         </div>
