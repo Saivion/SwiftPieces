@@ -53,7 +53,9 @@ const CSP = [
   `img-src 'self' data: blob: https://is1-ssl.mzstatic.com ${MEDIA_ORIGIN}`,
   `media-src 'self' blob: ${MEDIA_ORIGIN}`,
   `connect-src 'self' ${PRO_ORIGIN}${POSTHOG_CONNECT ? ` ${POSTHOG_CONNECT}` : ""}${DATABUDDY ? " https://basket.databuddy.cc" : ""}${dev ? " ws: http://localhost:* http://127.0.0.1:*" : ""}`,
-  ...(POSTHOG_ORIGIN ? ["worker-src 'self' blob:"] : []),
+  // Blob workers: PostHog's session recorder and Foundation Light (lib/foundation-light.js starts its drawing
+  // worker from its own source, so the first frame waits for no download). Without this, it draws on the page.
+  "worker-src 'self' blob:",
   // The Pro site's hidden token page (lib/pro-bridge.ts) is the only frame this site loads. While it
   // loads, Clerk may pass it through its own host (the Frontend API) to refresh the session.
   // The advent page embeds the iPhone Duo simulator (components/advent/duo-stage.tsx).
