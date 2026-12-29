@@ -14,8 +14,11 @@ export default defineCloudflareConfig({
   // Without a queue OpenNext uses a no-op, so ISR pages never refresh after the build: the visit
   // count and GitHub star count would stay at their build-time values until the next deploy.
   queue: memoryQueue,
-  // Off: interception answers segment prefetch requests (`next-router-segment-prefetch`) with the
-  // whole cached page, and the client then re-requests the segment in a loop. ISR pages are still
-  // served from the incremental cache, through Next's router. The audit script checks this.
-  enableCacheInterception: false,
+  // Prerendered pages are answered from the incremental cache by OpenNext's routing layer, before
+  // the Next server bundle is loaded: a request on a new isolate no longer waits for that bundle.
+  // It was off because @opennextjs/aws answered segment prefetches (`next-router-segment-prefetch`)
+  // with the whole page, and the client re-requested them in a loop. 4.2.0 (pinned by
+  // @opennextjs/cloudflare) answers each with its own segment (`segmentData`) or leaves it to Next.
+  // The audit script checks that the installed version still does.
+  enableCacheInterception: true,
 });
