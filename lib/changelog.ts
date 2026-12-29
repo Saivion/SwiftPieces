@@ -7,6 +7,22 @@ import type { ChangelogEntry } from "@/components/changelog/changelog-grid";
  */
 export const changelog: ChangelogEntry[] = [
   {
+    slug: "faster",
+    date: "Dec 29, 2026",
+    title: "A faster site",
+    summary: "Pages open sooner, search opens at once and scrolling is smoother, on slow phones and slow networks too.",
+    points: [
+      "Search opens the moment you press ⌘K, even on a busy page or an older phone.",
+      "Pages you have visited before come back from a data centre near you, so they load faster.",
+      "Scrolling the home page and the components library is smoother. Previews you can see keep playing, and ones off screen rest.",
+      "The site shows your light or dark theme from the first frame, with no flash.",
+      "Long pieces open faster in the Code tab.",
+      "On a slow or dropped connection, the site uses less data and recovers instead of breaking.",
+    ],
+    visual: "spark",
+    tint: "red",
+  },
+  {
     slug: "clear-glass",
     date: "Dec 18, 2026",
     title: "A new design",
