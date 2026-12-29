@@ -1,4 +1,5 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, font, ground, signal } from "./palette";
 import { curve, ms, pressScale, reduced, t } from "./piece-motion";
@@ -185,7 +186,7 @@ export function AddressFieldPreview() {
   const listBud: CSSProperties = { ...placed, opacity: listOut ? 1 : 0, transition: `${placed.transition}, opacity 0s linear ${listOut ? 0 : ms(liquid.home) + 40}ms` };
   return (
     <div className="absolute inset-0" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 400 }}>
-      <style>{`@keyframes af-spin{to{transform:rotate(360deg)}}@keyframes af-caret{0%,49%{opacity:1}50%,100%{opacity:0}}@keyframes af-pop{from{transform:scale(.6);opacity:0;filter:blur(4px)}to{transform:none;opacity:1;filter:none}}@keyframes af-in{from{opacity:0}to{opacity:1}}@keyframes af-out{from{opacity:1}to{opacity:0}}`}</style>
+      <PreviewStyle>{`@keyframes af-spin{to{transform:rotate(360deg)}}@keyframes af-caret{0%,49%{opacity:1}50%,100%{opacity:0}}@keyframes af-pop{from{transform:scale(.6);opacity:0;filter:blur(4px)}to{transform:none;opacity:1;filter:none}}@keyframes af-in{from{opacity:0}to{opacity:1}}@keyframes af-out{from{opacity:1}to{opacity:0}}`}</PreviewStyle>
       <div style={{ position: "absolute", left: "50%", top: u(60), width: u(430), transform: "translateX(-50%)" }}>
         <LiquidGroup unit={u(1)} axis="both">
           {/* The field, above the list so the list at home slips under it, with the accessory bubble beside its end. */}

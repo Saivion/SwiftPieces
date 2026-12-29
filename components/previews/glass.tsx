@@ -1,4 +1,5 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, blocks, font, ground, ink, signal, surface } from "./palette";
 import { pressScale, reduced, roles, rubberBand, t as tr, tiers, type Spring } from "./piece-motion";
@@ -555,7 +556,7 @@ export function GlassModeBarPreview() {
           </div>
         </LiquidGroup>
       </div>
-      <style>{"@keyframes mb-wave{from{transform:scaleY(.45)}to{transform:scaleY(1)}}@media (prefers-reduced-motion: reduce){[style*='mb-wave']{animation:none!important}}"}</style>
+      <PreviewStyle>{"@keyframes mb-wave{from{transform:scaleY(.45)}to{transform:scaleY(1)}}@media (prefers-reduced-motion: reduce){[style*='mb-wave']{animation:none!important}}"}</PreviewStyle>
     </Stage>
   );
 }
@@ -678,7 +679,7 @@ export function GlassQuickAddPreview() {
           </div>
         </LiquidGroup>
       </div>
-      <style>{"@keyframes ab-caret{0%,100%{opacity:1}50%{opacity:0}}@keyframes qa-spin{to{transform:rotate(360deg)}}"}</style>
+      <PreviewStyle>{"@keyframes ab-caret{0%,100%{opacity:1}50%{opacity:0}}@keyframes qa-spin{to{transform:rotate(360deg)}}"}</PreviewStyle>
     </Stage>
   );
 }

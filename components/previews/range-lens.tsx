@@ -1,4 +1,5 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { accent, font, ground, ink, signal } from "./palette";
 import { curve, ms, reduced, t } from "./piece-motion";
@@ -266,7 +267,6 @@ function Days({ color, fill }: { color: string; fill?: boolean }) {
   );
 }
 
-const properties = "@property --rl-fill{syntax:'<number>';inherits:true;initial-value:0.62}";
 const keyframes = "@keyframes rl-swap-in{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:none}}@keyframes rl-swap-out{from{opacity:1;filter:none}to{opacity:0;filter:blur(3px)}}@keyframes rl-in{from{opacity:0}to{opacity:1}}";
 
 // ---------------------------------------------------------------- Preview
@@ -292,7 +292,7 @@ export function RangeLensPreview() {
 
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text }}>
-      <style>{properties + keyframes}</style>
+      <PreviewStyle>{keyframes}</PreviewStyle>
 
       {/* Readout: the summary over its dates. */}
       <div className="absolute" style={{ left: u(LEFT), top: u(TOP), display: "flex", flexDirection: "column", gap: u(3) }}>

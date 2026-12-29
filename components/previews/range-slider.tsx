@@ -182,11 +182,6 @@ function thumbOf(k: Held, s: State) {
 const chipWidth = (text: string) => 20 + text.length * 7.6;
 const clamp = (x: number, w: number) => Math.min(Math.max(x, w / 2), W - w / 2);
 const chipTint = t(["background-color", "color"], follow("press", 1));
-/**
- * The span's two edges and the readouts' merge, registered so each animates on its own transition: an edge rides its
- * own thumb, and the merge keeps its spring while a thumb moves under the finger. Inherited, so the chips read it.
- */
-const sliderProperties = "@property --rs-lo{syntax:'<length>';inherits:true;initial-value:0px}@property --rs-hi{syntax:'<length>';inherits:true;initial-value:0px}@property --rs-merge{syntax:'<number>';inherits:true;initial-value:0}";
 
 /**
  * A header number that rolls, glyph by glyph, when it changes with no thumb held, as Swift's `.numericText()`
@@ -282,7 +277,6 @@ export function RangeSliderPreview() {
 
   return (
     <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text }}>
-      <style>{sliderProperties}</style>
       <div className="flex flex-col" style={{ width: u(W), gap: u(40) }}>
         <div className="flex flex-col" style={{ gap: u(10) }}>
           <div className="flex items-baseline tabular-nums" style={{ gap: u(8), fontSize: u(20), fontWeight: 500, lineHeight: 1.2 }}>

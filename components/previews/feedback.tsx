@@ -1,4 +1,5 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, font, ground, ink, radius, signal, status, surface } from "./palette";
 import { cascade, curve, follow, ms, pop, pressScale, reduced, roles, rubberBand, settleTime, shake, springValue, t, type Role } from "./piece-motion";
@@ -31,7 +32,7 @@ const KEYFRAMES = `
 function Stage({ children }: { children: ReactNode }) {
   return (
     <div className="absolute inset-0 grid place-items-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text }}>
-      <style>{KEYFRAMES}</style>
+      <PreviewStyle>{KEYFRAMES}</PreviewStyle>
       {children}
     </div>
   );

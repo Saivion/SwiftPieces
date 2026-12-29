@@ -492,8 +492,6 @@ const STAGGER = Math.min(35, 200 / (people.length - 1));
 /** A pick holds the fold for a beat while the chosen avatar drops back, so the choice reads first. */
 const FOLD_BEAT = 100;
 const FAN_PRESS = pressScale(CLOSED_W, FACE);
-/** The cut between faces rides a registered length, so it can travel on the fan's own spring. */
-const cutProperty = "@property --fs-cut{syntax:'<length>';inherits:false;initial-value:0px}";
 
 /** The elastic spring, firmed up for long travel so no avatar swings into its neighbour's merge distance. */
 function openSpring(i: number): Spring {
@@ -556,7 +554,6 @@ export function FanStackPreview() {
   const homeX = SHOWN * (OPEN_STEP - CLOSED_STEP);
   return (
     <Stage width={FAN_W}>
-      <style>{cutProperty}</style>
       <span ref={tagMeasure} aria-hidden className="pointer-events-none absolute flex" style={{ visibility: "hidden" }}>
         {people.map((name) => <span key={name} className="whitespace-nowrap" style={{ paddingInline: u(10 * FP), fontSize: u(13 * FP), fontWeight: 500 }}>{name}</span>)}
       </span>

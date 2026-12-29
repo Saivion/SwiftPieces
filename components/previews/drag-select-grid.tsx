@@ -1,4 +1,5 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { accent, blocks, font, ground, ink, signal } from "./palette";
 import { cascade, curve, ms, pressScale, t, type Spring } from "./piece-motion";
@@ -316,7 +317,7 @@ function Bar({ count, selecting, pressed }: { count: number; selecting: boolean;
           </div>
         </div>
       </LiquidGroup>
-      <style>{`@keyframes dsg-roll{from{transform:translateY(40%);opacity:0}to{transform:none;opacity:1}}@media (prefers-reduced-motion: reduce){[data-dsg] *{animation:none!important}}`}</style>
+      <PreviewStyle>{`@keyframes dsg-roll{from{transform:translateY(40%);opacity:0}to{transform:none;opacity:1}}@media (prefers-reduced-motion: reduce){[data-dsg] *{animation:none!important}}`}</PreviewStyle>
     </div>
   );
 }

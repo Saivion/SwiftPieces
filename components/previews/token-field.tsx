@@ -1,4 +1,5 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, font, ground, signal } from "./palette";
 import { curve, ms, pressScale, t, type Role } from "./piece-motion";
@@ -221,7 +222,7 @@ export function TokenFieldPreview() {
 
   return (
     <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text }}>
-      <style>{budKeyframes.css}</style>
+      <PreviewStyle>{budKeyframes.css}</PreviewStyle>
       <div className="relative" style={{ width: u(FIELD_W), height: u(STAGE_H) }}>
         <div data-motion className="absolute inset-x-0 top-0" style={{ transform: `translateY(${u(top)})`, transition: t("transform", listRole) }}>
           <LiquidGroup unit={u(1)} axis="both" style={{ width: u(FIELD_W), height: u(fieldH) }}>

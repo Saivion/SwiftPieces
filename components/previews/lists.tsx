@@ -1,4 +1,5 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, font, ground, ink, status, surface } from "./palette";
 import { curve, follow, ms, pop, reduced, roles, rubberBand, t, type Role, type Spring } from "./piece-motion";
@@ -151,7 +152,7 @@ const UTURN = "M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11";
 function Stage({ children, style }: { children: ReactNode; style?: CSSProperties }) {
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, color: ground.text, fontFamily: font.stack, ...style }}>
-      <style>{"@keyframes lp-rise{from{opacity:0;transform:translateY(40%)}to{opacity:1;transform:none}}@keyframes lp-fall{from{opacity:0;transform:translateY(-40%)}to{opacity:1;transform:none}}"}</style>
+      <PreviewStyle>{"@keyframes lp-rise{from{opacity:0;transform:translateY(40%)}to{opacity:1;transform:none}}@keyframes lp-fall{from{opacity:0;transform:translateY(-40%)}to{opacity:1;transform:none}}"}</PreviewStyle>
       {children}
     </div>
   );

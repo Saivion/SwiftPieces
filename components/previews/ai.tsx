@@ -1,4 +1,5 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Center } from "./frame";
 import { accent, blocks, font, ground, ink, groundHex, signal, status, surface } from "./palette";
@@ -120,7 +121,7 @@ function Stage({ children }: { children: ReactNode }) {
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, color: ground.text, fontFamily: font.stack }}>
       {children}
-      <style>{KEYFRAMES}</style>
+      <PreviewStyle>{KEYFRAMES}</PreviewStyle>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { accent, blocks, font, ground, ink, signal, surface } from "./palette";
@@ -424,7 +425,7 @@ export function MatchHighlightPreview() {
           <Icon d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20" size={16} style={{ position: "relative", color: ground.muted }} />
           <span className="relative" style={{ color: q ? ground.text : SUBTLE }}>{q || "Search recipes"}</span>
           <span className="relative" style={{ width: u(2), height: u(18), marginLeft: u(-8), background: accent.main, animation: "mh-blink 1s steps(1) infinite" }} />
-          <style>{"@keyframes mh-blink{50%{opacity:0}}"}</style>
+          <PreviewStyle>{"@keyframes mh-blink{50%{opacity:0}}"}</PreviewStyle>
         </div>
         <div className="flex flex-col" style={{ padding: `0 ${u(8)}`, gap: u(2) }}>
           {MH_TITLES.map((title) => {

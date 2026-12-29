@@ -1,4 +1,5 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { accent, blocks, font, ground, ink, paper, signal } from "./palette";
 import { pressScale, rubberBand, t } from "./piece-motion";
@@ -285,7 +286,7 @@ export function NowPlayingPreview() {
   return (
     // A little more room under the player than over it, for the card dragged down.
     <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 400, paddingBottom: u(16) }}>
-      <style>{KEYFRAMES}</style>
+      <PreviewStyle>{KEYFRAMES}</PreviewStyle>
       <div style={{ position: "relative", width: u(W), height: u(ROOM), flexShrink: 0, transform: `scale(${K})` }}>
         {/* Dragged down, the whole player follows the finger; let go, it springs home as the card folds. */}
         <div data-motion style={{ position: "absolute", inset: 0, transform: `translateY(${u(drop)})`, transition: s.tracked && s.drop !== undefined ? tracking(["transform"], s.ms) : t("transform", "dismiss") }}>

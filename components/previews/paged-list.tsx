@@ -1,4 +1,5 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, font, ground, signal } from "./palette";
 import { pressScale, rubberBand, t, type Role } from "./piece-motion";
@@ -187,7 +188,7 @@ export function PagedListPreview() {
   const scroll = s.jump ? "none" : `${s.back ? t("transform", "rebound") : coast(s.glide ?? s.ms)}, ${t("opacity", s.hidden ? "dismiss" : "reveal")}`;
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, color: ground.text, fontFamily: font.stack, fontWeight: 400, maskImage: "linear-gradient(to bottom, transparent, #000 8%, #000 90%, transparent)", WebkitMaskImage: "linear-gradient(to bottom, transparent, #000 8%, #000 90%, transparent)" }}>
-      <style>{"@keyframes pl-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){[data-pl] *{animation:none!important}}"}</style>
+      <PreviewStyle>{"@keyframes pl-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){[data-pl] *{animation:none!important}}"}</PreviewStyle>
       <div data-pl className="absolute left-1/2" style={{
         top: u(TOP), width: u(440), marginLeft: u(-220),
         transform: `translateY(${u(-s.y)})`, opacity: s.hidden ? 0 : 1,
