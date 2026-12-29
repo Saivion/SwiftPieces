@@ -31,7 +31,7 @@ export const tools: Tool[] = [
   { id: "styles", name: "Styles", status: "live", href: "/styles", line: "Pick fonts, colours and corners once and every screen follows.", icon: <SectionIcon kind="style" tone="text-current" /> },
   { id: "icons", name: "App Icons", status: "soon", line: "A one-off app icon made by hand, by TinyPersonas.", icon: <SectionIcon kind="appicon" tone="text-current" /> },
   { id: "shaders", name: "Shader Lab", status: "soon", line: "Tune SwiftUI Metal shaders on a live phone and copy the function.", icon: <Ico name="circle-half" /> },
-  // Coming soon until finalized (lib/icon-studio/release.ts): no link, the tile blurs like the other tools on the way.
+  // Hidden from /create until finalized (lib/icon-studio/release.ts): not in the grid, not even as Soon.
   { id: "iconstudio", name: "App Icon Studio", status: ICON_STUDIO_PUBLIC ? "new" : "soon", href: ICON_STUDIO_PUBLIC ? ICON_STUDIO_PATH : undefined, line: "Turn your logo into a Liquid Glass app icon, ready for Xcode.", icon: <Ico name="pen-nib" /> },
   { id: "springs", name: "Motion Lab", status: "soon", line: "Shape springs and transitions by feel, then copy one line of Swift.", icon: <Ico name="wave-sine" /> },
 ];
@@ -190,7 +190,7 @@ export function CreateTools() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <Tile t={by("screenshots")} big panel={row} className="sm:col-span-2" />
-            {["playground", "styles", "iconstudio", "icons", "shaders", "springs"].map((id) => <Tile key={id} t={by(id)} panel={row} />)}
+            {["playground", "styles", ...(ICON_STUDIO_PUBLIC ? ["iconstudio"] : []), "icons", "shaders", "springs"].map((id) => <Tile key={id} t={by(id)} panel={row} />)}
             <Suggest panel={row} />
           </div>
         </div>
