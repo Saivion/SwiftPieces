@@ -91,6 +91,9 @@ function patternDestination(freePath: string): string {
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // next-themes with one fix: it no longer restyles the whole page on every load to apply the theme
+  // <html> already has (lib/next-themes/index.mjs, from scripts/vendor-next-themes.mjs).
+  turbopack: { resolveAlias: { "next-themes": "./lib/next-themes/index.mjs" } },
   async headers() {
     // Baseline hardening for every response, including the Content Security Policy above.
     return [{ source: "/(.*)", headers: SECURITY_HEADERS }];
