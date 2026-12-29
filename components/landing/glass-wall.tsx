@@ -5,6 +5,7 @@ import { usePreviewMount } from "@/components/previews/frame";
 import { useInView } from "@/lib/use-in-view";
 import { Parallax, Tilt } from "@/components/sections/stage";
 import { cn } from "@/lib/cn";
+import { PreviewSlot } from "@/components/previews/placeholder";
 
 /**
  * The Free home hero's visual, Clear glass (2026-12-16, the C10-Home boards): a calm wall of whole pieces
@@ -152,9 +153,7 @@ export function GlassWall({ className }: { className?: string }) {
                   {/* The same stage PreviewFrame draws with tone "clear". Each well is its own layer (will-change), so the
                       browser lays out the wall's few hundred moving parts per well instead of across the whole tilted
                       wall: building layers took about 3.5x less time each frame (2026-12-27). */}
-                  <div data-well className="stage-clear relative isolate size-full overflow-hidden font-normal select-none [container-type:size] will-change-transform">
-                    {inView && shown?.[i] ? <PiecePreview name={name} /> : null}
-                  </div>
+                  <Well name={name} show={inView && Boolean(shown?.[i])} />
                 </div>
               ))}
             </div>
@@ -163,5 +162,19 @@ export function GlassWall({ className }: { className?: string }) {
       </div>
       </WallPlaying>
     </Tilt>
+  );
+}
+
+/** One well. It tells its preview where it is, so wells on screen mount first (components/previews/index.tsx). */
+function Well({ name, show }: { name: string; show: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  return (
+    <div ref={ref} data-well className="stage-clear relative isolate size-full overflow-hidden font-normal select-none [container-type:size] will-change-transform">
+      {show ? (
+        <PreviewSlot value={{ placeholder: null, ref }}>
+          <PiecePreview name={name} />
+        </PreviewSlot>
+      ) : null}
+    </div>
   );
 }
