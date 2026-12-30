@@ -9,7 +9,7 @@ import { FoundationLight } from "@/components/visual/foundation-light";
 import { Reveal, RevealGroup, RevealItem } from "@/components/effects/reveal";
 import { cn } from "@/lib/cn";
 import { pro } from "@/lib/site";
-import { featuredTemplates, namesWithMore, proCatalog, proCountsLabel, proGames, proPlans, remixingPoint } from "@/lib/pro-catalog";
+import { proCardSrc, featuredTemplates, namesWithMore, proCatalog, proCountsLabel, proGames, proPlans, remixingPoint } from "@/lib/pro-catalog";
 import { getRegistryIndex } from "@/lib/registry";
 
 // Marketing copy only. Counts and names come from lib/pro-catalog.ts, the one hand-maintained copy of Pro's catalog.
@@ -95,7 +95,7 @@ export function ProHero() {
 function TemplatePreview({ id }: { id: Template["id"] }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- optimized stills shared with Explore Pro
-    <img src={`/pro-cards/${id}.webp`} alt="" loading="lazy" decoding="async" className="size-full bg-[#1f1f1f] object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
+    <img src={proCardSrc(id)} alt="" loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
   );
 }
 

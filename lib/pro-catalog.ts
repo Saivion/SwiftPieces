@@ -158,3 +158,6 @@ export const proPlans = {
   /** What the suite costs once every tool on the shelf has landed; today's price rises toward it (Pro `creativeSuite.fullPrice`). */
   suiteFull: 109,
 } as const;
+
+/** The card directory is browser-cached for a day. Use the same revision in grids, hover previews and landing tiles. */
+export const proCardSrc = (id: string) => `/pro-cards/${id}.webp?v=foundation-light`;

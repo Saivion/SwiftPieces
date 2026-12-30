@@ -3,7 +3,7 @@ import { Button, Arrow } from "@/components/ui/button";
 import { Panel, PanelBody, PanelMedia } from "@/components/ui/panel";
 import { NewBadge } from "@/components/ui/new-badge";
 import { pro, site } from "@/lib/site";
-import { proGames, proGamesNav } from "@/lib/pro-catalog";
+import { proCardSrc, proGames, proGamesNav } from "@/lib/pro-catalog";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { cn } from "@/lib/cn";
 
@@ -32,7 +32,7 @@ function External({ className }: { className?: string }) {
 /**
  * Explore Pro in the docs: Pro's screens, flows or templates as cards. A flow card names its app and
  * kind and carries its size (screens and steps), as on Pro's own flow cards. The images are stills of Pro's own
- * library cards (scripts/pro-cards/capture.ts); every card opens that item on pro.swiftpieces.com.
+ * library cards (Pro's scripts/pro-card-stills.mjs); every card opens that item on pro.swiftpieces.com.
  */
 export function ProCardGrid({ type }: { type: ProCardType }) {
   const { label, plural, listing } = meta[type];
@@ -55,7 +55,7 @@ export function ProCardGrid({ type }: { type: ProCardType }) {
               <PanelMedia>
                 {/* eslint-disable-next-line @next/next/no-img-element -- static stills; next/image would re-encode them per width for no gain */}
                 <img
-                  src={`/pro-cards/${card.id}.webp`}
+                  src={proCardSrc(card.id)}
                   alt={`${card.title}, a SwiftPieces Pro ${label.toLowerCase()}`}
                   loading={i < (wide ? 2 : 3) ? "eager" : "lazy"}
                   decoding="async"
