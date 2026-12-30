@@ -41,7 +41,7 @@ jobs:
   release:
     name: Release
     if: github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[skip release]')
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 5
     # The only workflow that writes to the repo, and all it writes is a tag and a release, for code
     # that is already on main. It reads which pull request each commit came from, to link it.
@@ -52,7 +52,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: useblacksmith/checkout@v1
         with:
           # Every commit and tag, to find the last release and what changed since.
           fetch-depth: 0

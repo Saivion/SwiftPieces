@@ -12,13 +12,13 @@ permissions:
 jobs:
   secrets:
     name: Secret scan (gitleaks)
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     # gitleaks reads PR commits and comments on the PR when it finds a leaked secret.
     permissions:
       contents: read
       pull-requests: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: useblacksmith/checkout@v1
         with:
           fetch-depth: 0
       - uses: gitleaks/gitleaks-action@v3
@@ -27,9 +27,9 @@ jobs:
 
   web:
     name: Web (build, OpenNext, bundle gate, public-safety audit)
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
-      - uses: actions/checkout@v7
+      - uses: useblacksmith/checkout@v1
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc

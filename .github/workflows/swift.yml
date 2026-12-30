@@ -15,7 +15,7 @@ permissions:
 jobs:
   swift:
     name: Swift (type-check every piece against the iOS 26 SDK)
-    runs-on: macos-26
+    runs-on: blacksmith-6vcpu-macos-26
     steps:
       - uses: actions/checkout@v7
       # Runner images name Xcode with its full version (Xcode_26.0.app, Xcode_26.1.app, ...), so pick
