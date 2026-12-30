@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { accent, blocks, font, ground, ink, signal, status, surface } from "./palette";
 import { cascade, curve, follow, ms, pop, pressScale, reduced, roles, t, type Role, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, glass, liquid } from "./piece-liquid";
 import { setTimeout, clearTimeout, setInterval, clearInterval } from "@/lib/page-timers";
+import { LEAN } from "./lean";
 
 // Data previews. Each shows the component itself on the house ground: the chart, the ring, the stat tile, the rolling number.
 // Nothing that is not the component: no headings, no dashboard cards, no action buttons.
@@ -161,6 +162,45 @@ function Leaving({ text, cut, dim, travel, anchor }: { text: string; cut: number
 }
 
 /**
+ * With `morph`, holds `box` at the width `row` had when `text` last changed, in ems so it scales with the stage; the
+ * box's own transition (set by the caller) springs it there. The width used to be read in a layout effect, which made
+ * the browser lay the page out again in the middle of every commit, once per rolling figure (2026-12-30: about 100 ms
+ * a second on a 4x slowed home page). A ResizeObserver reads the same width in the same frame, after the browser's own
+ * layout and before it paints, so the box gets the same value at the same moment without that extra layout. As before,
+ * only a new `text` is measured: a later change of size alone (a font swap) leaves the width where it was.
+ */
+function useMorphWidth(box: RefObject<HTMLSpanElement | null>, row: RefObject<HTMLSpanElement | null>, text: string, morph: Role | undefined) {
+  const due = useRef(true);
+  const on = useRef(morph);
+  const observed = LEAN && typeof ResizeObserver !== "undefined";
+  const read = () => {
+    const el = row.current, outer = box.current;
+    if (!el || !outer) return;
+    const css = getComputedStyle(el);
+    outer.style.width = `${(parseFloat(css.width) / parseFloat(css.fontSize)).toFixed(4)}em`;
+  };
+  useLayoutEffect(() => {
+    on.current = morph;
+    due.current = true;
+    if (!morph) { if (box.current) box.current.style.width = ""; return; }
+    // Without the observer: read at once, in the commit, as before.
+    if (!observed) read();
+  }, [text, morph]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    const el = row.current;
+    if (!observed || !el) return;
+    // A size change the browser reports after its layout; read only while a new text waits to be measured.
+    const ro = new ResizeObserver(() => {
+      if (!due.current || !on.current) return;
+      due.current = false;
+      read();
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/**
  * Text whose changed characters roll to the new value, as SwiftUI's `.numericText` does: each changed one rolls on the
  * value spring (no overshoot, so it never shows a digit past its place), a beat apart from left to right. A value of the
  * same length rolls slot by slot; one of another length leaves whole from its `anchor` as the new one rolls in. With
@@ -169,19 +209,13 @@ function Leaving({ text, cut, dim, travel, anchor }: { text: string; cut: number
  */
 function Roll({ text, value, beat, dim, anchor = "start", morph }: { text: string; value: number; beat: unknown; dim?: string; anchor?: Anchor; morph?: Role }) {
   const face = useFace(text, value, beat);
+  const box = useRef<HTMLSpanElement>(null);
   const row = useRef<HTMLSpanElement>(null);
-  // Held in ems, so the measured width scales with the stage.
-  const [width, setWidth] = useState<number | null>(null);
-  useLayoutEffect(() => {
-    const el = row.current;
-    if (!morph || !el) return;
-    const css = getComputedStyle(el);
-    setWidth(parseFloat(css.width) / parseFloat(css.fontSize));
-  }, [text, morph]);
+  useMorphWidth(box, row, text, morph);
   const cut = (s: string) => { const i = dim ? s.lastIndexOf(".") : -1; return i < 0 ? s.length : i; };
   const d = face.up ? 0.5 : -0.5, same = face.from.length === text.length, at = cut(text);
   return (
-    <span className="inline-flex" style={{ justifyContent: anchor === "center" ? "center" : "flex-start", width: morph && width !== null ? `${width.toFixed(4)}em` : undefined, transition: morph && face.moves ? t("width", morph) : "none" }}>
+    <span ref={box} className="inline-flex" style={{ justifyContent: anchor === "center" ? "center" : "flex-start", transition: morph && face.moves ? t("width", morph) : "none" }}>
       <span ref={row} className="relative inline-flex shrink-0" style={{ whiteSpace: "pre" }}>
         {face.moves && !same && face.from ? <Leaving key={face.gen} text={face.from} cut={cut(face.from)} dim={dim} travel={text ? -d : 0} anchor={anchor} /> : null}
         {text.split("").map((ch, k) => {
