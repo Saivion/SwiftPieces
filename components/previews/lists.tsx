@@ -1,6 +1,6 @@
 "use client";
 import { PreviewStyle } from "./preview-style";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, font, ground, ink, status, surface } from "./palette";
 import { curve, follow, ms, pop, reduced, roles, rubberBand, t, type Role, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, glass, liquid } from "./piece-liquid";
@@ -137,9 +137,9 @@ const tintAt = (tint: string, amount: number) =>
 /** The opening speed cap: an open leaves toward its detent no faster than the settle spring's own speed over the travel. */
 const OPEN_CAP = (2 * Math.PI) / roles.settle.duration;
 
-function Glyph({ d, size, stroke = 2.2, style }: { d: string; size: string; stroke?: number; style?: CSSProperties }) {
+const Glyph = memo(function Glyph({ d, size, stroke = 2.2, style }: { d: string; size: string; stroke?: number; style?: CSSProperties }) {
   return <svg viewBox="0 0 24 24" style={{ width: size, height: size, flexShrink: 0, ...style }} fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
-}
+});
 
 const CHECK = "M5 12.5l4.5 4.5L19 7.5";
 const TRASH = "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3";

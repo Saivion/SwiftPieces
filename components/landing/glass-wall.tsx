@@ -1,11 +1,13 @@
 "use client";
-import { Activity, createContext, useContext, useEffect, useRef, useState } from "react";
+import { Activity, createContext, useContext, useEffect, useRef, useState, type RefObject } from "react";
 import { PiecePreview as SharedPiecePreview } from "@/components/previews";
 import { usePreviewMount } from "@/components/previews/frame";
 import { useInView } from "@/lib/use-in-view";
 import { Parallax, Tilt } from "@/components/sections/stage";
 import { cn } from "@/lib/cn";
 import { PreviewSlot } from "@/components/previews/placeholder";
+import { isWebKit } from "@/components/previews/piece-liquid";
+import { LEAN } from "@/components/previews/lean";
 
 /**
  * The Free home hero's visual, Clear glass (2026-12-16, the C10-Home boards): a calm wall of whole pieces
@@ -55,6 +57,37 @@ const PLAY = "25% 0px 25% 0px";
  */
 const WAKE = 6;
 
+/**
+ * The CSS transition and animation events React listens for at the page's root (2026-12-30). The wall's pieces start
+ * and end some 1,600 transitions and animations a second, and React took each one through its own event system twice
+ * (capture and bubble), walking from the element up to the root to look for an onTransitionEnd or the like, of which
+ * the previews have none (lib/preview-motion-events.test.ts keeps it so). That was about a fifth of the wall's script
+ * time. `useQuietMotionEvents` stops them at the window before they reach React; nothing on the page draws differently.
+ */
+const MOTION_EVENTS = ["transitionrun", "transitionstart", "transitionend", "transitioncancel", "animationstart", "animationend", "animationiteration"] as const;
+/** The two the WebKit glass sync listens for on the pieces' own elements (useGlassSync, previews/piece-liquid.tsx). */
+const GLASS_SYNC_EVENTS: readonly string[] = ["transitionrun", "animationstart"];
+
+function useQuietMotionEvents(ref: RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const stage = ref.current;
+    if (!stage || !LEAN) return;
+    const stopInside = (e: Event) => { if (e.target instanceof Node && stage.contains(e.target)) e.stopPropagation(); };
+    const stopHere = (e: Event) => e.stopPropagation();
+    // On WebKit the glass sync has to hear two of them on the wells' own elements, so those two are stopped only as
+    // they leave the wall, which still spares React's bubble pass.
+    const webkit = isWebKit();
+    const early = MOTION_EVENTS.filter((t) => !(webkit && GLASS_SYNC_EVENTS.includes(t)));
+    const late = MOTION_EVENTS.filter((t) => webkit && GLASS_SYNC_EVENTS.includes(t));
+    for (const t of early) window.addEventListener(t, stopInside, true);
+    for (const t of late) stage.addEventListener(t, stopHere);
+    return () => {
+      for (const t of early) window.removeEventListener(t, stopInside, true);
+      for (const t of late) stage.removeEventListener(t, stopHere);
+    };
+  }, [ref]);
+}
+
 /** Whether a well's piece plays now, by the piece's name; GlassWall gives it. Outside a wall every piece plays. */
 const WallPlaying = createContext<(name: string) => boolean>(() => true);
 const WALL_INDEX = new Map(WALL.map((name, i) => [name, i]));
@@ -76,6 +109,7 @@ export function GlassWall({ className }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   // The wall mounts, keeps its place and unmounts on the same terms as every other preview.
   const { inView, close } = usePreviewMount(ref);
+  useQuietMotionEvents(ref);
   // One observer for the whole wall, not one per well: mounted but well out of sight, the previews sit parked instead of
   // running their loops for no one. Anything on screen, or about to be, always plays.
   const playing = useInView(ref, { margin: PLAY });

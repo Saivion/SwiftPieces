@@ -1,6 +1,6 @@
 "use client";
 import { PreviewStyle } from "./preview-style";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { accent, font, ground } from "./palette";
 import { curve, follow, pressScale, rubberBand, shake, t } from "./piece-motion";
@@ -193,7 +193,7 @@ function layout(open: number, widths: number[], titled: boolean) {
  * One stop's content: its number or check centred in the leading circle and, on the open capsule, its title after it.
  * The number and the check blur over; the title blurs in once the capsule has mostly opened and out as it closes.
  */
-function Face({ n, title, done, open, titled, titleWidth }: { n: number; title: string; done: boolean; open: boolean; titled: boolean; titleWidth: number }) {
+const Face = memo(function Face({ n, title, done, open, titled, titleWidth }: { n: number; title: string; done: boolean; open: boolean; titled: boolean; titleWidth: number }) {
   const swap = (on: boolean): CSSProperties => ({
     position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center",
     opacity: on ? 1 : 0, filter: `blur(${on ? 0 : 3}px)`, transform: `scale(${on ? 1 : 0.7})`,
@@ -216,7 +216,7 @@ function Face({ n, title, done, open, titled, titleWidth }: { n: number; title: 
       ) : null}
     </span>
   );
-}
+});
 
 /**
  * The liquid trail, as the Swift piece draws it: glass stops resting joined, and one red glass puck over the current

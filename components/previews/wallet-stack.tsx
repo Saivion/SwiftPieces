@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, blocks, font, ground, ink, shade, signal } from "./palette";
 import { follow, pressScale, t, tiers } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup } from "./piece-liquid";
@@ -68,7 +68,7 @@ const glyphs: Record<GlyphName, { fill?: string; stroke?: string }> = {
   xmark: { stroke: "M6.5 6.5l11 11M17.5 6.5l-11 11" },
 };
 
-function Glyph({ name, size, stroke = 1.8 }: { name: GlyphName; size: number; stroke?: number }) {
+const Glyph = memo(function Glyph({ name, size, stroke = 1.8 }: { name: GlyphName; size: number; stroke?: number }) {
   const g = glyphs[name];
   return (
     <svg aria-hidden viewBox="0 0 24 24" style={{ width: u(size), height: u(size), flexShrink: 0, display: "block" }}>
@@ -76,7 +76,7 @@ function Glyph({ name, size, stroke = 1.8 }: { name: GlyphName; size: number; st
       {g.stroke ? <path d={g.stroke} fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" /> : null}
     </svg>
   );
-}
+});
 
 type Pass = { id: string; title: string; subtitle: string; glyph: GlyphName; tint: string; key: [string, string]; fields: [string, string][]; code: string; qr: string };
 

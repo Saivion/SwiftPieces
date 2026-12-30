@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { accent, blocks, font, ground, ink, signal, status, surface } from "./palette";
 import { cascade, curve, follow, ms, pop, pressScale, reduced, roles, t, type Role, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, glass, liquid } from "./piece-liquid";
 import { setTimeout, clearTimeout, setInterval, clearInterval } from "@/lib/page-timers";
+import { LEAN } from "./lean";
 
 // Data previews. Each shows the component itself on the house ground: the chart, the ring, the stat tile, the rolling number.
 // Nothing that is not the component: no headings, no dashboard cards, no action buttons.
@@ -133,15 +134,15 @@ function useFace(text: string, value: number, beat: unknown): Face {
 type Anchor = "start" | "center";
 
 /** One glyph rolling in, or out with `out`: `travel` ems along y on the value spring (no overshoot), or only a fade at 0. */
-function RollGlyph({ ch, travel, out = false, delay, color }: { ch: string; travel: number; out?: boolean; delay: number; color?: string }) {
+const RollGlyph = memo(function RollGlyph({ ch, travel, out = false, delay, color }: { ch: string; travel: number; out?: boolean; delay: number; color?: string }) {
   const { easing, ms: dur } = curve("value");
   const away = { transform: `translateY(${travel}em)`, opacity: 0, filter: "blur(0.05em)" }, home = { transform: "none", opacity: 1, filter: "blur(0)" };
   const ref = useEntrance<HTMLSpanElement>(out ? [home, away] : [away, home], { duration: dur, delay, easing, fill: "both" });
   return <span ref={ref} data-motion aria-hidden={out || undefined} className="inline-block" style={{ color }}>{ch}</span>;
-}
+});
 
 /** One changed glyph in its slot: the old one leaves as the new one arrives from the side the value is heading. `fade` only fades it in. */
-function Glyph({ ch, was, up, delay, color, fade = false }: { ch: string; was: string; up: boolean; delay: number; color?: string; fade?: boolean }) {
+const Glyph = memo(function Glyph({ ch, was, up, delay, color, fade = false }: { ch: string; was: string; up: boolean; delay: number; color?: string; fade?: boolean }) {
   const d = fade ? 0 : up ? 0.5 : -0.5;
   return (
     <span className="relative inline-block" style={{ color }}>
@@ -149,15 +150,54 @@ function Glyph({ ch, was, up, delay, color, fade = false }: { ch: string; was: s
       <RollGlyph ch={ch} travel={d} delay={delay} />
     </span>
   );
-}
+});
 
 /** A value of another length leaves whole from where it sat, glyph by glyph, so it is never redrawn in the new layout first. */
-function Leaving({ text, cut, dim, travel, anchor }: { text: string; cut: number; dim?: string; travel: number; anchor: Anchor }) {
+const Leaving = memo(function Leaving({ text, cut, dim, travel, anchor }: { text: string; cut: number; dim?: string; travel: number; anchor: Anchor }) {
   return (
     <span aria-hidden className="absolute top-0 inline-flex" style={anchor === "center" ? { left: "50%", transform: "translateX(-50%)" } : { left: 0 }}>
       {text.split("").map((ch, k) => <RollGlyph key={k} ch={ch} travel={travel} out delay={k * 18} color={k >= cut ? dim : undefined} />)}
     </span>
   );
+});
+
+/**
+ * With `morph`, holds `box` at the width `row` had when `text` last changed, in ems so it scales with the stage; the
+ * box's own transition (set by the caller) springs it there. The width used to be read in a layout effect, which made
+ * the browser lay the page out again in the middle of every commit, once per rolling figure (2026-12-30: about 100 ms
+ * a second on a 4x slowed home page). A ResizeObserver reads the same width in the same frame, after the browser's own
+ * layout and before it paints, so the box gets the same value at the same moment without that extra layout. As before,
+ * only a new `text` is measured: a later change of size alone (a font swap) leaves the width where it was.
+ */
+function useMorphWidth(box: RefObject<HTMLSpanElement | null>, row: RefObject<HTMLSpanElement | null>, text: string, morph: Role | undefined) {
+  const due = useRef(true);
+  const on = useRef(morph);
+  const observed = LEAN && typeof ResizeObserver !== "undefined";
+  const read = () => {
+    const el = row.current, outer = box.current;
+    if (!el || !outer) return;
+    const css = getComputedStyle(el);
+    outer.style.width = `${(parseFloat(css.width) / parseFloat(css.fontSize)).toFixed(4)}em`;
+  };
+  useLayoutEffect(() => {
+    on.current = morph;
+    due.current = true;
+    if (!morph) { if (box.current) box.current.style.width = ""; return; }
+    // Without the observer: read at once, in the commit, as before.
+    if (!observed) read();
+  }, [text, morph]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    const el = row.current;
+    if (!observed || !el) return;
+    // A size change the browser reports after its layout; read only while a new text waits to be measured.
+    const ro = new ResizeObserver(() => {
+      if (!due.current || !on.current) return;
+      due.current = false;
+      read();
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 /**
@@ -167,21 +207,15 @@ function Leaving({ text, cut, dim, travel, anchor }: { text: string; cut: number
  * `morph`, the width springs to each new length on that role, so whatever sits beside it glides instead of jumping.
  * With `dim`, everything from the decimal point on takes that colour.
  */
-function Roll({ text, value, beat, dim, anchor = "start", morph }: { text: string; value: number; beat: unknown; dim?: string; anchor?: Anchor; morph?: Role }) {
+const Roll = memo(function Roll({ text, value, beat, dim, anchor = "start", morph }: { text: string; value: number; beat: unknown; dim?: string; anchor?: Anchor; morph?: Role }) {
   const face = useFace(text, value, beat);
+  const box = useRef<HTMLSpanElement>(null);
   const row = useRef<HTMLSpanElement>(null);
-  // Held in ems, so the measured width scales with the stage.
-  const [width, setWidth] = useState<number | null>(null);
-  useLayoutEffect(() => {
-    const el = row.current;
-    if (!morph || !el) return;
-    const css = getComputedStyle(el);
-    setWidth(parseFloat(css.width) / parseFloat(css.fontSize));
-  }, [text, morph]);
+  useMorphWidth(box, row, text, morph);
   const cut = (s: string) => { const i = dim ? s.lastIndexOf(".") : -1; return i < 0 ? s.length : i; };
   const d = face.up ? 0.5 : -0.5, same = face.from.length === text.length, at = cut(text);
   return (
-    <span className="inline-flex" style={{ justifyContent: anchor === "center" ? "center" : "flex-start", width: morph && width !== null ? `${width.toFixed(4)}em` : undefined, transition: morph && face.moves ? t("width", morph) : "none" }}>
+    <span ref={box} className="inline-flex" style={{ justifyContent: anchor === "center" ? "center" : "flex-start", transition: morph && face.moves ? t("width", morph) : "none" }}>
       <span ref={row} className="relative inline-flex shrink-0" style={{ whiteSpace: "pre" }}>
         {face.moves && !same && face.from ? <Leaving key={face.gen} text={face.from} cut={cut(face.from)} dim={dim} travel={text ? -d : 0} anchor={anchor} /> : null}
         {text.split("").map((ch, k) => {
@@ -191,7 +225,7 @@ function Roll({ text, value, beat, dim, anchor = "start", morph }: { text: strin
       </span>
     </span>
   );
-}
+});
 
 /** A label that crossfades when its `beat` changes with it (SwiftUI's `.contentTransition(.opacity)`), on `role`. */
 function Fade({ text, beat, role, align = "start" }: { text: string; beat: unknown; role: Role; align?: "start" | "center" }) {
@@ -211,10 +245,16 @@ function FadeFace({ text, role, out = false }: { text: string; role: Role | null
   return <span ref={ref} data-motion aria-hidden={out || undefined} style={{ gridArea: "1 / 1", whiteSpace: "nowrap" }}>{text}</span>;
 }
 
-const usd = (v: number, frac = 2) => "$" + v.toLocaleString("en-US", { minimumFractionDigits: frac, maximumFractionDigits: frac });
+/** One formatter per number of decimals: `toLocaleString` builds a new one on every call, many times a frame. */
+const usdFormats = new Map<number, Intl.NumberFormat>();
+const usd = (v: number, frac = 2) => {
+  let f = usdFormats.get(frac);
+  if (!f) usdFormats.set(frac, (f = new Intl.NumberFormat("en-US", { minimumFractionDigits: frac, maximumFractionDigits: frac })));
+  return "$" + f.format(v);
+};
 
 /** A light display-scale figure with its decimals dimmed. Given a `beat`, its digits roll when the beat changes with them. */
-function Numeral({ text, size, value = 0, beat, color = ground.text, dim = ground.muted, anchor, morph }: { text: string; size: number; value?: number; beat?: unknown; color?: string; dim?: string; anchor?: Anchor; morph?: Role }) {
+const Numeral = memo(function Numeral({ text, size, value = 0, beat, color = ground.text, dim = ground.muted, anchor, morph }: { text: string; size: number; value?: number; beat?: unknown; color?: string; dim?: string; anchor?: Anchor; morph?: Role }) {
   const i = text.lastIndexOf(".");
   const whole = i < 0 ? text : text.slice(0, i), fraction = i < 0 ? "" : text.slice(i);
   return (
@@ -222,15 +262,15 @@ function Numeral({ text, size, value = 0, beat, color = ground.text, dim = groun
       {beat === undefined ? <>{whole}<span style={{ color: dim }}>{fraction}</span></> : <Roll text={text} value={value} beat={beat} dim={dim} anchor={anchor} morph={morph} />}
     </span>
   );
-}
+});
 
-function Arrow({ up, size = 10 }: { up: boolean; size?: number }) {
+const Arrow = memo(function Arrow({ up, size = 10 }: { up: boolean; size?: number }) {
   return (
     <svg viewBox="0 0 24 24" style={{ width: pt(size), height: pt(size), flexShrink: 0 }} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d={up ? "M7 17L17 7M9 7h8v8" : "M7 7l10 10M17 9v8H9"} />
     </svg>
   );
-}
+});
 
 /**
  * Up and down with ink: sage for up, red for down. `glassy` draws it as a tinted liquid glass chip (put it in a
@@ -602,7 +642,7 @@ const TILE = { w: 330, pad: 20, flagW: 56, flagH: 20 } as const;
  * The scrub flag: the change from the scrubbed point to the latest one, on glass a neck's width above the panel's top
  * edge, right over the point. It buds out of the edge, rides along it with the finger, and melts back in on release.
  */
-function StatFlag({ index }: { index: number | null }) {
+const StatFlag = memo(function StatFlag({ index }: { index: number | null }) {
   const out = index !== null;
   // It melts home showing the point it showed.
   const last = useRef(index ?? 9);
@@ -622,7 +662,7 @@ function StatFlag({ index }: { index: number | null }) {
       </Liquid>
     </span>
   );
-}
+});
 
 /**
  * The tile alone, a liquid glass panel: the value counts up as the line draws on and the bead lands once it has. Then a
@@ -684,7 +724,7 @@ export function LiveStatPreview() {
 // MARK: Odometer
 
 /** One digit slot. `r` is the fractional roll (3.4 shows 3 leaving and 4 arriving); while between faces its edges soften. */
-function Slot({ r, loading, color, reveal = 1 }: { r: number; loading: boolean; color: string; reveal?: number }) {
+const Slot = memo(function Slot({ r, loading, color, reveal = 1 }: { r: number; loading: boolean; color: string; reveal?: number }) {
   const d = Math.floor(r) % 10, f = r - Math.floor(r);
   // The softening eases in over the first 8% of a turn and out over the last 8%, so the edges sharpen as a digit seats.
   const edge = 22 * Math.min(1, Math.min(f, 1 - f) / 0.08);
@@ -701,7 +741,7 @@ function Slot({ r, loading, color, reveal = 1 }: { r: number; loading: boolean; 
       )}
     </span>
   );
-}
+});
 
 /** Every digit derives its roll from one number, carrying upward only while the digit below passes 9. Decimals are dimmed. */
 function Tape({ value, loading }: { value: number; loading: boolean }) {

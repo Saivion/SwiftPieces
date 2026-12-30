@@ -1,6 +1,6 @@
 "use client";
 import { PreviewStyle } from "./preview-style";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, font, ground, ink, status, surface } from "./palette";
 import { curve, follow, ms, pop, pressScale, reduced, rubberBand, shake, t, tiers } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
@@ -56,13 +56,13 @@ const glyphs = {
   bang: "M12 6v7.5M12 17.6v.2",
 } as const;
 
-function Glyph({ name, size, stroke = 2.4, style }: { name: keyof typeof glyphs; size: number; stroke?: number; style?: CSSProperties }) {
+const Glyph = memo(function Glyph({ name, size, stroke = 2.4, style }: { name: keyof typeof glyphs; size: number; stroke?: number; style?: CSSProperties }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" style={{ width: u(size), height: u(size), flexShrink: 0, ...style }}>
       <path d={glyphs[name]} />
     </svg>
   );
-}
+});
 
 /** The charcoal ground. Nothing sits on it but the component. */
 function Stage({ children, width = 440, scale = 1 }: { children: ReactNode; width?: number; scale?: number }) {
