@@ -15,9 +15,10 @@
 export const CHECK_MS = 5 * 60_000;
 /**
  * How long a new release must keep answering before it is offered. A release spends about 6 minutes at 10% and under
- * its last watch, and can still be taken back until then (scripts/release/release.mjs).
+ * its last watch, and can still be taken back until then (scripts/release/release.mjs). A little under two checks, so
+ * the second one after it was first seen offers it.
  */
-export const SETTLE_MS = 10 * 60_000;
+export const SETTLE_MS = 9 * 60_000;
 /** A commit this old is long past its release, so a visitor coming back to an old tab isn't made to wait. */
 export const LONG_OUT_MS = 60 * 60_000;
 
