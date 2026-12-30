@@ -59,7 +59,7 @@ export function MorePair() {
               Building an app? <span className="text-muted">Build the whole thing with Pro.</span>
             </h3>
             <p className={cn(sectionBody, "max-w-[42ch]")}>
-              {proCatalog.screens} screens, {proCatalog.flows.total} flows and {proCatalog.templates} complete app templates, themed by one design system.
+              {proCatalog.screens} screens, {proCatalog.flows.total} flows and {proCatalog.templates} complete app templates with SwiftUI source.
             </p>
             <div className="mt-1 flex flex-wrap items-center gap-2.5">
               <Button href={pro.library}>Explore Pro <Arrow /></Button>

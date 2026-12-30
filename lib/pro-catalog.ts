@@ -4,11 +4,44 @@
 // Source of truth: SwiftPiecesPro `typeCounts()` (registry/__registry__/public.json) and `kitCounts()` (lib/kit.ts).
 // Prices here mirror Pro's pricing (proPlans, 2026-11-01: Saivion wants Free to match Pro end to end); checkout itself always happens on pro.swiftpieces.com.
 
+/** Shared entries for the Pro landing gallery and the full template catalog. */
+export const featuredTemplates = {
+  index: { id: "index-app", app: "Index", kind: "Visual notes" },
+  spool: { id: "spool-app", app: "Spool", kind: "Audio recorder" },
+  ridge: { id: "ridge-app", app: "Ridge", kind: "Hiking" },
+  wear: { id: "wear-app", app: "Wear", kind: "Wardrobe" },
+  travel: { id: "travel-app", app: "Wayfare", kind: "Travel" },
+} as const;
+
+const templateApps = [
+  featuredTemplates.index,
+  featuredTemplates.spool,
+  featuredTemplates.ridge,
+  featuredTemplates.wear,
+  { id: "subscription-app", app: "Cadence", kind: "Subscription" },
+  { id: "finance-app", app: "Ledgerly", kind: "Finance" },
+  { id: "ai-app", app: "Nimbus", kind: "AI assistant" },
+  { id: "productivity-app", app: "Margin", kind: "Productivity" },
+  { id: "meditation-app", app: "Stillwater", kind: "Meditation" },
+  featuredTemplates.travel,
+  { id: "sleep-app", app: "Drift", kind: "Sleep" },
+  { id: "home-app", app: "Maison", kind: "Smart home" },
+  { id: "weather-app", app: "Almanac", kind: "Weather" },
+  { id: "meal-app", app: "Sprig", kind: "Meal planner" },
+  { id: "fitness-app", app: "Pulse", kind: "Fitness" },
+  { id: "language-app", app: "Parla", kind: "Language learning" },
+  { id: "shop-app", app: "Atelier", kind: "Shop" },
+  { id: "journal-app", app: "Folio", kind: "Journal" },
+  { id: "reading-app", app: "Dogear", kind: "Reading tracker" },
+  { id: "gift-app", app: "Giftlist", kind: "Gift planner" },
+  { id: "doors-app", app: "Doors", kind: "Daily calendar" },
+] as const;
+
 export const proCatalog = {
   screens: 57,
   /** Pro's patterns (Pro typeCounts().block). Their names and summaries live in lib/blocks.ts proBlocks; keep the two in step. */
   blocks: 46,
-  templates: 15,
+  templates: templateApps.length,
   /** The Build Kit: skills a buyer's coding agent follows (Pro lib/kit.ts kitCounts()). */
   buildKit: { total: 34, setup: 1, styles: 16, briefs: 9, recipes: 5, tools: 3 },
   /**
@@ -20,29 +53,11 @@ export const proCatalog = {
   /** Flows: every template's journeys (Pro lib/flows.ts flowCount() and flowKindCounts()). */
   flows: { total: 62, onboarding: 15, core: 32, account: 15 },
   /** Brand presets across the templates and the families they come from (Pro lib/brand/presets.ts presetDefs). */
-  presets: { total: 45, families: 15 },
+  presets: { total: 48, families: 16 },
   /** A few screen names, in the order Pro features them. */
   screenExamples: ["Wallet", "Budget", "Dashboard", "Chat", "Voice Mode", "Paywall", "Now Playing"],
-  /** Every template, short form. */
-  templateNames: ["subscription", "finance", "AI assistant", "productivity", "meditation", "travel", "sleep", "smart home", "weather", "meal planner", "fitness", "language learning", "shop", "journal", "reading tracker"],
-  /** Each template's fictional app and what it is, as Pro's template pages name them. */
-  templateApps: [
-    { app: "Cadence", kind: "Subscription" },
-    { app: "Ledgerly", kind: "Finance" },
-    { app: "Nimbus", kind: "AI assistant" },
-    { app: "Margin", kind: "Productivity" },
-    { app: "Stillwater", kind: "Meditation" },
-    { app: "Wayfare", kind: "Travel" },
-    { app: "Drift", kind: "Sleep" },
-    { app: "Maison", kind: "Smart home" },
-    { app: "Almanac", kind: "Weather" },
-    { app: "Sprig", kind: "Meal planner" },
-    { app: "Pulse", kind: "Fitness" },
-    { app: "Parla", kind: "Language learning" },
-    { app: "Atelier", kind: "Shop" },
-    { app: "Folio", kind: "Journal" },
-    { app: "Dogear", kind: "Reading tracker" },
-  ],
+  templateNames: templateApps.map(({ kind }) => kind === "AI assistant" ? kind : kind.toLowerCase()),
+  templateApps,
 } as const;
 
 /** "Wallet, Budget, Dashboard and more" style lists. */
@@ -54,7 +69,7 @@ export function namesWithMore(names: readonly string[], take = names.length): st
 /** The Explore Pro docs pages (/docs/components/<page>), in sidebar order: docs pages, not registry categories. */
 export const exploreProPages = ["screens", "flows", "templates", "games"] as const;
 
-/** "57 screens, 62 flows, 15 app templates and a 34-item Build Kit". */
+/** A summary for Pro cards and plan comparisons. */
 export const proCountsLabel = `${proCatalog.screens} screens, ${proCatalog.flows.total} flows, ${proCatalog.templates} app templates and a ${proCatalog.buildKit.total}-item Build Kit`;
 
 /** One line on the Build Kit for Free's Pro teasers. */

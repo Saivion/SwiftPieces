@@ -9,7 +9,7 @@ import { FoundationLight } from "@/components/visual/foundation-light";
 import { Reveal, RevealGroup, RevealItem } from "@/components/effects/reveal";
 import { cn } from "@/lib/cn";
 import { pro } from "@/lib/site";
-import { namesWithMore, proCatalog, proCountsLabel, proGames, proPlans, remixingPoint } from "@/lib/pro-catalog";
+import { featuredTemplates, namesWithMore, proCatalog, proCountsLabel, proGames, proPlans, remixingPoint } from "@/lib/pro-catalog";
 import { getRegistryIndex } from "@/lib/registry";
 
 // Marketing copy only. Counts and names come from lib/pro-catalog.ts, the one hand-maintained copy of Pro's catalog.
@@ -22,24 +22,29 @@ const freeCount = getRegistryIndex().length;
 const pricing = pro.pricing;
 
 type Kind = "screen" | "flow" | "template";
-const catalog: { name: string; kind: Kind; cat: string }[] = [
+type Template = (typeof proCatalog.templateApps)[number];
+function templateTile({ id, app, kind }: Template) {
+  return { name: app, kind: "template" as const, cat: kind, id };
+}
+
+const catalog: ({ name: string; kind: "screen" | "flow"; cat: string } | ReturnType<typeof templateTile>)[] = [
   { name: "Wallet", kind: "screen", cat: "Finance" },
   { name: "Onboarding", kind: "screen", cat: "Onboarding" },
-  { name: "Subscription App", kind: "template", cat: "Commerce" },
+  templateTile(featuredTemplates.index),
   { name: "Chat", kind: "screen", cat: "AI" },
   { name: "Now Playing", kind: "screen", cat: "Media" },
-  { name: "Meditation App", kind: "template", cat: "Health" },
+  templateTile(featuredTemplates.spool),
   { name: "Paywall", kind: "screen", cat: "Commerce" },
   { name: "Book A Stay", kind: "flow", cat: "Travel" },
   { name: "Dashboard", kind: "screen", cat: "Productivity" },
-  { name: "Finance App", kind: "template", cat: "Finance" },
+  templateTile(featuredTemplates.ridge),
   { name: "Voice Mode", kind: "screen", cat: "AI" },
   { name: "Cook Tonight's Dinner", kind: "flow", cat: "Meal planner" },
   { name: "Breathe", kind: "screen", cat: "Health" },
   { name: "First Run", kind: "flow", cat: "Weather" },
-  { name: "AI Assistant", kind: "template", cat: "AI" },
+  templateTile(featuredTemplates.wear),
   { name: "Discover", kind: "screen", cat: "Travel" },
-  { name: "Travel App", kind: "template", cat: "Travel" },
+  templateTile(featuredTemplates.travel),
 ];
 
 const kindLabel: Record<Kind, string> = { screen: "Screen", flow: "Flow", template: "Template" };
@@ -86,8 +91,15 @@ export function ProHero() {
 
 /* ---------- Gallery ---------- */
 
-/** Abstract phone mock so the gallery reads as a product wall without shipping Pro previews in Free. Greys only, so it never competes with the grounds it sits on. */
-function Mock({ kind, i }: { kind: Kind; i: number }) {
+/** Templates use the same flattened stills as the docs, never the Pro project sources. */
+function TemplatePreview({ id }: { id: Template["id"] }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- optimized stills shared with Explore Pro
+    <img src={`/pro-cards/${id}.webp`} alt="" loading="lazy" decoding="async" className="size-full bg-[#1f1f1f] object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
+  );
+}
+
+function Mock({ kind, i }: { kind: "screen" | "flow"; i: number }) {
   const bar = "rounded-full bg-foreground/[.10]";
   const rows = kind === "screen" ? 5 : 6;
   return (
@@ -97,7 +109,6 @@ function Mock({ kind, i }: { kind: Kind; i: number }) {
       <div className="space-y-1.5">
         {Array.from({ length: rows }, (_, r) => <div key={r} className={cn(bar, "h-1.5")} style={{ width: `${[92, 64, 78, 50, 84, 40][(r + i) % 6]}%` }} />)}
       </div>
-      {kind === "template" ? <div className="absolute inset-x-2 bottom-2 flex h-5 items-center justify-around rounded-full bg-foreground/[.10]">{[0, 1, 2, 3].map((d) => <span key={d} className={cn("size-1.5 rounded-full", d === 1 ? "bg-foreground/60" : "bg-foreground/25")} />)}</div> : null}
     </div>
   );
 }
@@ -122,9 +133,13 @@ function FlowMock({ i }: { i: number }) {
  */
 function Tile({ item, i }: { item: (typeof catalog)[number]; i: number }) {
   return (
-    <a href={buy} className="group flex w-[286px] shrink-0 flex-col rounded-[28px] bg-surface p-2">
+    <a href={item.kind === "template" ? `${pro.templates}/${item.id}` : buy} className="group flex w-[286px] shrink-0 flex-col rounded-[28px] bg-surface p-2">
       <div className="relative h-[204px] overflow-hidden rounded-[20px] bg-surface-2">
-        <div className="absolute inset-x-0 top-[30px] origin-top scale-[1.12] transition-transform duration-500 ease-out group-hover:-translate-y-1">{item.kind === "flow" ? <FlowMock i={i} /> : <Mock kind={item.kind} i={i} />}</div>
+        {item.kind === "template" ? (
+          <TemplatePreview id={item.id} />
+        ) : (
+          <div className="absolute inset-x-0 top-[30px] origin-top scale-[1.12] transition-transform duration-500 ease-out group-hover:-translate-y-1">{item.kind === "flow" ? <FlowMock i={i} /> : <Mock kind={item.kind} i={i} />}</div>
+        )}
         <span className="glass absolute right-3 bottom-3 inline-flex h-7 items-center gap-1.5 rounded-[11px] px-2.5 text-[11.5px] font-medium whitespace-nowrap text-foreground opacity-0 transition-opacity duration-300 group-hover:opacity-100">Open in Pro <Arrow className="size-3" /></span>
       </div>
       <div className="px-3 pt-3.5 pb-2.5">
@@ -138,8 +153,10 @@ function Tile({ item, i }: { item: (typeof catalog)[number]; i: number }) {
 export function ProGallery() {
   const a = catalog.slice(0, 9);
   const b = catalog.slice(9);
-  const tabs: { label: string; n: string }[] = [
-    { label: "Screens", n: String(screens) }, { label: "Flows", n: String(proCatalog.flows.total) }, { label: "Templates", n: String(templates) },
+  const tabs = [
+    { label: "Screens", n: screens, href: pro.screens },
+    { label: "Flows", n: proCatalog.flows.total, href: pro.flows },
+    { label: "Templates", n: templates, href: pro.templates },
   ];
   return (
     <section className="relative">
@@ -159,7 +176,7 @@ export function ProGallery() {
         <Reveal className="mt-6 flex justify-center">
           <div className="fill-track inline-flex gap-0.5 rounded-[14px] p-[3px]">
             {tabs.map((t, i) => (
-              <a key={t.label} href={buy} className={cn("inline-flex h-7 items-center gap-1.5 rounded-[11px] px-3 text-[13px] transition-colors duration-200", i === 0 ? "lens" : "text-muted hover:text-foreground")}>
+              <a key={t.label} href={t.href} className={cn("inline-flex h-7 items-center gap-1.5 rounded-[11px] px-3 text-[13px] transition-colors duration-200", i === 0 ? "lens" : "text-muted hover:text-foreground")}>
                 {t.label} <span className="tabular-nums">{t.n}</span>
               </a>
             ))}
@@ -278,7 +295,7 @@ export function TryFirst() {
   const cards = [
     { title: "Screens", body: `${namesWithMore(proCatalog.screenExamples, 4)}, finished and live on their own pages.`, kind: "screen" as Kind, more: "Browse screens", href: pro.screens },
     { title: "Flows", body: `From first run to settings: ${flows.onboarding} onboarding, ${flows.core} core and ${flows.account} settings flows.`, kind: "flow" as Kind, more: "Browse flows", href: pro.flows },
-    { title: "App templates", body: "Whole apps you rename and ship: finance, AI assistant, travel, journal and more.", kind: "template" as Kind, more: "Browse templates", href: pro.templates },
+    { title: "App templates", body: "Start with a visual notebook, audio recorder, hiking tracker or wardrobe planner. Open the project in Xcode and make it yours.", kind: "template" as Kind, more: "Browse templates", href: pro.templates },
   ];
   // The rest of the library, each with its own public pages too.
   const more = [
@@ -306,18 +323,7 @@ export function TryFirst() {
                       <FlowMock i={i + 2} />
                     </div>
                   ) : c.kind === "template" ? (
-                    <div className="absolute inset-x-0 top-8 origin-top scale-[1.7] transition-transform duration-500 ease-out group-hover:-translate-y-1">
-                      <div className="relative mx-auto h-[150px] w-[76px]">
-                        {[
-                          { x: -44, y: 0, s: 1, z: 1, kind: "screen" as Kind, i: 1 },
-                          { x: 44, y: 0, s: 1, z: 2, kind: "template" as Kind, i: i + 3 },
-                        ].map((p) => (
-                          <div key={p.x} className="absolute inset-0" style={{ transform: `translate(${p.x}px, ${p.y}px) scale(${p.s})`, zIndex: p.z }}>
-                            <Mock kind={p.kind} i={p.i} />
-                          </div>
-                        ))}
-                      </div>
-                    </div>
+                    <TemplatePreview id="index-app" />
                   ) : (
                     <div className="absolute inset-x-0 top-8 origin-top scale-[1.9] transition-transform duration-500 ease-out group-hover:-translate-y-1">
                       <Mock kind={c.kind} i={i + 3} />

@@ -61,7 +61,7 @@ export function ProCardGrid({ type }: { type: ProCardType }) {
                   decoding="async"
                   className={cn("block w-full object-cover", wide ? "aspect-[16/10]" : "aspect-square")}
                 />
-                <ProBadge size="sm" className="absolute top-3 left-3 bg-surface-2" />
+                <ProBadge label={"free" in card && card.free ? "Free" : "Pro"} size="sm" className="absolute top-3 left-3 bg-surface-2" />
               </PanelMedia>
               <PanelBody>
                 <p className="text-[12.5px] font-medium text-subtle">{label} · {card.category}{"kind" in card && card.kind ? ` · ${card.kind}` : ""}</p>

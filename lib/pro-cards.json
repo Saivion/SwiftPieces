@@ -1014,27 +1014,35 @@
     "screens": 6
   },
   {
-    "id": "shop-app",
-    "title": "Shop App",
+    "id": "index-app",
+    "title": "Visual Notes App",
     "type": "template",
-    "category": "Commerce",
-    "summary": "Atelier, a shop for a small homeware studio: a complete Xcode project with seasonal edits, filters, product pages, a bag that checks out with Apple Pay, order tracking, widgets and three brand presets.",
+    "category": "Productivity",
+    "summary": "Index keeps visual notes in a stack of colored folders. Search across folders, open a note and add a photo alongside your writing.",
     "isNew": true
   },
   {
-    "id": "journal-app",
-    "title": "Journal App",
-    "type": "template",
-    "category": "Health",
-    "summary": "Folio, a private journal: a complete Xcode project with a nightly prompt, a one-tap mood check, entries with photo, place and weather, On this day, a year of moods, widgets and three brand presets.",
-    "isNew": true
-  },
-  {
-    "id": "reading-app",
-    "title": "Reading App",
+    "id": "spool-app",
+    "title": "Audio Recorder App",
     "type": "template",
     "category": "Media",
-    "summary": "Dogear, a reading tracker: a complete Xcode project with the book in hand, timed reading sessions, passages kept from a photo of the page, the year's shelf against a goal, widgets and three brand presets.",
+    "summary": "Spool turns a tape deck into a SwiftUI audio recorder. Record a take, play it back and trim a copy by dragging over the waveform.",
+    "isNew": true
+  },
+  {
+    "id": "ridge-app",
+    "title": "Hiking App",
+    "type": "template",
+    "category": "Travel",
+    "summary": "Ridge records hikes with GPS and replays them along an elevation profile. Explore a sample mountain route on interactive 3D terrain.",
+    "isNew": true
+  },
+  {
+    "id": "wear-app",
+    "title": "Wardrobe App",
+    "type": "template",
+    "category": "Commerce",
+    "summary": "Wear turns clothing photos into a personal wardrobe. Cut out garments, layer them on a canvas and plan outfits for the week.",
     "isNew": true
   },
   {
@@ -1132,5 +1140,46 @@
     "category": "Education",
     "summary": "Parla, a language course you play: a complete Xcode project with a lesson path, chunky word exercises, a talking coach, passport stamps, streaks, widgets and three brand presets.",
     "isNew": false
+  },
+  {
+    "id": "shop-app",
+    "title": "Shop App",
+    "type": "template",
+    "category": "Commerce",
+    "summary": "Atelier, a shop for a small homeware studio: a complete Xcode project with seasonal edits, filters, product pages, a bag that checks out with Apple Pay, order tracking, widgets and three brand presets.",
+    "isNew": false
+  },
+  {
+    "id": "journal-app",
+    "title": "Journal App",
+    "type": "template",
+    "category": "Health",
+    "summary": "Folio, a private journal: a complete Xcode project with a nightly prompt, a one-tap mood check, entries with photo, place and weather, On this day, a year of moods, widgets and three brand presets.",
+    "isNew": false
+  },
+  {
+    "id": "reading-app",
+    "title": "Reading App",
+    "type": "template",
+    "category": "Media",
+    "summary": "Dogear, a reading tracker: a complete Xcode project with the book in hand, timed reading sessions, passages kept from a photo of the page, the year's shelf against a goal, widgets and three brand presets.",
+    "isNew": false
+  },
+  {
+    "id": "gift-app",
+    "title": "Gift App",
+    "type": "template",
+    "category": "Commerce",
+    "summary": "Giftlist, a gift planner in its own stationery style: a complete Xcode project with everyone you buy for as a lined envelope, budgets and countdowns, ideas from bought to given, a wishlist friends can claim from, gift cards to send and redeem, a widget and three brand presets.",
+    "isNew": false
+  },
+  {
+    "id": "doors-app",
+    "title": "Daily Doors App",
+    "type": "template",
+    "category": "Productivity",
+    "summary": "Doors, a daily unlock calendar: a free Xcode project with hand-drawn ink logos on a home screen, one door a day from any start date, each drawing itself in on its day, your own days and content, reminders and a widget.",
+    "isNew": false,
+    "free": true
   }
 ]

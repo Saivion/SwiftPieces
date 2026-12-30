@@ -345,7 +345,7 @@ export function MoreTiles() {
               <Caption
                 meta={<><ProBadge size="sm" /> SwiftPieces Pro · {template.title} template</>}
                 title="Building an app?"
-                text="Whole screens, flows and app templates, themed by one design system."
+                text="Whole screens, flows and app templates with SwiftUI source."
                 facts={[`${proCatalog.screens} screens`, `${proCatalog.flows.total} flows`, `${proCatalog.templates} templates`]}
               />
             </TileCard>
