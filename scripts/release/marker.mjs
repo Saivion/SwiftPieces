@@ -8,6 +8,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { site } from "./site.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const file = join(root, ".open-next/release.json");
@@ -27,6 +28,12 @@ export function readBuild(expected) {
   if (build.env !== expected) throw new Error(`This is a ${build.env} build, and this step only takes a ${expected} build.`);
   return build;
 }
+
+/**
+ * Whether this is Workers Builds building another branch than the production one. `npm run release` is the deploy
+ * command for those too: the build has tested the site, and publishing nothing is all that is left to do.
+ */
+export const isBranchBuild = (env = process.env) => env.WORKERS_CI === "1" && Boolean(env.WORKERS_CI_BRANCH) && env.WORKERS_CI_BRANCH !== site.production.branch;
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   writeFileSync(file, JSON.stringify({ env: deployEnv(), commit: commit(), built: new Date().toISOString() }) + "\n");
