@@ -92,6 +92,7 @@ LIQUID_GLASS.md
 !lib/search-limit.test.ts
 !lib/screenshots/sizes.test.ts
 !lib/preview-keyframes.test.ts
+!lib/preview-motion-events.test.ts
 !lib/screenshots/direct.test.ts
 !lib/icon-studio/export.test.ts
 !lib/theme-boot.test.ts

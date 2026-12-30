@@ -86,7 +86,7 @@ const UnitContext = createContext("1px");
  * Read once, after hydration; Chrome, Edge and Firefox keep the transitions in both passes.
  */
 let webkit: boolean | undefined;
-function isWebKit(): boolean {
+export function isWebKit(): boolean {
   if (webkit !== undefined) return webkit;
   const ua = navigator.userAgent;
   // Every iOS browser is WebKit, whatever its name (CriOS, FxiOS, EdgiOS carry no "Chrome/"); on the desktop, Safari
