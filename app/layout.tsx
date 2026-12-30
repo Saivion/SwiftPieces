@@ -12,6 +12,7 @@ import { DocsLink } from "@/components/ui/hover-link";
 import { PromoBoot } from "@/components/announce/promo-boot";
 import { AdventBoot } from "@/components/advent/advent-boot";
 import { promo } from "@/lib/promo";
+import { NewVersion } from "@/components/layout/new-version";
 import { ThemeBootScript } from "@/components/layout/theme-script";
 
 // Manrope (google/fonts, OFL) is self-hosted from public/fonts, cut down by
@@ -77,6 +78,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         >
           {children}
         </RootProvider>
+        {/* Offers a reload when a release has gone out since this page was opened. */}
+        <NewVersion release={Number(process.env.RELEASE_TIME)} quiet={["/create/", "/playground", "/styles"]} />
       </body>
     </html>
   );
