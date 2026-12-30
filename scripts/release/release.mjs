@@ -7,7 +7,8 @@
  *   1. Database: apply waiting D1 migrations, after noting the point in time to go back to. The live version keeps
  *      running on the changed database, so a migration may only add things (migrations.mjs refuses the rest).
  *   2. Upload:   the new version exists, and nobody gets it.
- *   3. Test:     put it live at 0%, and ask for every page from it at the real address, with the real bindings.
+ *   3. Test:     put it live at 0%, ask for every page from it at the real address, with the real bindings, and
+ *                click through it in a browser.
  *   4. Split:    10% of visitors for a few minutes. Only when the zone keeps each visitor on one version (health's
  *                `affinity`): without that, a page from one version asks the other for its scripts and breaks.
  *   5. Everyone: 100%, then a last watch.
@@ -16,8 +17,9 @@
  * was live, and the build turns red.
  */
 import { pathToFileURL } from "node:url";
+import { clicks, reportClicks } from "./clicks.mjs";
 import { answersByVersion, liveVersions, setTraffic, uploadVersion } from "./cloudflare.mjs";
-import { readBuild } from "./marker.mjs";
+import { isBranchBuild, readBuild } from "./marker.mjs";
 import { applyMigrations } from "./migrations.mjs";
 import { site } from "./site.mjs";
 import { report, smoke } from "./smoke.mjs";
@@ -67,6 +69,7 @@ export async function release(overrides = {}) {
     everyMs: CHECK_EVERY_MS,
     spreadMs: SPREAD_MS,
     split: process.env.RELEASE_SPLIT !== "off",
+    clicks: process.env.RELEASE_CLICKS === "off" ? null : clicks,
     ...overrides,
   };
   const { log, origin } = deps;
@@ -140,6 +143,12 @@ export async function release(overrides = {}) {
     const tested = await smoke({ base: origin, headers: overrideFor(next), expectVersion: next });
     report(tested, `${next} at ${origin}, before any visitor`);
     if (!tested.ok) throw new Error("the new version failed its tests");
+    if (!deps.clicks) log("skipping the click tests (RELEASE_CLICKS=off)");
+    else {
+      const clicked = await deps.clicks({ base: origin, headers: overrideFor(next) });
+      reportClicks(clicked, `${next} at ${origin}, before any visitor`);
+      if (!clicked.ok) throw new Error("the new version failed its click tests");
+    }
 
     if (!deps.split) log("skipping the 10% step (RELEASE_SPLIT=off)");
     else if (!health.affinity) log("skipping the 10% step: the zone has no version key rule yet (docs/releasing.md, One-time setup)");
@@ -173,6 +182,10 @@ export function mayRelease(env = process.env, args = process.argv) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (isBranchBuild()) {
+    console.log(`Branch ${process.env.WORKERS_CI_BRANCH} was built and tested. Nothing is published: only ${site.production.branch} is released.`);
+    process.exit(0);
+  }
   const refused = mayRelease();
   if (refused) {
     console.error(refused);

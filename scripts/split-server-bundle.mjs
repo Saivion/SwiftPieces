@@ -60,7 +60,8 @@ function readWranglerSettings() {
 function bundle(entry, { date, flags }) {
   const out = mkdtempSync(join(tmpdir(), "split-server-"));
   const config = join(out, "wrangler.json");
-  writeFileSync(config, JSON.stringify({ name: "split-server-bundle", main: join(root, entry), compatibility_date: date, compatibility_flags: flags }));
+  // keep_names as in wrangler.jsonc, which says why.
+  writeFileSync(config, JSON.stringify({ name: "split-server-bundle", main: join(root, entry), compatibility_date: date, compatibility_flags: flags, keep_names: false }));
   execFileSync("npx", ["wrangler", "deploy", "--dry-run", "--config", config, "--outdir", join(out, "dist")], {
     cwd: root,
     stdio: ["ignore", "ignore", "inherit"],
