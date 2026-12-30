@@ -50,6 +50,31 @@ export const tests = [
     },
   },
   {
+    name: "search: opening and closing the dialog keeps the docs in place",
+    path: "/docs/installation",
+    run: async ({ page, ready, visible, hidden, until }) => {
+      await ready(page.getByRole("button", { name: "Search", exact: true }), "the docs search button");
+      const sidebar = page.locator("#nd-sidebar");
+      await visible(sidebar, "the docs sidebar is missing");
+      await page.evaluate(() => window.scrollTo({ top: 320, behavior: "instant" }));
+      const position = () => sidebar.evaluate((el) => [window.scrollY, el.getBoundingClientRect().top]);
+      const [scroll, top] = await position();
+      if (!scroll) throw new Error("the docs did not scroll");
+      const stayedPut = async () => {
+        const [y, t] = await position();
+        return Math.abs(y - scroll) < 1 && Math.abs(t - top) < 1;
+      };
+      await page.keyboard.press("ControlOrMeta+k");
+      const field = page.getByRole("dialog").getByRole("textbox");
+      await visible(field, "the keyboard shortcut didn't open search");
+      await until("search didn't lock the page", () => page.locator("body[data-scroll-locked]").isVisible());
+      if (!(await stayedPut())) throw new Error("the docs moved behind search");
+      await page.keyboard.press("Escape");
+      await hidden(field, "Escape didn't close search");
+      await until("closing search moved the docs", stayedPut);
+    },
+  },
+  {
     name: "search: finds a piece and opens it",
     path: "/",
     run: async ({ page, click, visible, until }) => {

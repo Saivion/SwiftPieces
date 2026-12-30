@@ -456,6 +456,138 @@
     "isNew": false
   },
   {
+    "id": "index-customize-a-notebook",
+    "title": "Customize a notebook",
+    "type": "flow",
+    "category": "Index",
+    "kind": "Core Journey",
+    "summary": "Give a folder its own paper color and choose a print for a note inside.",
+    "isNew": true,
+    "steps": 4,
+    "screens": 4
+  },
+  {
+    "id": "index-find-and-organize-notes",
+    "title": "Find and organize notes",
+    "type": "flow",
+    "category": "Index",
+    "kind": "Core Journey",
+    "summary": "Find a note across folders and move it into a different notebook.",
+    "isNew": true,
+    "steps": 4,
+    "screens": 4
+  },
+  {
+    "id": "index-revisit-pinned-notes",
+    "title": "Revisit pinned notes",
+    "type": "flow",
+    "category": "Index",
+    "kind": "Core Journey",
+    "summary": "Pin a note and find it again without remembering its folder.",
+    "isNew": true,
+    "steps": 4,
+    "screens": 4
+  },
+  {
+    "id": "spool-record-and-trim-a-take",
+    "title": "Record and trim a take",
+    "type": "flow",
+    "category": "Spool",
+    "kind": "Core Journey",
+    "summary": "Capture a recording and save a shorter version without losing the original.",
+    "isNew": true,
+    "steps": 4,
+    "screens": 4
+  },
+  {
+    "id": "spool-mark-a-passage",
+    "title": "Mark a passage",
+    "type": "flow",
+    "category": "Spool",
+    "kind": "Core Journey",
+    "summary": "Listen back to a take and mark the moments worth replaying.",
+    "isNew": true,
+    "steps": 4,
+    "screens": 4
+  },
+  {
+    "id": "spool-manage-recordings",
+    "title": "Manage recordings",
+    "type": "flow",
+    "category": "Spool",
+    "kind": "Core Journey",
+    "summary": "Look up a saved take, check its file information and add field notes.",
+    "isNew": true,
+    "steps": 4,
+    "screens": 4
+  },
+  {
+    "id": "ridge-plan-a-hike",
+    "title": "Plan a hike",
+    "type": "flow",
+    "category": "Ridge",
+    "kind": "Core Journey",
+    "summary": "Study the Kestrel Pass route and work out when to start walking.",
+    "isNew": true,
+    "steps": 4,
+    "screens": 4
+  },
+  {
+    "id": "ridge-review-the-climb",
+    "title": "Review the climb",
+    "type": "flow",
+    "category": "Ridge",
+    "kind": "Core Journey",
+    "summary": "Compare changes in elevation with the time spent on each kilometer.",
+    "isNew": true,
+    "steps": 4,
+    "screens": 4
+  },
+  {
+    "id": "ridge-share-the-trail",
+    "title": "Share the trail",
+    "type": "flow",
+    "category": "Ridge",
+    "kind": "Core Journey",
+    "summary": "Follow a sample hike from the trailhead to a shareable route film.",
+    "isNew": true,
+    "steps": 4,
+    "screens": 4
+  },
+  {
+    "id": "wear-explore-your-wardrobe",
+    "title": "Explore your wardrobe",
+    "type": "flow",
+    "category": "Wear",
+    "kind": "Core Journey",
+    "summary": "Check a garment’s wear count and see how it compares with the rest of the closet.",
+    "isNew": true,
+    "steps": 4,
+    "screens": 3
+  },
+  {
+    "id": "wear-build-an-outfit",
+    "title": "Build an outfit",
+    "type": "flow",
+    "category": "Wear",
+    "kind": "Core Journey",
+    "summary": "Start with one garment, add layers and save the finished outfit.",
+    "isNew": true,
+    "steps": 5,
+    "screens": 5
+  },
+  {
+    "id": "wear-plan-the-week",
+    "title": "Plan the week",
+    "type": "flow",
+    "category": "Wear",
+    "kind": "Core Journey",
+    "summary": "Check the week ahead and schedule a saved look for a particular day.",
+    "isNew": true,
+    "steps": 5,
+    "screens": 4
+  },
+  {
     "id": "atelier-first-run",
     "title": "First Run",
     "type": "flow",
@@ -1014,27 +1146,35 @@
     "screens": 6
   },
   {
-    "id": "shop-app",
-    "title": "Shop App",
+    "id": "index-app",
+    "title": "Visual Notes App",
     "type": "template",
-    "category": "Commerce",
-    "summary": "Atelier, a shop for a small homeware studio: a complete Xcode project with seasonal edits, filters, product pages, a bag that checks out with Apple Pay, order tracking, widgets and three brand presets.",
+    "category": "Productivity",
+    "summary": "Index keeps visual notes in a stack of colored folders. Search across folders, open a note and add a photo alongside your writing.",
     "isNew": true
   },
   {
-    "id": "journal-app",
-    "title": "Journal App",
-    "type": "template",
-    "category": "Health",
-    "summary": "Folio, a private journal: a complete Xcode project with a nightly prompt, a one-tap mood check, entries with photo, place and weather, On this day, a year of moods, widgets and three brand presets.",
-    "isNew": true
-  },
-  {
-    "id": "reading-app",
-    "title": "Reading App",
+    "id": "spool-app",
+    "title": "Audio Recorder App",
     "type": "template",
     "category": "Media",
-    "summary": "Dogear, a reading tracker: a complete Xcode project with the book in hand, timed reading sessions, passages kept from a photo of the page, the year's shelf against a goal, widgets and three brand presets.",
+    "summary": "Spool turns a tape deck into a SwiftUI audio recorder. Record a take, play it back and trim a copy by dragging over the waveform.",
+    "isNew": true
+  },
+  {
+    "id": "ridge-app",
+    "title": "Hiking App",
+    "type": "template",
+    "category": "Travel",
+    "summary": "Ridge records hikes with GPS and replays them along an elevation profile. Explore a sample mountain route on interactive 3D terrain.",
+    "isNew": true
+  },
+  {
+    "id": "wear-app",
+    "title": "Wardrobe App",
+    "type": "template",
+    "category": "Commerce",
+    "summary": "Wear turns clothing photos into a personal wardrobe. Cut out garments, layer them on a canvas and plan outfits for the week.",
     "isNew": true
   },
   {
@@ -1132,5 +1272,46 @@
     "category": "Education",
     "summary": "Parla, a language course you play: a complete Xcode project with a lesson path, chunky word exercises, a talking coach, passport stamps, streaks, widgets and three brand presets.",
     "isNew": false
+  },
+  {
+    "id": "shop-app",
+    "title": "Shop App",
+    "type": "template",
+    "category": "Commerce",
+    "summary": "Atelier, a shop for a small homeware studio: a complete Xcode project with seasonal edits, filters, product pages, a bag that checks out with Apple Pay, order tracking, widgets and three brand presets.",
+    "isNew": false
+  },
+  {
+    "id": "journal-app",
+    "title": "Journal App",
+    "type": "template",
+    "category": "Health",
+    "summary": "Folio, a private journal: a complete Xcode project with a nightly prompt, a one-tap mood check, entries with photo, place and weather, On this day, a year of moods, widgets and three brand presets.",
+    "isNew": false
+  },
+  {
+    "id": "reading-app",
+    "title": "Reading App",
+    "type": "template",
+    "category": "Media",
+    "summary": "Dogear, a reading tracker: a complete Xcode project with the book in hand, timed reading sessions, passages kept from a photo of the page, the year's shelf against a goal, widgets and three brand presets.",
+    "isNew": false
+  },
+  {
+    "id": "gift-app",
+    "title": "Gift App",
+    "type": "template",
+    "category": "Commerce",
+    "summary": "Giftlist, a gift planner in its own stationery style: a complete Xcode project with everyone you buy for as a lined envelope, budgets and countdowns, ideas from bought to given, a wishlist friends can claim from, gift cards to send and redeem, a widget and three brand presets.",
+    "isNew": false
+  },
+  {
+    "id": "doors-app",
+    "title": "Daily Doors App",
+    "type": "template",
+    "category": "Productivity",
+    "summary": "Doors, a daily unlock calendar: a free Xcode project with hand-drawn ink logos on a home screen, one door a day from any start date, each drawing itself in on its day, your own days and content, reminders and a widget.",
+    "isNew": false,
+    "free": true
   }
 ]

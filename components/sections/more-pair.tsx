@@ -5,7 +5,7 @@ import { Button, Arrow } from "@/components/ui/button";
 import { NewBadge } from "@/components/ui/new-badge";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { band, sectionBody, sectionTitle } from "@/components/sections/feature-row";
-import { proCatalog, proGames } from "@/lib/pro-catalog";
+import { proCardSrc, proCatalog, proGames } from "@/lib/pro-catalog";
 import { pro, site } from "@/lib/site";
 import { cn } from "@/lib/cn";
 
@@ -14,8 +14,8 @@ type Game = (typeof proGames.list)[number];
 
 /** Where a Pro still opens: its own page in Pro's library. */
 const itemUrl = (c: Card) => `${site.proUrl}/library/screens/${c.id}`;
-const screens = cards.filter((c) => c.type === "screen").slice(0, 16);
 const games = proGames.list;
+const screens = cards.filter((c) => c.type === "screen").slice(0, games.length);
 
 /** The reel: a Pro screen, then a game, while the games last, then the rest of the screens. */
 const reel: ({ kind: "pro"; card: Card } | { kind: "game"; game: Game })[] = screens.flatMap((card, i) => [
@@ -59,7 +59,7 @@ export function MorePair() {
               Building an app? <span className="text-muted">Build the whole thing with Pro.</span>
             </h3>
             <p className={cn(sectionBody, "max-w-[42ch]")}>
-              {proCatalog.screens} screens, {proCatalog.flows.total} flows and {proCatalog.templates} complete app templates, themed by one design system.
+              {proCatalog.screens} screens, {proCatalog.flows.total} flows and {proCatalog.templates} complete app templates with SwiftUI source.
             </p>
             <div className="mt-1 flex flex-wrap items-center gap-2.5">
               <Button href={pro.library}>Explore Pro <Arrow /></Button>
@@ -82,7 +82,7 @@ export function MorePair() {
                   className="group relative block size-[180px] shrink-0 overflow-hidden rounded-[20px] transition-transform duration-300 ease-out hover:-translate-y-1 sm:size-[205px]"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- static stills of Pro's library cards */}
-                  <img src={`/pro-cards/${r.card.id}.webp`} alt={copy ? "" : `${r.card.title}, a SwiftPieces Pro screen`} loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
+                  <img src={proCardSrc(r.card.id)} alt={copy ? "" : `${r.card.title}, a SwiftPieces Pro screen`} loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
                   <ProBadge size="sm" className="absolute top-3 left-3" />
                 </a>
               ) : (

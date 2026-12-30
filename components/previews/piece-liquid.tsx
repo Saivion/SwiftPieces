@@ -8,7 +8,7 @@
 // threshold, so shapes closer than the merge distance melt into one through a smooth neck of clear glass, traced by a
 // hairline edge, with a light rim and a soft lift. The content pass draws the same shapes clear on top, with their icons and labels crisp. Both passes are the
 // same children with the same props, so they move in step: keep a group's state above it, never inside it.
-import { createContext, useContext, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, createContext, useContext, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { t as tr, type Spring } from "./piece-motion";
 import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
@@ -86,7 +86,7 @@ const UnitContext = createContext("1px");
  * Read once, after hydration; Chrome, Edge and Firefox keep the transitions in both passes.
  */
 let webkit: boolean | undefined;
-function isWebKit(): boolean {
+export function isWebKit(): boolean {
   if (webkit !== undefined) return webkit;
   const ua = navigator.userAgent;
   // Every iOS browser is WebKit, whatever its name (CriOS, FxiOS, EdgiOS carry no "Chrome/"); on the desktop, Safari
@@ -420,10 +420,12 @@ export function BudContent({ out, children, className }: { out: boolean; childre
 const UNSPLITTABLE = /[֐-ࣿऀ-෿฀-࿿က-႟ក-៿꣠-ꣿיִ-﷿ﹰ-﻿‎‏‪-‮⁦-⁩\u{10800}-\u{10FFF}\u{1E800}-\u{1EFFF}]/u;
 
 /** A string's letters as people see them (grapheme clusters), so an emoji or an accented letter stays whole. */
-const letters = (s: string): string[] =>
-  typeof Intl !== "undefined" && "Segmenter" in Intl
-    ? Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(s), (x) => x.segment)
-    : Array.from(s);
+let graphemes: Intl.Segmenter | null | undefined;
+const letters = (s: string): string[] => {
+  // One segmenter for every call: building one is costly, and MorphText cuts its text on every render.
+  if (graphemes === undefined) graphemes = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
+  return graphemes ? Array.from(graphemes.segment(s), (x) => x.segment) : Array.from(s);
+};
 
 /**
  * A label that changes letter by letter, like `PieceMorphText`: letters both strings share hold still, the old ones
@@ -432,7 +434,7 @@ const letters = (s: string): string[] =>
  * As in Swift, the letters are laid out left to right whatever the page's direction, the order they read in, and text
  * that can't be cut into letters (`UNSPLITTABLE`) changes as one word instead.
  */
-export function MorphText({ text, className, style }: { text: string; className?: string; style?: CSSProperties }) {
+export const MorphText = memo(function MorphText({ text, className, style }: { text: string; className?: string; style?: CSSProperties }) {
   const [shown, setShown] = useState(text);
   const [leaving, setLeaving] = useState<string | null>(null);
   useEffect(() => {
@@ -468,4 +470,4 @@ export function MorphText({ text, className, style }: { text: string; className?
       ) : null}
     </span>
   );
-}
+});

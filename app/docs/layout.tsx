@@ -17,7 +17,7 @@ import { SidebarPreview, type SidebarPreviewEntry } from "@/components/docs/side
 import { categoryTitle } from "@/lib/categories";
 import { proCards, type ProCardType } from "@/components/docs/pro-cards";
 import { changelogPath } from "@/lib/changelog";
-import { proGames } from "@/lib/pro-catalog";
+import { proCardSrc, proGames } from "@/lib/pro-catalog";
 import { RootFlag } from "@/components/layout/root-flag";
 
 /** Explore Pro rows: the section's icon and a quiet count of what Pro holds. */
@@ -189,9 +189,9 @@ function previewItems(): Record<string, SidebarPreviewEntry> {
   const screen = proCards("screen")[0];
   const flow = proCards("flow")[0];
   const template = proCards("template")[0];
-  if (screen) out["/docs/components/screens"] = { kind: "image", src: `/pro-cards/${screen.id}.webp`, title: "Screens", label: `${proCards("screen").length} in Pro` };
-  if (flow) out["/docs/components/flows"] = { kind: "image", src: `/pro-cards/${flow.id}.webp`, title: "Flows", label: `${proCards("flow").length} in Pro` };
-  if (template) out["/docs/components/templates"] = { kind: "image", src: `/pro-cards/${template.id}.webp`, title: "Templates", label: `${proCards("template").length} in Pro` };
+  if (screen) out["/docs/components/screens"] = { kind: "image", src: proCardSrc(screen.id), title: "Screens", label: `${proCards("screen").length} in Pro` };
+  if (flow) out["/docs/components/flows"] = { kind: "image", src: proCardSrc(flow.id), title: "Flows", label: `${proCards("flow").length} in Pro` };
+  if (template) out["/docs/components/templates"] = { kind: "image", src: proCardSrc(template.id), title: "Templates", label: `${proCards("template").length} in Pro` };
   return out;
 }
 

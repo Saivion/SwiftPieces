@@ -16,8 +16,7 @@ Merging into `main` is the release. Nothing else is, and there is no other butto
 1. **Build and test the real thing.** `npm run cf:build` ends by starting the built Worker and asking it for every page in the sitemap, the API, and every script and style sheet those pages load. Then a real browser uses it: the menu, the search, the filters, the copy buttons. A build that would crash on Cloudflare stops here, and so does one with a button that does nothing. Every branch goes through this step, and only this step: Cloudflare builds it and publishes nothing.
 2. **Upload.** The new version exists on Cloudflare and nobody gets it.
 3. **Test it at the real address.** It goes live at 0%: only requests that ask for it by name reach it. The same tests run again, clicks included, now with the real storage. They only read.
-4. **10% of visitors for four minutes**, while the checks repeat and the server errors of both versions are compared. Needs the version key rule below; without it this step is skipped.
-5. **Everyone**, watched for two more minutes.
+4. **Everyone, at once.** For two more minutes the checks repeat, and the server errors visitors get are compared with the old version's. A release can still be taken back until about four minutes after the first visitor got it, and not after that.
 
 If anything fails, all traffic goes back to the version that was live, by itself, and the build turns red. Before step 4 no visitor has seen it at all.
 
@@ -36,7 +35,7 @@ Then revert the change on `main` too. The next build of `main` releases whatever
 
 **"Another release is part way through."** Two merges close together: let the first finish and retry the second build. If nothing is running, a build was cut off in the middle: `npm run rollback`, then retry.
 
-**It has to go out now.** Set the build variable `RELEASE_SPLIT` to `off` to skip the 10% step. The tests stay. If only a click test is wrong, and not the site, `RELEASE_CLICKS` = `off` leaves those out; fix the test and remove it again.
+**A click test is wrong, and not the site.** Set the build variable `RELEASE_CLICKS` to `off` and retry the build: it leaves the click tests out. Fix the test and remove the variable again.
 
 A rollback changes code only. Storage stays as it is, so a new version must be able to live with what the old one wrote, and the other way round.
 
@@ -57,18 +56,11 @@ A release moves traffic between versions, and a version holds the code, bindings
 
 ## One-time setup
 
-In the Cloudflare dashboard. Until step 1 is done, a merge into `main` still goes out the old way, all at once, but only after the tests in the build have passed.
+In the Cloudflare dashboard, under `swiftpieces` › Settings › Build. Leave the build command (`npm run cf:build`) as it is.
 
-**1. The two commands.** `swiftpieces` › Settings › Build. Leave the build command (`npm run cf:build`) and set both of these to the same thing:
+**1. The preview command (also called non-production branch deploy command), at any time.** Set it to `npm run release`. It only runs on other branches than `main`, and there it says that the build was tested and publishes nothing. Leave **Enable Preview Builds** on, or branches aren't built at all. Don't press **Switch to Worker Previews**: it can't be undone, and this setup doesn't need it.
 
-| Setting | Value |
-| --- | --- |
-| Deploy command | `npm run release` |
-| Preview command (also called non-production branch deploy command) | `npm run release` |
-
-On `main` it releases. On every other branch it says that the build was tested, and publishes nothing. Leave **Enable Preview Builds** on, or branches aren't built at all. Don't press **Switch to Worker Previews**: it can't be undone, and this setup doesn't need it.
-
-**2. The version key rule.** The site's zone › Rules › Create rule › Request Header Transform Rule. All incoming requests, **Set dynamic**, header `Cloudflare-Workers-Version-Key`, value `ip.src`. It keeps each visitor on one version while two are live. Without it a page from one version would ask the other for its scripts, so the release skips the 10% step until `/api/health` says `"affinity":true`.
+**2. The deploy command, right before the first release.** Set it to `npm run release` too. `main` only gets that command when `develop` is merged into it, so a fix merged into `main` between the two would fail to deploy. Until it is set, a merge into `main` goes out the old way, without the test at the real address.
 
 **3. Watching visitors' errors (optional).** Give the build's API token **Workers Observability: Read**, or set a token with it as the build secret `RELEASE_METRICS_TOKEN`. Without it, a release watches its own test requests only.
 

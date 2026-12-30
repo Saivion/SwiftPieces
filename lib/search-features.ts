@@ -4,6 +4,7 @@
 // pattern catalog); the app names come straight from the two JSON-ish sources lib/apps reads.
 import store from "@/lib/apps/app-store.json";
 import { LIBRARY } from "@/lib/apps/library";
+import { proCatalog, proGamesNav } from "@/lib/pro-catalog";
 import { pro } from "@/lib/site";
 
 export type SearchEntry = {
@@ -32,7 +33,7 @@ const FEATURES: SearchEntry[] = [
   entry("/components", "Components", "Every free SwiftUI piece with a live preview, by category.", "Library", "The free library: animations, buttons, cards, inputs, Liquid Glass, AI and charts, each a single SwiftUI file."),
   entry("/patterns", "Patterns", "Whole sections of an iOS screen, laid out and wired: AI chat, composers, nav and tab bars, lists, settings, forms, sheets, sign in and checkout.", "Library", "SwiftUI patterns in SwiftPieces Pro: chat threads, prompt composers, agent runs, headers, tab bars, inboxes, settings groups, forms, sheets, sign-in and checkout, in 12 categories. Formerly blocks."),
   entry(pro.screens, "Pro screens", "Finished SwiftUI screens, themed by one design system.", "Library", "Paywall, onboarding, dashboard, settings and more, in SwiftPieces Pro."),
-  entry(pro.flows, "Pro flows", "Whole journeys through each app template, screen by screen.", "Library", "Onboarding, sign in, paywall, core journeys, profile and settings flows, in SwiftPieces Pro."),
+  entry(pro.flows, "Pro flows", "Whole app journeys, screen by screen.", "Library", "Onboarding, sign in, paywall, core journeys, profile and settings flows, in SwiftPieces Pro."),
   entry(pro.templates, "Pro app templates", "Complete apps as Xcode projects.", "Library", "Starter apps for finance, fitness, travel, AI and more, in SwiftPieces Pro."),
   entry(pro.kit, "Build Kit", "Skills that teach your coding agent to build the rest of the app in the same design.", "Pro", "Agent skills for Claude Code, Codex and Cursor: styles, briefs and recipes."),
   entry(pro.pricing, "SwiftPieces Pro", "Screens, flows, app templates and the Build Kit in one purchase.", "Pro", "Pricing: one purchase, lifetime access, to buy or upgrade."),
@@ -53,4 +54,21 @@ const APPS: SearchEntry[] = LIBRARY.filter((a) => facts[a.slug]).map((a) => {
   return entry(`/apps/${a.slug}`, name, `${name} in the Playground: our SwiftUI remix of its screens, live in the browser.`, "Apps", `Open the ${name} remix in the Playground.`);
 });
 
-export const searchFeatures: SearchEntry[] = [...FEATURES, ...APPS];
+// Template and game cards render outside the MDX body, so the docs index misses their titles.
+const TEMPLATES: SearchEntry[] = proCatalog.templateApps.map(({ id, app, kind }) => ({
+  url: `${pro.templates}/${id}`,
+  title: app,
+  description: `${kind} app template for SwiftUI.`,
+  breadcrumbs: ["SwiftPieces Pro", "Templates"],
+  structuredData: { headings: [], contents: [] },
+}));
+
+const GAMES: SearchEntry[] = proGamesNav.map((game) => ({
+  url: `${pro.games}/${game.id}`,
+  title: game.title,
+  description: game.line,
+  breadcrumbs: ["SwiftPieces Games", game.genre],
+  structuredData: { headings: [], contents: [] },
+}));
+
+export const searchFeatures: SearchEntry[] = [...FEATURES, ...APPS, ...TEMPLATES, ...GAMES];

@@ -1,6 +1,6 @@
 "use client";
 import { PreviewStyle } from "./preview-style";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, blocks, font, ground, ink, signal, surface } from "./palette";
 import { pressScale, reduced, roles, rubberBand, t as tr, tiers, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, budStyle, liquid } from "./piece-liquid";
@@ -582,13 +582,13 @@ const QA_SAVE_HOME = -(QA_SAVE_H / 2 + liquid.joined + (QA_SAVE_H * liquid.homeS
 const QA_MENU = 1000, QA_CAPTURE = QA_MENU + 1300, QA_TYPE = QA_CAPTURE + 500, QA_TAP = QA_TYPE + QA_TEXT.length * 50 + 700, QA_SAVED = QA_TAP + 650, QA_SAVE = QA_SAVED + 600, QA_FOLD = QA_SAVE + 450, QA_LOOP = QA_FOLD + 1200;
 type QaStage = keyof typeof QA_SIZE;
 
-function QaDisc({ d, tint, size }: { d: string; tint: string; size: number }) {
+const QaDisc = memo(function QaDisc({ d, tint, size }: { d: string; tint: string; size: number }) {
   return (
     <span className="grid shrink-0 place-items-center" style={{ width: qa(size), height: qa(size), borderRadius: qa(size * 0.42), background: tint, color: ground.text }}>
       <svg aria-hidden viewBox="0 0 24 24" style={{ width: qa(size * 0.46), height: qa(size * 0.46) }} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
     </span>
   );
-}
+});
 
 /** Quick Add's sounds, from what changed since the last frame: as GlassQuickAdd.swift plays them. */
 function quickAddSound(play: (cue: Cue, step?: number) => void, last: string, stage: QaStage, typed: string, beat: string) {

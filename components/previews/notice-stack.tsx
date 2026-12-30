@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
 import { accent, blocks, font, ground, ink, signal } from "./palette";
 import { pressScale, t, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
@@ -164,7 +164,7 @@ const glyphs = {
 } as const;
 type GlyphName = keyof typeof glyphs;
 
-function Glyph({ name, size, stroke = 1.7, style }: { name: GlyphName; size: number; stroke?: number; style?: CSSProperties }) {
+const Glyph = memo(function Glyph({ name, size, stroke = 1.7, style }: { name: GlyphName; size: number; stroke?: number; style?: CSSProperties }) {
   const g: { fill?: string; stroke?: string } = glyphs[name];
   return (
     <svg aria-hidden viewBox="0 0 24 24" style={{ width: u(size), height: u(size), flexShrink: 0, ...style }}>
@@ -172,7 +172,7 @@ function Glyph({ name, size, stroke = 1.7, style }: { name: GlyphName; size: num
       {g.stroke ? <path d={g.stroke} fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" /> : null}
     </svg>
   );
-}
+});
 
 /** A card's words: in a beat after it lands or the list opens, gone at once when it hides under the pile. */
 const words = (shown: boolean): CSSProperties => ({

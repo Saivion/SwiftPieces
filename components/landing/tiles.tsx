@@ -316,7 +316,7 @@ function Phones({ srcs, width = 230 }: { srcs: { src: string; alt: string }[]; w
  * captured from the template's page on pro.swiftpieces.com), `game` a game id from proGames
  * (public/pro-games/<id>.webp).
  */
-export const MORE_SHOWN = { template: "shop-app", game: "carve" } as const;
+export const MORE_SHOWN = { template: "shop-app", game: "glide" } as const;
 
 /** A template's hero still, whole, on the panel's colour (light and dark captures). */
 function TemplateStill({ id, alt }: { id: string; alt: string }) {
@@ -345,7 +345,7 @@ export function MoreTiles() {
               <Caption
                 meta={<><ProBadge size="sm" /> SwiftPieces Pro · {template.title} template</>}
                 title="Building an app?"
-                text="Whole screens, flows and app templates, themed by one design system."
+                text="Whole screens, flows and app templates with SwiftUI source."
                 facts={[`${proCatalog.screens} screens`, `${proCatalog.flows.total} flows`, `${proCatalog.templates} templates`]}
               />
             </TileCard>

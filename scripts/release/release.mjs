@@ -1,17 +1,15 @@
 #!/usr/bin/env node
 /**
- * Puts the build in .open-next live, in steps, and puts the old version back by itself if any step fails. This is
- * the production Worker's deploy command in Workers Builds (`npm run release`), so a merge into the production
- * branch still is the release. docs/releasing.md has the whole path, and what to do by hand.
+ * Tests the build in .open-next at the real address, gives it to everyone at once, and puts the old version back by
+ * itself if any step fails. This is the production Worker's deploy command in Workers Builds (`npm run release`), so a
+ * merge into the production branch still is the release. docs/releasing.md has the whole path, and what to do by hand.
  *
  *   1. Database: apply waiting D1 migrations, after noting the point in time to go back to. The live version keeps
  *      running on the changed database, so a migration may only add things (migrations.mjs refuses the rest).
  *   2. Upload:   the new version exists, and nobody gets it.
  *   3. Test:     put it live at 0%, ask for every page from it at the real address, with the real bindings, and
  *                click through it in a browser.
- *   4. Split:    10% of visitors for a few minutes. Only when the zone keeps each visitor on one version (health's
- *                `affinity`): without that, a page from one version asks the other for its scripts and breaks.
- *   5. Everyone: 100%, then a last watch.
+ *   4. Everyone: 100% at once, then a last watch.
  *
  * A failure in 1 or 2 changes nothing for visitors. A failure after that sends all traffic back to the version that
  * was live, and the build turns red.
@@ -24,10 +22,10 @@ import { applyMigrations } from "./migrations.mjs";
 import { site } from "./site.mjs";
 import { report, smoke } from "./smoke.mjs";
 
-export const SPLIT_PERCENT = 10;
-/** A Workers Build is stopped after 20 minutes, the build itself included. These leave it several minutes over. */
-export const SPLIT_MS = 4 * 60_000;
+/** A Workers Build is stopped after 20 minutes, the build itself included. This leaves it several minutes over. */
 export const LAST_WATCH_MS = 2 * 60_000;
+/** The old version's own errors in this long before the release are what the new one is held against. */
+const BASELINE_MS = 30 * 60_000;
 const CHECK_EVERY_MS = 20_000;
 /** How long a traffic change may take to reach the location these checks go through. */
 const SPREAD_MS = 90_000;
@@ -58,17 +56,15 @@ export async function release(overrides = {}) {
   const deps = {
     origin: site.origin,
     live: () => liveVersions(site.worker),
-    traffic: (split, message) => setTraffic(site.worker, split, message),
+    traffic: (shares, message) => setTraffic(site.worker, shares, message),
     migrate: applyMigrations,
     upload: uploadVersion,
     answers: (versions, since) => answersByVersion({ worker: site.worker, versions, since }),
     sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
     log: (line) => console.log(`[release] ${line}`),
-    splitMs: SPLIT_MS,
     watchMs: LAST_WATCH_MS,
     everyMs: CHECK_EVERY_MS,
     spreadMs: SPREAD_MS,
-    split: process.env.RELEASE_SPLIT !== "off",
     clicks: process.env.RELEASE_CLICKS === "off" ? null : clicks,
     ...overrides,
   };
@@ -118,28 +114,28 @@ export async function release(overrides = {}) {
   };
 
   /** Key pages again and again, and what real visitors got, until `ms` have passed. Throws on the first problem. */
-  const watch = async (ms, headers, label) => {
+  const watch = async (ms, before) => {
     const since = Date.now();
     let counted = null;
     while (Date.now() - since < ms) {
-      const result = await smoke({ base: origin, headers, keyOnly: true, concurrency: 3, expectVersion: next, retries: 2 });
+      const result = await smoke({ base: origin, keyOnly: true, concurrency: 3, expectVersion: next, retries: 2 });
       if (!result.ok) {
-        report(result, `${origin}, ${label}`);
-        throw new Error(`the checks failed ${label}`);
+        report(result, `${origin}, with everyone on ${next}`);
+        throw new Error("the checks failed after everyone got the new version");
       }
-      counted = await deps.answers([next, old], since);
+      counted = await deps.answers([next], since);
       const now = counted?.get(next);
-      if (isWorse(now, counted?.get(old))) throw new Error(`visitors are getting errors ${label}: ${now.errors} of ${now.requests} answers were 5xx`);
+      if (isWorse(now, before)) throw new Error(`visitors are getting errors: ${now.errors} of ${now.requests} answers were 5xx`);
       await deps.sleep(deps.everyMs);
     }
     const total = counted?.get(next);
-    log(`${label}: checks passed${total ? `, ${total.requests} visitor requests, ${total.errors} server errors` : " (visitor errors can't be read with this token, so only test requests were watched)"}`);
+    log(`checks passed${total ? `, ${total.requests} visitor requests, ${total.errors} server errors` : " (visitor errors can't be read with this token, so only test requests were watched)"}`);
   };
 
   try {
     moved = true;
     deps.traffic([[next, 0], [old, 100]], `test ${name}`);
-    const health = await waitFor(overrideFor(next), "the new version can't be reached for testing");
+    await waitFor(overrideFor(next), "the new version can't be reached for testing");
     const tested = await smoke({ base: origin, headers: overrideFor(next), expectVersion: next });
     report(tested, `${next} at ${origin}, before any visitor`);
     if (!tested.ok) throw new Error("the new version failed its tests");
@@ -150,18 +146,11 @@ export async function release(overrides = {}) {
       if (!clicked.ok) throw new Error("the new version failed its click tests");
     }
 
-    if (!deps.split) log("skipping the 10% step (RELEASE_SPLIT=off)");
-    else if (!health.affinity) log("skipping the 10% step: the zone has no version key rule yet (docs/releasing.md, One-time setup)");
-    else {
-      deps.traffic([[next, SPLIT_PERCENT], [old, 100 - SPLIT_PERCENT]], `${SPLIT_PERCENT}% ${name}`);
-      log(`${SPLIT_PERCENT}% of visitors get ${next}`);
-      await watch(deps.splitMs, overrideFor(next), `at ${SPLIT_PERCENT}%`);
-    }
-
+    const before = (await deps.answers([old], Date.now() - BASELINE_MS))?.get(old);
     deps.traffic([[next, 100]], `release ${name}`);
     await waitFor({}, "the release didn't reach the live address");
     log(`everyone gets ${next}`);
-    await watch(deps.watchMs, {}, "at 100%");
+    await watch(deps.watchMs, before);
     log(`released ${name}`);
     return { version: next, previous: old };
   } catch (error) {

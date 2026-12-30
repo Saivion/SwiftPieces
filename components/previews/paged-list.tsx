@@ -1,6 +1,6 @@
 "use client";
 import { PreviewStyle } from "./preview-style";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, font, ground, signal } from "./palette";
 import { pressScale, rubberBand, t, type Role } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, budStyle, liquid } from "./piece-liquid";
@@ -85,7 +85,7 @@ const GREEN = "color-mix(in srgb, #2cb057 82%, var(--pv-ink, #fafafa))";
 const money = (n: number) => `$${(((n * 37) % 90) + 4.5).toFixed(2)}`;
 
 /** Rows never animate: a page lands in place, so nothing moves under the reader. */
-function Row({ i }: { i: number }) {
+const Row = memo(function Row({ i }: { i: number }) {
   const name = MERCHANTS[i % MERCHANTS.length];
   return (
     <div className="flex items-center" style={{ height: u(60), gap: u(12) }}>
@@ -97,7 +97,7 @@ function Row({ i }: { i: number }) {
       <span className="tabular-nums" style={{ fontSize: u(16) }}>{money(i)}</span>
     </div>
   );
-}
+});
 
 const icon = (d: string, size: number, stroke: number) => (
   <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" style={{ width: u(size), height: u(size) }}><path d={d} /></svg>
