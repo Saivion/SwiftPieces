@@ -14,8 +14,8 @@ type Game = (typeof proGames.list)[number];
 
 /** Where a Pro still opens: its own page in Pro's library. */
 const itemUrl = (c: Card) => `${site.proUrl}/library/screens/${c.id}`;
-const screens = cards.filter((c) => c.type === "screen").slice(0, 16);
 const games = proGames.list;
+const screens = cards.filter((c) => c.type === "screen").slice(0, games.length);
 
 /** The reel: a Pro screen, then a game, while the games last, then the rest of the screens. */
 const reel: ({ kind: "pro"; card: Card } | { kind: "game"; game: Game })[] = screens.flatMap((card, i) => [

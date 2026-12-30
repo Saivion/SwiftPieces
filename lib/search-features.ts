@@ -4,6 +4,7 @@
 // pattern catalog); the app names come straight from the two JSON-ish sources lib/apps reads.
 import store from "@/lib/apps/app-store.json";
 import { LIBRARY } from "@/lib/apps/library";
+import { proGamesNav } from "@/lib/pro-catalog";
 import { pro } from "@/lib/site";
 
 export type SearchEntry = {
@@ -53,4 +54,13 @@ const APPS: SearchEntry[] = LIBRARY.filter((a) => facts[a.slug]).map((a) => {
   return entry(`/apps/${a.slug}`, name, `${name} in the Playground: our SwiftUI remix of its screens, live in the browser.`, "Apps", `Open the ${name} remix in the Playground.`);
 });
 
-export const searchFeatures: SearchEntry[] = [...FEATURES, ...APPS];
+// The Games cards render outside the MDX body, so the docs index misses the individual titles.
+const GAMES: SearchEntry[] = proGamesNav.map((game) => ({
+  url: `${pro.games}/${game.id}`,
+  title: game.title,
+  description: game.line,
+  breadcrumbs: ["SwiftPieces Games", game.genre],
+  structuredData: { headings: [], contents: [] },
+}));
+
+export const searchFeatures: SearchEntry[] = [...FEATURES, ...APPS, ...GAMES];
