@@ -118,7 +118,9 @@ export const proGamesList = namesWithMore(proGames.list.map((g) => g.title));
 
 // The docs show the newest games first, preserving catalog order within each group.
 export const proGamesNav = [...proGames.list].sort((a, b) => Number(Boolean(b.isNew)) - Number(Boolean(a.isNew)));
-export const featuredGames = ["keel", "blackout", "clay"].map((id) => proGames.list.find((game) => game.id === id)!);
+
+// Match the Pro homepage's AppsAndGames card, with Carve on the center phone.
+export const featuredGames = ["wake", "carve", "lander"].map((id) => proGames.list.find((game) => game.id === id)!);
 
 /**
  * The three plans, as Pro's pricing shows them (SwiftPiecesPro lib/product.ts, components/blocks/plans.tsx).

@@ -29,11 +29,14 @@ test("the docs and search link to the same 18 games on Pro", () => {
   assert.deepEqual(links.map(({ title, url }) => [title, url]), proGamesNav.map(({ title, id }) => [title, `${pro.games}/${id}`]));
 });
 
-test("the docs lead with both new batches and the home page uses the latest captures", () => {
+test("the docs lead with both new batches", () => {
   const wave = ["carve", "lander", "sling", "deck", "crux", "wake", "blackout", "keel", "glide", "pine", "clay"];
   assert.deepEqual(proGamesNav.filter((game) => game.isNew).map((game) => game.id), wave);
   assert.deepEqual(proGamesNav.slice(0, wave.length).map((game) => game.id), wave);
-  assert.deepEqual(featuredGames.map((game) => game.id), ["keel", "blackout", "clay"]);
+});
+
+test("the homepage keeps Wake, Carve and Lander in the same order as Pro", () => {
+  assert.deepEqual(featuredGames.map((game) => game.id), ["wake", "carve", "lander"]);
 });
 
 test("each new game has a preview poster and gameplay clip", () => {

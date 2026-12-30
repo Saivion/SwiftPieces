@@ -111,10 +111,9 @@ function GamePhones() {
   return (
     <div className="flex size-full items-center justify-center gap-[2%] [container-type:inline-size]">
       {featuredGames.map((game, i) => (
-        <div key={game.id} className={cn("relative rounded-[15%/7%] border-[0.45cqw] border-foreground bg-background p-[0.6%]", i === 1 ? "w-[28%] -translate-y-[2%]" : "w-[24%] translate-y-[8%]")}>
+        <div key={game.id} className={cn("rounded-[15%/7%] border-[0.45cqw] border-foreground bg-background p-[0.6%]", i === 1 ? "w-[28%] -translate-y-[2%]" : "w-[24%] translate-y-[8%]")}>
           {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized simulator captures */}
           <img src={`/pro-games/${game.id}.webp`} alt={game.title + " gameplay"} width={720} height={1565} loading="lazy" decoding="async" className="block w-full rounded-[12.6%/5.7%]" />
-          <span aria-hidden className="absolute top-[3%] left-1/2 h-[4.5%] w-[29%] -translate-x-1/2 rounded-full bg-black" />
         </div>
       ))}
     </div>
