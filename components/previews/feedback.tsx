@@ -1,6 +1,6 @@
 "use client";
 import { PreviewStyle } from "./preview-style";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, font, ground, ink, radius, signal, status, surface } from "./palette";
 import { cascade, curve, follow, ms, pop, pressScale, reduced, roles, rubberBand, settleTime, shake, springValue, t, type Role } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
@@ -129,13 +129,13 @@ const STAR = "M12 2.8l2.8 5.8 6.4.8-4.7 4.4 1.2 6.3L12 17l-5.7 3.1 1.2-6.3-4.7-4
     the pill buds. A bare symbol's halo ripples one beat on. */
 const BEAT = 70;
 
-function Glyph24({ d, filled, color, size }: { d: string; filled: boolean; color: string; size: number }) {
+const Glyph24 = memo(function Glyph24({ d, filled, color, size }: { d: string; filled: boolean; color: string; size: number }) {
   return (
     <svg viewBox="0 0 24 24" style={{ width: u(size), height: u(size), display: "block" }} fill={filled ? color : "none"} stroke={color} strokeWidth={2.2} strokeLinejoin="round" aria-hidden>
       <path d={d} />
     </svg>
   );
-}
+});
 
 /** Soft rubber (Swift `Squish`): flattens wide as the tap lands, springs up tall and narrow, wobbles to rest with a small tilt. */
 function squash(el: HTMLElement | null): Animation[] {

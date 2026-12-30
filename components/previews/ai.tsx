@@ -1,6 +1,6 @@
 "use client";
 import { PreviewStyle } from "./preview-style";
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Center } from "./frame";
 import { accent, blocks, font, ground, ink, groundHex, signal, status, surface } from "./palette";
 import { curve, pop, pressScale, reduced, roles, settleTime, springValue, t, type Spring } from "./piece-motion";
@@ -154,7 +154,7 @@ const Plain = ({ className, style, children }: { className?: string; style?: CSS
  * share, so a swap between them lands without a snap. `glyph` is the sparkle's opacity. The label morphs letter by
  * letter after a `prefix` that holds still.
  */
-function ReplyHeader({ s, label, prefix, breath = 0, glyph = 1, glyphMotion }: { s: number; label?: string; prefix?: string; breath?: number; glyph?: number; glyphMotion?: string }) {
+const ReplyHeader = memo(function ReplyHeader({ s, label, prefix, breath = 0, glyph = 1, glyphMotion }: { s: number; label?: string; prefix?: string; breath?: number; glyph?: number; glyphMotion?: string }) {
   return (
     <span className="inline-flex items-center whitespace-nowrap" style={{ height: pt(32, s), paddingLeft: pt(4, s), paddingRight: pt(12, s) }}>
       <span className="relative grid shrink-0 place-items-center" style={{ width: pt(24, s), height: pt(24, s) }}>
@@ -169,7 +169,7 @@ function ReplyHeader({ s, label, prefix, breath = 0, glyph = 1, glyphMotion }: {
       ) : null}
     </span>
   );
-}
+});
 
 // MARK: Streaming Reply
 

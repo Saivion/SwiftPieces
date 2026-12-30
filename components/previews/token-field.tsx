@@ -1,6 +1,6 @@
 "use client";
 import { PreviewStyle } from "./preview-style";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, font, ground, signal } from "./palette";
 import { curve, ms, pressScale, t, type Role } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
@@ -113,13 +113,13 @@ const panelH = (rows: number) => rows * ROW + PANEL_PAD * 2;
 /** The loop's longest list. The stage re-centres for it whenever the list is open, so refining the rows never moves the field. */
 const OPEN_ROWS = Math.max(...steps.map((s) => matches(s.typed, s.tokens).length));
 
-function Cross({ size }: { size: number }) {
+const Cross = memo(function Cross({ size }: { size: number }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" style={{ width: u(size), height: u(size), flexShrink: 0 }}>
       <path d="M7 7l10 10M17 7L7 17" />
     </svg>
   );
-}
+});
 
 function Plus({ size }: { size: number }) {
   return (

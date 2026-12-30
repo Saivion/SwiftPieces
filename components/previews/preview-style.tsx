@@ -1,3 +1,4 @@
+import { memo } from "react";
 /**
  * A preview's own keyframes and `@property` rules, as one style sheet in <head> that is added once and never removed
  * (React 19 hoists a `<style href precedence>`, keeps one copy per `href`, and leaves it in place on unmount).
@@ -9,13 +10,13 @@
  * already unique across previews (keyframes and properties were audited on every page, 2026-12-28): keep new names
  * prefixed with the piece's own short prefix.
  */
-export function PreviewStyle({ children }: { children: string }) {
+export const PreviewStyle = memo(function PreviewStyle({ children }: { children: string }) {
   return (
     <style href={`sp-pv-${hash(children)}`} precedence="sp-preview">
       {children}
     </style>
   );
-}
+});
 
 /** FNV-1a, 32-bit, in base 36: a short stable key for a CSS text. */
 function hash(text: string): string {

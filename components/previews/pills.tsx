@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, font, ground, surface } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 import { Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
@@ -23,13 +23,13 @@ function Stage({ children }: { children: ReactNode }) {
   );
 }
 
-function Glyph({ d, size, color, stroke = 2 }: { d: string; size: number; color?: string; stroke?: number }) {
+const Glyph = memo(function Glyph({ d, size, color, stroke = 2 }: { d: string; size: number; color?: string; stroke?: number }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" style={{ width: u(size), height: u(size), flexShrink: 0, color, transition: "color 200ms ease-out" }} fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round">
       <path d={d} />
     </svg>
   );
-}
+});
 
 const ICON = {
   calendar: "M5 6h14v14H5zM5 10h14M9 4v4M15 4v4",

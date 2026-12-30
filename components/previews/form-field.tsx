@@ -1,6 +1,6 @@
 "use client";
 import { PreviewStyle } from "./preview-style";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
 import { accent, font, ground } from "./palette";
 import { curve, ms, t } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
@@ -59,13 +59,13 @@ const glyphs = {
   xmark: "M7 7l10 10M17 7L7 17",
 } as const;
 
-function Glyph({ name, size, stroke = 1.7, style }: { name: keyof typeof glyphs; size: number; stroke?: number; style?: CSSProperties }) {
+const Glyph = memo(function Glyph({ name, size, stroke = 1.7, style }: { name: keyof typeof glyphs; size: number; stroke?: number; style?: CSSProperties }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" style={{ width: u(size), height: u(size), flexShrink: 0, ...style }}>
       <path d={glyphs[name]} />
     </svg>
   );
-}
+});
 
 const EMAIL = "maya@studio";
 const FIXED = "maya@studio.com";
