@@ -97,6 +97,9 @@ export function resolveBackground(style: Style, own?: string): Background {
 
 /* ---------- background ---------- */
 
+/** One export reuses the same full-resolution backing store across shots and languages. */
+type ExportGrain = { canvas: HTMLCanvasElement; key?: string };
+
 const grainCache = new Map<string, HTMLCanvasElement>();
 
 /** A gradient line across the shot for a CSS angle (180: top to bottom), long enough to reach both corners. */
@@ -206,7 +209,7 @@ function paintPattern(ctx: Ctx, w: number, h: number, bg: Extract<Background, { 
   ctx.restore();
 }
 
-function paintBackground(ctx: Ctx, w: number, h: number, bg: Background, seed: string) {
+function paintBackground(ctx: Ctx, w: number, h: number, bg: Background, seed: string, scratch?: ExportGrain) {
   if (bg.kind === "solid") {
     ctx.fillStyle = bg.color;
     ctx.fillRect(0, 0, w, h);
@@ -237,13 +240,18 @@ function paintBackground(ctx: Ctx, w: number, h: number, bg: Background, seed: s
   // Grain: the site's own painter (lib/grain.ts), cached per size and seed. Fields are mixed at
   // a third of the size, the grain itself at full size, so an export stays crisp.
   const key = `${bg.grain}:${seed}:${w}x${h}`;
-  let c = grainCache.get(key);
+  let c = scratch ? (scratch.key === key ? scratch.canvas : undefined) : grainCache.get(key);
   if (!c) {
-    c = document.createElement("canvas");
+    c = scratch?.canvas ?? document.createElement("canvas");
+    // Reset even at the same size so smoothed edges never blend with the preceding shot.
+    if (scratch) c.width = w;
     const scale = Math.max(1, w / 440);
     paintGrain(c, w / scale, h / scale, scale, grainSpec(`shots-${seed}`, bg.grain, false, bg.grain === "brand" ? [0.5, 1, 1.1, 0.9] : undefined));
-    if (grainCache.size > 24) grainCache.delete(grainCache.keys().next().value as string);
-    grainCache.set(key, c);
+    if (scratch) scratch.key = key;
+    else {
+      if (grainCache.size > 24) grainCache.delete(grainCache.keys().next().value as string);
+      grainCache.set(key, c);
+    }
   }
   ctx.drawImage(c, 0, 0, w, h);
 }
@@ -640,7 +648,7 @@ export function unitOf(w: number, h: number, device: DeviceClass) {
 
 /* ---------- the shot ---------- */
 
-export function renderShot(ctx: Ctx, input: RenderInput) {
+export function renderShot(ctx: Ctx, input: RenderInput, scratch?: ExportGrain) {
   const { w, h, device, style, copy, image } = input;
   const land = w > h;
   // "Words beside" is a landscape layout; a portrait shot lays it out as "Headline on top".
@@ -651,7 +659,7 @@ export function renderShot(ctx: Ctx, input: RenderInput) {
   const bg = resolveBackground(style, input.background);
   ctx.save();
   ctx.clearRect(0, 0, w, h);
-  paintBackground(ctx, w, h, bg, input.seed);
+  paintBackground(ctx, w, h, bg, input.seed, scratch);
 
   const family = fontById(style.font).css;
   const rtl = RTL.has(input.locale);
