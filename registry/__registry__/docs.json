@@ -1013,7 +1013,7 @@
   {
     "url": "/docs/components/games",
     "title": "Games",
-    "description": "Complete iOS games from SwiftPieces Games, in SwiftUI and Metal. Real levels, Game Center and a StoreKit shop, with the full Xcode project.",
+    "description": "Browse SwiftUI and Metal games with screenshots and full Xcode projects. Snowboard in Carve, race jet skis in Wake or land a spacecraft in Lander.",
     "breadcrumbs": [
       "SwiftPieces",
       "Components",

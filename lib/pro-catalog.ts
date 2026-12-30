@@ -89,40 +89,34 @@ export type ProGame = { id: string; title: string; genre: string; line: string; 
 
 export const proGames = {
   price: 199,
-  systems: 10,
-  /** Skins on Pro's /games/skins: each game's look as a theme. */
+  systems: 15,
   skins: 4,
+  /** Same order as SwiftPiecesPro registry/games/index.ts and the pricing card. */
   list: [
-    { id: "drift", title: "Drift", genre: "Arcade", line: "A top-down snow rally at blue hour." },
     { id: "lumen", title: "Lumen", genre: "Puzzle", line: "A light-routing puzzle in soft matte ceramic." },
-    { id: "twine", title: "Twine", genre: "Arcade", line: "One thumb flies two kites through washi paper." },
-    { id: "orbit", title: "Orbit", genre: "Idle", line: "A calm idle voyage printed like a travel poster." },
-    { id: "wordly", title: "Wordly", genre: "Word", line: "A daily word game set in glazed tiles." },
+    { id: "drift", title: "Drift", genre: "Arcade", line: "A top-down snow rally at blue hour." },
+    { id: "carve", title: "Carve", genre: "Arcade", line: "Snowboard through alpine gates and spin off jumps.", isNew: true },
+    { id: "lander", title: "Lander", genre: "Physics", line: "Guide a lunar lander onto the pad before the fuel runs out.", isNew: true },
+    { id: "wordly", title: "Wordly", genre: "Word", line: "Solve a daily word puzzle on the front page." },
     { id: "cairn", title: "Cairn", genre: "Physics", line: "River stones stacked in real 3D physics on a misty loch." },
     { id: "pane", title: "Pane", genre: "Multiplayer", line: "Two-player strategy in a stained-glass window." },
-    { id: "parlour", title: "Parlour", genre: "Puzzle", line: "Card patience on a linen table in window light." },
-    { id: "thrum", title: "Thrum", genre: "Arcade", line: "A rhythm game on five strings of light." },
+    { id: "sling", title: "Sling", genre: "Physics", line: "Steady a helicopter and lower its swinging cargo onto a platform.", isNew: true },
+    { id: "deck", title: "Deck", genre: "Arcade", line: "Skate city rails and land a flip to bank your score.", isNew: true },
     { id: "ripple", title: "Ripple", genre: "Physics", line: "A wave puzzle drawn in ink on washi." },
-    { id: "putt", title: "Putt", genre: "Physics", line: "Minigolf on a walnut table, every par solver-checked.", isNew: true },
-    { id: "strike", title: "Strike", genre: "Physics", line: "Ten-pin bowling down an oiled lane with a swipe.", isNew: true },
-    { id: "hopper", title: "Hopper", genre: "Arcade", line: "A spring toy hopping up a tower of painted blocks.", isNew: true },
-    { id: "squish", title: "Squish", genre: "Puzzle", line: "A merge puzzle of translucent gumdrops on a glazed tray.", isNew: true },
+    { id: "crux", title: "Crux", genre: "Puzzle", line: "Plan a climb up a sea cliff before your grip gives out.", isNew: true },
+    { id: "wake", title: "Wake", genre: "Arcade", line: "Race a jet ski through coastal turns and jump the wakes.", isNew: true },
+    { id: "hopper", title: "Hopper", genre: "Arcade", line: "A spring toy hopping up a tower of painted blocks." },
+    { id: "squish", title: "Squish", genre: "Puzzle", line: "A merge puzzle of translucent gumdrops on a glazed tray." },
+    { id: "tangle", title: "Tangle", genre: "Puzzle", line: "Move the pins until no two strands cross." },
+    { id: "dye", title: "Dye", genre: "Puzzle", line: "Dip a cloth in dye and spread one colour across every patch." },
   ] as ProGame[],
 } as const;
 
-/** "Drift, Lumen, Twine, … and Squish" (namesWithMore). */
 export const proGamesList = namesWithMore(proGames.list.map((g) => g.title));
 
-/** The games in Pro's catalog order (SwiftPiecesPro registry/games/index.ts), as its pricing card lists them. */
-const PRO_ORDER = ["lumen", "drift", "twine", "orbit", "wordly", "cairn", "pane", "parlour", "thrum", "ripple", "putt", "strike", "hopper", "squish"];
-
-/**
- * The games as Pro's navbar Games menu lists them (SwiftPiecesPro lib/games-nav.ts): the newest wave
- * first, then Pro's catalog order. Each opens its page on pro.swiftpieces.com.
- */
-export const proGamesNav = [...proGames.list].sort((a, b) => Number(Boolean(b.isNew)) - Number(Boolean(a.isNew)) || PRO_ORDER.indexOf(a.id) - PRO_ORDER.indexOf(b.id));
-
-export const proGamesPricingList = namesWithMore([...proGames.list].sort((a, b) => PRO_ORDER.indexOf(a.id) - PRO_ORDER.indexOf(b.id)).map((g) => g.title));
+// The docs show the newest games first, preserving catalog order within each group.
+export const proGamesNav = [...proGames.list].sort((a, b) => Number(Boolean(b.isNew)) - Number(Boolean(a.isNew)));
+export const featuredGames = ["wake", "carve", "lander"].map((id) => proGames.list.find((game) => game.id === id)!);
 
 /**
  * The three plans, as Pro's pricing shows them (SwiftPiecesPro lib/product.ts, components/blocks/plans.tsx).
