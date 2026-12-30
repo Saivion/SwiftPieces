@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  // How this reaches production, and staging: docs/releasing.md.
+  // How this reaches production: docs/releasing.md.
   "name": "swiftpieces",
   // edge/worker.ts answers prerendered pages from the data centre's cache and loads OpenNext's
   // worker (edge/gen/open-next.mjs, built from .open-next/worker.js) only on a miss (lib/edge-cache.ts).
@@ -15,6 +15,9 @@
   // default for compatibility dates from 2026-11-17). Remove it to go back to compiling everything at
   // startup; nothing else needs to change.
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public", "new_module_registry"],
+  // Wrangler otherwise adds a __name() call to functions it renames. next-themes prints one of its functions into the
+  // page as a script, and in the browser that call doesn't exist: the theme script threw on every page.
+  "keep_names": false,
   // Static files skip the Worker, except these: llms.txt and llms-full.txt, which AI tools fetch most
   // (middleware.ts reports AI agents' reads to Databuddy; OpenNext still serves them from ASSETS, after
   // the middleware), and /_registry-items/, the full registry items, which middleware.ts answers with a
@@ -41,7 +44,7 @@
   "kv_namespaces": [
     { "binding": "VIEWS", "id": "582df8ae584143c8bf2d899eeac92fda" }
   ],
-  // Staging: the same code as a Worker of its own, with storage of its own. Bindings aren't inherited, so
+  // Staging, not in use: the same code as a Worker of its own, with storage of its own. Bindings aren't inherited, so
   // every one above is named here again; scripts/release/staging.mjs refuses to run when one is missing or shared.
   "env": {
     "staging": {

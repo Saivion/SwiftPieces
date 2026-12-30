@@ -747,6 +747,12 @@ html.light #nd-sidebar-mobile { box-shadow: 0 24px 64px -20px rgb(0 0 0 / 0.25);
    looked like they scrolled with the page. The docs are an app surface, like the Playground. */
 html[data-docs], html[data-docs] body { overscroll-behavior-y: none; }
 
+/* Keep the root overflow visible so the viewport takes the body's overflow, including
+   Radix's scroll lock during search. Otherwise the body becomes a scroll container
+   and both sticky docs columns jump by the page's scroll offset behind the dialog. */
+html[data-docs] { overflow-x: visible; }
+html[data-docs] body { overflow-x: clip; }
+
 /* Changelog cards (components/changelog), Clear glass (2026-12-16): the drawing sits in ink on the white
    well of a tray card in both themes. The entries keep their tint in lib/changelog.ts; chrome carries no hue. */
 .changelog-tint { background: var(--surface-2); }

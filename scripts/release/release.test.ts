@@ -6,6 +6,7 @@ import { after, before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
+import { isBranchBuild } from "./marker.mjs";
 import { isWorse, mayRelease, release } from "./release.mjs";
 import { site } from "./site.mjs";
 import { smoke } from "./smoke.mjs";
@@ -18,7 +19,6 @@ type Break = "page" | "chunk" | "cut-off" | "health" | "no-override" | "at-100";
 let server: Server;
 let origin = "";
 let split: [string, number][] = [];
-let affinity = true;
 let broken: Break | null = null;
 const history: string[] = [];
 
@@ -33,7 +33,7 @@ before(async () => {
     const isNew = version === NEW;
     const answer = (status: number, type: string, body: string) => res.writeHead(status, { "content-type": type }).end(body);
 
-    if (path === site.health) return answer(200, "application/json", JSON.stringify({ ok: true, version, affinity }));
+    if (path === site.health) return answer(200, "application/json", JSON.stringify({ ok: true, version }));
     const api = site.apis.find((a: { path: string }) => a.path === path);
     if (api) return answer(api.status, "application/json", api.includes ?? "{}");
     if (path === "/sitemap.xml") return answer(200, "application/xml", `<urlset>${pages.map((p) => `<url><loc>${site.origin}${p}</loc></url>`).join("")}</urlset>`);
@@ -50,7 +50,6 @@ before(async () => {
 after(() => new Promise<void>((done) => server.close(() => done())));
 beforeEach(() => {
   split = [[OLD, 100]];
-  affinity = true;
   broken = null;
   history.length = 0;
 });
@@ -67,23 +66,16 @@ const run = (overrides = {}) =>
     migrate: async () => {},
     upload: () => NEW,
     answers: async () => null,
+    clicks: async () => ({ ok: true, ran: 1, failures: [] }),
     log: () => {},
-    split: true,
-    splitMs: 1,
     watchMs: 1,
     everyMs: 1,
     spreadMs: 300,
     ...overrides,
   });
 
-test("a good version goes from 0% to 10% to everyone", async () => {
+test("a good version is tested at 0% and then goes to everyone at once", async () => {
   assert.deepEqual(await run(), { version: NEW, previous: OLD });
-  assert.deepEqual(history, ["new 0, old 100", "new 10, old 90", "new 100"]);
-});
-
-test("without the zone's version key rule there is no 10% step, because visitors would get mixed versions", async () => {
-  affinity = false;
-  await run();
   assert.deepEqual(history, ["new 0, old 100", "new 100"]);
 });
 
@@ -95,9 +87,40 @@ for (const problem of ["page", "chunk", "cut-off", "no-override"] as const) {
   });
 }
 
-test("errors only visitors meet at 10% bring the old version back", async () => {
-  await assert.rejects(run({ answers: async () => new Map([[NEW, { requests: 80, errors: 9 }], [OLD, { requests: 700, errors: 1 }]]) }), /9 of 80/);
-  assert.deepEqual(history, ["new 0, old 100", "new 10, old 90", "old 100"]);
+test("a version whose buttons don't work is never given to a visitor", async () => {
+  let asked = "";
+  const clicks = async ({ headers }: { headers: Record<string, string> }) => {
+    asked = headers["Cloudflare-Workers-Version-Overrides"];
+    return { ok: false, ran: 1, failures: ["search: the search button doesn't open the search"] };
+  };
+  await assert.rejects(run({ clicks }), /click tests/);
+  assert.match(asked, new RegExp(NEW));
+  assert.deepEqual(history, ["new 0, old 100", "old 100"]);
+});
+
+test("a browser that doesn't start stops the release too", async () => {
+  await assert.rejects(run({ clicks: async () => { throw new Error("no browser"); } }), /no browser/);
+  assert.deepEqual(history, ["new 0, old 100", "old 100"]);
+});
+
+test("the click tests can be switched off", async () => {
+  await run({ clicks: null });
+  assert.equal(history.at(-1), "new 100");
+});
+
+/** What visitors got: from the old version before the release, and from the new one after it. */
+const visitors = (before: { requests: number; errors: number }, after: { requests: number; errors: number }) => ({
+  answers: async ([version]: string[]) => new Map([[version, version === OLD ? before : after]]),
+});
+
+test("errors only visitors meet bring the old version back", async () => {
+  await assert.rejects(run(visitors({ requests: 7000, errors: 10 }, { requests: 80, errors: 9 })), /9 of 80/);
+  assert.deepEqual(history, ["new 0, old 100", "new 100", "old 100"]);
+});
+
+test("errors the old version had just as often don't stop a release", async () => {
+  await run(visitors({ requests: 7000, errors: 700 }, { requests: 80, errors: 9 }));
+  assert.equal(history.at(-1), "new 100");
 });
 
 test("a version that only fails once everyone is on it is taken off again", async () => {
@@ -129,6 +152,12 @@ test("only the production branch's build may release", () => {
   assert.equal(mayRelease({ WORKERS_CI: "1", WORKERS_CI_BRANCH: site.production.branch } as never, []), null);
   assert.match(String(mayRelease({ WORKERS_CI: "1", WORKERS_CI_BRANCH: site.staging.branch } as never, [])), /only/);
   assert.match(String(mayRelease({} as never, [])), /--production/);
+});
+
+test("another branch's build publishes nothing", () => {
+  assert.equal(isBranchBuild({ WORKERS_CI: "1", WORKERS_CI_BRANCH: "feat/anything" } as never), true);
+  assert.equal(isBranchBuild({ WORKERS_CI: "1", WORKERS_CI_BRANCH: site.production.branch } as never), false);
+  assert.equal(isBranchBuild({} as never), false);
 });
 
 test("the smoke test passes a good copy and names what is wrong with a bad one", async () => {

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Runs the Worker that was just built, in Cloudflare's own runtime (workerd, through `wrangler dev`),
- * and smoke-tests every page of it. `next dev` is a different program from the one that ships: every
+ * smoke-tests every page of it, and then uses it in a real browser (clicks.mjs). `next dev` is a different program from the one that ships: every
  * outage so far passed there and failed here.
  *
  *   npm run smoke:worker                 # after `opennextjs-cloudflare build` (cf:build does both)
@@ -15,6 +15,7 @@ import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { clicks, reportClicks } from "./clicks.mjs";
 import { site } from "./site.mjs";
 import { report, smoke } from "./smoke.mjs";
 
@@ -71,7 +72,7 @@ function stop() {
   }
   rmSync(state, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }
-process.on("SIGINT", () => (stop(), process.exit(130)));
+for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => (stop(), process.exit(130)));
 
 const base = `http://127.0.0.1:${port}`;
 const deadline = Date.now() + 90_000;
@@ -98,6 +99,12 @@ if (result.ok) {
   const cached = await smoke({ ...options, keyOnly: true });
   if (!cached.ok) report(cached, "the same pages from the cache");
   result.ok = cached.ok;
+}
+if (result.ok && process.env.RELEASE_CLICKS === "off") console.warn("Click tests skipped (RELEASE_CLICKS=off): nothing checked that buttons work.");
+else if (result.ok) {
+  const clicked = await clicks({ base });
+  reportClicks(clicked, "the built Worker");
+  result.ok = clicked.ok;
 }
 
 // Errors a status code doesn't show: the page answered, but something behind it threw.
