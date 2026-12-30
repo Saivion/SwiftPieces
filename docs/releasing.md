@@ -20,6 +20,8 @@ Merging into `main` is the release. Nothing else is, and there is no other butto
 
 If anything fails, all traffic goes back to the version that was live, by itself, and the build turns red. Before step 4 no visitor has seen it at all.
 
+**People with the site open.** A page that was open when a release went out offers a reload at the bottom left ("This site has a new version") once that release has been out for about ten minutes, so never one that is taken back while it is tested. It stays away from the studios, and from a page someone has typed on. How it knows is in `lib/new-version.ts`. Nothing to do for it.
+
 ## When something is wrong
 
 **The build is red.** The site is fine: it still runs the version from before. The last lines of the build log in Cloudflare name the page or step that failed. Fix it on `develop` and release again.
