@@ -13,7 +13,7 @@ import { Band, Caption, LandingHead, Tile, Well } from "@/components/landing/fra
 import { body as bodyType, heading } from "@/components/landing/type";
 import { getRegistryIndex, getRegistryItem, piecePath } from "@/lib/registry";
 import { categories } from "@/lib/categories";
-import { proCatalog, proGames } from "@/lib/pro-catalog";
+import { featuredGames, proCatalog, proGames } from "@/lib/pro-catalog";
 import { pro } from "@/lib/site";
 import { cn } from "@/lib/cn";
 
@@ -106,17 +106,26 @@ function Steps() {
 
 /* ---------- Pro and Games ---------- */
 
-/**
- * Which template and game the pair shows. The stills (public/landing/more/<id>-well-light|dark.webp)
- * are the same wells pro.swiftpieces.com shows in its own pair, captured from Pro's home: three
- * template phones on a plain ground, and three Drift game screens.
- */
+/** Same three simulator captures as Pro, using the docs assets in both themes. */
+function GamePhones() {
+  return (
+    <div className="flex size-full items-center justify-center gap-[2%] [container-type:inline-size]">
+      {featuredGames.map((game, i) => (
+        <div key={game.id} className={cn("relative rounded-[15%/7%] border-[0.45cqw] border-foreground bg-background p-[0.6%]", i === 1 ? "w-[28%] -translate-y-[2%]" : "w-[24%] translate-y-[8%]")}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized simulator captures */}
+          <img src={`/pro-games/${game.id}.webp`} alt={game.title + " gameplay"} width={720} height={1565} loading="lazy" decoding="async" className="block w-full rounded-[12.6%/5.7%]" />
+          <span aria-hidden className="absolute top-[3%] left-1/2 h-[4.5%] w-[29%] -translate-x-1/2 rounded-full bg-black" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function MorePair() {
   const pair = [
     {
       key: "apps",
-      id: "shop-app",
-      alt: "The Atelier shop app template from SwiftPieces Pro",
+      visual: <Still light="/landing/more/shop-app-well-light.webp" dark="/landing/more/shop-app-well-dark.webp" alt="The Atelier shop app template from SwiftPieces Pro" className="size-full object-cover" />,
       badge: <ProBadge size="sm" />,
       title: "Building an app?",
       line: `${proCatalog.screens} screens, ${proCatalog.flows.total} flows and ${proCatalog.templates} app templates as Xcode projects.`,
@@ -124,8 +133,7 @@ function MorePair() {
     },
     {
       key: "games",
-      id: "drift",
-      alt: "Drift, a SwiftPieces game: the rally, a tutorial and the reward screen",
+      visual: <GamePhones />,
       badge: <ProBadge tone="games" label="Games" size="sm" />,
       title: "Building a game?",
       line: `${proGames.list.length} finished iOS games in SwiftUI and Metal, with the full source.`,
@@ -141,7 +149,7 @@ function MorePair() {
             <Well className="aspect-[600/420] flex-none">
               {/* Slightly larger than the well so drifting never shows its edge. */}
               <Parallax depth={-12} className="size-full scale-[1.06]">
-                <Still light={`/landing/more/${p.id}-well-light.webp`} dark={`/landing/more/${p.id}-well-dark.webp`} alt={p.alt} className="size-full object-cover" />
+                {p.visual}
               </Parallax>
             </Well>
             <div className="flex flex-1 flex-wrap items-end justify-between gap-4 px-6 pt-5 pb-6">

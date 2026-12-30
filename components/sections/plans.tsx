@@ -5,7 +5,7 @@ import { NewBadge } from "@/components/ui/new-badge";
 import { EmberStage } from "@/components/visual/ember-stage";
 import { PLAN_COVER } from "@/lib/plan-cover";
 import { SectionHead } from "@/components/sections/feature-row";
-import { proCatalog, proGames, proGamesPricingList, proPlans } from "@/lib/pro-catalog";
+import { proCatalog, proGames, proGamesList, proPlans } from "@/lib/pro-catalog";
 import { pro } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import { CreateTools } from "@/components/sections/create-tools";
@@ -48,7 +48,7 @@ function plans(): Plan[] {
       name: "SwiftPieces Games",
       line: "Complete iOS games in SwiftUI and Metal, and the engine they run on.",
       price: proPlans.games,
-      items: [`${proGames.list.length} complete games: ${proGamesPricingList}`, `The engine: ${proGames.systems} modules and the shader pack`, "Game Center, StoreKit 2 and saves, wired", "Every game added later"],
+      items: [`${proGames.list.length} complete games: ${proGamesList}`, `The engine: ${proGames.systems} modules and the shader pack`, "Game Center, StoreKit 2 and saves, wired", "Every game added later"],
       cta: "Get SwiftPieces Games",
       href: pro.gamesPricing,
       isNew: true,
