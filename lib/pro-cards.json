@@ -456,6 +456,138 @@
     "isNew": false
   },
   {
+    "id": "index-customize-a-notebook",
+    "title": "Customize a notebook",
+    "type": "flow",
+    "category": "Index",
+    "kind": "Core Journey",
+    "summary": "Give a folder its own paper color and choose a print for a note inside.",
+    "isNew": true,
+    "steps": 4,
+    "screens": 4
+  },
+  {
+    "id": "index-find-and-organize-notes",
+    "title": "Find and organize notes",
+    "type": "flow",
+    "category": "Index",
+    "kind": "Core Journey",
+    "summary": "Find a note across folders and move it into a different notebook.",
+    "isNew": true,
+    "steps": 4,
+    "screens": 4
+  },
+  {
+    "id": "index-revisit-pinned-notes",
+    "title": "Revisit pinned notes",
+    "type": "flow",
+    "category": "Index",
+    "kind": "Core Journey",
+    "summary": "Pin a note and find it again without remembering its folder.",
+    "isNew": true,
+    "steps": 4,
+    "screens": 4
+  },
+  {
+    "id": "spool-record-and-trim-a-take",
+    "title": "Record and trim a take",
+    "type": "flow",
+    "category": "Spool",
+    "kind": "Core Journey",
+    "summary": "Capture a recording and save a shorter version without losing the original.",
+    "isNew": true,
+    "steps": 4,
+    "screens": 4
+  },
+  {
+    "id": "spool-mark-a-passage",
+    "title": "Mark a passage",
+    "type": "flow",
+    "category": "Spool",
+    "kind": "Core Journey",
+    "summary": "Listen back to a take and mark the moments worth replaying.",
+    "isNew": true,
+    "steps": 4,
+    "screens": 4
+  },
+  {
+    "id": "spool-manage-recordings",
+    "title": "Manage recordings",
+    "type": "flow",
+    "category": "Spool",
+    "kind": "Core Journey",
+    "summary": "Look up a saved take, check its file information and add field notes.",
+    "isNew": true,
+    "steps": 4,
+    "screens": 4
+  },
+  {
+    "id": "ridge-plan-a-hike",
+    "title": "Plan a hike",
+    "type": "flow",
+    "category": "Ridge",
+    "kind": "Core Journey",
+    "summary": "Study the Kestrel Pass route and work out when to start walking.",
+    "isNew": true,
+    "steps": 4,
+    "screens": 4
+  },
+  {
+    "id": "ridge-review-the-climb",
+    "title": "Review the climb",
+    "type": "flow",
+    "category": "Ridge",
+    "kind": "Core Journey",
+    "summary": "Compare changes in elevation with the time spent on each kilometer.",
+    "isNew": true,
+    "steps": 4,
+    "screens": 4
+  },
+  {
+    "id": "ridge-share-the-trail",
+    "title": "Share the trail",
+    "type": "flow",
+    "category": "Ridge",
+    "kind": "Core Journey",
+    "summary": "Follow a sample hike from the trailhead to a shareable route film.",
+    "isNew": true,
+    "steps": 4,
+    "screens": 4
+  },
+  {
+    "id": "wear-explore-your-wardrobe",
+    "title": "Explore your wardrobe",
+    "type": "flow",
+    "category": "Wear",
+    "kind": "Core Journey",
+    "summary": "Check a garment’s wear count and see how it compares with the rest of the closet.",
+    "isNew": true,
+    "steps": 4,
+    "screens": 3
+  },
+  {
+    "id": "wear-build-an-outfit",
+    "title": "Build an outfit",
+    "type": "flow",
+    "category": "Wear",
+    "kind": "Core Journey",
+    "summary": "Start with one garment, add layers and save the finished outfit.",
+    "isNew": true,
+    "steps": 5,
+    "screens": 5
+  },
+  {
+    "id": "wear-plan-the-week",
+    "title": "Plan the week",
+    "type": "flow",
+    "category": "Wear",
+    "kind": "Core Journey",
+    "summary": "Check the week ahead and schedule a saved look for a particular day.",
+    "isNew": true,
+    "steps": 5,
+    "screens": 4
+  },
+  {
     "id": "atelier-first-run",
     "title": "First Run",
     "type": "flow",

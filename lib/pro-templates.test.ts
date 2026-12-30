@@ -13,6 +13,24 @@ import { pro } from "./site";
 const wave = ["index-app", "spool-app", "ridge-app", "wear-app"];
 const cards = proCards("template");
 
+test("the new Pro templates each list three flows with steps beyond the open preview", () => {
+  const flows = proCards("flow");
+  const grid = renderToStaticMarkup(createElement(ProCardGrid, { type: "flow" }));
+  assert.equal(flows.length, proCatalog.flows.total);
+  assert.equal(new Set(flows.map(({ id }) => id)).size, flows.length);
+  const { onboarding, core, account } = proCatalog.flows;
+  assert.equal(onboarding + core + account, flows.length);
+  assert.equal(proCatalog.presets.total, cards.filter(({ free }) => !free).length * 3);
+  for (const { app } of proCatalog.templateApps.filter(({ id }) => wave.includes(id))) {
+    const journeys = flows.filter(({ category }) => category === app);
+    assert.equal(journeys.length, 3, app);
+    for (const { id, steps } of journeys) {
+      assert.ok(steps && steps > 3, id);
+      assert.ok(grid.includes(`href="${pro.flows}/${id}"`), id);
+    }
+  }
+});
+
 test("Explore Pro lists one direct link per app and shows the newest templates first", () => {
   const page = renderToStaticMarkup(createElement(ProCardGrid, { type: "template" }));
   assert.equal(cards.length, proCatalog.templates);

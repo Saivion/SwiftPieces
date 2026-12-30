@@ -50,10 +50,10 @@ export const proCatalog = {
    * saved remixes (Pro SAVE_LIMITS). lib/apps.test.ts checks the app counts against lib/apps.
    */
   remixing: { saves: 100, apps: 34, proApps: 29 },
-  /** Flows: every template's journeys (Pro lib/flows.ts flowCount() and flowKindCounts()). */
-  flows: { total: 62, onboarding: 15, core: 32, account: 15 },
+  /** Journeys featured in Free's lib/pro-cards.json, grouped by Pro's flow kind. */
+  flows: { total: 74, onboarding: 15, core: 44, account: 15 },
   /** Brand presets across the templates and the families they come from (Pro lib/brand/presets.ts presetDefs). */
-  presets: { total: 48, families: 16 },
+  presets: { total: 60, families: 16 },
   /** A few screen names, in the order Pro features them. */
   screenExamples: ["Wallet", "Budget", "Dashboard", "Chat", "Voice Mode", "Paywall", "Now Playing"],
   templateNames: templateApps.map(({ kind }) => kind === "AI assistant" ? kind : kind.toLowerCase()),
@@ -160,4 +160,4 @@ export const proPlans = {
 } as const;
 
 /** The card directory is browser-cached for a day. Use the same revision in grids, hover previews and landing tiles. */
-export const proCardSrc = (id: string) => `/pro-cards/${id}.webp?v=foundation-light`;
+export const proCardSrc = (id: string) => `/pro-cards/${id}.webp?v=foundation-styles`;
