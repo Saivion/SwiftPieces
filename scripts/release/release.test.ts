@@ -6,6 +6,7 @@ import { after, before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
+import { isBranchBuild } from "./marker.mjs";
 import { isWorse, mayRelease, release } from "./release.mjs";
 import { site } from "./site.mjs";
 import { smoke } from "./smoke.mjs";
@@ -67,6 +68,7 @@ const run = (overrides = {}) =>
     migrate: async () => {},
     upload: () => NEW,
     answers: async () => null,
+    clicks: async () => ({ ok: true, ran: 1, failures: [] }),
     log: () => {},
     split: true,
     splitMs: 1,
@@ -94,6 +96,27 @@ for (const problem of ["page", "chunk", "cut-off", "no-override"] as const) {
     assert.deepEqual(history, ["new 0, old 100", "old 100"]);
   });
 }
+
+test("a version whose buttons don't work is never given to a visitor", async () => {
+  let asked = "";
+  const clicks = async ({ headers }: { headers: Record<string, string> }) => {
+    asked = headers["Cloudflare-Workers-Version-Overrides"];
+    return { ok: false, ran: 1, failures: ["search: the search button doesn't open the search"] };
+  };
+  await assert.rejects(run({ clicks }), /click tests/);
+  assert.match(asked, new RegExp(NEW));
+  assert.deepEqual(history, ["new 0, old 100", "old 100"]);
+});
+
+test("a browser that doesn't start stops the release too", async () => {
+  await assert.rejects(run({ clicks: async () => { throw new Error("no browser"); } }), /no browser/);
+  assert.deepEqual(history, ["new 0, old 100", "old 100"]);
+});
+
+test("the click tests can be switched off", async () => {
+  await run({ clicks: null });
+  assert.equal(history.at(-1), "new 100");
+});
 
 test("errors only visitors meet at 10% bring the old version back", async () => {
   await assert.rejects(run({ answers: async () => new Map([[NEW, { requests: 80, errors: 9 }], [OLD, { requests: 700, errors: 1 }]]) }), /9 of 80/);
@@ -129,6 +152,12 @@ test("only the production branch's build may release", () => {
   assert.equal(mayRelease({ WORKERS_CI: "1", WORKERS_CI_BRANCH: site.production.branch } as never, []), null);
   assert.match(String(mayRelease({ WORKERS_CI: "1", WORKERS_CI_BRANCH: site.staging.branch } as never, [])), /only/);
   assert.match(String(mayRelease({} as never, [])), /--production/);
+});
+
+test("another branch's build publishes nothing", () => {
+  assert.equal(isBranchBuild({ WORKERS_CI: "1", WORKERS_CI_BRANCH: "feat/anything" } as never), true);
+  assert.equal(isBranchBuild({ WORKERS_CI: "1", WORKERS_CI_BRANCH: site.production.branch } as never), false);
+  assert.equal(isBranchBuild({} as never), false);
 });
 
 test("the smoke test passes a good copy and names what is wrong with a bad one", async () => {

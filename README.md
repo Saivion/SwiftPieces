@@ -112,8 +112,7 @@ swiftpieces.com deploys from GitHub with **Cloudflare Workers Builds**. A releas
 | Branch | What happens |
 | --- | --- |
 | `main` | Builds, tests and releases to production (swiftpieces.com). |
-| `develop` | Builds and deploys staging, a Worker of its own with its own storage. |
-| any other branch in this repo | Builds a preview version of staging with its own URL. |
+| any other branch in this repo | Builds, starts and tests the site, clicks included. Nothing is published. |
 | a fork's branch, opened as a PR | Not built. Cloudflare only sees branches in this repo. |
 
 Only maintainers push branches here. Contributors work from forks.
@@ -138,12 +137,13 @@ A worktree holds only tracked files, so `.env.local` and `.dev.vars` aren't ther
 | Git repository | this repo, production branch `main` |
 | Build command | `npm run cf:build` |
 | Deploy command | `npm run release` |
-| Enable Preview Builds | off (the staging Worker builds the branches) |
+| Preview command | `npm run release` too: on any other branch than `main` it publishes nothing |
+| Enable Preview Builds | on |
 | Build variables | `NODE_VERSION` = `22.23.4`, `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` and `NEXT_PUBLIC_DATABUDDY_CLIENT_ID` (optional), `NEXT_PUBLIC_SENTRY_DSN` (optional) |
 
-Build variables are read while building, not by the running Worker. PostHog and Databuddy only start on swiftpieces.com itself, so preview URLs and local builds never count toward the numbers.
+Build variables are read while building, not by the running Worker. PostHog and Databuddy only start on swiftpieces.com itself, so test and local builds never count toward the numbers.
 
-**ISR cache retention.** The prerendered pages and ISR entries live in the `swiftpieces-cache` R2 bucket under `incremental-cache/<build id>/`. Every deploy and every preview upload writes the whole site again under a new build ID, about 160 MB, and nothing reads the old build's copy after that. R2 has no per-object expiry, so a lifecycle rule on the bucket removes cache entries a week after they were last written:
+**ISR cache retention.** The prerendered pages and ISR entries live in the `swiftpieces-cache` R2 bucket under `incremental-cache/<build id>/`. Every deploy writes the whole site again under a new build ID, about 160 MB, and nothing reads the old build's copy after that. R2 has no per-object expiry, so a lifecycle rule on the bucket removes cache entries a week after they were last written:
 
 ```bash
 npx wrangler r2 bucket lifecycle add swiftpieces-cache expire-isr-cache incremental-cache/ --expire-days 7

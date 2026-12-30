@@ -38,7 +38,7 @@ Everything in this repo runs against your own copy. None of these deploys, publi
 | `npm run dev` | the site on localhost |
 | `npm run preview` | builds the Worker and runs it locally |
 | `npm run bundle:check` | the built Worker stays under 8 MB compressed (run `preview` first) |
-| `npm run smoke:worker` | the built Worker starts and serves every page (run `preview` first) |
+| `npm run smoke:worker` | the built Worker starts, serves every page, and its menu, search and buttons work in a browser (run `preview` first) |
 
 They read and write files in your clone, and nothing else. None of them can change swiftpieces.com, the registry the CLI and MCP server read from, the npm packages or the Cloudflare setup.
 

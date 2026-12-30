@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  // How this reaches production, and staging: docs/releasing.md.
+  // How this reaches production: docs/releasing.md.
   "name": "swiftpieces",
   // edge/worker.ts answers prerendered pages from the data centre's cache and loads OpenNext's
   // worker (edge/gen/open-next.mjs, built from .open-next/worker.js) only on a miss (lib/edge-cache.ts).
@@ -44,7 +44,7 @@
   "kv_namespaces": [
     { "binding": "VIEWS", "id": "582df8ae584143c8bf2d899eeac92fda" }
   ],
-  // Staging: the same code as a Worker of its own, with storage of its own. Bindings aren't inherited, so
+  // Staging, not in use: the same code as a Worker of its own, with storage of its own. Bindings aren't inherited, so
   // every one above is named here again; scripts/release/staging.mjs refuses to run when one is missing or shared.
   "env": {
     "staging": {
