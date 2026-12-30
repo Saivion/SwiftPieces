@@ -33,14 +33,15 @@ export function NewVersion({ release, quiet }: { release: number; quiet: string[
     let seen: Seen = null;
     let asked = Date.now();
     const check = async () => {
-      if (document.visibilityState !== "visible" || Date.now() - asked < CHECK_MS) return;
+      // Half, so that coming back to the tab asks at once, and a timer that fires a moment early still does.
+      if (document.visibilityState !== "visible" || Date.now() - asked < CHECK_MS / 2) return;
       asked = Date.now();
       const answer = await askRelease();
       if (answer === null) return;
       seen = track(release, seen, answer, Date.now());
       setOffer(isSettled(seen, Date.now()) ? seen.release : 0);
     };
-    const timer = setInterval(check, 60_000);
+    const timer = setInterval(check, CHECK_MS);
     document.addEventListener("visibilitychange", check);
     return () => {
       clearInterval(timer);
