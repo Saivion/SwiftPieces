@@ -1224,7 +1224,8 @@ html.dark .bg-fd-overlay { background: rgb(0 0 0 / 0.5); }
 /* Create tool pills (Clear glass, 2026-12-16): each open tool is a fill chip in ink, its icon tile a
    step stronger. Since 2026-12-17 the icon itself is the accent red (#ff0000), as on the Create menu
    rows. components/create/tools.tsx on both sites. */
-.tool-pill { background: var(--fill); color: var(--foreground); border: 1px solid transparent; }
+.tool-pill { background: rgb(10 10 10 / 0.08); color: var(--foreground); border: 1px solid transparent; }
+.dark .tool-pill { background: rgb(255 255 255 / 0.05); }
 .tool-pill > span { background: var(--fill); color: #ff0000; }
 /* App Icon Studio: the chip on an effect that goes past Apple's format (baked into a layer, or flat images only). */
 .studio-chip { background: var(--fill); color: var(--text-muted); }
