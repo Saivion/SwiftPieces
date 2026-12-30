@@ -108,7 +108,7 @@ export const proGames = {
     { id: "dye", title: "Dye", genre: "Puzzle", line: "Dip a cloth in dye and spread one colour across every patch." },
     { id: "blackout", title: "Blackout", genre: "Puzzle", line: "Slip past museum guards and escape with the ruby.", isNew: true },
     { id: "keel", title: "Keel", genre: "Physics", line: "Read the wind and tack through coastal sailing gates.", isNew: true },
-    { id: "pluck", title: "Pluck", genre: "Physics", line: "Time the claw drop to collect a plush toy.", isNew: true },
+    { id: "glide", title: "Glide", genre: "Arcade", line: "Fly a wingsuit through canyon gates and skim the river for points.", isNew: true },
     { id: "pine", title: "Pine", genre: "Puzzle", line: "Turn and prune a bonsai as it grows through the seasons.", isNew: true },
     { id: "clay", title: "Clay", genre: "Arcade", line: "Swipe to add spin and aim a tennis shot down the line.", isNew: true },
   ] as ProGame[],

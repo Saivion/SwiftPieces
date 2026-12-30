@@ -30,7 +30,7 @@ test("the docs and search link to the same 18 games on Pro", () => {
 });
 
 test("the docs lead with both new batches and the home page uses the latest captures", () => {
-  const wave = ["carve", "lander", "sling", "deck", "crux", "wake", "blackout", "keel", "pluck", "pine", "clay"];
+  const wave = ["carve", "lander", "sling", "deck", "crux", "wake", "blackout", "keel", "glide", "pine", "clay"];
   assert.deepEqual(proGamesNav.filter((game) => game.isNew).map((game) => game.id), wave);
   assert.deepEqual(proGamesNav.slice(0, wave.length).map((game) => game.id), wave);
   assert.deepEqual(featuredGames.map((game) => game.id), ["keel", "blackout", "clay"]);
