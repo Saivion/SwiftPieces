@@ -6,8 +6,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
  * with it reports nothing. 200 when everything answered, 503 otherwise.
  *
  * `version` is the Worker version that answered: the release script (scripts/release/release.mjs) uses it to
- * be sure it is testing the new one. `affinity` says whether the zone keeps a visitor on one version
- * during a split (docs/releasing.md); the release only splits traffic when it does.
+ * be sure it is testing the new one.
  */
 export const dynamic = "force-dynamic";
 
@@ -25,13 +24,13 @@ async function answers(read: () => Promise<unknown>): Promise<"ok" | "failed" | 
   }
 }
 
-export async function GET(req: Request): Promise<Response> {
+export async function GET(): Promise<Response> {
   const { env } = getCloudflareContext();
   const [cache, kv] = await Promise.all([answers(() => env.NEXT_INC_CACHE_R2_BUCKET!.head("health")), answers(() => env.VIEWS!.get("health"))]);
   const checks = { cache, kv };
   const ok = Object.values(checks).every((state) => state === "ok");
   return Response.json(
-    { ok, version: env.CF_VERSION_METADATA?.id ?? "local", commit: process.env.RELEASE_COMMIT || null, affinity: req.headers.has("cloudflare-workers-version-key"), checks },
+    { ok, version: env.CF_VERSION_METADATA?.id ?? "local", commit: process.env.RELEASE_COMMIT || null, checks },
     { status: ok ? 200 : 503, headers: { "Cache-Control": "no-store" } },
   );
 }

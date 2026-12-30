@@ -107,7 +107,7 @@ npm run audit:public     # nothing Pro-shaped, nothing secret
 
 <br />
 
-swiftpieces.com deploys from GitHub with **Cloudflare Workers Builds**. A release tests the new version at the real address before any visitor gets it, moves traffic over in steps, and puts the old version back by itself when a check fails. [docs/releasing.md](docs/releasing.md) has the whole path, the one-time setup and what to do when something is wrong.
+swiftpieces.com deploys from GitHub with **Cloudflare Workers Builds**. A release tests the new version at the real address before any visitor gets it, then gives it to everyone at once, and puts the old version back by itself when a check fails. [docs/releasing.md](docs/releasing.md) has the whole path, the one-time setup and what to do when something is wrong.
 
 | Branch | What happens |
 | --- | --- |
