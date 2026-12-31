@@ -1302,7 +1302,7 @@
     "title": "Gift App",
     "type": "template",
     "category": "Commerce",
-    "summary": "Giftlist, a gift planner in its own stationery style: a complete Xcode project with everyone you buy for as a lined envelope, budgets and countdowns, ideas from bought to given, a wishlist friends can claim from, gift cards to send and redeem, a widget and three brand presets.",
+    "summary": "Giftlist, a gift planner in its own stationery style: a complete Xcode project with a monogram for each person, budgets and countdowns, ideas from bought to given, a wishlist friends can claim from, gift cards to send and redeem, a widget and three brand presets.",
     "isNew": false
   },
   {
@@ -1310,7 +1310,7 @@
     "title": "Daily Doors App",
     "type": "template",
     "category": "Productivity",
-    "summary": "Doors, a daily unlock calendar: a free Xcode project with hand-drawn ink logos on a home screen, one door a day from any start date, each drawing itself in on its day, your own days and content, reminders and a widget.",
+    "summary": "Doors is a free daily unlock calendar with an illustrated landscape and hand-drawn icons. Set any start date, put your own content behind each door and follow along with reminders and a widget.",
     "isNew": false,
     "free": true
   }
