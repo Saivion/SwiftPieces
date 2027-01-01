@@ -106,18 +106,49 @@ function CardPreview({ id }: { id: string }) {
   );
 }
 
+function Skeleton({ kind, i }: { kind: Kind; i: number }) {
+  const bar = "rounded-full bg-foreground/[.10]";
+  const rows = kind === "screen" ? 5 : 6;
+  return (
+    <div className="relative mx-auto h-[150px] w-[76px] rounded-[14px] border-2 border-foreground bg-background p-2">
+      <div className="mx-auto mb-2 h-1 w-6 rounded-full bg-foreground/[.12]" />
+      {kind === "screen" ? <div className="mb-2 h-9 rounded-[8px] bg-foreground/[.16]" /> : null}
+      <div className="space-y-1.5">
+        {Array.from({ length: rows }, (_, r) => <div key={r} className={cn(bar, "h-1.5")} style={{ width: `${[92, 64, 78, 50, 84, 40][(r + i) % 6]}%` }} />)}
+      </div>
+      {kind === "template" ? <div className="absolute inset-x-2 bottom-2 flex h-5 items-center justify-around rounded-full bg-foreground/[.10]">{[0, 1, 2, 3].map((d) => <span key={d} className={cn("size-1.5 rounded-full", d === 1 ? "bg-foreground/60" : "bg-foreground/25")} />)}</div> : null}
+    </div>
+  );
+}
+
+/** A flow as the gallery draws it: three phones of a journey in a row, each with its step number. */
+function FlowSkeleton({ i }: { i: number }) {
+  return (
+    <div className="flex items-start justify-center gap-2">
+      {[1, 2, 3].map((n, k) => (
+        <div key={k} className="flex flex-col items-center gap-1.5" style={{ transform: `translateY(${k * -6}px)` }}>
+          <div className="origin-top scale-[0.82]"><Skeleton kind={k === 1 ? "screen" : "flow"} i={i + k} /></div>
+          <span className="-mt-6 rounded-[7px] bg-foreground px-1.5 py-px text-[10.5px] font-medium tabular-nums text-background">{String(n).padStart(2, "0")}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const listing = { template: pro.templates, screen: pro.screens, flow: pro.flows };
 
-function Tile({ item, copy }: { item: (typeof catalog)[number]; copy: boolean }) {
+function Tile({ item, index, copy }: { item: (typeof catalog)[number]; index: number; copy: boolean }) {
   return (
     <a
       href={`${listing[item.kind]}/${item.id}`}
       aria-hidden={copy || undefined}
       tabIndex={copy ? -1 : undefined}
-      className={cn("group flex shrink-0 flex-col rounded-[28px] bg-surface p-2", item.kind === "screen" ? "w-[220px]" : "w-[342px]")}
+      className="group flex w-[286px] shrink-0 flex-col rounded-[28px] bg-surface p-2"
     >
       <div className="relative h-[204px] overflow-hidden rounded-[20px] bg-surface-2">
-        <CardPreview id={item.id} />
+        <div aria-hidden="true" className="absolute inset-x-0 top-[30px] origin-top scale-[1.12] transition-transform duration-500 ease-out group-hover:-translate-y-1">
+          {item.kind === "flow" ? <FlowSkeleton i={index} /> : <Skeleton kind={item.kind} i={index} />}
+        </div>
         <span className="glass absolute right-3 bottom-3 inline-flex h-7 items-center gap-1.5 rounded-[11px] px-2.5 text-[11.5px] font-medium whitespace-nowrap text-foreground opacity-0 transition-opacity duration-300 group-hover:opacity-100">Open in Pro <Arrow className="size-3" /></span>
       </div>
       <div className="px-3 pt-3.5 pb-2.5">
@@ -143,10 +174,10 @@ export function ProGallery() {
         <div className="marquee-pause space-y-4 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
           {/* pr-4 keeps the gap after the last card so the -50% loop lands exactly on the copy. */}
           <div className="marquee flex w-max gap-4 pr-4" style={{ ["--marquee-duration" as string]: "70s" }}>
-            {[...a, ...a].map((item, i) => <Tile key={`${item.name}-${i}`} item={item} copy={i >= a.length} />)}
+            {[...a, ...a].map((item, i) => <Tile key={`${item.name}-${i}`} item={item} index={i % a.length} copy={i >= a.length} />)}
           </div>
           <div className="marquee marquee-reverse flex w-max gap-4 pr-4" style={{ ["--marquee-duration" as string]: "80s" }}>
-            {[...b, ...b].map((item, i) => <Tile key={`${item.name}-${i}`} item={item} copy={i >= b.length} />)}
+            {[...b, ...b].map((item, i) => <Tile key={`${item.name}-${i}`} item={item} index={a.length + (i % b.length)} copy={i >= b.length} />)}
           </div>
         </div>
       </Container>

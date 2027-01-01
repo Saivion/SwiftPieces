@@ -42,11 +42,14 @@ test("every public screen and flow has its own search result and complete card m
   });
 });
 
-test("the Pro gallery shows actual screen and journey stills and links to the matching detail", () => {
+test("the Pro gallery uses decorative skeletons and keeps direct links for screens, flows and templates", () => {
   const gallery = renderToStaticMarkup(createElement(ProGallery));
-  for (const [segment, id] of [[pro.screens, "wallet-stack"], [pro.flows, "sprig-cook-tonight"], [pro.flows, "wayfare-book-a-stay"]]) {
+  assert.doesNotMatch(gallery, /<img\b|\/pro-cards\//);
+  for (const [segment, id] of [[pro.templates, "index-app"], [pro.screens, "wallet-stack"], [pro.flows, "sprig-cook-tonight"], [pro.flows, "wayfare-book-a-stay"]]) {
     const card = gallery.split(`href="${segment}/${id}"`)[1]?.split("</a>")[0];
-    assert.ok(card?.includes(`src="${proCardSrc(id)}"`), id);
+    assert.ok(card?.includes('aria-hidden="true"'), id);
+    assert.equal(card.match(/h-\[150px\]/g)?.length, segment === pro.flows ? 3 : 1, id);
+    assert.ok(gallery.includes(`href="${segment}/${id}" aria-hidden="true" tabindex="-1"`), id);
   }
   const overview = renderToStaticMarkup(createElement(TryFirst));
   for (const id of ["wallet-stack", "sprig-cook-tonight", "index-app"]) assert.ok(overview.includes(proCardSrc(id)), id);
@@ -103,7 +106,6 @@ test("the new template cards decode at the full 16:10 preview size", async () =>
   const gallery = renderToStaticMarkup(createElement(ProGallery));
   for (const id of wave) {
     assert.ok(gallery.includes(`href="${pro.templates}/${id}"`), id);
-    assert.ok(gallery.includes(`src="${proCardSrc(id)}"`), id);
     const file = fileURLToPath(new URL(`../public/pro-cards/${id}.webp`, import.meta.url));
     const { info } = await sharp(file).raw().toBuffer({ resolveWithObject: true });
     assert.equal(info.width * 10, info.height * 16, id);
