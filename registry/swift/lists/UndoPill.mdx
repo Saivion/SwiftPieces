@@ -1,0 +1,8 @@
+## Notes
+
+- `.undoPill(item:restore:)` goes on the list or stack you already have, and `.undoPillSource(id)` on each row. Remove the item and set `item` in one `withAnimation`, and the deleted row shrinks and melts down into a liquid glass Undo pill at the foot of the list.
+- The ring in the pill drains over `duration` (5 seconds by default). When it runs out, the pill melts away, `item` goes back to `nil` and the deletion stands.
+- Tap Undo and `restore` runs inside the pill's own animation, so the row grows back out of the pill to where it was, with a light haptic.
+- The morph between row and pill uses a matched frame, so it reads best in a `ScrollView` with a `VStack` or `LazyVStack`. Inside a `List`, whose rows live in their own cells, the pill scales up from the foot instead.
+- Deleting another row while the pill shows replaces it, and the ring starts again.
+- VoiceOver announces the deletion, and the pill is a button labelled with its title. Under Reduce Motion the pill fades in and out, and the ring still drains, because it is a clock.

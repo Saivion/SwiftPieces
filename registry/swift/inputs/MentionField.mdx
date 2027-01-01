@@ -1,0 +1,8 @@
+## Notes
+
+- `MentionField(text:mentions:people:)` is a multi-line message field. Type @ at the start of the text or after a space, and a glass list of people grows up out of the field from its leading corner. It filters with each letter, matching the start of any word of a name.
+- Tap a person and the @ and what you typed become `@Name `, tinted in the accent. The person is added to `mentions`, in the order they were picked.
+- Backspace into a mention and the whole name goes at once. The person leaves `mentions` when their last mention leaves the text, so the array is always the people you'll notify.
+- `text` stays plain text, ready to send or store. Use `mentions` for the ids, rather than parsing names back out of the text.
+- `style.limit` caps how many people the list shows at once (four by default). The best match is first and highlighted.
+- VoiceOver reads each person as "Mention" and their name. Under Reduce Motion the list fades instead of growing.
