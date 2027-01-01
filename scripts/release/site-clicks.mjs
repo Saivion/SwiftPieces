@@ -9,6 +9,20 @@ export const ignoreErrors = [];
 
 const number = (text) => Number(text.match(/\d+/)?.[0]);
 
+/** Opens the page again as if a release had just gone out, and lets the time pass until it is offered (lib/new-version.ts). */
+async function newVersion(page, until) {
+  await page.clock.install();
+  const { release } = await page.evaluate(() => fetch("/version.json").then((res) => res.json()));
+  await page.route("**/version.json", (route) => route.fulfill({ json: { release: release + 1 } }));
+  await page.reload();
+  const bar = page.getByRole("status").filter({ hasText: "This site has a new version" }).locator("> div");
+  await until("a new version isn't offered", async () => {
+    await page.clock.fastForward(20 * 60_000);
+    return bar.isVisible();
+  });
+  return bar;
+}
+
 export const tests = [
   {
     name: "menu: Explore opens and goes to Components",
@@ -108,6 +122,31 @@ export const tests = [
       const before = await dark();
       await click(page.getByRole("button", { name: "Switch light or dark mode" }).first(), "the theme button");
       await until("the theme button doesn't change the theme", async () => (await dark()) !== before);
+    },
+  },
+  {
+    name: "new version: offered beside the docs sidebar, and Not now puts it away",
+    path: "/docs/introduction",
+    run: async ({ page, click, until, hidden }) => {
+      const bar = await newVersion(page, until);
+      const [offer, whatsNew] = await Promise.all([bar.boundingBox(), page.getByRole("link", { name: "What's new" }).first().boundingBox()]);
+      if (!whatsNew || offer.x < whatsNew.x + whatsNew.width) throw new Error("the new version bar covers What's new in the sidebar");
+      await click(bar.getByRole("button", { name: "Not now" }), "Not now");
+      await hidden(bar, "Not now doesn't put the new version bar away");
+    },
+  },
+  {
+    name: "new version on a phone: fits at the bottom left, and Update reloads the page",
+    path: "/",
+    phone: true,
+    run: async ({ page, click, until }) => {
+      const bar = await newVersion(page, until);
+      const { x, y, width, height } = await bar.boundingBox();
+      const { width: right, height: bottom } = page.viewportSize();
+      if (x < 0 || x > 24 || x + width > right || y + height > bottom || y + height < bottom - 48) throw new Error(`the new version bar isn't at the bottom left: ${[x, y, width, height].map(Math.round).join(", ")}`);
+      const reloaded = page.waitForEvent("load", { timeout: 10_000 }).catch(() => { throw new Error("Update doesn't reload the page"); });
+      await click(bar.getByRole("button", { name: "Update" }), "Update");
+      await reloaded;
     },
   },
 ];

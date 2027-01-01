@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "npm run registry:build && npm run seo:lastmod && npm run builder:build && next build",
-    "postbuild": "node scripts/strip-empty-source-maps.mjs",
+    "postbuild": "node scripts/strip-empty-source-maps.mjs && node scripts/release/version.mjs",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",

@@ -22,6 +22,12 @@ export function commit() {
   return git.status === 0 ? git.stdout.trim() : "";
 }
 
+/** When the commit was made, in seconds: later releases have higher numbers (lib/new-version.ts). 0 without git. */
+export function releaseTime() {
+  const git = spawnSync("git", ["log", "-1", "--format=%ct"], { cwd: root, encoding: "utf8" });
+  return git.status === 0 ? Number(git.stdout.trim()) || 0 : 0;
+}
+
 export function readBuild(expected) {
   if (!existsSync(file)) throw new Error("There is no finished build here. Run the build command first.");
   const build = JSON.parse(readFileSync(file, "utf8"));

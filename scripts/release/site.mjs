@@ -16,6 +16,8 @@ export const site = {
     { path: "/api/search?query=button", status: 200 },
     { path: "/api/registry/index", status: 200 },
     { path: "/api/stars", status: 200 },
+    // What tells an open page that a release has gone out (lib/new-version.ts).
+    { path: "/version.json", status: 200, includes: '"release":' },
     { path: "/llms.txt", status: 200, includes: "SwiftPieces" },
     { path: "/docs/no-such-page", status: 404 },
     { path: "/_registry-items/index.json", status: 404 },

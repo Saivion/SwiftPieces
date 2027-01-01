@@ -20,6 +20,8 @@ coverage
 #   registry/__registry__/  content/docs/  public/llms.txt  public/schema/
 # Generated and NOT committed: one full registry item per file, served privately (lib/registry-items.ts).
 public/_registry-items/
+# Which release this build is (scripts/release/version.mjs).
+public/version.json
 
 # ─── Environment and secrets ─────────────────────────────────
 # scripts/audit-public.sh requires `.env`, `.env.local`, `.env.production` and `.dev.vars` as exact lines.
@@ -89,6 +91,7 @@ LIQUID_GLASS.md
 !lib/advent.test.ts
 !lib/cache-timeout.test.ts
 !lib/edge-cache.test.ts
+!lib/new-version.test.ts
 !lib/search-limit.test.ts
 !lib/screenshots/sizes.test.ts
 !lib/screenshots/export.test.ts
