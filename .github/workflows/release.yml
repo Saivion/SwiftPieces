@@ -40,7 +40,7 @@ env:
 jobs:
   release:
     name: Release
-    if: github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[skip release]')
+    if: github.repository == 'Saivion/SwiftPieces' && github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[skip release]')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     # The only workflow that writes to the repo, and all it writes is a tag and a release, for code

@@ -22,7 +22,7 @@ export default function TermsPage() {
       <h2>The free library</h2>
       <p>
         The free pieces are provided as-is under MIT + Commons Clause. Use them in any app, including client work; don't sell or redistribute the pieces themselves. The <a href="/license">License</a> page explains it in plain English, and the legal text is in the{" "}
-        <a href={`${site.github}/blob/main/LICENSE`}>LICENSE</a> file of the public repository.
+        <a href={`${site.github}/blob/develop/LICENSE`}>LICENSE</a> file of the public repository.
       </p>
 
       <h2>SwiftPieces Pro</h2>

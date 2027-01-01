@@ -165,7 +165,9 @@ export async function release(overrides = {}) {
 /** Only the production branch's own build may release. From a computer, it takes saying so. */
 export function mayRelease(env = process.env, args = process.argv) {
   if (env.WORKERS_CI === "1") {
-    return env.WORKERS_CI_BRANCH === site.production.branch ? null : `This is a build of ${env.WORKERS_CI_BRANCH}, and only ${site.production.branch} is released.`;
+    if (env.WORKERS_CI_BRANCH !== site.production.branch) return `This is a build of ${env.WORKERS_CI_BRANCH}, and only ${site.production.branch} is released.`;
+    // Several Workers can watch the same private repository. Fail closed for every preview build.
+    return env.SWIFTPIECES_RELEASE_WORKER === site.worker ? null : "Free production builds must explicitly name the Free Worker.";
   }
   return args.includes("--production") ? null : "This puts the build live on the production site. Add --production if that is what you want.";
 }

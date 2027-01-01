@@ -66,12 +66,12 @@ SwiftPieces is maintained by one developer and funded by its sponsors. Sponsorsh
 
 The free library is the pieces and a first set of blocks. **[Pro](https://pro.swiftpieces.com)** is the layer above them: production-ready screens, more blocks, complete app templates, and the Build Kit, a set of agent skills that build the rest of your app in the same design language. One purchase, lifetime access.
 
-Pro is closed source and lives in a private repository. This repo holds the free library and the site, and it stays that way.
+This branch is the private Free website. Read [the publishing guide](docs/public-library.md) before syncing the [public SwiftPieces library](https://github.com/Saivion/SwiftPieces).
 
 ## Running locally
 
 ```bash
-git clone https://github.com/Saivion/SwiftPieces.git
+git clone --single-branch --branch develop --no-tags https://github.com/Saivion/SwiftPiecesPro.git SwiftPieces
 cd SwiftPieces
 npm install
 npm run brand:build      # @swiftpieces/brand -> dist (first run only)
@@ -79,7 +79,7 @@ npm run registry:build   # .swift -> registry JSON, docs pages, llms.txt
 npm run dev
 ```
 
-Use Node 22.22.0 or newer: `.nvmrc` pins 22.22.0, the line CI and Cloudflare's builds use. Pieces live in `registry/swift/<category>/`; after changing one, or `registry.json`, rerun `npm run registry:build` to regenerate the registry output.
+Use the Node version in `.nvmrc`, currently 22.23.4, the line CI and Cloudflare's builds use. Pieces live in `registry/swift/<category>/`; after changing one, or `registry.json`, rerun `npm run registry:build` to regenerate the registry output.
 
 | Path | Purpose |
 | --- | --- |

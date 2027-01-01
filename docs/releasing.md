@@ -2,7 +2,11 @@
 
 For the maintainer. Contributors never need any of this: a pull request is checked on GitHub, and a fork can't reach the site.
 
-## The path
+## Repository split
+
+Use the [public library guide](public-library.md) for the current branch layout. Public `develop` is the library only. Private `develop` is the website. The production branch has not migrated. The path below describes the original release pipeline. Do not open a release pull request between the new public library and the production website.
+
+## The original release path
 
 ```
 pull request ──► develop ──► pull request ──► main ──► npm run release ──► swiftpieces.com

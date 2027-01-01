@@ -149,7 +149,10 @@ test("one stray error is not a verdict, and neither is an old version that is ju
 });
 
 test("only the production branch's build may release", () => {
-  assert.equal(mayRelease({ WORKERS_CI: "1", WORKERS_CI_BRANCH: site.production.branch } as never, []), null);
+  const production = { WORKERS_CI: "1", WORKERS_CI_BRANCH: site.production.branch };
+  assert.match(String(mayRelease(production as never, [])), /Free Worker/);
+  assert.match(String(mayRelease({ ...production, SWIFTPIECES_RELEASE_WORKER: "swiftpiecespro" } as never, [])), /Free Worker/);
+  assert.equal(mayRelease({ ...production, SWIFTPIECES_RELEASE_WORKER: site.worker } as never, []), null);
   assert.match(String(mayRelease({ WORKERS_CI: "1", WORKERS_CI_BRANCH: site.staging.branch } as never, [])), /only/);
   assert.match(String(mayRelease({} as never, [])), /--production/);
 });

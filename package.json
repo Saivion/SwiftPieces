@@ -15,6 +15,7 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "registry:build": "tsx scripts/build-registry.ts",
+    "library:export": "node scripts/export-public.mjs",
     "motion:sync": "tsx scripts/sync-motion.ts",
     "motion:check": "tsx scripts/sync-motion.ts --check",
     "swift:typecheck": "bash scripts/typecheck-swift.sh",

@@ -25,7 +25,7 @@
     "typescript": "^5.9.3"
   },
   "publishConfig": { "access": "public" },
-  "homepage": "https://github.com/saivion/swiftpieces/tree/main/packages/brand#readme",
+  "homepage": "https://github.com/saivion/swiftpieces/tree/develop/packages/brand#readme",
   "bugs": { "url": "https://github.com/saivion/swiftpieces/issues" },
   "repository": { "type": "git", "url": "git+https://github.com/saivion/swiftpieces.git", "directory": "packages/brand" }
 }
