@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -6,12 +8,60 @@ import sharp from "sharp";
 import { fileURLToPath } from "node:url";
 import { GET } from "../app/api/search/route";
 import { ProCardGrid, proCards } from "../components/docs/pro-cards";
-import { ProGallery } from "../components/sections/pro-landing";
-import { proCardSrc, proCatalog } from "./pro-catalog";
+import { ProGallery, TryFirst } from "../components/sections/pro-landing";
+import { proCardSrc, proCatalog, proMediaSrc } from "./pro-catalog";
+import cardIndex from "./pro-card-index.json";
+import { searchFeatures } from "./search-features";
 import { pro } from "./site";
 
 const wave = ["index-app", "spool-app", "ridge-app", "wear-app"];
 const cards = proCards("template");
+
+test("every public screen and flow has its own search result and complete card metadata", () => {
+  const screens = proCards("screen");
+  const flows = proCards("flow");
+  assert.equal(screens.length, proCatalog.screens);
+  const urls = new Map(searchFeatures.map((entry) => [entry.url, entry]));
+  for (const { id, category, summary, type } of [...screens, ...flows]) {
+    assert.ok(category && summary.trim(), id);
+    const url = `${type === "flow" ? pro.flows : pro.screens}/${id}`;
+    assert.equal(urls.get(url)?.description, summary, id);
+  }
+  for (const { id, app } of proCatalog.templateApps) {
+    if (cards.find((card) => card.id === id)?.free) continue;
+    assert.ok(flows.some((card) => card.category === app), app);
+  }
+  for (const { id, kind, screens, steps } of flows) {
+    assert.ok(kind && screens && steps && steps >= screens, id);
+  }
+  assert.deepEqual(proCatalog.flows, {
+    total: flows.length,
+    onboarding: flows.filter((c) => c.kind === "Onboarding").length,
+    core: flows.filter((c) => c.kind === "Core Journey").length,
+    account: flows.filter((c) => c.kind === "Profile And Settings").length,
+  });
+});
+
+test("the Pro gallery shows actual screen and journey stills and links to the matching detail", () => {
+  const gallery = renderToStaticMarkup(createElement(ProGallery));
+  for (const [segment, id] of [[pro.screens, "wallet-stack"], [pro.flows, "sprig-cook-tonight"], [pro.flows, "wayfare-book-a-stay"]]) {
+    const card = gallery.split(`href="${segment}/${id}"`)[1]?.split("</a>")[0];
+    assert.ok(card?.includes(`src="${proCardSrc(id)}"`), id);
+  }
+  const overview = renderToStaticMarkup(createElement(TryFirst));
+  for (const id of ["wallet-stack", "sprig-cook-tonight", "index-app"]) assert.ok(overview.includes(proCardSrc(id)), id);
+});
+
+test("each preview URL reflects the current file contents", () => {
+  for (const path of Object.keys(cardIndex.revisions)) {
+    const image = readFileSync(new URL(`../public${path}`, import.meta.url));
+    const hash = createHash("sha256").update(image).digest("hex").slice(0, 12);
+    assert.equal(proMediaSrc(path), `${path}?v=${hash}`, path);
+  }
+  for (const { id } of [...cards, ...proCards("screen"), ...proCards("flow")]) {
+    assert.match(proCardSrc(id), /\.webp\?v=[a-f0-9]{12}$/, id);
+  }
+});
 
 test("the new Pro templates each list three flows with steps beyond the open preview", () => {
   const flows = proCards("flow");

@@ -5,6 +5,7 @@ import { Button, Arrow } from "@/components/ui/button";
 import { FoundationLight } from "@/components/visual/foundation-light";
 import { sectionBody } from "@/components/sections/feature-row";
 import { cn } from "@/lib/cn";
+import { proMediaSrc } from "@/lib/pro-catalog";
 
 /** A callout beside the phone while its chapter is up; `at` places it against the device column. */
 export type StageChip = { label: string; at: CSSProperties };
@@ -203,15 +204,15 @@ function Loop({ chapter, playing = true }: { chapter: StageChapter; playing?: bo
     <video
       ref={ref}
       className="absolute inset-0 size-full object-cover object-top"
-      poster={`${base}.webp`}
+      poster={proMediaSrc(`${base}.webp`)}
       muted
       loop
       playsInline
       preload={near ? "auto" : "none"}
       aria-label={chapter.alt}
     >
-      <source src={`${base}.webm`} type="video/webm" />
-      <source src={`${base}.mp4`} type="video/mp4" />
+      <source src={proMediaSrc(`${base}.webm`)} type="video/webm" />
+      <source src={proMediaSrc(`${base}.mp4`)} type="video/mp4" />
     </video>
   );
 }

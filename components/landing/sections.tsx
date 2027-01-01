@@ -13,7 +13,7 @@ import { Band, Caption, LandingHead, Tile, Well } from "@/components/landing/fra
 import { body as bodyType, heading } from "@/components/landing/type";
 import { getRegistryIndex, getRegistryItem, piecePath } from "@/lib/registry";
 import { categories } from "@/lib/categories";
-import { featuredGames, proCatalog, proGames } from "@/lib/pro-catalog";
+import { featuredGames, proCatalog, proGames, proMediaSrc } from "@/lib/pro-catalog";
 import { pro } from "@/lib/site";
 import { cn } from "@/lib/cn";
 
@@ -124,7 +124,7 @@ function MorePair() {
   const pair = [
     {
       key: "apps",
-      visual: <Still light="/landing/more/shop-app-well-light.webp" dark="/landing/more/shop-app-well-dark.webp" alt="The Atelier shop app template from SwiftPieces Pro" className="size-full object-cover" />,
+      visual: <Still light={proMediaSrc("/landing/more/shop-app-well-light.webp")} dark={proMediaSrc("/landing/more/shop-app-well-dark.webp")} alt="The Atelier shop app template from SwiftPieces Pro" className="size-full object-cover" />,
       badge: <ProBadge size="sm" />,
       title: "Building an app?",
       line: `${proCatalog.screens} screens, ${proCatalog.flows.total} flows and ${proCatalog.templates} app templates as Xcode projects.`,

@@ -12,7 +12,7 @@ import { EmberStage } from "@/components/visual/ember-stage";
 import { getRegistryIndex, getRegistryItem } from "@/lib/registry";
 import { piecePath } from "@/lib/registry-paths";
 import { categories, categoryTitle } from "@/lib/categories";
-import { proCatalog, proGames } from "@/lib/pro-catalog";
+import { proCatalog, proGames, proMediaSrc } from "@/lib/pro-catalog";
 import proCards from "@/lib/pro-cards.json";
 import { pro } from "@/lib/site";
 import { cn } from "@/lib/cn";
@@ -320,7 +320,7 @@ export const MORE_SHOWN = { template: "shop-app", game: "glide" } as const;
 
 /** A template's hero still, whole, on the panel's colour (light and dark captures). */
 function TemplateStill({ id, alt }: { id: string; alt: string }) {
-  const src = (t: string) => `/landing/more/${id}-${t}.webp`;
+  const src = (t: string) => proMediaSrc(`/landing/more/${id}-${t}.webp`);
   const cls = "absolute inset-0 size-full object-contain p-4 transition-transform duration-700 ease-[var(--ease-out)] group-hover:-translate-y-1.5 sm:p-6";
   return (
     <>

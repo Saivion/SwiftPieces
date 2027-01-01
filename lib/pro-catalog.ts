@@ -1,6 +1,7 @@
-// What SwiftPieces Pro contains, for marketing copy on the free site. Free never reads the Pro
-// registry (Rev 3 §3.2), so this is the one hand-maintained copy: when Pro's library changes,
-// update these numbers and names here and every page follows.
+import cardIndex from "./pro-card-index.json";
+
+// Free ships its own public card index. Pro's scripts/sync-pro-cards.mjs refreshes the
+// screen and flow counts, listing metadata and asset revisions together.
 // Source of truth: SwiftPiecesPro `typeCounts()` (registry/__registry__/public.json) and `kitCounts()` (lib/kit.ts).
 // Prices here mirror Pro's pricing (proPlans, 2026-11-01: Saivion wants Free to match Pro end to end); checkout itself always happens on pro.swiftpieces.com.
 
@@ -38,7 +39,7 @@ const templateApps = [
 ] as const;
 
 export const proCatalog = {
-  screens: 57,
+  screens: cardIndex.screens,
   /** Pro's patterns (Pro typeCounts().block). Their names and summaries live in lib/blocks.ts proBlocks; keep the two in step. */
   blocks: 46,
   templates: templateApps.length,
@@ -51,7 +52,7 @@ export const proCatalog = {
    */
   remixing: { saves: 100, apps: 34, proApps: 29 },
   /** Journeys featured in Free's lib/pro-cards.json, grouped by Pro's flow kind. */
-  flows: { total: 74, onboarding: 15, core: 44, account: 15 },
+  flows: cardIndex.flows,
   /** Brand presets across the templates and the families they come from (Pro lib/brand/presets.ts presetDefs). */
   presets: { total: 60, families: 16 },
   /** A few screen names, in the order Pro features them. */
@@ -159,5 +160,7 @@ export const proPlans = {
   suiteFull: 109,
 } as const;
 
-/** The card directory is browser-cached for a day. Use the same revision in grids, hover previews and landing tiles. */
-export const proCardSrc = (id: string) => `/pro-cards/${id}.webp?v=foundation-styles`;
+/** Use the revision of the actual capture in every grid, hover preview and landing tile. */
+const revisions: Record<string, string> = cardIndex.revisions;
+export const proMediaSrc = (path: string) => revisions[path] ? `${path}?v=${revisions[path]}` : path;
+export const proCardSrc = (id: string) => proMediaSrc(`/pro-cards/${id}.webp`);

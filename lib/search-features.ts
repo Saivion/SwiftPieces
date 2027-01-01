@@ -5,6 +5,7 @@
 import store from "@/lib/apps/app-store.json";
 import { LIBRARY } from "@/lib/apps/library";
 import { proCatalog, proGamesNav } from "@/lib/pro-catalog";
+import cards from "@/lib/pro-cards.json";
 import { pro } from "@/lib/site";
 
 export type SearchEntry = {
@@ -54,7 +55,15 @@ const APPS: SearchEntry[] = LIBRARY.filter((a) => facts[a.slug]).map((a) => {
   return entry(`/apps/${a.slug}`, name, `${name} in the Playground: our SwiftUI remix of its screens, live in the browser.`, "Apps", `Open the ${name} remix in the Playground.`);
 });
 
-// Template and game cards render outside the MDX body, so the docs index misses their titles.
+// Library cards render outside the MDX body, so the docs index misses their titles.
+const LIBRARY_CARDS: SearchEntry[] = cards.filter(({ type }) => type === "screen" || type === "flow").map(({ id, title, summary, type, category }) => ({
+  url: `${type === "screen" ? pro.screens : pro.flows}/${id}`,
+  title: type === "flow" ? `${category} · ${title}` : title,
+  description: summary,
+  breadcrumbs: ["SwiftPieces Pro", type === "screen" ? "Screens" : "Flows", category],
+  structuredData: { headings: [], contents: [] },
+}));
+
 const TEMPLATES: SearchEntry[] = proCatalog.templateApps.map(({ id, app, kind }) => ({
   url: `${pro.templates}/${id}`,
   title: app,
@@ -71,4 +80,4 @@ const GAMES: SearchEntry[] = proGamesNav.map((game) => ({
   structuredData: { headings: [], contents: [] },
 }));
 
-export const searchFeatures: SearchEntry[] = [...FEATURES, ...APPS, ...TEMPLATES, ...GAMES];
+export const searchFeatures: SearchEntry[] = [...FEATURES, ...APPS, ...TEMPLATES, ...LIBRARY_CARDS, ...GAMES];

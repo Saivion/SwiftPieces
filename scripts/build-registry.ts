@@ -479,7 +479,7 @@ function writeDocs(items: RegistryItem[]) {
   const cats = (Object.keys(categories) as Category[]).filter((c) => items.some((i) => i.category === c));
   writeFileSync(join(root, "index.mdx"), `---\ntitle: "All SwiftUI components"\ndescription: "Every free SwiftPieces component for iOS with a live preview. Filter by category, then open a piece for its source and install command."\nindex: true\n---\n\n{/* GENERATED FILE. Edit scripts/build-registry.ts. */}\n`);
   // Explore Pro: Pro's screens, flows, templates and games as cards that open on pro.swiftpieces.com. The cards
-  // come from lib/pro-cards.json and public/pro-cards/, refreshed by scripts/pro-cards/capture.ts.
+  // come from lib/pro-cards.json and public/pro-cards/, refreshed by Pro's card renderer and listing sync.
   writeFileSync(join(root, "screens.mdx"), `---\ntitle: "Screens"\ndescription: "Production-ready SwiftUI screens from SwiftPieces Pro. Each one is a complete, themed screen you drop into your app and wire to your data."\npro: "screen"\n---\n\n{/* GENERATED FILE. Edit scripts/build-registry.ts. */}\n`);
   writeFileSync(join(root, "flows.mdx"), `---\ntitle: "Flows"\ndescription: "Walk through real tasks in SwiftPieces Pro templates. Preview the first three steps of each flow and unlock the rest with Pro."\npro: "flow"\n---\n\n{/* GENERATED FILE. Edit scripts/build-registry.ts. */}\n`);
   writeFileSync(join(root, "templates.mdx"), `---\ntitle: "Templates"\ndescription: "Explore SwiftPieces Pro Xcode apps. Preview each Pro template in three styles, switch between light and dark, and follow its flows screen by screen."\npro: "template"\n---\n\n{/* GENERATED FILE. Edit scripts/build-registry.ts. */}\n`);
