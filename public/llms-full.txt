@@ -30,7 +30,7 @@ A pattern is a whole section of a screen: a [chat thread](/docs/patterns/ai-chat
 
 - **One `.swift` file**, themed by SwiftPieces Pro's design system, which installs with it. The CLI and the Pro MCP server add both.
 - **Yours to change.** Like a piece, a pattern is plain SwiftUI in your project. Rearrange it, restyle it, or take the parts you need.
-- **In SwiftPieces Pro.** All 46 patterns, in twelve categories, come with Pro and re-skin with any of its families. [All patterns](/docs/patterns).
+- **In SwiftPieces Pro.** All 60 patterns, in thirteen categories, come with Pro and re-skin with any of its families. [All patterns](/docs/patterns).
 
 ### Three ways to install
 

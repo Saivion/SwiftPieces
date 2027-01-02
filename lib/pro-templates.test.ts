@@ -20,7 +20,9 @@ const cards = proCards("template");
 test("every public screen and flow has its own search result and complete card metadata", () => {
   const screens = proCards("screen");
   const flows = proCards("flow");
-  assert.equal(screens.length, proCatalog.screens);
+  assert.equal(screens.length, cardIndex.screens);
+  assert.ok(screens.length <= proCatalog.screens);
+  assert.equal(Object.values(proCatalog.buildKit).reduce((a, b) => a + b, 0), proCatalog.buildKit.total * 2);
   const urls = new Map(searchFeatures.map((entry) => [entry.url, entry]));
   for (const { id, category, summary, type } of [...screens, ...flows]) {
     assert.ok(category && summary.trim(), id);

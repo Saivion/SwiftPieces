@@ -3,7 +3,7 @@ import { Button, Arrow } from "@/components/ui/button";
 import { Panel, PanelBody, PanelMedia } from "@/components/ui/panel";
 import { NewBadge } from "@/components/ui/new-badge";
 import { pro, site } from "@/lib/site";
-import { proCardSrc, proGames, proGamesNav } from "@/lib/pro-catalog";
+import { proCardSrc, proCatalog, proGames, proGamesNav } from "@/lib/pro-catalog";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { cn } from "@/lib/cn";
 
@@ -43,7 +43,7 @@ export function ProCardGrid({ type }: { type: ProCardType }) {
   const wide = type !== "screen";
   return (
     <div className="not-prose mb-10">
-      <p className="text-[13px] font-medium text-subtle">{list.length} {plural} in Pro</p>
+      <p className="text-[13px] font-medium text-subtle">{type === "screen" ? proCatalog.screens : list.length} {plural} in Pro</p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <Button href={listing} size="sm">Browse on Pro <External /></Button>
         <Button href={pro.pricing} size="sm" variant="secondary">What's inside <Arrow className="size-3.5" /></Button>

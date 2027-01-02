@@ -8,13 +8,14 @@ import { RowLink, sectionTitle, sectionBody } from "@/components/sections/featur
 import { Statement, statementGap, statementSection } from "@/components/ui/statement";
 import { BlockGrid } from "@/components/blocks/block-grid";
 import { blockCards } from "@/lib/block-cards";
-import { getBlocks, getProBlocks } from "@/lib/registry";
+import { proCatalog } from "@/lib/pro-catalog";
+import { getBlocks } from "@/lib/registry";
 import { breadcrumbJsonLd, pageMetadata, WEBSITE_ID } from "@/lib/seo";
 import { pro, site } from "@/lib/site";
 import { cn } from "@/lib/cn";
 
 const free = getBlocks().length;
-const paid = getProBlocks().length;
+const paid = proCatalog.blocks;
 
 export const metadata: Metadata = pageMetadata({
   title: "SwiftUI Patterns: Whole Sections of an iOS Screen",
@@ -58,6 +59,7 @@ export default function PatternsPage() {
           </Reveal>
           <div id="patterns" className={cn("scroll-mt-28", statementGap)}>
             <BlockGrid cards={cards} />
+            {cards.length < free + paid ? <RowLink href={pro.patterns} className="mt-9">See all {paid} on Pro</RowLink> : null}
           </div>
         </Container>
 

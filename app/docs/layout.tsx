@@ -17,7 +17,7 @@ import { SidebarPreview, type SidebarPreviewEntry } from "@/components/docs/side
 import { categoryTitle } from "@/lib/categories";
 import { proCards, type ProCardType } from "@/components/docs/pro-cards";
 import { changelogPath } from "@/lib/changelog";
-import { proCardSrc, proGames } from "@/lib/pro-catalog";
+import { proCardSrc, proCatalog, proGames } from "@/lib/pro-catalog";
 import { RootFlag } from "@/components/layout/root-flag";
 
 /** Explore Pro rows: the section's icon and a quiet count of what Pro holds. */
@@ -123,7 +123,7 @@ function flatSidebar(tree: PageTree.Root): PageTree.Root {
         // Games count New for their newest wave only (lib/pro-catalog.ts proGames), as Pro's registry marks them.
         const cards = row.type === "game" ? proGames.list : proCards(row.type);
         const fresh = row.type === "game" || row.type === "template" ? cards.filter((c) => c.isNew).length : 0;
-        out.push({ ...tiered(withEnd(n, fresh ? <NewBadge>{`${fresh} New`}</NewBadge> : <span className="text-[11px] tabular-nums text-subtle">{cards.length}</span>), "pro"), icon: <SectionIcon kind={row.kind} tone="text-current" /> });
+        out.push({ ...tiered(withEnd(n, fresh ? <NewBadge>{`${fresh} New`}</NewBadge> : <span className="text-[11px] tabular-nums text-subtle">{row.type === "screen" ? proCatalog.screens : cards.length}</span>), "pro"), icon: <SectionIcon kind={row.kind} tone="text-current" /> });
       }
     }
   }
@@ -147,7 +147,7 @@ function blockSection(root: PageTree.Folder | undefined): PageTree.Node[] {
   const paid = getProBlocks();
   const proUrls = new Set(paid.map((p) => blockPath(p)));
   const index = root.index?.url === "/docs/patterns" ? root.index : root.children.find((c): c is PageTree.Item => c.type === "page" && c.url === "/docs/patterns");
-  const total = free.length + paid.length;
+  const total = free.length + proCatalog.blocks;
   const out: PageTree.Node[] = [heading("Patterns", total)];
   // Pattern pages are Pro's (lib/seo-flags.ts): "All Patterns" is the overview here, and each row opens Pro's page
   // instead of a /docs/patterns URL that only redirects there.
@@ -184,7 +184,7 @@ function previewItems(): Record<string, SidebarPreviewEntry> {
   const screen = proCards("screen")[0];
   const flow = proCards("flow")[0];
   const template = proCards("template")[0];
-  if (screen) out["/docs/components/screens"] = { kind: "image", src: proCardSrc(screen.id), title: "Screens", label: `${proCards("screen").length} in Pro` };
+  if (screen) out["/docs/components/screens"] = { kind: "image", src: proCardSrc(screen.id), title: "Screens", label: `${proCatalog.screens} in Pro` };
   if (flow) out["/docs/components/flows"] = { kind: "image", src: proCardSrc(flow.id), title: "Flows", label: `${proCards("flow").length} in Pro` };
   if (template) out["/docs/components/templates"] = { kind: "image", src: proCardSrc(template.id), title: "Templates", label: `${proCards("template").length} in Pro` };
   return out;
@@ -219,7 +219,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
         prefetch: false,
         banner: (
           <div key="sidebar-banner">
-            <SidebarFilter studio meta={`${getRegistryIndex().length} components · ${getBlocks().length + getProBlocks().length} patterns`} />
+            <SidebarFilter studio meta={`${getRegistryIndex().length} components · ${getBlocks().length + proCatalog.blocks} patterns`} />
             <SidebarPreview items={previewItems()} />
           </div>
         ),

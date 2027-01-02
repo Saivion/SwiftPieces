@@ -1,7 +1,8 @@
 import cardIndex from "./pro-card-index.json";
 
 // Free ships its own public card index. Pro's scripts/sync-pro-cards.mjs refreshes the
-// screen and flow counts, listing metadata and asset revisions together.
+// flow counts, listing metadata and asset revisions together. Free lists the screens and patterns it has a
+// still for, so `screens` and `blocks` below are Pro's totals and can be ahead of those lists.
 // Source of truth: SwiftPiecesPro `typeCounts()` (registry/__registry__/public.json) and `kitCounts()` (lib/kit.ts).
 // Prices here mirror Pro's pricing (proPlans, 2026-11-01: Saivion wants Free to match Pro end to end); checkout itself always happens on pro.swiftpieces.com.
 
@@ -39,12 +40,13 @@ const templateApps = [
 ] as const;
 
 export const proCatalog = {
-  screens: cardIndex.screens,
-  /** Pro's patterns (Pro typeCounts().block). Their names and summaries live in lib/blocks.ts proBlocks; keep the two in step. */
-  blocks: 46,
+  /** Pro typeCounts().screen. lib/pro-cards.json lists the ones with a still. */
+  screens: 66,
+  /** Pro's patterns (Pro typeCounts().block). lib/blocks.ts proBlocks lists the ones with a still and a recording. */
+  blocks: 60,
   templates: templateApps.length,
   /** The Build Kit: skills a buyer's coding agent follows (Pro lib/kit.ts kitCounts()). */
-  buildKit: { total: 34, setup: 1, styles: 16, briefs: 9, recipes: 5, tools: 3 },
+  buildKit: { total: 40, setup: 1, styles: 22, briefs: 9, recipes: 5, tools: 3 },
   /**
    * What Pro adds in the Playground (this site's /apps and /playground): every app in the App
    * Library, five free and the rest Pro's (lib/apps, Pro lib/remixing.ts PLAYGROUND_APPS), and

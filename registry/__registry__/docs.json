@@ -348,7 +348,7 @@
         },
         {
           "heading": "what-a-pattern-is",
-          "content": "**In SwiftPieces Pro.** All 46 patterns, in twelve categories, come with Pro and re-skin with any of its families. All patterns."
+          "content": "**In SwiftPieces Pro.** All 60 patterns, in thirteen categories, come with Pro and re-skin with any of its families. All patterns."
         },
         {
           "heading": "verified-apis-only",
@@ -3306,7 +3306,7 @@
   {
     "url": "/docs/patterns",
     "title": "All SwiftUI patterns",
-    "description": "Whole sections of an iOS screen, laid out, wired and given their states: 46 patterns in SwiftPieces Pro.",
+    "description": "Whole sections of an iOS screen, laid out, wired and given their states: 60 patterns in SwiftPieces Pro.",
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns"
@@ -16831,7 +16831,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Agents"
     ],
     "structuredData": {
@@ -16853,7 +16853,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Agents"
     ],
     "structuredData": {
@@ -16875,7 +16875,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Agents"
     ],
     "structuredData": {
@@ -16897,7 +16897,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Agents"
     ],
     "structuredData": {
@@ -16919,7 +16919,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "AI Chat"
     ],
     "structuredData": {
@@ -16941,7 +16941,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "AI Chat"
     ],
     "structuredData": {
@@ -16963,7 +16963,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "AI Chat"
     ],
     "structuredData": {
@@ -16985,7 +16985,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "AI Chat"
     ],
     "structuredData": {
@@ -17007,7 +17007,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Auth and Onboarding"
     ],
     "structuredData": {
@@ -17029,7 +17029,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Auth and Onboarding"
     ],
     "structuredData": {
@@ -17051,7 +17051,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Auth and Onboarding"
     ],
     "structuredData": {
@@ -17073,7 +17073,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Auth and Onboarding"
     ],
     "structuredData": {
@@ -17095,7 +17095,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Auth and Onboarding"
     ],
     "structuredData": {
@@ -17117,7 +17117,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Commerce"
     ],
     "structuredData": {
@@ -17139,7 +17139,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Dashboards"
     ],
     "structuredData": {
@@ -17161,7 +17161,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Forms"
     ],
     "structuredData": {
@@ -17183,7 +17183,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Forms"
     ],
     "structuredData": {
@@ -17205,7 +17205,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Forms"
     ],
     "structuredData": {
@@ -17227,7 +17227,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Forms"
     ],
     "structuredData": {
@@ -17249,7 +17249,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Lists and Feeds"
     ],
     "structuredData": {
@@ -17271,7 +17271,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Lists and Feeds"
     ],
     "structuredData": {
@@ -17293,7 +17293,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Lists and Feeds"
     ],
     "structuredData": {
@@ -17315,7 +17315,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Lists and Feeds"
     ],
     "structuredData": {
@@ -17337,7 +17337,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Navigation Bars"
     ],
     "structuredData": {
@@ -17359,7 +17359,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Navigation Bars"
     ],
     "structuredData": {
@@ -17381,7 +17381,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Navigation Bars"
     ],
     "structuredData": {
@@ -17403,7 +17403,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Navigation Bars"
     ],
     "structuredData": {
@@ -17425,7 +17425,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Prompt Input"
     ],
     "structuredData": {
@@ -17447,7 +17447,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Prompt Input"
     ],
     "structuredData": {
@@ -17469,7 +17469,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Prompt Input"
     ],
     "structuredData": {
@@ -17491,7 +17491,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Prompt Input"
     ],
     "structuredData": {
@@ -17513,7 +17513,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Settings"
     ],
     "structuredData": {
@@ -17535,7 +17535,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Settings"
     ],
     "structuredData": {
@@ -17557,7 +17557,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Settings"
     ],
     "structuredData": {
@@ -17579,7 +17579,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Settings"
     ],
     "structuredData": {
@@ -17601,7 +17601,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Settings"
     ],
     "structuredData": {
@@ -17623,7 +17623,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Settings"
     ],
     "structuredData": {
@@ -17645,7 +17645,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Settings"
     ],
     "structuredData": {
@@ -17667,7 +17667,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Sheets and Alerts"
     ],
     "structuredData": {
@@ -17689,7 +17689,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Sheets and Alerts"
     ],
     "structuredData": {
@@ -17711,7 +17711,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Sheets and Alerts"
     ],
     "structuredData": {
@@ -17733,7 +17733,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Sheets and Alerts"
     ],
     "structuredData": {
@@ -17755,7 +17755,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Tab Bars"
     ],
     "structuredData": {
@@ -17777,7 +17777,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Tab Bars"
     ],
     "structuredData": {
@@ -17799,7 +17799,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Tab Bars"
     ],
     "structuredData": {
@@ -17821,7 +17821,7 @@
     "breadcrumbs": [
       "SwiftPieces",
       "Patterns",
-      "Patterns · 46",
+      "Patterns · 60",
       "Tab Bars"
     ],
     "structuredData": {
