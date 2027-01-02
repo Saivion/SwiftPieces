@@ -25,7 +25,7 @@ export function AgentChat({ project, turns, phone }: {
   phone: ReactNode;
 }) {
   return (
-    <div aria-hidden className="isolate overflow-hidden rounded-[28px] border border-[var(--line)] bg-surface-2 [container-type:inline-size]">
+    <div aria-hidden className="tray-card isolate overflow-hidden [container-type:inline-size]">
       <Tilt className="grid place-items-center md:grid-cols-2">
         <Parallax depth={4} className="grid w-full max-w-[454px] gap-[18px] px-4 pt-2.5 pb-8 md:w-[85%] md:max-w-[438px] md:gap-[30px] md:px-0 md:pt-8 md:pb-[52px]">
           <div className="flex items-center gap-[9px] border-b border-[var(--line)] py-3.5 text-[13px] font-semibold md:py-[18px]">
