@@ -98,11 +98,11 @@ export function ProHero() {
 
 /* ---------- Gallery ---------- */
 
-/** The same public captures served on each Explore Pro page. */
-function CardPreview({ id }: { id: string }) {
+/** The same public captures served on each Explore Pro page, or a 16:10 one made for this card. */
+function CardPreview({ src }: { src: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- optimized stills shared with Explore Pro
-    <img src={proCardSrc(id)} alt="" loading="lazy" decoding="async" className="size-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
+    <img src={src} alt="" loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
   );
 }
 
@@ -302,9 +302,10 @@ export function TryFirst() {
   // variety of screens, flows, templates etc."). Counts come from lib/pro-catalog.ts.
   const { flows } = proCatalog;
   const cards = [
-    { title: "Screens", body: `${namesWithMore(proCatalog.screenExamples, 4)}, finished and live on their own pages.`, preview: "wallet-stack", more: "Browse screens", href: pro.screens },
-    { title: "Flows", body: `From first run to settings: ${flows.onboarding} onboarding, ${flows.core} core and ${flows.account} settings flows.`, preview: "sprig-cook-tonight", more: "Browse flows", href: pro.flows },
-    { title: "App templates", body: "Start with a visual notebook, audio recorder, hiking tracker or wardrobe planner. Open the project in Xcode and make it yours.", preview: "index-app", more: "Browse templates", href: pro.templates },
+    // A screen's own capture is square, so this card has a 16:10 one of the same Wallet screen.
+    { title: "Screens", body: `${namesWithMore(proCatalog.screenExamples, 4)}, finished and live on their own pages.`, preview: "/pro-library/screens.webp", more: "Browse screens", href: pro.screens },
+    { title: "Flows", body: `From first run to settings: ${flows.onboarding} onboarding, ${flows.core} core and ${flows.account} settings flows.`, preview: proCardSrc("sprig-cook-tonight"), more: "Browse flows", href: pro.flows },
+    { title: "App templates", body: "Start with a visual notebook, audio recorder, hiking tracker or wardrobe planner. Open the project in Xcode and make it yours.", preview: proCardSrc("index-app"), more: "Browse templates", href: pro.templates },
   ];
   // The rest of the library, each with its own public pages too.
   const more = [
@@ -326,7 +327,7 @@ export function TryFirst() {
             <RevealItem key={c.title} className="h-full">
               <a href={c.href} className="group flex h-full flex-col rounded-[28px] bg-surface p-2 text-foreground" aria-label={`${c.title} in SwiftPieces Pro`}>
                 <div className="aspect-[16/10] overflow-hidden rounded-[20px] bg-surface-2">
-                  <CardPreview id={c.preview} />
+                  <CardPreview src={c.preview} />
                 </div>
                 <div className="flex flex-1 flex-col px-3.5 pt-5 pb-3.5">
                   <h3 className="text-[17px] tracking-[-0.01em]">{c.title}</h3>
