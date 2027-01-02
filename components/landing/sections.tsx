@@ -1,13 +1,11 @@
-import type { ReactNode } from "react";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/effects/reveal";
 import { Button, Arrow } from "@/components/ui/button";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { EmberStage } from "@/components/visual/ember-stage";
 import { FoundationLight } from "@/components/visual/foundation-light";
-import { PreviewFrame } from "@/components/previews/frame";
-import { PiecePreview } from "@/components/previews";
-import { Parallax, Tilt } from "@/components/sections/stage";
+import { Walkthrough } from "@/components/landing/walkthrough";
+import { Parallax } from "@/components/sections/stage";
 import { AgentScene, type AgentPiece, type AgentScreen, type AgentVariant } from "@/components/landing/agent-scene";
 import { Band, Caption, LandingHead, Tile, Well } from "@/components/landing/frame";
 import { body as bodyType, heading } from "@/components/landing/type";
@@ -67,38 +65,12 @@ export function AgentSection({ variant = "C", screen = 1, piece = "amount" }: { 
 
 /* ---------- Three steps ---------- */
 
-const STEPS: { n: string; title: string; line: ReactNode; piece: string; href: string }[] = [
-  { n: "1", title: "Pick a piece", line: "Play with each one live.", piece: "ReactionToggle", href: "/components" },
-  { n: "2", title: "Add it", line: "npx swiftpieces add thought-orb", piece: "ThoughtOrb", href: "/docs/installation" },
-  { n: "3", title: "Ship it", line: "It is your code now.", piece: "TaskRow", href: "/docs/installation" },
-];
-
 function Steps() {
   return (
     <Band>
       <LandingHead title="Get started in three steps." muted="No account needed." body="Free under MIT + Commons Clause. Use it in any app." />
-      {/* Clear glass (2026-12-16): the step's number and words on the page, then its piece live in a
-          tray-and-well card (no old stills). */}
-      <Reveal className="grid gap-4 md:grid-cols-3">
-        {STEPS.map((s) => (
-          <Tilt key={s.n} href={s.href} className="group flex flex-col gap-3 text-foreground">
-            <div className="flex items-center gap-3 px-1">
-              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-fill text-[11px] text-muted tabular-nums">{s.n}</span>
-              <div className="min-w-0">
-                <p className="text-[14px] font-medium tracking-[-0.01em]">{s.title}</p>
-                <p className="text-[12.5px] text-subtle">{s.line}</p>
-              </div>
-            </div>
-            <div className="tray-card aspect-[4/3] overflow-hidden">
-              <PreviewFrame aspect="" tone="clear" className="size-full rounded-none">
-                {/* The piece drifts with the pointer inside its well, as the agent scene's window does. */}
-                <Parallax depth={12} className="absolute inset-0">
-                  <PiecePreview name={s.piece} />
-                </Parallax>
-              </PreviewFrame>
-            </div>
-          </Tilt>
-        ))}
+      <Reveal>
+        <Walkthrough />
       </Reveal>
     </Band>
   );
