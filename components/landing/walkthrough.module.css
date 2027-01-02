@@ -1,0 +1,77 @@
+.stage {
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 314px;
+  padding: 18px 12px;
+  border-top: 1px solid var(--line);
+  background: linear-gradient(120deg, var(--surface-2), var(--fill));
+}
+
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle, var(--line-strong) 1px, transparent 1.2px) center / 12px 12px;
+  mask-image: radial-gradient(ellipse, #000 20%, transparent 85%);
+}
+
+@media (min-width: 64rem) {
+  .stage {
+    min-height: 340px;
+    padding: 22px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage > div > div { animation: enter 240ms ease-out; }
+}
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+.vinyl {
+  position: absolute;
+  top: 3%;
+  right: 0;
+  height: 94%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #111 2%, #f2e7dd 2% 4%, #cf352d 4% 27%, #222 27% 29%, transparent 29%),
+    repeating-radial-gradient(circle, #0005 0 1px, transparent 1px 2px),
+    conic-gradient(from 5deg, #0e0e0e, #515151 12%, #141414 22%, #0b0b0b 39%, #525252 62%, #171717 72%, #101010);
+  box-shadow: 0 10px 20px #0003, inset 0 0 0 1px #fff2;
+}
+
+.cover {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  aspect-ratio: 1;
+  padding: 5% 5% 11%;
+  transform: rotate(-7deg);
+  border-radius: 9px;
+  background: #eb3023 center / cover;
+  box-shadow: 0 12px 26px -4px #0004, inset 0 0 0 1px #fff3;
+  color: #fff;
+  text-shadow: 0 1px 4px #3f000040;
+}
+
+.progress {
+  stroke-dasharray: 1;
+  animation: countdown linear both;
+}
+
+@keyframes countdown {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}

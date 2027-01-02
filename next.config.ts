@@ -7,6 +7,7 @@ import { LIBRARY } from "./lib/apps/library";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SEO_PATTERNS_ON_PRO } from "./lib/seo-flags";
+import { commit, deployEnv, releaseTime } from "./scripts/release/marker.mjs";
 
 // Lets `next dev` see Cloudflare bindings (D1, R2, KV) from wrangler.jsonc.
 initOpenNextCloudflareForDev();
@@ -53,7 +54,9 @@ const CSP = [
   `img-src 'self' data: blob: https://is1-ssl.mzstatic.com ${MEDIA_ORIGIN}`,
   `media-src 'self' blob: ${MEDIA_ORIGIN}`,
   `connect-src 'self' ${PRO_ORIGIN}${POSTHOG_CONNECT ? ` ${POSTHOG_CONNECT}` : ""}${DATABUDDY ? " https://basket.databuddy.cc" : ""}${dev ? " ws: http://localhost:* http://127.0.0.1:*" : ""}`,
-  ...(POSTHOG_ORIGIN ? ["worker-src 'self' blob:"] : []),
+  // Blob workers: PostHog's session recorder and Foundation Light (lib/foundation-light.js starts its drawing
+  // worker from its own source, so the first frame waits for no download). Without this, it draws on the page.
+  "worker-src 'self' blob:",
   // The Pro site's hidden token page (lib/pro-bridge.ts) is the only frame this site loads. While it
   // loads, Clerk may pass it through its own host (the Frontend API) to refresh the session.
   // The advent page embeds the iPhone Duo simulator (components/advent/duo-stage.tsx).
@@ -91,9 +94,18 @@ function patternDestination(freePath: string): string {
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // next-themes with one fix: it no longer restyles the whole page on every load to apply the theme
+  // <html> already has (lib/next-themes/index.mjs, from scripts/vendor-next-themes.mjs).
+  turbopack: { resolveAlias: { "next-themes": "./lib/next-themes/index.mjs" } },
+  // Name the build in /api/health and in error reports (scripts/release/marker.mjs).
+  env: { RELEASE_COMMIT: commit(), DEPLOY_ENV: deployEnv(), RELEASE_TIME: String(releaseTime()) },
   async headers() {
     // Baseline hardening for every response, including the Content Security Policy above.
-    return [{ source: "/(.*)", headers: SECURITY_HEADERS }];
+    return [
+      { source: "/(.*)", headers: SECURITY_HEADERS },
+      // Staging is a copy of every page. It must never be in a search index.
+      ...(deployEnv() === "staging" ? [{ source: "/(.*)", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }] : []),
+    ];
   },
   // Never ship browser source maps: DevTools shows only minified bundles, not our original
   // TypeScript. scripts/audit-public.sh fails the deploy if a .map file or sourceMappingURL slips in.

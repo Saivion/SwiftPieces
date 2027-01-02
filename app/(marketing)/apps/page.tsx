@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/container";
-import { NewBadge } from "@/components/ui/new-badge";
 import { Button, Arrow } from "@/components/ui/button";
 import { Reveal } from "@/components/effects/reveal";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -65,11 +64,8 @@ export default function AppsPage() {
           {/* Centred like the landing's hero, in its type: the page's name, the headline with our remixes
               set into its words, then the way in. */}
           <div className="flex flex-col items-center text-center">
-            {/* The Playground is in beta, as the navbar's Apps entry says. */}
             <Reveal priority>
-              <p className="flex items-center gap-2 text-[13px] font-medium text-muted">
-                Playground <NewBadge>Beta</NewBadge>
-              </p>
+              <p className="text-[13px] font-medium text-muted">Playground</p>
             </Reveal>
             <RemixHeadline className="mt-5" />
             {/* Under the headline, the landing's body type (Saivion, 2026-11-25). */}

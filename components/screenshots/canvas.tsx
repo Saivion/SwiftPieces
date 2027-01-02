@@ -11,10 +11,12 @@ import { Icon } from "./controls";
 import { Pieces } from "./pieces";
 import type { StoreRef } from "@/lib/screenshots/templates";
 import type { Studio } from "./use-studio";
+import { useDeferredPaint } from "./deferred-paint";
 
 /** One shot, drawn at `width` CSS px (times the display's density). */
-export function ShotCanvas({ project, index, device, locale, width, imageFor, pictureFor, className, guides, onHits }: { project: Project; index: number; device: DeviceClass; locale: string; width: number; imageFor: (i: number, d: DeviceClass) => Drawable | null; pictureFor?: (id: string) => Drawable | null; className?: string; guides?: boolean; /** Where each piece landed, in canvas pixels, and how many of those make a CSS pixel. */ onHits?: (hits: Hit[], k: number, w: number, h: number) => void }) {
+export function ShotCanvas({ project, index, device, locale, width, imageFor, pictureFor, className, guides, onHits, lazy = false, ready = true }: { project: Project; index: number; device: DeviceClass; locale: string; width: number; imageFor: (i: number, d: DeviceClass) => Drawable | null; pictureFor?: (id: string) => Drawable | null; className?: string; guides?: boolean; /** Where each piece landed, in canvas pixels, and how many of those make a CSS pixel. */ onHits?: (hits: Hit[], k: number, w: number, h: number) => void; /** Paint only once on or near screen (a gallery of many shots): see deferred-paint.ts. */ lazy?: boolean; /** False while the caller is still measuring the width it will settle on: nothing is painted yet. */ ready?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const request = useDeferredPaint(ref, lazy);
   const tell = useRef(onHits);
   tell.current = onHits;
   const size = canvasSize(device, orientationOf(project));
@@ -31,19 +33,22 @@ export function ShotCanvas({ project, index, device, locale, width, imageFor, pi
   }, [project.style.font, project.style.weight]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useLayoutEffect(() => {
-    const c = ref.current;
-    if (!c || width < 8) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = Math.round(width * dpr);
-    const h = Math.round(height * dpr);
-    if (c.width !== w) c.width = w;
-    if (c.height !== h) c.height = h;
-    const ctx = c.getContext("2d", { alpha: false });
-    if (!ctx) return;
-    const hits: Hit[] | undefined = tell.current ? [] : undefined;
-    renderShot(ctx, { ...input, w, h, guides, hits });
-    if (hits) tell.current?.(hits, w / width, w, h);
-  }, [width, height, device, shot, project.style, input.copy.title, input.copy.subtitle, input.copy.eyebrow, locale, input.image, input.backImage, input.seed, fonts, pictureFor, guides]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!ready || !ref.current || width < 8) return;
+    request(() => {
+      const c = ref.current;
+      if (!c) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = Math.round(width * dpr);
+      const h = Math.round(height * dpr);
+      if (c.width !== w) c.width = w;
+      if (c.height !== h) c.height = h;
+      const ctx = c.getContext("2d", { alpha: false });
+      if (!ctx) return;
+      const hits: Hit[] | undefined = tell.current ? [] : undefined;
+      renderShot(ctx, { ...input, w, h, guides, hits });
+      if (hits) tell.current?.(hits, w / width, w, h);
+    });
+  }, [width, height, device, shot, project.style, input.copy.title, input.copy.subtitle, input.copy.eyebrow, locale, input.image, input.backImage, input.seed, fonts, pictureFor, guides, ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <canvas ref={ref} draggable={false} className={cn("block select-none [-webkit-user-drag:none]", className)} style={{ width, height }} aria-hidden />;
 }

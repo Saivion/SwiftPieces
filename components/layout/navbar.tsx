@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { HoverLink, SaveDataLink } from "@/components/ui/hover-link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { useSearchContext } from "fumadocs-ui/contexts/search";
@@ -13,9 +13,11 @@ import { ThemeButton, ThemeToggle } from "@/components/layout/theme-toggle";
 import { cn } from "@/lib/cn";
 import { pro } from "@/lib/site";
 import { PromoBar } from "@/components/announce/promo-bar";
+import { prefetchSearch } from "@/components/search/search-dialog";
 import type { Promo } from "@/lib/promo";
+import { ICON_STUDIO_PUBLIC } from "@/lib/icon-studio/release";
 
-type NavLink = { label: string; href: string; badge?: string };
+type NavLink = { label: string; href: string; badge?: "Pro" | "New" };
 type MenuItem = NavLink & { desc: string; icon: Parameters<typeof SectionIcon>[0]["kind"]; /** The icon's colour, when it isn't the text's. */ tone?: string; /** How many it holds, on the right of the row. */ count?: number };
 type MenuGroup = { label: string; items: MenuItem[] };
 type Menu = {
@@ -41,14 +43,16 @@ const library: MenuItem[] = [
   { label: "Games", href: pro.games, desc: "Complete iOS games, ready to reskin and ship", icon: "games", badge: "New" },
 ];
 const create: MenuItem[] = [
-  { label: "Screenshot Studio", href: "/create/screenshots", desc: "App Store screenshots in every size", icon: "screens", badge: "New", tone: "text-[#ff0000]" },
-  { label: "Apps", href: "/apps", desc: "Remix real app screens in the Playground", icon: "playground", badge: "Beta", tone: "text-[#ff0000]" },
+  { label: "Screenshot Studio", href: "/create/screenshots", desc: "App Store screenshots in every size", icon: "screens", tone: "text-[#ff0000]" },
+  // App Icon Studio returns here once it is finalized (lib/icon-studio/release.ts).
+  ...(ICON_STUDIO_PUBLIC ? [{ label: "App Icon Studio", href: "/create/app-icons", desc: "A Liquid Glass app icon, ready for Xcode", icon: "iconstudio", tone: "text-[#ff0000]" } as MenuItem] : []),
+  { label: "Apps", href: "/apps", desc: "Remix real app screens in the Playground", icon: "playground", tone: "text-[#ff0000]" },
   { label: "Styles", href: "/styles", desc: "Make one theme for every screen and app", icon: "style", tone: "text-[#ff0000]" },
   // Saivion's own store: a one-off logo for the app you build here. Opens tinypersonas.com.
   { label: "App icons", href: "https://tinypersonas.com", desc: "A one-off logo for your app, by TinyPersonas", icon: "appicon", tone: "text-[#ff0000]" },
 ];
 
-const menus: Menu[] = [
+const sections: Menu[] = [
   { label: "Explore", href: "/components", also: ["/playground"], items: [...library, ...create], groups: [{ label: "Library", items: library }, { label: "Create", items: create }] },
   {
     label: "Resources",
@@ -66,9 +70,8 @@ const menus: Menu[] = [
 ];
 
 /** Create is its own page (every tool on one screen); Pro stays a direct link. */
-const links: NavLink[] = [{ label: "Create", href: "/create", badge: "New" }, { label: "Pro", href: "/pro" }];
+const links: NavLink[] = [{ label: "Create", href: "/create" }, { label: "Pro", href: "/pro" }];
 
-/** A menu item's badge: Pro items wear the Pro tag (the Playground's, beside a Pro app), the rest New or Beta. */
 function Badge({ label }: { label?: string }) {
   if (!label) return null;
   return label === "Pro" ? <ProBadge size="sm" /> : <NewBadge>{label}</NewBadge>;
@@ -77,7 +80,7 @@ function Badge({ label }: { label?: string }) {
 /** One row of a menu panel: its icon tile, label with any badge, and line. */
 function MenuRow({ item: l, active, onPick }: { item: MenuItem; active: boolean; onPick: () => void }) {
   return (
-    <Link href={l.href} onClick={onPick} className={cn("group/item flex items-center gap-3 rounded-[16px] p-2.5 transition-colors hover:bg-fill", active && "bg-fill")}>
+    <HoverLink href={l.href} onClick={onPick} className={cn("group/item flex items-center gap-3 rounded-[16px] p-2.5 transition-colors hover:bg-fill", active && "bg-fill")}>
       <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[13px] bg-fill text-muted transition-colors group-hover/item:text-foreground"><SectionIcon kind={l.icon} tone={l.tone} on={active} /></span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center justify-between gap-3 text-[14px] font-medium text-foreground">
@@ -86,7 +89,7 @@ function MenuRow({ item: l, active, onPick }: { item: MenuItem; active: boolean;
         </span>
         <span className="mt-0.5 text-[12.5px] text-muted">{l.desc}</span>
       </span>
-    </Link>
+    </HoverLink>
   );
 }
 
@@ -99,14 +102,10 @@ function MenuRow({ item: l, active, onPick }: { item: MenuItem; active: boolean;
  * `docked` is the docs variant: a solid full-width bar with a hairline under it that never condenses
  * into the floating pill, because the docs sidebar sits directly beneath it.
  */
-/**
- * `fresh` is how many pieces carry the New badge right now (every piece added in the last 30 days, 0 when none
- * is). The layouts read it on the server, so the registry never reaches this client chunk.
- */
 /** Pages that open with the Pro bar. */
 const PROMO_PATHS = new Set(["/", "/pro"]);
 
-export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: { star?: ReactNode; starMobile?: ReactNode; docked?: boolean; fresh?: number; promo?: Promo | null }) {
+export function Navbar({ star, starMobile, docked = false, promo }: { star?: ReactNode; starMobile?: ReactNode; docked?: boolean; promo?: Promo | null }) {
   const pathname = usePathname();
   // The Pro bar opens only the home page and /pro. Elsewhere the page's own content comes first in the HTML, and
   // each page ends on its own Pro section (docs/seo/CHANGELOG-2026-11.md, A4).
@@ -131,16 +130,13 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
   }, [open]);
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : !href.startsWith("http") && pathname.startsWith(href));
-  // Components carries a New badge while a wave of pieces is fresh (the docs sidebar shows the count).
-  const withFresh = (l: MenuItem) => (l.href === "/components" && fresh > 0 ? { ...l, badge: "New" } : l);
-  const sections = menus.map((m) => ({ ...m, items: m.items.map(withFresh), groups: m.groups?.map((g) => ({ ...g, items: g.items.map(withFresh) })) }));
   /** One plain link in the desktop pill group. */
   const navLink = (l: (typeof links)[number]) => (
     <li key={l.href}>
-      <Link href={l.href} className={cn("relative flex h-[30px] items-center gap-1.5 rounded-[12px] px-3.5 text-[13px] transition-colors duration-200", isActive(l.href) ? "lens" : "text-muted hover:text-foreground")}>
+      <SaveDataLink href={l.href} className={cn("relative flex h-[30px] items-center gap-1.5 rounded-[12px] px-3.5 text-[13px] transition-colors duration-200", isActive(l.href) ? "lens" : "text-muted hover:text-foreground")}>
         {l.label}
         <Badge label={l.badge} />
-      </Link>
+      </SaveDataLink>
     </li>
   );
   const menuActive = (m: Menu) => m.items.some((l) => isActive(l.href)) || (m.also ?? []).some((p) => pathname.startsWith(p));
@@ -170,7 +166,7 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
           )}
           aria-label="Primary"
         >
-          <Logo className="flex shrink-0 items-center" />
+          <Logo ripple className="flex shrink-0 items-center" />
             {/* The links sit in one pill group on the tray colour; scrolled, the capsule around the bar takes over and the group's own fill goes. */}
             <ul className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 rounded-[16px] bg-fill p-1 lg:flex">
               {sections.map((m, mi) => {
@@ -180,10 +176,10 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
                   // Create sits between the first menu (Explore) and Resources.
                   mi === 1 ? links.filter((l) => l.label === "Create").map(navLink) : null,
                   <li key={m.label} className="group relative" onMouseEnter={() => setHeld(null)} onFocus={() => setHeld(null)}>
-                    <Link href={m.href} aria-haspopup="true" className={cn("relative flex h-[30px] items-center gap-1 rounded-[12px] px-3.5 text-[13px] transition-colors duration-200", active ? "lens" : "text-muted hover:text-foreground group-focus-within:text-foreground")}>
+                    <SaveDataLink href={m.href} aria-haspopup="true" className={cn("relative flex h-[30px] items-center gap-1 rounded-[12px] px-3.5 text-[13px] transition-colors duration-200", active ? "lens" : "text-muted hover:text-foreground group-focus-within:text-foreground")}>
                       {m.label}
                       <svg aria-hidden viewBox="0 0 16 16" className={cn("size-3.5 transition-transform duration-300", !isHeld && "group-hover:rotate-180 group-focus-within:rotate-180")} fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4.5 6.5l3.5 3.5 3.5-3.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    </Link>
+                    </SaveDataLink>
                     <div className={cn("absolute top-full pt-2 transition-all duration-300 ease-[var(--ease-out)]", m.groups ? "left-0" : "left-1/2 -translate-x-1/2", isHeld ? "pointer-events-none invisible translate-y-1 opacity-0" : "invisible translate-y-1 opacity-0 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100")}>
                       {/* A grouped menu sets its groups side by side, each under its name, as Pro's does. */}
                       {m.groups ? (
@@ -213,6 +209,8 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
             <button
               type="button"
               onClick={() => setOpenSearch(true)}
+              onPointerEnter={prefetchSearch}
+              onFocus={prefetchSearch}
               className={cn(NAV_ICON, "hidden md:flex")}
               aria-label="Search"
               title="Search (⌘K)"
@@ -248,10 +246,10 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
                 <ul className="flex flex-col">
                   {m.items.map((l, i) => (
                     <li key={l.href} className="hair-b">
-                      <Link href={l.href} className={cn("flex items-center justify-between py-3 text-[15px] transition-transform duration-500", open ? "translate-y-0" : "translate-y-3")} style={{ transitionDelay: `${(gi * 3 + i) * 30}ms` }}>
+                      <HoverLink href={l.href} className={cn("flex items-center justify-between py-3 text-[15px] transition-transform duration-500", open ? "translate-y-0" : "translate-y-3")} style={{ transitionDelay: `${(gi * 3 + i) * 30}ms` }}>
                         <span className="flex items-center gap-2">{l.label}<Badge label={l.badge} /></span>
                         {isActive(l.href) ? <span className="size-1.5 rounded-full bg-foreground" /> : null}
-                      </Link>
+                      </HoverLink>
                     </li>
                   ))}
                 </ul>
@@ -260,10 +258,10 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
             <ul className="flex flex-col">
               {links.map((l) => (
                 <li key={l.href} className="hair-b">
-                  <Link href={l.href} className="flex items-center justify-between py-3 text-[15px]">
+                  <HoverLink href={l.href} className="flex items-center justify-between py-3 text-[15px]">
                     <span className="flex items-center gap-2">{l.label}<Badge label={l.badge} /></span>
                     {isActive(l.href) ? <span className="size-1.5 rounded-full bg-foreground" /> : null}
-                  </Link>
+                  </HoverLink>
                 </li>
               ))}
             </ul>

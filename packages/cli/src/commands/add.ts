@@ -60,27 +60,13 @@ export async function add(all: string[], opts: AddOptions) {
   const policy = policyOf(opts);
 
   // Free pieces name their pieces in `registryDependencies`; a Pro item also names its Pro dependencies by id in
-  // `dependencies` (every themed screen, block and template needs "design-system"). Both install with it. A
-  // dependency is requested by id but resolved by name, so `requested` is what has been asked for, by either.
-  const resolved = new Map<string, { item: RegistryItem; source: "free" | "pro" }>();
-  const requested = new Set<string>(names);
-  const queue = [...names];
-  while (queue.length) {
-    const name = queue.shift()!;
-    if (resolved.has(name)) continue;
-    try {
-      const r = await fetchItem(config.registries, name, licenseKey, policy);
-      resolved.set(r.item.name, r);
-      const deps = [...r.item.registryDependencies, ...(r.source === "pro" ? r.item.dependencies : [])];
-      for (const dep of deps) {
-        if (resolved.has(dep) || requested.has(dep)) continue;
-        requested.add(dep);
-        queue.push(dep);
-      }
-    } catch (error) {
-      fail(error);
-      return;
-    }
+  // `dependencies` (every themed screen, block and template needs "design-system"). Both install with it.
+  let resolved: Map<string, { item: RegistryItem; source: "free" | "pro" }>;
+  try {
+    resolved = await resolveItems(names, (name) => fetchItem(config.registries, name, licenseKey, policy));
+  } catch (error) {
+    fail(error);
+    return;
   }
 
   type Planned = { item: RegistryItem; source: "free" | "pro"; rel: string; display: string; content: string };
@@ -124,6 +110,79 @@ export async function add(all: string[], opts: AddOptions) {
       ? `\nDone. ${files}. Build in Xcode 16+; synchronized folders pick them up automatically.`
       : `\nDone. ${files}. Drag that folder into your app in Xcode to use them.`);
   }
+}
+
+/** Pieces fetched at once (each a Free probe, then a Pro request when Free has no such piece). */
+export const FETCH_CONCURRENCY = 8;
+
+type Fetched = { item: RegistryItem; source: "free" | "pro" };
+
+/**
+ * Every requested piece and its dependencies, up to `FETCH_CONCURRENCY` fetches at a time instead of one
+ * after another. A dependency is requested by id but resolved by name, so `requested` is what has been
+ * asked for, by either, and nothing is asked for twice. The map comes back in the order a one-at-a-time
+ * walk would give (requested names, then dependencies as they are found), so what `add` writes and prints
+ * doesn't depend on which answer came first. The first failure stops new fetches and is thrown once the
+ * ones already under way have settled.
+ */
+export async function resolveItems(names: string[], fetchOne: (name: string) => Promise<Fetched>, concurrency = FETCH_CONCURRENCY): Promise<Map<string, Fetched>> {
+  const results = new Map<string, Fetched>();
+  const requested = new Set<string>(names);
+  const resolvedNames = new Set<string>();
+  const queue = [...new Set(names)];
+  let failure: { error: unknown } | null = null;
+  let active = 0;
+  await new Promise<void>((done) => {
+    const pump = () => {
+      while (!failure && active < concurrency && queue.length) {
+        const name = queue.shift()!;
+        if (resolvedNames.has(name)) continue;
+        active++;
+        fetchOne(name).then(
+          (r) => {
+            results.set(name, r);
+            resolvedNames.add(r.item.name);
+            for (const dep of depsOf(r)) {
+              if (resolvedNames.has(dep) || requested.has(dep)) continue;
+              requested.add(dep);
+              queue.push(dep);
+            }
+          },
+          (error: unknown) => {
+            failure ??= { error };
+          },
+        ).finally(() => {
+          active--;
+          if (active === 0 && (failure || !queue.length)) done();
+          else pump();
+        });
+      }
+      if (active === 0) done();
+    };
+    pump();
+  });
+  if (failure) throw (failure as { error: unknown }).error;
+
+  // The one-at-a-time order, replayed over the answers.
+  const ordered = new Map<string, Fetched>();
+  const seen = new Set<string>(names);
+  const order = [...names];
+  while (order.length) {
+    const name = order.shift()!;
+    const r = results.get(name);
+    if (!r || ordered.has(r.item.name)) continue;
+    ordered.set(r.item.name, r);
+    for (const dep of depsOf(r)) {
+      if (ordered.has(dep) || seen.has(dep)) continue;
+      seen.add(dep);
+      order.push(dep);
+    }
+  }
+  return ordered;
+}
+
+function depsOf(r: Fetched): string[] {
+  return [...r.item.registryDependencies, ...(r.source === "pro" ? r.item.dependencies : [])];
 }
 
 /** Info.plist keys, capabilities and packages a piece needs, in the lines `add` prints. */

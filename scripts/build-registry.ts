@@ -6,7 +6,9 @@
  * This script emits, mirroring React Bits' unified build (spec §4):
  *   registry/__registry__/index.json   public index (no file contents)
  *   registry/__registry__/blocks.json  the blocks' public index (no file contents)
- *   registry/__registry__/items.json   full items, pieces and blocks, imported only by Route Handlers
+ *   registry/__registry__/items.json   full items, pieces and blocks (committed; read only by `next dev`)
+ *   public/_registry-items/<name>.json one full item per file, read by the Worker through ASSETS
+ *                                      (lib/registry-items.ts); gitignored, private (wrangler.jsonc)
  *   content/docs/<category>/<slug>.mdx generated docs pages
  *   content/docs/patterns/...          generated pattern pages: free blocks with source, Pro patterns as locked pages
  *   registry/__registry__/docs.json    every docs page's URL, title and search text (search, sitemap)
@@ -290,6 +292,7 @@ function build() {
   }));
   writeFileSync(join(OUT_DIR, "blocks.json"), JSON.stringify(blockIndex, null, 2));
   writeFileSync(join(OUT_DIR, "items.json"), JSON.stringify(Object.fromEntries([...items, ...blocks].map((i) => [i.name, i])), null, 2));
+  writeItemAssets([...items, ...blocks]);
 
   writeDocs(items);
   writeBlockDocs(blocks);
@@ -476,12 +479,12 @@ function writeDocs(items: RegistryItem[]) {
   const cats = (Object.keys(categories) as Category[]).filter((c) => items.some((i) => i.category === c));
   writeFileSync(join(root, "index.mdx"), `---\ntitle: "All SwiftUI components"\ndescription: "Every free SwiftPieces component for iOS with a live preview. Filter by category, then open a piece for its source and install command."\nindex: true\n---\n\n{/* GENERATED FILE. Edit scripts/build-registry.ts. */}\n`);
   // Explore Pro: Pro's screens, flows, templates and games as cards that open on pro.swiftpieces.com. The cards
-  // come from lib/pro-cards.json and public/pro-cards/, refreshed by scripts/pro-cards/capture.ts.
+  // come from lib/pro-cards.json and public/pro-cards/, refreshed by Pro's card renderer and listing sync.
   writeFileSync(join(root, "screens.mdx"), `---\ntitle: "Screens"\ndescription: "Production-ready SwiftUI screens from SwiftPieces Pro. Each one is a complete, themed screen you drop into your app and wire to your data."\npro: "screen"\n---\n\n{/* GENERATED FILE. Edit scripts/build-registry.ts. */}\n`);
-  writeFileSync(join(root, "flows.mdx"), `---\ntitle: "Flows"\ndescription: "Whole journeys through SwiftPieces Pro's app templates, screen by screen: first run and sign in, the core of each app, then settings."\npro: "flow"\n---\n\n{/* GENERATED FILE. Edit scripts/build-registry.ts. */}\n`);
-  writeFileSync(join(root, "templates.mdx"), `---\ntitle: "Templates"\ndescription: "Complete Xcode app templates from SwiftPieces Pro, wired end to end. Open the project, swap the brand and the copy, ship."\npro: "template"\n---\n\n{/* GENERATED FILE. Edit scripts/build-registry.ts. */}\n`);
+  writeFileSync(join(root, "flows.mdx"), `---\ntitle: "Flows"\ndescription: "Walk through real tasks in SwiftPieces Pro templates. Preview the first three steps of each flow and unlock the rest with Pro."\npro: "flow"\n---\n\n{/* GENERATED FILE. Edit scripts/build-registry.ts. */}\n`);
+  writeFileSync(join(root, "templates.mdx"), `---\ntitle: "Templates"\ndescription: "Explore SwiftPieces Pro Xcode apps. Preview each Pro template in three styles, switch between light and dark, and follow its flows screen by screen."\npro: "template"\n---\n\n{/* GENERATED FILE. Edit scripts/build-registry.ts. */}\n`);
   // Games: every game in SwiftPieces Games (lib/pro-catalog.ts proGames), each opening its page on pro.swiftpieces.com.
-  writeFileSync(join(root, "games.mdx"), `---\ntitle: "Games"\ndescription: "Complete iOS games from SwiftPieces Games, in SwiftUI and Metal. Real levels, Game Center and a StoreKit shop, with the full Xcode project."\npro: "game"\n---\n\n{/* GENERATED FILE. Edit scripts/build-registry.ts. */}\n`);
+  writeFileSync(join(root, "games.mdx"), `---\ntitle: "Games"\ndescription: "Browse SwiftUI and Metal games with screenshots and full Xcode projects. Explore the museum in Blackout, sail in Keel or shape a bonsai in Pine."\npro: "game"\n---\n\n{/* GENERATED FILE. Edit scripts/build-registry.ts. */}\n`);
   writeFileSync(join(root, "meta.json"), JSON.stringify({
     title: "Components",
     root: true,
@@ -554,6 +557,20 @@ function writeBlockDocs(blocks: BlockItem[]) {
       writeFileSync(join(dir, `${patternSlug(p)}.mdx`), `---\n${fm}\n---\n\n{/* GENERATED FILE. Edit lib/blocks.ts (proBlocks) instead. */}\n\n<Showcase name="${p.name}" kind="block" still="/pro-blocks/${p.id}.webp" loop="/pro-blocks/${p.id}" proHref="${proBlockUrl(p.id)}" />\n\n<ProBlockFacts id="${p.id}" />\n\n${p.description}\n\nIts SwiftUI source comes with SwiftPieces Pro: [${p.title} in the Pro library](${proBlockUrl(p.id)}).\n`);
     }
   }
+}
+
+/**
+ * One file per full item, so the Worker reads only the item a request asks for (env.ASSETS) instead
+ * of bundling items.json: about 1.5 MB of the 8 MB compressed Worker, parsed whole (5.8 MB) by every
+ * isolate that served an install. They become static assets, so wrangler.jsonc routes the folder to
+ * the Worker first and middleware.ts answers it with a 404: an advent piece must stay unreadable until
+ * its door opens, and only the Route Handlers check that.
+ */
+const ITEM_ASSETS_DIR = join(ROOT, "public/_registry-items");
+function writeItemAssets(all: { name: string }[]) {
+  rmSync(ITEM_ASSETS_DIR, { recursive: true, force: true });
+  mkdirSync(ITEM_ASSETS_DIR, { recursive: true });
+  for (const item of all) writeFileSync(join(ITEM_ASSETS_DIR, `${item.name}.json`), JSON.stringify(item));
 }
 
 /**
@@ -735,8 +752,8 @@ function writeLlms(items: RegistryItem[], blocks: BlockItem[]) {
     "",
     "## Tools",
     "",
-    `- [Playground](${SITE_URL}/apps): App Store apps remixed as original SwiftUI screens to try, take apart and remix in the browser. Five are free; the rest come with Pro. Remixing more (100 saves, AI, bigger projects) comes with Pro or the $${proPlans.tool} Playground add-on.`,
-    `- [Create](${SITE_URL}/create): every SwiftPieces browser tool on one page: Screenshot Studio, the Playground, Styles and app icons, with Shader Lab, App Icon Studio and Motion Lab on the way. Pro includes every creative tool; without Pro, each tool is a $${proPlans.tool} lifetime add-on, or $${proPlans.suite} for the Creative Suite (every tool, later ones too): ${PRO_URL}/pro#create.`,
+    `- [Playground](${SITE_URL}/apps): App Store apps remixed as original SwiftUI screens to try, take apart and remix in the browser. Five are free; the rest, with 100 saves, AI remix and bigger projects, come with Pro, the Creative Suite or the $${proPlans.tool} Playground add-on.`,
+    `- [Create](${SITE_URL}/create): every SwiftPieces browser tool on one page: Screenshot Studio, the Playground, Styles and app icons, with Shader Lab and Motion Lab on the way. Pro includes every creative tool; without Pro, each tool is a $${proPlans.tool} lifetime add-on, or $${proPlans.suite} for the Creative Suite (every tool, later ones too): ${PRO_URL}/pro#create.`,
     `- [Screenshot Studio](${SITE_URL}/create/screenshots): an App Store screenshot maker that runs in the browser. Drop in your screens, write a headline, pick a layout and background, preview the set as App Store search shows it, and export at the exact sizes App Store Connect asks for (iPhone 6.9, 6.5, 6.3 and 6.1-inch, iPad 13 and 11-inch) as PNGs without an alpha channel, in folders fastlane deliver reads. Nothing is uploaded. Everything is free to try; exporting comes with Pro, the $${proPlans.tool} Studio add-on or the Creative Suite, and once unlocked every size, language and shot is open.`,
     `- [Styles](${SITE_URL}/styles): make one style for every screen (accent, light and dark, iOS fonts, corners, cards, buttons, spacing, motion) on live SwiftUI components. A style travels as a short code (SP2-…) that the Playground's Style tab and its \`?style=\` links read, and exports as Theme.swift.`,
     "",

@@ -34,7 +34,7 @@ async function fetchStars(revalidate: number | false): Promise<number | null> {
 }
 
 /**
- * Star count for the public repo, refreshed from GitHub every 5 minutes (the homepage revalidate).
+ * Star count for the public repo, refreshed from GitHub every 5 minutes unless the caller asks otherwise.
  *
  * A number is always shown once one has ever been fetched. GitHub's unauthenticated API is shared
  * across Cloudflare egress IPs, so it does rate-limit or time out now and then. Returning null on

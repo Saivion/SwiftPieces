@@ -1,8 +1,10 @@
 "use client";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { PreviewStyle } from "./preview-style";
+import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, font, ground, ink, status, surface } from "./palette";
 import { curve, follow, ms, pop, pressScale, reduced, rubberBand, shake, t, tiers } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Inputs: Expanding Track, Scrub Stepper, Filter Rail, Secure Entry.
@@ -54,13 +56,13 @@ const glyphs = {
   bang: "M12 6v7.5M12 17.6v.2",
 } as const;
 
-function Glyph({ name, size, stroke = 2.4, style }: { name: keyof typeof glyphs; size: number; stroke?: number; style?: CSSProperties }) {
+const Glyph = memo(function Glyph({ name, size, stroke = 2.4, style }: { name: keyof typeof glyphs; size: number; stroke?: number; style?: CSSProperties }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" style={{ width: u(size), height: u(size), flexShrink: 0, ...style }}>
       <path d={glyphs[name]} />
     </svg>
   );
-}
+});
 
 /** The charcoal ground. Nothing sits on it but the component. */
 function Stage({ children, width = 440, scale = 1 }: { children: ReactNode; width?: number; scale?: number }) {
@@ -239,7 +241,7 @@ export function ExpandingTrackPreview() {
   const lo = Math.round(s.lo * 200);
   return (
     <Stage width={448}>
-      <style>{rollKeyframes}</style>
+      <PreviewStyle>{rollKeyframes}</PreviewStyle>
       <div className="flex flex-col" style={{ gap: u(26) }}>
         {/* Untitled, as the Swift example's first track: its value buds out of the bar while it is held. */}
         <Track hi={s.vol} fill={accent.main} active={s.active === "vol"} move={s.move} moveMs={s.ms} over={s.active === "vol" ? s.over : 0} width={412} dots={10} symbol="speaker" readout={String(Math.round(s.vol * 100))} />
@@ -351,7 +353,7 @@ export function ScrubStepperPreview() {
   const s = useSteps(stepperSteps);
   return (
     <Stage width={200} scale={2.6}>
-      <style>{rollKeyframes}</style>
+      <PreviewStyle>{rollKeyframes}</PreviewStyle>
       <div className="flex flex-col items-center" style={{ gap: u(14) }}>
         <Stepper hot value={s.guests} min={1} max={10} press={s.press} tap={s.tap} tapKey={s} scrub={s.scrub} ruler={s.ruler} past={s.past} track={s.track} stepMs={s.ms} />
         <Stepper value={s.chairs} min={0} max={3} press={s.pressChairs ? "plus" : undefined} tap={s.tapChairs ? "plus" : undefined} tapKey={s} stepMs={s.ms} />
@@ -382,8 +384,6 @@ const railSteps: readonly { sort: string; genres: string[]; press?: string; ms: 
   { sort: "Longest", genres: [], ms: 1100 },
 ];
 
-/** The puck's two edges, registered so each can spring on its own transition, and inherited so its ink row can follow them. */
-const puckProperties = "@property --fr-lo{syntax:'<length>';inherits:true;initial-value:0px}@property --fr-hi{syntax:'<length>';inherits:true;initial-value:0px}";
 /** Room above and below the chips for the glass's lift, which the rail's clip would otherwise cut flat. */
 const RAIL_LIFT = 12;
 
@@ -492,7 +492,7 @@ export function FilterRailPreview() {
   const from = railSteps[(at + railSteps.length - 1) % railSteps.length].sort;
   return (
     <Stage width={372} scale={1.28}>
-      <style>{`${puckProperties}${rollKeyframes}@keyframes fr-swap{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:none}}`}</style>
+      <PreviewStyle>{`${rollKeyframes}@keyframes fr-swap{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:none}}`}</PreviewStyle>
       <div className="flex flex-col" style={{ gap: u(16) }}>
         <Rail options={SORTS} selected={[step.sort]} from={from} pressed={step.press} />
         <Rail options={GENRES} selected={step.genres} multi counts={COUNTS} pressed={step.press} />
@@ -621,7 +621,7 @@ export function SecureEntryPreview() {
   }, [s.error]);
   return (
     <Stage width={SE_W}>
-      <style>{`@keyframes in-caret{0%,49%{opacity:1}50%,100%{opacity:0}}${swapKeyframes}`}</style>
+      <PreviewStyle>{`@keyframes in-caret{0%,49%{opacity:1}50%,100%{opacity:0}}${swapKeyframes}`}</PreviewStyle>
       <div className="flex flex-col">
         <p style={meta}>New password</p>
         <LiquidGroup unit={u(1)} axis="both" style={{ marginTop: u(8) }}>

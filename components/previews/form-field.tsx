@@ -1,8 +1,10 @@
 "use client";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { PreviewStyle } from "./preview-style";
+import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
 import { accent, font, ground } from "./palette";
 import { curve, ms, t } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Form Field, as the liquid glass piece: the field is a glass shape and everything that appears because of it buds out
@@ -57,13 +59,13 @@ const glyphs = {
   xmark: "M7 7l10 10M17 7L7 17",
 } as const;
 
-function Glyph({ name, size, stroke = 1.7, style }: { name: keyof typeof glyphs; size: number; stroke?: number; style?: CSSProperties }) {
+const Glyph = memo(function Glyph({ name, size, stroke = 1.7, style }: { name: keyof typeof glyphs; size: number; stroke?: number; style?: CSSProperties }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" style={{ width: u(size), height: u(size), flexShrink: 0, ...style }}>
       <path d={glyphs[name]} />
     </svg>
   );
-}
+});
 
 const EMAIL = "maya@studio";
 const FIXED = "maya@studio.com";
@@ -228,7 +230,7 @@ export function FormFieldPreview() {
   const bio = BIO.slice(0, s.bio);
   return (
     <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 400 }}>
-      <style>{`${shakeKeyframes}@keyframes ff-caret{0%,49%{opacity:1}50%,100%{opacity:0}}@keyframes ff-roll-up{from{transform:translateY(40%) scale(.8);opacity:.35;filter:blur(${u(1)})}to{transform:none;opacity:1;filter:none}}@keyframes ff-roll-down{from{transform:translateY(-40%) scale(.8);opacity:.35;filter:blur(${u(1)})}to{transform:none;opacity:1;filter:none}}`}</style>
+      <PreviewStyle>{`${shakeKeyframes}@keyframes ff-caret{0%,49%{opacity:1}50%,100%{opacity:0}}@keyframes ff-roll-up{from{transform:translateY(40%) scale(.8);opacity:.35;filter:blur(${u(1)})}to{transform:none;opacity:1;filter:none}}@keyframes ff-roll-down{from{transform:translateY(-40%) scale(.8);opacity:.35;filter:blur(${u(1)})}to{transform:none;opacity:1;filter:none}}`}</PreviewStyle>
       <div className="flex flex-col" style={{ width: u(440), gap: u(16) }}>
         <Field label="Email" value={s.email} prompt="you@example.com" icon="envelope" focused={s.focus === "email"} invalid={invalid} valid={valid}
           checks={s.armed && s.email.length > 0} refused={!!s.submit && invalid}

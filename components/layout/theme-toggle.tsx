@@ -22,6 +22,15 @@ export function ThemeToggle({ className }: { className?: string }) {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  // The colour fade is switched on two frames after the choice first shows, so the chosen button
+  // appears already chosen instead of fading in on every load (next-themes' load-time transition
+  // block used to hide that fade; it no longer runs when the theme is already set, lib/next-themes).
+  const [fade, setFade] = useState(false);
+  useEffect(() => {
+    if (!mounted) return;
+    let id = requestAnimationFrame(() => (id = requestAnimationFrame(() => setFade(true))));
+    return () => cancelAnimationFrame(id);
+  }, [mounted]);
   return (
     <div role="radiogroup" aria-label="Colour theme" className={cn("inline-flex items-center gap-0.5 rounded-[15px] bg-fill p-[3px]", className)}>
       {options.map((o) => {
@@ -36,7 +45,8 @@ export function ThemeToggle({ className }: { className?: string }) {
             title={o.label}
             onClick={() => setTheme(o.value)}
             className={cn(
-              "flex size-[30px] items-center justify-center rounded-[12px] transition-colors duration-200",
+              "flex size-[30px] items-center justify-center rounded-[12px]",
+              fade && "transition-colors duration-200",
               active ? "lens" : "text-muted hover:text-foreground",
             )}
           >

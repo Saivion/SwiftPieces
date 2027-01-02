@@ -1,4 +1,3 @@
-import { isLocked } from "./advent";
 // Reads of the generated registry. `index.json` never contains file contents;
 // `items.json` (with contents) is only read through lib/registry-items.ts, by the Route Handlers.
 import index from "@/registry/__registry__/index.json";
@@ -28,7 +27,7 @@ export function getRegistryByCategory(category: RegistryIndexEntry["category"]):
   return entries.filter((e) => e.category === category);
 }
 
-// Blocks (lib/blocks.ts): free blocks from the registry build, and Pro's, listed by name with their New badge.
+// Blocks (lib/blocks.ts): free blocks from the registry build, and Pro's, listed by name.
 const blocks = blockIndex as unknown as BlockIndexEntry[];
 const blockByName = new Map(blocks.map((b) => [b.name, b]));
 const blockBySlug = new Map(blocks.map((b) => [b.slug, b]));
@@ -49,11 +48,4 @@ export function getProBlocks(): ListedProBlock[] {
 
 export function getProBlock(id: string): ListedProBlock | null {
   return proBlocks.find((p) => p.id === id || p.name === id) ?? null;
-}
-
-
-
-/** How many pieces carry the New badge right now (scripts/build-registry.ts), leaving out advent doors still shut. */
-export function freshCount(): number {
-  return getRegistryIndex().filter((e) => e.isNew && !isLocked(e.added)).length;
 }

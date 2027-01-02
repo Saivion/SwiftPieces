@@ -1,8 +1,10 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { accent, blocks, font, ground, ink, paper, signal } from "./palette";
 import { pressScale, rubberBand, t } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout, setInterval, clearInterval } from "@/lib/page-timers";
 
 /*
  * Now Playing: the mini player resting at the bottom, playing, its red hairline creeping. A finger pulls the bar up and
@@ -166,8 +168,8 @@ function useClock(s: Step, reduced: boolean) {
     setElapsed(0);
     if (!s.playing || s.scrub !== undefined || reduced) return;
     const start = performance.now();
-    const id = window.setInterval(() => setElapsed((performance.now() - start) / 1000), 200);
-    return () => window.clearInterval(id);
+    const id = setInterval(() => setElapsed((performance.now() - start) / 1000), 200);
+    return () => clearInterval(id);
   }, [s, reduced]);
   const duration = TRACKS[s.track].duration;
   return s.scrub !== undefined ? s.scrub * duration : Math.min(s.time + elapsed, duration);
@@ -242,8 +244,8 @@ export function NowPlayingPreview() {
     if (lastTrack.current === s.track) return;
     setLeaving(lastTrack.current);
     lastTrack.current = s.track;
-    const timer = window.setTimeout(() => setLeaving(null), 460);
-    return () => window.clearTimeout(timer);
+    const timer = setTimeout(() => setLeaving(null), 460);
+    return () => clearTimeout(timer);
   }, [s.track]);
 
   // Ticks of the app's clock creep linearly; a jump (a new track, a seek, the loop) lands on `value`, never overshooting.
@@ -284,7 +286,7 @@ export function NowPlayingPreview() {
   return (
     // A little more room under the player than over it, for the card dragged down.
     <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 400, paddingBottom: u(16) }}>
-      <style>{KEYFRAMES}</style>
+      <PreviewStyle>{KEYFRAMES}</PreviewStyle>
       <div style={{ position: "relative", width: u(W), height: u(ROOM), flexShrink: 0, transform: `scale(${K})` }}>
         {/* Dragged down, the whole player follows the finger; let go, it springs home as the card folds. */}
         <div data-motion style={{ position: "absolute", inset: 0, transform: `translateY(${u(drop)})`, transition: s.tracked && s.drop !== undefined ? tracking(["transform"], s.ms) : t("transform", "dismiss") }}>

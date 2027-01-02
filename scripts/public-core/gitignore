@@ -1,0 +1,33 @@
+# Generated files and machine-local settings
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+.DS_Store
+.env
+.env.*
+.dev.vars*
+*.key
+*.p8
+*.p12
+*.pem
+*.mobileprovision
+.venv/
+.build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+# Only the component library belongs here.
+/app/
+/components/
+/content/
+/lib/
+/public/
+/edge/
+/packages/builder/
+/registry/__registry__/
+/.next/
+/.open-next/
+/.wrangler/
+wrangler.*

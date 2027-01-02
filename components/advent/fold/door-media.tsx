@@ -4,8 +4,16 @@
 // which have no screen of their own, keep their animated sketch (showcase.tsx).
 
 import { Showcase } from "./showcase";
+import versions from "./media-revisions.json";
 
 const DOORS = "/advent/doors";
+// Keep posters and both video encodings on the same revision across the two sites.
+// SwiftPiecesPro/scripts/advent-preview-loops.mjs generates these from the final files.
+const revisions: Record<string, string> = versions;
+function preview(id: string, extension: string) {
+  const revision = revisions[id];
+  return `${DOORS}/${id}.${extension}${revision ? `?v=${revision}` : ""}`;
+}
 
 type Media =
   /** A component's preview walking its flow (4:3 on paper), its edges faded into the page's paper. */
@@ -22,12 +30,12 @@ const free = (path: string): Media => {
 /** A Pro screen, pattern or template: its live preview on Pro (components/previews/items/<id>.tsx, light tone),
  *  recorded full screen as one seamless pass of its loop. The poster is the first frame. */
 const pro = (id: string): Media => ({
-  video: [`${DOORS}/${id}.webm`, `${DOORS}/${id}.mp4`],
-  poster: `${DOORS}/${id}.webp`,
+  video: [preview(id, "webm"), preview(id, "mp4")],
+  poster: preview(id, "webp"),
 });
 /** A wall of the real thing across the Pro templates (Apple Watch screens, widgets, Live Activities), a seamless
  *  loop on paper like the component cards. */
-const wall = (id: string): Media => ({ card: [`${DOORS}/${id}.webm`, `${DOORS}/${id}.mp4`], poster: `${DOORS}/${id}.webp` });
+const wall = (id: string): Media => ({ card: [preview(id, "webm"), preview(id, "mp4")], poster: preview(id, "webp") });
 const game = (id: string): Media => ({
   // Pro's public/game-loops/<id>/play.*.
   video: [`${DOORS}/${id}.webm`, `${DOORS}/${id}.mp4`],
@@ -79,7 +87,7 @@ export function DoorMedia({ n }: { n: number }) {
       <div className="shot-card">
         <video poster={m.poster} autoPlay muted loop playsInline preload="auto" style={{ backgroundImage: `url(${m.poster})` }}>
           {m.card.map((src) => (
-            <source key={src} src={src} type={src.endsWith(".webm") ? "video/webm" : "video/mp4"} />
+            <source key={src} src={src} type={src.split("?")[0].endsWith(".webm") ? "video/webm" : "video/mp4"} />
           ))}
         </video>
       </div>
@@ -88,7 +96,7 @@ export function DoorMedia({ n }: { n: number }) {
     <div className="shot-phone">
       <video poster={m.poster} autoPlay muted loop playsInline preload="auto" style={{ backgroundImage: `url(${m.poster})` }}>
         {m.video.map((src) => (
-          <source key={src} src={src} type={src.endsWith(".webm") ? "video/webm" : "video/mp4"} />
+          <source key={src} src={src} type={src.split("?")[0].endsWith(".webm") ? "video/webm" : "video/mp4"} />
         ))}
       </video>
     </div>

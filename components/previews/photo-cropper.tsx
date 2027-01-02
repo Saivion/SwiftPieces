@@ -1,8 +1,10 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, blocks, font, ground, groundHex, ink, signal, shade } from "./palette";
 import { follow, ms, pressScale, roles, rubberBand, settleTime, springValue, t, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Photo Cropper: the photo in its dark well under a square frame, then the interaction. Two fingers land on the
@@ -450,7 +452,7 @@ export function PhotoCropperPreview() {
 
   return (
     <div className="absolute inset-0" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text }}>
-      <style>{`@keyframes pc-spin{to{transform:rotate(360deg)}}@keyframes pc-boost{${BOOST}}@media (prefers-reduced-motion: reduce){[data-motion]{animation:none!important;transition:none!important}}`}</style>
+      <PreviewStyle>{`@keyframes pc-spin{to{transform:rotate(360deg)}}@keyframes pc-boost{${BOOST}}@media (prefers-reduced-motion: reduce){[data-motion]{animation:none!important;transition:none!important}}`}</PreviewStyle>
 
       {/* The well: dark in both appearances, like the Swift piece's canvas. */}
       <div style={{ position: "absolute", left: u(WELL.x), top: u(WELL.y), width: u(WELL.w), height: u(WELL.h), borderRadius: u(26), overflow: "hidden", background: WELL_INK }}>

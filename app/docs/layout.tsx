@@ -4,7 +4,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { GitHubStarLive } from "@/components/layout/github-star-live";
 import { source } from "@/lib/source";
 import { baseOptions } from "@/lib/layout.shared";
-import { freshCount, getBlocks, getProBlocks, getRegistryIndex, piecePath } from "@/lib/registry";
+import { getBlocks, getProBlocks, getRegistryIndex, piecePath } from "@/lib/registry";
 import { blockCategoryTitle, blockPath, proBlockUrl } from "@/lib/blocks";
 import { SEO_PATTERNS_ON_PRO } from "@/lib/seo-flags";
 import { ProBadge } from "@/components/ui/pro-badge";
@@ -17,7 +17,8 @@ import { SidebarPreview, type SidebarPreviewEntry } from "@/components/docs/side
 import { categoryTitle } from "@/lib/categories";
 import { proCards, type ProCardType } from "@/components/docs/pro-cards";
 import { changelogPath } from "@/lib/changelog";
-import { proGames } from "@/lib/pro-catalog";
+import { proCardSrc, proGames } from "@/lib/pro-catalog";
+import { RootFlag } from "@/components/layout/root-flag";
 
 /** Explore Pro rows: the section's icon and a quiet count of what Pro holds. */
 const exploreRows: Record<string, { kind: "screens" | "flows" | "templates" | "games"; type: ProCardType | "game" }> = {
@@ -75,7 +76,6 @@ const topic = (url: string) => {
  */
 function flatSidebar(tree: PageTree.Root): PageTree.Root {
   const index = getRegistryIndex();
-  const fresh = new Set(index.filter((e) => e.isNew).map((e) => piecePath(e)));
   const pages = tree.children.filter((n): n is PageTree.Item => n.type === "page");
   const folders = tree.children.filter((n): n is PageTree.Folder => n.type === "folder");
   // Each folder's landing page is either its `index` or its first child, depending on the loader.
@@ -87,7 +87,6 @@ function flatSidebar(tree: PageTree.Root): PageTree.Root {
   const componentsIndex = landing(components, "/docs/components");
   const guidesIndex = landing(guides, "/docs/guides");
   const page = (url: string) => pages.find((p) => p.url === url);
-  const piece = (n: PageTree.Item) => tiered(fresh.has(n.url) ? withEnd(n, <NewBadge />) : n, "free");
 
   const out: PageTree.Node[] = [heading("Get Started")];
   for (const url of ["/docs/introduction", "/docs/choosing", "/docs/installation", "/docs/cli", "/docs/mcp"]) {
@@ -101,20 +100,18 @@ function flatSidebar(tree: PageTree.Root): PageTree.Root {
   if (components && componentsIndex) {
     // Components, then patterns: each a heading with its count, its "All" row, then one collapsible folder per
     // category, closed until you are on one of its pages (or the filter is looking inside it).
-    out.push(heading("Components", index.length, "free"), tiered(withEnd({ ...componentsIndex, name: "All Components" }, fresh.size ? <NewBadge>{`${fresh.size} New`}</NewBadge> : <span className="text-[11px] tabular-nums text-subtle">{index.length}</span>), "free"));
+    out.push(heading("Components", index.length, "free"), tiered(withEnd({ ...componentsIndex, name: "All Components" }, <span className="text-[11px] tabular-nums text-subtle">{index.length}</span>), "free"));
     for (const cat of components.children.filter((n): n is PageTree.Folder => n.type === "folder")) {
       const items = cat.children.filter((n): n is PageTree.Item => n.type === "page");
-      const freshHere = items.filter((n) => fresh.has(n.url)).length;
       out.push({
         ...cat,
         defaultOpen: false,
         name: (
           <span key="folder" data-folder-tier="free" className="inline-flex items-center gap-2">
             {cat.name}
-            {freshHere ? <span aria-label={`${freshHere} new`} className="size-1.5 rounded-full bg-[var(--new)]" /> : null}
           </span>
         ),
-        children: items.map(piece),
+        children: items.map((n) => tiered(n, "free")),
       });
     }
     out.push(...blockSection(blocksRoot));
@@ -124,8 +121,8 @@ function flatSidebar(tree: PageTree.Root): PageTree.Root {
       for (const n of explore) {
         const row = exploreRows[n.url];
         // Games count New for their newest wave only (lib/pro-catalog.ts proGames), as Pro's registry marks them.
-        const cards = row.type === "game" ? proGames.list.map((g) => ({ isNew: Boolean(g.isNew) })) : proCards(row.type);
-        const fresh = cards.filter((c) => c.isNew).length;
+        const cards = row.type === "game" ? proGames.list : proCards(row.type);
+        const fresh = row.type === "game" || row.type === "template" ? cards.filter((c) => c.isNew).length : 0;
         out.push({ ...tiered(withEnd(n, fresh ? <NewBadge>{`${fresh} New`}</NewBadge> : <span className="text-[11px] tabular-nums text-subtle">{cards.length}</span>), "pro"), icon: <SectionIcon kind={row.kind} tone="text-current" /> });
       }
     }
@@ -149,7 +146,6 @@ function blockSection(root: PageTree.Folder | undefined): PageTree.Node[] {
   const free = getBlocks();
   const paid = getProBlocks();
   const proUrls = new Set(paid.map((p) => blockPath(p)));
-  const freshUrls = new Set([...free.filter((b) => b.isNew).map((b) => blockPath(b)), ...paid.filter((p) => p.isNew).map((p) => blockPath(p))]);
   const index = root.index?.url === "/docs/patterns" ? root.index : root.children.find((c): c is PageTree.Item => c.type === "page" && c.url === "/docs/patterns");
   const total = free.length + paid.length;
   const out: PageTree.Node[] = [heading("Patterns", total)];
@@ -157,7 +153,7 @@ function blockSection(root: PageTree.Folder | undefined): PageTree.Node[] {
   // instead of a /docs/patterns URL that only redirects there.
   const proHref = new Map(paid.map((p) => [blockPath(p), proBlockUrl(p.id)]));
   const target = (n: PageTree.Item): PageTree.Item => (SEO_PATTERNS_ON_PRO && proHref.has(n.url) ? { ...n, url: proHref.get(n.url)!, external: true } : n);
-  if (index) out.push(withEnd({ ...index, ...(SEO_PATTERNS_ON_PRO ? { url: "/patterns" } : {}), name: "All Patterns" }, freshUrls.size ? <NewBadge>{`${freshUrls.size} New`}</NewBadge> : <span className="text-[11px] tabular-nums text-subtle">{total}</span>));
+  if (index) out.push(withEnd({ ...index, ...(SEO_PATTERNS_ON_PRO ? { url: "/patterns" } : {}), name: "All Patterns" }, <span className="text-[11px] tabular-nums text-subtle">{total}</span>));
   for (const folder of root.children.filter((n): n is PageTree.Folder => n.type === "folder")) {
     const pages = folder.children.filter((n): n is PageTree.Item => n.type === "page");
     const hasPro = pages.some((p) => proUrls.has(p.url));
@@ -171,7 +167,7 @@ function blockSection(root: PageTree.Folder | undefined): PageTree.Node[] {
           {hasPro ? <ProBadge size="sm" /> : null}
         </span>
       ),
-      children: pages.map((p) => (proUrls.has(p.url) ? tiered(withEnd(target(p), <ProBadge size="sm" />), "pro") : tiered(freshUrls.has(p.url) ? withEnd(p, <NewBadge />) : p, "free"))),
+      children: pages.map((p) => (proUrls.has(p.url) ? tiered(withEnd(target(p), <ProBadge size="sm" />), "pro") : tiered(p, "free"))),
     });
   }
   return out;
@@ -188,9 +184,9 @@ function previewItems(): Record<string, SidebarPreviewEntry> {
   const screen = proCards("screen")[0];
   const flow = proCards("flow")[0];
   const template = proCards("template")[0];
-  if (screen) out["/docs/components/screens"] = { kind: "image", src: `/pro-cards/${screen.id}.webp`, title: "Screens", label: `${proCards("screen").length} in Pro` };
-  if (flow) out["/docs/components/flows"] = { kind: "image", src: `/pro-cards/${flow.id}.webp`, title: "Flows", label: `${proCards("flow").length} in Pro` };
-  if (template) out["/docs/components/templates"] = { kind: "image", src: `/pro-cards/${template.id}.webp`, title: "Templates", label: `${proCards("template").length} in Pro` };
+  if (screen) out["/docs/components/screens"] = { kind: "image", src: proCardSrc(screen.id), title: "Screens", label: `${proCards("screen").length} in Pro` };
+  if (flow) out["/docs/components/flows"] = { kind: "image", src: proCardSrc(flow.id), title: "Flows", label: `${proCards("flow").length} in Pro` };
+  if (template) out["/docs/components/templates"] = { kind: "image", src: proCardSrc(template.id), title: "Templates", label: `${proCards("template").length} in Pro` };
   return out;
 }
 
@@ -198,8 +194,10 @@ export default async function Layout({ children }: { children: ReactNode }) {
   return (
     <>
       {/* The site's own navbar sits on top; the sidebar and table of contents stick below it. */}
-      <Navbar docked fresh={freshCount()} star={<GitHubStarLive className="hidden sm:inline-flex" />} starMobile={<GitHubStarLive className="h-12 justify-center text-[14px]" />} />
+      <Navbar docked star={<GitHubStarLive className="hidden sm:inline-flex" />} starMobile={<GitHubStarLive className="h-12 justify-center text-[14px]" />} />
       {/* Studio look: the page as a rounded canvas beside the sidebar panel (app/globals.css, Docs studio). */}
+      {/* `data-docs` on <html>, which the docs rules in app/globals.css are keyed off. */}
+      <RootFlag flag="docs" />
       <div aria-hidden className="docs-frame" />
       <div className="docs-studio" style={{ "--fd-banner-height": "var(--nav-h)", "--fd-layout-width": "100vw" } as CSSProperties}>
     <DocsLayout

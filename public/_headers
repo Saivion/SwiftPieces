@@ -29,3 +29,37 @@
 # they are cached for a day rather than forever.
 /previews/*
   Cache-Control: public, max-age=86400
+
+# The rest of the site's pictures and loops. Like the stills above their names stay put when one is redone,
+# so they get a day, plus a week in which a stale copy is shown at once while the new one is fetched.
+# Without a rule each of them was `max-age=0, must-revalidate`: every repeat view asked the server about
+# every picture again before showing it.
+/landing/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/app-remixes/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/app-icons/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/brand/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/advent/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/pro-cards/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/pro-games/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/pro-blocks/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/pro-screens/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/pro-stage/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

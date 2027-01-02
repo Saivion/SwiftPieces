@@ -1,8 +1,10 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { accent, font, ground } from "./palette";
 import { curve, follow, ms, reduced as prefersReduced, roles, springValue, t, tiers } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Activity Heatmap: twenty weeks of practice as rounded day cells in solid steps from a pale red mix up to
@@ -343,12 +345,12 @@ export function ActivityHeatmapPreview() {
 
   return (
     <div ref={root} className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text }}>
-      <style>{[
+      <PreviewStyle>{[
         `@keyframes hm-grow{from{transform:scale(0)}to{transform:scale(1)}}`,
         `@keyframes hm-roll-in{from{transform:translateY(55%);opacity:0;filter:blur(2px)}to{transform:none;opacity:1;filter:none}}`,
         `@keyframes hm-roll-out{from{transform:none;opacity:1}to{transform:translateY(-55%);opacity:0;filter:blur(2px)}}`,
         `@media (prefers-reduced-motion: reduce){[data-motion]{animation:none!important;transition:none!important}}`,
-      ].join("")}</style>
+      ].join("")}</PreviewStyle>
 
       {/* Summary: the streak under its glass chip on the left, longest and active days on the right. */}
       <div style={{ position: "absolute", left: u(LEFT), width: u(WIDTH), top: u(TOP), height: u(SUMMARY_H), display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>

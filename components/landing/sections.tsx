@@ -1,19 +1,17 @@
-import type { ReactNode } from "react";
-import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/effects/reveal";
 import { Button, Arrow } from "@/components/ui/button";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { EmberStage } from "@/components/visual/ember-stage";
 import { FoundationLight } from "@/components/visual/foundation-light";
-import { PreviewFrame } from "@/components/previews/frame";
-import { PiecePreview } from "@/components/previews";
+import { Walkthrough } from "@/components/landing/walkthrough";
+import { Parallax } from "@/components/sections/stage";
 import { AgentScene, type AgentPiece, type AgentScreen, type AgentVariant } from "@/components/landing/agent-scene";
 import { Band, Caption, LandingHead, Tile, Well } from "@/components/landing/frame";
 import { body as bodyType, heading } from "@/components/landing/type";
 import { getRegistryIndex, getRegistryItem, piecePath } from "@/lib/registry";
 import { categories } from "@/lib/categories";
-import { proCatalog, proGames } from "@/lib/pro-catalog";
+import { featuredGames, proCatalog, proGames, proMediaSrc } from "@/lib/pro-catalog";
 import { pro } from "@/lib/site";
 import { cn } from "@/lib/cn";
 
@@ -51,7 +49,7 @@ function Skeleton({ w, className }: { w: string; className?: string }) {
 
 export function AgentSection({ variant = "C", screen = 1, piece = "amount" }: { variant?: AgentVariant; screen?: AgentScreen; piece?: AgentPiece } = {}) {
   return (
-    <Band>
+    <Band id="mcp">
       <LandingHead
         title="Ask your agent for a piece."
         muted="It finds it and wires it in."
@@ -67,35 +65,12 @@ export function AgentSection({ variant = "C", screen = 1, piece = "amount" }: { 
 
 /* ---------- Three steps ---------- */
 
-const STEPS: { n: string; title: string; line: ReactNode; piece: string; href: string }[] = [
-  { n: "1", title: "Pick a piece", line: "Play with each one live.", piece: "ReactionToggle", href: "/components" },
-  { n: "2", title: "Add it", line: "npx swiftpieces add thought-orb", piece: "ThoughtOrb", href: "/docs/installation" },
-  { n: "3", title: "Ship it", line: "It is your code now.", piece: "TaskRow", href: "/docs/installation" },
-];
-
 function Steps() {
   return (
     <Band>
       <LandingHead title="Get started in three steps." muted="No account needed." body="Free under MIT + Commons Clause. Use it in any app." />
-      {/* Clear glass (2026-12-16): the step's number and words on the page, then its piece live in a
-          tray-and-well card (no old stills). */}
-      <Reveal className="grid gap-4 md:grid-cols-3">
-        {STEPS.map((s) => (
-          <Link key={s.n} href={s.href} className="group flex flex-col gap-3 text-foreground">
-            <div className="flex items-center gap-3 px-1">
-              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-fill text-[11px] text-muted tabular-nums">{s.n}</span>
-              <div className="min-w-0">
-                <p className="text-[14px] font-medium tracking-[-0.01em]">{s.title}</p>
-                <p className="text-[12.5px] text-subtle">{s.line}</p>
-              </div>
-            </div>
-            <div className="tray-card aspect-[4/3] overflow-hidden">
-              <PreviewFrame aspect="" tone="clear" className="size-full rounded-none">
-                <PiecePreview name={s.piece} />
-              </PreviewFrame>
-            </div>
-          </Link>
-        ))}
+      <Reveal>
+        <Walkthrough />
       </Reveal>
     </Band>
   );
@@ -103,17 +78,25 @@ function Steps() {
 
 /* ---------- Pro and Games ---------- */
 
-/**
- * Which template and game the pair shows. The stills (public/landing/more/<id>-well-light|dark.webp)
- * are the same wells pro.swiftpieces.com shows in its own pair, captured from Pro's home: three
- * template phones on a plain ground, and three Drift game screens.
- */
+/** Same three simulator captures as Pro, using the docs assets in both themes. */
+function GamePhones() {
+  return (
+    <div className="flex size-full items-center justify-center gap-[2%] [container-type:inline-size]">
+      {featuredGames.map((game, i) => (
+        <div key={game.id} className={cn("rounded-[15%/7%] border-[0.45cqw] border-foreground bg-background p-[0.6%]", i === 1 ? "w-[28%] -translate-y-[2%]" : "w-[24%] translate-y-[8%]")}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized simulator captures */}
+          <img src={`/pro-games/${game.id}.webp`} alt={game.title + " gameplay"} width={720} height={1565} loading="lazy" decoding="async" className="block w-full rounded-[12.6%/5.7%]" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function MorePair() {
   const pair = [
     {
       key: "apps",
-      id: "shop-app",
-      alt: "The Atelier shop app template from SwiftPieces Pro",
+      visual: <Still light={proMediaSrc("/landing/more/shop-app-well-light.webp")} dark={proMediaSrc("/landing/more/shop-app-well-dark.webp")} alt="The Atelier shop app template from SwiftPieces Pro" className="size-full object-cover" />,
       badge: <ProBadge size="sm" />,
       title: "Building an app?",
       line: `${proCatalog.screens} screens, ${proCatalog.flows.total} flows and ${proCatalog.templates} app templates as Xcode projects.`,
@@ -121,8 +104,7 @@ function MorePair() {
     },
     {
       key: "games",
-      id: "drift",
-      alt: "Drift, a SwiftPieces game: the rally, a tutorial and the reward screen",
+      visual: <GamePhones />,
       badge: <ProBadge tone="games" label="Games" size="sm" />,
       title: "Building a game?",
       line: `${proGames.list.length} finished iOS games in SwiftUI and Metal, with the full source.`,
@@ -136,7 +118,10 @@ function MorePair() {
         {pair.map((p) => (
           <Tile key={p.key}>
             <Well className="aspect-[600/420] flex-none">
-              <Still light={`/landing/more/${p.id}-well-light.webp`} dark={`/landing/more/${p.id}-well-dark.webp`} alt={p.alt} className="size-full object-cover" />
+              {/* Slightly larger than the well so drifting never shows its edge. */}
+              <Parallax depth={-12} className="size-full scale-[1.06]">
+                {p.visual}
+              </Parallax>
             </Well>
             <div className="flex flex-1 flex-wrap items-end justify-between gap-4 px-6 pt-5 pb-6">
               <div className="min-w-0">

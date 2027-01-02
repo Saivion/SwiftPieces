@@ -1,8 +1,10 @@
 "use client";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { PreviewStyle } from "./preview-style";
+import { memo, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, font, ground, ink, radius, signal, status, surface } from "./palette";
 import { cascade, curve, follow, ms, pop, pressScale, reduced, roles, rubberBand, settleTime, shake, springValue, t, type Role } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Feedback previews. Each one shows the component and nothing else (FREE-V2.1): no cards, no
@@ -30,7 +32,7 @@ const KEYFRAMES = `
 function Stage({ children }: { children: ReactNode }) {
   return (
     <div className="absolute inset-0 grid place-items-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text }}>
-      <style>{KEYFRAMES}</style>
+      <PreviewStyle>{KEYFRAMES}</PreviewStyle>
       {children}
     </div>
   );
@@ -40,7 +42,7 @@ function Stage({ children }: { children: ReactNode }) {
 function useSteps(durations: number[]) {
   const [i, setI] = useState(0);
   useEffect(() => {
-    const timer = window.setTimeout(() => setI((v) => (v + 1) % durations.length), durations[i]);
+    const timer = setTimeout(() => setI((v) => (v + 1) % durations.length), durations[i]);
     return () => clearTimeout(timer);
   }, [i, durations]);
   return i;
@@ -127,13 +129,13 @@ const STAR = "M12 2.8l2.8 5.8 6.4.8-4.7 4.4 1.2 6.3L12 17l-5.7 3.1 1.2-6.3-4.7-4
     the pill buds. A bare symbol's halo ripples one beat on. */
 const BEAT = 70;
 
-function Glyph24({ d, filled, color, size }: { d: string; filled: boolean; color: string; size: number }) {
+const Glyph24 = memo(function Glyph24({ d, filled, color, size }: { d: string; filled: boolean; color: string; size: number }) {
   return (
     <svg viewBox="0 0 24 24" style={{ width: u(size), height: u(size), display: "block" }} fill={filled ? color : "none"} stroke={color} strokeWidth={2.2} strokeLinejoin="round" aria-hidden>
       <path d={d} />
     </svg>
   );
-}
+});
 
 /** Soft rubber (Swift `Squish`): flattens wide as the tap lands, springs up tall and narrow, wobbles to rest with a small tilt. */
 function squash(el: HTMLElement | null): Animation[] {
@@ -182,15 +184,15 @@ function Reaction({ on, pressed, d, fill: mark, count, pill, k }: { on: boolean;
   const symbol = useSquash(burst);
   const gather = useRef(0);
   useEffect(() => {
-    const home = () => { setPillOut(false); clearTimeout(gather.current); gather.current = window.setTimeout(() => setPillPresent(false), ms(liquid.home) + 20); };
+    const home = () => { setPillOut(false); clearTimeout(gather.current); gather.current = setTimeout(() => setPillPresent(false), ms(liquid.home) + 20); };
     if (!on) { setTinted(false); home(); return; }
     setBurst((b) => b + 1);
-    const timers = [window.setTimeout(() => setTinted(true), 2 * BEAT)];
+    const timers = [setTimeout(() => setTinted(true), 2 * BEAT)];
     if (pill) {
       timers.push(
-        window.setTimeout(() => { clearTimeout(gather.current); setPillPresent(true); }, 2 * BEAT),
-        window.setTimeout(() => setPillOut(true), 2 * BEAT + 24),
-        window.setTimeout(home, 1300),
+        setTimeout(() => { clearTimeout(gather.current); setPillPresent(true); }, 2 * BEAT),
+        setTimeout(() => setPillOut(true), 2 * BEAT + 24),
+        setTimeout(home, 1300),
       );
     }
     return () => timers.forEach(clearTimeout);
@@ -441,12 +443,12 @@ export function RatingScrubPreview() {
   useEffect(() => {
     if (!down) { setOut(false); return; }
     setStar(Math.max(Math.ceil(rating) - 1, 0));
-    const timer = window.setTimeout(() => setOut(true), 120);
+    const timer = setTimeout(() => setOut(true), 120);
     return () => clearTimeout(timer);
   }, [down, rating]);
   useEffect(() => {
     if (!out) { setRiding(false); return; }
-    const timer = window.setTimeout(() => setRiding(true), ms(liquid.split) / 2);
+    const timer = setTimeout(() => setRiding(true), ms(liquid.split) / 2);
     return () => clearTimeout(timer);
   }, [out]);
   const index = Math.max(Math.ceil(rating) - 1, 0);
@@ -594,7 +596,7 @@ function Morph({ state, size, lw }: { state: Status; size: number; lw: number })
   useEffect(() => {
     if (state !== "success" && state !== "failure") return;
     let landing: Animation | undefined;
-    const timer = window.setTimeout(() => {
+    const timer = setTimeout(() => {
       if (!body.current || reduced()) return;
       landing = state === "success" ? body.current.animate(...pop()) : body.current.animate(...shake(u, Math.max(3, size * 0.06)));
     }, STATUS_LAND);
@@ -660,7 +662,7 @@ export function StatusMorphPreview() {
     const settled = state === "success" || state === "failure";
     const show = () => setCaption({ text: CAPTIONS[state], settled });
     if (!settled || reduced()) { show(); return; }
-    const timer = window.setTimeout(show, 2 * STATUS_BEAT);
+    const timer = setTimeout(show, 2 * STATUS_BEAT);
     return () => clearTimeout(timer);
   }, [state]);
   if (caption.text) last.current = caption.text;
@@ -892,7 +894,7 @@ export function OutcomeScreenPreview() {
     setStage(0); setPressed(false); setRetrying(false);
     const thuds: Animation[] = [];
     const thud = () => { if (stamp.current && !reduced()) thuds.push(stamp.current.animate(...pop(0.06))); };
-    const at = (ms: number, fn: () => void) => window.setTimeout(fn, ms);
+    const at = (ms: number, fn: () => void) => setTimeout(fn, ms);
     // The stamp, in beats: the ring is drawn in ink, colour pools inward once it closes, the mark is pressed in, and
     // the outcome lands on one beat (the thud, the ripple and the copy), the actions a beat behind.
     const ts = [at(60, () => setStage(1)), at(480, () => setStage(2)), at(640, () => setStage(3)), at(880, () => { setStage(4); thud(); })];

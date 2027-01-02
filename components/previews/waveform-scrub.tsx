@@ -1,8 +1,10 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, font, ground, ink, signal } from "./palette";
 import { curve, pressScale, t } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Waveform Scrub: a 42 second voice note, as the Swift piece draws it. A red play button joined to a glass capsule
@@ -234,7 +236,7 @@ export function WaveformScrubPreview() {
 
   return (
     <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text }}>
-      <style>{`${rollKeyframes}@media (prefers-reduced-motion: reduce){[data-motion]{animation:none!important;transition:none!important}}`}</style>
+      <PreviewStyle>{`${rollKeyframes}@media (prefers-reduced-motion: reduce){[data-motion]{animation:none!important;transition:none!important}}`}</PreviewStyle>
       <div style={{ width: u(WIDTH), transform: `scale(${SCALE})`, marginTop: u(BUBBLE_H / 2) }}>
         <LiquidGroup unit={u(1)} axis="both">
           <div className="flex items-center" style={{ height: u(H), gap: u(J) }}>

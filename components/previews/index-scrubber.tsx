@@ -1,8 +1,10 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useState, type CSSProperties } from "react";
 import { accent, font, ground, ink, signal } from "./palette";
 import { curve, follow, rubberBand, t, tiers } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, budStyle, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Index Scrubber: the A to Z rail beside a contacts list. At rest the rail is a clear glass capsule of quiet
@@ -190,7 +192,7 @@ export function IndexScrubberPreview() {
 
   return (
     <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text }}>
-      <style>{`@keyframes is-in-below{from{transform:translateY(100%);opacity:0;filter:blur(3px)}}@keyframes is-in-above{from{transform:translateY(-100%);opacity:0;filter:blur(3px)}}@keyframes is-out-above{to{transform:translateY(-100%);opacity:0;filter:blur(3px)}}@keyframes is-out-below{to{transform:translateY(100%);opacity:0;filter:blur(3px)}}@keyframes is-blur-in{from{opacity:0;filter:blur(6px);transform:scale(.8)}}@keyframes is-blur-out{to{opacity:0;filter:blur(6px);transform:scale(.8)}}`}</style>
+      <PreviewStyle>{`@keyframes is-in-below{from{transform:translateY(100%);opacity:0;filter:blur(3px)}}@keyframes is-in-above{from{transform:translateY(-100%);opacity:0;filter:blur(3px)}}@keyframes is-out-above{to{transform:translateY(-100%);opacity:0;filter:blur(3px)}}@keyframes is-out-below{to{transform:translateY(100%);opacity:0;filter:blur(3px)}}@keyframes is-blur-in{from{opacity:0;filter:blur(6px);transform:scale(.8)}}@keyframes is-blur-out{to{opacity:0;filter:blur(6px);transform:scale(.8)}}`}</PreviewStyle>
       <div className="relative" style={{ width: u(BOX_W), height: u(BOX_H) }}>
         {/* The list the rail scrolls: section headers and names, jumping without animation like the Swift piece. */}
         <div className="absolute overflow-hidden" style={{ left: 0, top: 0, bottom: 0, right: u(RAIL), WebkitMaskImage: "linear-gradient(to bottom, #000 88%, transparent)", maskImage: "linear-gradient(to bottom, #000 88%, transparent)" }}>

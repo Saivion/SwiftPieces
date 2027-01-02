@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Arrow } from "@/components/ui/button";
-import { NewBadge } from "@/components/ui/new-badge";
 import { EmberStage } from "@/components/visual/ember-stage";
 import { cn } from "@/lib/cn";
 
@@ -9,7 +8,7 @@ import { cn } from "@/lib/cn";
  * its own link that lifts to the raised surface on hover. `tone: "ember"` stands a tile on the Signature
  * grain (the pricing card's ground), white type over it, for the one way onward into Pro.
  */
-export function LinkCells({ links, className }: { links: ReadonlyArray<{ title: string; body: string; href: string; badge?: "New" | "Beta"; tone?: "ember"; seed?: string }>; className?: string }) {
+export function LinkCells({ links, className }: { links: ReadonlyArray<{ title: string; body: string; href: string; tone?: "ember"; seed?: string }>; className?: string }) {
   return (
     <ul className={cn("flex flex-col gap-2", className)}>
       {links.map((l) => {
@@ -27,7 +26,6 @@ export function LinkCells({ links, className }: { links: ReadonlyArray<{ title: 
               <span className="min-w-0 flex-1">
                 <span className={cn("flex items-center gap-2 text-[14.5px] font-medium", ember ? "text-[#fff]" : "text-foreground")}>
                   {l.title}
-                  {l.badge ? <NewBadge>{l.badge}</NewBadge> : null}
                 </span>
                 <span className={cn("mt-1 block text-[13px] leading-relaxed", ember ? "text-[#fff]/85" : "text-muted")}>{l.body}</span>
               </span>

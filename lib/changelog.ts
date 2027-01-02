@@ -7,6 +7,22 @@ import type { ChangelogEntry } from "@/components/changelog/changelog-grid";
  */
 export const changelog: ChangelogEntry[] = [
   {
+    slug: "faster",
+    date: "Dec 29, 2026",
+    title: "A faster site",
+    summary: "Pages open sooner, search opens at once and scrolling is smoother, on slow phones and slow networks too.",
+    points: [
+      "Search opens the moment you press ⌘K, even on a busy page or an older phone.",
+      "Pages you have visited before come back from a data centre near you, so they load faster.",
+      "Scrolling the home page and the components library is smoother. Previews you can see keep playing, and ones off screen rest.",
+      "The site shows your light or dark theme from the first frame, with no flash.",
+      "Long pieces open faster in the Code tab.",
+      "On a slow or dropped connection, the site uses less data and recovers instead of breaking.",
+    ],
+    visual: "spark",
+    tint: "red",
+  },
+  {
     slug: "clear-glass",
     date: "Dec 18, 2026",
     title: "A new design",
@@ -73,7 +89,7 @@ export const changelog: ChangelogEntry[] = [
     title: "Five new games, thirteen pieces and two new styles",
     summary: "SwiftPieces Games grows to ten, the free library gains thirteen everyday pieces and an App Design skill for your agent, and Pro adds the Riso and Phosphor styles with three new app templates, Atelier, Folio and Dogear.",
     points: [
-      "Five new games: Cairn stacks river stones in real 3D physics on a misty loch, Pane is two-player strategy in a stained-glass window, Parlour is card patience on a linen table, Thrum is a rhythm game on five strings of light, and Ripple is a wave puzzle in ink on washi paper. Each is a finished iOS game in SwiftUI and Metal with its full Xcode project, and Games owners get all five at no extra cost.",
+      "The five additions include Cairn, where you stack river stones on a misty loch, and Pane, a two-player strategy game set in a stained-glass window. Each is a finished iOS game in SwiftUI and Metal with its full Xcode project, and Games owners get all five at no extra cost.",
       "The navbar's Games menu lists all ten, newest first, and every game's stills and loops were reshot at its best moment. The home page now pairs Games and Pro in one tray, each under its own badge, and Games wears its own Iris badge.",
       "Thirteen free pieces you drop onto your own content. Select Menu, Zoom Dial, Reorder List, Size Picker, Unit Toggle and View Toggle are glass controls whose red selection flows to your pick, each with notes, a preview scene and a live web preview.",
       "QR Code draws a styled code with round dots, soft eyes and your logo. Read-Along Text follows a recording word by word on an even red pill. Relative Time keeps a timestamp current, and Translate Toggle translates text on device with Apple's Translation framework.",
@@ -93,7 +109,7 @@ export const changelog: ChangelogEntry[] = [
     title: "Meet SwiftPieces Games",
     summary: "SwiftPieces Pro now has a sister product: five complete iOS games in SwiftUI and Metal, with full source and the engine they run on. The free site introduces them, and shows Pro's plans and prices for the first time.",
     points: [
-      "Drift, Lumen, Twine, Orbit and Wordly: a snow rally, a light puzzle, a two-kite arcade, an idle voyage and a daily word game, each a finished game to rename and ship. Games sits in the navbar with a New badge.",
+      "The launch collection includes Drift’s snow rally, Lumen’s light puzzles and Wordly’s daily word game. Each comes ready to rename and ship. Games sits in the navbar with a New badge.",
       "The home page has a Games tray with a still of each game. The docs list Games under Explore Pro, and /pro compares Free, Pro and Games side by side.",
       "/pro now shows Pro's three plans and their prices: Pro $199, Games $199, or both for $329, and the other for $129 if you own one. Checkout happens on pro.swiftpieces.com.",
       "New badges are kept for Games and the newest free pieces, so they point at what really is new.",

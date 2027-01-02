@@ -1,8 +1,10 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, font, ground, ink, signal } from "./palette";
 import { curve, pressScale, rubberBand, t } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Voice Recorder: the hold-to-record button beside a "Message" field, as the Swift piece draws it. The field is a
@@ -309,7 +311,7 @@ export function VoiceRecorderPreview() {
 
   return (
     <div className="absolute inset-0" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 400 }}>
-      <style>{keyframes}</style>
+      <PreviewStyle>{keyframes}</PreviewStyle>
       <div className="absolute" style={{ left: "50%", top: u(40), width: u(W), height: u(ABOVE + SIDE), marginLeft: u(-W / 2), transform: `scale(${SCALE})`, transformOrigin: "50% 0" }}>
         {/* The field: your content, a neutral capsule. It fades under the capsule and back as the capsule melts home. */}
         <div

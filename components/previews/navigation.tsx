@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, blocks, font, ground, ink, paper, signal, surface } from "./palette";
 import { curve, follow, ms, pop, pressScale, reduced, roles, rubberBand, springValue, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout, setInterval, clearInterval } from "@/lib/page-timers";
 
 // Navigation previews. Each shows the piece itself on the house ground, with only the scaffolding it needs to read:
 // a header needs something to scroll, tabs need pages, a dock needs something to float over. That scaffolding stays
@@ -28,13 +29,13 @@ function useTimeline(loopMs: number, steps: [number, () => void][]) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-function Glyph({ d, size, stroke = 2, fill = false, style }: { d: string; size: number; stroke?: number; fill?: boolean; style?: CSSProperties }) {
+const Glyph = memo(function Glyph({ d, size, stroke = 2, fill = false, style }: { d: string; size: number; stroke?: number; fill?: boolean; style?: CSSProperties }) {
   return (
     <svg viewBox="0 0 24 24" style={{ width: pt(size), height: pt(size), flexShrink: 0, ...style }} fill={fill ? "currentColor" : "none"} stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d={d} />
     </svg>
   );
-}
+});
 
 const G = {
   house: "M4 11l8-7 8 7v9h-5v-6H9v6H4v-9z",
@@ -53,9 +54,9 @@ function Stage({ children, style }: { children: ReactNode; style?: CSSProperties
 }
 
 /** A neutral block standing in for content. Nothing is drawn on it. */
-function Placeholder({ height, radius = 18 }: { height: number; radius?: number }) {
+const Placeholder = memo(function Placeholder({ height, radius = 18 }: { height: number; radius?: number }) {
   return <span className="block shrink-0" style={{ height: pt(height), borderRadius: pt(radius), background: ground.surface }} />;
-}
+});
 
 /**
  * The filter a press shades with under reduced motion, as the piece does instead of sinking: darker on paper,
@@ -115,7 +116,13 @@ export function StretchHeaderPreview() {
   useEffect(() => {
     const still = reduced(), start = performance.now();
     let raf = 0;
-    const tick = (now: number) => { setY(Math.round(headerOffset((now - start) % SH_LOOP, still) * 100) / 100); raf = requestAnimationFrame(tick); };
+    // Renders only when the offset moves: the rests between gestures cost no React work.
+    let last = 0;
+    const tick = (now: number) => {
+      const next = Math.round(headerOffset((now - start) % SH_LOOP, still) * 100) / 100;
+      if (next !== last) { last = next; setY(next); }
+      raf = requestAnimationFrame(tick);
+    };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, []);

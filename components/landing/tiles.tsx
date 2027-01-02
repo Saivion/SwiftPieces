@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/effects/reveal";
 import { ProBadge } from "@/components/ui/pro-badge";
-import { NewBadge } from "@/components/ui/new-badge";
 import { MoreLink } from "@/components/landing/link";
 import { gap, heading } from "@/components/landing/type";
 import { PreviewFrame } from "@/components/previews/frame";
@@ -12,7 +11,7 @@ import { EmberStage } from "@/components/visual/ember-stage";
 import { getRegistryIndex, getRegistryItem } from "@/lib/registry";
 import { piecePath } from "@/lib/registry-paths";
 import { categories, categoryTitle } from "@/lib/categories";
-import { proCatalog, proGames } from "@/lib/pro-catalog";
+import { proCatalog, proGames, proMediaSrc } from "@/lib/pro-catalog";
 import proCards from "@/lib/pro-cards.json";
 import { pro } from "@/lib/site";
 import { cn } from "@/lib/cn";
@@ -230,7 +229,7 @@ function BentoTile({ p, wide }: { p: BentoPiece; wide?: boolean }) {
         </PreviewFrame>
       }
     >
-      <Caption meta={<>Component · {categoryTitle(item.category)}{item.isNew ? <NewBadge /> : null}</>} title={item.title} text={p.text} facts={wide ? p.facts : undefined} />
+      <Caption meta={<>Component · {categoryTitle(item.category)}</>} title={item.title} text={p.text} facts={wide ? p.facts : undefined} />
     </TileCard>
   );
 }
@@ -316,11 +315,11 @@ function Phones({ srcs, width = 230 }: { srcs: { src: string; alt: string }[]; w
  * captured from the template's page on pro.swiftpieces.com), `game` a game id from proGames
  * (public/pro-games/<id>.webp).
  */
-export const MORE_SHOWN = { template: "shop-app", game: "drift" } as const;
+export const MORE_SHOWN = { template: "shop-app", game: "glide" } as const;
 
 /** A template's hero still, whole, on the panel's colour (light and dark captures). */
 function TemplateStill({ id, alt }: { id: string; alt: string }) {
-  const src = (t: string) => `/landing/more/${id}-${t}.webp`;
+  const src = (t: string) => proMediaSrc(`/landing/more/${id}-${t}.webp`);
   const cls = "absolute inset-0 size-full object-contain p-4 transition-transform duration-700 ease-[var(--ease-out)] group-hover:-translate-y-1.5 sm:p-6";
   return (
     <>
@@ -345,7 +344,7 @@ export function MoreTiles() {
               <Caption
                 meta={<><ProBadge size="sm" /> SwiftPieces Pro · {template.title} template</>}
                 title="Building an app?"
-                text="Whole screens, flows and app templates, themed by one design system."
+                text="Whole screens, flows and app templates with SwiftUI source."
                 facts={[`${proCatalog.screens} screens`, `${proCatalog.flows.total} flows`, `${proCatalog.templates} templates`]}
               />
             </TileCard>

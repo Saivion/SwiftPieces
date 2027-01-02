@@ -1,8 +1,10 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { accent, blocks, font, ground, ink, signal } from "./palette";
 import { pressScale, roles, springValue, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Location Picker: a drawn map under a fixed red pin, with the liquid glass chrome over it: the address card, the
@@ -329,7 +331,7 @@ export function LocationPickerPreview() {
   const at = finger ?? last;
   return (
     <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack }}>
-      <style>{"@keyframes lp-breathe{50%{filter:opacity(.45)}}@media (prefers-reduced-motion: reduce){[data-motion]{animation:none!important;transition:none!important}}"}</style>
+      <PreviewStyle>{"@keyframes lp-breathe{50%{filter:opacity(.45)}}@media (prefers-reduced-motion: reduce){[data-motion]{animation:none!important;transition:none!important}}"}</PreviewStyle>
       <div style={{ position: "relative", width: u(W), height: u(H), borderRadius: u(26), overflow: "hidden", background: LAND, isolation: "isolate" }}>
         <div
           data-motion

@@ -1,9 +1,11 @@
 "use client";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { PreviewStyle } from "./preview-style";
+import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, blocks, font, ground, ink, signal, surface } from "./palette";
 import { pressScale, reduced, roles, rubberBand, t as tr, tiers, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, budStyle, liquid } from "./piece-liquid";
 import { usePieceSound, type Cue } from "./piece-sound";
+import { setTimeout, clearTimeout, setInterval, clearInterval } from "@/lib/page-timers";
 
 /* Glass: GlassSurface, GlassActionMenu, GlassSegments. Each preview shows the component and nothing
    else, sized in container units so it scales from the grid card to the docs header. The stage is
@@ -63,7 +65,7 @@ export function GlassSurfacePreview() {
   useEffect(() => {
     let n = 0;
     const timers = new Set<number>();
-    const later = (ms: number, fn: () => void) => { const id = window.setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); };
+    const later = (ms: number, fn: () => void) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); };
     const loop = setInterval(() => {
       const touch = TOUCHES[n++ % TOUCHES.length];
       const place = (at: [number, number]) => setPools((all) => all.map((pt, k) => (k === touch.i ? at : pt)));
@@ -178,7 +180,7 @@ export function GlassActionMenuPreview() {
       [4530, () => { setCheck(false); setFired(-1); setHover(-1); }],
     ];
     let timers: number[] = [];
-    const run = () => { timers = steps.map(([t, fn]) => window.setTimeout(fn, t)); };
+    const run = () => { timers = steps.map(([t, fn]) => setTimeout(fn, t)); };
     run(); const loop = setInterval(run, 5600);
     return () => { clearInterval(loop); timers.forEach(clearTimeout); };
   }, []);
@@ -554,7 +556,7 @@ export function GlassModeBarPreview() {
           </div>
         </LiquidGroup>
       </div>
-      <style>{"@keyframes mb-wave{from{transform:scaleY(.45)}to{transform:scaleY(1)}}@media (prefers-reduced-motion: reduce){[style*='mb-wave']{animation:none!important}}"}</style>
+      <PreviewStyle>{"@keyframes mb-wave{from{transform:scaleY(.45)}to{transform:scaleY(1)}}@media (prefers-reduced-motion: reduce){[style*='mb-wave']{animation:none!important}}"}</PreviewStyle>
     </Stage>
   );
 }
@@ -580,13 +582,13 @@ const QA_SAVE_HOME = -(QA_SAVE_H / 2 + liquid.joined + (QA_SAVE_H * liquid.homeS
 const QA_MENU = 1000, QA_CAPTURE = QA_MENU + 1300, QA_TYPE = QA_CAPTURE + 500, QA_TAP = QA_TYPE + QA_TEXT.length * 50 + 700, QA_SAVED = QA_TAP + 650, QA_SAVE = QA_SAVED + 600, QA_FOLD = QA_SAVE + 450, QA_LOOP = QA_FOLD + 1200;
 type QaStage = keyof typeof QA_SIZE;
 
-function QaDisc({ d, tint, size }: { d: string; tint: string; size: number }) {
+const QaDisc = memo(function QaDisc({ d, tint, size }: { d: string; tint: string; size: number }) {
   return (
     <span className="grid shrink-0 place-items-center" style={{ width: qa(size), height: qa(size), borderRadius: qa(size * 0.42), background: tint, color: ground.text }}>
       <svg aria-hidden viewBox="0 0 24 24" style={{ width: qa(size * 0.46), height: qa(size * 0.46) }} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
     </span>
   );
-}
+});
 
 /** Quick Add's sounds, from what changed since the last frame: as GlassQuickAdd.swift plays them. */
 function quickAddSound(play: (cue: Cue, step?: number) => void, last: string, stage: QaStage, typed: string, beat: string) {
@@ -677,7 +679,7 @@ export function GlassQuickAddPreview() {
           </div>
         </LiquidGroup>
       </div>
-      <style>{"@keyframes ab-caret{0%,100%{opacity:1}50%{opacity:0}}@keyframes qa-spin{to{transform:rotate(360deg)}}"}</style>
+      <PreviewStyle>{"@keyframes ab-caret{0%,100%{opacity:1}50%{opacity:0}}@keyframes qa-spin{to{transform:rotate(360deg)}}"}</PreviewStyle>
     </Stage>
   );
 }

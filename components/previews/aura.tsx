@@ -1,8 +1,10 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, font, ground, signal, surface } from "./palette";
 import { reduced, t as tr } from "./piece-motion";
 import { MorphText } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /* Aura: Slide to Pay and Split Stepper. The house aura is five soft lights (red, coral, hot pink, blush and a deep
    red) drifting round a control's edge as one blended gradient: a wide dim bloom and a faint coloured edge, gathered
@@ -19,15 +21,11 @@ function Stage({ children }: { children: ReactNode }) {
   return (
     <div className="absolute inset-0 flex flex-col items-center overflow-hidden" style={{ background: ground.bg, color: ground.text, fontFamily: font.stack, fontWeight: 400 }}>
       {children}
-      <style>{`
-@property --aura-a { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
-@property --aura-x { syntax: "<length>"; inherits: true; initial-value: 0px; }
-@property --aura-y { syntax: "<length>"; inherits: true; initial-value: 0px; }
-@property --aura-g { syntax: "<number>"; inherits: true; initial-value: 0; }
+      <PreviewStyle>{`
 @keyframes aura-turn { to { --aura-a: 360deg; } }
 @keyframes aura-burst { from { transform: scale(1); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .aura-light { animation: none !important; } }
-`}</style>
+`}</PreviewStyle>
     </div>
   );
 }
@@ -81,7 +79,7 @@ function useLoop(script: (wait: (ms: number) => Promise<void>) => Promise<void>)
     let alive = true;
     const timers = new Set<number>();
     const wait = (ms: number) => new Promise<void>((resolve) => {
-      const id = window.setTimeout(() => { timers.delete(id); if (alive) resolve(); }, ms);
+      const id = setTimeout(() => { timers.delete(id); if (alive) resolve(); }, ms);
       timers.add(id);
     });
     (async () => { while (alive) await script(wait); })();
@@ -201,11 +199,11 @@ export function SplitStepperPreview() {
         </div>
         <Aura radius={STEP_H * 0.42} x={focusX} y={STEP_H / 2} gather={s.gather} energy={s.energy} ms={s.ms} />
       </div>
-      <style>{`
+      <PreviewStyle>{`
 @keyframes aura-dot { from { transform: scale(.2); opacity: 0; } }
 @keyframes aura-shake-0 { 20% { transform: translateX(-8px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
 @keyframes aura-shake-1 { 20% { transform: translateX(-8px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
-`}</style>
+`}</PreviewStyle>
     </Stage>
   );
 }

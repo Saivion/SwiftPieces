@@ -9,7 +9,8 @@ import { FoundationLight } from "@/components/visual/foundation-light";
 import { Reveal, RevealGroup, RevealItem } from "@/components/effects/reveal";
 import { cn } from "@/lib/cn";
 import { pro } from "@/lib/site";
-import { namesWithMore, proCatalog, proCountsLabel, proGames, proPlans, remixingPoint } from "@/lib/pro-catalog";
+import listings from "@/lib/pro-cards.json";
+import { proCardSrc, featuredTemplates, namesWithMore, proCatalog, proCountsLabel, proGames, proPlans, remixingPoint } from "@/lib/pro-catalog";
 import { getRegistryIndex } from "@/lib/registry";
 
 // Marketing copy only. Counts and names come from lib/pro-catalog.ts, the one hand-maintained copy of Pro's catalog.
@@ -22,24 +23,35 @@ const freeCount = getRegistryIndex().length;
 const pricing = pro.pricing;
 
 type Kind = "screen" | "flow" | "template";
-const catalog: { name: string; kind: Kind; cat: string }[] = [
-  { name: "Wallet", kind: "screen", cat: "Finance" },
-  { name: "Onboarding", kind: "screen", cat: "Onboarding" },
-  { name: "Subscription App", kind: "template", cat: "Commerce" },
-  { name: "Chat", kind: "screen", cat: "AI" },
-  { name: "Now Playing", kind: "screen", cat: "Media" },
-  { name: "Meditation App", kind: "template", cat: "Health" },
-  { name: "Paywall", kind: "screen", cat: "Commerce" },
-  { name: "Book A Stay", kind: "flow", cat: "Travel" },
-  { name: "Dashboard", kind: "screen", cat: "Productivity" },
-  { name: "Finance App", kind: "template", cat: "Finance" },
-  { name: "Voice Mode", kind: "screen", cat: "AI" },
-  { name: "Cook Tonight's Dinner", kind: "flow", cat: "Meal planner" },
-  { name: "Breathe", kind: "screen", cat: "Health" },
-  { name: "First Run", kind: "flow", cat: "Weather" },
-  { name: "AI Assistant", kind: "template", cat: "AI" },
-  { name: "Discover", kind: "screen", cat: "Travel" },
-  { name: "Travel App", kind: "template", cat: "Travel" },
+type Template = (typeof proCatalog.templateApps)[number];
+function templateTile({ id, app, kind }: Template) {
+  return { name: app, kind: "template" as const, cat: kind, id };
+}
+
+function libraryTile(id: string) {
+  const card = listings.find((entry) => entry.id === id);
+  if (!card || (card.type !== "screen" && card.type !== "flow")) throw new Error(`Missing public preview for ${id}`);
+  return { name: card.title, kind: card.type, cat: card.category, id } as const;
+}
+
+const catalog = [
+  libraryTile("wallet-stack"),
+  libraryTile("onboarding-flow"),
+  templateTile(featuredTemplates.index),
+  libraryTile("ai-chat-screen"),
+  libraryTile("mini-player"),
+  templateTile(featuredTemplates.spool),
+  libraryTile("glass-paywall"),
+  libraryTile("wayfare-book-a-stay"),
+  libraryTile("dashboard-screen"),
+  templateTile(featuredTemplates.ridge),
+  libraryTile("voice-orb"),
+  libraryTile("sprig-cook-tonight"),
+  libraryTile("phase-orb"),
+  libraryTile("almanac-first-run"),
+  templateTile(featuredTemplates.wear),
+  libraryTile("hero-expand"),
+  templateTile(featuredTemplates.travel),
 ];
 
 const kindLabel: Record<Kind, string> = { screen: "Screen", flow: "Flow", template: "Template" };
@@ -86,8 +98,15 @@ export function ProHero() {
 
 /* ---------- Gallery ---------- */
 
-/** Abstract phone mock so the gallery reads as a product wall without shipping Pro previews in Free. Greys only, so it never competes with the grounds it sits on. */
-function Mock({ kind, i }: { kind: Kind; i: number }) {
+/** The same public captures served on each Explore Pro page. */
+function CardPreview({ id }: { id: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- optimized stills shared with Explore Pro
+    <img src={proCardSrc(id)} alt="" loading="lazy" decoding="async" className="size-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
+  );
+}
+
+function Skeleton({ kind, i }: { kind: Kind; i: number }) {
   const bar = "rounded-full bg-foreground/[.10]";
   const rows = kind === "screen" ? 5 : 6;
   return (
@@ -103,12 +122,12 @@ function Mock({ kind, i }: { kind: Kind; i: number }) {
 }
 
 /** A flow as the gallery draws it: three phones of a journey in a row, each with its step number. */
-function FlowMock({ i }: { i: number }) {
+function FlowSkeleton({ i }: { i: number }) {
   return (
     <div className="flex items-start justify-center gap-2">
-      {[1, Math.max(2, 4 + (i % 3)), 9 + (i % 4)].map((n, k) => (
+      {[1, 2, 3].map((n, k) => (
         <div key={k} className="flex flex-col items-center gap-1.5" style={{ transform: `translateY(${k * -6}px)` }}>
-          <div className="origin-top scale-[0.82]"><Mock kind={k === 1 ? "screen" : "flow"} i={i + k} /></div>
+          <div className="origin-top scale-[0.82]"><Skeleton kind={k === 1 ? "screen" : "flow"} i={i + k} /></div>
           <span className="-mt-6 rounded-[7px] bg-foreground px-1.5 py-px text-[10.5px] font-medium tabular-nums text-background">{String(n).padStart(2, "0")}</span>
         </div>
       ))}
@@ -116,15 +135,20 @@ function FlowMock({ i }: { i: number }) {
   );
 }
 
-/**
- * One gallery card, Clear glass tray + well: the mock rising out of the well's foot, its name (15/500) and
- * kind (13, Text 3) on the tray under it. "Open in Pro" shows on the well on hover as a glass chip.
- */
-function Tile({ item, i }: { item: (typeof catalog)[number]; i: number }) {
+const listing = { template: pro.templates, screen: pro.screens, flow: pro.flows };
+
+function Tile({ item, index, copy }: { item: (typeof catalog)[number]; index: number; copy: boolean }) {
   return (
-    <a href={buy} className="group flex w-[286px] shrink-0 flex-col rounded-[28px] bg-surface p-2">
+    <a
+      href={`${listing[item.kind]}/${item.id}`}
+      aria-hidden={copy || undefined}
+      tabIndex={copy ? -1 : undefined}
+      className="group flex w-[286px] shrink-0 flex-col rounded-[28px] bg-surface p-2"
+    >
       <div className="relative h-[204px] overflow-hidden rounded-[20px] bg-surface-2">
-        <div className="absolute inset-x-0 top-[30px] origin-top scale-[1.12] transition-transform duration-500 ease-out group-hover:-translate-y-1">{item.kind === "flow" ? <FlowMock i={i} /> : <Mock kind={item.kind} i={i} />}</div>
+        <div aria-hidden="true" className="absolute inset-x-0 top-[30px] origin-top scale-[1.12] transition-transform duration-500 ease-out group-hover:-translate-y-1">
+          {item.kind === "flow" ? <FlowSkeleton i={index} /> : <Skeleton kind={item.kind} i={index} />}
+        </div>
         <span className="glass absolute right-3 bottom-3 inline-flex h-7 items-center gap-1.5 rounded-[11px] px-2.5 text-[11.5px] font-medium whitespace-nowrap text-foreground opacity-0 transition-opacity duration-300 group-hover:opacity-100">Open in Pro <Arrow className="size-3" /></span>
       </div>
       <div className="px-3 pt-3.5 pb-2.5">
@@ -138,8 +162,10 @@ function Tile({ item, i }: { item: (typeof catalog)[number]; i: number }) {
 export function ProGallery() {
   const a = catalog.slice(0, 9);
   const b = catalog.slice(9);
-  const tabs: { label: string; n: string }[] = [
-    { label: "Screens", n: String(screens) }, { label: "Flows", n: String(proCatalog.flows.total) }, { label: "Templates", n: String(templates) },
+  const tabs = [
+    { label: "Screens", n: screens, href: pro.screens },
+    { label: "Flows", n: proCatalog.flows.total, href: pro.flows },
+    { label: "Templates", n: templates, href: pro.templates },
   ];
   return (
     <section className="relative">
@@ -148,10 +174,10 @@ export function ProGallery() {
         <div className="marquee-pause space-y-4 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
           {/* pr-4 keeps the gap after the last card so the -50% loop lands exactly on the copy. */}
           <div className="marquee flex w-max gap-4 pr-4" style={{ ["--marquee-duration" as string]: "70s" }}>
-            {[...a, ...a].map((item, i) => <Tile key={`${item.name}-${i}`} item={item} i={i % a.length} />)}
+            {[...a, ...a].map((item, i) => <Tile key={`${item.name}-${i}`} item={item} index={i % a.length} copy={i >= a.length} />)}
           </div>
           <div className="marquee marquee-reverse flex w-max gap-4 pr-4" style={{ ["--marquee-duration" as string]: "80s" }}>
-            {[...b, ...b].map((item, i) => <Tile key={`${item.name}-${i}`} item={item} i={(i % b.length) + a.length} />)}
+            {[...b, ...b].map((item, i) => <Tile key={`${item.name}-${i}`} item={item} index={a.length + (i % b.length)} copy={i >= b.length} />)}
           </div>
         </div>
       </Container>
@@ -159,7 +185,7 @@ export function ProGallery() {
         <Reveal className="mt-6 flex justify-center">
           <div className="fill-track inline-flex gap-0.5 rounded-[14px] p-[3px]">
             {tabs.map((t, i) => (
-              <a key={t.label} href={buy} className={cn("inline-flex h-7 items-center gap-1.5 rounded-[11px] px-3 text-[13px] transition-colors duration-200", i === 0 ? "lens" : "text-muted hover:text-foreground")}>
+              <a key={t.label} href={t.href} className={cn("inline-flex h-7 items-center gap-1.5 rounded-[11px] px-3 text-[13px] transition-colors duration-200", i === 0 ? "lens" : "text-muted hover:text-foreground")}>
                 {t.label} <span className="tabular-nums">{t.n}</span>
               </a>
             ))}
@@ -261,7 +287,7 @@ export function Compare() {
             <PlanCard tag="SwiftPieces Games" title="Complete games." body="Finished iOS games in SwiftUI and Metal, and the engine they run on." points={[`${proGames.list.length} complete games, new ones included`, "Real levels, Game Center and a StoreKit shop", "Full Xcode projects you rename and ship", "Lifetime access, every new game included"]} cta="Get SwiftPieces Games" href={pro.gamesPricing} badge="Games" tone="games" />
             {/* The Create suite as Pro lib/product.ts sells it: Pro includes every tool; without Pro, the
                 Creative Suite add-on is every tool, later ones too (comingTools). No price, as on the other cards. */}
-            <PlanCard corners="lg:rounded-br-[24px] max-lg:rounded-b-[24px]" tag="Creative Suite" title="Every creative tool." body="The tools around your app, from App Store screenshots to remixes, in the browser." points={["Screenshot Studio and the Playground today", "Shader Lab, App Icon Studio and Motion Lab as they land", "Exports in every size and language", "Included with Pro, or an add-on of its own"]} cta="See the Creative Suite" href={pro.create} badge="Add-on" tone="addon" />
+            <PlanCard corners="lg:rounded-br-[24px] max-lg:rounded-b-[24px]" tag="Creative Suite" title="Every creative tool." body="The tools around your app, from App Store screenshots to remixes, in the browser." points={["Screenshot Studio and the Playground today", "Shader Lab and Motion Lab as they land", "Screenshot Studio exports in every size and language", "Included with Pro, or an add-on of its own for life"]} cta="See the Creative Suite" href={pro.create} badge="Add-on" tone="addon" />
           </div>
         </Reveal>
       </Container>
@@ -276,9 +302,9 @@ export function TryFirst() {
   // variety of screens, flows, templates etc."). Counts come from lib/pro-catalog.ts.
   const { flows } = proCatalog;
   const cards = [
-    { title: "Screens", body: `${namesWithMore(proCatalog.screenExamples, 4)}, finished and live on their own pages.`, kind: "screen" as Kind, more: "Browse screens", href: pro.screens },
-    { title: "Flows", body: `From first run to settings: ${flows.onboarding} onboarding, ${flows.core} core and ${flows.account} settings flows.`, kind: "flow" as Kind, more: "Browse flows", href: pro.flows },
-    { title: "App templates", body: "Whole apps you rename and ship: finance, AI assistant, travel, journal and more.", kind: "template" as Kind, more: "Browse templates", href: pro.templates },
+    { title: "Screens", body: `${namesWithMore(proCatalog.screenExamples, 4)}, finished and live on their own pages.`, preview: "wallet-stack", more: "Browse screens", href: pro.screens },
+    { title: "Flows", body: `From first run to settings: ${flows.onboarding} onboarding, ${flows.core} core and ${flows.account} settings flows.`, preview: "sprig-cook-tonight", more: "Browse flows", href: pro.flows },
+    { title: "App templates", body: "Start with a visual notebook, audio recorder, hiking tracker or wardrobe planner. Open the project in Xcode and make it yours.", preview: "index-app", more: "Browse templates", href: pro.templates },
   ];
   // The rest of the library, each with its own public pages too.
   const more = [
@@ -296,33 +322,11 @@ export function TryFirst() {
           body="Every screen, flow, template, pattern and game has its own public page with a live preview."
         />
         <RevealGroup className="grid gap-4 lg:grid-cols-3" stagger={0.1}>
-          {cards.map((c, i) => (
+          {cards.map((c) => (
             <RevealItem key={c.title} className="h-full">
-              {/* Clear glass tray + well: the device rising out of the well's foot, the words on the tray. */}
               <a href={c.href} className="group flex h-full flex-col rounded-[28px] bg-surface p-2 text-foreground" aria-label={`${c.title} in SwiftPieces Pro`}>
-                <div className="relative h-[250px] overflow-hidden rounded-[20px] bg-surface-2">
-                  {c.kind === "flow" ? (
-                    <div className="absolute inset-x-0 top-8 origin-top scale-[1.4] transition-transform duration-500 ease-out group-hover:-translate-y-1">
-                      <FlowMock i={i + 2} />
-                    </div>
-                  ) : c.kind === "template" ? (
-                    <div className="absolute inset-x-0 top-8 origin-top scale-[1.7] transition-transform duration-500 ease-out group-hover:-translate-y-1">
-                      <div className="relative mx-auto h-[150px] w-[76px]">
-                        {[
-                          { x: -44, y: 0, s: 1, z: 1, kind: "screen" as Kind, i: 1 },
-                          { x: 44, y: 0, s: 1, z: 2, kind: "template" as Kind, i: i + 3 },
-                        ].map((p) => (
-                          <div key={p.x} className="absolute inset-0" style={{ transform: `translate(${p.x}px, ${p.y}px) scale(${p.s})`, zIndex: p.z }}>
-                            <Mock kind={p.kind} i={p.i} />
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="absolute inset-x-0 top-8 origin-top scale-[1.9] transition-transform duration-500 ease-out group-hover:-translate-y-1">
-                      <Mock kind={c.kind} i={i + 3} />
-                    </div>
-                  )}
+                <div className="aspect-[16/10] overflow-hidden rounded-[20px] bg-surface-2">
+                  <CardPreview id={c.preview} />
                 </div>
                 <div className="flex flex-1 flex-col px-3.5 pt-5 pb-3.5">
                   <h3 className="text-[17px] tracking-[-0.01em]">{c.title}</h3>

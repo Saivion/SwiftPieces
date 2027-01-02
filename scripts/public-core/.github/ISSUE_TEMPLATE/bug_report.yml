@@ -1,0 +1,33 @@
+name: Bug report
+description: Report a reproducible issue with a piece, the registry, a package or its documentation.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a vulnerability, please [report privately](https://github.com/Saivion/SwiftPieces/security/advisories/new). Remove personal information, secrets and license keys before posting.
+  - type: input
+    id: area
+    attributes:
+      label: Component or package and version
+      placeholder: AssistantOrb 1.2.0
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Environment
+      description: Include Xcode and iOS for Swift, or Node.js and your operating system for CLI issues.
+  - type: textarea
+    id: repro
+    attributes:
+      label: How can we reproduce the problem?
+      description: Include the smallest Swift example or terminal command that shows it.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true

@@ -6,6 +6,7 @@ node_modules
 # ─── Build output (Next.js, OpenNext, Wrangler, packages) ───
 .next
 .open-next
+edge/gen/
 .source
 .wrangler
 out
@@ -17,6 +18,10 @@ coverage
 
 # Generated but COMMITTED on purpose (CI diffs them):
 #   registry/__registry__/  content/docs/  public/llms.txt  public/schema/
+# Generated and NOT committed: one full registry item per file, served privately (lib/registry-items.ts).
+public/_registry-items/
+# Which release this build is (scripts/release/version.mjs).
+public/version.json
 
 # ─── Environment and secrets ─────────────────────────────────
 # scripts/audit-public.sh requires `.env`, `.env.local`, `.env.production` and `.dev.vars` as exact lines.
@@ -81,12 +86,25 @@ LIQUID_GLASS.md
 !lib/cache-retention.test.ts
 !lib/middleware.test.ts
 !lib/known-pages.test.ts
+!lib/next-themes-vendor.test.ts
 !lib/content-date.test.ts
 !lib/advent.test.ts
 !lib/cache-timeout.test.ts
+!lib/edge-cache.test.ts
+!lib/new-version.test.ts
+!lib/search-limit.test.ts
 !lib/screenshots/sizes.test.ts
+!lib/screenshots/export.test.ts
+!lib/preview-keyframes.test.ts
+!lib/preview-motion-events.test.ts
+!lib/pro-games.test.ts
+!lib/pro-templates.test.ts
 !lib/screenshots/direct.test.ts
+!lib/icon-studio/export.test.ts
+!lib/theme-boot.test.ts
 !scripts/aeo/track.test.ts
+!scripts/release/release.test.ts
+!lib/sentry-server.test.ts
 
 # ─── Internal notes, briefs and scratch (not public docs) ────
 # Public docs live in content/docs/, README.md and CONTRIBUTING.md.

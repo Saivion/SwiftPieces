@@ -1,0 +1,29 @@
+{
+  "name": "swiftpieces-library",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "packages/cli",
+    "packages/brand"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces && npm run registry:build",
+    "test": "npm run registry:check && node --import tsx --test test/registry.test.mjs && npm test --workspace packages/cli",
+    "registry:build": "node --import tsx scripts/registry.mjs",
+    "registry:check": "node --import tsx scripts/registry.mjs --check",
+    "motion:sync": "node --import tsx scripts/sync-motion.ts",
+    "motion:check": "node --import tsx scripts/sync-motion.ts --check",
+    "swift:typecheck": "bash scripts/typecheck-swift.sh",
+    "cf:build": "npm run build",
+    "release": "node -e \"console.log('Library validation only. No website deployment.')\""
+  },
+  "devDependencies": {
+    "tsx": "^4.23.13",
+    "yaml": "^2.9.1",
+    "zod": "4.6.6"
+  }
+}

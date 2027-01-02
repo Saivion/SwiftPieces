@@ -1,10 +1,12 @@
 "use client";
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { PreviewStyle } from "./preview-style";
+import { memo, Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Center } from "./frame";
 import { accent, blocks, font, ground, ink, groundHex, signal, status, surface } from "./palette";
 import { curve, pop, pressScale, reduced, roles, settleTime, springValue, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, glass, liquid } from "./piece-liquid";
 import { SIRI, SiriWaveOrb, type OrbPalette } from "./siri-wave-orb";
+import { setTimeout, clearTimeout, setInterval, clearInterval } from "@/lib/page-timers";
 
 /** iOS points to container units. `s` is cqw per point for the vignette. */
 const pt = (n: number, s: number) => `${+(n * s).toFixed(3)}cqw`;
@@ -61,7 +63,7 @@ function useReduced() {
 function useScript(steps: [number, () => void][], loop: number) {
   useEffect(() => {
     let ts: number[] = [];
-    const run = () => { ts.forEach(clearTimeout); ts = steps.map(([ms, fn]) => window.setTimeout(fn, ms)); };
+    const run = () => { ts.forEach(clearTimeout); ts = steps.map(([ms, fn]) => setTimeout(fn, ms)); };
     run();
     const iv = setInterval(run, loop);
     return () => { clearInterval(iv); ts.forEach(clearTimeout); };
@@ -119,7 +121,7 @@ function Stage({ children }: { children: ReactNode }) {
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, color: ground.text, fontFamily: font.stack }}>
       {children}
-      <style>{KEYFRAMES}</style>
+      <PreviewStyle>{KEYFRAMES}</PreviewStyle>
     </div>
   );
 }
@@ -152,7 +154,7 @@ const Plain = ({ className, style, children }: { className?: string; style?: CSS
  * share, so a swap between them lands without a snap. `glyph` is the sparkle's opacity. The label morphs letter by
  * letter after a `prefix` that holds still.
  */
-function ReplyHeader({ s, label, prefix, breath = 0, glyph = 1, glyphMotion }: { s: number; label?: string; prefix?: string; breath?: number; glyph?: number; glyphMotion?: string }) {
+const ReplyHeader = memo(function ReplyHeader({ s, label, prefix, breath = 0, glyph = 1, glyphMotion }: { s: number; label?: string; prefix?: string; breath?: number; glyph?: number; glyphMotion?: string }) {
   return (
     <span className="inline-flex items-center whitespace-nowrap" style={{ height: pt(32, s), paddingLeft: pt(4, s), paddingRight: pt(12, s) }}>
       <span className="relative grid shrink-0 place-items-center" style={{ width: pt(24, s), height: pt(24, s) }}>
@@ -167,7 +169,7 @@ function ReplyHeader({ s, label, prefix, breath = 0, glyph = 1, glyphMotion }: {
       ) : null}
     </span>
   );
-}
+});
 
 // MARK: Streaming Reply
 

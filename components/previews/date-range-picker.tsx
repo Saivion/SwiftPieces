@@ -1,8 +1,10 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useState, type CSSProperties } from "react";
 import { accent, font, ground, signal, shade } from "./palette";
 import { curve, springValue, t, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Date Range Picker: a stay picked on the March grid, then a page turn to April and back, then the original range picked
@@ -310,7 +312,7 @@ export function DateRangePickerPreview() {
   const chip: CSSProperties = { display: "inline-flex", alignItems: "center", gap: u(5), height: u(28), paddingInline: u(12), fontSize: u(12.5), fontWeight: 500, whiteSpace: "nowrap", color: status === "notice" ? RED : status === "hint" ? ground.muted : ground.text };
   return (
     <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text }}>
-      <style>{`@keyframes drp-shake{0%{transform:translateX(0)}16%{transform:translateX(${u(-4)})}34%{transform:translateX(${u(3)})}53%{transform:translateX(${u(-2)})}68%{transform:translateX(${u(1)})}100%{transform:translateX(0)}}@media (prefers-reduced-motion: reduce){[style*="drp-shake"]{animation:none!important}}`}</style>
+      <PreviewStyle>{`@keyframes drp-shake{0%{transform:translateX(0)}16%{transform:translateX(${u(-4)})}34%{transform:translateX(${u(3)})}53%{transform:translateX(${u(-2)})}68%{transform:translateX(${u(1)})}100%{transform:translateX(0)}}@media (prefers-reduced-motion: reduce){[style*="drp-shake"]{animation:none!important}}`}</PreviewStyle>
       <div className="flex flex-col" style={{ width: u(372), padding: u(16), gap: u(11), background: card, borderRadius: u(22), boxShadow: glassShadow() }}>
         <div className="flex items-center justify-between" style={{ height: u(28), gap: u(8) }}>
           {/* The dates morph letter by letter on `value`, which never overshoots. */}

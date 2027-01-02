@@ -1,8 +1,10 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useRef, useState } from "react";
 import { accent, font, ground } from "./palette";
 import { cascade, curve, pressScale, shake, t } from "./piece-motion";
 import { Liquid, LiquidGroup, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Amount Field, as the liquid glass piece: a hero USD amount typed digit by digit in one semibold weight with grouping
@@ -99,7 +101,7 @@ export function AmountFieldPreview() {
   return (
     <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text, fontWeight: 400 }}>
       {/* The caret holds solid for 530ms after each change, then blinks with a 100ms fade like the system caret. */}
-      <style>{`@keyframes amf-rise{from{transform:translateY(var(--amf-from));filter:blur(2px)}to{transform:none;filter:none}}@keyframes amf-fade{from{opacity:0}to{opacity:1}}@keyframes amf-caret{0%,59.43%,100%{opacity:1}9.43%,50%{opacity:0}}`}</style>
+      <PreviewStyle>{`@keyframes amf-rise{from{transform:translateY(var(--amf-from));filter:blur(2px)}to{transform:none;filter:none}}@keyframes amf-fade{from{opacity:0}to{opacity:1}}@keyframes amf-caret{0%,59.43%,100%{opacity:1}9.43%,50%{opacity:0}}`}</PreviewStyle>
       <div className="flex flex-col items-center" style={{ width: u(440), gap: u(8) }}>
         <span style={{ fontSize: u(11), fontWeight: 500, letterSpacing: "0.1em", textTransform: "uppercase", lineHeight: 1, color: s.focused ? ground.text : ground.muted, transition: t("color", "snap") }}>Send</span>
         <div ref={ref} className="flex items-center justify-center" style={{ height: u(112), width: "100%" }}>

@@ -66,12 +66,12 @@ SwiftPieces is maintained by one developer and funded by its sponsors. Sponsorsh
 
 The free library is the pieces and a first set of blocks. **[Pro](https://pro.swiftpieces.com)** is the layer above them: production-ready screens, more blocks, complete app templates, and the Build Kit, a set of agent skills that build the rest of your app in the same design language. One purchase, lifetime access.
 
-Pro is closed source and lives in a private repository. This repo holds the free library and the site, and it stays that way.
+This branch is the private Free website. Read [the publishing guide](docs/public-library.md) before syncing the [public SwiftPieces library](https://github.com/Saivion/SwiftPieces).
 
 ## Running locally
 
 ```bash
-git clone https://github.com/Saivion/SwiftPieces.git
+git clone --single-branch --branch develop --no-tags https://github.com/Saivion/SwiftPiecesPro.git SwiftPieces
 cd SwiftPieces
 npm install
 npm run brand:build      # @swiftpieces/brand -> dist (first run only)
@@ -79,7 +79,7 @@ npm run registry:build   # .swift -> registry JSON, docs pages, llms.txt
 npm run dev
 ```
 
-Use Node 22.22.0 or newer: `.nvmrc` pins 22.22.0, the line CI and Cloudflare's builds use. Pieces live in `registry/swift/<category>/`; after changing one, or `registry.json`, rerun `npm run registry:build` to regenerate the registry output.
+Use the Node version in `.nvmrc`, currently 22.23.4, the line CI and Cloudflare's builds use. Pieces live in `registry/swift/<category>/`; after changing one, or `registry.json`, rerun `npm run registry:build` to regenerate the registry output.
 
 | Path | Purpose |
 | --- | --- |
@@ -107,15 +107,15 @@ npm run audit:public     # nothing Pro-shaped, nothing secret
 
 <br />
 
-swiftpieces.com deploys from GitHub with **Cloudflare Workers Builds**. Nothing is deployed from a laptop: `package.json` has no deploy, upload or publish script, and the deploy commands below live only in the Workers Builds settings.
+swiftpieces.com deploys from GitHub with **Cloudflare Workers Builds**. A release tests the new version at the real address before any visitor gets it, then gives it to everyone at once, and puts the old version back by itself when a check fails. [docs/releasing.md](docs/releasing.md) has the whole path, the one-time setup and what to do when something is wrong.
 
 | Branch | What happens |
 | --- | --- |
-| `main` | Builds and deploys to production (swiftpieces.com). |
-| any other branch in this repo | Builds a preview version with its own URL. Production traffic is untouched. |
+| `main` | Builds, tests and releases to production (swiftpieces.com). |
+| any other branch in this repo | Builds, starts and tests the site, clicks included. Nothing is published. |
 | a fork's branch, opened as a PR | Not built. Cloudflare only sees branches in this repo. |
 
-A preview version runs with the production Worker's bindings and secrets, so only maintainers push branches here. Contributors work from forks.
+Only maintainers push branches here. Contributors work from forks.
 
 GitHub Actions is here for **safety and releases**. The safety checks exist because this repo is public and takes contributions: `ci.yml` checks every push and PR for leaked secrets, Pro-only code, a stale registry, type errors and bundle size. `swift.yml` type-checks every piece against the iOS SDK, and runs only when Swift, Metal or the preview app changes. `protected-files.yml` fails a PR from a fork that changes dependency, CI, build, deploy or Xcode project files (the list is in [CONTRIBUTING.md](CONTRIBUTING.md#files-only-the-maintainer-changes)). `release.yml` publishes a GitHub release for every merge to `main`. It's the only workflow that writes to the repo, and all it writes is a tag and a release. Actions never deploys and holds no Cloudflare credentials; Cloudflare does the deploying.
 
@@ -136,14 +136,14 @@ A worktree holds only tracked files, so `.env.local` and `.dev.vars` aren't ther
 | --- | --- |
 | Git repository | this repo, production branch `main` |
 | Build command | `npm run cf:build` |
-| Deploy command | `npx opennextjs-cloudflare deploy` |
-| Non-production branch deploy command | `npx opennextjs-cloudflare upload` |
-| Builds for non-production branches | on |
-| Build variables | `NODE_VERSION` = `22.23.4`, `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` and `NEXT_PUBLIC_DATABUDDY_CLIENT_ID` (optional) |
+| Deploy command | `npm run release` |
+| Preview command | `npm run release` too: on any other branch than `main` it publishes nothing |
+| Enable Preview Builds | on |
+| Build variables | `NODE_VERSION` = `22.23.4`, `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` and `NEXT_PUBLIC_DATABUDDY_CLIENT_ID` (optional), `NEXT_PUBLIC_SENTRY_DSN` (optional) |
 
-Build variables are read while building, not by the running Worker. PostHog and Databuddy only start on swiftpieces.com itself, so preview URLs and local builds never count toward the numbers.
+Build variables are read while building, not by the running Worker. PostHog and Databuddy only start on swiftpieces.com itself, so test and local builds never count toward the numbers.
 
-**ISR cache retention.** The prerendered pages and ISR entries live in the `swiftpieces-cache` R2 bucket under `incremental-cache/<build id>/`. Every deploy and every preview upload writes the whole site again under a new build ID, about 160 MB, and nothing reads the old build's copy after that. R2 has no per-object expiry, so a lifecycle rule on the bucket removes cache entries a week after they were last written:
+**ISR cache retention.** The prerendered pages and ISR entries live in the `swiftpieces-cache` R2 bucket under `incremental-cache/<build id>/`. Every deploy writes the whole site again under a new build ID, about 160 MB, and nothing reads the old build's copy after that. R2 has no per-object expiry, so a lifecycle rule on the bucket removes cache entries a week after they were last written:
 
 ```bash
 npx wrangler r2 bucket lifecycle add swiftpieces-cache expire-isr-cache incremental-cache/ --expire-days 7

@@ -9,10 +9,16 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same PR cancels its run before it. Pushes to main each finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   secrets:
     name: Secret scan (gitleaks)
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     # gitleaks reads PR commits and comments on the PR when it finds a leaked secret.
     permissions:
       contents: read
@@ -28,6 +34,7 @@ jobs:
   web:
     name: Web (build, OpenNext, bundle gate, public-safety audit)
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -40,12 +47,18 @@ jobs:
       - name: Unit tests
         run: npm test
       - run: npm run registry:build
+      # Except the New badges: a piece loses its own 30 days after it came out, with no commit, and that turned every
+      # pull request red. Every build writes them again.
       - name: Generated files are committed
-        run: git diff --exit-code -- registry/__registry__ content/docs public/llms.txt public/schema README.md
+        run: git diff --exit-code -I '"isNew":' -- registry/__registry__ content/docs public/llms.txt public/schema README.md
       - run: npm run typecheck
       - run: npm run cli:build
       - run: npx opennextjs-cloudflare build
+      - name: Split the server bundle
+        run: npm run split:server
       - name: Worker bundle under 8 MB compressed
         run: npm run bundle:check
+      - name: The built Worker serves every page
+        run: npm run smoke:worker
       - name: Public-safety audit
         run: npm run audit:public

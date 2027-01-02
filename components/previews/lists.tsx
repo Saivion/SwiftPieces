@@ -1,8 +1,10 @@
 "use client";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { PreviewStyle } from "./preview-style";
+import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { accent, font, ground, ink, status, surface } from "./palette";
 import { curve, follow, ms, pop, reduced, roles, rubberBand, t, type Role, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, glass, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout, setInterval, clearInterval } from "@/lib/page-timers";
 
 // Lists previews. Each one shows the component and nothing else (FREE-V2.1): no invented headers,
 // counters or screen chrome, only the content the piece itself renders.
@@ -135,9 +137,9 @@ const tintAt = (tint: string, amount: number) =>
 /** The opening speed cap: an open leaves toward its detent no faster than the settle spring's own speed over the travel. */
 const OPEN_CAP = (2 * Math.PI) / roles.settle.duration;
 
-function Glyph({ d, size, stroke = 2.2, style }: { d: string; size: string; stroke?: number; style?: CSSProperties }) {
+const Glyph = memo(function Glyph({ d, size, stroke = 2.2, style }: { d: string; size: string; stroke?: number; style?: CSSProperties }) {
   return <svg viewBox="0 0 24 24" style={{ width: size, height: size, flexShrink: 0, ...style }} fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
-}
+});
 
 const CHECK = "M5 12.5l4.5 4.5L19 7.5";
 const TRASH = "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3";
@@ -150,7 +152,7 @@ const UTURN = "M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11";
 function Stage({ children, style }: { children: ReactNode; style?: CSSProperties }) {
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ background: ground.bg, color: ground.text, fontFamily: font.stack, ...style }}>
-      <style>{"@keyframes lp-rise{from{opacity:0;transform:translateY(40%)}to{opacity:1;transform:none}}@keyframes lp-fall{from{opacity:0;transform:translateY(-40%)}to{opacity:1;transform:none}}"}</style>
+      <PreviewStyle>{"@keyframes lp-rise{from{opacity:0;transform:translateY(40%)}to{opacity:1;transform:none}}@keyframes lp-fall{from{opacity:0;transform:translateY(-40%)}to{opacity:1;transform:none}}"}</PreviewStyle>
       {children}
     </div>
   );

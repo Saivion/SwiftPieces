@@ -1,10 +1,12 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { accent, font, ground, ink, surface } from "./palette";
 import { curve, shake, t, tiers, type Spring } from "./piece-motion";
 import { Liquid, LiquidGroup } from "./piece-liquid";
 import { usePieceSound } from "./piece-sound";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * The 2026-10-27 pickers and controls: Liquid Switch, Page Dots, Choice Group, Swatch Picker, Time Slot Picker,
@@ -167,7 +169,7 @@ export function PageDotsPreview() {
   }, [featured, reduced]);
   return (
     <Stage scale={1.9}>
-      <style>{`@keyframes pk-timer{from{width:${u(DOT)}}to{width:100%}}`}</style>
+      <PreviewStyle>{`@keyframes pk-timer{from{width:${u(DOT)}}to{width:100%}}`}</PreviewStyle>
       <div className="flex flex-col items-center" style={{ gap: u(30) }}>
         <Dots count={5} page={step.page} />
         <div className="relative" style={{ padding: `${u(12)} ${u(14)}` }}>

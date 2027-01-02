@@ -1,14 +1,48 @@
-// What SwiftPieces Pro contains, for marketing copy on the free site. Free never reads the Pro
-// registry (Rev 3 §3.2), so this is the one hand-maintained copy: when Pro's library changes,
-// update these numbers and names here and every page follows.
+import cardIndex from "./pro-card-index.json";
+
+// Free ships its own public card index. Pro's scripts/sync-pro-cards.mjs refreshes the
+// screen and flow counts, listing metadata and asset revisions together.
 // Source of truth: SwiftPiecesPro `typeCounts()` (registry/__registry__/public.json) and `kitCounts()` (lib/kit.ts).
 // Prices here mirror Pro's pricing (proPlans, 2026-11-01: Saivion wants Free to match Pro end to end); checkout itself always happens on pro.swiftpieces.com.
 
+/** Shared entries for the Pro landing gallery and the full template catalog. */
+export const featuredTemplates = {
+  index: { id: "index-app", app: "Index", kind: "Visual notes" },
+  spool: { id: "spool-app", app: "Spool", kind: "Audio recorder" },
+  ridge: { id: "ridge-app", app: "Ridge", kind: "Hiking" },
+  wear: { id: "wear-app", app: "Wear", kind: "Wardrobe" },
+  travel: { id: "travel-app", app: "Wayfare", kind: "Travel" },
+} as const;
+
+const templateApps = [
+  featuredTemplates.index,
+  featuredTemplates.spool,
+  featuredTemplates.ridge,
+  featuredTemplates.wear,
+  { id: "subscription-app", app: "Cadence", kind: "Subscription" },
+  { id: "finance-app", app: "Ledgerly", kind: "Finance" },
+  { id: "ai-app", app: "Nimbus", kind: "AI assistant" },
+  { id: "productivity-app", app: "Margin", kind: "Productivity" },
+  { id: "meditation-app", app: "Stillwater", kind: "Meditation" },
+  featuredTemplates.travel,
+  { id: "sleep-app", app: "Drift", kind: "Sleep" },
+  { id: "home-app", app: "Maison", kind: "Smart home" },
+  { id: "weather-app", app: "Almanac", kind: "Weather" },
+  { id: "meal-app", app: "Sprig", kind: "Meal planner" },
+  { id: "fitness-app", app: "Pulse", kind: "Fitness" },
+  { id: "language-app", app: "Parla", kind: "Language learning" },
+  { id: "shop-app", app: "Atelier", kind: "Shop" },
+  { id: "journal-app", app: "Folio", kind: "Journal" },
+  { id: "reading-app", app: "Dogear", kind: "Reading tracker" },
+  { id: "gift-app", app: "Giftlist", kind: "Gift planner" },
+  { id: "doors-app", app: "Doors", kind: "Daily calendar" },
+] as const;
+
 export const proCatalog = {
-  screens: 57,
+  screens: cardIndex.screens,
   /** Pro's patterns (Pro typeCounts().block). Their names and summaries live in lib/blocks.ts proBlocks; keep the two in step. */
   blocks: 46,
-  templates: 15,
+  templates: templateApps.length,
   /** The Build Kit: skills a buyer's coding agent follows (Pro lib/kit.ts kitCounts()). */
   buildKit: { total: 34, setup: 1, styles: 16, briefs: 9, recipes: 5, tools: 3 },
   /**
@@ -17,32 +51,14 @@ export const proCatalog = {
    * saved remixes (Pro SAVE_LIMITS). lib/apps.test.ts checks the app counts against lib/apps.
    */
   remixing: { saves: 100, apps: 34, proApps: 29 },
-  /** Flows: every template's journeys (Pro lib/flows.ts flowCount() and flowKindCounts()). */
-  flows: { total: 62, onboarding: 15, core: 32, account: 15 },
+  /** Journeys featured in Free's lib/pro-cards.json, grouped by Pro's flow kind. */
+  flows: cardIndex.flows,
   /** Brand presets across the templates and the families they come from (Pro lib/brand/presets.ts presetDefs). */
-  presets: { total: 45, families: 15 },
+  presets: { total: 60, families: 16 },
   /** A few screen names, in the order Pro features them. */
   screenExamples: ["Wallet", "Budget", "Dashboard", "Chat", "Voice Mode", "Paywall", "Now Playing"],
-  /** Every template, short form. */
-  templateNames: ["subscription", "finance", "AI assistant", "productivity", "meditation", "travel", "sleep", "smart home", "weather", "meal planner", "fitness", "language learning", "shop", "journal", "reading tracker"],
-  /** Each template's fictional app and what it is, as Pro's template pages name them. */
-  templateApps: [
-    { app: "Cadence", kind: "Subscription" },
-    { app: "Ledgerly", kind: "Finance" },
-    { app: "Nimbus", kind: "AI assistant" },
-    { app: "Margin", kind: "Productivity" },
-    { app: "Stillwater", kind: "Meditation" },
-    { app: "Wayfare", kind: "Travel" },
-    { app: "Drift", kind: "Sleep" },
-    { app: "Maison", kind: "Smart home" },
-    { app: "Almanac", kind: "Weather" },
-    { app: "Sprig", kind: "Meal planner" },
-    { app: "Pulse", kind: "Fitness" },
-    { app: "Parla", kind: "Language learning" },
-    { app: "Atelier", kind: "Shop" },
-    { app: "Folio", kind: "Journal" },
-    { app: "Dogear", kind: "Reading tracker" },
-  ],
+  templateNames: templateApps.map(({ kind }) => kind === "AI assistant" ? kind : kind.toLowerCase()),
+  templateApps,
 } as const;
 
 /** "Wallet, Budget, Dashboard and more" style lists. */
@@ -54,7 +70,7 @@ export function namesWithMore(names: readonly string[], take = names.length): st
 /** The Explore Pro docs pages (/docs/components/<page>), in sidebar order: docs pages, not registry categories. */
 export const exploreProPages = ["screens", "flows", "templates", "games"] as const;
 
-/** "57 screens, 62 flows, 15 app templates and a 34-item Build Kit". */
+/** A summary for Pro cards and plan comparisons. */
 export const proCountsLabel = `${proCatalog.screens} screens, ${proCatalog.flows.total} flows, ${proCatalog.templates} app templates and a ${proCatalog.buildKit.total}-item Build Kit`;
 
 /** One line on the Build Kit for Free's Pro teasers. */
@@ -89,40 +105,38 @@ export type ProGame = { id: string; title: string; genre: string; line: string; 
 
 export const proGames = {
   price: 199,
-  systems: 10,
-  /** Skins on Pro's /games/skins: each game's look as a theme. */
+  systems: 14,
   skins: 4,
+  /** Same order as SwiftPiecesPro registry/games/index.ts and the pricing card. */
   list: [
-    { id: "drift", title: "Drift", genre: "Arcade", line: "A top-down snow rally at blue hour." },
     { id: "lumen", title: "Lumen", genre: "Puzzle", line: "A light-routing puzzle in soft matte ceramic." },
-    { id: "twine", title: "Twine", genre: "Arcade", line: "One thumb flies two kites through washi paper." },
-    { id: "orbit", title: "Orbit", genre: "Idle", line: "A calm idle voyage printed like a travel poster." },
-    { id: "wordly", title: "Wordly", genre: "Word", line: "A daily word game set in glazed tiles." },
+    { id: "drift", title: "Drift", genre: "Arcade", line: "A top-down snow rally at blue hour." },
+    { id: "carve", title: "Carve", genre: "Arcade", line: "Snowboard through alpine gates and spin off jumps.", isNew: true },
+    { id: "lander", title: "Lander", genre: "Physics", line: "Guide a lunar lander onto the pad before the fuel runs out.", isNew: true },
+    { id: "wordly", title: "Wordly", genre: "Word", line: "Solve a daily word puzzle on the front page." },
     { id: "cairn", title: "Cairn", genre: "Physics", line: "River stones stacked in real 3D physics on a misty loch." },
     { id: "pane", title: "Pane", genre: "Multiplayer", line: "Two-player strategy in a stained-glass window." },
-    { id: "parlour", title: "Parlour", genre: "Puzzle", line: "Card patience on a linen table in window light." },
-    { id: "thrum", title: "Thrum", genre: "Arcade", line: "A rhythm game on five strings of light." },
-    { id: "ripple", title: "Ripple", genre: "Physics", line: "A wave puzzle drawn in ink on washi." },
-    { id: "putt", title: "Putt", genre: "Physics", line: "Minigolf on a walnut table, every par solver-checked.", isNew: true },
-    { id: "strike", title: "Strike", genre: "Physics", line: "Ten-pin bowling down an oiled lane with a swipe.", isNew: true },
-    { id: "hopper", title: "Hopper", genre: "Arcade", line: "A spring toy hopping up a tower of painted blocks.", isNew: true },
-    { id: "squish", title: "Squish", genre: "Puzzle", line: "A merge puzzle of translucent gumdrops on a glazed tray.", isNew: true },
+    { id: "sling", title: "Sling", genre: "Physics", line: "Steady a helicopter and lower its swinging cargo onto a platform.", isNew: true },
+    { id: "deck", title: "Deck", genre: "Arcade", line: "Skate city rails and land a flip to bank your score.", isNew: true },
+    { id: "crux", title: "Crux", genre: "Puzzle", line: "Plan a climb up a sea cliff before your grip gives out.", isNew: true },
+    { id: "wake", title: "Wake", genre: "Arcade", line: "Race a jet ski through coastal turns and jump the wakes.", isNew: true },
+    { id: "tangle", title: "Tangle", genre: "Puzzle", line: "Move the pins until no two strands cross." },
+    { id: "dye", title: "Dye", genre: "Puzzle", line: "Dip a cloth in dye and spread one colour across every patch." },
+    { id: "blackout", title: "Blackout", genre: "Puzzle", line: "Slip past museum guards and escape with the ruby.", isNew: true },
+    { id: "keel", title: "Keel", genre: "Physics", line: "Read the wind and tack through coastal sailing gates.", isNew: true },
+    { id: "glide", title: "Glide", genre: "Arcade", line: "Fly a wingsuit through canyon gates and skim the river for points.", isNew: true },
+    { id: "pine", title: "Pine", genre: "Puzzle", line: "Turn and prune a bonsai as it grows through the seasons.", isNew: true },
+    { id: "clay", title: "Clay", genre: "Arcade", line: "Swipe to add spin and aim a tennis shot down the line.", isNew: true },
   ] as ProGame[],
 } as const;
 
-/** "Drift, Lumen, Twine, … and Squish" (namesWithMore). */
 export const proGamesList = namesWithMore(proGames.list.map((g) => g.title));
 
-/** The games in Pro's catalog order (SwiftPiecesPro registry/games/index.ts), as its pricing card lists them. */
-const PRO_ORDER = ["lumen", "drift", "twine", "orbit", "wordly", "cairn", "pane", "parlour", "thrum", "ripple", "putt", "strike", "hopper", "squish"];
+// The docs show the newest games first, preserving catalog order within each group.
+export const proGamesNav = [...proGames.list].sort((a, b) => Number(Boolean(b.isNew)) - Number(Boolean(a.isNew)));
 
-/**
- * The games as Pro's navbar Games menu lists them (SwiftPiecesPro lib/games-nav.ts): the newest wave
- * first, then Pro's catalog order. Each opens its page on pro.swiftpieces.com.
- */
-export const proGamesNav = [...proGames.list].sort((a, b) => Number(Boolean(b.isNew)) - Number(Boolean(a.isNew)) || PRO_ORDER.indexOf(a.id) - PRO_ORDER.indexOf(b.id));
-
-export const proGamesPricingList = namesWithMore([...proGames.list].sort((a, b) => PRO_ORDER.indexOf(a.id) - PRO_ORDER.indexOf(b.id)).map((g) => g.title));
+// Match the Pro homepage's AppsAndGames card, with Carve on the center phone.
+export const featuredGames = ["wake", "carve", "lander"].map((id) => proGames.list.find((game) => game.id === id)!);
 
 /**
  * The three plans, as Pro's pricing shows them (SwiftPiecesPro lib/product.ts, components/blocks/plans.tsx).
@@ -145,3 +159,8 @@ export const proPlans = {
   /** What the suite costs once every tool on the shelf has landed; today's price rises toward it (Pro `creativeSuite.fullPrice`). */
   suiteFull: 109,
 } as const;
+
+/** Use the revision of the actual capture in every grid, hover preview and landing tile. */
+const revisions: Record<string, string> = cardIndex.revisions;
+export const proMediaSrc = (path: string) => revisions[path] ? `${path}?v=${revisions[path]}` : path;
+export const proCardSrc = (id: string) => proMediaSrc(`/pro-cards/${id}.webp`);

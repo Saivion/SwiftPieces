@@ -3,7 +3,7 @@ import { Reveal } from "@/components/effects/reveal";
 import { Arrow } from "@/components/ui/button";
 import { NewBadge } from "@/components/ui/new-badge";
 import { band, sectionBody, sectionTitle } from "@/components/sections/feature-row";
-import { proGames, proGamesList } from "@/lib/pro-catalog";
+import { featuredGames, proGames, proGamesList } from "@/lib/pro-catalog";
 import { pro } from "@/lib/site";
 import { cn } from "@/lib/cn";
 
@@ -34,8 +34,6 @@ function Kicker() {
  * whole tray opens Games on pro.swiftpieces.com.
  */
 export function GamesTeaser() {
-  // Drift and Lumen, with Orbit on the right (Saivion, 2026-11-24).
-  const picks = ["drift", "lumen", "orbit"].map((id) => proGames.list.find((g) => g.id === id)!);
   return (
     <Container className={band}>
       <Reveal>
@@ -50,7 +48,7 @@ export function GamesTeaser() {
           </div>
           <div className="relative h-[340px] overflow-hidden rounded-[22px] bg-surface-2 sm:h-[380px] lg:h-auto lg:min-h-[400px]">
             <ul className="absolute inset-x-0 top-10 flex items-start justify-center gap-4">
-              {picks.map((g, i) => (
+              {featuredGames.map((g, i) => (
                 <li key={g.id} className={cn("w-[150px] shrink-0 transition-transform duration-700 ease-out sm:w-[170px]", i === 1 ? "group-hover:-translate-y-2.5" : "translate-y-8 group-hover:translate-y-6", i !== 1 && "hidden sm:block")}>
                   <GamePhone id={g.id} title={g.title} />
                 </li>

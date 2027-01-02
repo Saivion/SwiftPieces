@@ -1,8 +1,10 @@
 "use client";
+import { PreviewStyle } from "./preview-style";
 import { useEffect, useState, type CSSProperties } from "react";
 import { accent, blocks, font, ground, signal } from "./palette";
 import { curve, pressScale, t, tiers, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, budStyle } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Attachment Tray: a liquid glass add tile with the count, then photo tiles. Two picks drop onto the end of the strip
@@ -282,7 +284,7 @@ export function AttachmentTrayPreview() {
   const glide = s.glide === true;
   return (
     <div className="absolute inset-0 flex items-center justify-center" style={{ background: ground.bg, fontFamily: font.stack, color: ground.text }}>
-      <style>{`@keyframes at-drop{from{opacity:0;transform:scale(${DROP.toFixed(3)})}}@keyframes at-roll-in{from{opacity:0;filter:blur(${blur});transform:translateY(calc(var(--at-dir) * 60%)) scale(.8)}}@keyframes at-roll-out{to{opacity:0;filter:blur(${blur});transform:translateY(calc(var(--at-dir) * -60%)) scale(.8)}}@keyframes at-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){[data-motion]{animation:none!important;transition:none!important}}`}</style>
+      <PreviewStyle>{`@keyframes at-drop{from{opacity:0;transform:scale(${DROP.toFixed(3)})}}@keyframes at-roll-in{from{opacity:0;filter:blur(${blur});transform:translateY(calc(var(--at-dir) * 60%)) scale(.8)}}@keyframes at-roll-out{to{opacity:0;filter:blur(${blur});transform:translateY(calc(var(--at-dir) * -60%)) scale(.8)}}@keyframes at-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){[data-motion]{animation:none!important;transition:none!important}}`}</PreviewStyle>
       <div style={{ position: "relative", flex: "none", width: u(SIDE * 6 + GAP * 5), height: u(SIDE + 12) }}>
         <div data-motion style={slot(slotX(0, lay), glide)}>
           {/* The add tile is a glass tile; its plus disc is the one solid red mark on the strip. */}

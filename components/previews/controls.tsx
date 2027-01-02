@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { accent, font, ground, ink, shade, signal, status } from "./palette";
 import { curve, follow, ms, pop, pressScale, reduced, roles, rubberBand, shake, springValue, stretch, t, tiers, type Role, type Spring } from "./piece-motion";
 import { BudContent, Liquid, LiquidGroup, MorphText, liquid } from "./piece-liquid";
+import { setTimeout, clearTimeout } from "@/lib/page-timers";
 
 /*
  * Controls previews. Each piece is shown on its own, centered on the house ground, with nothing around
@@ -44,15 +45,32 @@ function useStill() {
   return still;
 }
 
-/** Milliseconds into a `loop`-long cycle, redrawn every frame, for loops that run on a clock. */
-function useClock(loop: number) {
-  const [now, setNow] = useState(0);
+/** Whether two flat states hold the same values, field by field. */
+function sameFields<T extends object>(a: T, b: T) {
+  for (const k in a) if (!Object.is(a[k], b[k])) return false;
+  return true;
+}
+
+/**
+ * A loop that runs on a clock: `pick` maps milliseconds into the `loop`-long cycle to the flat state the preview
+ * draws, read every frame. The preview renders only on frames where that state changes, so the rests and holds
+ * between gestures cost no React work (it used to set the raw time every frame, a full render 60 times a second).
+ */
+function useClock<T extends object>(loop: number, pick: (now: number) => T): T {
+  const pickNow = useRef(pick);
+  pickNow.current = pick;
+  const [state, setState] = useState(() => pick(0));
+  const shown = useRef(state);
   useEffect(() => {
     let id = 0; const t0 = performance.now();
-    const tick = () => { setNow(Math.max(0, performance.now() - t0) % loop); id = requestAnimationFrame(tick); };
+    const tick = () => {
+      const next = pickNow.current(Math.max(0, performance.now() - t0) % loop);
+      if (!sameFields(next, shown.current)) { shown.current = next; setState(next); }
+      id = requestAnimationFrame(tick);
+    };
     id = requestAnimationFrame(tick); return () => cancelAnimationFrame(id);
   }, [loop]);
-  return now;
+  return state;
 }
 
 const glyphs: Record<string, string> = {
@@ -434,8 +452,7 @@ function HoldCapsule({ title, icon, done, fill, on = signal.on, s, disabled, sti
 }
 
 export function HoldToConfirmPreview() {
-  const now = useClock(HOLD_LOOP), still = useStill();
-  const s = holdAt(now);
+  const s = useClock(HOLD_LOOP, holdAt), still = useStill();
   return (
     <Stage width={382}>
       <div className="relative flex w-full flex-col" style={{ gap: u(13) }}>
@@ -475,8 +492,6 @@ const STAGGER = Math.min(35, 200 / (people.length - 1));
 /** A pick holds the fold for a beat while the chosen avatar drops back, so the choice reads first. */
 const FOLD_BEAT = 100;
 const FAN_PRESS = pressScale(CLOSED_W, FACE);
-/** The cut between faces rides a registered length, so it can travel on the fan's own spring. */
-const cutProperty = "@property --fs-cut{syntax:'<length>';inherits:false;initial-value:0px}";
 
 /** The elastic spring, firmed up for long travel so no avatar swings into its neighbour's merge distance. */
 function openSpring(i: number): Spring {
@@ -539,7 +554,6 @@ export function FanStackPreview() {
   const homeX = SHOWN * (OPEN_STEP - CLOSED_STEP);
   return (
     <Stage width={FAN_W}>
-      <style>{cutProperty}</style>
       <span ref={tagMeasure} aria-hidden className="pointer-events-none absolute flex" style={{ visibility: "hidden" }}>
         {people.map((name) => <span key={name} className="whitespace-nowrap" style={{ paddingInline: u(10 * FP), fontSize: u(13 * FP), fontWeight: 500 }}>{name}</span>)}
       </span>
@@ -714,8 +728,8 @@ const DIAL = 184, RING = 72, WARN_AT = 5;
 /** The start and reset bubbles: 52pt, resting apart, the pair centred under the dial. */
 const CTRL = 52 * TP, CTRL_GAP = 20 * TP, HALF = ((52 + liquid.apart) / 2) * TP;
 
-export function TimerDialPreview() {
-  const now = useClock(LOOP), still = useStill();
+/** Everything the timer dial draws at `now` ms into its loop. */
+function timerAt(now: number) {
   const held = now >= DOWN && now < UP;
   const turn = now < WIND ? SET / 60 : SET / 60 + (WIND_TO - SET / 60) * handEase((now - WIND) / WIND_MS);
   const set = held ? clamp(Math.round((turn * 60) / 5) * 5, 5, 60) : now < DOWN ? SET : TOTAL;
@@ -733,7 +747,13 @@ export function TimerDialPreview() {
   const since = shown - remaining;
   const pulse = since < 0.6 ? (1 - since / 0.6) ** 2 : since > 0.85 ? ((since - 0.85) / 0.15) ** 2 : 0;
   const fade = clamp(Math.min(WARN_AT - remaining, (now - START) / 1000, remaining) / 0.3);
-  const breathe = warning && !still ? 1 + 0.012 * pulse * fade : 1;
+  return { held, turn, running, finished, shown, warning, resetOut, pressingPlay, pressingReset, value, fraction, beat: warning ? pulse * fade : 0 };
+}
+
+export function TimerDialPreview() {
+  const { held, turn, running, finished, shown, warning, resetOut, pressingPlay, pressingReset, value, fraction, beat } = useClock(LOOP, timerAt);
+  const still = useStill();
+  const breathe = warning && !still ? 1 + 0.012 * beat : 1;
   const caption = finished ? "DONE" : running ? "REMAINING" : "READY";
   const controlsTop = DIAL + CTRL_GAP;
   return (

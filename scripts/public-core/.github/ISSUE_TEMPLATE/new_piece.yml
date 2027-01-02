@@ -1,0 +1,24 @@
+name: New piece proposal
+description: Suggest a SwiftUI interaction for the free library.
+labels: ["new piece"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Proposed name
+      placeholder: SwipeDeck
+    validations:
+      required: true
+  - type: textarea
+    id: interaction
+    attributes:
+      label: What does the person using the app do, and what happens next?
+      description: A short example or a recording of your own prototype can help.
+    validations:
+      required: true
+  - type: textarea
+    id: catalog
+    attributes:
+      label: How does it differ from existing components?
+    validations:
+      required: true

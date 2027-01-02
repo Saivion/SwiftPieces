@@ -1,6 +1,16 @@
 @import "tailwindcss";
 @import "fumadocs-ui/css/black.css";
-@import "fumadocs-ui/css/preset.css";
+/* fumadocs-ui/css/preset.css, spelled out so its typography plugin can be swapped for
+   lib/fumadocs-typography.mjs (same plugin, one selector rewritten; see that file). Keep in step with
+   node_modules/fumadocs-ui/css/preset.css when Fumadocs is upgraded. */
+@import "fumadocs-ui/css/lib/base.css";
+@import "fumadocs-ui/css/lib/shiki.css";
+@plugin "../lib/fumadocs-typography.mjs";
+@import "fumadocs-ui/css/generated/docs.css";
+@import "fumadocs-ui/css/generated/home.css";
+@import "fumadocs-ui/css/generated/notebook.css";
+@import "fumadocs-ui/css/generated/flux.css";
+@import "fumadocs-ui/css/generated/shared.css";
 @import "@swiftpieces/brand/theme.css";
 
 /* Graphite (2026-10-19): the shared brand tokens (@swiftpieces/brand tokens.css) carry the ground,
@@ -138,6 +148,21 @@ a.pro-badge:hover::after { opacity: .78; }
   .r { --shiki-light: #032f62; --shiki-dark: #dbedff; }
   .b { --shiki-light: #586069; --shiki-dark: #d1d5da; }
   .u { --shiki-light: #f6f8fa; --shiki-dark: #2f363d; }
+}
+
+/* A long block's lines in runs of 64 (lib/code-chunks.ts). A run lays its lines out exactly as <code> did
+   (a flex column), and a run marked data-skip is skipped while it's scrolled well out of the block: opening
+   a piece's Code tab styles and lays out about 200 lines instead of up to 2,500. A skipped run reports no
+   width (the widest line's run never skips, so the block keeps its width) and its lines' height; a line box
+   is the line height floored to the 1/64 px layout grid, hence round() where the browser has it. */
+.shiki code > .code-chunk { display: flex; flex-direction: column; }
+.shiki code > .code-chunk[data-skip] {
+  content-visibility: auto;
+  contain-intrinsic-width: auto 0px;
+  contain-intrinsic-height: auto calc(var(--lines) * 1lh);
+}
+@supports (width: round(down, 1.5px, 1px)) {
+  .shiki code > .code-chunk[data-skip] { contain-intrinsic-height: auto calc(var(--lines) * round(down, 1lh, 1px / 64)); }
 }
 
 /* Docs sidebar: the site radius (4px) on rows, hover and selection; the switcher card and its popover keep 10px like the filter box.
@@ -294,6 +319,33 @@ a.pro-badge:hover::after { opacity: .78; }
 @property --scrub-raised { syntax: "<color>"; inherits: true; initial-value: #262626; }
 @property --scrub-chip { syntax: "<color>"; inherits: true; initial-value: #00c4a7; }
 @property --scrub-down { syntax: "<color>"; inherits: true; initial-value: #ff0000; }
+/* Preview custom properties (components/previews), registered here once at load. A preview used to register its own
+   in an inline <style>, and a style sheet with @property rules that comes or goes restyles the whole document, so every
+   mount and unmount of these previews cost a full restyle (2026-12-28). Each is registered so it can animate on its own
+   transition; the other preview CSS (keyframes) lives in each preview's <PreviewStyle>, added once and kept. */
+/* Fan stack (controls.tsx): the cut between faces rides a registered length, so it travels on the fan's own spring. */
+@property --fs-cut { syntax: "<length>"; inherits: false; initial-value: 0px; }
+/* Aura (aura.tsx): the light's angle, position and gather. */
+@property --aura-a { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --aura-x { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --aura-y { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --aura-g { syntax: "<number>"; inherits: true; initial-value: 0; }
+/* Range lens (range-lens.tsx): the fill. */
+@property --rl-fill { syntax: "<number>"; inherits: true; initial-value: 0.62; }
+/* Filter rail (inputs.tsx) and scroll island (scroll-island.tsx): the puck's two edges, inherited so its ink rows follow. */
+@property --fr-lo { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --fr-hi { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --si-top { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --si-bot { syntax: "<length>"; inherits: true; initial-value: 0px; }
+/* Range slider (range-slider.tsx): the span's two edges and the readouts' merge, inherited so the chips read them. */
+@property --rs-lo { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --rs-hi { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --rs-merge { syntax: "<number>"; inherits: true; initial-value: 0; }
+/* Step trail (step-trail.tsx): the trail's edges. */
+@property --st-lo { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --st-hi { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --st-pl { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --st-ph { syntax: "<length>"; inherits: true; initial-value: 0px; }
 .scrub-tint { transition: --scrub-accent 0.7s ease, --scrub-line 0.7s ease, --scrub-surface 0.7s ease, --scrub-raised 0.7s ease, --scrub-chip 0.7s ease, --scrub-down 0.7s ease; }
 @media (prefers-reduced-motion: reduce) { .scrub-tint { transition: none; } }
 .chat-in { animation: chat-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -320,7 +372,10 @@ a.pro-badge:hover::after { opacity: .78; }
    reads pastel, with ink type and an ink pill. --promo-h is the bar's height while it shows, 0 once
    closed, so the navbar spacer can add it. */
 :root { --promo-h: 0px; }
-:root:has(.promo-slot):not(.promo-off) { --promo-h: 40px; }
+/* `[data-promo]` is on <html> while the bar is on the page (components/layout/root-flag.tsx). It was
+   `:root:has(.promo-slot)`, and a `:has()` on the root made every element added or removed anywhere
+   restyle the whole page. Keep `:has()` off html, body and main. */
+:root[data-promo]:not(.promo-off) { --promo-h: 40px; }
 html.promo-off { --promo-h: 0px; }
 html.promo-off .promo-slot { display: none; }
 
@@ -592,7 +647,9 @@ html.light [data-tone="black"] { --background: #ffffff; --surface: #eeeeeb; --su
    The brand lives in the navbar and the sidebar does not collapse, so the title row goes; in the
    drawer that row held only its close button, which the panel head carries instead. */
 :is(#nd-sidebar, #nd-sidebar-mobile) > div:first-child { padding: 0 0 4px; gap: 0; }
-:is(#nd-sidebar, #nd-sidebar-mobile) > div:first-child > div:first-child { display: none; }
+/* .pb-2 picks the sidebar header (Fumadocs gives only the header pb-2), not `> div:first-child`: a structural
+   pseudo-class before a bare `div` makes every :first-child flip on any page restyle all divs below it. */
+:is(#nd-sidebar, #nd-sidebar-mobile) > div.pb-2 > div:first-child { display: none; }
 :is(#nd-sidebar, #nd-sidebar-mobile) > div:last-child { padding: 8px 12px 12px; border-top: 0; }
 /* The sidebar's All / Free / Pro pills (components/docs/sidebar.tsx, TierPills) set data-tier-mode on the aside; rows,
    folders and group headings carry their tier (app/docs/layout.tsx), and the docs pages none, so they always show. */
@@ -674,7 +731,9 @@ html.light #nd-sidebar-mobile { box-shadow: 0 24px 64px -20px rgb(0 0 0 / 0.25);
 #nd-sidebar-mobile a[data-active] { min-height: 40px; font-size: 14px; }
 #nd-sidebar-mobile a[data-active="true"]::after { top: 11px; bottom: 11px; }
 #nd-sidebar-mobile nav[aria-label="Site"] { row-gap: 6px; font-size: 12.5px; }
-div:has(+ #nd-sidebar-mobile) { z-index: 50 !important; background: var(--color-fd-overlay); }
+/* The drawer's overlay, the div just before #nd-sidebar-mobile (Fumadocs' SidebarDrawerOverlay). Picked by
+   its place and classes, not `div:has(+ #nd-sidebar-mobile)`, which made every div on the page a :has() subject. */
+#nd-docs-layout > div.fixed.inset-0[data-state] { z-index: 50 !important; background: var(--color-fd-overlay); }
 
 /* Fumadocs renders its search dialog inline at the top of <body>, before the fixed navbar, so at the
    same z-50 the bar painted over it: on a phone, where the dialog opens at the top of the screen, over
@@ -686,7 +745,13 @@ div:has(+ #nd-sidebar-mobile) { z-index: 50 !important; background: var(--color-
 /* Docs pages don't rubber-band. On macOS, overscrolling past the top or bottom bounces the page;
    the fixed navbar holds still while the sticky sidebar and right column ride the bounce, so they
    looked like they scrolled with the page. The docs are an app surface, like the Playground. */
-html:has(#nd-docs-layout), html:has(#nd-docs-layout) body { overscroll-behavior-y: none; }
+html[data-docs], html[data-docs] body { overscroll-behavior-y: none; }
+
+/* Keep the root overflow visible so the viewport takes the body's overflow, including
+   Radix's scroll lock during search. Otherwise the body becomes a scroll container
+   and both sticky docs columns jump by the page's scroll offset behind the dialog. */
+html[data-docs] { overflow-x: visible; }
+html[data-docs] body { overflow-x: clip; }
 
 /* Changelog cards (components/changelog), Clear glass (2026-12-16): the drawing sits in ink on the white
    well of a tray card in both themes. The entries keep their tint in lib/changelog.ts; chrome carries no hue. */
@@ -891,13 +956,17 @@ html.light .spl-phone { box-shadow: 0 0 0 1px rgb(0 0 0 / .1); }
   from { opacity: 0; filter: blur(6px); transform: translateY(30%) scale(0.6); }
   to { opacity: 1; filter: blur(0); transform: none; }
 }
-.pv-lq-in { display: inline-block; animation: pv-lq-in 420ms cubic-bezier(0.22, 1.2, 0.36, 1) both; }
+/* `backwards`, not `both`: the end keyframe is the letter's own style, so once it has landed it drops its
+   animation. Held (`both`), every letter kept a finished blur/transform effect, hundreds on the hero wall,
+   and each one was sampled again in every style pass (2026-12-27). */
+.pv-lq-in { display: inline-block; animation: pv-lq-in 420ms cubic-bezier(0.22, 1.2, 0.36, 1) backwards; }
 /* ...and a letter it replaces leaving where it stood. */
 @keyframes pv-lq-out {
   from { opacity: 1; filter: blur(0); transform: none; }
   to { opacity: 0; filter: blur(6px); transform: translateY(-30%) scale(0.6); }
 }
-.pv-lq-out { display: inline-block; animation: pv-lq-out 240ms ease-in both; }
+/* Its resting style is gone (opacity 0), so it can let go of the animation once it has left, as the letter in. */
+.pv-lq-out { display: inline-block; opacity: 0; animation: pv-lq-out 240ms ease-in backwards; }
 @media (prefers-reduced-motion: reduce) { .pv-lq-in, .pv-lq-out { animation: none; } .pv-lq-out { opacity: 0; } }
 
 /* Liquid glass in the previews: each group draws its glass through the filter for the site theme (piece-liquid.tsx). */
@@ -1063,32 +1132,34 @@ html.light .aura { --aura-o: 0.34; }
 /* ---------------------------------------------------------------- Docs studio (2026-12-01)
    The docs in the studios' look (Styles, Screenshot Studio, the Playground) under the site's own bar:
    the window on the tray colour, the full-width navbar and the sidebar as white panels, and the page a
-   rounded canvas beside the sidebar. The canvas is a fixed frame (.docs-frame) whose wide shadow paints
+   rounded canvas beside the sidebar (`data-docs` on <html>: components/layout/root-flag.tsx; `:root[data-docs]`
+   keeps the specificity `:root:has(.docs-studio)` had). The canvas is a fixed frame (.docs-frame) whose wide shadow paints
    the tray around it, so the page scrolls inside its rounded edge. Phones keep the drawer and bar. */
 .docs-frame { display: none; }
 @media (min-width: 48rem) {
-  :root:has(.docs-studio) { --docs-canvas-l: 284px; }
+  :root[data-docs] { --docs-canvas-l: 284px; }
   .docs-frame {
     display: block; position: fixed; z-index: 30; pointer-events: none;
     inset: calc(var(--nav-h) + 12px) 12px 12px var(--docs-canvas-l); border-radius: 22px;
     box-shadow: 0 0 0 100vmax var(--surface), inset 0 0 0 1px var(--line);
   }
   /* The sidebar: a white panel above the frame's tray. */
-  :root:has(.docs-studio) div:has(> #nd-sidebar) { z-index: 40; }
-  :root:has(.docs-studio) #nd-sidebar {
+  /* The sidebar's sticky column, Fumadocs' [data-sidebar-placeholder] (was `div:has(> #nd-sidebar)`). */
+  :root[data-docs] #nd-docs-layout > [data-sidebar-placeholder] { z-index: 40; }
+  :root[data-docs] #nd-sidebar {
     background-color: var(--surface-2) !important;
     box-shadow: 0 0 0 1px var(--line) !important;
     -webkit-backdrop-filter: none; backdrop-filter: none;
   }
   /* The navbar stays as it is everywhere else, as a white panel on the tray like the sidebar. */
-  :root:has(.docs-studio) header nav.docs-glass {
+  :root[data-docs] header nav.docs-glass {
     background-color: var(--surface-2) !important;
     box-shadow: 0 0 0 1px var(--line) !important;
     -webkit-backdrop-filter: none; backdrop-filter: none;
   }
 }
 /* On the white panel the current page is the glass lens (Clear glass selection), weight 500. */
-:root:has(.docs-studio) :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active="true"] { background: var(--glass-lens); box-shadow: var(--glass-shadow-sm); }
+:root[data-docs] :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active="true"] { background: var(--glass-lens); box-shadow: var(--glass-shadow-sm); }
 
 /* ---------------------------------------------------------------- Docs, Clear glass (2026-12-16)
    Type on the house scale (title 32/400, body 15/24 in Text 2, h2 22/400, h3 17/500), code as clear
@@ -1118,7 +1189,8 @@ html.light .aura { --aura-o: 0.34; }
 #nd-page .prose table { background: var(--surface-2); border: 0; border-radius: 18px; box-shadow: inset 0 0 0 1px var(--line); }
 #nd-page .prose th { background: transparent; border-inline-start: 0; color: var(--text-subtle); font-size: 12.5px; font-weight: 500; }
 #nd-page .prose td { border-inline-start: 0; }
-#nd-page .prose :is(th, td):not(tr:last-child *) { border-bottom-color: var(--line); }
+/* Not `:not(tr:last-child *)`: see lib/fumadocs-typography.mjs (same cells, same specificity). */
+#nd-page .prose :is(th, td):not(tr:last-child > :where(th, td)) { border-bottom-color: var(--line); }
 /* Callouts (components/mdx.tsx wraps them as .docs-callout): a flat tray panel, the rule in the type's tone. */
 .docs-callout { background: var(--surface) !important; border: 0 !important; border-radius: 18px !important; box-shadow: none !important; padding: 14px 16px 14px 6px !important; color: var(--text-muted) !important; }
 .docs-callout > div[role="none"] { background: var(--callout-color) !important; opacity: 0.5; }
@@ -1129,9 +1201,11 @@ html.light .aura { --aura-o: 0.34; }
 /* Steps: ink counters on a fill disc. */
 #nd-page .fd-step::before { background: var(--fill); color: var(--foreground); font-weight: 500; }
 /* Prev / next: glass cards. */
-#nd-page > div:last-child > a.rounded-lg { border: 0; border-radius: 22px; background: var(--glass); box-shadow: var(--glass-shadow-sm); padding: 16px 18px; transition: box-shadow .25s; }
-#nd-page > div:last-child > a.rounded-lg:hover { background: var(--glass); box-shadow: var(--glass-shadow); }
-#nd-page > div:last-child > a.rounded-lg > div { font-weight: 500; color: var(--foreground); }
+/* The prev/next footer is the page's only @container child; `> div:last-child` here would restyle every div
+   under any element that gains or loses its last-child state, site-wide. */
+#nd-page > div.\@container > a.rounded-lg { border: 0; border-radius: 22px; background: var(--glass); box-shadow: var(--glass-shadow-sm); padding: 16px 18px; transition: box-shadow .25s; }
+#nd-page > div.\@container > a.rounded-lg:hover { background: var(--glass); box-shadow: var(--glass-shadow); }
+#nd-page > div.\@container > a.rounded-lg > div { font-weight: 500; color: var(--foreground); }
 /* On this page: Text 3 rows, the current one ink at 500. */
 #nd-toc a[data-active] { color: var(--text-subtle); font-size: 13px; }
 #nd-toc a[data-active="true"] { color: var(--foreground); font-weight: 500; }
@@ -1150,8 +1224,11 @@ html.dark .bg-fd-overlay { background: rgb(0 0 0 / 0.5); }
 /* Create tool pills (Clear glass, 2026-12-16): each open tool is a fill chip in ink, its icon tile a
    step stronger. Since 2026-12-17 the icon itself is the accent red (#ff0000), as on the Create menu
    rows. components/create/tools.tsx on both sites. */
-.tool-pill { background: var(--fill); color: var(--foreground); border: 1px solid transparent; }
+.tool-pill { background: rgb(10 10 10 / 0.08); color: var(--foreground); border: 1px solid transparent; }
+.dark .tool-pill { background: rgb(255 255 255 / 0.05); }
 .tool-pill > span { background: var(--fill); color: #ff0000; }
+/* App Icon Studio: the chip on an effect that goes past Apple's format (baked into a layer, or flat images only). */
+.studio-chip { background: var(--fill); color: var(--text-muted); }
 
 /* Two-tone icons (components/icons/duo.tsx; 2026-12-01, Saivion picked A2 "Contrast"): a near-ink
    shape over a solid mid grey fill, both a step darker on the current row. A tinted context (the
@@ -1164,6 +1241,16 @@ html.dark .bg-fd-overlay { background: rgb(0 0 0 / 0.5); }
 .dark :is(.tool-pill, .duo-tint) .duo, .dark .duo.duo-tint { --duo-f: currentColor; --duo-b: color-mix(in srgb, currentColor 32%, transparent); }
 .duo-f { fill: var(--duo-f); }
 .duo-b { fill: var(--duo-b); }
+
+/* Navbar logo hover, "Ripple" (Saivion picked B, 2026-12-15): pointing at the logo runs a pop through the
+   mark's pieces from the top-left corner to the bottom-right, then a small lift through the letters of the
+   name. ripple-mark.tsx draws the pieces; Free and Pro keep this rule identical. */
+.logo-ripple-mark .lr-p { transform-box: fill-box; transform-origin: center; }
+@keyframes lr-pop { 0% { transform: scale(1); } 35% { transform: scale(.45); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes lr-lift { 0%, 100% { transform: none; } 45% { transform: translateY(-3px); } }
+.logo-ripple:is(:hover, :focus-visible) .lr-p { animation: lr-pop .5s cubic-bezier(.3,0,.3,1) both; animation-delay: calc(var(--d) * 260ms); }
+.logo-ripple:is(:hover, :focus-visible) .lr-ch { animation: lr-lift .42s cubic-bezier(.3,0,.3,1) both; animation-delay: calc(240ms + var(--c) * 22ms); }
+@media (prefers-reduced-motion: reduce) { .logo-ripple .lr-p, .logo-ripple .lr-ch { animation: none !important; } }
 
 /* Phones (2026-12-15): the Pro mark and badge hold still. Their turn animates a custom property, which
    no browser can run off the main thread, so each one repainted every frame for as long as the page
@@ -1200,8 +1287,9 @@ html.dark .bg-fd-overlay { background: rgb(0 0 0 / 0.5); }
 }
 .landing-rails, .landing-gutters { display: none; }
 @media (min-width: 1024px) {
-  body:has(.landing-frame) { position: relative; }
-  main:has(.landing-frame), .landing-frame { position: static; }
+  /* `data-landing` on <html>: components/layout/root-flag.tsx. */
+  html[data-landing] body { position: relative; }
+  html[data-landing] main, .landing-frame { position: static; }
   /* The two rails hold a hatched band between them (Saivion's pick E, 2026-12-17): two hairlines with
      fine 45 degree lines filling the 47px strip, so the gutter reads as one quiet band, not two lines. */
   .landing-frame::before {

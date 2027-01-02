@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SaveDataLink } from "@/components/ui/hover-link";
 import { Arrow } from "@/components/ui/button";
 import { Sketch } from "./sketch";
 import { CARD, tintStyle, type ChangelogEntry } from "./changelog-grid";
@@ -14,7 +15,7 @@ export function WhatsNewButton() {
   const latest = changelog[0];
   if (!latest) return null;
   return (
-    <Link
+    <SaveDataLink
       href={changelogPath()}
       className="btn-glass group flex items-center gap-3 rounded-[18px] py-2 pr-4 pl-2"
     >
@@ -23,7 +24,7 @@ export function WhatsNewButton() {
       </span>
       <span className="min-w-0 flex-1 text-[13px] leading-tight font-medium tracking-[-0.01em] text-foreground">What&apos;s new</span>
       <Arrow className="size-3.5 shrink-0 text-subtle transition-colors duration-300 group-hover:text-foreground" />
-    </Link>
+    </SaveDataLink>
   );
 }
 

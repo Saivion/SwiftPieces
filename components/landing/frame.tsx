@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/effects/reveal";
 import { MoreLink } from "@/components/landing/link";
 import { body as bodyType, heading } from "@/components/landing/type";
 import { cn } from "@/lib/cn";
 import { GridStars } from "@/components/landing/grid-stars";
+import { Tilt } from "@/components/sections/stage";
+import { RootFlag } from "@/components/layout/root-flag";
 
 /**
  * The landing frame, the same system as pro.swiftpieces.com (Saivion's Grid pick, 2026-12-15): two
@@ -63,7 +64,13 @@ function Glow({ side }: { side: "l" | "r" }) {
 export function LandingFrame({ children, className }: { children: ReactNode; className?: string }) {
   // Clear glass (2026-12-16): the frame is plain gutter hairlines only (.landing-frame::before). The mosaic,
   // its glows and the shooting stars (Glow, GridStars) are no longer drawn; their code stays.
-  return <div className={cn("landing-frame relative isolate", className)}>{children}</div>;
+  // `data-landing` on <html>: the frame's rules for body and main read it (app/globals.css).
+  return (
+    <>
+      <RootFlag flag="landing" />
+      <div className={cn("landing-frame relative isolate", className)}>{children}</div>
+    </>
+  );
 }
 
 /** Kept for the retired gutter mosaic (see LandingFrame). */
@@ -102,11 +109,13 @@ export function LandingHead({ title, muted, body, action, id, className }: { tit
   );
 }
 
-/** A bento tile (Clear glass tray + well): the tray colour, radius 28, no ring and no shadow; its visual in a well. */
+/**
+ * A bento tile (Clear glass tray + well): the tray colour, radius 28, no ring and no shadow; its visual in a well.
+ * It tracks the pointer like the agent scene (Saivion, 2026-12-22: "this same hover effect" on every landing
+ * card), so `Parallax` layers inside drift with it.
+ */
 export function Tile({ children, className, href }: { children: ReactNode; className?: string; href?: string }) {
-  const cls = cn("group relative flex min-w-0 flex-col overflow-hidden rounded-[28px] bg-surface", className);
-  if (!href) return <div className={cls}>{children}</div>;
-  return href.startsWith("http") ? <a href={href} className={cls}>{children}</a> : <Link href={href} className={cls}>{children}</Link>;
+  return <Tilt href={href} className={cn("group relative flex min-w-0 flex-col overflow-hidden rounded-[28px] bg-surface", className)}>{children}</Tilt>;
 }
 
 /** The well inside a tile: white (the page's darkest step in dark), radius 20, inset 8px by the tray. */
