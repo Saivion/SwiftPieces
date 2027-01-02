@@ -52,7 +52,7 @@ test("the Pro gallery uses decorative skeletons and keeps direct links for scree
     assert.ok(gallery.includes(`href="${segment}/${id}" aria-hidden="true" tabindex="-1"`), id);
   }
   const overview = renderToStaticMarkup(createElement(TryFirst));
-  for (const id of ["wallet-stack", "sprig-cook-tonight", "index-app"]) assert.ok(overview.includes(proCardSrc(id)), id);
+  for (const src of ["/pro-library/screens.webp", proCardSrc("sprig-cook-tonight"), proCardSrc("index-app")]) assert.ok(overview.includes(src), src);
 });
 
 test("each preview URL reflects the current file contents", () => {
