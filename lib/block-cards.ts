@@ -1,6 +1,7 @@
 // One card per block, free and Pro, in the order the library shows them: by category (lib/blocks.ts order), free
 // before Pro inside a category. Built on the server from the registry, so the grid's client chunk never carries it.
 import { blockCategories, blockPath, proBlockUrl, type BlockCategory } from "@/lib/blocks";
+import { proCatalog } from "@/lib/pro-catalog";
 import { getBlocks, getProBlocks, getRegistryItem } from "@/lib/registry";
 import { piecePath } from "@/lib/registry-paths";
 import { SEO_PATTERNS_ON_PRO } from "@/lib/seo-flags";
@@ -64,6 +65,6 @@ export function blockCards(): BlockCard[] {
 /** "4 free patterns and 2 in Pro". */
 export function blockCountsLabel(): string {
   const free = getBlocks().length;
-  const pro = getProBlocks().length;
+  const pro = proCatalog.blocks;
   return `${free} free ${free === 1 ? "pattern" : "patterns"} and ${pro} in Pro`;
 }

@@ -38,7 +38,7 @@ Yes. The registry is public JSON, llms.txt describes every piece, and the MCP se
 
 ### What is SwiftPieces Pro?
 
-A separate paid library for building whole apps: 57 production-ready SwiftUI screens, 79 flows that string them into whole journeys, 21 complete app templates, a Build Kit of agent skills and Pro remixing in the Playground (all 34 apps, remix with AI, keep up to 100 remixes), for $199 once with lifetime access. Its sister product, SwiftPieces Games, is 18 complete iOS games in SwiftUI and Metal for $199, or $329 for both. Both are sold on pro.swiftpieces.com.
+A separate paid library for building whole apps: 66 production-ready SwiftUI screens, 79 flows that string them into whole journeys, 21 complete app templates, a Build Kit of agent skills and Pro remixing in the Playground (all 34 apps, remix with AI, keep up to 100 remixes), for $199 once with lifetime access. Its sister product, SwiftPieces Games, is 18 complete iOS games in SwiftUI and Metal for $199, or $329 for both. Both are sold on pro.swiftpieces.com.
 
 ### Are Screenshot Studio and the Playground free?
 
@@ -83,7 +83,7 @@ Both are free to try in the browser. Screenshot Studio exports with Pro, its add
 
 ## Patterns
 
-Whole sections of an iOS screen: chats, composers, nav and tab bars, lists, settings, forms, sheets, sign-in and checkout, laid out, wired and given their states, themed by SwiftPieces Pro's design system. All 46 come with SwiftPieces Pro and install with a Pro license. All patterns: https://swiftpieces.com/patterns
+Whole sections of an iOS screen: chats, composers, nav and tab bars, lists, settings, forms, sheets, sign-in and checkout, laid out, wired and given their states, themed by SwiftPieces Pro's design system. All 60 come with SwiftPieces Pro and install with a Pro license. All patterns: https://swiftpieces.com/patterns
 
 - [Plan and Usage](https://pro.swiftpieces.com/library/patterns/plan-usage) (Pro): The subscription section of Settings: the plan and its renewal, usage meters that warn near a limit, and the way up. Inside: Plan with its status and renewal, Usage meters that warn near a limit, Upgrade with its states, Manage subscription and restore. Install with a Pro license: `npx swiftpieces add PlanUsageBlock`.
 - [Invite Friends](https://pro.swiftpieces.com/library/patterns/invite-friends) (Pro): A referral section: what both people get, a track that fills as friends join, the invite code to copy or share, and who you invited. Inside: Reward and a track that fills per friend, Invite code you copy, Share invite, Invited friends with their status. Install with a Pro license: `npx swiftpieces add InviteFriendsBlock`.
@@ -153,7 +153,7 @@ Whole sections of an iOS screen: chats, composers, nav and tab bars, lists, sett
 
 ## SwiftPieces Pro
 
-A separate paid library for building whole apps: 57 screens, 79 flows, 21 app templates and a 34-item Build Kit (production-ready SwiftUI screens, flows that string them into whole journeys from first run to settings, complete Xcode projects, and agent skills that build the rest in the same design) at https://pro.swiftpieces.com/library, plus Pro remixing in the Playground at https://swiftpieces.com/apps (all 34 apps, remix any app with AI, keep up to 100 remixes). One plan with lifetime access; plan and pricing: https://pro.swiftpieces.com/pro. Pro MCP endpoint: https://pro.swiftpieces.com/api/mcp (license key required): search_library, get_item, list_kit, get_kit_item, apply_design_skill, apply_recipe.
+A separate paid library for building whole apps: 66 screens, 79 flows, 21 app templates and a 40-item Build Kit (production-ready SwiftUI screens, flows that string them into whole journeys from first run to settings, complete Xcode projects, and agent skills that build the rest in the same design) at https://pro.swiftpieces.com/library, plus Pro remixing in the Playground at https://swiftpieces.com/apps (all 34 apps, remix any app with AI, keep up to 100 remixes). One plan with lifetime access; plan and pricing: https://pro.swiftpieces.com/pro. Pro MCP endpoint: https://pro.swiftpieces.com/api/mcp (license key required): search_library, get_item, list_kit, get_kit_item, apply_design_skill, apply_recipe.
 
 ## AI (https://swiftpieces.com/components/ai)
 

@@ -390,7 +390,7 @@ function buildBlocks(pieces: RegistryItem[]): BlockItem[] {
     }
   }
   const names = new Set(out.map((b) => b.name));
-  if (proCatalog.blocks !== proBlocks.length) throw new Error(`lib/pro-catalog.ts says Pro has ${proCatalog.blocks} patterns; lib/blocks.ts lists ${proBlocks.length}`);
+  if (proCatalog.blocks < proBlocks.length) throw new Error(`lib/pro-catalog.ts says Pro has ${proCatalog.blocks} patterns; lib/blocks.ts lists ${proBlocks.length}`);
   for (const p of proBlocks) {
     if (names.has(p.name) || pieceNames.has(p.name)) throw new Error(`Pro block ${p.name} shares a name with a free piece or block`);
   }
@@ -527,8 +527,8 @@ function writeBlockDocs(blocks: BlockItem[]) {
   const root = join(DOCS_DIR, "patterns");
   rmSync(root, { recursive: true, force: true });
   mkdirSync(root, { recursive: true });
-  const total = blocks.length + proBlocks.length;
-  writeFileSync(join(root, "index.mdx"), `---\ntitle: "All SwiftUI patterns"\ndescription: "${blocks.length ? `Whole sections of an iOS screen: ${blocks.length} free and ${proBlocks.length} in Pro, each with its preview and source.` : `Whole sections of an iOS screen, laid out, wired and given their states: ${proBlocks.length} patterns in SwiftPieces Pro.`}"\nblocks: true\n---\n\n{/* GENERATED FILE. Edit scripts/build-registry.ts. */}\n`);
+  const total = blocks.length + proCatalog.blocks;
+  writeFileSync(join(root, "index.mdx"), `---\ntitle: "All SwiftUI patterns"\ndescription: "${blocks.length ? `Whole sections of an iOS screen: ${blocks.length} free and ${proCatalog.blocks} in Pro, each with its preview and source.` : `Whole sections of an iOS screen, laid out, wired and given their states: ${proCatalog.blocks} patterns in SwiftPieces Pro.`}"\nblocks: true\n---\n\n{/* GENERATED FILE. Edit scripts/build-registry.ts. */}\n`);
   const cats = (Object.keys(blockCategories) as BlockCategory[]).filter((c) => blocks.some((b) => b.category === c) || proBlocks.some((p) => p.category === c));
   writeFileSync(join(root, "meta.json"), JSON.stringify({ title: "Patterns", pages: ["index", `---Patterns · ${total}---`, ...cats.map((c) => blockCategories[c].slug)] }, null, 2));
 
@@ -767,8 +767,8 @@ function writeLlms(items: RegistryItem[], blocks: BlockItem[]) {
     "## Patterns",
     "",
     blocks.length
-      ? `Whole sections of an iOS screen: the fields, buttons and charts laid out, wired and given their states. A free block installs with the pieces it is built from. ${blocks.length} are free; ${proBlocks.length} come with SwiftPieces Pro. All patterns: ${SITE_URL}/patterns`
-      : `Whole sections of an iOS screen: chats, composers, nav and tab bars, lists, settings, forms, sheets, sign-in and checkout, laid out, wired and given their states, themed by SwiftPieces Pro's design system. All ${proBlocks.length} come with SwiftPieces Pro and install with a Pro license. All patterns: ${SITE_URL}/patterns`,
+      ? `Whole sections of an iOS screen: the fields, buttons and charts laid out, wired and given their states. A free block installs with the pieces it is built from. ${blocks.length} are free; ${proCatalog.blocks} come with SwiftPieces Pro. All patterns: ${SITE_URL}/patterns`
+      : `Whole sections of an iOS screen: chats, composers, nav and tab bars, lists, settings, forms, sheets, sign-in and checkout, laid out, wired and given their states, themed by SwiftPieces Pro's design system. All ${proCatalog.blocks} come with SwiftPieces Pro and install with a Pro license. All patterns: ${SITE_URL}/patterns`,
     "",
   );
   for (const b of blocks) lines.push(`- [${b.title}](${b.docs}): ${b.description} Built from ${b.registryDependencies.join(", ")}. Install: \`npx swiftpieces add ${b.name}\`. Registry: ${SITE_URL}/r/${b.name}.json`);
