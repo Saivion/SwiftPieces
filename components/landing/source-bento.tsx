@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PLAN_COVER } from "@/lib/plan-cover";
 import { Reveal } from "@/components/effects/reveal";
 import { Band, LandingHead, Tile } from "@/components/landing/frame";
 import { Parallax, Tilt } from "@/components/sections/stage";
@@ -6,13 +7,6 @@ import { TileShader, type TileShaderMode } from "@/components/landing/tile-shade
 import { getRegistryIndex, getRegistryItem, piecePath } from "@/lib/registry";
 import { categories, categoryTitle } from "@/lib/categories";
 import { cn } from "@/lib/cn";
-
-/*
- * "Source code, not a package", the bento in the MobileShaders way (Saivion, 2026-12-15): words at the
- * top left of each tile, the visual under them, some tiles on live shaders. Not Foundation Light again:
- * the three companions in tile-shader.tsx (contour lines, a dither, a dot screen). Shader tiles are ink
- * in both themes, so their type is white. Four takes (`variant`) while Saivion picks one.
- */
 
 export type BentoVariant = "A" | "B" | "C" | "D" | "E";
 
@@ -885,119 +879,186 @@ function VariantD() {
   );
 }
 
-/* ---------- E: Clear glass (2026-12-16, the C10-Home boards). Tray-and-well tiles, ink and greys, no
-   shaders: a phone with Date Strip and its file, the count, the empty dependencies, both looks, the craft. ---------- */
-/**
- * A tray-and-well tile: the well framed by an 8px tray, radius 28; its words at the top left. It tracks the
- * pointer like the agent scene (Saivion, 2026-12-22), and its visual sits in a `Parallax` layer that drifts with it.
- */
-function WellTile({ href, className, children }: { href?: string; className?: string; children: ReactNode }) {
-  return <Tilt href={href} className={cn("tray-card group relative flex min-w-0 flex-col overflow-hidden text-foreground", className)}>{children}</Tilt>;
-}
-function GlassWords({ title, line }: { title: ReactNode; line: ReactNode }) {
+/** The library, the source file and three ways to try a piece. */
+function FeatureTile({ href, count, title, detail, className, wide, children }: {
+  href: string; count?: number; title: string; detail: string; className: string; wide?: boolean; children: ReactNode;
+}) {
   return (
-    <div className="relative z-10 max-w-[240px] px-[22px] pt-[22px]">
-      <p className="text-[15px] font-medium tracking-[-0.01em]">{title}</p>
-      <p className="mt-1.5 text-[13px] leading-[19px] text-pretty text-muted">{line}</p>
+    <Tilt href={href} className={cn("tray-card group relative flex min-w-0 flex-col overflow-hidden text-foreground transition-colors hover:border-foreground/15 focus-visible:outline-2 focus-visible:outline-offset-2", className)}>
+      <div className="relative z-10 px-6 pt-6">
+        <h3 className={cn(count === undefined && "pr-7", "text-[18px] leading-tight font-semibold tracking-[-0.025em]")}>
+          {count !== undefined && <span className="mb-2 block text-[50px] leading-none font-medium tracking-[-0.055em]">{count} </span>}
+          {title}
+        </h3>
+        <p className={cn("mt-1.5 max-w-[33ch] text-[13px] leading-[19px] text-pretty text-muted", wide && "sm:w-[42%] sm:max-w-[230px]")}>{detail}</p>
+        <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6"
+          className="absolute top-6 right-6 size-[18px] text-subtle transition-colors group-hover:text-foreground">
+          <path d="M4 16 16 4M5 4h11v11" />
+        </svg>
+      </div>
+      <div aria-hidden className={wide ? "relative h-[236px] sm:absolute sm:inset-y-0 sm:right-0 sm:h-auto sm:w-[56%]" : "relative mt-auto h-[160px]"}>
+        <Parallax depth={-6} className="absolute inset-0 grid place-items-center">{children}</Parallax>
+      </div>
+    </Tilt>
+  );
+}
+
+/** Date Strip, Waveform Scrub and Slide to Pay on the same cover as the Pro plans. */
+function ComponentStack() {
+  const bars = [6, 12, 8, 17, 21, 12, 7, 11, 5, 14, 19, 26, 17, 12, 15, 9, 4, 11, 16, 8, 12, 21, 26, 23, 11, 6, 8, 13, 18, 10, 5, 8, 14, 12, 5];
+  return (
+    <div className="relative aspect-[4/3] w-[88%] max-w-[266px] [container-type:inline-size] sm:mt-4 sm:max-w-[296px]">
+      <div className="absolute inset-x-[14%] inset-y-0 -rotate-6 rounded-[13cqw] bg-[#ff786f] bg-cover bg-center shadow-[inset_0_1px_2px_#fff8,0_12px_22px_-12px_#8b1f3055]"
+        style={{ backgroundImage: `url(${PLAN_COVER.still.src})` }} />
+      <div className="absolute top-[7%] left-[2%] flex h-[26%] w-[79%] items-center justify-between rounded-[6cqw] bg-[#fff] px-[3cqw] text-[#0a0a0a] shadow-[0_3px_14px_#46161222] ring-1 ring-[#000]/5 transition-transform duration-500 motion-safe:group-hover:-translate-x-1">
+        {["M", "T", "W", "T", "F", "S", "S"].map((day, i) => (
+          <div key={i} className={cn("grid w-[9cqw] justify-items-center gap-[0.7cqw] rounded-full py-[1.5cqw] font-semibold", i === 3 && "bg-[#111] text-[#fff]")}>
+            <span className="text-[2.9cqw] opacity-75">{day}</span>
+            <span className="text-[4cqw]">{i + 12}</span>
+          </div>
+        ))}
+      </div>
+      <div className="absolute top-[38%] right-0 flex h-[24%] w-[84%] items-center gap-[3cqw] rounded-full bg-[#111] ring-1 ring-[#fff]/15 px-[4.5cqw] text-[#fff] shadow-[0_5px_14px_#39141433] transition-transform duration-500 motion-safe:group-hover:translate-x-1">
+        <svg className="size-[5cqw]" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2Q3 0 5 1L15 7Q17 8 15 9L5 15Q3 16 3 14Z" /></svg>
+        <svg viewBox="0 0 140 32" className="min-w-0 flex-1" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+          {bars.map((h, i) => <path key={i} d={`M${i * 4 + 2} ${16 - h / 2}v${h}`} opacity={i < 16 ? 1 : 0.55} />)}
+          <path d="M64 1v30" stroke="#ff5145" />
+        </svg>
+        <span className="font-mono text-[3.6cqw]">0:18</span>
+      </div>
+      <div className="absolute bottom-[7%] left-[5%] grid h-[26%] w-[74%] place-items-center rounded-full bg-[#f6f6f6] text-[4.2cqw] font-semibold tracking-tight text-[#0a0a0a] shadow-[inset_0_0_0_1px_#fff,0_4px_14px_#48120c30]">
+        <span className="absolute left-[1.6cqw] grid aspect-square h-[82%] place-items-center rounded-full bg-[#fff] shadow-[0_1px_5px_#0002] transition-transform duration-500 motion-safe:group-hover:translate-x-[3cqw]">
+          <svg className="size-[6cqw]" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10h14m-6-6 6 6-6 6" /></svg>
+        </span>
+        Slide to pay
+      </div>
     </div>
   );
 }
-function CodeCard({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("glass rounded-[22px] px-4 py-3.5 font-mono text-[12.5px] leading-[1.6] text-foreground", className)}>{children}</div>;
-}
-/* ---------- 2026-12-18 (Saivion): the file tile shows the editor mid-edit; the light-and-dark tile became
-   the agent tile. ---------- */
-const red = "text-[#ff0000]";
 
-/** The file tile: the editor, mid-edit. One line out, one line in, the cursor on it. */
-function GlassEditor({ className }: { className?: string }) {
-  const rows: [string, string, ""|"del"|"add"|"dim"][] = [
-    ["38", "func release(at x: CGFloat) {", ""],
-    ["39", "  if x > track * 0.9 {", ""],
-    ["40", "    complete()", ""],
-    ["41", "  } else {", ""],
-    ["42", "    springBack()", "del"],
-    ["42", "    snap(to: x > track / 2)", "add"],
-    ["43", "  }", ""],
-    ["44", "}", ""],
-    ["45", "", ""],
-    ["46", "// your copy, your rules", "dim"],
-  ];
+function SwiftSource() {
   return (
-    <div className={cn("glass flex flex-col overflow-hidden rounded-t-[22px]", className)}>
-      <div className="flex h-10 shrink-0 items-center gap-1.5 border-b border-line px-4">
-        {[0, 1, 2].map((i) => <i key={i} className="size-2.5 rounded-full bg-foreground/15" />)}
-        <span className="ml-3 rounded-[8px] bg-foreground/[0.06] px-2 py-0.5 font-mono text-[11.5px]">SlideToPay.swift</span>
-        <span className="font-mono text-[11.5px] text-subtle">CheckoutView.swift</span>
-        <span className="ml-auto text-[11px] text-subtle">Edited</span>
+    <div className="glass absolute -bottom-3 left-1/2 h-[148px] w-[86%] max-w-[366px] -translate-x-1/2 overflow-hidden rounded-t-[18px] font-mono [container-type:inline-size]">
+      <div className="relative flex h-9 items-center justify-center gap-1.5 border-b border-line text-[11px] text-muted">
+        <span className="absolute left-4 flex gap-1">{[0, 1, 2].map((i) => <i key={i} className="size-2 rounded-full bg-foreground/15" />)}</span>
+        Checkout.swift
       </div>
-      <div className="py-3 font-mono text-[12.5px] leading-[1.75]">
-        {rows.map(([n, code, k], i) => (
-          <p key={i} className={cn("flex gap-4 px-4 whitespace-pre", k === "del" && "bg-[#ff0000]/[0.07] text-subtle line-through decoration-[#ff0000]/50", k === "add" && "bg-foreground/[0.05]", k === "dim" && "text-subtle")}>
-            <span className={cn("w-5 shrink-0 text-right text-subtle", k === "del" && red)}>{k === "del" ? "−" : k === "add" ? "+" : n}</span>{code}
-            {k === "add" && <i className="ml-0.5 inline-block h-[16px] w-[2px] translate-y-[3px] animate-pulse bg-[#ff0000]" />}
-          </p>
+      <div className="pt-3 text-[clamp(10px,3.7cqw,12px)] leading-[20px] whitespace-pre">
+        {["@State private var paid = false", "SlideToPay(isComplete: $paid) {", "    submitOrder()", "}"].map((line, i) => (
+          <div key={i} className={cn("flex items-center", i === 1 && "bg-foreground/5")}>
+            <span className="w-[11%] shrink-0 text-center text-subtle">{i + 1}</span>
+            {line}{i === 2 && <i className="ml-0.5 h-3.5 w-0.5 bg-[#ff362a]" />}
+          </div>
         ))}
       </div>
     </div>
   );
 }
 
-
-/** The agent tile (Saivion, 2026-12-18, in place of light and dark): the ask, and the MCP install as the reply. */
-function AgentAsk({ className }: { className?: string }) {
+function DialPreview() {
   return (
-    <div className={cn("flex flex-col gap-2 text-[12.5px]", className)}>
-      <p className="self-end rounded-[16px] rounded-br-[6px] bg-foreground/[0.07] px-3.5 py-2">Add a slide to pay to checkout</p>
-      <div className="glass self-start rounded-[16px] rounded-bl-[6px] px-3.5 py-2.5">
-        <p className="font-mono text-[11.5px] text-subtle">install_piece(&quot;SlideToPay&quot;)</p>
-        <p className="mt-1 flex items-center gap-2"><i className="size-1.5 rounded-full bg-[#ff0000]" />Added SlideToPay.swift</p>
+    <div className="absolute top-4 size-[202px] rounded-full bg-surface-2 [html:not(.light)_&]:bg-[#202020] shadow-[0_0_0_1px_var(--line),0_6px_28px_#0001]">
+      <svg viewBox="0 0 200 200" fill="none" className="size-full">
+        <circle cx="100" cy="100" r="86" stroke="currentColor" strokeOpacity=".14" strokeWidth="7" />
+        <g className="transition-opacity duration-300 motion-safe:group-hover:opacity-90">
+          <circle cx="100" cy="100" r="86" stroke="#ff392e" strokeWidth="7" strokeLinecap="round" pathLength="60" strokeDasharray="10 50" transform="rotate(-90 100 100)" />
+          <circle cx="174.48" cy="57" r="10" fill="#fff" stroke="#0001" className="drop-shadow-sm" />
+        </g>
+        <circle cx="100" cy="100" r="72" stroke="currentColor" strokeOpacity=".45" strokeWidth="5" pathLength="600" strokeDasharray="1 9" />
+        <circle cx="100" cy="100" r="71" stroke="currentColor" strokeWidth="8" pathLength="600" strokeDasharray="2 48" />
+      </svg>
+      <span className="absolute inset-0 grid place-items-center text-[32px] font-medium tracking-[-0.045em] tabular-nums">10:00</span>
+    </div>
+  );
+}
+
+/** Both the CLI and a coding agent add Swift source to the project. */
+function InstallOptions() {
+  return (
+    <>
+      <div className="absolute inset-0 [background:radial-gradient(var(--line-strong)_1px,transparent_1px)_center/12px_12px] [mask-image:linear-gradient(transparent,#000_52%)]" />
+      <div className="relative flex aspect-[268/104] w-[85%] max-w-[268px] items-center justify-between [container-type:inline-size]">
+        <svg className="absolute inset-0 size-full" viewBox="0 0 268 104" fill="none" stroke="currentColor" strokeWidth="1.4">
+          <path d="M104 25h24q15 0 21 14t23 13h36M104 79h24q15 0 21-14t23-13" opacity=".4" strokeDasharray="3 3" />
+          <g stroke="none" fill="#ff4038">
+            <circle cx="134" cy="25.6" r="3" />
+            <circle cx="181" cy="52" r="3" className="transition-transform duration-500 motion-safe:group-hover:translate-x-3" />
+          </g>
+        </svg>
+        <div className="relative grid w-[40%] gap-[5cqw] text-[12px] font-semibold">
+          <div className="glass flex h-[15cqw] items-center gap-2 rounded-[14px] px-[5.5cqw]">
+            <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m4 5 7 7-7 7m9 0h7" /></svg>
+            CLI
+          </div>
+          <div className="glass flex h-[15cqw] items-center gap-2 rounded-[14px] px-[5.5cqw]">
+            <svg viewBox="0 0 24 24" className="size-[18px]" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M10.5 3.5c1.4 6.5 2.5 7.5 9 9-6.5 1.5-7.6 2.5-9 9-1.4-6.5-2.5-7.5-9-9 6.5-1.5 7.6-2.5 9-9Z" fill="currentColor" />
+              <path d="M19 2v5m-2.5-2.5h5" />
+            </svg>
+            MCP
+          </div>
+        </div>
+        <svg className="relative -mr-[2.5%] w-[27%] drop-shadow-[0_5px_6px_#0001]" viewBox="0 0 73 86" fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 1H42L65 24V66Q65 77 54 77H12Q1 77 1 66V12Q1 1 12 1Z" stroke="var(--line-strong)" fill="var(--surface-2)" />
+          <path d="M42 1V15Q42 24 51 24H65Z" fill="var(--line-strong)" />
+          <path d="m23 37-8 8 8 8m20-16 8 8-8 8m-7-20-6 24" stroke="currentColor" strokeWidth="3" />
+          <circle cx="60" cy="72" r="11" fill="currentColor" stroke="var(--surface-2)" strokeWidth="2" />
+          <path d="m55.5 72 3 3 6-6" stroke="var(--surface-2)" strokeWidth="1.5" />
+        </svg>
+      </div>
+    </>
+  );
+}
+
+/** Keep both appearances legible regardless of the page's own theme. */
+function ChartThemes() {
+  const curve = "M0 81C13 81 15 64 26 64S40 72 50 72 66 44 77 44 94 75 110 75 124 59 139 59 154 68 166 68 180 37 193 37 207 61 219 61 240 41 256 41";
+  return (
+    <div className="[--split:50%] motion-safe:group-hover:[--split:38%] motion-safe:group-focus-visible:[--split:38%] relative aspect-[256/106] w-[82%] max-w-[264px] overflow-hidden rounded-[20px] shadow-[0_4px_16px_#0001,0_14px_28px_-16px_#0003] ring-1 ring-foreground/15">
+      {[false, true].map((dark) => (
+        <div key={String(dark)} className={cn("absolute inset-0", dark
+          ? "bg-[#151515] text-[#fff] [clip-path:inset(0_0_0_var(--split))] transition-[clip-path] duration-500"
+          : "bg-[#fff] text-[#101010]")}>
+          <svg className="size-full" viewBox="0 0 256 106" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+            <g strokeWidth="1.8">
+              {dark ? <path d="M239 24a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z" /> : (
+                <><circle cx="24" cy="23" r="4.5" /><path d="M24 13v2m0 16v2M14 23h2m16 0h2M17 16l1.5 1.5m11 11L31 30M17 30l1.5-1.5m11-11L31 16" /></>
+              )}
+            </g>
+            <path d="M0 49h256M0 76h256" strokeDasharray="1 5" opacity=".22" />
+            <path d={curve + "V106H0Z"} stroke="none" fill="currentColor" opacity=".14" className="[mask-image:linear-gradient(#000_35%,transparent)]" />
+            <path d={curve} strokeWidth="2.5" />
+          </svg>
+        </div>
+      ))}
+      <div className="absolute inset-y-0 left-[var(--split)] flex w-px items-center justify-center bg-[#aaa] transition-[left] duration-500">
+        <div className="flex h-7 w-3 shrink-0 items-center justify-center rounded-full bg-[#fff] shadow-md ring-1 ring-[#000]/15">
+          <span className="h-3 w-1 rounded-sm border-x border-[#777]" />
+        </div>
       </div>
     </div>
   );
 }
+
 function VariantE() {
   const { total, byCat } = useCounts();
   return (
     <>
-      <WellTile href={pageOf("SlideToPay")} className="h-[440px] md:col-span-8">
-        <GlassWords {...T.file} />
-        {/* Runs 16px past the well's bottom edge, so drifting up never shows its foot. */}
-        <Parallax depth={10} className="absolute right-6 -bottom-4 left-6 md:left-[38%]">
-          <GlassEditor className="h-[346px]" />
-        </Parallax>
-      </WellTile>
-      <WellTile href="/components" className="h-[260px] md:col-span-4 md:h-[440px]">
-        <GlassWords {...T.count} />
-        <Parallax depth={10} className="relative mt-auto flex items-baseline gap-3 px-[22px] pb-[22px]">
-          <span className="text-[72px] leading-none tracking-[-0.05em] tabular-nums">{total}</span>
-          <span className="text-[13px] text-muted">pieces in {byCat.length} categories</span>
-        </Parallax>
-      </WellTile>
-      <WellTile className="h-[300px] md:col-span-4">
-        <GlassWords {...T.deps} />
-        <Parallax depth={10} className="mx-[22px] mt-auto mb-[22px]">
-          <CodeCard>
-            <p>dependencies: [</p>
-            <p className="pl-4 text-subtle">// nothing</p>
-            <p>]</p>
-          </CodeCard>
-        </Parallax>
-      </WellTile>
-      <WellTile href="/docs/mcp" className="h-[300px] md:col-span-4">
-        <GlassWords {...T.agent} />
-        <Parallax depth={10} className="mx-[22px] mt-auto mb-[22px]">
-          <AgentAsk />
-        </Parallax>
-      </WellTile>
-      <WellTile href={pageOf("TimerDial")} className="h-[300px] md:col-span-4">
-        <GlassWords {...T.done} />
-        <Parallax depth={10} className="relative mt-auto px-[22px] pb-[22px]">
-          <ul className="flex flex-wrap gap-1.5">
-            {CHIPS.map((c) => <li key={c} className="chip h-7 rounded-[11px] px-2.5 text-[12.5px]">{c}</li>)}
-          </ul>
-        </Parallax>
-      </WellTile>
+      <FeatureTile wide count={total} title="SwiftUI components" detail={`Explore ${byCat.length} categories, from buttons and sliders to charts and gestures.`} href="/components" className="sm:col-span-2 sm:min-h-[300px] lg:col-span-7">
+        <ComponentStack />
+      </FeatureTile>
+      <FeatureTile count={1} title="Swift file per component" detail="Edit the source in Xcode without adding a package or SDK." href={pageOf("SlideToPay")} className="lg:col-span-5">
+        <SwiftSource />
+      </FeatureTile>
+      <FeatureTile title="Live previews" detail="Try gestures in your browser, like dragging the dial to set a timer." href={pageOf("TimerDial")} className="lg:col-span-4">
+        <DialPreview />
+      </FeatureTile>
+      <FeatureTile title="CLI and MCP" detail="Add a component from the terminal or ask your coding agent to install it." href="/docs/installation" className="lg:col-span-4">
+        <InstallOptions />
+      </FeatureTile>
+      <FeatureTile title="Light and dark modes" detail="Preview the same chart against both backgrounds before you ship." href={pageOf("ScrubChart")} className="lg:col-span-4">
+        <ChartThemes />
+      </FeatureTile>
     </>
   );
 }
@@ -1007,9 +1068,9 @@ const VARIANTS: Record<BentoVariant, (p: { set?: BentoSet; opt?: keyof typeof TO
 export function SourceBento({ variant = "E", set = 1, opt = 9 }: { variant?: BentoVariant; set?: BentoSet; opt?: keyof typeof TOP_OPTS }) {
   const Body = VARIANTS[variant];
   return (
-    <Band>
-      <LandingHead title="Source code, not a package." muted="Yours to read and change." body="Every piece is one Swift file in your project. Nothing to update, nothing to lock you in." />
-      <Reveal className="grid gap-4 md:grid-cols-12">
+    <Band id="included">
+      <LandingHead title="What’s included for free" body="SwiftUI source you can edit and ship in any app for iOS 17 and up." />
+      <Reveal className={cn("grid gap-4", variant === "E" ? "sm:grid-cols-2 lg:grid-cols-12" : "md:grid-cols-12")}>
         <Body set={set} opt={opt} />
       </Reveal>
     </Band>

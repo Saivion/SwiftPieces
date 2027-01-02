@@ -17,7 +17,7 @@ import { prefetchSearch } from "@/components/search/search-dialog";
 import type { Promo } from "@/lib/promo";
 import { ICON_STUDIO_PUBLIC } from "@/lib/icon-studio/release";
 
-type NavLink = { label: string; href: string; badge?: string };
+type NavLink = { label: string; href: string; badge?: "Pro" | "New" };
 type MenuItem = NavLink & { desc: string; icon: Parameters<typeof SectionIcon>[0]["kind"]; /** The icon's colour, when it isn't the text's. */ tone?: string; /** How many it holds, on the right of the row. */ count?: number };
 type MenuGroup = { label: string; items: MenuItem[] };
 type Menu = {
@@ -43,16 +43,16 @@ const library: MenuItem[] = [
   { label: "Games", href: pro.games, desc: "Complete iOS games, ready to reskin and ship", icon: "games", badge: "New" },
 ];
 const create: MenuItem[] = [
-  { label: "Screenshot Studio", href: "/create/screenshots", desc: "App Store screenshots in every size", icon: "screens", badge: "New", tone: "text-[#ff0000]" },
+  { label: "Screenshot Studio", href: "/create/screenshots", desc: "App Store screenshots in every size", icon: "screens", tone: "text-[#ff0000]" },
   // App Icon Studio returns here once it is finalized (lib/icon-studio/release.ts).
-  ...(ICON_STUDIO_PUBLIC ? [{ label: "App Icon Studio", href: "/create/app-icons", desc: "A Liquid Glass app icon, ready for Xcode", icon: "iconstudio", badge: "New", tone: "text-[#ff0000]" } as MenuItem] : []),
-  { label: "Apps", href: "/apps", desc: "Remix real app screens in the Playground", icon: "playground", badge: "Beta", tone: "text-[#ff0000]" },
+  ...(ICON_STUDIO_PUBLIC ? [{ label: "App Icon Studio", href: "/create/app-icons", desc: "A Liquid Glass app icon, ready for Xcode", icon: "iconstudio", tone: "text-[#ff0000]" } as MenuItem] : []),
+  { label: "Apps", href: "/apps", desc: "Remix real app screens in the Playground", icon: "playground", tone: "text-[#ff0000]" },
   { label: "Styles", href: "/styles", desc: "Make one theme for every screen and app", icon: "style", tone: "text-[#ff0000]" },
   // Saivion's own store: a one-off logo for the app you build here. Opens tinypersonas.com.
   { label: "App icons", href: "https://tinypersonas.com", desc: "A one-off logo for your app, by TinyPersonas", icon: "appicon", tone: "text-[#ff0000]" },
 ];
 
-const menus: Menu[] = [
+const sections: Menu[] = [
   { label: "Explore", href: "/components", also: ["/playground"], items: [...library, ...create], groups: [{ label: "Library", items: library }, { label: "Create", items: create }] },
   {
     label: "Resources",
@@ -70,9 +70,8 @@ const menus: Menu[] = [
 ];
 
 /** Create is its own page (every tool on one screen); Pro stays a direct link. */
-const links: NavLink[] = [{ label: "Create", href: "/create", badge: "New" }, { label: "Pro", href: "/pro" }];
+const links: NavLink[] = [{ label: "Create", href: "/create" }, { label: "Pro", href: "/pro" }];
 
-/** A menu item's badge: Pro items wear the Pro tag (the Playground's, beside a Pro app), the rest New or Beta. */
 function Badge({ label }: { label?: string }) {
   if (!label) return null;
   return label === "Pro" ? <ProBadge size="sm" /> : <NewBadge>{label}</NewBadge>;
@@ -103,14 +102,10 @@ function MenuRow({ item: l, active, onPick }: { item: MenuItem; active: boolean;
  * `docked` is the docs variant: a solid full-width bar with a hairline under it that never condenses
  * into the floating pill, because the docs sidebar sits directly beneath it.
  */
-/**
- * `fresh` is how many pieces carry the New badge right now (every piece added in the last 30 days, 0 when none
- * is). The layouts read it on the server, so the registry never reaches this client chunk.
- */
 /** Pages that open with the Pro bar. */
 const PROMO_PATHS = new Set(["/", "/pro"]);
 
-export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: { star?: ReactNode; starMobile?: ReactNode; docked?: boolean; fresh?: number; promo?: Promo | null }) {
+export function Navbar({ star, starMobile, docked = false, promo }: { star?: ReactNode; starMobile?: ReactNode; docked?: boolean; promo?: Promo | null }) {
   const pathname = usePathname();
   // The Pro bar opens only the home page and /pro. Elsewhere the page's own content comes first in the HTML, and
   // each page ends on its own Pro section (docs/seo/CHANGELOG-2026-11.md, A4).
@@ -135,9 +130,6 @@ export function Navbar({ star, starMobile, docked = false, fresh = 0, promo }: {
   }, [open]);
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : !href.startsWith("http") && pathname.startsWith(href));
-  // Components carries a New badge while a wave of pieces is fresh (the docs sidebar shows the count).
-  const withFresh = (l: MenuItem) => (l.href === "/components" && fresh > 0 ? { ...l, badge: "New" } : l);
-  const sections = menus.map((m) => ({ ...m, items: m.items.map(withFresh), groups: m.groups?.map((g) => ({ ...g, items: g.items.map(withFresh) })) }));
   /** One plain link in the desktop pill group. */
   const navLink = (l: (typeof links)[number]) => (
     <li key={l.href}>

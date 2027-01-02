@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
-import { NewBadge } from "@/components/ui/new-badge";
 import { SectionIcon } from "@/components/docs/section-icons";
 import { DuoIcon, type DuoName } from "@/components/icons/duo";
 import { display } from "@/components/landing/type";
@@ -16,7 +15,7 @@ import { ICON_STUDIO_PUBLIC } from "@/lib/icon-studio/release";
  * way wear a dashed one.
  */
 
-type Status = "live" | "beta" | "new" | "soon";
+type Status = "live" | "soon";
 export type Tool = { id: string; name: string; status: Status; line: string; href?: string; icon: ReactNode };
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" } as const;
@@ -26,23 +25,18 @@ export const SCREENSHOTS_PATH = "/create/screenshots";
 export const ICON_STUDIO_PATH = "/create/app-icons";
 
 export const tools: Tool[] = [
-  { id: "screenshots", name: "Screenshot Studio", status: "new", href: SCREENSHOTS_PATH, line: "Frame your screens into App Store sets and export every size Apple asks for.", icon: <Ico name="images" /> },
-  { id: "playground", name: "Playground", status: "beta", href: "/apps", line: "Remix real App Store screens as SwiftUI, live in the browser.", icon: <SectionIcon kind="playground" tone="text-current" /> },
+  { id: "screenshots", name: "Screenshot Studio", status: "live", href: SCREENSHOTS_PATH, line: "Frame your screens into App Store sets and export every size Apple asks for.", icon: <Ico name="images" /> },
+  { id: "playground", name: "Playground", status: "live", href: "/apps", line: "Remix real App Store screens as SwiftUI, live in the browser.", icon: <SectionIcon kind="playground" tone="text-current" /> },
   { id: "styles", name: "Styles", status: "live", href: "/styles", line: "Pick fonts, colours and corners once and every screen follows.", icon: <SectionIcon kind="style" tone="text-current" /> },
   { id: "icons", name: "App Icons", status: "soon", line: "A one-off app icon made by hand, by TinyPersonas.", icon: <SectionIcon kind="appicon" tone="text-current" /> },
   { id: "shaders", name: "Shader Lab", status: "soon", line: "Tune SwiftUI Metal shaders on a live phone and copy the function.", icon: <Ico name="circle-half" /> },
   // Hidden from /create until finalized (lib/icon-studio/release.ts): not in the grid, not even as Soon.
-  { id: "iconstudio", name: "App Icon Studio", status: ICON_STUDIO_PUBLIC ? "new" : "soon", href: ICON_STUDIO_PUBLIC ? ICON_STUDIO_PATH : undefined, line: "Turn your logo into a Liquid Glass app icon, ready for Xcode.", icon: <Ico name="pen-nib" /> },
+  { id: "iconstudio", name: "App Icon Studio", status: ICON_STUDIO_PUBLIC ? "live" : "soon", href: ICON_STUDIO_PUBLIC ? ICON_STUDIO_PATH : undefined, line: "Turn your logo into a Liquid Glass app icon, ready for Xcode.", icon: <Ico name="pen-nib" /> },
   { id: "springs", name: "Motion Lab", status: "soon", line: "Shape springs and transitions by feel, then copy one line of Swift.", icon: <Ico name="wave-sine" /> },
 ];
 const by = (id: string) => tools.find((t) => t.id === id)!;
 
-const tag: Record<Status, ReactNode> = {
-  live: null,
-  beta: <NewBadge>Beta</NewBadge>,
-  new: <NewBadge />,
-  soon: <span className="inline-flex h-5 items-center rounded-[8.5px] border border-[var(--line-strong)] px-2 text-[11px] font-medium whitespace-nowrap text-subtle">Soon</span>,
-};
+const soonBadge = <span className="inline-flex h-5 items-center rounded-[8.5px] border border-[var(--line-strong)] px-2 text-[11px] font-medium whitespace-nowrap text-subtle">Soon</span>;
 
 /* ---------- the drawing behind each pill ---------- */
 
@@ -139,8 +133,8 @@ function Tile({ t, big, className, panel }: { t: Tool; big?: boolean; className?
       </div>
       <div className="px-3.5 pt-3 pb-2.5">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-[16px] font-medium tracking-[-0.01em] whitespace-nowrap text-foreground">{t.status === "soon" ? <><span aria-hidden className="blur-[5px] select-none">{t.name}</span><span className="sr-only">Unreleased tool</span></> : t.name}{t.status === "soon" ? null : tag[t.status]}</h2>
-          {t.href ? <OpenMark /> : t.status === "soon" ? tag.soon : null}
+          <h2 className="flex items-center gap-2 text-[16px] font-medium tracking-[-0.01em] whitespace-nowrap text-foreground">{t.status === "soon" ? <><span aria-hidden className="blur-[5px] select-none">{t.name}</span><span className="sr-only">Unreleased tool</span></> : t.name}</h2>
+          {t.href ? <OpenMark /> : t.status === "soon" ? soonBadge : null}
         </div>
         <p aria-hidden={t.status === "soon" || undefined} className={cn("mt-1 text-[13.5px] leading-[21px] text-muted sm:line-clamp-1", t.status === "soon" && "blur-[4px] select-none")}>{t.line}</p>
       </div>

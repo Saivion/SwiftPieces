@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { DoorLock } from "@/components/advent/door-lock";
 import { doorOf } from "@/lib/advent";
 import { doorMetadata } from "@/lib/advent-metadata";
-import { NewBadge } from "@/components/ui/new-badge";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -77,7 +76,6 @@ export default async function Page(props: Props) {
   const wide =
     isIndex || isBlocksIndex || Boolean(proType) || Boolean(proBlock);
   const hasToc = !wide && page.data.toc.length > 0;
-  const fresh = item?.isNew || block?.isNew || proBlock?.isNew;
   // A block page ends with its neighbours: the same category first, then the rest.
   const related =
     block || proBlock
@@ -119,11 +117,10 @@ export default async function Page(props: Props) {
         />
         <DocsTitle
           className={
-            fresh || proType === "game" ? "flex items-center gap-3" : undefined
+            proType === "game" ? "flex items-center gap-3" : undefined
           }
         >
           {page.data.title}
-          {fresh ? <NewBadge /> : null}
           {/* The Games page under Explore Pro wears the Games badge, as Pro's game guides do. */}
           {proType === "game" ? (
             <ProBadge tone="games" label="Games" className="tracking-normal" />

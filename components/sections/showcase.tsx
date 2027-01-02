@@ -1,5 +1,4 @@
 "use client";
-import { NewBadge } from "@/components/ui/new-badge";
 import { HoverLink } from "@/components/ui/hover-link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { RegistryIndexEntry } from "@/lib/registry-schema";
@@ -85,7 +84,7 @@ function useMasonry(ratios: number[]) {
 
 /**
  * One card (Graphite's library card): the live preview on a panel inset in a tray, the name under it
- * with the New badge, or the category, on the right. The whole card is the link and lifts to the
+ * with the category on the right. The whole card is the link and lifts to the
  * raised surface on hover.
  */
 export function ComponentCard({ item, style }: { item: RegistryIndexEntry; style?: CSSProperties }) {
@@ -109,7 +108,7 @@ export function ComponentCard({ item, style }: { item: RegistryIndexEntry; style
         {/* A fixed-height caption (CAPTION above), so masonry knows every card's height without measuring. */}
         <span className="flex h-10 items-center justify-between gap-3 px-3 pt-1">
           <span className="truncate text-[14px] font-medium text-foreground">{item.title}</span>
-          {item.isNew ? <NewBadge /> : <span className="shrink-0 text-[12.5px] text-subtle">{categoryTitle(item.category)}</span>}
+          <span className="shrink-0 text-[12.5px] text-subtle">{categoryTitle(item.category)}</span>
         </span>
       </HoverLink>
     </RevealItem>
@@ -208,10 +207,10 @@ export function ShowcaseGrid({ items: source, filters = true, limit, narrow, ble
   const items = useMemo(() => (now === null ? source : source.filter((i) => !isLocked(i.added, now))), [source, now]);
   // New pieces, newest drop first (ties keep registry order), so today's door always leads.
   const fresh = useMemo(() => items.filter((i) => i.isNew).sort((a, b) => (b.added ?? "").localeCompare(a.added ?? "")), [items]);
-  // "New" sits right after "All" while anything is new; it disappears with the last badge.
+  // "New" sits right after "All" while anything is new.
   const cats = useMemo(() => ["all", ...(fresh.length ? ["new"] : []), ...Array.from(new Set(items.map((i) => i.category)))], [items, fresh]);
   const count = (c: string) => (c === "all" ? items.length : c === "new" ? fresh.length : items.filter((i) => i.category === c).length);
-  // On All, the new pieces lead the one grid (with its New badges), then everything else in registry order.
+  // On All, the new pieces lead the one grid, then everything else in registry order.
   const all = useMemo(() => [...fresh, ...items.filter((i) => !i.isNew)], [items, fresh]);
   const shown = useMemo(() => {
     const f = cat === "all" ? (filters ? all : items) : cat === "new" ? fresh : items.filter((i) => i.category === cat);

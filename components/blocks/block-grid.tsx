@@ -7,7 +7,6 @@ import { PiecePreview } from "@/components/previews";
 import { BlockLoop } from "./block-loop";
 import { FilterButton, FilterPill } from "@/components/sections/showcase";
 import { RevealGroup, RevealItem } from "@/components/effects/reveal";
-import { NewBadge } from "@/components/ui/new-badge";
 import { ProBadge } from "@/components/ui/pro-badge";
 import { cn } from "@/lib/cn";
 
@@ -31,10 +30,7 @@ export function BlockCard({ card, priority = false }: { card: Card; priority?: b
       <div className="flex grow flex-col px-3.5 pt-5 pb-4 sm:px-4">
         <p className="flex items-center gap-2 text-[12.5px] text-subtle">
           <span>{card.categoryTitle} · {pro ? "Pro" : "Free"}</span>
-          <span className="ml-auto flex items-center gap-1.5">
-            {card.isNew ? <NewBadge /> : null}
-            {pro ? <ProBadge size="sm" /> : null}
-          </span>
+          {pro ? <ProBadge size="sm" className="ml-auto" /> : null}
         </p>
         <p className="mt-2 text-[22px] leading-[1.15] font-normal tracking-[-0.025em]">{card.title}</p>
         <p className="mt-2 line-clamp-2 text-[14.5px] leading-[23px] text-pretty text-muted">{card.summary}</p>

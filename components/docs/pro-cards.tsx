@@ -68,7 +68,7 @@ export function ProCardGrid({ type }: { type: ProCardType }) {
                 <div className="mt-2 flex items-center justify-between gap-3">
                   <span className="flex min-w-0 items-center gap-2.5">
                     <p className="p-item min-w-0 truncate">{card.title}</p>
-                    {card.isNew ? <NewBadge /> : null}
+                    {type === "template" && card.isNew ? <NewBadge /> : null}
                   </span>
                   <External className="shrink-0 text-subtle transition-colors duration-300 group-hover:text-foreground" />
                 </div>

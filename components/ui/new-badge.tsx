@@ -1,8 +1,8 @@
 import { cn } from "@/lib/cn";
 
 /**
- * Small badge for something that just launched (pieces shipped in the last 30 days, the Library's New
- * count) or is still in Beta. Clear glass (2026-12-16): the one outline chip (brand `.chip-outline`),
+ * Marks new templates and games, and the latest changelog entry.
+ * Clear glass (2026-12-16), the one outline chip (brand `.chip-outline`),
  * ink label inside a strong hairline, radius 8 at 20px tall. No pink pill, no tint.
  * `solid` is for a badge laid over a preview, where a hairline would get lost: a glass chip.
  */

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/effects/reveal";
 import { ProBadge } from "@/components/ui/pro-badge";
-import { NewBadge } from "@/components/ui/new-badge";
 import { MoreLink } from "@/components/landing/link";
 import { gap, heading } from "@/components/landing/type";
 import { PreviewFrame } from "@/components/previews/frame";
@@ -230,7 +229,7 @@ function BentoTile({ p, wide }: { p: BentoPiece; wide?: boolean }) {
         </PreviewFrame>
       }
     >
-      <Caption meta={<>Component · {categoryTitle(item.category)}{item.isNew ? <NewBadge /> : null}</>} title={item.title} text={p.text} facts={wide ? p.facts : undefined} />
+      <Caption meta={<>Component · {categoryTitle(item.category)}</>} title={item.title} text={p.text} facts={wide ? p.facts : undefined} />
     </TileCard>
   );
 }
