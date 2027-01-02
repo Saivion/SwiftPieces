@@ -51,7 +51,7 @@ function Skeleton({ w, className }: { w: string; className?: string }) {
 
 export function AgentSection({ variant = "C", screen = 1, piece = "amount" }: { variant?: AgentVariant; screen?: AgentScreen; piece?: AgentPiece } = {}) {
   return (
-    <Band>
+    <Band id="mcp">
       <LandingHead
         title="Ask your agent for a piece."
         muted="It finds it and wires it in."

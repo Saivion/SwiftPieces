@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { FoundationLight } from "@/components/visual/foundation-light";
 import { Parallax, Tilt } from "@/components/sections/stage";
+import { AgentChat } from "./agent-chat";
+import { AmountPhone } from "./amount-phone";
 import { cn } from "@/lib/cn";
 
 /*
@@ -168,24 +170,8 @@ function Phone({ screen, className }: { screen: AgentScreen; className?: string 
 
 /* Round 2 (Saivion, 3:57 PM: "change the component"): other pieces in the same layout C. Each has its
    own conversation and a small app screen built round the piece's real still. */
-type PieceDemo = { slug: string; app: string; title: string; ask: string; done: string; ask2: string; done2: string; top: ReactNode; bottom?: ReactNode; /** Drawn in place of the piece's still (Clear glass: no old red stills). */ body?: ReactNode };
-const PIECES: Record<string, PieceDemo> = {
-  amount: {
-    slug: "amount-field", app: "cash-app", title: "Send",
-    ask: "Add an amount field to the send screen, with quick amounts.",
-    done: "Added Amount Field to the send screen. It grows as you type, caps at your balance and offers $20, $50 and $100.",
-    ask2: "Show the limit in a quiet pill.",
-    done2: "Done. The limit reads Up to $2,500 under the amount.",
-    top: <div className="glass mb-2 flex items-center gap-2.5 rounded-[14px] p-2.5"><span className="grid size-8 place-items-center rounded-full bg-fill text-[10px] text-muted">MC</span><div><p className="text-[12px] font-medium">To Maya Chen</p><p className="text-[10.5px] text-subtle">Always · Friends</p></div></div>,
-    body: (
-      <div className="flex flex-col items-center pt-6 pb-2">
-        <p className="text-[46px] leading-none font-normal tracking-[-0.04em] tabular-nums">$500</p>
-        <span className="mt-4 rounded-[10px] bg-fill px-2.5 py-1 text-[11px] text-muted">Up to $2,500</span>
-        <div className="mt-3 flex gap-1.5">{["$20", "$50", "$100"].map((a) => <span key={a} className="rounded-[10px] bg-fill px-2.5 py-1 text-[11px] text-muted tabular-nums">{a}</span>)}</div>
-      </div>
-    ),
-    bottom: <div className="mt-6 rounded-[18px] bg-foreground py-3 text-center text-[13px] font-medium text-background">Send</div>,
-  },
+type PieceDemo = { slug: string; app: string; title: string; ask: string; done: string; ask2: string; done2: string; top: ReactNode; bottom?: ReactNode };
+const PIECES = {
   dates: {
     slug: "date-strip", app: "stays-app", title: "Pick a date",
     ask: "Put a week date strip at the top of the booking screen.",
@@ -223,8 +209,8 @@ const PIECES: Record<string, PieceDemo> = {
       </div>
     ),
   },
-};
-export type AgentPiece = keyof typeof PIECES;
+} satisfies Record<string, PieceDemo>;
+export type AgentPiece = "amount" | keyof typeof PIECES;
 
 function PieceStill({ slug, className }: { slug: string; className?: string }) {
   return (
@@ -242,13 +228,13 @@ function PiecePhone({ d, className }: { d: PieceDemo; className?: string }) {
     <div className={cn("flex flex-col overflow-hidden rounded-[44px] border-[5px] border-foreground bg-background px-3.5 pt-11 [&>*]:shrink-0", className)}>
       <p className="mb-3 text-center text-[13px] font-medium">{d.title}</p>
       {d.top}
-      {d.body ?? <PieceStill slug={d.slug} className="rounded-[14px]" />}
+      <PieceStill slug={d.slug} className="rounded-[14px]" />
       {d.bottom}
     </div>
   );
 }
 
-function PieceScene({ piece }: { piece: AgentPiece }) {
+function PieceScene({ piece }: { piece: keyof typeof PIECES }) {
   const d = PIECES[piece];
   return (
     <Stage tilt className="px-4 pt-12 sm:px-12 lg:px-20">
@@ -390,6 +376,24 @@ function VariantD() {
 const VARIANTS: Record<AgentVariant, (p: { screen?: AgentScreen }) => ReactNode> = { A: VariantA, B: VariantB, C: VariantC, D: VariantD };
 
 export function AgentScene({ variant = "C", screen = 1, piece }: { variant?: AgentVariant; screen?: AgentScreen; piece?: AgentPiece }) {
+  if (piece === "amount") {
+    return (
+      <AgentChat
+        project="cash-app"
+        turns={[
+          {
+            ask: "Add an amount field to the Send screen.",
+            answer: <>I added <strong>Amount Field</strong> with shortcuts for $20, $50 and $100.</>,
+          },
+          {
+            ask: "Can you show the sending limit too?",
+            answer: <>I put <strong>“Up to $2,500”</strong> just below the amount.</>,
+          },
+        ]}
+        phone={<AmountPhone />}
+      />
+    );
+  }
   if (piece) return <PieceScene piece={piece} />;
   const Body = VARIANTS[variant];
   return <Body screen={screen} />;
